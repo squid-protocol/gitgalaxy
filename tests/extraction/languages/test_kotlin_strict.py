@@ -410,3 +410,49 @@ def test_kotlin_when_method_call_is_not_a_branch_8034():
     for code in ("when (x) {", "val y = when {", "if (a) b else c"):
         assert branch.search(code), code
     assert len(branch.findall("val r = when (x) { 1 -> Mockito.when(y) }")) == 1
+
+
+# --- #9423: Kotlin block comments NEST (recursive_block lexical family) ---------------------------------------
+def _kotlin_code_stream(src: str, lang: str = "kotlin") -> str:
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    return Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, lang)["code_stream"]
+
+
+def test_kotlin_is_the_recursive_block_family_9423():
+    assert LANGUAGE_DEFINITIONS["kotlin"]["lexical_family"] == "recursive_block"
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "/* a /* b */ public class Hidden */\n",
+        "/* a\n/* b */\npublic class Hidden\n*/\n",
+        "/* a /* b /* c */ public class Hidden */ public class Hidden2 */\n",
+        "// note /* not a block\n/* x */\n// public class Hidden\n",
+    ],
+    ids=["single_line_nest", "multi_line_nest", "triple_nest", "slash_slash_containing_open"],
+)
+def test_kotlin_nested_block_comment_is_all_comment_9423(src: str):
+    assert "Hidden" not in _kotlin_code_stream(src)
+
+
+def test_kotlin_code_after_a_closed_nest_still_counts_9423():
+    code = _kotlin_code_stream("/* a /* b */ c */\npublic class Real\n")
+    assert "public class Real" in code
+    assert "Hidden" not in code
+
+
+def test_kotlin_unterminated_nest_matches_the_rust_family_behaviour_9423():
+    """An unclosed nest is left in the code stream (recursive_block's existing behaviour, same as rust); the
+    code before it is untouched and the stream is not emptied."""
+    src = "public class Before\n/* a /* b */ public class Hidden\n"
+    code = _kotlin_code_stream(src)
+    assert "public class Before" in code
+    assert code == _kotlin_code_stream(src, "rust")
+
+
+def test_kotlin_block_opener_inside_strings_is_not_a_comment_9423():
+    code = _kotlin_code_stream('val a = "/*"\nval b = """/* raw"""\npublic class Real\n')
+    assert "public class Real" in code

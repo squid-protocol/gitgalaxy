@@ -116,6 +116,16 @@ def test_prism_metadata_guard(prism_engine):
     assert "This is a comment" in result["comment_stream"]
 
 
+def test_prism_shell_shebang_is_a_comment(prism_engine):
+    """#9462: a shell `#!` line is a comment, so its text is not in the code stream."""
+    result = prism_engine.split_streams("#!/bin/sh set -euo pipefail\nrun\n", primary_lang="shell")
+
+    assert "pipefail" not in result["code_stream"]
+    assert "pipefail" in result["comment_stream"]
+    assert "run" in result["code_stream"]
+    assert result["coding_loc"] == 1
+
+
 # ==============================================================================
 # TEST 2: STRING MASKING
 # ==============================================================================

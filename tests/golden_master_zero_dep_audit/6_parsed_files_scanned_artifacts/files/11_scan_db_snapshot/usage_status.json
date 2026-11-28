@@ -35805,20 +35805,20 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": {
-        "addEventListener@102": 1,
-        "cancel@72": 1,
-        "clone@181": 1,
-        "enqueue@69": 1,
-        "execute@55": 1,
-        "isCanceled@80": 1,
-        "isExecuted@78": 1,
-        "newCall@184": 1,
+        "addEventListener@97": 1,
+        "cancel@67": 1,
+        "clone@162": 1,
+        "enqueue@64": 1,
+        "execute@50": 1,
+        "isCanceled@75": 1,
+        "isExecuted@73": 1,
+        "newCall@165": 1,
         "request@28": 0,
-        "tag@110": 0,
-        "tag@118": 0,
-        "tag@131": 0,
-        "tag@147": 0,
-        "timeout@89": 1
+        "tag@105": 0,
+        "tag@113": 0,
+        "tag@126": 0,
+        "tag@142": 0,
+        "timeout@84": 1
       },
       "kotlin/okhttp/Dispatcher.kt": {
         "cancelAll@141": 1,

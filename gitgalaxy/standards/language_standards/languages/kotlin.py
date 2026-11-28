@@ -41,10 +41,10 @@ DEFINITION: dict[str, Any] = {
     ],
     # EXECUTION SIGNATURES: Interpreters found on Line 1 for Kotlin scripting.
     "shebangs": ["kotlin", "kotlinc", "kscript"],
-    # UPGRADED: Maps to Family 2 (Nested C)
-    # Rationale: (CORRECTION) While Kotlin uses // and /* */, it officially allows nested
-    # block comments (/* /* */ */). Using standard C parsing would cause early termination here.
-    "lexical_family": "standard_block",
+    # #9423: Kotlin uses // and /* */ and its block comments NEST (/* /* */ */), so it is the
+    # recursive_block family (as Rust, Scala and Swift are): standard_block would end the comment
+    # at the first `*/` and leak the commented code into every keyword family.
+    "lexical_family": "recursive_block",
     # #3600: an import path is never a string literal here, so a `"""` block (a raw
     # string / text block -- test fixtures full of example source) is blanked before
     # `_dependency_capture` runs. Lazy with a fixed terminator: linear per block.

@@ -13105,7 +13105,7 @@
   },
   "kotlin": {
    "api": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -13248,7 +13248,7 @@
     "string_counts": true
    },
    "explicit_casts": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -13292,7 +13292,7 @@
     "string_counts": true
    },
    "immutability_locks": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -13336,7 +13336,7 @@
     "string_counts": true
    },
    "listeners": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",

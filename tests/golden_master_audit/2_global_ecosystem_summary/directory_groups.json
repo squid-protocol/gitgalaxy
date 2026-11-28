@@ -3868,7 +3868,7 @@
         "cognitive_load": 8.42,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 8.13,
+        "documentation": 19.68,
         "safety_score": 23.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,

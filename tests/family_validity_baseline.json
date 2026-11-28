@@ -21354,7 +21354,7 @@
    },
    "comprehensions": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -21387,7 +21387,7 @@
    },
    "dependency_injection": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -21508,7 +21508,7 @@
    },
    "pointers": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -21541,7 +21541,7 @@
    },
    "safety": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",

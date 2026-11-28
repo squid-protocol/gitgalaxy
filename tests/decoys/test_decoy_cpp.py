@@ -30,7 +30,6 @@ _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 _EXTRACTOR = StructuralExtractor("cpp", LANGUAGE_DEFINITIONS)
 _BASELINE = Path(__file__).resolve().parents[1] / "family_validity_baseline.json"
 
-_ISSUE_SPLICE = "https://github.com/squid-protocol/gitgalaxy/issues/9439"
 _ISSUE_ARRAY_BRACE = "https://github.com/squid-protocol/gitgalaxy/issues/9441"
 
 
@@ -103,7 +102,6 @@ def test_cpp_comment_forms_do_not_count(family: str, form: str, template: str):
 
 
 @pytest.mark.parametrize("family", _FAMILIES)
-@pytest.mark.xfail(strict=True, reason=_ISSUE_SPLICE)
 def test_cpp_line_comment_continued_by_backslash_newline(family: str):
     """[lex.phases]/[lex.comment]: a backslash-newline splices lines first, so the next line is still the `//` comment."""
     assert _hits(family, "// note \\\n" + CPP_FAMILIES[family] + "\n") == 0

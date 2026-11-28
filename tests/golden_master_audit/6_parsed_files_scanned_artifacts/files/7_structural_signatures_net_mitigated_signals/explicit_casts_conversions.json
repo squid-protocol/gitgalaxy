@@ -1172,8 +1172,8 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
       "cobol/gnucobol_internals/codegen.c": 64,
-      "cobol/gnucobol_internals/fileio.c": 133,
-      "cobol/gnucobol_internals/numeric.c": 15,
+      "cobol/gnucobol_internals/fileio.c": 132,
+      "cobol/gnucobol_internals/numeric.c": 14,
       "cobol/gnucobol_internals/parser.y": 27,
       "cobol/gnucobol_internals/scanner.l": 25,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -4180,7 +4180,7 @@
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 10,
       "scheme/racket/eval.c": 25,
-      "scheme/racket/fun.c": 26,
+      "scheme/racket/fun.c": 21,
       "scheme/racket/io.ss": 22,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0

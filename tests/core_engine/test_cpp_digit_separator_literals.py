@@ -173,8 +173,13 @@ def test_explicit_literal_pattern_overrides_shield(real_prism):
 
 
 def test_only_cpp_standard_block_selects_cpp_matrix(real_prism):
-    assert real_prism._generic_family_pattern("cpp", "standard_block") is real_prism.CPP_REGEX_MATRIX["standard_block"]  # noqa: S101
-    for lang in ("c", "javascript", "java"):
+    assert (
+        real_prism._generic_family_pattern("cpp", "standard_block")
+        is real_prism.CPP_SPLICE_REGEX_MATRIX["standard_block"]
+    )  # noqa: S101
+    # C and C++ splice a `//` comment over a backslash-newline (#9434, #9439); only C++ takes the digit-separator shield.
+    assert real_prism._generic_family_pattern("c", "standard_block") is real_prism.SPLICE_REGEX_MATRIX["standard_block"]  # noqa: S101
+    for lang in ("javascript", "java"):
         assert real_prism._generic_family_pattern(lang, "standard_block") is real_prism.REGEX_MATRIX["standard_block"]  # noqa: S101
     # #9443: php has its own pattern (adds `#` line comments), never the C++ one.
     php = real_prism._generic_family_pattern("php", "standard_block")

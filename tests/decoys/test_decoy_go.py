@@ -4,8 +4,8 @@ Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 
 Covers the six code-stream families that had a rule in go.py but no decoy row in
 tests/family_validity_baseline.json: api, encapsulation, listeners, macros, safety_bypasses, scientific.
-`macros` has no authentic positive control (its `//go:` pragma arm only matches comment text, which is blanked
-before the rule runs, #9429): it keeps a strict xfail and gets no baseline row. Every check runs through the real
+`macros` fires on a column-0 `//go:` directive, read from the raw text because Prism blanks the comment before the
+code-stream rules run (#9429). Every check runs through the real
 Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
 Go comment forms (Go spec, "Comments"): `//` line comments and `/* */` general comments. Block comments do NOT
@@ -45,11 +45,12 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# Authentic Go positive controls (Req C) for the five cells that can fire. `macros` is in the dead-rule test below.
+# Authentic Go positive controls (Req C) for the six cells.
 GO_FAMILIES: dict[str, str] = {
     "api": "func ServeHTTP(w http.ResponseWriter, r *http.Request) {",
     "encapsulation": "func helper(x int) int {",
     "listeners": "msgs := make(<-chan string)",
+    "macros": "//go:generate mockgen",
     "safety_bypasses": "_, err = os.Open(name)",
     "scientific": "y := math.Sqrt(x)",
 }
@@ -60,6 +61,7 @@ GO_STRING_COUNTS: dict[str, bool] = {
     "api": False,
     "encapsulation": False,
     "listeners": True,
+    "macros": False,
     "safety_bypasses": True,
     "scientific": True,
 }
@@ -68,7 +70,7 @@ GO_STRING_COUNTS: dict[str, bool] = {
 def test_go_gap_cells_are_defined_code_stream_families():
     families, _, defined = fvc.engine_grid()
     expected = (defined["go"] & {f.key for f in families}) - fdr.NON_DECOY_FAMILIES
-    assert set(GO_FAMILIES) | {"macros"} <= expected
+    assert set(GO_FAMILIES) <= expected
     assert set(GO_STRING_COUNTS) == set(GO_FAMILIES)
 
 
@@ -76,7 +78,6 @@ def test_go_baseline_has_sop002_row_for_each_covered_family():
     rows = json.loads(_BASELINE.read_text())["decoys"]["go"]
     for family in GO_FAMILIES:
         assert rows[family]["protocol"] == "SOP-002-v1", family
-    assert "macros" not in rows  # dead rule (#9429): no row until a pragma can fire
 
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(GO_FAMILIES.items()))
@@ -247,19 +248,35 @@ def test_go_cross_family_negative_controls(family: str, src: str):
 @pytest.mark.parametrize(
     "src",
     [
-        pytest.param(
-            "//go:generate stringer -type=Color\n",
-            marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9429"),
-        ),
-        pytest.param(
-            "package main\n\n//go:noinline\nfunc add(a, b int) int { return a + b }\n",
-            marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9429"),
-        ),
+        "//go:generate stringer -type=Color\n",
+        "package main\n\n//go:noinline\nfunc add(a, b int) int { return a + b }\n",
+        "//go:build linux\n\npackage main\n",
+        "x := `\n//go:noinline\n`\n",  # a raw string holding a directive line still counts (code stream, #2535)
     ],
 )
-def test_go_macros_positive_control_is_dead(src: str):
-    """The only authentic `macros` input is a `//go:` pragma comment, which the lexer blanks first."""
-    assert _hits("macros", src) >= 1
+def test_go_macros_directive_fires(src: str):
+    assert _hits("macros", src) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "// //go:x\n",
+        "  //go:noinline\n",  # the toolchain reads a directive at column 0 only
+        "x := 1 //go:noinline\n",
+        "/*\n//go:noinline\n*/\n",
+        "/* a */ //go:noinline\n",
+        's := "//go:noinline"\n',
+        "//go: x\n",
+        "//gox\n",
+    ],
+)
+def test_go_macros_non_directives_do_not_fire(src: str):
+    assert _hits("macros", src) == 0
+
+
+def test_go_macros_directive_after_block_comment_and_string_counts():
+    assert _hits("macros", '/* x */\ns := "a\\"b"\nr := \'"\'\n//go:noinline\nfunc f() {}\n') == 1
 
 
 @pytest.mark.parametrize(

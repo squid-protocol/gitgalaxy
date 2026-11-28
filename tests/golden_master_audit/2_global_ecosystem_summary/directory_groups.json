@@ -3979,11 +3979,11 @@
       "avg_exposures": {
         "api_exposure": 12.06,
         "churn": 0.0,
-        "cognitive_load": 44.6,
+        "cognitive_load": 44.63,
         "concurrency": 21.95,
         "dead_code": 0.88,
         "documentation": 86.05,
-        "safety_score": 39.66,
+        "safety_score": 39.67,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3992,7 +3992,7 @@
         "verification": 40.3
       },
       "file_count": 43,
-      "total_mass": 9691.6
+      "total_mass": 9691.54
     },
     "lua/darwin-xnu": {
       "avg_exposures": {

@@ -396,7 +396,17 @@ def test_python_scientific_boundaries(src: str):
     assert _hits("scientific", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9453")
-@pytest.mark.parametrize("src", ["import my_numpy\n", "from mypandas import x\n", "import my_cv2\n"])
+@pytest.mark.parametrize(
+    "src",
+    ["import my_numpy\n", "from mypandas import x\n", "import my_cv2\n", "import a.my_numpy\n", "from x import y\n"],
+)
 def test_python_scientific_library_left_boundary(src: str):
     assert _hits("scientific", src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["import a.numpy\n", "from scipy.linalg import x\n", "import x; import numpy\n", "import os\nimport pandas\n"],
+)
+def test_python_scientific_left_boundary_keeps_real_imports(src: str):
+    assert _hits("scientific", src) >= 1

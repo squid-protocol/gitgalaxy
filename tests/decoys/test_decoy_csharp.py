@@ -149,9 +149,11 @@ NEGATIVES: list = [
     # #2875 contract C1: a using statement / declaration is a scope, not an import
     ("import", "using (var x = new Foo()) {\n"),
     ("import", "using var f = File.Open(p);\n"),
-    # #9424: a parenthesised capitalised condition is not a cast
-    pytest.param("explicit_casts", "if (IsReady) Run();\n", marks=_xfail(9424)),
-    pytest.param("explicit_casts", "if (DEBUG) Log();\n", marks=_xfail(9424)),
+    # #9424: a parenthesised capitalised condition is not a cast (also after else / with extra blanks)
+    ("explicit_casts", "if (IsReady) Run();\n"),
+    ("explicit_casts", "if (DEBUG) Log();\n"),
+    ("explicit_casts", "lock (Gate) Run();\n"),
+    ("explicit_casts", "} else if (IsReady) Run();\n"),
 ]
 
 
@@ -185,6 +187,9 @@ def test_csharp_import_directive_forms_fire(src: str):
         ("comprehensions", "var a = xs.GroupBy(x => x);"),
         ("comprehensions", "var a = xs.SelectMany(x => x);"),
         ("explicit_casts", "var n = (int)x;"),
+        ("explicit_casts", "if ((Customer) obj != null) Go();"),
+        ("explicit_casts", "return (Customer) obj;"),
+        ("explicit_casts", "foreach (var x in xs) total += (long) x;"),
         ("explicit_casts", "var n = (Customer) obj;"),
     ],
 )

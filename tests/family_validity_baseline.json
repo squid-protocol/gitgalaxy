@@ -14088,7 +14088,7 @@
     "string_counts": true
    },
    "immutability_locks": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -14099,7 +14099,7 @@
     "string_counts": true
    },
    "import": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -14220,7 +14220,7 @@
     "string_counts": true
    },
    "scientific": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",

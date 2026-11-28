@@ -2828,7 +2828,7 @@
       "lua/SOURCES.md": "0.0%"
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": "15.7%",
+      "lua/cosmopolitan/all.lua": "15.9%",
       "lua/cosmopolitan/api.lua": "15.1%",
       "lua/cosmopolitan/attrib.lua": "28.0%",
       "lua/cosmopolitan/big.lua": "17.6%",

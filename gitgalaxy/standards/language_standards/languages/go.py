@@ -23,6 +23,16 @@ DEFINITION: dict[str, Any] = {
         "status": "production",
     },
     "extensions": [".go"],
+    # #9429: a `//go:` directive is a column-0 line comment, blanked before the code-stream rules run, so `macros`
+    # also counts it on the raw text. The scan skips block comments, strings, rune literals and raw strings (the
+    # code stream already counts a column-0 `//go:` inside a raw string) and any `//` that is not at column 0.
+    "raw_directive_rules": {
+        "macros": re.compile(
+            r"(?s:/\*.*?(?:\*/|\Z))|`[^`]*`|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
+            r"|(?P<hit>^//go:[a-z]\w*)|//[^\n]*",
+            re.M,
+        ),
+    },
     "exact_matches": [],
     "discriminators": [
         ".go",
@@ -481,7 +491,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 34. macros (Preprocessor Directives / Macros)
         # Go lacks a preprocessor; //go: directives act as compile-time hooks.
-        "macros": re.compile(r"^//go:(?:generate|build|noinline|nosplit|noescape|linkname)\b", re.M),
+        "macros": re.compile(r"^//go:[a-z]\w*", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Explicit pointer addressing and dereferencing.
         "pointers": re.compile(

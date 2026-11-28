@@ -2828,7 +2828,7 @@
       "lua/SOURCES.md": 0.0
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": 8.9,
+      "lua/cosmopolitan/all.lua": 8.967,
       "lua/cosmopolitan/api.lua": 7.11,
       "lua/cosmopolitan/attrib.lua": 7.248,
       "lua/cosmopolitan/big.lua": 8.085,

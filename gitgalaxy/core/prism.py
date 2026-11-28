@@ -239,6 +239,11 @@ class Prism:
         )
         # #9451: javascript's matrix with the Annex B HTML-like comments.
         self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(html_like=True)
+        # #9449: Lua's leveled long comments (`--[=[ ... ]=]`, any level) close only on the
+        # same level, which the shared `multi_style_dash` fixed delimiters cannot express.
+        # Same group contract as REGEX_MATRIX (group 1 shield, group 2 comment); selected in
+        # `_generic_family_pattern`, so the code and positional comment streams agree.
+        self.LUA_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_lua_matrix()
         # #9434 / #9439: the same two matrices with a `//` comment that a backslash-newline continues.
         self.SPLICE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(splice=True)
         self.CPP_SPLICE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
@@ -977,7 +982,27 @@ class Prism:
             cpp_pattern = (self.CPP_SPLICE_REGEX_MATRIX if splice else self.CPP_REGEX_MATRIX).get(family)
             if cpp_pattern is not None:
                 return cpp_pattern
+        if lang_id == "lua" and family == "multi_style_dash":
+            lua_pattern = self.LUA_REGEX_MATRIX.get(family)
+            if lua_pattern is not None:
+                return lua_pattern
         return (self.SPLICE_REGEX_MATRIX if splice else self.REGEX_MATRIX).get(family)
+
+    def _compile_lua_matrix(self) -> dict[str, re.Pattern]:
+        """#9449: Lua `multi_style_dash` pattern: shield, then a level-matched long comment
+        (`--[==[ ... ]==]`, the closer must repeat the opener's `=` run; no nesting), else a
+        `--` line comment. An unclosed long opener falls back to the line comment."""
+        if not self.LITERAL_MASK_PATTERN:
+            return {}
+        try:
+            pattern = re.compile(
+                rf"{self.LITERAL_MASK_PATTERN}|(--\[(=*)\[.*?\]\3\]|--[^\n]*)",
+                re.S | re.M,
+            )
+        except re.error as e:
+            self.logger.error(f"Regex compilation failed for lua long comments: {e}")
+            return {}
+        return {"multi_style_dash": pattern}
 
     def _compile_regex_matrix(
         self, literal_pattern: str | None = None, splice: bool = False, html_like: bool = False

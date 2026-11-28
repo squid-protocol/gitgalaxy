@@ -6624,6 +6624,15 @@ class StructuralExtractor:
                 except Exception as e:
                     self.logger.error(f"[DIAGNOSTIC] Comment stream regex failure in '{rule_name}': {e}")
 
+        # #9429: a directive whose home is a column-0 comment (Go `//go:`) is invisible to the code-stream rules
+        raw_rules = self.languages.get(lang_id, {}).get("raw_directive_rules") or {}
+        if raw_rules and self.raw_content_lines:
+            raw_text = "\n".join(self.raw_content_lines)
+            for rule_name, scan in raw_rules.items():
+                mapped_key = self.CORE_MAPPING.get(rule_name, rule_name)
+                if mapped_key in counts:
+                    counts[mapped_key] += sum(1 for m in scan.finditer(raw_text) if m.group("hit"))
+
         return counts
 
     # ==============================================================================

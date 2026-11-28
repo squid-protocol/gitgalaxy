@@ -225,17 +225,17 @@
         {
           "name": "generate_ids_from_drivers.sh",
           "path": "shell/haiku/generate_ids_from_drivers.sh",
-          "value": 99.8673
+          "value": 99.8729
         },
         {
           "name": "config3270.sh",
           "path": "shell/linux/config3270.sh",
-          "value": 99.8186
+          "value": 99.8332
         },
         {
           "name": "build-toolchain.sh",
           "path": "shell/haiku/build-toolchain.sh",
-          "value": 99.1193
+          "value": 99.1626
         }
       ],
       "lowest": [

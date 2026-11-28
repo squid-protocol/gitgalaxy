@@ -4462,7 +4462,7 @@
       "shell/serenity/ClassiCube__package.sh": 0,
       "shell/serenity/FAudio__package.sh": 0,
       "shell/serenity/ObjFW__package.sh": 0,
-      "shell/serenity/OpenJDK__package.sh": 12,
+      "shell/serenity/OpenJDK__package.sh": 11,
       "shell/serenity/RISCVEmu__package.sh": 0,
       "shell/serenity/RetroArch__package.sh": 1,
       "shell/serenity/SDL2-GNUBoy__package.sh": 0,

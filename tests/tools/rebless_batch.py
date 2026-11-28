@@ -227,7 +227,9 @@ def bless(worktree: Path, doom_work: Path) -> None:
         env=env,
     )
     stray = [
-        line[3:] for line in run("git", "status", "--porcelain", cwd=worktree).splitlines() if not is_snapshot(line[3:])
+        line[3:]
+        for line in run("git", "status", "--porcelain", cwd=worktree, raw=True).splitlines()
+        if not is_snapshot(line[3:])
     ]
     if stray:
         raise Refused(

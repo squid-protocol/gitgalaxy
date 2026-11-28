@@ -2435,7 +2435,7 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "110ba019e3b592a30140c1b06af9a498cb633315",
+   "sha": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
    "translator": {
     "files": 189,
     "sha256": "61a5dce190102a6e3e90e51d47d580c31333d30bbece0b23bd249ee4164809ea"
@@ -8543,8 +8543,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 110ba019e3b592a30140c1b06af9a498cb633315",
-   "python tests/tools/evidence_report.py zecs --baseline --sha 110ba019e3b592a30140c1b06af9a498cb633315",
+   "python tests/tools/cics_census.py survey --baseline --sha 7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt",
@@ -8566,13 +8566,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "110ba019e3b592a30140c1b06af9a498cb633315",
+   "sha": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
    "translator": {
     "files": 189,
     "sha256": "61a5dce190102a6e3e90e51d47d580c31333d30bbece0b23bd249ee4164809ea"
    }
   },
-  "translator_commit": "110ba019e3b592a30140c1b06af9a498cb633315",
+  "translator_commit": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {

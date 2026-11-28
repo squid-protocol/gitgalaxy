@@ -505,6 +505,9 @@ DEFINITION: dict[str, Any] = {
             # is spaced asterisks like `(int * * *)`. Flattened to strictly linear
             # `[ \t\n]*(?:\*[ \t\n]*)*` to prevent any overlapping whitespace matching.
             # =====================================================================
+            # #9433: a parameter list `f(void) __THROW` / `f (int) __attribute__((x))` is a declarator, not a cast: the `(`
+            # may not follow an identifier (none or one space), except after the keywords that take an expression.
+            r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
             r"\(\s*(?:int|float|double|char|bool|long|short|unsigned|signed|void)[ \t\n]*(?:\*[ \t\n]*)*\)\s*["
             + ID_START
             + r"]"

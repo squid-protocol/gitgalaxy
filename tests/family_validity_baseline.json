@@ -4351,7 +4351,7 @@
    },
    "explicit_casts": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -4373,7 +4373,7 @@
    },
    "globals": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -4406,7 +4406,7 @@
    },
    "import": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -5259,7 +5259,7 @@
    },
    "closures": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": null,
     "inline_comment": "pass",
@@ -5402,7 +5402,7 @@
    },
    "import": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -5611,7 +5611,7 @@
    },
    "telemetry": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",

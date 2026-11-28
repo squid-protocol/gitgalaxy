@@ -179,7 +179,12 @@ def test_only_cpp_standard_block_selects_cpp_matrix(real_prism):
     )  # noqa: S101
     # C and C++ splice a `//` comment over a backslash-newline (#9434, #9439); only C++ takes the digit-separator shield.
     assert real_prism._generic_family_pattern("c", "standard_block") is real_prism.SPLICE_REGEX_MATRIX["standard_block"]  # noqa: S101
-    for lang in ("javascript", "php", "java"):
+    # javascript alone takes the Annex B HTML-like comment matrix (#9451)
+    assert (
+        real_prism._generic_family_pattern("javascript", "standard_block")
+        is real_prism.HTML_LIKE_REGEX_MATRIX["standard_block"]
+    )  # noqa: S101
+    for lang in ("php", "java"):
         assert real_prism._generic_family_pattern(lang, "standard_block") is real_prism.REGEX_MATRIX["standard_block"]  # noqa: S101
 
 

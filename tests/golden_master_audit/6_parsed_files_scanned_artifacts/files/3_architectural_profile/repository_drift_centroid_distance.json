@@ -1486,19 +1486,19 @@
       "dockerfile/moby/builder/dockerfile/buildargs.go": 4.974,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 6.624,
       "dockerfile/moby/builder/dockerfile/builder.go": 6.434,
-      "dockerfile/moby/builder/dockerfile/builder_unix.go": 5.978,
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.647,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 6.182,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 6.041,
       "dockerfile/moby/builder/dockerfile/copy.go": 5.514,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 4.799,
-      "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.892,
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.923,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 4.667,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 7.106,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 7.399,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 6.89,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 5.195,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 6.994,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 5.34,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 7.489,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 6.299,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 6.365,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 6.094,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 7.246,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 5.127,
@@ -1509,7 +1509,7 @@
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 5.414,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 5.55,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 6.737,
-      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 5.281,
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 5.387,
       "dockerfile/moby/builder/dockerfile/metrics.go": 6.022,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4.701,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 6.92
@@ -1745,22 +1745,22 @@
     "go/core": {
       "go/core/PATENTS": 0.0,
       "go/core/main.go": 8.494,
-      "go/core/mgc.go": 6.657,
+      "go/core/mgc.go": 6.644,
       "go/core/mutex.go": 6.278,
-      "go/core/proc.go": 7.598,
-      "go/core/server.go": 8.273,
-      "go/core/syscall_linux.go": 6.726,
-      "go/core/value.go": 7.953
+      "go/core/proc.go": 7.63,
+      "go/core/server.go": 8.271,
+      "go/core/syscall_linux.go": 6.777,
+      "go/core/value.go": 7.949
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 7.34
+      "go/go_runtime_rand/rand.go": 7.603
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 5.846,
       "go/kubernetes/generic.go": 6.936,
       "go/kubernetes/kubelet.go": 6.481,
       "go/kubernetes/options.go": 5.644,
-      "go/kubernetes/proxier.go": 6.77,
+      "go/kubernetes/proxier.go": 6.765,
       "go/kubernetes/replica_set.go": 6.133,
       "go/kubernetes/scheduler.go": 7.018
     },

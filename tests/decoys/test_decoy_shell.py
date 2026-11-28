@@ -55,8 +55,6 @@ def _xf(issue: int | None) -> list:
     return [pytest.mark.xfail(strict=True, reason=f"{_ISSUES}{issue}")]
 
 
-ISSUE_SHEBANG = 9462  # the `#!` interpreter line is kept in the code stream
-
 # Authentic positive control per family (Req C).
 SHELL_FAMILIES: dict[str, str] = {
     "comprehensions": "for i in {1..5}; do",
@@ -152,7 +150,7 @@ _COMMENT_FORMS: list[tuple[str, str, int | None]] = [
     ("comment_after_single_quote_hash", "echo 'a # b' # {s}\n", None),
     ("comment_after_prefix_strip", "echo ${{x#*/}} # {s}\n", None),
     ("hash_bang_second_line", "true\n#!/bin/sh {s}\n", None),
-    ("hash_bang_first_line", "#!/bin/sh {s}\n", ISSUE_SHEBANG),
+    ("hash_bang_first_line", "#!/bin/sh {s}\n", None),
 ]
 
 

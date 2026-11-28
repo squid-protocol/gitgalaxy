@@ -21,6 +21,12 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+
+def _not_after_keywords(*keywords: str) -> str:
+    """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
+    return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -538,7 +544,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\(\s*(?:int|long|short|byte|char|float|double|boolean|[A-Z][A-Za-z0-9_]*)\s*\)\s*[a-zA-Z_$]"
+            _not_after_keywords("if", "while", "for", "switch", "catch", "synchronized", "try")
+            + r"\(\s*(?:int|long|short|byte|char|float|double|boolean|[A-Z][A-Za-z0-9_]*)\s*\)\s*[a-zA-Z_$]"
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         "panics_and_aborts": re.compile(r"\b(throw|abort|System\.exit|halt)\b"),

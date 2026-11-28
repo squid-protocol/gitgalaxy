@@ -55,7 +55,6 @@ def _xf(issue: int | None) -> list:
     return [pytest.mark.xfail(strict=True, reason=f"{_ISSUES}{issue}")]
 
 
-
 # Authentic positive control per family (Req C).
 SHELL_FAMILIES: dict[str, str] = {
     "comprehensions": "for i in {1..5}; do",

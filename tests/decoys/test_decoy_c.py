@@ -8,7 +8,7 @@ Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
 C comment forms (C11 6.4.9, plus translation phases 1-4): `//` line comments, `/* */` block comments (no nesting),
 and a backslash-newline is spliced BEFORE comments are recognised, so a `//` comment ending in `\\` also comments the
-next line (#9434, a leak, strict xfail). Preprocessor lines (`#include`, `#define`, `#if 0`) are not comments to the
+next line (#9434). Preprocessor lines (`#include`, `#define`, `#if 0`) are not comments to the
 lexer; the engine blanks statically-dead `#if 0` / `#if 1 ... #else` branches before the rules run
 (signal_contracts.py, gitgalaxy#2814), pinned below.
 """
@@ -33,7 +33,6 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 _EXTRACTOR = StructuralExtractor("c", LANGUAGE_DEFINITIONS)
 _BASELINE = Path(__file__).resolve().parents[1] / "family_validity_baseline.json"
-_ISSUES = "https://github.com/squid-protocol/gitgalaxy/issues/"
 
 
 def _hits(family: str, src: str) -> int:
@@ -116,8 +115,9 @@ def test_c_comment_openers_in_other_forms_do_not_swallow_code(family: str, snipp
 @pytest.mark.parametrize(
     "family",
     [
-        pytest.param(f, marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9434"))
-        for f in ("explicit_casts", "globals", "import")
+        "explicit_casts",
+        "globals",
+        "import",
     ],
 )
 def test_c_line_continuation_extends_a_line_comment(family: str):
@@ -216,15 +216,22 @@ def test_c_all_branch_word_boundaries(family: str, src: str):
 @pytest.mark.parametrize(
     "src",
     [
-        pytest.param(
-            "void abort(void) __attribute__((noreturn));\n",
-            marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9433"),
-        ),
-        pytest.param("extern int f(void) __THROW;\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9433")),
+        "void abort(void) __attribute__((noreturn));\n",
+        "extern int f(void) __THROW;\n",
+        "extern int f (void) __THROW;\n",
+        "extern int g(int) __wur;\n",
     ],
 )
 def test_c_explicit_casts_prototype_with_trailing_attribute(src: str):
     assert _hits("explicit_casts", src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["(void)y;\n", "int n = (int) x;\n", "return (int) x;\n", "else (void) f();\n", "n = a ? (int)b : (int)c;\n"],
+)
+def test_c_explicit_casts_still_count_after_the_declarator_exclusion(src: str):
+    assert _hits("explicit_casts", src) >= 1
 
 
 @pytest.mark.parametrize(

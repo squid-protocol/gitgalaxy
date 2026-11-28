@@ -29,6 +29,9 @@ from gitgalaxy.standards.language_standards import COMPILED_HANDSHAKE_REGISTRY, 
 #
 # CPP_LANG_IDS: the language ids whose code gets the C++-aware literal shield.
 CPP_LANG_IDS: frozenset[str] = frozenset({"cpp"})
+# SPLICE_LANG_IDS: the language ids whose `//` comment continues over a backslash-newline (C11 5.1.1.2 phase 2,
+# C++ [lex.phases]); in Java / JS / Go a trailing backslash ends the comment as usual (#9434, #9439).
+SPLICE_LANG_IDS: frozenset[str] = frozenset({"c", "cpp", "objectivec"})
 
 # A pp-number that contains at least one digit separator. Only numbers that
 # actually carry a separator are claimed (plain numbers need no shielding).
@@ -234,6 +237,11 @@ class Prism:
         # Same group contract as REGEX_MATRIX (group 1 shield, group 2 comment); selected in
         # `_generic_family_pattern`, so the code and positional comment streams agree.
         self.LUA_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_lua_matrix()
+        # #9434 / #9439: the same two matrices with a `//` comment that a backslash-newline continues.
+        self.SPLICE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(splice=True)
+        self.CPP_SPLICE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
+            literal_pattern=self.CPP_LITERAL_MASK_PATTERN, splice=True
+        )
 
         # #697: _strip_single_line_comments() used to hardcode `#|--|;|//`
         # regardless of what a given family's real delimiters are. #1193:
@@ -955,15 +963,16 @@ class Prism:
         both `_strip_segment_comments` and `_positional_comment_segment` so
         the code stream and the positional comment stream always agree.
         """
+        splice = lang_id in SPLICE_LANG_IDS and family == "standard_block"
         if lang_id in CPP_LANG_IDS and family == "standard_block":
-            cpp_pattern = self.CPP_REGEX_MATRIX.get(family)
+            cpp_pattern = (self.CPP_SPLICE_REGEX_MATRIX if splice else self.CPP_REGEX_MATRIX).get(family)
             if cpp_pattern is not None:
                 return cpp_pattern
         if lang_id == "lua" and family == "multi_style_dash":
             lua_pattern = self.LUA_REGEX_MATRIX.get(family)
             if lua_pattern is not None:
                 return lua_pattern
-        return self.REGEX_MATRIX.get(family)
+        return (self.SPLICE_REGEX_MATRIX if splice else self.REGEX_MATRIX).get(family)
 
     def _compile_lua_matrix(self) -> dict[str, re.Pattern]:
         """#9449: Lua `multi_style_dash` pattern: shield, then a level-matched long comment
@@ -981,8 +990,11 @@ class Prism:
             return {}
         return {"multi_style_dash": pattern}
 
-    def _compile_regex_matrix(self, literal_pattern: str | None = None) -> dict[str, re.Pattern]:
-        """Safely pre-compiles the standard regex matrix based on dynamic config lengths."""
+    def _compile_regex_matrix(self, literal_pattern: str | None = None, splice: bool = False) -> dict[str, re.Pattern]:
+        """Safely pre-compiles the standard regex matrix based on dynamic config lengths.
+
+        `splice` (standard_block only): the `//` comment continues over a backslash-newline (each character matches one
+        way, so the pattern stays linear)."""
         matrix = {}
 
         # #386: fam_key now matches the real per-language "lexical_family"
@@ -1020,7 +1032,8 @@ class Prism:
 
             # Dynamically build regex based on family type and safe bounds checks
             if fam_key == "standard_block" and len(d) >= 3:
-                p = rf"({d[0]}[^\n]*|{d[1]}.*?{d[2]})"
+                line_body = r"(?:[^\n\\]|\\(?:\r?\n)?)*" if splice else r"[^\n]*"
+                p = rf"({d[0]}{line_body}|{d[1]}.*?{d[2]})"
             elif fam_key == "line_exclusive" and len(d) >= 1:
                 p = rf"({d[0]}[^\n]*)"
             elif fam_key == "line_exclusive_dash" and len(d) >= 1:

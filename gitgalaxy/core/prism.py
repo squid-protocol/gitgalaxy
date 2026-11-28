@@ -32,6 +32,11 @@ CPP_LANG_IDS: frozenset[str] = frozenset({"cpp"})
 # SPLICE_LANG_IDS: the language ids whose `//` comment continues over a backslash-newline (C11 5.1.1.2 phase 2,
 # C++ [lex.phases]); in Java / JS / Go a trailing backslash ends the comment as usual (#9434, #9439).
 SPLICE_LANG_IDS: frozenset[str] = frozenset({"c", "cpp", "objectivec"})
+# HASHBANG_COMMENT_LANG_IDS: a first-line `#!` is a comment (ES2023 HashbangComment; TypeScript accepts it) and
+# leaves the code stream. HTML_LIKE_COMMENT_LANG_IDS: ECMA-262 Annex B.1.1 `<!--` and line-leading `-->` comments
+# (script goal; TypeScript has none) (#9451).
+HASHBANG_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
+HTML_LIKE_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript"})
 
 # A pp-number that contains at least one digit separator. Only numbers that
 # actually carry a separator are claimed (plain numbers need no shielding).
@@ -232,6 +237,8 @@ class Prism:
         self.CPP_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
             literal_pattern=self.CPP_LITERAL_MASK_PATTERN
         )
+        # #9451: javascript's matrix with the Annex B HTML-like comments.
+        self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(html_like=True)
         # #9434 / #9439: the same two matrices with a `//` comment that a backslash-newline continues.
         self.SPLICE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(splice=True)
         self.CPP_SPLICE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
@@ -331,10 +338,13 @@ class Prism:
 
         # 1. METADATA GUARD
         header, body = self._guard_metadata_signal(content)
+        hashbang_comment = ""
+        if header.startswith("#!") and primary_lang in HASHBANG_COMMENT_LANG_IDS:
+            hashbang_comment, header = header.strip(), "\n"
 
         # 2. STATE INITIALIZATION
         code_parts: list[str] = []
-        comment_parts: list[str] = []
+        comment_parts: list[str] = [hashbang_comment] if hashbang_comment else []
 
         try:
             # 3. THE SLIDING LOOP (Phase 6)
@@ -958,6 +968,10 @@ class Prism:
         both `_strip_segment_comments` and `_positional_comment_segment` so
         the code stream and the positional comment stream always agree.
         """
+        if lang_id in HTML_LIKE_COMMENT_LANG_IDS and family == "standard_block":
+            html_pattern = self.HTML_LIKE_REGEX_MATRIX.get(family)
+            if html_pattern is not None:
+                return html_pattern
         splice = lang_id in SPLICE_LANG_IDS and family == "standard_block"
         if lang_id in CPP_LANG_IDS and family == "standard_block":
             cpp_pattern = (self.CPP_SPLICE_REGEX_MATRIX if splice else self.CPP_REGEX_MATRIX).get(family)
@@ -965,7 +979,9 @@ class Prism:
                 return cpp_pattern
         return (self.SPLICE_REGEX_MATRIX if splice else self.REGEX_MATRIX).get(family)
 
-    def _compile_regex_matrix(self, literal_pattern: str | None = None, splice: bool = False) -> dict[str, re.Pattern]:
+    def _compile_regex_matrix(
+        self, literal_pattern: str | None = None, splice: bool = False, html_like: bool = False
+    ) -> dict[str, re.Pattern]:
         """Safely pre-compiles the standard regex matrix based on dynamic config lengths.
 
         `splice` (standard_block only): the `//` comment continues over a backslash-newline (each character matches one
@@ -1009,6 +1025,9 @@ class Prism:
             if fam_key == "standard_block" and len(d) >= 3:
                 line_body = r"(?:[^\n\\]|\\(?:\r?\n)?)*" if splice else r"[^\n]*"
                 p = rf"({d[0]}{line_body}|{d[1]}.*?{d[2]})"
+                if html_like:
+                    # Annex B: `<!--` to end of line anywhere, `-->` only as the first token of a line.
+                    p = p[:-1] + r"|<!--[^\n]*|^[ \t]*-->[^\n]*)"
             elif fam_key == "line_exclusive" and len(d) >= 1:
                 p = rf"({d[0]}[^\n]*)"
             elif fam_key == "line_exclusive_dash" and len(d) >= 1:

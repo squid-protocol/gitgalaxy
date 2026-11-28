@@ -4219,7 +4219,7 @@
       "shell/ansible/ansible-test-coverage__runme.sh": "Declarative / Non-Code",
       "shell/ansible/ansible-test-debugging-env__runme.sh": "Data / Markup / Trivial",
       "shell/ansible/hello__runme.sh": "Data / Markup / Trivial",
-      "shell/ansible/module_common_regex_regression.sh": "Declarative / Non-Code",
+      "shell/ansible/module_common_regex_regression.sh": "Data / Markup / Trivial",
       "shell/ansible/runme.sh": "Declarative / Non-Code",
       "shell/ansible/test__runme.sh": "Data / Markup / Trivial",
       "shell/ansible/windows.sh": "Declarative / Non-Code"
@@ -4258,7 +4258,7 @@
       "shell/curl/shellcheck-ci.sh": "Declarative / Non-Code",
       "shell/curl/shellcheck.sh": "Data / Markup / Trivial",
       "shell/curl/test.sh": "Large Core Modules (2)",
-      "shell/curl/typos.sh": "Declarative / Non-Code"
+      "shell/curl/typos.sh": "Data / Markup / Trivial"
     },
     "shell/darwin-xnu": {
       "shell/darwin-xnu/MPMMtest_run.sh": "Large Core Modules",
@@ -4326,7 +4326,7 @@
       "shell/haiku/colorgrep.sh": "Data / Markup / Trivial",
       "shell/haiku/convert.sh": "Data / Markup / Trivial",
       "shell/haiku/create_project_file.sh": "Declarative / Non-Code",
-      "shell/haiku/default_deskbar_items.sh": "Declarative / Non-Code",
+      "shell/haiku/default_deskbar_items.sh": "Data / Markup / Trivial",
       "shell/haiku/gen-bepo.sh": "Data / Markup / Trivial",
       "shell/haiku/generate_CountryFlags.sh": "Declarative / Non-Code",
       "shell/haiku/generate_ids_from_drivers.sh": "Parameter Forwarders Files",
@@ -4342,7 +4342,7 @@
       "shell/haiku/usb_vision__install.sh": "Declarative / Non-Code"
     },
     "shell/illumos-gate": {
-      "shell/illumos-gate/Run.sh": "Declarative / Non-Code",
+      "shell/illumos-gate/Run.sh": "Data / Markup / Trivial",
       "shell/illumos-gate/acct.sh": "Declarative / Non-Code",
       "shell/illumos-gate/adbgen.sh": "Declarative / Non-Code",
       "shell/illumos-gate/amt.sh": "Declarative / Non-Code",
@@ -4362,7 +4362,7 @@
       "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": "State Mutators Files",
       "shell/illumos-gate/inetd-upgrade.sh": "Declarative / Non-Code",
       "shell/illumos-gate/mkerror.sh": "Declarative / Non-Code",
-      "shell/illumos-gate/newvers.sh": "Declarative / Non-Code",
+      "shell/illumos-gate/newvers.sh": "Data / Markup / Trivial",
       "shell/illumos-gate/nfsfind.sh": "Declarative / Non-Code",
       "shell/illumos-gate/process_msg_template.sh": "Declarative / Non-Code",
       "shell/illumos-gate/shareall.sh": "Declarative / Non-Code",
@@ -4387,7 +4387,7 @@
       "shell/kubernetes/kube-addons-main.sh": "Declarative / Non-Code",
       "shell/kubernetes/log-dump.sh": "Large Core Modules (3)",
       "shell/kubernetes/node-helper.sh": "Large Core Modules",
-      "shell/kubernetes/pre-existing__config-default.sh": "Declarative / Non-Code",
+      "shell/kubernetes/pre-existing__config-default.sh": "Data / Markup / Trivial",
       "shell/kubernetes/pre-existing__util.sh": "Large Core Modules (2)",
       "shell/kubernetes/release.sh": "Large Core Modules",
       "shell/kubernetes/skeleton__util.sh": "Large Core Modules",
@@ -4465,7 +4465,7 @@
       "shell/serenity/OpenJDK__package.sh": "Large Core Modules",
       "shell/serenity/RISCVEmu__package.sh": "Interface Declarations Files",
       "shell/serenity/RetroArch__package.sh": "Large Core Modules",
-      "shell/serenity/SDL2-GNUBoy__package.sh": "Declarative / Non-Code",
+      "shell/serenity/SDL2-GNUBoy__package.sh": "Data / Markup / Trivial",
       "shell/serenity/SDL2__package.sh": "Interface Declarations Files",
       "shell/serenity/SDL2_gfx__package.sh": "Declarative / Non-Code",
       "shell/serenity/SDL2_image__package.sh": "Large Core Modules",

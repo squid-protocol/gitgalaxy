@@ -28211,7 +28211,7 @@
     },
     "fortran/wrf": {
       "fortran/wrf/cleanCMake.sh": {
-        "help@5": "I/O & Config Routines"
+        "help@4": "I/O & Config Routines"
       },
       "fortran/wrf/configure_reader.py": {
         "__init__@26": "Parameter Forwarders",
@@ -28379,13 +28379,13 @@
         "lsm_mosaic_init@4948": "Many-Argument Workhorses"
       },
       "fortran/wrf/regtest.csh": {
-        "Anonymous_Block_[Truncated]@24": "Many-Argument Workhorses"
+        "Anonymous_Block_[Truncated]@23": "Many-Argument Workhorses"
       },
       "fortran/wrf/regtest_hwrf.csh": {
-        "Anonymous_Block_[Truncated]@45": "Many-Argument Workhorses"
+        "Anonymous_Block_[Truncated]@44": "Many-Argument Workhorses"
       },
       "fortran/wrf/regtest_nmmnest.csh": {
-        "Anonymous_Block_[Truncated]@46": "Many-Argument Workhorses"
+        "Anonymous_Block_[Truncated]@45": "Many-Argument Workhorses"
       },
       "fortran/wrf/sourcetree.py": {
         "__init__@28": "Stateful Encapsulated Methods",
@@ -52679,15 +52679,15 @@
     },
     "shell/ansible": {
       "shell/ansible/ansible-galaxy__runme.sh": {
-        "f_ansible_galaxy_create_role_repo_post@54": "Compute Cores",
-        "f_ansible_galaxy_create_role_repo_pre@36": "State Mutators",
-        "f_ansible_galaxy_status@30": "I/O & Config Routines"
+        "f_ansible_galaxy_create_role_repo_post@53": "Compute Cores",
+        "f_ansible_galaxy_create_role_repo_pre@35": "State Mutators",
+        "f_ansible_galaxy_status@29": "I/O & Config Routines"
       },
       "shell/ansible/ansible-pull__runme.sh": {
-        "change_repo@30": "Interface Declarations",
-        "no_change_tests@38": "Interface Declarations",
-        "pass_tests@47": "I/O & Config Routines",
-        "pass_tests_multi@70": "I/O & Config Routines"
+        "change_repo@29": "Interface Declarations",
+        "no_change_tests@37": "Interface Declarations",
+        "pass_tests@46": "I/O & Config Routines",
+        "pass_tests_multi@69": "I/O & Config Routines"
       }
     },
     "shell/brew": {
@@ -52698,9 +52698,9 @@
         "RUN@79": "I/O & Config Routines"
       },
       "shell/brew/brew": {
-        "export_homebrew_env_file@125": "Compute Cores",
-        "quiet_cd@39": "Parameter Forwarders",
-        "symlink_target_directory@43": "Compute Cores"
+        "export_homebrew_env_file@124": "Compute Cores",
+        "quiet_cd@38": "Parameter Forwarders",
+        "symlink_target_directory@42": "Compute Cores"
       },
       "shell/brew/brew.rb": {
         "add_formula@217": "Parameter Forwarders",
@@ -52931,67 +52931,67 @@
     },
     "shell/curl": {
       "shell/curl/cmp-pkg-config.sh": {
-        "sort_lists@9": "Compute Cores"
+        "sort_lists@8": "Compute Cores"
       },
       "shell/curl/ech_tests.sh": {
-        "cli_test@147": "Many-Argument Workhorses",
-        "fileage@127": "State Mutators",
-        "get_ech_configlist@189": "Parameter Forwarders",
-        "hostport2host@131": "Parameter Forwarders",
-        "hostport2port@139": "Parameter Forwarders",
-        "whenisitagain@123": "I/O & Config Routines"
+        "cli_test@146": "Many-Argument Workhorses",
+        "fileage@126": "State Mutators",
+        "get_ech_configlist@188": "Parameter Forwarders",
+        "hostport2host@130": "Parameter Forwarders",
+        "hostport2port@138": "Parameter Forwarders",
+        "whenisitagain@122": "I/O & Config Routines"
       },
       "shell/curl/initscript.sh": {
-        "CLcommand@26": "I/O & Config Routines",
-        "action_needed@121": "Compute Cores",
-        "canonicalize_path@138": "Compute Cores",
-        "db2_name@241": "Compute Cores",
-        "get_make_vars@281": "Compute Cores",
-        "make_module@173": "Many-Argument Workhorses",
-        "setenv@31": "Parameter Forwarders",
-        "versioned_copy@261": "State Mutators"
+        "CLcommand@25": "I/O & Config Routines",
+        "action_needed@120": "Compute Cores",
+        "canonicalize_path@137": "Compute Cores",
+        "db2_name@240": "Compute Cores",
+        "get_make_vars@280": "Compute Cores",
+        "make_module@172": "Many-Argument Workhorses",
+        "setenv@30": "Parameter Forwarders",
+        "versioned_copy@260": "State Mutators"
       },
       "shell/curl/make-include.sh": {
-        "copy_hfile@57": "State Mutators"
+        "copy_hfile@56": "State Mutators"
       },
       "shell/curl/make-tests.sh": {
-        "build_all_programs@37": "Many-Argument Workhorses"
+        "build_all_programs@36": "Many-Argument Workhorses"
       },
       "shell/curl/test.sh": {
-        "runresults@23": "Defensive Guards"
+        "runresults@22": "Defensive Guards"
       }
     },
     "shell/darwin-xnu": {
       "shell/darwin-xnu/MPMMtest_run.sh": {
-        "is_64_bit_env@9": "I/O & Config Routines"
+        "is_64_bit_env@8": "I/O & Config Routines"
       },
       "shell/darwin-xnu/make_posix_availability.sh": {
-        "usage@25": "Interface Declarations"
+        "usage@24": "Interface Declarations"
       },
       "shell/darwin-xnu/make_symbol_aliasing.sh": {
-        "usage@25": "Interface Declarations"
+        "usage@24": "Interface Declarations"
       },
       "shell/darwin-xnu/persona_test_run_src.sh": {
-        "bail@54": "Parameter Forwarders",
-        "check_for_persona_support@36": "Interface Declarations",
-        "check_return@69": "Compute Cores",
-        "create_persona@347": "Many-Argument Workhorses",
-        "destroy_persona@432": "Parameter Forwarders",
-        "expect_failure@90": "Compute Cores",
-        "get_created_id@334": "Parameter Forwarders",
-        "get_persona_info@140": "Many-Argument Workhorses",
-        "spawn_child@273": "Many-Argument Workhorses",
-        "test_num@109": "Compute Cores",
-        "validate_child_info@217": "Many-Argument Workhorses"
+        "bail@53": "Parameter Forwarders",
+        "check_for_persona_support@35": "Interface Declarations",
+        "check_return@68": "Compute Cores",
+        "create_persona@346": "Many-Argument Workhorses",
+        "destroy_persona@431": "Parameter Forwarders",
+        "expect_failure@89": "Compute Cores",
+        "get_created_id@333": "Parameter Forwarders",
+        "get_persona_info@139": "Many-Argument Workhorses",
+        "spawn_child@272": "Many-Argument Workhorses",
+        "test_num@108": "Compute Cores",
+        "validate_child_info@216": "Many-Argument Workhorses"
       },
       "shell/darwin-xnu/remote_build.sh": {
-        "die@18": "Parameter Forwarders"
+        "die@17": "Parameter Forwarders"
       },
       "shell/darwin-xnu/test.sh": {
-        "record_perf_data@13": "Parameter Forwarders"
+        "record_perf_data@12": "Parameter Forwarders"
       },
       "shell/darwin-xnu/xcrun_cache.sh": {
-        "CreateFile@73": "Parameter Forwarders"
+        "CreateFile@72": "Parameter Forwarders"
       }
     },
     "shell/freebsd-src": {
@@ -53128,9 +53128,9 @@
         "sigint_read_head@71": "I/O & Config Routines"
       },
       "shell/freebsd-src/dtest.sh": {
-        "gettag@13": "Compute Cores",
-        "runtest@23": "I/O & Config Routines",
-        "usage@3": "I/O & Config Routines"
+        "gettag@12": "Compute Cores",
+        "runtest@22": "I/O & Config Routines",
+        "usage@2": "I/O & Config Routines"
       },
       "shell/freebsd-src/echo_test.sh": {
         "append_c_output_body@48": "I/O & Config Routines",
@@ -53199,7 +53199,7 @@
         "recycle@50": "I/O & Config Routines"
       },
       "shell/freebsd-src/legacy_test.sh": {
-        "t@35": "Compute Cores"
+        "t@34": "Compute Cores"
       },
       "shell/freebsd-src/ln_test.sh": {
         "L_flag_body@46": "I/O & Config Routines",
@@ -53459,8 +53459,8 @@
         "no_arguments_head@43": "I/O & Config Routines"
       },
       "shell/freebsd-src/runulp.sh": {
-        "check@61": "State Mutators",
-        "t@22": "Compute Cores"
+        "check@60": "State Mutators",
+        "t@21": "Compute Cores"
       },
       "shell/freebsd-src/timeout_test.sh": {
         "atf_init_test_cases@205": "I/O & Config Routines",
@@ -53492,72 +53492,72 @@
     },
     "shell/freebsd_sysbuild": {
       "shell/freebsd_sysbuild/sysbuild.sh": {
-        "ports_make@179": "State Mutators",
-        "usage@134": "I/O & Config Routines"
+        "ports_make@178": "State Mutators",
+        "usage@133": "I/O & Config Routines"
       }
     },
     "shell/haiku": {
       "shell/haiku/HardwareChecker.sh": {
-        "check_all@323": "I/O & Config Routines",
-        "check_dmidecode@212": "I/O & Config Routines",
-        "check_haiku@249": "I/O & Config Routines",
-        "check_machine@235": "I/O & Config Routines",
-        "check_pci@89": "I/O & Config Routines",
-        "check_sender@311": "I/O & Config Routines",
-        "check_syslog@301": "I/O & Config Routines",
-        "check_usb@162": "I/O & Config Routines",
-        "check_utils@263": "I/O & Config Routines",
-        "detect_network@65": "I/O & Config Routines",
-        "do_notify@17": "State Mutators",
-        "start_fake_httpd@41": "I/O & Config Routines",
-        "try_install_packages@32": "I/O & Config Routines"
+        "check_all@322": "I/O & Config Routines",
+        "check_dmidecode@211": "I/O & Config Routines",
+        "check_haiku@248": "I/O & Config Routines",
+        "check_machine@234": "I/O & Config Routines",
+        "check_pci@88": "I/O & Config Routines",
+        "check_sender@310": "I/O & Config Routines",
+        "check_syslog@300": "I/O & Config Routines",
+        "check_usb@161": "I/O & Config Routines",
+        "check_utils@262": "I/O & Config Routines",
+        "detect_network@64": "I/O & Config Routines",
+        "do_notify@16": "State Mutators",
+        "start_fake_httpd@40": "I/O & Config Routines",
+        "try_install_packages@31": "I/O & Config Routines"
       },
       "shell/haiku/generate_ids_from_drivers.sh": {
-        "pciBsdEtherDriver@19": "Parameter Forwarders",
-        "pciBsdWlanDriver@29": "Many-Argument Workhorses",
-        "usbRalinkBsdDriver@42": "Parameter Forwarders"
+        "pciBsdEtherDriver@18": "Parameter Forwarders",
+        "pciBsdWlanDriver@28": "Many-Argument Workhorses",
+        "usbRalinkBsdDriver@41": "Parameter Forwarders"
       },
       "shell/haiku/install-wifi-firmwares.sh": {
-        "CleanTemporaryFiles@124": "I/O & Config Routines",
-        "CutAndInstallBroadcomFirmware@245": "I/O & Config Routines",
-        "DisplayAlert@42": "I/O & Config Routines",
-        "DownloadFileIfNotCached@92": "Compute Cores",
-        "InstallAllFirmwares@82": "I/O & Config Routines",
-        "InstallBroadcom43xx@193": "I/O & Config Routines",
-        "InstallIprowifi2200@167": "I/O & Config Routines",
-        "InstallIpw2100@146": "I/O & Config Routines",
-        "InstallMarvell88w8335@216": "I/O & Config Routines",
-        "MakeHPKG@315": "I/O & Config Routines",
-        "PostFirmwareInstallation@138": "I/O & Config Routines",
-        "PreFirmwareInstallation@131": "I/O & Config Routines",
-        "SetFirmwarePermissions@113": "Compute Cores",
-        "ViewLicenses@60": "I/O & Config Routines",
-        "makePackageInfo@277": "I/O & Config Routines"
+        "CleanTemporaryFiles@123": "I/O & Config Routines",
+        "CutAndInstallBroadcomFirmware@244": "I/O & Config Routines",
+        "DisplayAlert@41": "I/O & Config Routines",
+        "DownloadFileIfNotCached@91": "Compute Cores",
+        "InstallAllFirmwares@81": "I/O & Config Routines",
+        "InstallBroadcom43xx@192": "I/O & Config Routines",
+        "InstallIprowifi2200@166": "I/O & Config Routines",
+        "InstallIpw2100@145": "I/O & Config Routines",
+        "InstallMarvell88w8335@215": "I/O & Config Routines",
+        "MakeHPKG@314": "I/O & Config Routines",
+        "PostFirmwareInstallation@137": "I/O & Config Routines",
+        "PreFirmwareInstallation@130": "I/O & Config Routines",
+        "SetFirmwarePermissions@112": "Compute Cores",
+        "ViewLicenses@59": "I/O & Config Routines",
+        "makePackageInfo@276": "I/O & Config Routines"
       },
       "shell/haiku/leak_analyser.sh": {
-        "append_pattern@83": "Compute Cores"
+        "append_pattern@82": "Compute Cores"
       },
       "shell/haiku/mktable.sh": {
-        "dump_mime@3": "Compute Cores"
+        "dump_mime@2": "Compute Cores"
       }
     },
     "shell/illumos-gate": {
       "shell/illumos-gate/audio_clean.sh": {
-        "fail_msg@92": "Interface Declarations",
-        "msg@79": "Compute Cores"
+        "fail_msg@91": "Interface Declarations",
+        "msg@78": "Compute Cores"
       },
       "shell/illumos-gate/audit_warn.sh": {
-        "send_msg@39": "I/O & Config Routines"
+        "send_msg@38": "I/O & Config Routines"
       },
       "shell/illumos-gate/diff3.sh": {
-        "mktmpdir@37": "Interface Declarations"
+        "mktmpdir@36": "Interface Declarations"
       },
       "shell/illumos-gate/dircmp.sh": {
-        "dodiffs@48": "I/O & Config Routines"
+        "dodiffs@47": "I/O & Config Routines"
       },
       "shell/illumos-gate/exportfs.sh": {
-        "bad@61": "Interface Declarations",
-        "fixopts@41": "Compute Cores"
+        "bad@60": "Interface Declarations",
+        "fixopts@40": "Compute Cores"
       },
       "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": {
         "err_exit@23": "State Mutators"
@@ -53565,312 +53565,312 @@
     },
     "shell/kubernetes": {
       "shell/kubernetes/benchmark-dockerized.sh": {
-        "retry@22": "Compute Cores"
+        "retry@21": "Compute Cores"
       },
       "shell/kubernetes/build-image.sh": {
-        "cleanup@25": "Interface Declarations"
+        "cleanup@24": "Interface Declarations"
       },
       "shell/kubernetes/cluster__common.sh": {
-        "clear-kubeconfig@146": "Defensive Guards",
-        "create-kubeconfig@68": "Defensive Guards",
-        "download-release-binaries@527": "Defensive Guards",
-        "find-release-tars@332": "Defensive Guards",
-        "find-tar@306": "Compute Cores",
-        "gen-kube-basicauth@222": "I/O & Config Routines",
-        "gen-kube-bearertoken@254": "Interface Declarations",
-        "generate-etcd-cert@389": "Many-Argument Workhorses",
-        "get-kubeconfig-basicauth@180": "Defensive Guards",
-        "get-kubeconfig-bearertoken@237": "Defensive Guards",
-        "get-kubeconfig-user-basicauth@212": "State Mutators",
-        "load-or-gen-kube-basicauth@258": "Defensive Guards",
-        "popd@551": "State Mutators",
-        "pushd@544": "State Mutators",
-        "set_binary_version@289": "Compute Cores",
-        "verify-kube-binaries@509": "Interface Declarations",
-        "verify-release-tars@520": "Interface Declarations"
+        "clear-kubeconfig@145": "Defensive Guards",
+        "create-kubeconfig@67": "Defensive Guards",
+        "download-release-binaries@526": "Defensive Guards",
+        "find-release-tars@331": "Defensive Guards",
+        "find-tar@305": "Compute Cores",
+        "gen-kube-basicauth@221": "I/O & Config Routines",
+        "gen-kube-bearertoken@253": "Interface Declarations",
+        "generate-etcd-cert@388": "Many-Argument Workhorses",
+        "get-kubeconfig-basicauth@179": "Defensive Guards",
+        "get-kubeconfig-bearertoken@236": "Defensive Guards",
+        "get-kubeconfig-user-basicauth@211": "State Mutators",
+        "load-or-gen-kube-basicauth@257": "Defensive Guards",
+        "popd@550": "State Mutators",
+        "pushd@543": "State Mutators",
+        "set_binary_version@288": "Compute Cores",
+        "verify-kube-binaries@508": "Interface Declarations",
+        "verify-release-tars@519": "Interface Declarations"
       },
       "shell/kubernetes/common.sh": {
-        "__default_base_image@98": "Compute Cores",
-        "kube::build::clean@330": "I/O & Config Routines",
-        "kube::build::destroy_container@310": "Compute Cores",
-        "kube::build::docker_available_on_osx@197": "Compute Cores",
-        "kube::build::docker_delete_old_containers@273": "Defensive Guards",
-        "kube::build::docker_image_exists@260": "Parameter Forwarders",
-        "kube::build::ensure_docker_in_path@219": "Interface Declarations",
-        "kube::build::ensure_tar@227": "Defensive Guards",
-        "kube::build::get_docker_wrapped_binaries@124": "I/O & Config Routines",
-        "kube::build::has_docker@248": "I/O & Config Routines",
-        "kube::build::has_ip@252": "Interface Declarations",
-        "kube::build::is_docker_rootless@322": "Interface Declarations",
-        "kube::build::is_gnu_sed@215": "Interface Declarations",
-        "kube::build::is_osx@211": "Interface Declarations",
-        "kube::build::run_build_command@357": "State Mutators",
-        "kube::build::run_build_command_ex@367": "Defensive Guards",
-        "kube::build::setup_vars@148": "I/O & Config Routines",
-        "kube::build::short_hash@291": "Compute Cores",
-        "kube::build::verify_prereqs@168": "Defensive Guards"
+        "__default_base_image@97": "Compute Cores",
+        "kube::build::clean@329": "I/O & Config Routines",
+        "kube::build::destroy_container@309": "Compute Cores",
+        "kube::build::docker_available_on_osx@196": "Compute Cores",
+        "kube::build::docker_delete_old_containers@272": "Defensive Guards",
+        "kube::build::docker_image_exists@259": "Parameter Forwarders",
+        "kube::build::ensure_docker_in_path@218": "Interface Declarations",
+        "kube::build::ensure_tar@226": "Defensive Guards",
+        "kube::build::get_docker_wrapped_binaries@123": "I/O & Config Routines",
+        "kube::build::has_docker@247": "I/O & Config Routines",
+        "kube::build::has_ip@251": "Interface Declarations",
+        "kube::build::is_docker_rootless@321": "Interface Declarations",
+        "kube::build::is_gnu_sed@214": "Interface Declarations",
+        "kube::build::is_osx@210": "Interface Declarations",
+        "kube::build::run_build_command@356": "State Mutators",
+        "kube::build::run_build_command_ex@366": "Defensive Guards",
+        "kube::build::setup_vars@147": "I/O & Config Routines",
+        "kube::build::short_hash@290": "Compute Cores",
+        "kube::build::verify_prereqs@167": "Defensive Guards"
       },
       "shell/kubernetes/config-common.sh": {
-        "get-alias-range-size@111": "Compute Cores",
-        "get-cluster-ip-range@92": "Interface Declarations",
-        "get-master-disk-size@63": "Interface Declarations",
-        "get-master-root-disk-size@49": "Interface Declarations",
-        "get-master-size@29": "Interface Declarations",
-        "get-node-ip-range@74": "Defensive Guards",
-        "get-num-nodes@22": "I/O & Config Routines"
+        "get-alias-range-size@110": "Compute Cores",
+        "get-cluster-ip-range@91": "Interface Declarations",
+        "get-master-disk-size@62": "Interface Declarations",
+        "get-master-root-disk-size@48": "Interface Declarations",
+        "get-master-size@28": "Interface Declarations",
+        "get-node-ip-range@73": "Defensive Guards",
+        "get-num-nodes@21": "I/O & Config Routines"
       },
       "shell/kubernetes/configure-helper.sh": {
-        "addockeropt@1522": "Compute Cores",
-        "append-param-if-not-present@52": "Parameter Forwarders",
-        "append_or_replace_prefixed_line@645": "Defensive Guards",
-        "assemble-docker-flags@1565": "I/O & Config Routines",
-        "compute-master-manifest-variables@2122": "Defensive Guards",
-        "config-ip-firewall@150": "I/O & Config Routines",
-        "convert-manifest-params@34": "Compute Cores",
-        "copy-manifests@2598": "Compute Cores",
-        "create-dirs@216": "Defensive Guards",
-        "create-kube-scheduler-config@1424": "Interface Declarations",
-        "create-kubeconfig@1319": "Compute Cores",
-        "create-kubelet-kubeconfig@1352": "Defensive Guards",
-        "create-kubeproxy-user-kubeconfig@1402": "I/O & Config Routines",
-        "create-kubescheduler-policy-config@1433": "Interface Declarations",
-        "create-master-audit-policy@1131": "Many-Argument Workhorses",
-        "create-master-audit-webhook-config@1294": "Defensive Guards",
-        "create-master-auth@820": "I/O & Config Routines",
-        "create-master-etcd-apiserver-auth@1485": "Defensive Guards",
-        "create-master-etcd-auth@1476": "Defensive Guards",
-        "create-master-kubelet-auth@1393": "Defensive Guards",
-        "create-master-pki@704": "I/O & Config Routines",
-        "create-node-pki@672": "Defensive Guards",
-        "create-node-problem-detector-kubeconfig-from-kubelet@1470": "Interface Declarations",
-        "create-node-problem-detector-kubeconfig@1441": "Compute Cores",
-        "detect-cgroup-config@3169": "I/O & Config Routines",
-        "detect_host_info@3353": "I/O & Config Routines",
-        "disable_aufs@1539": "Interface Declarations",
-        "docker-installed@1512": "Interface Declarations",
-        "download-extra-addons@2549": "I/O & Config Routines",
-        "ensure-local-ssds-ephemeral-storage@473": "I/O & Config Routines",
-        "ensure-local-ssds@414": "Compute Cores",
-        "ensure-master-bootstrap-kubectl-auth@3219": "Defensive Guards",
-        "find-master-pd@591": "Interface Declarations",
-        "gce-metadata-fw-helper@129": "Defensive Guards",
-        "get-local-disk-num@227": "Defensive Guards",
-        "get-metadata-value@2575": "Defensive Guards",
-        "get-or-generate-uuid@266": "Compute Cores",
-        "gke-master-start@3099": "Defensive Guards",
-        "log-end@3483": "Parameter Forwarders",
-        "log-error@3440": "Parameter Forwarders",
-        "log-init@3389": "Parameter Forwarders",
-        "log-proto@3498": "Many-Argument Workhorses",
-        "log-start@3470": "Parameter Forwarders",
-        "log-trap-pop@3419": "Defensive Guards",
-        "log-trap-push@3408": "Defensive Guards",
-        "log-wrap@3453": "Parameter Forwarders",
-        "main@3531": "Defensive Guards",
-        "mount-ext@362": "Many-Argument Workhorses",
-        "mount-master-pd@605": "I/O & Config Routines",
-        "override-kubectl@3148": "I/O & Config Routines",
-        "override-pv-recycler@3174": "I/O & Config Routines",
-        "prepare-etcd-manifest@1865": "Many-Argument Workhorses",
-        "prepare-konnectivity-server-manifest@2023": "Many-Argument Workhorses",
-        "prepare-kube-proxy-manifest-variables@1761": "Defensive Guards",
-        "prepare-log-file@1747": "Defensive Guards",
-        "prepare-mounter-rootfs@2154": "I/O & Config Routines",
-        "reset-motd@3111": "I/O & Config Routines",
-        "safe-bind-mount@348": "Parameter Forwarders",
-        "safe-block-symlink@248": "Parameter Forwarders",
-        "safe-format-and-mount@301": "Parameter Forwarders",
-        "secure_random@98": "Compute Cores",
-        "set_docker_options_non_ubuntu@1546": "Defensive Guards",
-        "setup-addon-custom-yaml@2861": "Defensive Guards",
-        "setup-addon-manifests@2540": "Parameter Forwarders",
-        "setup-cloud-pvl-admission-manifest@3048": "Interface Declarations",
-        "setup-containerd@3228": "I/O & Config Routines",
-        "setup-coredns-manifest@2762": "Defensive Guards",
-        "setup-fluentd@2780": "Defensive Guards",
-        "setup-journald@527": "I/O & Config Routines",
-        "setup-konnectivity-agent-manifest@3034": "Defensive Guards",
-        "setup-kube-dns-manifest@2808": "Defensive Guards",
-        "setup-kubelet-dir@3082": "I/O & Config Routines",
-        "setup-logrotate@541": "I/O & Config Routines",
-        "setup-netd-manifest@2843": "Defensive Guards",
-        "setup-nodelocaldns-manifest@2832": "I/O & Config Routines",
-        "setup-os-params@64": "I/O & Config Routines",
-        "start-cloud-controller-manager@2320": "Defensive Guards",
-        "start-cluster-autoscaler@2495": "Defensive Guards",
-        "start-etcd-servers@1994": "Defensive Guards",
-        "start-fluentd-resource-update@2667": "I/O & Config Routines",
-        "start-konnectivity-server@2107": "I/O & Config Routines",
-        "start-kube-addons@2875": "Defensive Guards",
-        "start-kube-controller-manager@2204": "Defensive Guards",
-        "start-kube-proxy@1849": "Interface Declarations",
-        "start-kube-scheduler@2435": "Defensive Guards",
-        "start-kubelet@1638": "I/O & Config Routines",
-        "start-lb-controller@3054": "Defensive Guards",
-        "start-node-problem-detector@1693": "I/O & Config Routines",
-        "start-volumesnapshot-crd-and-controller@2706": "I/O & Config Routines",
-        "unique-uuid-bind-mount@321": "Compute Cores",
-        "update-container-runtime@2713": "Defensive Guards",
-        "update-daemon-set-prometheus-to-sd-parameters@2745": "Defensive Guards",
-        "update-event-exporter@2755": "Defensive Guards",
-        "update-legacy-addon-node-labels@2167": "Interface Declarations",
-        "update-node-journal@2723": "Defensive Guards",
-        "update-node-label@2182": "Parameter Forwarders",
-        "update-prometheus-to-sd-parameters@2733": "Defensive Guards",
-        "wait-for-apiserver-and-update-fluentd@2620": "Defensive Guards",
-        "wait-for-volumesnapshot-crd-and-controller@2673": "I/O & Config Routines",
-        "wait-till-apiserver-ready@3213": "Interface Declarations",
-        "write-pki-data@658": "Defensive Guards"
+        "addockeropt@1521": "Compute Cores",
+        "append-param-if-not-present@51": "Parameter Forwarders",
+        "append_or_replace_prefixed_line@644": "Defensive Guards",
+        "assemble-docker-flags@1564": "I/O & Config Routines",
+        "compute-master-manifest-variables@2121": "Defensive Guards",
+        "config-ip-firewall@149": "I/O & Config Routines",
+        "convert-manifest-params@33": "Compute Cores",
+        "copy-manifests@2597": "Compute Cores",
+        "create-dirs@215": "Defensive Guards",
+        "create-kube-scheduler-config@1423": "Interface Declarations",
+        "create-kubeconfig@1318": "Compute Cores",
+        "create-kubelet-kubeconfig@1351": "Defensive Guards",
+        "create-kubeproxy-user-kubeconfig@1401": "I/O & Config Routines",
+        "create-kubescheduler-policy-config@1432": "Interface Declarations",
+        "create-master-audit-policy@1130": "Many-Argument Workhorses",
+        "create-master-audit-webhook-config@1293": "Defensive Guards",
+        "create-master-auth@819": "I/O & Config Routines",
+        "create-master-etcd-apiserver-auth@1484": "Defensive Guards",
+        "create-master-etcd-auth@1475": "Defensive Guards",
+        "create-master-kubelet-auth@1392": "Defensive Guards",
+        "create-master-pki@703": "I/O & Config Routines",
+        "create-node-pki@671": "Defensive Guards",
+        "create-node-problem-detector-kubeconfig-from-kubelet@1469": "Interface Declarations",
+        "create-node-problem-detector-kubeconfig@1440": "Compute Cores",
+        "detect-cgroup-config@3168": "I/O & Config Routines",
+        "detect_host_info@3352": "I/O & Config Routines",
+        "disable_aufs@1538": "Interface Declarations",
+        "docker-installed@1511": "Interface Declarations",
+        "download-extra-addons@2548": "I/O & Config Routines",
+        "ensure-local-ssds-ephemeral-storage@472": "I/O & Config Routines",
+        "ensure-local-ssds@413": "Compute Cores",
+        "ensure-master-bootstrap-kubectl-auth@3218": "Defensive Guards",
+        "find-master-pd@590": "Interface Declarations",
+        "gce-metadata-fw-helper@128": "Defensive Guards",
+        "get-local-disk-num@226": "Defensive Guards",
+        "get-metadata-value@2574": "Defensive Guards",
+        "get-or-generate-uuid@265": "Compute Cores",
+        "gke-master-start@3098": "Defensive Guards",
+        "log-end@3482": "Parameter Forwarders",
+        "log-error@3439": "Parameter Forwarders",
+        "log-init@3388": "Parameter Forwarders",
+        "log-proto@3497": "Many-Argument Workhorses",
+        "log-start@3469": "Parameter Forwarders",
+        "log-trap-pop@3418": "Defensive Guards",
+        "log-trap-push@3407": "Defensive Guards",
+        "log-wrap@3452": "Parameter Forwarders",
+        "main@3530": "Defensive Guards",
+        "mount-ext@361": "Many-Argument Workhorses",
+        "mount-master-pd@604": "I/O & Config Routines",
+        "override-kubectl@3147": "I/O & Config Routines",
+        "override-pv-recycler@3173": "I/O & Config Routines",
+        "prepare-etcd-manifest@1864": "Many-Argument Workhorses",
+        "prepare-konnectivity-server-manifest@2022": "Many-Argument Workhorses",
+        "prepare-kube-proxy-manifest-variables@1760": "Defensive Guards",
+        "prepare-log-file@1746": "Defensive Guards",
+        "prepare-mounter-rootfs@2153": "I/O & Config Routines",
+        "reset-motd@3110": "I/O & Config Routines",
+        "safe-bind-mount@347": "Parameter Forwarders",
+        "safe-block-symlink@247": "Parameter Forwarders",
+        "safe-format-and-mount@300": "Parameter Forwarders",
+        "secure_random@97": "Compute Cores",
+        "set_docker_options_non_ubuntu@1545": "Defensive Guards",
+        "setup-addon-custom-yaml@2860": "Defensive Guards",
+        "setup-addon-manifests@2539": "Parameter Forwarders",
+        "setup-cloud-pvl-admission-manifest@3047": "Interface Declarations",
+        "setup-containerd@3227": "I/O & Config Routines",
+        "setup-coredns-manifest@2761": "Defensive Guards",
+        "setup-fluentd@2779": "Defensive Guards",
+        "setup-journald@526": "I/O & Config Routines",
+        "setup-konnectivity-agent-manifest@3033": "Defensive Guards",
+        "setup-kube-dns-manifest@2807": "Defensive Guards",
+        "setup-kubelet-dir@3081": "I/O & Config Routines",
+        "setup-logrotate@540": "I/O & Config Routines",
+        "setup-netd-manifest@2842": "Defensive Guards",
+        "setup-nodelocaldns-manifest@2831": "I/O & Config Routines",
+        "setup-os-params@63": "I/O & Config Routines",
+        "start-cloud-controller-manager@2319": "Defensive Guards",
+        "start-cluster-autoscaler@2494": "Defensive Guards",
+        "start-etcd-servers@1993": "Defensive Guards",
+        "start-fluentd-resource-update@2666": "I/O & Config Routines",
+        "start-konnectivity-server@2106": "I/O & Config Routines",
+        "start-kube-addons@2874": "Defensive Guards",
+        "start-kube-controller-manager@2203": "Defensive Guards",
+        "start-kube-proxy@1848": "Interface Declarations",
+        "start-kube-scheduler@2434": "Defensive Guards",
+        "start-kubelet@1637": "I/O & Config Routines",
+        "start-lb-controller@3053": "Defensive Guards",
+        "start-node-problem-detector@1692": "I/O & Config Routines",
+        "start-volumesnapshot-crd-and-controller@2705": "I/O & Config Routines",
+        "unique-uuid-bind-mount@320": "Compute Cores",
+        "update-container-runtime@2712": "Defensive Guards",
+        "update-daemon-set-prometheus-to-sd-parameters@2744": "Defensive Guards",
+        "update-event-exporter@2754": "Defensive Guards",
+        "update-legacy-addon-node-labels@2166": "Interface Declarations",
+        "update-node-journal@2722": "Defensive Guards",
+        "update-node-label@2181": "Parameter Forwarders",
+        "update-prometheus-to-sd-parameters@2732": "Defensive Guards",
+        "wait-for-apiserver-and-update-fluentd@2619": "Defensive Guards",
+        "wait-for-volumesnapshot-crd-and-controller@2672": "I/O & Config Routines",
+        "wait-till-apiserver-ready@3212": "Interface Declarations",
+        "write-pki-data@657": "Defensive Guards"
       },
       "shell/kubernetes/etcd.sh": {
-        "kube::etcd::clean_etcd_dir@135": "Interface Declarations",
-        "kube::etcd::cleanup@141": "I/O & Config Routines",
-        "kube::etcd::install@146": "I/O & Config Routines",
-        "kube::etcd::scrape@112": "Interface Declarations",
-        "kube::etcd::start@76": "Defensive Guards",
-        "kube::etcd::start_scraping@96": "I/O & Config Routines",
-        "kube::etcd::stop@117": "Defensive Guards",
-        "kube::etcd::validate@28": "Defensive Guards",
-        "kube::etcd::version@72": "Parameter Forwarders"
+        "kube::etcd::clean_etcd_dir@134": "Interface Declarations",
+        "kube::etcd::cleanup@140": "I/O & Config Routines",
+        "kube::etcd::install@145": "I/O & Config Routines",
+        "kube::etcd::scrape@111": "Interface Declarations",
+        "kube::etcd::start@75": "Defensive Guards",
+        "kube::etcd::start_scraping@95": "I/O & Config Routines",
+        "kube::etcd::stop@116": "Defensive Guards",
+        "kube::etcd::validate@27": "Defensive Guards",
+        "kube::etcd::version@71": "Parameter Forwarders"
       },
       "shell/kubernetes/log-dump.sh": {
-        "copy-logs-from-node@124": "Compute Cores",
-        "detect_node_failures@655": "I/O & Config Routines",
-        "dump_masters@371": "I/O & Config Routines",
-        "dump_nodes@418": "Defensive Guards",
-        "dump_nodes_with_logexporter@528": "I/O & Config Routines",
-        "export-windows-docker-event-log@248": "Compute Cores",
-        "export-windows-docker-images-list@267": "Compute Cores",
-        "find_non_logexported_nodes@513": "Compute Cores",
-        "log-dump-ssh@109": "Parameter Forwarders",
-        "main@689": "I/O & Config Routines",
-        "print-deprecation-note@74": "Interface Declarations",
-        "run-in-docker-container@364": "Parameter Forwarders",
-        "save-logs-windows@342": "Compute Cores",
-        "save-logs@163": "Many-Argument Workhorses",
-        "save-windows-logs-via-diagnostics-tool@285": "Compute Cores",
-        "save-windows-logs-via-ssh@309": "Compute Cores",
-        "setup@84": "Defensive Guards"
+        "copy-logs-from-node@123": "Compute Cores",
+        "detect_node_failures@654": "I/O & Config Routines",
+        "dump_masters@370": "I/O & Config Routines",
+        "dump_nodes@417": "Defensive Guards",
+        "dump_nodes_with_logexporter@527": "I/O & Config Routines",
+        "export-windows-docker-event-log@247": "Compute Cores",
+        "export-windows-docker-images-list@266": "Compute Cores",
+        "find_non_logexported_nodes@512": "Compute Cores",
+        "log-dump-ssh@108": "Parameter Forwarders",
+        "main@688": "I/O & Config Routines",
+        "print-deprecation-note@73": "Interface Declarations",
+        "run-in-docker-container@363": "Parameter Forwarders",
+        "save-logs-windows@341": "Compute Cores",
+        "save-logs@162": "Many-Argument Workhorses",
+        "save-windows-logs-via-diagnostics-tool@284": "Compute Cores",
+        "save-windows-logs-via-ssh@308": "Compute Cores",
+        "setup@83": "Defensive Guards"
       },
       "shell/kubernetes/node-helper.sh": {
-        "create-windows-node-instance-template@54": "Parameter Forwarders",
-        "get-windows-node-instance-metadata-from-file@19": "I/O & Config Routines",
-        "get-windows-node-instance-metadata@37": "I/O & Config Routines"
+        "create-windows-node-instance-template@53": "Parameter Forwarders",
+        "get-windows-node-instance-metadata-from-file@18": "I/O & Config Routines",
+        "get-windows-node-instance-metadata@36": "I/O & Config Routines"
       },
       "shell/kubernetes/pre-existing__util.sh": {
-        "create-certs@43": "I/O & Config Routines",
-        "detect-project@26": "Defensive Guards"
+        "create-certs@42": "I/O & Config Routines",
+        "detect-project@25": "Defensive Guards"
       },
       "shell/kubernetes/release.sh": {
-        "kube::release::build_conformance_image@266": "Many-Argument Workhorses",
-        "kube::release::build_server_images@175": "I/O & Config Routines",
-        "kube::release::clean_cruft@36": "Interface Declarations",
-        "kube::release::create_docker_images_for_server@288": "Compute Cores",
-        "kube::release::create_tarball@543": "Parameter Forwarders",
-        "kube::release::md5@250": "Compute Cores",
-        "kube::release::package_client_tarballs@83": "I/O & Config Routines",
-        "kube::release::package_final_tarball@497": "I/O & Config Routines",
-        "kube::release::package_kube_manifests_tarball@386": "I/O & Config Routines",
-        "kube::release::package_node_tarballs@125": "I/O & Config Routines",
-        "kube::release::package_server_tarballs@204": "I/O & Config Routines",
-        "kube::release::package_src_tarball@63": "Interface Declarations",
-        "kube::release::package_tarballs@43": "I/O & Config Routines",
-        "kube::release::package_test_platform_tarballs@425": "I/O & Config Routines",
-        "kube::release::package_test_tarballs@468": "I/O & Config Routines",
-        "kube::release::sha1@258": "Parameter Forwarders"
+        "kube::release::build_conformance_image@265": "Many-Argument Workhorses",
+        "kube::release::build_server_images@174": "I/O & Config Routines",
+        "kube::release::clean_cruft@35": "Interface Declarations",
+        "kube::release::create_docker_images_for_server@287": "Compute Cores",
+        "kube::release::create_tarball@542": "Parameter Forwarders",
+        "kube::release::md5@249": "Compute Cores",
+        "kube::release::package_client_tarballs@82": "I/O & Config Routines",
+        "kube::release::package_final_tarball@496": "I/O & Config Routines",
+        "kube::release::package_kube_manifests_tarball@385": "I/O & Config Routines",
+        "kube::release::package_node_tarballs@124": "I/O & Config Routines",
+        "kube::release::package_server_tarballs@203": "I/O & Config Routines",
+        "kube::release::package_src_tarball@62": "Interface Declarations",
+        "kube::release::package_tarballs@42": "I/O & Config Routines",
+        "kube::release::package_test_platform_tarballs@424": "I/O & Config Routines",
+        "kube::release::package_test_tarballs@467": "I/O & Config Routines",
+        "kube::release::sha1@257": "Parameter Forwarders"
       },
       "shell/kubernetes/skeleton__util.sh": {
-        "detect-master@21": "Defensive Guards",
-        "detect-node-names@27": "I/O & Config Routines",
-        "detect-nodes@32": "I/O & Config Routines",
-        "detect-project@77": "I/O & Config Routines",
-        "kube-down@54": "I/O & Config Routines",
-        "kube-up@49": "I/O & Config Routines",
-        "prepare-e2e@73": "I/O & Config Routines",
-        "test-build-release@59": "I/O & Config Routines",
-        "test-setup@64": "I/O & Config Routines",
-        "test-teardown@69": "I/O & Config Routines",
-        "validate-cluster@42": "I/O & Config Routines",
-        "verify-prereqs@37": "I/O & Config Routines"
+        "detect-master@20": "Defensive Guards",
+        "detect-node-names@26": "I/O & Config Routines",
+        "detect-nodes@31": "I/O & Config Routines",
+        "detect-project@76": "I/O & Config Routines",
+        "kube-down@53": "I/O & Config Routines",
+        "kube-up@48": "I/O & Config Routines",
+        "prepare-e2e@72": "I/O & Config Routines",
+        "test-build-release@58": "I/O & Config Routines",
+        "test-setup@63": "I/O & Config Routines",
+        "test-teardown@68": "I/O & Config Routines",
+        "validate-cluster@41": "I/O & Config Routines",
+        "verify-prereqs@36": "I/O & Config Routines"
       },
       "shell/kubernetes/stage-upload.sh": {
-        "cleanup@42": "Interface Declarations"
+        "cleanup@41": "Interface Declarations"
       }
     },
     "shell/linux": {
       "shell/linux/deflate_xip_data.sh": {
-        "sym_val@29": "Parameter Forwarders"
+        "sym_val@28": "Parameter Forwarders"
       },
       "shell/linux/kasan-offsets.sh": {
-        "print_kasan_offset@6": "State Mutators"
+        "print_kasan_offset@5": "State Mutators"
       },
       "shell/linux/prom_init_check.sh": {
-        "check_section@41": "Defensive Guards",
-        "has_renamed_memintrinsics@16": "I/O & Config Routines"
+        "check_section@40": "Defensive Guards",
+        "has_renamed_memintrinsics@15": "I/O & Config Routines"
       }
     },
     "shell/moby": {
       "shell/moby/check-config.sh": {
-        "check_command@113": "Defensive Guards",
-        "check_device@122": "Compute Cores",
-        "check_flag@95": "Compute Cores",
-        "check_flags@106": "Parameter Forwarders",
-        "check_limit_over@408": "Compute Cores",
-        "check_sysctl@131": "Compute Cores",
-        "color@47": "Compute Cores",
-        "is_set@37": "Parameter Forwarders",
-        "is_set_as_module@43": "State Mutators",
-        "is_set_in_kernel@40": "State Mutators",
-        "wrap_bad@88": "State Mutators",
-        "wrap_color@76": "State Mutators",
-        "wrap_good@85": "State Mutators",
-        "wrap_warning@91": "State Mutators"
+        "check_command@112": "Defensive Guards",
+        "check_device@121": "Compute Cores",
+        "check_flag@94": "Compute Cores",
+        "check_flags@105": "Parameter Forwarders",
+        "check_limit_over@407": "Compute Cores",
+        "check_sysctl@130": "Compute Cores",
+        "color@46": "Compute Cores",
+        "is_set@36": "Parameter Forwarders",
+        "is_set_as_module@42": "State Mutators",
+        "is_set_in_kernel@39": "State Mutators",
+        "wrap_bad@87": "State Mutators",
+        "wrap_color@75": "State Mutators",
+        "wrap_good@84": "State Mutators",
+        "wrap_warning@90": "State Mutators"
       },
       "shell/moby/dockerd-rootless-setuptool.sh": {
-        "ERROR@19": "State Mutators",
-        "INFO@11": "State Mutators",
-        "WARNING@15": "State Mutators",
-        "cli_ctx_create@407": "State Mutators",
-        "cli_ctx_exists@402": "State Mutators",
-        "cli_ctx_rm@419": "Parameter Forwarders",
-        "cli_ctx_use@414": "State Mutators",
-        "cmd_entrypoint_check@306": "I/O & Config Routines",
-        "cmd_entrypoint_install@425": "I/O & Config Routines",
-        "cmd_entrypoint_nsenter@313": "Parameter Forwarders",
-        "cmd_entrypoint_uninstall@472": "I/O & Config Routines",
-        "init@44": "I/O & Config Routines",
-        "install_nonsystemd@395": "I/O & Config Routines",
-        "install_systemd@330": "I/O & Config Routines",
-        "show_systemd_error@319": "Interface Declarations",
-        "usage@506": "I/O & Config Routines"
+        "ERROR@18": "State Mutators",
+        "INFO@10": "State Mutators",
+        "WARNING@14": "State Mutators",
+        "cli_ctx_create@406": "State Mutators",
+        "cli_ctx_exists@401": "State Mutators",
+        "cli_ctx_rm@418": "Parameter Forwarders",
+        "cli_ctx_use@413": "State Mutators",
+        "cmd_entrypoint_check@305": "I/O & Config Routines",
+        "cmd_entrypoint_install@424": "I/O & Config Routines",
+        "cmd_entrypoint_nsenter@312": "Parameter Forwarders",
+        "cmd_entrypoint_uninstall@471": "I/O & Config Routines",
+        "init@43": "I/O & Config Routines",
+        "install_nonsystemd@394": "I/O & Config Routines",
+        "install_systemd@329": "I/O & Config Routines",
+        "show_systemd_error@318": "Interface Declarations",
+        "usage@505": "I/O & Config Routines"
       },
       "shell/moby/dockerd-rootless.sh": {
-        "mount_directory@64": "Defensive Guards"
+        "mount_directory@63": "Defensive Guards"
       },
       "shell/moby/dockerize-disk.sh": {
-        "cleanup@37": "I/O & Config Routines",
-        "usage@9": "Interface Declarations"
+        "cleanup@36": "I/O & Config Routines",
+        "usage@8": "Interface Declarations"
       },
       "shell/moby/download-frozen-image-v2.sh": {
-        "fetch_blob@64": "Parameter Forwarders",
-        "get_target_arch@196": "I/O & Config Routines",
-        "get_target_variant@258": "Defensive Guards",
-        "handle_single_manifest_v2@83": "Compute Cores",
-        "usage@31": "Parameter Forwarders"
+        "fetch_blob@63": "Parameter Forwarders",
+        "get_target_arch@195": "I/O & Config Routines",
+        "get_target_variant@257": "Defensive Guards",
+        "handle_single_manifest_v2@82": "Compute Cores",
+        "usage@30": "Parameter Forwarders"
       },
       "shell/moby/e2e-run.sh": {
-        "run_test_integration@13": "I/O & Config Routines",
-        "run_test_integration_legacy_suites@29": "I/O & Config Routines",
-        "run_test_integration_suites@18": "Interface Declarations",
-        "test_env@39": "I/O & Config Routines"
+        "run_test_integration@12": "I/O & Config Routines",
+        "run_test_integration_legacy_suites@28": "I/O & Config Routines",
+        "run_test_integration_suites@17": "Interface Declarations",
+        "test_env@38": "I/O & Config Routines"
       },
       "shell/moby/generate-swagger-api.sh": {
-        "generate_model@8": "Parameter Forwarders"
+        "generate_model@7": "Parameter Forwarders"
       },
       "shell/moby/support.sh": {
-        "check_ip_overlap@39": "Compute Cores",
-        "die@29": "Parameter Forwarders",
-        "echo_and_run@34": "State Mutators"
+        "check_ip_overlap@38": "Compute Cores",
+        "die@28": "Parameter Forwarders",
+        "echo_and_run@33": "State Mutators"
       }
     },
     "shell/reactos": {
@@ -53878,90 +53878,90 @@
         "changed_files@10": "Defensive Guards"
       },
       "shell/reactos/configure.sh": {
-        "usage@13": "Interface Declarations"
+        "usage@12": "Interface Declarations"
       },
       "shell/reactos/do_code_format.sh": {
-        "usage@9": "I/O & Config Routines",
-        "version@4": "I/O & Config Routines"
+        "usage@8": "I/O & Config Routines",
+        "version@3": "I/O & Config Routines"
       },
       "shell/reactos/remaster.sh": {
-        "choice@59": "Compute Cores",
-        "exit_script@40": "Defensive Guards"
+        "choice@58": "Compute Cores",
+        "exit_script@39": "Defensive Guards"
       }
     },
     "shell/serenity": {
       "shell/serenity/BuildFuzzers.sh": {
-        "die@10": "Parameter Forwarders",
-        "pick_clang@15": "Defensive Guards"
+        "die@9": "Parameter Forwarders",
+        "pick_clang@14": "Defensive Guards"
       },
       "shell/serenity/ClassiCube__package.sh": {
-        "install@24": "Interface Declarations"
+        "install@23": "Interface Declarations"
       },
       "shell/serenity/FAudio__package.sh": {
-        "build@23": "I/O & Config Routines",
-        "configure@19": "Interface Declarations",
-        "install@27": "I/O & Config Routines"
+        "build@22": "I/O & Config Routines",
+        "configure@18": "Interface Declarations",
+        "install@26": "I/O & Config Routines"
       },
       "shell/serenity/OpenJDK__package.sh": {
-        "build@51": "I/O & Config Routines",
-        "configure@16": "I/O & Config Routines",
-        "install@55": "Interface Declarations"
+        "build@50": "I/O & Config Routines",
+        "configure@15": "I/O & Config Routines",
+        "install@54": "Interface Declarations"
       },
       "shell/serenity/RISCVEmu__package.sh": {
-        "build@8": "I/O & Config Routines",
-        "install@12": "Interface Declarations"
+        "build@7": "I/O & Config Routines",
+        "install@11": "Interface Declarations"
       },
       "shell/serenity/RetroArch__package.sh": {
-        "post_install@30": "I/O & Config Routines"
+        "post_install@29": "I/O & Config Routines"
       },
       "shell/serenity/SDL2__package.sh": {
-        "build@24": "Interface Declarations",
-        "configure@18": "Interface Declarations",
-        "install@29": "Interface Declarations"
+        "build@23": "Interface Declarations",
+        "configure@17": "Interface Declarations",
+        "install@28": "Interface Declarations"
       },
       "shell/serenity/SDL2_image__package.sh": {
-        "build@25": "I/O & Config Routines",
-        "configure@14": "I/O & Config Routines"
+        "build@24": "I/O & Config Routines",
+        "configure@13": "I/O & Config Routines"
       },
       "shell/serenity/SDL2_mixer__package.sh": {
-        "build@32": "I/O & Config Routines",
-        "configure@16": "Interface Declarations",
-        "post_configure@28": "I/O & Config Routines"
+        "build@31": "I/O & Config Routines",
+        "configure@15": "Interface Declarations",
+        "post_configure@27": "I/O & Config Routines"
       },
       "shell/serenity/SDL2_sound__package.sh": {
-        "configure@13": "I/O & Config Routines",
-        "install@17": "I/O & Config Routines"
+        "configure@12": "I/O & Config Routines",
+        "install@16": "I/O & Config Routines"
       },
       "shell/serenity/SDL2_ttf__package.sh": {
-        "configure@13": "Interface Declarations"
+        "configure@12": "Interface Declarations"
       },
       "shell/serenity/SDLPoP__package.sh": {
-        "configure@22": "I/O & Config Routines",
-        "install@26": "Interface Declarations"
+        "configure@21": "I/O & Config Routines",
+        "install@25": "Interface Declarations"
       },
       "shell/serenity/builtin.sh": {
-        "__complete_job_spec@22": "Compute Cores",
-        "_complete_cd@82": "State Mutators",
-        "_complete_kill@74": "State Mutators",
-        "_complete_unalias@3": "Compute Cores"
+        "__complete_job_spec@21": "Compute Cores",
+        "_complete_cd@81": "State Mutators",
+        "_complete_kill@73": "State Mutators",
+        "_complete_unalias@2": "Compute Cores"
       },
       "shell/serenity/generate_manpages.sh": {
-        "Anonymous_Block_[Truncated]@23": "I/O & Config Routines",
-        "exit_for_error@11": "I/O & Config Routines"
+        "Anonymous_Block_[Truncated]@22": "I/O & Config Routines",
+        "exit_for_error@10": "I/O & Config Routines"
       },
       "shell/serenity/install.sh": {
-        "install_llvm_key@22": "Interface Declarations"
+        "install_llvm_key@21": "Interface Declarations"
       },
       "shell/serenity/package.sh": {
-        "configure@15": "I/O & Config Routines",
-        "install@19": "Interface Declarations"
+        "configure@14": "I/O & Config Routines",
+        "install@18": "Interface Declarations"
       }
     },
     "shell/sqlite": {
       "shell/sqlite/mkdist.sh": {
-        "die@25": "Parameter Forwarders",
-        "fcp@162": "Parameter Forwarders",
-        "scc@167": "State Mutators"
+        "die@24": "Parameter Forwarders",
+        "fcp@161": "Parameter Forwarders",
+        "scc@166": "State Mutators"
       }
     },
     "solidity/openzeppelin": {
@@ -65911,7 +65911,7 @@
         "upper@56": "Generic / Templated Code"
       },
       "zig/tigerbeetle/download.sh": {
-        "checksum_valid@51": "Defensive Guards"
+        "checksum_valid@50": "Defensive Guards"
       },
       "zig/tigerbeetle/download.win.ps1": {
         "checksum_valid@30": "Parameter Forwarders"

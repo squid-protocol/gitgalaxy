@@ -229,6 +229,10 @@ class Prism:
         # segment in the generic `standard_block` family -- see
         # _generic_family_pattern. Every other language keeps REGEX_MATRIX.
         self.CPP_LITERAL_MASK_PATTERN = CPP_LITERAL_MASK_PATTERN
+        # #9443: PHP also has `#` line comments (`#[` is an attribute, not one).
+        self.PHP_COMMENT_PATTERN = re.compile(
+            rf"{self.LITERAL_MASK_PATTERN}|(//[^\n]*|#(?!\[)[^\n]*|/\*.*?\*/)", re.S | re.M
+        )
         self.CPP_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
             literal_pattern=self.CPP_LITERAL_MASK_PATTERN
         )
@@ -972,6 +976,8 @@ class Prism:
             lua_pattern = self.LUA_REGEX_MATRIX.get(family)
             if lua_pattern is not None:
                 return lua_pattern
+        if lang_id == "php" and family == "standard_block":
+            return self.PHP_COMMENT_PATTERN
         return (self.SPLICE_REGEX_MATRIX if splice else self.REGEX_MATRIX).get(family)
 
     def _compile_lua_matrix(self) -> dict[str, re.Pattern]:

@@ -229,6 +229,11 @@ class Prism:
         self.CPP_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
             literal_pattern=self.CPP_LITERAL_MASK_PATTERN
         )
+        # #9449: Lua's leveled long comments (`--[=[ ... ]=]`, any level) close only on the
+        # same level, which the shared `multi_style_dash` fixed delimiters cannot express.
+        # Same group contract as REGEX_MATRIX (group 1 shield, group 2 comment); selected in
+        # `_generic_family_pattern`, so the code and positional comment streams agree.
+        self.LUA_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_lua_matrix()
 
         # #697: _strip_single_line_comments() used to hardcode `#|--|;|//`
         # regardless of what a given family's real delimiters are. #1193:
@@ -954,7 +959,27 @@ class Prism:
             cpp_pattern = self.CPP_REGEX_MATRIX.get(family)
             if cpp_pattern is not None:
                 return cpp_pattern
+        if lang_id == "lua" and family == "multi_style_dash":
+            lua_pattern = self.LUA_REGEX_MATRIX.get(family)
+            if lua_pattern is not None:
+                return lua_pattern
         return self.REGEX_MATRIX.get(family)
+
+    def _compile_lua_matrix(self) -> dict[str, re.Pattern]:
+        """#9449: Lua `multi_style_dash` pattern: shield, then a level-matched long comment
+        (`--[==[ ... ]==]`, the closer must repeat the opener's `=` run; no nesting), else a
+        `--` line comment. An unclosed long opener falls back to the line comment."""
+        if not self.LITERAL_MASK_PATTERN:
+            return {}
+        try:
+            pattern = re.compile(
+                rf"{self.LITERAL_MASK_PATTERN}|(--\[(=*)\[.*?\]\3\]|--[^\n]*)",
+                re.S | re.M,
+            )
+        except re.error as e:
+            self.logger.error(f"Regex compilation failed for lua long comments: {e}")
+            return {}
+        return {"multi_style_dash": pattern}
 
     def _compile_regex_matrix(self, literal_pattern: str | None = None) -> dict[str, re.Pattern]:
         """Safely pre-compiles the standard regex matrix based on dynamic config lengths."""

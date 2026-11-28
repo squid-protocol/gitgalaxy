@@ -124,6 +124,7 @@ def test_prism_shell_shebang_is_a_comment(prism_engine):
     assert "pipefail" in result["comment_stream"]
     assert "run" in result["code_stream"]
     assert result["coding_loc"] == 1
+    assert result["code_stream"].split("\n")[1] == "run"  # line numbers stay aligned
 
 
 # ==============================================================================

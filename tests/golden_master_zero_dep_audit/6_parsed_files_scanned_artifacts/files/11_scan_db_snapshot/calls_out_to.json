@@ -90415,7 +90415,7 @@
     },
     "fortran/wrf": {
       "fortran/wrf/cleanCMake.sh": {
-        "help@4": []
+        "help@5": []
       },
       "fortran/wrf/configure_reader.py": {
         "__init__@26": [],
@@ -91382,7 +91382,7 @@
         ]
       },
       "fortran/wrf/regtest.csh": {
-        "Anonymous_Block_[Truncated]@23": [
+        "Anonymous_Block_[Truncated]@24": [
           "xlf",
           "module",
           "endif",
@@ -91589,7 +91589,7 @@
         ]
       },
       "fortran/wrf/regtest_hwrf.csh": {
-        "Anonymous_Block_[Truncated]@44": [
+        "Anonymous_Block_[Truncated]@45": [
           "setenv",
           "endif",
           "unalias",
@@ -91728,7 +91728,7 @@
         ]
       },
       "fortran/wrf/regtest_nmmnest.csh": {
-        "Anonymous_Block_[Truncated]@45": [
+        "Anonymous_Block_[Truncated]@46": [
           "setenv",
           "endif",
           "unalias",
@@ -198954,31 +198954,31 @@
     },
     "shell/ansible": {
       "shell/ansible/ansible-galaxy__runme.sh": {
-        "f_ansible_galaxy_create_role_repo_post@53": [
+        "f_ansible_galaxy_create_role_repo_post@54": [
           "git",
           "touch",
           "mv"
         ],
-        "f_ansible_galaxy_create_role_repo_pre@35": [
+        "f_ansible_galaxy_create_role_repo_pre@36": [
           "ansible-galaxy",
           "git"
         ],
-        "f_ansible_galaxy_status@29": []
+        "f_ansible_galaxy_status@30": []
       },
       "shell/ansible/ansible-pull__runme.sh": {
-        "change_repo@29": [
+        "change_repo@30": [
           "date",
           "git"
         ],
-        "no_change_tests@37": [
+        "no_change_tests@38": [
           "grep",
           "cat"
         ],
-        "pass_tests@46": [
+        "pass_tests@47": [
           "grep",
           "cat"
         ],
-        "pass_tests_multi@69": [
+        "pass_tests_multi@70": [
           "grep",
           "cat"
         ]
@@ -198992,12 +198992,12 @@
         "RUN@79": []
       },
       "shell/brew/brew": {
-        "export_homebrew_env_file@124": [
+        "export_homebrew_env_file@125": [
           "no",
           "ftp"
         ],
-        "quiet_cd@38": [],
-        "symlink_target_directory@42": [
+        "quiet_cd@39": [],
+        "symlink_target_directory@43": [
           "readlink",
           "quiet_cd",
           "pwd"
@@ -200153,48 +200153,48 @@
     },
     "shell/curl": {
       "shell/curl/cmp-pkg-config.sh": {
-        "sort_lists@8": [
+        "sort_lists@9": [
           "Libs",
           "tr",
           "sort"
         ]
       },
       "shell/curl/ech_tests.sh": {
-        "cli_test@146": [
+        "cli_test@147": [
           "mktemp",
           "timeout",
           "cat",
           "grep",
           "rm"
         ],
-        "fileage@126": [
+        "fileage@127": [
           "date"
         ],
-        "get_ech_configlist@188": [
+        "get_ech_configlist@189": [
           "dig",
           "grep",
           "sed"
         ],
-        "hostport2host@130": [],
-        "hostport2port@138": [],
-        "whenisitagain@122": []
+        "hostport2host@131": [],
+        "hostport2port@139": [],
+        "whenisitagain@123": []
       },
       "shell/curl/initscript.sh": {
-        "CLcommand@25": [],
-        "action_needed@120": [],
-        "canonicalize_path@137": [
+        "CLcommand@26": [],
+        "action_needed@121": [],
+        "canonicalize_path@138": [
           "expr",
           "pwd"
         ],
-        "db2_name@240": [
+        "db2_name@241": [
           "basename",
           "tr",
           "sed"
         ],
-        "get_make_vars@280": [
+        "get_make_vars@281": [
           "sed"
         ],
-        "make_module@172": [
+        "make_module@173": [
           "action_needed",
           "dirname",
           "canonicalize_path",
@@ -200202,18 +200202,18 @@
           "CLcommand",
           "rm"
         ],
-        "setenv@30": [],
-        "versioned_copy@260": [
+        "setenv@31": [],
+        "versioned_copy@261": [
           "sed"
         ]
       },
       "shell/curl/make-include.sh": {
-        "copy_hfile@56": [
+        "copy_hfile@57": [
           "sed"
         ]
       },
       "shell/curl/make-tests.sh": {
-        "build_all_programs@36": [
+        "build_all_programs@37": [
           "pwd",
           "db2_name",
           "sed",
@@ -200223,46 +200223,46 @@
         ]
       },
       "shell/curl/test.sh": {
-        "runresults@22": [
+        "runresults@23": [
           "file"
         ]
       }
     },
     "shell/darwin-xnu": {
       "shell/darwin-xnu/MPMMtest_run.sh": {
-        "is_64_bit_env@8": []
+        "is_64_bit_env@9": []
       },
       "shell/darwin-xnu/make_posix_availability.sh": {
-        "usage@24": []
+        "usage@25": []
       },
       "shell/darwin-xnu/make_symbol_aliasing.sh": {
-        "usage@24": []
+        "usage@25": []
       },
       "shell/darwin-xnu/persona_test_run_src.sh": {
-        "bail@53": [],
-        "check_for_persona_support@35": [],
-        "check_return@68": [
+        "bail@54": [],
+        "check_for_persona_support@36": [],
+        "check_return@69": [
           "bail"
         ],
-        "create_persona@346": [
+        "create_persona@347": [
           "bail",
           "check_return",
           "cat",
           "test_num",
           "get_persona_info"
         ],
-        "destroy_persona@431": [
+        "destroy_persona@432": [
           "check_return"
         ],
-        "expect_failure@89": [
+        "expect_failure@90": [
           "bail"
         ],
-        "get_created_id@333": [
+        "get_created_id@334": [
           "cat",
           "grep",
           "sed"
         ],
-        "get_persona_info@139": [
+        "get_persona_info@140": [
           "check_return",
           "cat",
           "grep",
@@ -200271,16 +200271,16 @@
           "test_num",
           "bail"
         ],
-        "spawn_child@272": [
+        "spawn_child@273": [
           "check_return",
           "get_persona_info",
           "validate_child_info",
           "expect_failure"
         ],
-        "test_num@108": [
+        "test_num@109": [
           "bail"
         ],
-        "validate_child_info@216": [
+        "validate_child_info@217": [
           "cat",
           "grep",
           "sed",
@@ -200289,13 +200289,13 @@
         ]
       },
       "shell/darwin-xnu/remote_build.sh": {
-        "die@17": []
+        "die@18": []
       },
       "shell/darwin-xnu/test.sh": {
-        "record_perf_data@12": []
+        "record_perf_data@13": []
       },
       "shell/darwin-xnu/xcrun_cache.sh": {
-        "CreateFile@72": [
+        "CreateFile@73": [
           "cmp",
           "rm",
           "mv"
@@ -200776,10 +200776,10 @@
         ]
       },
       "shell/freebsd-src/dtest.sh": {
-        "gettag@12": [
+        "gettag@13": [
           "basename"
         ],
-        "runtest@22": [
+        "runtest@23": [
           "gettag",
           "dtrace",
           "grep",
@@ -200788,7 +200788,7 @@
           "ksh",
           "head"
         ],
-        "usage@2": [
+        "usage@3": [
           "cat"
         ]
       },
@@ -201011,7 +201011,7 @@
         ]
       },
       "shell/freebsd-src/legacy_test.sh": {
-        "t@34": []
+        "t@35": []
       },
       "shell/freebsd-src/ln_test.sh": {
         "L_flag_body@46": [
@@ -201956,8 +201956,8 @@
         ]
       },
       "shell/freebsd-src/runulp.sh": {
-        "check@60": [],
-        "t@21": [
+        "check@61": [],
+        "t@22": [
           "grep",
           "awk"
         ]
@@ -202048,15 +202048,15 @@
     },
     "shell/freebsd_sysbuild": {
       "shell/freebsd_sysbuild/sysbuild.sh": {
-        "ports_make@178": [
+        "ports_make@179": [
           "make"
         ],
-        "usage@133": []
+        "usage@134": []
       }
     },
     "shell/haiku": {
       "shell/haiku/HardwareChecker.sh": {
-        "check_all@322": [
+        "check_all@323": [
           "do_notify",
           "check_pci",
           "check_usb",
@@ -202067,41 +202067,41 @@
           "check_haiku",
           "check_sender"
         ],
-        "check_dmidecode@211": [
+        "check_dmidecode@212": [
           "which",
           "ls",
           "dmidecode",
           "grep"
         ],
-        "check_haiku@248": [
+        "check_haiku@249": [
           "uname"
         ],
-        "check_machine@234": [],
-        "check_pci@88": [
+        "check_machine@235": [],
+        "check_pci@89": [
           "listdev"
         ],
-        "check_sender@310": [],
-        "check_syslog@300": [
+        "check_sender@311": [],
+        "check_syslog@301": [
           "cat"
         ],
-        "check_usb@161": [
+        "check_usb@162": [
           "listusb"
         ],
-        "check_utils@262": [
+        "check_utils@263": [
           "sysinfo",
           "listimage",
           "ifconfig",
           "pkgman"
         ],
-        "detect_network@64": [
+        "detect_network@65": [
           "ping",
           "alert",
           "start_fake_httpd"
         ],
-        "do_notify@16": [
+        "do_notify@17": [
           "notify"
         ],
-        "start_fake_httpd@40": [
+        "start_fake_httpd@41": [
           "finddir",
           "date",
           "open",
@@ -202110,27 +202110,27 @@
           "basename",
           "rm"
         ],
-        "try_install_packages@31": [
+        "try_install_packages@32": [
           "which",
           "pkgman",
           "alert"
         ]
       },
       "shell/haiku/generate_ids_from_drivers.sh": {
-        "pciBsdEtherDriver@18": [
+        "pciBsdEtherDriver@19": [
           "sed",
           "awk",
           "gcc",
           "uniq"
         ],
-        "pciBsdWlanDriver@28": [
+        "pciBsdWlanDriver@29": [
           "sed",
           "awk",
           "gcc",
           "sort",
           "uniq"
         ],
-        "usbRalinkBsdDriver@41": [
+        "usbRalinkBsdDriver@42": [
           "sed",
           "awk",
           "gcc",
@@ -202139,11 +202139,11 @@
         ]
       },
       "shell/haiku/install-wifi-firmwares.sh": {
-        "CleanTemporaryFiles@123": [
+        "CleanTemporaryFiles@124": [
           "rm",
           "mkdir"
         ],
-        "CutAndInstallBroadcomFirmware@244": [
+        "CutAndInstallBroadcomFirmware@245": [
           "DownloadFileIfNotCached",
           "cp",
           "b43-fwcutter",
@@ -202153,29 +202153,29 @@
           "touch",
           "rm"
         ],
-        "DisplayAlert@41": [
+        "DisplayAlert@42": [
           "ViewLicenses",
           "InstallAllFirmwares"
         ],
-        "DownloadFileIfNotCached@91": [
+        "DownloadFileIfNotCached@92": [
           "mkdir",
           "wget",
           "alert"
         ],
-        "InstallAllFirmwares@81": [
+        "InstallAllFirmwares@82": [
           "InstallIpw2100",
           "InstallIprowifi2200",
           "InstallBroadcom43xx",
           "InstallMarvell88w8335",
           "MakeHPKG"
         ],
-        "InstallBroadcom43xx@192": [
+        "InstallBroadcom43xx@193": [
           "PreFirmwareInstallation",
           "pkgman",
           "CutAndInstallBroadcomFirmware",
           "PostFirmwareInstallation"
         ],
-        "InstallIprowifi2200@166": [
+        "InstallIprowifi2200@167": [
           "PreFirmwareInstallation",
           "cp",
           "DownloadFileIfNotCached",
@@ -202185,7 +202185,7 @@
           "rm",
           "PostFirmwareInstallation"
         ],
-        "InstallIpw2100@145": [
+        "InstallIpw2100@146": [
           "PreFirmwareInstallation",
           "cp",
           "DownloadFileIfNotCached",
@@ -202194,7 +202194,7 @@
           "rm",
           "PostFirmwareInstallation"
         ],
-        "InstallMarvell88w8335@215": [
+        "InstallMarvell88w8335@216": [
           "PreFirmwareInstallation",
           "DownloadFileIfNotCached",
           "tar",
@@ -202202,59 +202202,59 @@
           "rm",
           "PostFirmwareInstallation"
         ],
-        "MakeHPKG@314": [
+        "MakeHPKG@315": [
           "makePackageInfo",
           "package",
           "mv",
           "rm"
         ],
-        "PostFirmwareInstallation@137": [
+        "PostFirmwareInstallation@138": [
           "SetFirmwarePermissions",
           "CleanTemporaryFiles"
         ],
-        "PreFirmwareInstallation@130": [
+        "PreFirmwareInstallation@131": [
           "mkdir"
         ],
-        "SetFirmwarePermissions@112": [
+        "SetFirmwarePermissions@113": [
           "chmod"
         ],
-        "ViewLicenses@59": [
+        "ViewLicenses@60": [
           "cat",
           "open"
         ],
-        "makePackageInfo@276": [
+        "makePackageInfo@277": [
           "cat"
         ]
       },
       "shell/haiku/leak_analyser.sh": {
-        "append_pattern@82": []
+        "append_pattern@83": []
       },
       "shell/haiku/mktable.sh": {
-        "dump_mime@2": []
+        "dump_mime@3": []
       }
     },
     "shell/illumos-gate": {
       "shell/illumos-gate/audio_clean.sh": {
-        "fail_msg@91": [
+        "fail_msg@92": [
           "msg"
         ],
-        "msg@78": []
+        "msg@79": []
       },
       "shell/illumos-gate/audit_warn.sh": {
-        "send_msg@38": []
+        "send_msg@39": []
       },
       "shell/illumos-gate/diff3.sh": {
-        "mktmpdir@36": []
+        "mktmpdir@37": []
       },
       "shell/illumos-gate/dircmp.sh": {
-        "dodiffs@47": [
+        "dodiffs@48": [
           "pr",
           "fsize2"
         ]
       },
       "shell/illumos-gate/exportfs.sh": {
-        "bad@60": [],
-        "fixopts@40": [
+        "bad@61": [],
+        "fixopts@41": [
           "ro",
           "rw"
         ]
@@ -202267,146 +202267,146 @@
     },
     "shell/kubernetes": {
       "shell/kubernetes/benchmark-dockerized.sh": {
-        "retry@21": [
+        "retry@22": [
           "sleep"
         ]
       },
       "shell/kubernetes/build-image.sh": {
-        "cleanup@24": [
+        "cleanup@25": [
           "rm"
         ]
       },
       "shell/kubernetes/cluster__common.sh": {
-        "clear-kubeconfig@145": [],
-        "create-kubeconfig@67": [
+        "clear-kubeconfig@146": [],
+        "create-kubeconfig@68": [
           "mkdir",
           "dirname",
           "touch"
         ],
-        "download-release-binaries@526": [],
-        "find-release-tars@331": [
+        "download-release-binaries@527": [],
+        "find-release-tars@332": [
           "cut",
           "find-tar"
         ],
-        "find-tar@305": [
+        "find-tar@306": [
           "ls",
           "head"
         ],
-        "gen-kube-basicauth@221": [
+        "gen-kube-basicauth@222": [
           "python3"
         ],
-        "gen-kube-bearertoken@253": [
+        "gen-kube-bearertoken@254": [
           "dd",
           "base64",
           "tr"
         ],
-        "generate-etcd-cert@388": [
+        "generate-etcd-cert@389": [
           "mkdir",
           "kube::util::ensure-cfssl",
           "cat",
           "base64",
           "gunzip"
         ],
-        "get-kubeconfig-basicauth@179": [
+        "get-kubeconfig-basicauth@180": [
           "get-kubeconfig-user-basicauth"
         ],
-        "get-kubeconfig-bearertoken@236": [],
-        "get-kubeconfig-user-basicauth@211": [],
-        "load-or-gen-kube-basicauth@257": [
+        "get-kubeconfig-bearertoken@237": [],
+        "get-kubeconfig-user-basicauth@212": [],
+        "load-or-gen-kube-basicauth@258": [
           "get-kubeconfig-basicauth",
           "gen-kube-basicauth"
         ],
-        "popd@550": [
+        "popd@551": [
           "command"
         ],
-        "pushd@543": [
+        "pushd@544": [
           "command"
         ],
-        "set_binary_version@288": [
+        "set_binary_version@289": [
           "curl"
         ],
-        "verify-kube-binaries@508": [
+        "verify-kube-binaries@509": [
           "download-release-binaries"
         ],
-        "verify-release-tars@519": [
+        "verify-release-tars@520": [
           "find-release-tars",
           "download-release-binaries"
         ]
       },
       "shell/kubernetes/common.sh": {
-        "__default_base_image@97": [
+        "__default_base_image@98": [
           "kube::golang::is_statically_linked"
         ],
-        "kube::build::clean@329": [
+        "kube::build::clean@330": [
           "kube::build::has_docker",
           "kube::build::docker_delete_old_containers",
           "kube::log::status",
           "chmod",
           "rm"
         ],
-        "kube::build::destroy_container@309": [],
-        "kube::build::docker_available_on_osx@196": [
+        "kube::build::destroy_container@310": [],
+        "kube::build::docker_available_on_osx@197": [
           "docker",
           "awk",
           "kube::log::status"
         ],
-        "kube::build::docker_delete_old_containers@272": [
+        "kube::build::docker_delete_old_containers@273": [
           "tail",
           "awk",
           "kube::log::status",
           "kube::build::destroy_container"
         ],
-        "kube::build::docker_image_exists@259": [
+        "kube::build::docker_image_exists@260": [
           "kube::log::error"
         ],
-        "kube::build::ensure_docker_in_path@218": [
+        "kube::build::ensure_docker_in_path@219": [
           "which",
           "kube::log::error"
         ],
-        "kube::build::ensure_tar@226": [
+        "kube::build::ensure_tar@227": [
           "which",
           "grep"
         ],
-        "kube::build::get_docker_wrapped_binaries@123": [],
-        "kube::build::has_docker@247": [
+        "kube::build::get_docker_wrapped_binaries@124": [],
+        "kube::build::has_docker@248": [
           "which"
         ],
-        "kube::build::has_ip@251": [
+        "kube::build::has_ip@252": [
           "which",
           "ip",
           "grep"
         ],
-        "kube::build::is_docker_rootless@321": [
+        "kube::build::is_docker_rootless@322": [
           "grep"
         ],
-        "kube::build::is_gnu_sed@214": [
+        "kube::build::is_gnu_sed@215": [
           "sed"
         ],
-        "kube::build::is_osx@210": [
+        "kube::build::is_osx@211": [
           "uname"
         ],
-        "kube::build::run_build_command@356": [
+        "kube::build::run_build_command@357": [
           "kube::log::status",
           "kube::build::run_build_command_ex"
         ],
-        "kube::build::run_build_command_ex@366": [
+        "kube::build::run_build_command_ex@367": [
           "kube::build::is_docker_rootless",
           "id",
           "kube::log::status",
           "cp",
           "kube::build::destroy_container"
         ],
-        "kube::build::setup_vars@147": [
+        "kube::build::setup_vars@148": [
           "git",
           "kube::build::short_hash"
         ],
-        "kube::build::short_hash@290": [
+        "kube::build::short_hash@291": [
           "kube::log::error",
           "which",
           "md5",
           "md5sum"
         ],
-        "kube::build::verify_prereqs@167": [
+        "kube::build::verify_prereqs@168": [
           "kube::log::status",
           "kube::build::ensure_tar",
           "kube::build::ensure_docker_in_path",
@@ -202421,37 +202421,37 @@
         ]
       },
       "shell/kubernetes/config-common.sh": {
-        "get-alias-range-size@110": [],
-        "get-cluster-ip-range@91": [
+        "get-alias-range-size@111": [],
+        "get-cluster-ip-range@92": [
           "get-num-nodes"
         ],
-        "get-master-disk-size@62": [
+        "get-master-disk-size@63": [
           "get-num-nodes"
         ],
-        "get-master-root-disk-size@48": [
+        "get-master-root-disk-size@49": [
           "get-num-nodes"
         ],
-        "get-master-size@28": [
+        "get-master-size@29": [
           "get-num-nodes"
         ],
-        "get-node-ip-range@73": [
+        "get-node-ip-range@74": [
           "get-num-nodes"
         ],
-        "get-num-nodes@21": []
+        "get-num-nodes@22": []
       },
       "shell/kubernetes/configure-helper.sh": {
-        "addockeropt@1521": [
+        "addockeropt@1522": [
           "cat"
         ],
-        "append-param-if-not-present@51": [],
-        "append_or_replace_prefixed_line@644": [
+        "append-param-if-not-present@52": [],
+        "append_or_replace_prefixed_line@645": [
           "dirname",
           "mktemp",
           "touch",
           "awk",
           "mv"
         ],
-        "assemble-docker-flags@1564": [
+        "assemble-docker-flags@1565": [
           "cat",
           "addockeropt",
           "disable_aufs",
@@ -202459,105 +202459,105 @@
           "mkdir",
           "systemctl"
         ],
-        "compute-master-manifest-variables@2121": [],
-        "config-ip-firewall@149": [
+        "compute-master-manifest-variables@2122": [],
+        "config-ip-firewall@150": [
           "sysctl",
           "iptables",
           "grep",
           "ip",
           "gce-metadata-fw-helper"
         ],
-        "convert-manifest-params@33": [],
-        "copy-manifests@2597": [
+        "convert-manifest-params@34": [],
+        "copy-manifests@2598": [
           "mkdir",
           "ls",
           "cp",
           "chown",
           "chmod"
         ],
-        "create-dirs@215": [
+        "create-dirs@216": [
           "mkdir"
         ],
-        "create-kube-scheduler-config@1423": [
+        "create-kube-scheduler-config@1424": [
           "mkdir",
           "cat"
         ],
-        "create-kubeconfig@1318": [
+        "create-kubeconfig@1319": [
           "mkdir",
           "gke-internal-create-kubeconfig",
           "cat"
         ],
-        "create-kubelet-kubeconfig@1351": [
+        "create-kubelet-kubeconfig@1352": [
           "cat",
           "get-metadata-value"
         ],
-        "create-kubeproxy-user-kubeconfig@1401": [
+        "create-kubeproxy-user-kubeconfig@1402": [
           "cat"
         ],
-        "create-kubescheduler-policy-config@1432": [
+        "create-kubescheduler-policy-config@1433": [
           "mkdir",
           "cat"
         ],
-        "create-master-audit-policy@1130": [
+        "create-master-audit-policy@1131": [
           "cat"
         ],
-        "create-master-audit-webhook-config@1293": [
+        "create-master-audit-webhook-config@1294": [
           "cat"
         ],
-        "create-master-auth@819": [
+        "create-master-auth@820": [
           "rm",
           "append_or_replace_prefixed_line",
           "create-kubeconfig",
           "secure_random",
           "cat"
         ],
-        "create-master-etcd-apiserver-auth@1484": [
+        "create-master-etcd-apiserver-auth@1485": [
           "base64",
           "gunzip"
         ],
-        "create-master-etcd-auth@1475": [
+        "create-master-etcd-auth@1476": [
           "base64",
           "gunzip"
         ],
-        "create-master-kubelet-auth@1392": [
+        "create-master-kubelet-auth@1393": [
           "create-kubelet-kubeconfig"
         ],
-        "create-master-pki@703": [
+        "create-master-pki@704": [
           "mkdir",
           "write-pki-data",
           "base64"
         ],
-        "create-node-pki@671": [
+        "create-node-pki@672": [
           "mkdir",
           "write-pki-data"
         ],
-        "create-node-problem-detector-kubeconfig-from-kubelet@1469": [
+        "create-node-problem-detector-kubeconfig-from-kubelet@1470": [
           "mkdir",
           "cp"
         ],
-        "create-node-problem-detector-kubeconfig@1440": [
+        "create-node-problem-detector-kubeconfig@1441": [
           "mkdir",
           "cat"
         ],
-        "detect-cgroup-config@3168": [
+        "detect-cgroup-config@3169": [
           "stat"
         ],
-        "detect_host_info@3352": [
+        "detect_host_info@3353": [
           "uname",
           "Linux"
         ],
-        "disable_aufs@1538": [
+        "disable_aufs@1539": [
           "lsmod",
           "grep",
           "modprobe"
         ],
-        "docker-installed@1511": [
+        "docker-installed@1512": [
           "systemctl"
         ],
-        "download-extra-addons@2548": [
+        "download-extra-addons@2549": [
           "mkdir"
         ],
-        "ensure-local-ssds-ephemeral-storage@472": [
+        "ensure-local-ssds-ephemeral-storage@473": [
           "lsblk",
           "mdadm",
           "safe-format-and-mount",
@@ -202567,7 +202567,7 @@
           "safe-bind-mount",
           "mkdir"
         ],
-        "ensure-local-ssds@413": [
+        "ensure-local-ssds@414": [
           "ensure-local-ssds-ephemeral-storage",
           "get-local-disk-num",
           "sed",
@@ -202575,60 +202575,60 @@
           "udevadm",
           "grep"
         ],
-        "ensure-master-bootstrap-kubectl-auth@3218": [
+        "ensure-master-bootstrap-kubectl-auth@3219": [
           "create-kubeconfig"
         ],
-        "find-master-pd@590": [
+        "find-master-pd@591": [
           "ls"
         ],
-        "gce-metadata-fw-helper@128": [
+        "gce-metadata-fw-helper@129": [
           "iptables"
         ],
-        "get-local-disk-num@226": [],
-        "get-metadata-value@2574": [
+        "get-local-disk-num@227": [],
+        "get-metadata-value@2575": [
           "curl"
         ],
-        "get-or-generate-uuid@265": [
+        "get-or-generate-uuid@266": [
           "touch",
           "chmod",
           "grep",
           "cut",
           "uuidgen"
         ],
-        "gke-master-start@3098": [
+        "gke-master-start@3099": [
           "gke-internal-master-start",
           "create-kubeconfig"
         ],
-        "log-end@3482": [
+        "log-end@3483": [
           "log-proto",
           "log-trap-pop"
         ],
-        "log-error@3439": [
+        "log-error@3440": [
           "log-proto"
         ],
-        "log-init@3388": [
+        "log-init@3389": [
           "get-metadata-value",
           "hostname",
           "journalctl",
           "grep",
           "awk"
         ],
-        "log-proto@3497": [
+        "log-proto@3498": [
           "date",
           "awk"
         ],
-        "log-start@3469": [
+        "log-start@3470": [
           "log-trap-push",
           "log-proto"
         ],
-        "log-trap-pop@3418": [],
-        "log-trap-push@3407": [],
-        "log-wrap@3452": [
+        "log-trap-pop@3419": [],
+        "log-trap-push@3408": [],
+        "log-wrap@3453": [
           "log-trap-push",
           "log-proto",
           "log-trap-pop"
         ],
-        "main@3530": [
+        "main@3531": [
           "log-wrap",
           "log-start",
           "log-end",
@@ -202638,14 +202638,14 @@
           "chgrp",
           "chmod"
         ],
-        "mount-ext@361": [
+        "mount-ext@362": [
           "readlink",
           "cut",
           "safe-format-and-mount",
           "unique-uuid-bind-mount",
           "safe-block-symlink"
         ],
-        "mount-master-pd@604": [
+        "mount-master-pd@605": [
           "find-master-pd",
           "mkdir",
           "safe-format-and-mount",
@@ -202654,17 +202654,17 @@
           "chown",
           "chgrp"
         ],
-        "override-kubectl@3147": [
+        "override-kubectl@3148": [
           "env",
           "grep",
           "umask"
         ],
-        "override-pv-recycler@3173": [
+        "override-pv-recycler@3174": [
           "cat",
           "EOF",
           "sed"
         ],
-        "prepare-etcd-manifest@1864": [
+        "prepare-etcd-manifest@1865": [
           "hostname",
           "python3",
           "tr",
@@ -202674,7 +202674,7 @@
           "awk",
           "mv"
         ],
-        "prepare-konnectivity-server-manifest@2022": [
+        "prepare-konnectivity-server-manifest@2023": [
           "cp",
           "sed",
           "mkdir",
@@ -202682,7 +202682,7 @@
           "chmod",
           "mv"
         ],
-        "prepare-kube-proxy-manifest-variables@1760": [
+        "prepare-kube-proxy-manifest-variables@1761": [
           "cat",
           "uname",
           "cut",
@@ -202691,39 +202691,39 @@
           "modprobe",
           "sed"
         ],
-        "prepare-log-file@1746": [
+        "prepare-log-file@1747": [
           "touch",
           "chmod",
           "chown"
         ],
-        "prepare-mounter-rootfs@2153": [
+        "prepare-mounter-rootfs@2154": [
           "mount",
           "cp"
         ],
-        "reset-motd@3110": [
+        "reset-motd@3111": [
           "cut",
           "sed",
           "cat"
         ],
-        "safe-bind-mount@347": [
+        "safe-bind-mount@348": [
           "mkdir",
           "mount",
           "chmod"
         ],
-        "safe-block-symlink@247": [
+        "safe-block-symlink@248": [
           "mkdir",
           "get-or-generate-uuid",
           "ln",
           "chmod"
         ],
-        "safe-format-and-mount@300": [
+        "safe-format-and-mount@301": [
           "tune2fs",
           "mkfs.ext4",
           "mkdir",
           "mount",
           "chmod"
         ],
-        "secure_random@97": [
+        "secure_random@98": [
           "i",
           "uuidgen",
           "sha256sum",
@@ -202731,21 +202731,21 @@
           "xxd",
           "base64"
         ],
-        "set_docker_options_non_ubuntu@1545": [
+        "set_docker_options_non_ubuntu@1546": [
           "command",
           "lsb_release",
           "addockeropt"
         ],
-        "setup-addon-custom-yaml@2860": [
+        "setup-addon-custom-yaml@2861": [
           "cat"
         ],
-        "setup-addon-manifests@2539": [
+        "setup-addon-manifests@2540": [
           "copy-manifests"
         ],
-        "setup-cloud-pvl-admission-manifest@3047": [
+        "setup-cloud-pvl-admission-manifest@3048": [
           "sed"
         ],
-        "setup-containerd@3227": [
+        "setup-containerd@3228": [
           "mkdir",
           "dirname",
           "cat",
@@ -202754,55 +202754,55 @@
           "chmod",
           "systemctl"
         ],
-        "setup-coredns-manifest@2761": [
+        "setup-coredns-manifest@2762": [
           "setup-addon-manifests",
           "mv",
           "sed"
         ],
-        "setup-fluentd@2779": [
+        "setup-fluentd@2780": [
           "sed",
           "update-daemon-set-prometheus-to-sd-parameters",
           "start-fluentd-resource-update",
           "update-container-runtime",
           "update-node-journal"
         ],
-        "setup-journald@526": [
+        "setup-journald@527": [
           "cat",
           "systemctl"
         ],
-        "setup-konnectivity-agent-manifest@3033": [
+        "setup-konnectivity-agent-manifest@3034": [
           "sed"
         ],
-        "setup-kube-dns-manifest@2807": [
+        "setup-kube-dns-manifest@2808": [
           "setup-addon-manifests",
           "mv",
           "cat",
           "update-prometheus-to-sd-parameters",
           "sed"
         ],
-        "setup-kubelet-dir@3081": [
+        "setup-kubelet-dir@3082": [
           "mount",
           "mkdir"
         ],
-        "setup-logrotate@540": [
+        "setup-logrotate@541": [
           "mkdir",
           "cat"
         ],
-        "setup-netd-manifest@2842": [
+        "setup-netd-manifest@2843": [
           "mkdir",
           "touch",
           "cat"
         ],
-        "setup-nodelocaldns-manifest@2831": [
+        "setup-nodelocaldns-manifest@2832": [
           "setup-addon-manifests",
           "setup-addon-custom-yaml",
           "sed"
         ],
-        "setup-os-params@63": [
+        "setup-os-params@64": [
           "sysctl",
           "cat"
         ],
-        "start-cloud-controller-manager@2319": [
+        "start-cloud-controller-manager@2320": [
           "setup-addon-manifests",
           "create-kubeconfig",
           "prepare-log-file",
@@ -202813,27 +202813,27 @@
           "cp",
           "setup-cloud-pvl-admission-manifest"
         ],
-        "start-cluster-autoscaler@2494": [
+        "start-cluster-autoscaler@2495": [
           "setup-addon-manifests",
           "create-kubeconfig",
           "prepare-log-file",
           "sed",
           "cp"
         ],
-        "start-etcd-servers@1993": [
+        "start-etcd-servers@1994": [
           "rm",
           "chown",
           "prepare-log-file",
           "prepare-etcd-manifest"
         ],
-        "start-fluentd-resource-update@2666": [
+        "start-fluentd-resource-update@2667": [
           "wait-for-apiserver-and-update-fluentd"
         ],
-        "start-konnectivity-server@2106": [
+        "start-konnectivity-server@2107": [
           "prepare-log-file",
           "prepare-konnectivity-server-manifest"
         ],
-        "start-kube-addons@2874": [
+        "start-kube-addons@2875": [
           "create-kubeconfig",
           "prepare-log-file",
           "setup-addon-manifests",
@@ -202856,7 +202856,7 @@
           "download-extra-addons",
           "cp"
         ],
-        "start-kube-controller-manager@2203": [
+        "start-kube-controller-manager@2204": [
           "deploy-kube-controller-manager-via-kube-up",
           "create-kubeconfig",
           "prepare-log-file",
@@ -202865,12 +202865,12 @@
           "sed",
           "cp"
         ],
-        "start-kube-proxy@1848": [
+        "start-kube-proxy@1849": [
           "prepare-log-file",
           "prepare-kube-proxy-manifest-variables",
           "cp"
         ],
-        "start-kube-scheduler@2434": [
+        "start-kube-scheduler@2435": [
           "deploy-kube-scheduler-via-kube-up",
           "create-kubeconfig",
           "prepare-log-file",
@@ -202881,70 +202881,70 @@
           "sed",
           "cp"
         ],
-        "start-kubelet@1637": [
+        "start-kubelet@1638": [
           "cut",
           "cat",
           "systemctl"
         ],
-        "start-lb-controller@3053": [
+        "start-lb-controller@3054": [
           "setup-addon-manifests",
           "prepare-log-file",
           "create-kubeconfig",
           "cp",
           "sed"
         ],
-        "start-node-problem-detector@1692": [
+        "start-node-problem-detector@1693": [
           "cat",
           "systemctl"
         ],
-        "start-volumesnapshot-crd-and-controller@2705": [
+        "start-volumesnapshot-crd-and-controller@2706": [
           "wait-for-volumesnapshot-crd-and-controller"
         ],
-        "unique-uuid-bind-mount@320": [
+        "unique-uuid-bind-mount@321": [
           "udevadm",
           "find",
           "safe-bind-mount"
         ],
-        "update-container-runtime@2712": [
+        "update-container-runtime@2713": [
           "sed"
         ],
-        "update-daemon-set-prometheus-to-sd-parameters@2744": [
+        "update-daemon-set-prometheus-to-sd-parameters@2745": [
           "sed",
           "update-prometheus-to-sd-parameters"
         ],
-        "update-event-exporter@2754": [
+        "update-event-exporter@2755": [
           "sed"
         ],
-        "update-legacy-addon-node-labels@2166": [
+        "update-legacy-addon-node-labels@2167": [
           "kubectl",
           "sleep",
           "update-node-label"
         ],
-        "update-node-journal@2722": [
+        "update-node-journal@2723": [
           "sed"
         ],
-        "update-node-label@2181": [
+        "update-node-label@2182": [
           "kubectl",
           "sleep"
         ],
-        "update-prometheus-to-sd-parameters@2732": [
+        "update-prometheus-to-sd-parameters@2733": [
           "sed"
         ],
-        "wait-for-apiserver-and-update-fluentd@2619": [
+        "wait-for-apiserver-and-update-fluentd@2620": [
           "kubectl",
           "sleep",
           "cat"
         ],
-        "wait-for-volumesnapshot-crd-and-controller@2672": [
+        "wait-for-volumesnapshot-crd-and-controller@2673": [
           "kubectl",
           "sleep",
           "grep"
         ],
-        "wait-till-apiserver-ready@3212": [
+        "wait-till-apiserver-ready@3213": [
           "kubectl",
           "sleep"
         ],
-        "write-pki-data@657": [
+        "write-pki-data@658": [
           "rm",
           "umask",
           "base64",
@@ -202953,14 +202953,14 @@
         ]
       },
       "shell/kubernetes/etcd.sh": {
-        "kube::etcd::clean_etcd_dir@134": [
+        "kube::etcd::clean_etcd_dir@135": [
           "rm"
         ],
-        "kube::etcd::cleanup@140": [
+        "kube::etcd::cleanup@141": [
           "kube::etcd::stop",
           "kube::etcd::clean_etcd_dir"
         ],
-        "kube::etcd::install@145": [
+        "kube::etcd::install@146": [
           "kube::util::host_os",
           "kube::util::host_arch",
           "readlink",
@@ -202971,12 +202971,12 @@
           "rm",
           "tar"
         ],
-        "kube::etcd::scrape@111": [
+        "kube::etcd::scrape@112": [
           "curl",
           "mv",
           "date"
         ],
-        "kube::etcd::start@75": [
+        "kube::etcd::start@76": [
           "kube::etcd::validate",
           "mktemp",
           "uname",
@@ -202987,20 +202987,20 @@
           "kube::util::wait_for_url",
           "curl"
         ],
-        "kube::etcd::start_scraping@95": [
+        "kube::etcd::start_scraping@96": [
           "mktemp",
           "kube::log::info",
           "mkdir",
           "sleep",
           "kube::etcd::scrape"
         ],
-        "kube::etcd::stop@116": [
+        "kube::etcd::stop@117": [
           "kill",
           "kube::etcd::scrape",
           "tar",
           "rm"
         ],
-        "kube::etcd::validate@27": [
+        "kube::etcd::validate@28": [
           "command",
           "kube::log::usage",
           "kube::log::info",
@@ -203013,28 +203013,28 @@
           "kube::etcd::version",
           "hash"
         ],
-        "kube::etcd::version@71": [
+        "kube::etcd::version@72": [
           "awk"
         ]
       },
       "shell/kubernetes/log-dump.sh": {
-        "copy-logs-from-node@123": [
+        "copy-logs-from-node@124": [
           "gcloud",
           "get_ssh_hostname",
           "scp"
         ],
-        "detect_node_failures@654": [
+        "detect_node_failures@655": [
           "detect-node-names",
           "gcloud"
         ],
-        "dump_masters@370": [
+        "dump_masters@371": [
           "log_dump_custom_get_instances",
           "detect-master",
           "mkdir",
           "save-logs",
           "proc"
         ],
-        "dump_nodes@417": [
+        "dump_nodes@418": [
           "log_dump_custom_get_instances",
           "detect-node-names",
           "shuf",
@@ -203044,7 +203044,7 @@
           "save-logs-windows",
           "proc"
         ],
-        "dump_nodes_with_logexporter@527": [
+        "dump_nodes_with_logexporter@528": [
           "log_dump_custom_get_instances",
           "detect-node-names",
           "base64",
@@ -203057,22 +203057,22 @@
           "find_non_logexported_nodes",
           "sleep"
         ],
-        "export-windows-docker-event-log@247": [
+        "export-windows-docker-event-log@248": [
           "gcloud",
           "sleep"
         ],
-        "export-windows-docker-images-list@266": [
+        "export-windows-docker-images-list@267": [
           "gcloud",
           "sleep"
         ],
-        "find_non_logexported_nodes@512": [
+        "find_non_logexported_nodes@513": [
           "gsutil"
         ],
-        "log-dump-ssh@108": [
+        "log-dump-ssh@109": [
           "ssh-to-node",
           "ssh"
         ],
-        "main@688": [
+        "main@689": [
           "print-deprecation-note",
           "setup",
           "kube::util::ensure-temp-dir",
@@ -203081,22 +203081,22 @@
           "dump_nodes",
           "detect_node_failures"
         ],
-        "print-deprecation-note@73": [],
-        "run-in-docker-container@363": [
+        "print-deprecation-note@74": [],
+        "run-in-docker-container@364": [
           "log-dump-ssh"
         ],
-        "save-logs-windows@341": [
+        "save-logs-windows@342": [
           "save-windows-logs-via-diagnostics-tool",
           "save-windows-logs-via-ssh",
           "gcloud"
         ],
-        "save-logs@162": [
+        "save-logs@163": [
           "gce",
           "log-dump-ssh",
           "run-in-docker-container",
           "copy-logs-from-node"
         ],
-        "save-windows-logs-via-diagnostics-tool@284": [
+        "save-windows-logs-via-diagnostics-tool@285": [
           "gcloud",
           "tail",
           "gsutil",
@@ -203104,40 +203104,40 @@
           "unzip",
           "rm"
         ],
-        "save-windows-logs-via-ssh@308": [
+        "save-windows-logs-via-ssh@309": [
           "export-windows-docker-event-log",
           "export-windows-docker-images-list",
           "gcloud",
           "sleep"
         ],
-        "setup@83": [
+        "setup@84": [
           "dirname",
           "detect-project"
         ]
       },
       "shell/kubernetes/node-helper.sh": {
-        "create-windows-node-instance-template@53": [
+        "create-windows-node-instance-template@54": [
           "create-node-template",
           "get-windows-node-instance-metadata-from-file",
           "get-windows-node-instance-metadata"
         ],
-        "get-windows-node-instance-metadata-from-file@18": [],
-        "get-windows-node-instance-metadata@36": []
+        "get-windows-node-instance-metadata-from-file@19": [],
+        "get-windows-node-instance-metadata@37": []
       },
       "shell/kubernetes/pre-existing__util.sh": {
-        "create-certs@42": [
+        "create-certs@43": [
           "execute-cmd-on-pre-existing-master-with-retries"
         ],
-        "detect-project@25": [
+        "detect-project@26": [
           "awk"
         ]
       },
       "shell/kubernetes/release.sh": {
-        "kube::release::build_conformance_image@265": [
+        "kube::release::build_conformance_image@266": [
           "kube::log::status",
           "make"
         ],
-        "kube::release::build_server_images@174": [
+        "kube::release::build_server_images@175": [
           "kube::util::ensure-docker-buildx",
           "rm",
           "basename",
@@ -203146,10 +203146,10 @@
           "cp",
           "kube::release::create_docker_images_for_server"
         ],
-        "kube::release::clean_cruft@35": [
+        "kube::release::clean_cruft@36": [
           "find"
         ],
-        "kube::release::create_docker_images_for_server@287": [
+        "kube::release::create_docker_images_for_server@288": [
           "kube::build::get_docker_wrapped_binaries",
           "mkdir",
           "kube::log::error",
@@ -203160,16 +203160,16 @@
           "kube::release::build_conformance_image",
           "kube::util::wait-for-jobs"
         ],
-        "kube::release::create_tarball@542": [
+        "kube::release::create_tarball@543": [
           "kube::build::ensure_tar"
         ],
-        "kube::release::md5@249": [
+        "kube::release::md5@250": [
           "which",
           "md5",
           "md5sum",
           "awk"
         ],
-        "kube::release::package_client_tarballs@82": [
+        "kube::release::package_client_tarballs@83": [
           "kube::log::status",
           "rm",
           "mkdir",
@@ -203179,7 +203179,7 @@
           "kube::util::wait-for-jobs",
           "kube::log::error"
         ],
-        "kube::release::package_final_tarball@496": [
+        "kube::release::package_final_tarball@497": [
           "kube::log::status",
           "rm",
           "mkdir",
@@ -203188,7 +203188,7 @@
           "kube::release::clean_cruft",
           "kube::release::create_tarball"
         ],
-        "kube::release::package_kube_manifests_tarball@385": [
+        "kube::release::package_kube_manifests_tarball@386": [
           "kube::log::status",
           "rm",
           "mkdir",
@@ -203197,7 +203197,7 @@
           "kube::release::clean_cruft",
           "kube::release::create_tarball"
         ],
-        "kube::release::package_node_tarballs@124": [
+        "kube::release::package_node_tarballs@125": [
           "basename",
           "kube::log::status",
           "rm",
@@ -203206,7 +203206,7 @@
           "kube::release::clean_cruft",
           "kube::release::create_tarball"
         ],
-        "kube::release::package_server_tarballs@203": [
+        "kube::release::package_server_tarballs@204": [
           "kube::release::build_server_images",
           "basename",
           "kube::log::status",
@@ -203215,12 +203215,12 @@
           "kube::release::clean_cruft",
           "kube::release::create_tarball"
         ],
-        "kube::release::package_src_tarball@62": [
+        "kube::release::package_src_tarball@63": [
           "kube::log::status",
           "git",
           "find"
         ],
-        "kube::release::package_tarballs@42": [
+        "kube::release::package_tarballs@43": [
           "rm",
           "mkdir",
           "kube::release::package_src_tarball",
@@ -203233,7 +203233,7 @@
           "kube::release::package_final_tarball",
           "kube::release::package_test_tarballs"
         ],
-        "kube::release::package_test_platform_tarballs@424": [
+        "kube::release::package_test_platform_tarballs@425": [
           "rm",
           "mkdir",
           "cp",
@@ -203242,7 +203242,7 @@
           "kube::util::wait-for-jobs",
           "kube::log::error"
         ],
-        "kube::release::package_test_tarballs@467": [
+        "kube::release::package_test_tarballs@468": [
           "kube::release::package_test_platform_tarballs",
           "kube::log::status",
           "rm",
@@ -203251,7 +203251,7 @@
           "kube::release::clean_cruft",
           "kube::release::create_tarball"
         ],
-        "kube::release::sha1@257": [
+        "kube::release::sha1@258": [
           "which",
           "sha1sum",
           "awk",
@@ -203259,111 +203259,111 @@
         ]
       },
       "shell/kubernetes/skeleton__util.sh": {
-        "detect-master@20": [],
-        "detect-node-names@26": [],
-        "detect-nodes@31": [],
-        "detect-project@76": [],
-        "kube-down@53": [],
-        "kube-up@48": [],
-        "prepare-e2e@72": [],
-        "test-build-release@58": [],
-        "test-setup@63": [],
-        "test-teardown@68": [],
-        "validate-cluster@41": [],
-        "verify-prereqs@36": []
+        "detect-master@21": [],
+        "detect-node-names@27": [],
+        "detect-nodes@32": [],
+        "detect-project@77": [],
+        "kube-down@54": [],
+        "kube-up@49": [],
+        "prepare-e2e@73": [],
+        "test-build-release@59": [],
+        "test-setup@64": [],
+        "test-teardown@69": [],
+        "validate-cluster@42": [],
+        "verify-prereqs@37": []
       },
       "shell/kubernetes/stage-upload.sh": {
-        "cleanup@41": [
+        "cleanup@42": [
           "rm"
         ]
       }
     },
     "shell/linux": {
       "shell/linux/deflate_xip_data.sh": {
-        "sym_val@28": [
+        "sym_val@29": [
           "sed"
         ]
       },
       "shell/linux/kasan-offsets.sh": {
-        "print_kasan_offset@5": []
+        "print_kasan_offset@6": []
       },
       "shell/linux/prom_init_check.sh": {
-        "check_section@40": [
+        "check_section@41": [
           "objdump",
           "awk"
         ],
-        "has_renamed_memintrinsics@15": [
+        "has_renamed_memintrinsics@16": [
           "grep"
         ]
       }
     },
     "shell/moby": {
       "shell/moby/check-config.sh": {
-        "check_command@112": [
+        "check_command@113": [
           "command",
           "wrap_good",
           "wrap_bad"
         ],
-        "check_device@121": [
+        "check_device@122": [
           "wrap_good",
           "wrap_bad"
         ],
-        "check_flag@94": [
+        "check_flag@95": [
           "is_set_in_kernel",
           "wrap_good",
           "is_set_as_module",
           "wrap_bad"
         ],
-        "check_flags@105": [
+        "check_flags@106": [
           "check_flag"
         ],
-        "check_limit_over@407": [
+        "check_limit_over@408": [
           "cat",
           "wrap_bad",
           "wrap_color",
           "wrap_good"
         ],
-        "check_sysctl@130": [
+        "check_sysctl@131": [
           "sysctl",
           "wrap_good",
           "wrap_bad"
         ],
-        "color@46": [],
-        "is_set@36": [
+        "color@47": [],
+        "is_set@37": [
           "zgrep"
         ],
-        "is_set_as_module@42": [
+        "is_set_as_module@43": [
           "zgrep"
         ],
-        "is_set_in_kernel@39": [
+        "is_set_in_kernel@40": [
           "zgrep"
         ],
-        "wrap_bad@87": [
+        "wrap_bad@88": [
           "wrap_color"
         ],
-        "wrap_color@75": [
+        "wrap_color@76": [
           "color"
         ],
-        "wrap_good@84": [
+        "wrap_good@85": [
           "wrap_color"
         ],
-        "wrap_warning@90": [
+        "wrap_warning@91": [
           "wrap_color"
         ]
       },
       "shell/moby/dockerd-rootless-setuptool.sh": {
-        "ERROR@18": [],
-        "INFO@10": [],
-        "WARNING@14": [],
-        "cli_ctx_create@406": [],
-        "cli_ctx_exists@401": [],
-        "cli_ctx_rm@418": [],
-        "cli_ctx_use@413": [],
-        "cmd_entrypoint_check@305": [
+        "ERROR@19": [],
+        "INFO@11": [],
+        "WARNING@15": [],
+        "cli_ctx_create@407": [],
+        "cli_ctx_exists@402": [],
+        "cli_ctx_rm@419": [],
+        "cli_ctx_use@414": [],
+        "cmd_entrypoint_check@306": [
           "init",
           "INFO"
         ],
-        "cmd_entrypoint_install@424": [
+        "cmd_entrypoint_install@425": [
           "init",
           "rootlesskit",
           "ERROR",
@@ -203375,12 +203375,12 @@
           "cli_ctx_create",
           "cli_ctx_use"
         ],
-        "cmd_entrypoint_nsenter@312": [
+        "cmd_entrypoint_nsenter@313": [
           "cat",
           "nsenter",
           "pwd"
         ],
-        "cmd_entrypoint_uninstall@471": [
+        "cmd_entrypoint_uninstall@472": [
           "init",
           "INFO",
           "systemctl",
@@ -203389,7 +203389,7 @@
           "cli_ctx_rm",
           "cli_ctx_use"
         ],
-        "init@43": [
+        "init@44": [
           "uname",
           "ERROR",
           "id",
@@ -203402,10 +203402,10 @@
           "grep",
           "getsubids"
         ],
-        "install_nonsystemd@394": [
+        "install_nonsystemd@395": [
           "INFO"
         ],
-        "install_systemd@329": [
+        "install_systemd@330": [
           "mkdir",
           "WARNING",
           "INFO",
@@ -203414,15 +203414,15 @@
           "show_systemd_error",
           "sleep"
         ],
-        "show_systemd_error@318": [
+        "show_systemd_error@319": [
           "ERROR",
           "journalctl",
           "grep"
         ],
-        "usage@505": []
+        "usage@506": []
       },
       "shell/moby/dockerd-rootless.sh": {
-        "mount_directory@63": [
+        "mount_directory@64": [
           "realpath",
           "rm",
           "mkdir",
@@ -203430,18 +203430,18 @@
         ]
       },
       "shell/moby/dockerize-disk.sh": {
-        "cleanup@36": [
+        "cleanup@37": [
           "umount",
           "qemu-nbd",
           "rm"
         ],
-        "usage@8": []
+        "usage@9": []
       },
       "shell/moby/download-frozen-image-v2.sh": {
-        "fetch_blob@63": [
+        "fetch_blob@64": [
           "curl"
         ],
-        "get_target_arch@195": [
+        "get_target_arch@196": [
           "type",
           "go",
           "dpkg",
@@ -203450,8 +203450,8 @@
           "uname",
           "arm"
         ],
-        "get_target_variant@257": [],
-        "handle_single_manifest_v2@82": [
+        "get_target_variant@258": [],
+        "handle_single_manifest_v2@83": [
           "jq",
           "fetch_blob",
           "mapfile",
@@ -203460,39 +203460,39 @@
           "mkdir",
           "curl"
         ],
-        "usage@30": []
+        "usage@31": []
       },
       "shell/moby/e2e-run.sh": {
-        "run_test_integration@12": [
+        "run_test_integration@13": [
           "run_test_integration_suites",
           "run_test_integration_legacy_suites"
         ],
-        "run_test_integration_legacy_suites@28": [
+        "run_test_integration_legacy_suites@29": [
           "test_env"
         ],
-        "run_test_integration_suites@17": [
+        "run_test_integration_suites@18": [
           "test_env"
         ],
-        "test_env@38": [
+        "test_env@39": [
           "go",
           "env"
         ]
       },
       "shell/moby/generate-swagger-api.sh": {
-        "generate_model@7": [
+        "generate_model@8": [
           "mapfile",
           "swagger"
         ]
       },
       "shell/moby/support.sh": {
-        "check_ip_overlap@38": [
+        "check_ip_overlap@39": [
           "grep",
           "cut",
           "sort",
           "uniq"
         ],
-        "die@28": [],
-        "echo_and_run@33": []
+        "die@29": [],
+        "echo_and_run@34": []
       }
     },
     "shell/reactos": {
@@ -203503,124 +203503,124 @@
         ]
       },
       "shell/reactos/configure.sh": {
-        "usage@12": []
+        "usage@13": []
       },
       "shell/reactos/do_code_format.sh": {
-        "usage@8": [
+        "usage@9": [
           "cat"
         ],
-        "version@3": [
+        "version@4": [
           "basename"
         ]
       },
       "shell/reactos/remaster.sh": {
-        "choice@58": [
+        "choice@59": [
           "tr",
           "expr"
         ],
-        "exit_script@39": []
+        "exit_script@40": []
       }
     },
     "shell/serenity": {
       "shell/serenity/BuildFuzzers.sh": {
-        "die@9": [],
-        "pick_clang@14": [
+        "die@10": [],
+        "pick_clang@15": [
           "command",
           "grep",
           "die"
         ]
       },
       "shell/serenity/ClassiCube__package.sh": {
-        "install@23": [
+        "install@24": [
           "run"
         ]
       },
       "shell/serenity/FAudio__package.sh": {
-        "build@22": [
+        "build@23": [
           "run"
         ],
-        "configure@18": [
+        "configure@19": [
           "run"
         ],
-        "install@26": [
+        "install@27": [
           "run"
         ]
       },
       "shell/serenity/OpenJDK__package.sh": {
-        "build@50": [
+        "build@51": [
           "run"
         ],
-        "configure@15": [
+        "configure@16": [
           "run"
         ],
-        "install@54": [
+        "install@55": [
           "run"
         ]
       },
       "shell/serenity/RISCVEmu__package.sh": {
-        "build@7": [
+        "build@8": [
           "run"
         ],
-        "install@11": [
+        "install@12": [
           "run"
         ]
       },
       "shell/serenity/RetroArch__package.sh": {
-        "post_install@29": []
+        "post_install@30": []
       },
       "shell/serenity/SDL2__package.sh": {
-        "build@23": [
+        "build@24": [
           "make"
         ],
-        "configure@17": [
+        "configure@18": [
           "mkdir",
           "cmake"
         ],
-        "install@28": [
+        "install@29": [
           "make"
         ]
       },
       "shell/serenity/SDL2_image__package.sh": {
-        "build@24": [
+        "build@25": [
           "run"
         ],
-        "configure@13": [
+        "configure@14": [
           "run"
         ]
       },
       "shell/serenity/SDL2_mixer__package.sh": {
-        "build@31": [
+        "build@32": [
           "run"
         ],
-        "configure@15": [
+        "configure@16": [
           "run"
         ],
-        "post_configure@27": []
+        "post_configure@28": []
       },
       "shell/serenity/SDL2_sound__package.sh": {
-        "configure@12": [
+        "configure@13": [
           "run"
         ],
-        "install@16": [
+        "install@17": [
           "run"
         ]
       },
       "shell/serenity/SDL2_ttf__package.sh": {
-        "configure@12": [
+        "configure@13": [
           "run"
         ]
       },
       "shell/serenity/SDLPoP__package.sh": {
-        "configure@21": [
+        "configure@22": [
           "run"
         ],
-        "install@25": [
+        "install@26": [
           "mkdir",
           "run"
         ]
       },
       "shell/serenity/builtin.sh": {
-        "__complete_job_spec@21": [
+        "__complete_job_spec@22": [
           "match",
           "name",
           "jobs",
@@ -203630,20 +203630,20 @@
           "ps",
           "_"
         ],
-        "_complete_cd@81": [
+        "_complete_cd@82": [
           "glob"
         ],
-        "_complete_kill@73": [
+        "_complete_kill@74": [
           "__complete_job_spec"
         ],
-        "_complete_unalias@2": [
+        "_complete_unalias@3": [
           "argsparser_parse",
           "alias",
           "grep"
         ]
       },
       "shell/serenity/generate_manpages.sh": {
-        "Anonymous_Block_[Truncated]@22": [
+        "Anonymous_Block_[Truncated]@23": [
           "config",
           "fortune",
           "grep",
@@ -203661,36 +203661,36 @@
           "rm",
           "shutdown"
         ],
-        "exit_for_error@10": [
+        "exit_for_error@11": [
           "touch",
           "shutdown"
         ]
       },
       "shell/serenity/install.sh": {
-        "install_llvm_key@21": [
+        "install_llvm_key@22": [
           "wget",
           "tee",
           "apt"
         ]
       },
       "shell/serenity/package.sh": {
-        "configure@14": [
+        "configure@15": [
           "run"
         ],
-        "install@18": [
+        "install@19": [
           "run"
         ]
       }
     },
     "shell/sqlite": {
       "shell/sqlite/mkdist.sh": {
-        "die@24": [],
-        "fcp@161": [
+        "die@25": [],
+        "fcp@162": [
           "cp",
           "die",
           "chmod"
         ],
-        "scc@166": [
+        "scc@167": [
           "die"
         ]
       }
@@ -258639,7 +258639,7 @@
         ]
       },
       "zig/tigerbeetle/download.sh": {
-        "checksum_valid@50": [
+        "checksum_valid@51": [
           "command",
           "sha256sum",
           "cut",

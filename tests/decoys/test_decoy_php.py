@@ -30,7 +30,6 @@ _EXTRACTOR = StructuralExtractor("php", LANGUAGE_DEFINITIONS)
 _BASELINE = Path(__file__).resolve().parents[1] / "family_validity_baseline.json"
 
 _ISSUES = "https://github.com/squid-protocol/gitgalaxy/issues/"
-_HASH_COMMENT = _ISSUES + "9443"
 _INLINE_HTML = _ISSUES + "9444"
 _OPENER_LINE = _ISSUES + "9445"
 _API_ATTR = _ISSUES + "9446"
@@ -111,7 +110,7 @@ def test_php_comment_forms_do_not_count(key: str, form: str, template: str):
     assert _hits(_FAMILY_OF[key], src) == 0, f"php.{key} leaks in {form}"
 
 
-# `#` is a PHP line comment. The engine does not strip it today.
+# `#` is a PHP line comment (#9443).
 _HASH_FORMS: list[tuple[str, str]] = [
     ("hash_line", "# {S}\n"),
     ("hash_inline_trailing", "$x = 1; # {S}\n"),
@@ -121,9 +120,13 @@ _HASH_FORMS: list[tuple[str, str]] = [
 
 @pytest.mark.parametrize(("form", "template"), _HASH_FORMS, ids=[f for f, _ in _HASH_FORMS])
 @pytest.mark.parametrize("key", ["api", "telemetry"])
-@pytest.mark.xfail(strict=True, reason=_HASH_COMMENT)
 def test_php_hash_line_comment_does_not_count(key: str, form: str, template: str):
     assert _hits(_FAMILY_OF[key], _php(template.format(S=_SNIPPETS[key]))) == 0
+
+
+def test_php_hash_inside_a_string_is_not_a_comment():
+    """A `#` in a string literal does not hide the code after it."""
+    assert _hits("telemetry", _php('$u = "a # b"; ' + _SNIPPETS["telemetry"] + "\n")) >= 1
 
 
 def test_php_hash_bracket_is_an_attribute_not_a_comment():
@@ -132,7 +135,6 @@ def test_php_hash_bracket_is_an_attribute_not_a_comment():
 
 
 @pytest.mark.parametrize("key", ["api_attribute"])
-@pytest.mark.xfail(strict=True, reason=_HASH_COMMENT)
 def test_php_commented_out_attribute_after_hash(key: str):
     assert _hits("api", _php("# " + _ATTRIBUTE + "\n")) == 0
 

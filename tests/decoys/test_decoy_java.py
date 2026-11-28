@@ -113,10 +113,12 @@ NEGATIVES: list = [
     # an unterminated import and a string holding one are not imports
     ("import", "import java.util.List\n"),
     ("import", 'String s = "import java.util.List;";\n'),
-    # #9424: a parenthesised capitalised condition is not a cast
-    pytest.param("explicit_casts", "if (DEBUG) log(x);\n", marks=_xfail(9424)),
-    pytest.param("explicit_casts", "while (RUNNING) tick();\n", marks=_xfail(9424)),
-    pytest.param("explicit_casts", "if (Ready) go();\n", marks=_xfail(9424)),
+    # #9424: a parenthesised capitalised condition is not a cast (also after else / with extra blanks)
+    ("explicit_casts", "if (DEBUG) log(x);\n"),
+    ("explicit_casts", "while (RUNNING) tick();\n"),
+    ("explicit_casts", "if (Ready) go();\n"),
+    ("explicit_casts", "} else if (Ready) go();\n"),
+    ("explicit_casts", "if  (Ready) go();\n"),
 ]
 
 
@@ -134,6 +136,9 @@ NEGATIVES: list = [
         ("api", "public <T> List<T> make() {"),
         ("api", "public final String name;"),
         ("explicit_casts", "int n = (int) value;"),
+        ("explicit_casts", "if ((Customer) obj != null) go();"),
+        ("explicit_casts", "return (Customer) obj;"),
+        ("explicit_casts", "for (int i = 0; i < n; i++) total += (long) i;"),
         ("explicit_casts", "Customer c = (Customer) obj;"),
         ("explicit_casts", "double d = (double) n;"),
         ("import", "import java.util.List;"),

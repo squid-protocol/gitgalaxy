@@ -35805,20 +35805,20 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": {
-        "addEventListener@97": "Parameter Forwarders",
-        "cancel@67": "Interface Declarations",
-        "clone@162": "Interface Declarations",
-        "enqueue@64": "Parameter Forwarders",
-        "execute@50": "Annotated & Test Methods",
-        "isCanceled@75": "Interface Declarations",
-        "isExecuted@73": "Interface Declarations",
-        "newCall@165": "Parameter Forwarders",
+        "addEventListener@102": "Parameter Forwarders",
+        "cancel@72": "Interface Declarations",
+        "clone@181": "Interface Declarations",
+        "enqueue@69": "Parameter Forwarders",
+        "execute@55": "Annotated & Test Methods",
+        "isCanceled@80": "Interface Declarations",
+        "isExecuted@78": "Interface Declarations",
+        "newCall@184": "Parameter Forwarders",
         "request@28": "Interface Declarations",
-        "tag@105": "Generic / Templated Code",
-        "tag@113": "Generic / Templated Code",
-        "tag@126": "Generic / Templated Code",
-        "tag@142": "Generic / Templated Code",
-        "timeout@84": "Interface Declarations"
+        "tag@110": "Generic / Templated Code",
+        "tag@118": "Generic / Templated Code",
+        "tag@131": "Generic / Templated Code",
+        "tag@147": "Generic / Templated Code",
+        "timeout@89": "Interface Declarations"
       },
       "kotlin/okhttp/Dispatcher.kt": {
         "cancelAll@141": "Annotated & Test Methods",

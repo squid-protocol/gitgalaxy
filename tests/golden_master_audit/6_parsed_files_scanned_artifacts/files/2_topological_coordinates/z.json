@@ -160,7 +160,7 @@
       "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": -9364.14
     },
     "apex": {
-      "apex/SOURCES.md": -11893.25
+      "apex/SOURCES.md": -11893.24
     },
     "apex/apex-recipes": {
       "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": -8389.37,
@@ -1182,9 +1182,9 @@
       "cobol/zECS/ECS001.cbl": 7648.37,
       "cobol/zECS/ZECS000.cbl": 7374.12,
       "cobol/zECS/ZECS003.cbl": 6871.53,
-      "cobol/zECS/ZECSPLT.cbl": 7828.31,
+      "cobol/zECS/ZECSPLT.cbl": 7828.3,
       "cobol/zECS/ZECSZFC.cpy": 7094.2,
-      "cobol/zECS/ZECSZKC.cpy": 7185.52
+      "cobol/zECS/ZECSZKC.cpy": 7185.51
     },
     "cobol/zopeneditor-sample": {
       "cobol/zopeneditor-sample/CUSTCOPY.cpy": -8451.5,
@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 9684.95,
       "cpp/NVDA/__init__.py": 10529.91,
-      "cpp/NVDA/braille.py": 10147.97,
+      "cpp/NVDA/braille.py": 10147.96,
       "cpp/NVDA/contributors.txt": 10260.27,
       "cpp/NVDA/copying.txt": 10297.6,
       "cpp/NVDA/core.py": 10554.28,
@@ -2326,7 +2326,7 @@
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 12554.61,
-      "html/revealjs_decks/auto-animate.html": 12525.61,
+      "html/revealjs_decks/auto-animate.html": 12525.6,
       "html/revealjs_decks/barebones.html": 11992.2,
       "html/revealjs_decks/demo.html": 12127.01,
       "html/revealjs_decks/math.html": 11730.7
@@ -2369,9 +2369,9 @@
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 11706.58,
       "java/springboot/Binder.java": 11549.08,
-      "java/springboot/JarLauncher.java": 11763.76,
+      "java/springboot/JarLauncher.java": 11763.75,
       "java/springboot/LICENSE.txt": 10765.8,
-      "java/springboot/OnClassCondition.java": 11257.57,
+      "java/springboot/OnClassCondition.java": 11257.56,
       "java/springboot/ServletWebServerApplicationContext.java": 10950.26,
       "java/springboot/SpringApplication.java": 11299.45,
       "java/springboot/WebMvcAutoConfiguration.java": 10934.89
@@ -2420,10 +2420,10 @@
       "javascript/threejs/BufferGeometry.js": 6241.04,
       "javascript/threejs/Editor.js": 6064.21,
       "javascript/threejs/GLTFLoader.js": 6641.06,
-      "javascript/threejs/Matrix4.js": 5687.98,
+      "javascript/threejs/Matrix4.js": 5687.97,
       "javascript/threejs/Nodes.js": 6655.61,
-      "javascript/threejs/WebGLProgram.js": 6710.05,
-      "javascript/threejs/WebGLRenderer.js": 6154.75
+      "javascript/threejs/WebGLProgram.js": 6710.04,
+      "javascript/threejs/WebGLRenderer.js": 6154.74
     },
     "jcl": {
       "jcl/SOURCES.md": -10932.88
@@ -2968,8 +2968,8 @@
       "m4/curl/m4/zz40-xc-ovr.m4": -10953.49
     },
     "m4/gnucobol": {
-      "m4/gnucobol/COPYING": 7454.06,
-      "m4/gnucobol/configure.ac": 7030.28
+      "m4/gnucobol/COPYING": 7454.05,
+      "m4/gnucobol/configure.ac": 7030.27
     },
     "m4/gnupg_m4": {
       "m4/gnupg_m4/COPYING": 564.5,
@@ -3016,7 +3016,7 @@
       "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 9215.74
     },
     "makefile/freebsd": {
-      "makefile/freebsd/COPYRIGHT": 12051.15,
+      "makefile/freebsd/COPYRIGHT": 12051.14,
       "makefile/freebsd/Makefile": 11960.4
     },
     "makefile/micropython_make": {
@@ -3955,11 +3955,11 @@
       "rexx/SOURCES.md": 9851.89
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 10250.81,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 10250.46,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 8717.15,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 9041.24,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 9384.13,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 8555.65,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 9384.19,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 8555.66,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 9113.35,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 9403.01,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 9047.39,
@@ -3967,14 +3967,14 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 8614.98,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 10023.82,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 9752.43,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 8651.38,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 8802.13,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 8651.42,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 8802.14,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 9526.43,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 9708.33,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 9708.32,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 9285.23,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 8710.71,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 8710.72,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 9879.36,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9118.29
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9118.28
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": -7442.87,
@@ -3991,20 +3991,20 @@
       "rexx/hercules_hyperion/hcommand.rexx": -10507.63,
       "rexx/hercules_hyperion/hexecio.rexx": -10946.98,
       "rexx/hercules_hyperion/hlinein.rexx": -10791.64,
-      "rexx/hercules_hyperion/hrecurs.rexx": -11155.49
+      "rexx/hercules_hyperion/hrecurs.rexx": -11155.48
     },
     "rexx/ibm_z_zos": {
       "rexx/ibm_z_zos/LICENSE.md": 4010.87,
-      "rexx/ibm_z_zos/bpxget.rexx": 4061.64,
+      "rexx/ibm_z_zos/bpxget.rexx": 4061.65,
       "rexx/ibm_z_zos/bpxput.rexx": 4936.07,
       "rexx/ibm_z_zos/bpxwtabs.rexx": 4525.18,
       "rexx/ibm_z_zos/colonies.rexx": 5306.08,
       "rexx/ibm_z_zos/devinfo.rexx": 4639.8,
-      "rexx/ibm_z_zos/domchk.rexx": 4228.42,
+      "rexx/ibm_z_zos/domchk.rexx": 4228.45,
       "rexx/ibm_z_zos/ftpget.rexx": 4732.49,
       "rexx/ibm_z_zos/i.rexx": 5281.75,
       "rexx/ibm_z_zos/jobwait.rexx": 4085.55,
-      "rexx/ibm_z_zos/rangelks.rexx": 5245.59,
+      "rexx/ibm_z_zos/rangelks.rexx": 5245.58,
       "rexx/ibm_z_zos/rangelks2.rexx": 4288.59,
       "rexx/ibm_z_zos/which.rexx": 5013.21,
       "rexx/ibm_z_zos/wjsacl.rexx": 4666.31,
@@ -4487,17 +4487,17 @@
       "shell/sqlite/LICENSE.md": 5666.44,
       "shell/sqlite/build-shell.sh": 5664.51,
       "shell/sqlite/cktclsh.sh": 6240.78,
-      "shell/sqlite/fts3cov.sh": 6651.18,
+      "shell/sqlite/fts3cov.sh": 6651.17,
       "shell/sqlite/json-speed-check.sh": 6146.68,
       "shell/sqlite/mkautoconfamal.sh": 5669.44,
       "shell/sqlite/mkdist.sh": 6069.91,
       "shell/sqlite/run-wordcount.sh": 6154.6,
       "shell/sqlite/split-speedtest1-script.sh": 5527.1,
       "shell/sqlite/symbols-mingw.sh": 6123.94,
-      "shell/sqlite/symbols.sh": 5469.61,
+      "shell/sqlite/symbols.sh": 5469.6,
       "shell/sqlite/tclConfigShToMake.sh": 5719.42,
       "shell/sqlite/time-wordcount.sh": 5608.81,
-      "shell/sqlite/warnings-clang.sh": 6684.34
+      "shell/sqlite/warnings-clang.sh": 6684.33
     },
     "solidity": {
       "solidity/SOURCES.md": 8489.44
@@ -4599,16 +4599,16 @@
     },
     "sqlite/mediawiki_sqlite_tables": {
       "sqlite/mediawiki_sqlite_tables/COPYING": 7076.44,
-      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 6541.78,
-      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 7350.28,
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 6541.77,
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 7350.27,
       "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 7307.34,
       "sqlite/mediawiki_sqlite_tables/patch-file.sql": 7380.1,
-      "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 6630.31,
+      "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 6630.3,
       "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 6787.94,
-      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 6685.53,
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 6685.52,
       "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": 7600.54,
       "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 7339.91,
-      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 7083.83
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 7083.82
     },
     "sqlite/prisma_sqlite_migrations": {
       "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": -6242.6,
@@ -4677,13 +4677,13 @@
       "swift/alamofire/Session.swift": 10299.67
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 5723.11,
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 5723.1,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 5413.48,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 5241.25,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 5528.74,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 4884.16,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5306.83,
-      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 4981.17,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5306.82,
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 4981.16,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 5432.27,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 4662.9,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": 4612.73,
@@ -4747,7 +4747,7 @@
       "tabular/csv_erp/test.translation.import.model1-translated.csv": 11907.18
     },
     "tabular/devsecops_payloads": {
-      "tabular/devsecops_payloads/weaponized_export.csv": 12617.83
+      "tabular/devsecops_payloads/weaponized_export.csv": 12617.82
     },
     "tabular/tsv_genomics": {
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -4260.34
@@ -4942,10 +4942,10 @@
       "xml/springboot/LICENSE.txt": 9970.21
     },
     "xml/springboot/build-info": {
-      "xml/springboot/build-info/pom.xml": 6773.46
+      "xml/springboot/build-info/pom.xml": 6773.45
     },
     "xml/springboot/getting-started": {
-      "xml/springboot/getting-started/pom.xml": 11447.11
+      "xml/springboot/getting-started/pom.xml": 11447.1
     },
     "xml/springboot/resources": {
       "xml/springboot/resources/pom.xml": -8161.48

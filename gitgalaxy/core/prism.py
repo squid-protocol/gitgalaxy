@@ -1696,7 +1696,34 @@ class Prism:
             string_cache[key] = matched
             return key
 
-        protected_code = combined_pattern.sub(_combined_replacer, text)
+        # #9423: a `//` that sits INSIDE an open block comment is not a line comment, so a closer on that
+        # line (`return true; // back side*/`, common when code is commented out) must still close the block.
+        # Deleting the whole line left the block unterminated and leaked the commented code. Track the block
+        # depth across the gaps between atomic matches, and keep (not delete) a `//` line holding `*/` while
+        # the depth is open. Only a line containing the closer pays for this.
+        if s_line:
+            delim_re = re.compile(re.escape(b_start) + "|" + re.escape(b_end))
+            pieces: list[str] = []
+            depth = 0
+            pos = 0
+            for m in combined_pattern.finditer(text):
+                gap = text[pos : m.start()]
+                for d in delim_re.finditer(gap):
+                    depth = depth + 1 if d.group(0) == b_start else max(0, depth - 1)
+                pieces.append(gap)
+                matched = m.group(0)
+                if depth > 0 and matched.startswith(s_line) and b_end in matched:
+                    # Not a comment: the closer must stay visible to the peel loop.
+                    for d in delim_re.finditer(matched):
+                        depth = depth + 1 if d.group(0) == b_start else max(0, depth - 1)
+                    pieces.append(matched)
+                else:
+                    pieces.append(_combined_replacer(m))
+                pos = m.end()
+            pieces.append(text[pos:])
+            protected_code = "".join(pieces)
+        else:
+            protected_code = combined_pattern.sub(_combined_replacer, text)
 
         # --- FAST O(1) UNMASKING ROUTINE ---
         def unmask(chunk: str) -> str:
@@ -1723,7 +1750,8 @@ class Prism:
             block_content = protected_code[start_idx : end_match.end()]
 
             # Unmask any strings safely captured within the comment block using O(1) lookup
-            lits.append(unmask(block_content).strip())
+            unmasked_block = unmask(block_content)
+            lits.append(unmasked_block.strip())
 
             # #1532: replace with an equal count of newlines rather than deleting the
             # span outright -- this used to drop every line the comment itself spanned,
@@ -1732,9 +1760,11 @@ class Prism:
             # each such comment. Mirrors the generic REGEX_MATRIX stripper's own
             # `strip_callback` (`"\n" * m.group(0).count("\n")`, this same file) and
             # detector.py's index-aligned shields, which already preserve line counts
-            # the same way.
+            # the same way. Count on the UNMASKED block: a multi-line string / backtick span
+            # inside the comment (a ``` fence in a KDoc) is hidden behind one mask key, and
+            # counting the masked text lost its newlines (every later function anchored early).
             protected_code = (
-                protected_code[:start_idx] + ("\n" * block_content.count("\n")) + protected_code[end_match.end() :]
+                protected_code[:start_idx] + ("\n" * unmasked_block.count("\n")) + protected_code[end_match.end() :]
             )
             safety += 1
 

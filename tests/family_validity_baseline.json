@@ -9795,6 +9795,17 @@
     "string_comment_boundary": "pass",
     "string_counts": true
    },
+   "macros": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-spec",
+    "ident_boundary": "pass",
+    "inline_comment": "pass",
+    "keyword": "//go:generate mockgen",
+    "protocol": "SOP-002-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "memory_alloc": {
     "block_comment": "pass",
     "comment": "pass",

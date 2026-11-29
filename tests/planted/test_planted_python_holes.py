@@ -27,50 +27,15 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
     ("state_mutation", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
-    (
-        "state_mutation",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "state_mutation",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9596; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "state_mutation",
-        "m2",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ("state_mutation", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("safety", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9599",
-    (
-        "safety",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "safety",
-        "m1",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("reflection_metaprogramming", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
-    (
-        "reflection_metaprogramming",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "reflection_metaprogramming",
-        "m1",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
-    (
-        "reflection_metaprogramming",
-        "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("events", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
     ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9603",
-    (
-        "events",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("events", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("events", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
@@ -82,10 +47,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "p4",
     ): "https://github.com/squid-protocol/gitgalaxy/issues/9604; https://github.com/squid-protocol/gitgalaxy/issues/9605",
     ("listeners", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    (
-        "listeners",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("listeners", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("listeners", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
     ("listeners", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
@@ -93,47 +54,27 @@ XFAIL: dict[tuple[str, str], str] = {
     ("test", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
     ("test", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
-    (
-        "test",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "test",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9623; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "test",
-        "m2",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9623; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "test",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9606; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ("test", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
+    ("test", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
     ("safety_bypasses", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("safety_bypasses", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("safety_bypasses", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
-    (
-        "safety_bypasses",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("safety_bypasses", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9608",
-    (
-        "safety_bypasses",
-        "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("generics", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9609",
+    ("generics", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9610",
+    ("safety", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9622",
+    ("safety", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9625",
+    ("reflection_metaprogramming", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9626",
+    ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
+    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9622",
+    ("safety", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9599",
     (
-        "generics",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "generics",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9610; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "generics",
+        "events",
         "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9601; https://github.com/squid-protocol/gitgalaxy/issues/9603",
+    ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
+    ("safety_bypasses", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
+    ("generics", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9634",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -296,7 +237,7 @@ CASES["state_mutation"] = [
     C(
         "m2",
         "M_mixed",
-        4,
+        5,
         r"""
         def drain(queue, handler=None):
             # items = []   (removed)
@@ -1838,10 +1779,6 @@ CASES["generics"] = [
     ),
 ]
 
-XFAIL[("safety", "p4")] = "https://github.com/squid-protocol/gitgalaxy/issues/9622"
-XFAIL[("safety", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9625"
-XFAIL[("reflection_metaprogramming", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9626"
-XFAIL[("test", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9623"
 
 # Cases added after the run, from the independent blind review (reported as added_after_run, not in the headline).
 ADDED.setdefault("state_mutation", []).append(

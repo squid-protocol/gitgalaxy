@@ -28,48 +28,12 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    (
-        "branch",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "branch",
-        "f9",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "branch",
-        "m1",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "branch",
-        "m2",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "short_circuit",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "short_circuit",
-        "m1",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "short_circuit",
-        "m2",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "short_circuit",
-        "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("bitwise_ops", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("debug_prints", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
-    (
-        "debug_prints",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("debug_prints", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
     ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
     ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
@@ -79,71 +43,24 @@ XFAIL: dict[tuple[str, str], str] = {
         "io",
         "p6",
     ): "https://github.com/squid-protocol/gitgalaxy/issues/9590; https://github.com/squid-protocol/gitgalaxy/issues/9593",
-    (
-        "io",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "io",
-        "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("panics_and_aborts", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9588",
-    (
-        "panics_and_aborts",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9589",
-    (
-        "panics_and_aborts",
-        "m2",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "panics_and_aborts",
-        "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("regex_execution", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9590",
-    (
-        "regex_execution",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("regex_execution", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
-    (
-        "regex_execution",
-        "m1",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "regex_execution",
-        "m2",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9591; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("thread_sleeps", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
     ("thread_sleeps", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9590",
-    (
-        "thread_sleeps",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("thread_sleeps", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
-    (
-        "thread_sleeps",
-        "m2",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "thread_sleeps",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9592; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "time_date_logic",
-        "f3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ("thread_sleeps", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
-    (
-        "time_date_logic",
-        "m1",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
-    (
-        "time_date_logic",
-        "m3",
-    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9624",
+    ("bitwise_ops", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
+    ("io", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
+    ("time_date_logic", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9611",
+    ("debug_prints", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
+    ("io", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9621",
+    ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -2378,10 +2295,6 @@ CASES["decorators"] = [
     ),
 ]
 
-XFAIL[("branch", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9624"
-XFAIL[("bitwise_ops", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9585"
-XFAIL[("io", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9594"
-XFAIL[("time_date_logic", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9611"
 
 # Cases added after the run, from the independent blind review (reported as added_after_run, not in the headline).
 ADDED.setdefault("branch", []).append(

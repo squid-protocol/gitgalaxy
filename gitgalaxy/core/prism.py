@@ -377,12 +377,6 @@ class Prism:
             comment_parts.append(header.rstrip("\n"))
             header = "\n"  # a blank line keeps every later line number aligned with the file
 
-        # #9462: a shell `#!` line is a `#` comment (POSIX 2.3), so it belongs to the comment
-        # surface; kept in the code stream, a keyword on it (`#!/bin/sh set -e`) counted.
-        if primary_lang == "shell" and header.startswith("#!"):
-            comment_parts.append(header.rstrip("\n"))
-            header = "\n"  # a blank line keeps every later line number aligned with the file
-
         try:
             # 3. THE SLIDING LOOP (Phase 6)
             # We partition the file so embedded languages get their native comment rules applied.

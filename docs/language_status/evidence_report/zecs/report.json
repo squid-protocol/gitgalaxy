@@ -2435,7 +2435,7 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
+   "sha": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
    "translator": {
     "files": 189,
     "sha256": "61a5dce190102a6e3e90e51d47d580c31333d30bbece0b23bd249ee4164809ea"
@@ -8222,7 +8222,12 @@
     "accounted": 183,
     "chosen": 341,
     "current": true,
-    "det_port": "raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted",
+    "det_port": "raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
     "killed": 137,
     "l5": false,
     "mutants": 342,
@@ -8232,7 +8237,7 @@
     "unaccounted": 2
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 43% (137/322 caught; 341 of 342 mutants, seed 0); 2 of 185 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -8543,8 +8548,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
-   "python tests/tools/evidence_report.py zecs --baseline --sha 7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
+   "python tests/tools/cics_census.py survey --baseline --sha 47acb3270def2c5b9e9c41ba142e372d3da1fad3",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 47acb3270def2c5b9e9c41ba142e372d3da1fad3",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt",
@@ -8566,13 +8571,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
+   "sha": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
    "translator": {
     "files": 189,
     "sha256": "61a5dce190102a6e3e90e51d47d580c31333d30bbece0b23bd249ee4164809ea"
    }
   },
-  "translator_commit": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
+  "translator_commit": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {

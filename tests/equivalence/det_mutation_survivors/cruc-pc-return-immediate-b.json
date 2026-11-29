@@ -333,6 +333,48 @@
    ]
   },
   {
+   "id": "50617e4dfa",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN widened from 4 to 5 bytes is stored and read back through the same field, so the value round-trips; no other EIB field the program reads is in the extra byte (EIBAID is read from task.aid()). Areas of 9, 99, 100 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "5186422fac",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN scale 0 to 1 is stored (calen scaled by 10) and read back through the same field, so WS-CALEN receives the same integer for every EIBCALEN; areas of 9, 99, 100 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "a62866fb5a",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is stored and read back through the same field f18_EIBCALEN, so a one-byte shift of its offset round-trips; the program reads no other EIB field (EIBAID is read from task.aid(), EIBTRNID/EIBTRMID/EIBDATE/EIBTIME are only written). Areas of 1 to 120 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
    "id": "0e2bd696f6",
    "op": "CON",
    "line": 65,
@@ -765,6 +807,20 @@
    ]
   },
   {
+   "id": "884019d03d",
+   "op": "CON",
+   "line": 163,
+   "before": "int calen = 0;",
+   "after": "int calen = 1;",
+   "verdict": "unreachable",
+   "reason": "the `calen = 0` default survives only when no COMMAREA reaches the task (no typed area, no byte[] area, no link area): EIBCALEN 0, where PCIMMB's first statement reads CA-TEXT from an unaddressed DFHCOMMAREA, which IBM leaves undefined (ASRA); the port and cobc differ there (NULs vs spaces, the port-differs result of the null-COMMAREA attempt). Every defined entry assigns calen from a 1, 5, 8, 9, 15, 99, 100 or 120-byte area.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
    "id": "f86d1f8c4b",
    "op": "DEL",
    "line": 166,
@@ -894,6 +950,20 @@
    "reason": "f11_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9a067f26db",
+   "op": "ROR",
+   "line": 183,
+   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
+   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
+   "verdict": "equivalent",
+   "reason": "`calen <= length` differs from `calen < length` only at calen == 8 (the layout size), where the branch copies the area to its own length and the write-back restores the same bytes: stage-1-hex-equal-8 runs both forms with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
    ]
   },
   {
@@ -1228,6 +1298,20 @@
    "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "73ad11d2e0",
+   "op": "CON",
+   "line": 314,
+   "before": "f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 2, 0, false, false, CS);",
+   "after": "f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CALEN PIC 99 vs 999 differ only in the hundreds digit, and WS-CALEN is read only by MOVE WS-CALEN TO BLOG-CALEN (PIC 99), which keeps the two low digits: identical for every EIBCALEN. A 100-byte (stage 1) and 99-byte (stage 2) area ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
    ]
   },
   {

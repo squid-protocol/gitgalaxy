@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
       "cpp/NVDA/__init__.py": 3,
-      "cpp/NVDA/braille.py": 5,
+      "cpp/NVDA/braille.py": 4,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 3,
@@ -1224,7 +1224,7 @@
       "cpp/godot/main.h": 0,
       "cpp/godot/node.cpp": 0,
       "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 1,
+      "cpp/godot/object.cpp": 0,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 4,
       "cpp/godot/rendering_server_default.h": 0,
@@ -1450,7 +1450,7 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 19,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 11,
+      "dart/flutter/framework.dart": 2,
       "dart/flutter/navigator.dart": 11,
       "dart/flutter/object.dart": 2,
       "dart/flutter/semantics.dart": 1,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 22,
+      "go/core/server.go": 20,
       "go/core/syscall_linux.go": 1,
       "go/core/value.go": 1
     },
@@ -2417,7 +2417,7 @@
       "javascript/react_error_codes/extract-errors.js": 0
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 1,
+      "javascript/threejs/BufferGeometry.js": 0,
       "javascript/threejs/Editor.js": 1,
       "javascript/threejs/GLTFLoader.js": 0,
       "javascript/threejs/Matrix4.js": 0,
@@ -3188,7 +3188,7 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 7,
+      "objective-c/worldwideweb/Anchor.m": 6,
       "objective-c/worldwideweb/HText.c": 3,
       "objective-c/worldwideweb/HyperManager.m": 5,
       "objective-c/worldwideweb/HyperText.h": 0,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 6,
-      "python/cython/Nodes.py": 5
+      "python/cython/Nodes.py": 4
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 5,
@@ -3659,7 +3659,7 @@
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": 6,
       "python/fastapi/tests/test_dependency_cache.py": 0,
       "python/fastapi/tests/test_dependency_class.py": 0,
-      "python/fastapi/tests/test_dependency_contextmanager.py": 21,
+      "python/fastapi/tests/test_dependency_contextmanager.py": 14,
       "python/fastapi/tests/test_dependency_contextvars.py": 0,
       "python/fastapi/tests/test_dependency_duplicates.py": 0,
       "python/fastapi/tests/test_dependency_overrides.py": 0,
@@ -4721,7 +4721,7 @@
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 5,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 4,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 0,

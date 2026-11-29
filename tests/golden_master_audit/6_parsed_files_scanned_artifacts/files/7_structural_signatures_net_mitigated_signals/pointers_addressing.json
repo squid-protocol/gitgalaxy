@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0,
-      "c/cpython/ceval.c": 874,
+      "c/cpython/ceval.c": 873,
       "c/cpython/compile.c": 673,
-      "c/cpython/dictobject.c": 2000,
+      "c/cpython/dictobject.c": 1995,
       "c/cpython/frameobject.c": 503,
       "c/cpython/gc.c": 878,
       "c/cpython/object.c": 863,
-      "c/cpython/typeobject.c": 3297
+      "c/cpython/typeobject.c": 3287
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -556,10 +556,10 @@
       "c/freebsd_openpam/pam_acct_mgmt.c": 1
     },
     "c/micropython": {
-      "c/micropython/compile.c": 1261,
+      "c/micropython/compile.c": 1260,
       "c/micropython/compile.h": 6,
       "c/micropython/emitnative.c": 1177,
-      "c/micropython/gc.c": 272,
+      "c/micropython/gc.c": 270,
       "c/micropython/gc.h": 27,
       "c/micropython/modmachine.c": 50,
       "c/micropython/modmachine.h": 60,
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 2649,
+      "c/sqlite/lemon.c": 2640,
       "c/sqlite/parse.y": 417
     },
     "cobol": {
@@ -1171,8 +1171,8 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 3675,
-      "cobol/gnucobol_internals/fileio.c": 3006,
+      "cobol/gnucobol_internals/codegen.c": 3479,
+      "cobol/gnucobol_internals/fileio.c": 3005,
       "cobol/gnucobol_internals/numeric.c": 738,
       "cobol/gnucobol_internals/parser.y": 1386,
       "cobol/gnucobol_internals/scanner.l": 134,
@@ -1220,19 +1220,19 @@
       "cpp/godot/editor_node.cpp": 3015,
       "cpp/godot/editor_node.h": 362,
       "cpp/godot/gdscript_vm.cpp": 953,
-      "cpp/godot/main.cpp": 916,
+      "cpp/godot/main.cpp": 914,
       "cpp/godot/main.h": 11,
       "cpp/godot/node.cpp": 897,
       "cpp/godot/node.h": 206,
       "cpp/godot/object.cpp": 572,
       "cpp/godot/object.h": 317,
-      "cpp/godot/rendering_server_default.cpp": 111,
+      "cpp/godot/rendering_server_default.cpp": 101,
       "cpp/godot/rendering_server_default.h": 72,
       "cpp/godot/variant.cpp": 559,
       "cpp/godot/variant.h": 347
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 290,
+      "cpp/mlir/flatbuffer_export.cc": 289,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 94,
@@ -1748,9 +1748,9 @@
       "go/core/mgc.go": 86,
       "go/core/mutex.go": 3,
       "go/core/proc.go": 422,
-      "go/core/server.go": 103,
+      "go/core/server.go": 100,
       "go/core/syscall_linux.go": 246,
-      "go/core/value.go": 416
+      "go/core/value.go": 414
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 10
@@ -4087,7 +4087,7 @@
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 14,
       "rust/holylang/semantic.rs": 6,
-      "rust/holylang/transpiler.rs": 8
+      "rust/holylang/transpiler.rs": 7
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
@@ -4114,7 +4114,7 @@
       "rust/tokio/addr_of.rs": 8,
       "rust/tokio/block_on.rs": 2,
       "rust/tokio/blocking.rs": 6,
-      "rust/tokio/builder.rs": 48,
+      "rust/tokio/builder.rs": 47,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
       "rust/tokio/interval.rs": 9,
@@ -4179,8 +4179,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 0,
-      "scheme/racket/eval.c": 1161,
-      "scheme/racket/fun.c": 3247,
+      "scheme/racket/eval.c": 1157,
+      "scheme/racket/fun.c": 3218,
       "scheme/racket/io.ss": 0,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
@@ -4505,11 +4505,11 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 0,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 8,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 13,
-      "solidity/openzeppelin/Governor.sol": 67,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 10,
+      "solidity/openzeppelin/Governor.sol": 66,
       "solidity/openzeppelin/Proxy.sol": 0,
       "solidity/openzeppelin/ReentrancyGuard.sol": 0,
-      "solidity/openzeppelin/StorageSlot.sol": 20
+      "solidity/openzeppelin/StorageSlot.sol": 11
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 2,
@@ -5092,7 +5092,7 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 247,
       "zig/zig/InternPool.zig": 516,
-      "zig/zig/Sema.zig": 1480,
+      "zig/zig/Sema.zig": 1478,
       "zig/zig/Type.zig": 137,
       "zig/zig/Zcu.zig": 186,
       "zig/zig/main.zig": 60

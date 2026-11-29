@@ -619,11 +619,12 @@ def render_matrix_svg(
             rows.append(("phase", f0.phase))
             last = f0.phase
         rows.append(("fam", f0))
-    width = grid_x + PITCH * len(order) + 16
-    height = top + PITCH * len(rows) + 84
+    width = max(grid_x + PITCH * len(order) + 16, CARD_W + 16)  # a card must fit even in a tiny chart
+    height = top + PITCH * len(rows) + 84 + CARD_LINE * CARD_MAX_LINES + 40  # room for the card of the bottom row
     p = _svg_open(width, height)
+    p.insert(2, _CARD_STYLE)
     p.insert(
-        2,
+        3,
         f'<defs><rect id="c" width="{CELL}" height="{CELL}"/><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         '<line x1="0" y1="0" x2="0" y2="4" stroke="#0f1117" stroke-width="1.4"/></pattern>'
         '<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#aab2bd"/></pattern></defs>',
@@ -633,7 +634,7 @@ def render_matrix_svg(
     )
     p.append(
         f'<text class="subtitle" x="{left}" y="42">{_fmt_int(s["defined"])} cells have a rule: {s["scored"]} measured against a parser, {_fmt_int(s["planted_only"])} planted-construct test (SOP-004), {_fmt_int(s["decoy_only"])} decoy test only, '
-        f"{_fmt_int(s['untested_any'])} not tested; {_fmt_int(s['na'])} cells are N/A. Hover a cell for numbers. The README figure is the summary of this.</text>"
+        f"{_fmt_int(s['untested_any'])} not tested; {_fmt_int(s['na'])} cells are N/A. Hover a cell for its card: every measurement we hold for it. Open this file directly (raw link), not through an image tag. The README figure is the summary of this.</text>"
     )
     lx, ly = left, 56
     for i, fill in enumerate(BIN_FILLS):
@@ -664,7 +665,10 @@ def render_matrix_svg(
         f'<rect x="{grid_x - 1}" y="{top - 1}" width="{PITCH * len(order) + 1}" height="{PITCH * len(rows) + 1}" fill="{MATRIX_COLOR["na"]}" stroke="#2a2d36" stroke-width="1"/>'
     )
     y = top
-    for kind, item in rows:
+    cells_out: list[
+        tuple[int, int, str]
+    ] = []  # (row, column, svg): drawn last, bottom row first, right column first, so a card is never covered
+    for ri, (kind, item) in enumerate(rows):
         if kind == "phase":
             p.append(f'<text class="phase" x="{left}" y="{y + 9}">{escape(str(item)).upper()}</text>')
             y += PITCH
@@ -681,46 +685,36 @@ def render_matrix_svg(
             if state == "na":
                 continue
             if state == "untested":
-                p.append(f'<use href="#c" x="{x}" y="{y}" class="u"/>')
-            elif state == "planted":
-                tip = _planted_tip(lang, fam.key, planted[lang][fam.key])
-                p.append(
-                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{PLANTED_GREEN}"><title>{escape(tip)}</title></rect>'
+                cells_out.append((ri, i, f'<use href="#c" x="{x}" y="{y}" class="u"/>'))
+                continue
+            dec = decoys.get(lang, {}).get(fam.key)
+            plant = planted.get(lang, {}).get(fam.key)
+            title, card = _cell_card(lang, fam, state, cell, dec, plant)
+            g: list[str] = []
+            if state == "planted":
+                g.append(f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{PLANTED_GREEN}"/>')
+            elif state == "decoy" and dec is not None:
+                g.append(f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{decoy_fill(dec)}"/>')
+            elif cell is not None and state == "empty":
+                g.append(
+                    f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{MATRIX_COLOR["empty"]}"/>'
                 )
-            elif state == "decoy":
-                dec = decoys[lang][fam.key]
-                tip = _decoy_tip(lang, fam.key, dec)
-                p.append(
-                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{decoy_fill(dec)}"><title>{escape(tip)}</title></rect>'
-                )
+                g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#dots)"/>')
             elif cell is not None:
-                where = f"{cell['corpus']}{'' if cell['pinned'] else ' (not pinned)'}"
-                if state == "empty":
-                    tip = f"{lang} / {fam.key}: scored, but the oracle sees no instance in {where}"
-                    p.append(
-                        f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{MATRIX_COLOR["empty"]}"><title>{escape(tip)}</title></rect>'
+                b = score_bin(cell_score(cell) or 0.0)
+                fade = ' opacity="0.5"' if cell["n_oracle"] < SMALL_N else ""
+                stroke = f' stroke="{FAIL}" stroke-width="1.2"' if b == 0 else ""
+                g.append(
+                    f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{BIN_FILLS[b]}"{fade}{stroke}/>'
+                )
+                if plant is not None:  # a green corner says a planted-test score exists; the card has the numbers
+                    g.append(
+                        f'<rect x="{x + CELL - 4}" y="{y + CELL - 4}" width="4" height="4" fill="{PLANTED_GREEN}"/>'
                     )
-                    p.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#dots)"/>')
-                else:
-                    sc_ = cell_score(cell) or 0.0
-                    b = score_bin(sc_)
-                    fade = ' opacity="0.5"' if cell["n_oracle"] < SMALL_N else ""
-                    stroke = f' stroke="{FAIL}" stroke-width="1.2"' if b == 0 else ""
-                    r = "-" if cell["recall"] is None else f"{cell['recall']:.2f}"
-                    pr = "-" if cell["precision"] is None else f"{cell['precision']:.2f}"
-                    tip = f"{lang} / {fam.key}: recall {r}, precision {pr} ({cell['n_oracle']} oracle, {cell['n_family']} family functions; {where})"
-                    plant = planted.get(lang, {}).get(fam.key)
-                    if plant is not None:
-                        tip += f"; {_planted_tip(lang, fam.key, plant).split(': ', 1)[1]}"
-                    p.append(
-                        f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{BIN_FILLS[b]}"{fade}{stroke}><title>{escape(tip)}</title></rect>'
-                    )
-                    if plant is not None:  # the planted-test score is in the hover; a green corner says it exists
-                        p.append(
-                            f'<rect x="{x + CELL - 4}" y="{y + CELL - 4}" width="4" height="4" fill="{PLANTED_GREEN}"/>'
-                        )
-                    if not cell["pinned"]:
-                        p.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#hatch)"/>')
+                if not cell["pinned"]:
+                    g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#hatch)"/>')
+            g.append(_hover_card(x, y, width, title, card))
+            cells_out.append((ri, i, f'<g class="cell" tabindex="0"><title>{escape(title)}</title>{"".join(g)}</g>'))
         y += PITCH
     ny = y + 18
     p.append(
@@ -730,8 +724,134 @@ def render_matrix_svg(
     p.append(
         f'<text class="note" x="{left}" y="{ny + 14}">Languages without a tree-sitter grammar (COBOL, JCL, assembler, ...) need another oracle. (draft) = the family\'s contract is a draft.</text>'
     )
+    p.extend(svg for _r, _c, svg in sorted(cells_out, key=lambda t: (-t[0], -t[1])))
     p.append("</svg>")
     return "\n".join(p) + "\n"
+
+
+# ----------------------------------------------------------------------------- hover cards
+_CARD_STYLE = "<style>\n"
+_CARD_STYLE += (
+    "  .cell .card { display: none; }\n"
+    "  .cell:hover .card, .cell:focus .card { display: block; }\n"
+    "  .cell { outline: none; cursor: default; }\n"
+    "  .cell:hover .hit, .cell:focus .hit { stroke: #ffffff; stroke-width: 1.6; }\n"
+    "  .cardbg { fill: #161b22; stroke: #4a4f5c; stroke-width: 1; }\n"
+    "  .cardt { font-size: 12px; font-weight: 700; fill: #f0efec; }\n"
+    "  .cardl { font-size: 9.5px; font-weight: 700; fill: #8b949e; }\n"
+    "  .cardv { font-size: 10px; fill: #e6edf3; }\n"
+)
+_CARD_STYLE += "</style>"
+# A card is a CSS-only panel (no script, which GitHub's raw-SVG policy would block): open the SVG directly, not through an <img> or the blob page.
+# It hangs below its cell, and cells are emitted bottom row first, right column first, so no later cell is drawn over it.
+CARD_W, CARD_LINE, CARD_MAX_LINES = 372, 12, 26
+CARD_WRAP = 52  # characters of value text per line at 10px in the value column
+
+
+def _wrap(text: str, n: int = CARD_WRAP) -> list[str]:
+    import textwrap
+
+    return textwrap.wrap(text, n, break_long_words=True) or [""]
+
+
+def _contract_line(rule: str) -> str:
+    """The first sentence of the family's written contract, for the card."""
+    from gitgalaxy.standards import signal_contracts as sc
+
+    c = sc.CONTRACTS.get(rule)
+    text = " ".join(str(getattr(c, "contract", "")).split()) if c is not None else ""
+    return (text.split(". ")[0] + ".") if text else ""
+
+
+def _cell_card(
+    lang: str, fam: Family, state: str, cell: dict | None, dec: dict | None, plant: dict | None
+) -> tuple[str, list[tuple[str, str]]]:
+    """(title, [(label, value)]) for one cell: every measurement we hold for it, each with its sample size and method."""
+    title = f"{lang} / {fam.key}"
+    rows: list[tuple[str, str]] = [("Family", f"{fam.key} ({fam.phase}; contract {fam.status})")]
+    if line := _contract_line(fam.key):
+        rows.append(("Counts", line))
+    if cell is not None and state == "scored":
+        sc_ = cell_score(cell) or 0.0
+        where = f"{cell['corpus']}{'' if cell['pinned'] else ' (not pinned, exploratory)'}"
+        r = "-" if cell["recall"] is None else f"{100 * cell['recall']:.1f}%"
+        pr = "-" if cell["precision"] is None else f"{100 * cell['precision']:.1f}%"
+        rows.append(
+            ("PARSER SCORE", f"{round(100 * sc_)}% (weaker side {cell_side(cell)}): recall {r}, precision {pr}")
+        )
+        rows.append(
+            (
+                "Parser sample",
+                f"{cell['n_oracle']} functions the parser saw, {cell['n_family']} the family fired on; {where}",
+            )
+        )
+        if cell["n_oracle"] < SMALL_N:
+            rows.append(("Caution", f"under {SMALL_N} parser functions: too thin to quote"))
+    elif state == "empty" and cell is not None:
+        rows.append(("PARSER", "scored, but the parser saw no instance of the construct in the corpus"))
+    if plant is not None:
+        rows.extend(_planted_rows(plant, cell if state == "scored" else None))
+    if dec is not None:
+        label = decoy_tier(dec)[0]
+        gates = "; ".join(f"{name} {dec[key]}" for key, name in _GATES if dec.get(key) is not None)
+        strings = {True: "counts", False: "does not count", None: "not tested"}[dec["string_counts"]]
+        comment = "ignored (pass)" if dec["comment"] == "pass" else "LEAKS"
+        detail = f"; gates: {gates} ({decoy_gate_pct(dec)}% passed)" if gates else ""
+        rows.append(("DECOY TEST", f"{label} with '{dec['keyword']}': in a comment {comment}{detail}"))
+        rows.append(("In a string", f"the keyword {strings}"))
+    if state == "scored" and plant is None and dec is None:
+        rows.append(("Not yet", "no planted-construct (SOP-004) or decoy test on this cell"))
+    return title, rows
+
+
+def _planted_rows(plant: dict, cell: dict | None) -> list[tuple[str, str]]:
+    r = "-" if plant.get("recall") is None else f"{100 * plant['recall']:.1f}%"
+    pr = "-" if plant.get("precision") is None else f"{100 * plant['precision']:.1f}%"
+    out = [
+        (
+            "PLANTED TEST",
+            f"{round(100 * plant['score'])}% (weaker side {plant['side']}): recall {r}, precision {pr}  [SOP-004]",
+        ),
+        (
+            "Planted cases",
+            f"{plant['n_plants']} planted constructs, {plant['n_fakeouts']} fake-outs, {plant.get('n_mixed', 0)} mixed"
+            + (
+                f"; {plant['added_after_run']} more added after the run (not in the score)"
+                if plant.get("added_after_run")
+                else ""
+            ),
+        ),
+    ]
+    failing = sorted(k for k, v in (plant.get("classes") or {}).items() if v == "fail")
+    out.append(("Failing classes", ", ".join(failing) if failing else "none"))
+    if cell is not None and cell.get("recall") is not None and cell.get("precision") is not None:
+        gap = round(100 * (cell_score(cell) or 0.0)) - round(100 * plant["score"])
+        out.append(("Parser vs planted", f"{'+' if gap >= 0 else ''}{gap} points (parser minus planted)"))
+    return out
+
+
+def _hover_card(x: int, y: int, width: int, title: str, rows: list[tuple[str, str]]) -> str:
+    """The hidden card hanging below a cell: a bold title, then label / value rows, wrapped. Shown by `.cell:hover .card` (see _STYLE)."""
+    lines: list[tuple[str, str, str]] = []  # (kind, label, text)
+    for label, value in rows:
+        wrapped = _wrap(value)
+        lines.append(("row", label, wrapped[0]))
+        lines.extend(("cont", "", w) for w in wrapped[1:])
+    lines = lines[:CARD_MAX_LINES]
+    h = 26 + CARD_LINE * len(lines)
+    cx = int(max(min(x - 8, width - CARD_W - 8), 8))
+    cy = y + CELL + 4
+    out = [
+        f'<g class="card" pointer-events="none"><rect x="{cx}" y="{cy}" width="{CARD_W}" height="{h}" rx="6" class="cardbg"/>'
+    ]
+    out.append(f'<text class="cardt" x="{cx + 10}" y="{cy + 16}">{escape(title)}</text>')
+    for k, (kind, label, text) in enumerate(lines):
+        ty = cy + 30 + k * CARD_LINE
+        if kind == "row":
+            out.append(f'<text class="cardl" x="{cx + 10}" y="{ty}">{escape(label)}</text>')
+        out.append(f'<text class="cardv" x="{cx + 108}" y="{ty}">{escape(text)}</text>')
+    out.append("</g>")
+    return "".join(out)
 
 
 def render_markdown(

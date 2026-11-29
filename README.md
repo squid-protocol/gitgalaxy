@@ -215,7 +215,7 @@ finds every construct but also fires on strings does not look good.
 - Limit: one corpus per language, and the parser's reading is our interpretation of each contract, not ground truth.
   Cells marked † come from repositories that are not pinned, so they are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is
-  [`family_validity_matrix.svg`](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/self_scan/family_validity_matrix.svg).
+  [`family_validity_matrix.svg`](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg) (open the raw file: each cell shows a hover card with every measurement behind it).
 
 ![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
 

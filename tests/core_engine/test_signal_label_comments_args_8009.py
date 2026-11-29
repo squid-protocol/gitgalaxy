@@ -43,6 +43,13 @@ RELABELLED = (
     "zig",
     "solidity",
     "objectivec",
+    "perl",
+    "abap",
+    "haskell",
+    "cobol",
+    "scala",
+    "livecode",
+    "apex",
 )
 
 

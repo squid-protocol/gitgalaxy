@@ -5,7 +5,7 @@ Covers only the code-stream families that had a rule in csharp.py but no decoy r
 in tests/family_validity_baseline.json: auth_middleware, comprehensions, explicit_casts, import.
 Nested block comments are NOT part of C# (ECMA-334): the first `*/` closes the comment, so the nested test asserts the code after it counts.
 Every check runs through the real Prism.split_streams() + StructuralExtractor.splice()
-pipeline. Known engine leaks are locked as xfail(strict=True) with their issue.
+pipeline. A known engine leak is locked as xfail(strict=True) with its issue; none is open now.
 """
 
 from __future__ import annotations
@@ -39,10 +39,6 @@ def _hits(family: str, src: str) -> int:
         raw_content=src,
     )
     return int((res.get("equations") or {}).get(family, 0))
-
-
-def _xfail(issue: int):
-    return pytest.mark.xfail(strict=True, reason=f"https://github.com/squid-protocol/gitgalaxy/issues/{issue}")
 
 
 # One authentic positive control per gap-cell family (Req C).
@@ -149,9 +145,11 @@ NEGATIVES: list = [
     # #2875 contract C1: a using statement / declaration is a scope, not an import
     ("import", "using (var x = new Foo()) {\n"),
     ("import", "using var f = File.Open(p);\n"),
-    # #9424: a parenthesised capitalised condition is not a cast
-    pytest.param("explicit_casts", "if (IsReady) Run();\n", marks=_xfail(9424)),
-    pytest.param("explicit_casts", "if (DEBUG) Log();\n", marks=_xfail(9424)),
+    # #9424: a parenthesised capitalised condition is not a cast (also after else / with extra blanks)
+    ("explicit_casts", "if (IsReady) Run();\n"),
+    ("explicit_casts", "if (DEBUG) Log();\n"),
+    ("explicit_casts", "lock (Gate) Run();\n"),
+    ("explicit_casts", "} else if (IsReady) Run();\n"),
 ]
 
 
@@ -185,6 +183,9 @@ def test_csharp_import_directive_forms_fire(src: str):
         ("comprehensions", "var a = xs.GroupBy(x => x);"),
         ("comprehensions", "var a = xs.SelectMany(x => x);"),
         ("explicit_casts", "var n = (int)x;"),
+        ("explicit_casts", "if ((Customer) obj != null) Go();"),
+        ("explicit_casts", "return (Customer) obj;"),
+        ("explicit_casts", "foreach (var x in xs) total += (long) x;"),
         ("explicit_casts", "var n = (Customer) obj;"),
     ],
 )

@@ -5,7 +5,7 @@ Covers only the code-stream families that had a rule in java.py but no decoy row
 in tests/family_validity_baseline.json: api, explicit_casts, import.
 Nested block comments are NOT part of Java (JLS 3.7): the first `*/` closes the comment, so the nested test asserts the code after it counts.
 Every check runs through the real Prism.split_streams() + StructuralExtractor.splice()
-pipeline. Known engine leaks are locked as xfail(strict=True) with their issue.
+pipeline. A known engine leak is locked as xfail(strict=True) with its issue; none is open now.
 """
 
 from __future__ import annotations
@@ -39,10 +39,6 @@ def _hits(family: str, src: str) -> int:
         raw_content=src,
     )
     return int((res.get("equations") or {}).get(family, 0))
-
-
-def _xfail(issue: int):
-    return pytest.mark.xfail(strict=True, reason=f"https://github.com/squid-protocol/gitgalaxy/issues/{issue}")
 
 
 # One authentic positive control per gap-cell family (Req C).
@@ -113,10 +109,12 @@ NEGATIVES: list = [
     # an unterminated import and a string holding one are not imports
     ("import", "import java.util.List\n"),
     ("import", 'String s = "import java.util.List;";\n'),
-    # #9424: a parenthesised capitalised condition is not a cast
-    pytest.param("explicit_casts", "if (DEBUG) log(x);\n", marks=_xfail(9424)),
-    pytest.param("explicit_casts", "while (RUNNING) tick();\n", marks=_xfail(9424)),
-    pytest.param("explicit_casts", "if (Ready) go();\n", marks=_xfail(9424)),
+    # #9424: a parenthesised capitalised condition is not a cast (also after else / with extra blanks)
+    ("explicit_casts", "if (DEBUG) log(x);\n"),
+    ("explicit_casts", "while (RUNNING) tick();\n"),
+    ("explicit_casts", "if (Ready) go();\n"),
+    ("explicit_casts", "} else if (Ready) go();\n"),
+    ("explicit_casts", "if  (Ready) go();\n"),
 ]
 
 
@@ -134,6 +132,9 @@ NEGATIVES: list = [
         ("api", "public <T> List<T> make() {"),
         ("api", "public final String name;"),
         ("explicit_casts", "int n = (int) value;"),
+        ("explicit_casts", "if ((Customer) obj != null) go();"),
+        ("explicit_casts", "return (Customer) obj;"),
+        ("explicit_casts", "for (int i = 0; i < n; i++) total += (long) i;"),
         ("explicit_casts", "Customer c = (Customer) obj;"),
         ("explicit_casts", "double d = (double) n;"),
         ("import", "import java.util.List;"),

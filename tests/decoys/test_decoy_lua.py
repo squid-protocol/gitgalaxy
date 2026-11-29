@@ -54,7 +54,6 @@ def _xf(issue: int | None) -> list:
     return [pytest.mark.xfail(strict=True, reason=f"{_ISSUES}{issue}")]
 
 
-ISSUE_LEVELED_LONG_COMMENT = 9449  # multi-line --[=[ ... ]=] comments leak
 ISSUE_EMMY_DEAD = 9450  # decorators / generics only read ---@ lines, which are comments
 
 # Authentic positive control per family (Req C).
@@ -138,11 +137,11 @@ _COMMENT_FORMS: list[tuple[str, str, int | None]] = [
     ("long_comment_then_code", "--[[\nnote\n{s}\n]]\nlocal a = 1\n", None),
     ("level1_single_line", "--[=[ {s} ]=]\n", None),
     ("level2_single_line", "--[==[ {s} ]==]\n", None),
-    ("level1_multi_line", "--[=[\n{s}\n]=]\n", ISSUE_LEVELED_LONG_COMMENT),
-    ("level2_multi_line", "--[==[\n{s}\n]==]\n", ISSUE_LEVELED_LONG_COMMENT),
-    ("level3_multi_line", "--[===[\n{s}\n]===]\n", ISSUE_LEVELED_LONG_COMMENT),
-    ("level2_with_short_closer_inside", "--[==[\n]] {s}\n]==]\n", ISSUE_LEVELED_LONG_COMMENT),
-    ("level1_after_code", "local a = 1 --[=[\n{s}\n]=]\nlocal b = 2\n", ISSUE_LEVELED_LONG_COMMENT),
+    ("level1_multi_line", "--[=[\n{s}\n]=]\n", None),
+    ("level2_multi_line", "--[==[\n{s}\n]==]\n", None),
+    ("level3_multi_line", "--[===[\n{s}\n]===]\n", None),
+    ("level2_with_short_closer_inside", "--[==[\n]] {s}\n]==]\n", None),
+    ("level1_after_code", "local a = 1 --[=[\n{s}\n]=]\nlocal b = 2\n", None),
 ]
 
 

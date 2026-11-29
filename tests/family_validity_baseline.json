@@ -4351,7 +4351,7 @@
    },
    "explicit_casts": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -4373,7 +4373,7 @@
    },
    "globals": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -4406,7 +4406,7 @@
    },
    "import": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -5259,7 +5259,7 @@
    },
    "closures": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": null,
     "inline_comment": "pass",
@@ -5402,7 +5402,7 @@
    },
    "import": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -5611,7 +5611,7 @@
    },
    "telemetry": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -9795,6 +9795,17 @@
     "string_comment_boundary": "pass",
     "string_counts": true
    },
+   "macros": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-spec",
+    "ident_boundary": "pass",
+    "inline_comment": "pass",
+    "keyword": "//go:generate mockgen",
+    "protocol": "SOP-002-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "memory_alloc": {
     "block_comment": "pass",
     "comment": "pass",
@@ -11249,10 +11260,10 @@
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
-    "inline_comment": "leak",
+    "inline_comment": "pass",
     "keyword": "DC A(",
     "protocol": "SOP-002-v1",
-    "string_comment_boundary": "leak",
+    "string_comment_boundary": "pass",
     "string_counts": true
    },
    "reflection_metaprogramming": {
@@ -11315,10 +11326,10 @@
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
-    "inline_comment": "leak",
+    "inline_comment": "pass",
     "keyword": "EXEC CICS WEB",
     "protocol": "SOP-002-v1",
-    "string_comment_boundary": "leak",
+    "string_comment_boundary": "pass",
     "string_counts": true
    },
    "state_mutation": {
@@ -12376,7 +12387,7 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
-    "ident_boundary": "leak",
+    "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "import cv from \"@techstark/opencv-js\";",
     "protocol": "SOP-002-v1",
@@ -14088,7 +14099,7 @@
     "string_counts": true
    },
    "immutability_locks": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -14099,7 +14110,7 @@
     "string_counts": true
    },
    "import": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -14220,7 +14231,7 @@
     "string_counts": true
    },
    "scientific": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -16935,10 +16946,10 @@
     "comment": "leak",
     "corpus": "decoy-spec",
     "ident_boundary": "leak",
-    "inline_comment": "leak",
+    "inline_comment": "pass",
     "keyword": "public function run(): void {}",
     "protocol": "SOP-002-v1",
-    "string_comment_boundary": "leak",
+    "string_comment_boundary": "pass",
     "string_counts": true
    },
    "auth_middleware": {
@@ -17331,10 +17342,10 @@
     "comment": "leak",
     "corpus": "decoy-spec",
     "ident_boundary": "leak",
-    "inline_comment": "leak",
+    "inline_comment": "pass",
     "keyword": "Log::info(\"user created\");",
     "protocol": "SOP-002-v1",
-    "string_comment_boundary": "leak",
+    "string_comment_boundary": "pass",
     "string_counts": true
    },
    "test": {
@@ -18889,7 +18900,7 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-spec",
-    "ident_boundary": "leak",
+    "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "import numpy as np",
     "protocol": "SOP-002-v1",
@@ -20247,7 +20258,7 @@
     "string_counts": true
    },
    "encapsulation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20324,7 +20335,7 @@
     "string_counts": true
    },
    "import": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20335,7 +20346,7 @@
     "string_counts": true
    },
    "inline_asm": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -21343,7 +21354,7 @@
    },
    "comprehensions": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -21376,7 +21387,7 @@
    },
    "dependency_injection": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -21497,7 +21508,7 @@
    },
    "pointers": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
@@ -21530,7 +21541,7 @@
    },
    "safety": {
     "block_comment": null,
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",

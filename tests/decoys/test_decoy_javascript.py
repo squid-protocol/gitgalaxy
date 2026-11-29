@@ -166,7 +166,6 @@ def test_javascript_block_comments_do_not_nest(family: str, snippet: str):
     assert _hits(family, f"/* outer /* inner */ {snippet}\n") >= 1
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9451")
 @pytest.mark.parametrize(("family", "snippet"), sorted(JS_FAMILIES.items()))
 def test_javascript_hashbang_and_html_like_comments(family: str, snippet: str):
     """ES2023 hashbang (first line) and Annex B `<!--` / line-leading `-->` comments."""
@@ -349,7 +348,6 @@ def test_javascript_scientific_boundaries(src: str):
     assert _hits("scientific", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9453")
 @pytest.mark.parametrize(
     "src",
     ['import x from "./my-numpy";\n', 'import { my_numpy } from "./x";\n', "const from = 1; const c = cv2;\n"],
@@ -387,3 +385,15 @@ def test_javascript_telemetry_every_branch_and_boundaries(obj: str):
 )
 def test_javascript_telemetry_vs_debug_prints(family: str, src: str):
     assert _hits(family, src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'import x from "@scope/numpy";\n',
+        'const a = require("numpy");\n',
+        'import x from "y"; import z from "pandas-js";\n',
+    ],
+)
+def test_javascript_scientific_left_boundary_keeps_real_imports(src: str):
+    assert _hits("scientific", src) >= 1

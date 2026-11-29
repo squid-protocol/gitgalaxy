@@ -33,6 +33,11 @@ def _blank_csharp_attributes(text: str) -> str:
     return _CSHARP_ATTRIBUTE_LINE.sub(lambda m: " " * len(m.group(0)), text)
 
 
+def _not_after_keywords(*keywords: str) -> str:
+    """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
+    return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "C# 14 / .NET 10 / Modern ASP.NET Core & Blazor",
@@ -670,7 +675,22 @@ DEFINITION: dict[str, Any] = {
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*|\(\s*(?:int|long|short|byte|char|float|double|decimal|bool|string|["
+            + r"]*|"
+            + _not_after_keywords(
+                "if",
+                "while",
+                "for",
+                "foreach",
+                "switch",
+                "catch",
+                "using",
+                "lock",
+                "fixed",
+                "when",
+                "checked",
+                "unchecked",
+            )
+            + r"\(\s*(?:int|long|short|byte|char|float|double|decimal|bool|string|["
             + CAPITAL
             + r"]["
             + ID_CONTINUE

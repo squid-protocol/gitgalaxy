@@ -9,8 +9,8 @@
     "file_composition_distribution": {
       "Callbacks & Closures Files": 45,
       "Compute Cores Files": 102,
-      "Data / Markup / Trivial": 810,
-      "Declarative / Non-Code": 837,
+      "Data / Markup / Trivial": 817,
+      "Declarative / Non-Code": 830,
       "Encapsulated Accessors Files": 97,
       "Generic / Templated Code Files": 107,
       "Interface Declarations Files": 462,
@@ -25,7 +25,7 @@
     "repo_composition_archetype": "Unvalidated",
     "repo_composition_z": 0.0,
     "total_files": 4650,
-    "total_loc": 1193025,
+    "total_loc": 1192794,
     "verified_files": 4216,
     "volatility_index": 0.0
   }

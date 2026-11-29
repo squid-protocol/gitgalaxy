@@ -105,7 +105,6 @@ def test_rust_positive_control_and_all_spec_comment_forms(family: str, snippet: 
         assert _hits(family, f"{prefix} /* {snippet} */\n") <= base, f"string-block leak for rust.{family}: {prefix}"
 
 
-@pytest.mark.xfail(strict=True, reason="https://github.com/squid-protocol/gitgalaxy/issues/9461")
 @pytest.mark.parametrize(("family", "snippet"), sorted(RUST_FAMILIES.items()))
 def test_rust_slash_star_slash_opens_a_comment(family: str, snippet: str):
     """`/*/` opens a block comment (the `/` is ordinary text), so everything up to `*/` is comment."""

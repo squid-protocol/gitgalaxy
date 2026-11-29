@@ -1043,3 +1043,23 @@ def test_hlasm_debt_marker_must_be_on_the_comment_line():
     # the marker on the next statement, or a `*` that is not in column 1
     assert not HLASM_RULES["fragile_debt"].search("* note\nX DC CL3'xxx'\n")
     assert not HLASM_RULES["fragile_debt"].search("   * HACK\n")
+
+
+# #9422: the remarks field (after the first blank outside quotes) is a comment for every EXEC rule, not just
+# ssr_boundaries; a quoted operand still counts (#2535).
+_EXEC_REMARK_RULES = {
+    "events": "EXEC CICS SIGNAL EVENT(E1)",
+    "listeners": "EXEC CICS RECEIVE INTO(X)",
+    "serialization_parsing": "EXEC CICS TRANSFORM DATATOXML",
+    "ui_framework": "EXEC CICS SEND MAP('M')",
+    "memory_alloc": "EXEC CICS GETMAIN SET(P)",
+}
+
+
+@pytest.mark.parametrize(("rule", "stmt"), sorted(_EXEC_REMARK_RULES.items()))
+def test_hlasm_exec_rule_counts_in_operation_not_in_remarks(rule: str, stmt: str):
+    pat = LANGUAGE_DEFINITIONS["hlasm"]["rules"][rule]
+    assert len(pat.findall(f"         {stmt}\n")) == 1
+    assert len(pat.findall(f"         LR    R1,R2      {stmt}\n")) == 0
+    assert len(pat.findall(f"         WTO   'a b'   {stmt}\n")) == 0
+    assert len(pat.findall(f"         MVC   OUT,=C'{stmt}'\n")) == 1

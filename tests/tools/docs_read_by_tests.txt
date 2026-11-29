@@ -351,6 +351,7 @@ docs/family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/tes
 docs/family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 docs/flaky.md	tests/tools/test_gate_controls_docs.py
 docs/func_start_rule_contract.md	gitgalaxy
+docs/function_signal_columns.md	tests/tools/test_function_signal_audit.py
 docs/gitgalaxy_architecture_brief.md	tests/tools/test_generated_branch.py
 docs/globals_rule_contract.md	gitgalaxy
 docs/guide/intro.md	tests/core_engine
@@ -494,8 +495,8 @@ docs/self_scan/family_validity_chart.svg	tests/tools/family_validity_chart.py,te
 docs/self_scan/family_validity_matrix.svg	tests/tools/family_validity_chart.py,tests/tools/generated_docs.py,tests/tools/test_family_validity_chart.py,tests/tools/test_generated_branch.py
 docs/self_scan/gitgalaxy.json	tests/tools/self_scan.py
 docs/self_scan/gitgalaxy_master.db	tests/tools/context_pack.py
-docs/self_scan/gitgalaxy_master.db/	tests/tools/context_pack.py,tests/tools/self_scan.py
-docs/self_scan/graph_comparison_ledger.json	tests/tools/graph_coverage_chart.py,tests/tools/graph_ledger.py,tests/tools/test_generated_branch.py
+docs/self_scan/gitgalaxy_master.db/	tests/tools/context_pack.py,tests/tools/function_signal_audit.py,tests/tools/self_scan.py
+docs/self_scan/graph_comparison_ledger.json	tests/tools/graph_coverage_chart.py,tests/tools/graph_ledger.py,tests/tools/language_sheets.py,tests/tools/test_generated_branch.py
 docs/self_scan/graph_coverage_chart.svg	tests/tools/graph_coverage_chart.py
 docs/self_scan/ground_truth_history.jsonl	tests/tools/ground_truth_ledger.py,tests/tools/test_generated_branch.py
 docs/self_scan/how_to_investigate_a_discrepancy.md	tests/tools/tri_comparison_chart.py,tests/tools/tri_comparison_report.py
@@ -556,6 +557,7 @@ file.md	tests/extraction
 fresh-1.md	tests/cobol_mainframe
 fresh_estate_trials.md	tests/tools/trial.py
 fresh_estate_trials.svg	tests/tools/trial.py
+function_signal_columns.md	tests/tools/test_function_signal_audit.py
 gap_prevalence.md	tests/tools/gap_prevalence.py
 generated/docs/language_status/progress.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
 gitgalaxy/README.md	tests/tools/test_ci_critical_path_split.py,tests/tools/test_cli_contract.py,tests/tools/test_post_merge_dispatch.py,tests/tools/test_readme_hand_counts.py
@@ -572,7 +574,7 @@ github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress
 github.com/squid-protocol/gitgalaxy/blob/main/docs/zero_dependency_mode.md	gitgalaxy
 gone.md	tests/cobol_mainframe
 grade.md	tests/tools/cross_verify.py,tests/tools/cross_verify_sections.py
-graph_comparison_ledger.json	tests/tools/graph_ledger.py
+graph_comparison_ledger.json	tests/tools/graph_ledger.py,tests/tools/language_sheets.py
 graph_coverage_chart.svg	tests/tools/graph_coverage_chart.py
 graph_coverage_history.csv	tests/tools/graph_coverage_chart.py
 ground_truth_history.jsonl	tests/tools/ground_truth_ledger.py

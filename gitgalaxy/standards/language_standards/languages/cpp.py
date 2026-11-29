@@ -27,6 +27,12 @@ from .._shared_patterns import (
 # definition; the template argument list nests two levels and is bounded by the `::`.
 _TPL_QUAL = r"(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?"
 
+# #9328: a lone scope-delimiter macro line (`FMT_END_NAMESPACE`, `FMT_BEGIN_EXPORT`, `G_BEGIN_DECLS`) is never a return
+# type. Left in the generic branch it was read as one: `FMT_END_NAMESPACE\nTEST(a, b) {` became a unit named `TEST`
+# (the function-macro branch never saw its line) and `FMT_BEGIN_EXPORT\n/** doc */ inline auto f()` started at the macro.
+# The match retries at the next line. Named by its BEGIN/END/NAMESPACE/DECLS word, so `HRESULT\nFoo()` stays a definition.
+_SCOPE_MACRO_LINE = r"(?![A-Z0-9_]*(?:BEGIN|END|NAMESPACE|DECLS)[A-Z0-9_]*[ \t]*(?:\([ \t]*\))?[ \t]*(?:\r?\n|\Z))"
+
 # #5462: the tail between a definition's parameter list and its body (func_start item 8).
 # A one-level-nested parenthesised group: `noexcept(sizeof(T) > 4)`, `throw(A, B)`, `decltype(a + b)`.
 _PARENS = r"\((?:[^()]|\([^()]*\))*\)"
@@ -239,6 +245,8 @@ DEFINITION: dict[str, Any] = {
             #   from crossing into preprocessor directives, capping the permutation tree.
             # =====================================================================
             r"^[ \t]*"
+            + _SCOPE_MACRO_LINE
+            +
             # BUG FIX (false-positive correctness): the return-type loop
             # (item 4) never excluded control-flow keywords from being
             # consumed as a generic return-type word -- only the later

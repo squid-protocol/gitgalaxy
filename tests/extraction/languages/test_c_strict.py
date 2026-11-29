@@ -457,6 +457,8 @@ def test_c_redos_immunity_sweep():
     assert_redos_immune(C_RULES["decorators"], "[[" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["generics"], "_Generic(" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["explicit_casts"], "(int" + " " * 100000, timeout_sec=3.0)
+    assert_redos_immune(C_RULES["explicit_casts"], "(unsigned" + " int" * 30000, timeout_sec=3.0)
+    assert_redos_immune(C_RULES["explicit_casts"], "(unsigned" + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["_dependency_capture"], "#include <" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["import"], "#include <" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["inline_asm"], "asm" + " " * 100000, timeout_sec=3.0)
@@ -467,6 +469,17 @@ def test_c_redos_immunity_sweep():
     assert C_RULES["func_start"].search("int foo(int a) {")
     assert C_RULES["class_start"].search("struct Point {")
     assert C_RULES["explicit_casts"].search("y = (int)x;")
+
+
+def test_c_cast_recall_and_include_next_9469():
+    """#9469: multi-word / typedef / digit / paren-operand casts count; a declarator still does not; `#include_next` imports."""
+    cast = C_RULES["explicit_casts"]
+    for src in ("(unsigned char)c", "(size_t)c", "(uint8_t)c", "(long long)c", "(int)3", "(int)(x)"):
+        assert cast.search(f"y = {src};"), src
+    for src in ("int f(unsigned char)(x);", "n = sizeof(size_t)(x);", "int g(long long);"):
+        assert not cast.search(src), src
+    assert C_RULES["import"].search("#include_next <stdio.h>")
+    assert C_RULES["_dependency_capture"].search("#include_next <stdio.h>").group(1) == "stdio.h"
 
 
 def test_c_doc_block_and_line_marker_count_once_regression():

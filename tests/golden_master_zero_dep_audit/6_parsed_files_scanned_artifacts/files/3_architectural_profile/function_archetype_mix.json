@@ -1701,9 +1701,9 @@
         "I/O & Config Routines": 2,
         "Interface Declarations": 12,
         "Many-Argument Workhorses": 45,
-        "Parameter Forwarders": 21,
+        "Parameter Forwarders": 19,
         "Stateful Encapsulated Methods": 9,
-        "Type Conversions": 1
+        "Type Conversions": 3
       },
       "c/cpython/compile.c": {
         "Compute Cores": 8,
@@ -1714,13 +1714,14 @@
         "Stateful Encapsulated Methods": 10
       },
       "c/cpython/dictobject.c": {
-        "Compute Cores": 20,
-        "Defensive Guards": 17,
+        "Compute Cores": 19,
+        "Defensive Guards": 16,
         "Encapsulated Accessors": 52,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 52,
         "Parameter Forwarders": 35,
-        "Stateful Encapsulated Methods": 105
+        "Stateful Encapsulated Methods": 105,
+        "Type Conversions": 2
       },
       "c/cpython/frameobject.c": {
         "Compute Cores": 4,
@@ -1739,9 +1740,9 @@
         "I/O & Config Routines": 1,
         "Interface Declarations": 4,
         "Many-Argument Workhorses": 10,
-        "Parameter Forwarders": 9,
+        "Parameter Forwarders": 8,
         "Stateful Encapsulated Methods": 30,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "c/cpython/object.c": {
         "Compute Cores": 34,
@@ -1786,8 +1787,7 @@
       },
       "c/doom/m_fixed.c": {
         "Compute Cores": 1,
-        "Parameter Forwarders": 1,
-        "Type Conversions": 1
+        "Type Conversions": 2
       },
       "c/doom/m_fixed.h": {},
       "c/doom/p_mobj.c": {
@@ -1836,7 +1836,7 @@
         "Stateful Encapsulated Methods": 56
       },
       "c/micropython/gc.c": {
-        "Compute Cores": 8,
+        "Compute Cores": 6,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
         "I/O & Config Routines": 3,
@@ -1844,7 +1844,7 @@
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 1,
         "Stateful Encapsulated Methods": 4,
-        "Type Conversions": 1
+        "Type Conversions": 3
       },
       "c/micropython/gc.h": {},
       "c/micropython/modmachine.c": {
@@ -3753,22 +3753,22 @@
       "cobol/gnucobol_internals/COPYING": {},
       "cobol/gnucobol_internals/codegen.c": {
         "C Struct Operations": 41,
-        "Compute Cores": 26,
+        "Compute Cores": 25,
         "Encapsulated Accessors": 23,
         "I/O & Config Routines": 10,
-        "Many-Argument Workhorses": 35,
+        "Many-Argument Workhorses": 36,
         "Stateful Encapsulated Methods": 67
       },
       "cobol/gnucobol_internals/fileio.c": {
         "C Struct Operations": 10,
-        "Compute Cores": 24,
+        "Compute Cores": 23,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 5,
         "I/O & Config Routines": 3,
-        "Many-Argument Workhorses": 57,
-        "Parameter Forwarders": 7,
+        "Many-Argument Workhorses": 54,
+        "Parameter Forwarders": 5,
         "Stateful Encapsulated Methods": 21,
-        "Type Conversions": 1
+        "Type Conversions": 7
       },
       "cobol/gnucobol_internals/numeric.c": {
         "Compute Cores": 17,
@@ -3967,7 +3967,8 @@
         "Defensive Guards": 5,
         "Encapsulated Accessors": 9,
         "Interface Declarations": 3,
-        "Parameter Forwarders": 9
+        "Parameter Forwarders": 8,
+        "Type Conversions": 1
       },
       "cpp/godot/rendering_server_default.cpp": {
         "Compute Cores": 5,
@@ -13731,13 +13732,14 @@
         "Type Conversions": 3
       },
       "scheme/racket/fun.c": {
-        "Compute Cores": 31,
+        "Compute Cores": 30,
         "Encapsulated Accessors": 69,
-        "I/O & Config Routines": 5,
+        "I/O & Config Routines": 4,
         "Interface Declarations": 13,
         "Many-Argument Workhorses": 58,
         "Parameter Forwarders": 56,
-        "Stateful Encapsulated Methods": 50
+        "Stateful Encapsulated Methods": 51,
+        "Type Conversions": 1
       },
       "scheme/racket/io.ss": {
         "Callbacks & Closures": 9,

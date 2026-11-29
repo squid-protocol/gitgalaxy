@@ -1,6 +1,6 @@
 {
- "sha": "7f84f38a49d5028b39f3bf2534f091c6e1461b3d",
- "surveyed_utc": "2026-11-28T22:08:11Z",
+ "sha": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
+ "surveyed_utc": "2026-11-29T13:40:08Z",
  "scope": "burned + local corpora (no census) + cics-crucible",
  "census": false,
  "crucible": true,
@@ -32,5 +32,5 @@
    ]
   }
  },
- "translator": "git archive 7f84f38a49d5028b39f3bf2534f091c6e1461b3d (gitgalaxy, tests/tools, pyproject.toml)"
+ "translator": "git archive 47acb3270def2c5b9e9c41ba142e372d3da1fad3 (gitgalaxy, tests/tools, pyproject.toml)"
 }

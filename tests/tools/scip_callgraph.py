@@ -406,7 +406,7 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
     sources: dict[str, list[str]] = {}
     for d in docs:
         try:
-            sources[d.path] = read_source(root / d.path).text.splitlines() or [""]
+            sources[d.path] = re.split(r"\r\n|\n|\r", read_source(root / d.path).text) or [""]
         except OSError:
             sources[d.path] = [""]
     if lang in _LANG_CONVENTIONS:

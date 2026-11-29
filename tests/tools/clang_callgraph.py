@@ -118,6 +118,25 @@ _KIND_RANK = {k: i for i, k in enumerate(CALL_KINDS)}
 _OPERATOR = re.compile(r"^operator\W")
 
 
+_LINE_BREAK = re.compile(r"\r\n|\n|\r")
+
+
+def split_lines(text: str) -> list[str]:
+    """Lines as clang numbers them: break on \\n, \\r\\n and \\r only.
+
+    `str.splitlines` also breaks on \\x85, \\x0c, \\x1c-\\x1e and \\u2028, which a latin-1 decode of
+    UTF-8 text yields from continuation bytes, shifting every later line number (#9328).
+    """
+    lines = _LINE_BREAK.split(text)
+    if lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
+def source_lines_of(name: str) -> list[str]:
+    return split_lines(Path(name).read_bytes().decode("latin-1"))
+
+
 class _CallKinds:
     """Classifies call sites by what libclang's cursors expose: the callee's cursor kind, and whether the call sits
     in a macro expansion (a MACRO_INSTANTIATION cursor of a TU parsed with the detailed processing record) whose
@@ -140,7 +159,7 @@ class _CallKinds:
         lines = self.lines.get(name)
         if lines is None:
             try:
-                lines = self.lines[name] = Path(name).read_bytes().decode("latin-1").splitlines()
+                lines = self.lines[name] = source_lines_of(name)
             except OSError:
                 lines = self.lines[name] = []
         chunk = lines[line - 1 : end_line]
@@ -252,7 +271,7 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
         loc = cursor.extent.start
         lines = source_lines.get(loc.file.name)
         if lines is None:
-            lines = source_lines[loc.file.name] = Path(loc.file.name).read_bytes().decode("latin-1").splitlines()
+            lines = source_lines[loc.file.name] = source_lines_of(loc.file.name)
         hit = IMPL_MACRO.match(lines[loc.line - 1]) if 0 < loc.line <= len(lines) else None
         return hit.group(1) if hit and cursor.spelling.endswith(hit.group(1)) else cursor.spelling
 
@@ -451,7 +470,7 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
             return None
         lines = source_lines.get(loc.file.name)
         if lines is None:
-            lines = source_lines[loc.file.name] = Path(loc.file.name).read_bytes().decode("latin-1").splitlines()
+            lines = source_lines[loc.file.name] = source_lines_of(loc.file.name)
         hit = GTEST_MACRO.search(lines[loc.line - 1]) if 0 < loc.line <= len(lines) else None
         return hit.group(1) if hit else None
 

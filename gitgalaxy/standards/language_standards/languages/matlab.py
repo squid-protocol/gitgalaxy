@@ -19,6 +19,43 @@ from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PL
 _ML_IMPORT_SEP = r"(?:[ \t]+(?:\.\.\.[^\n]*\r?\n[ \t]*){0,10}|(?:\.\.\.[^\n]*\r?\n[ \t]*){1,10})"
 _ML_IMPORT_ARG = r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*){0,20}(?:\.\*)?"
 
+
+def _separate_matlab_concat_elements(text: str) -> str:
+    """`_calls_out_rewrite`: inside `[...]` / `{...}` horizontal concatenation, whitespace between an
+    identifier and `(` (`[a (b+c)]`) separates two elements (`[a, (b+c)]`), never calls `a(...)`."""
+    if "[" not in text and "{" not in text:
+        return text
+    out = list(text)
+    delims: list[str] = []
+    n = len(out)
+    i = 0
+    while i < n:
+        ch = out[i]
+        if ch in "([{":
+            if ch == "(" and delims and delims[-1] in "[{" and i > 0 and out[i - 1] in " \t":
+                j = i - 1
+                while j > 0 and out[j - 1] in " \t":
+                    j -= 1
+                if j > 0 and (out[j - 1].isalnum() or out[j - 1] == "_"):
+                    out[i - 1] = ","
+            delims.append(ch)
+        elif ch == ")" and delims:
+            if delims[-1] == "(":
+                delims.pop()
+        elif ch == "]" and delims:
+            while delims and delims[-1] == "(":
+                delims.pop()
+            if delims and delims[-1] == "[":
+                delims.pop()
+        elif ch == "}" and delims:
+            while delims and delims[-1] == "(":
+                delims.pop()
+            if delims and delims[-1] == "{":
+                delims.pop()
+        i += 1
+    return "".join(out)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "MATLAB R2024b",
@@ -56,9 +93,15 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        "_calls_out_rewrite": _separate_matlab_concat_elements,
         "_calls_out_ignore": frozenset(
             {
                 "error",
+                "elseif",
+                "parfor",
+                "case",
+                "spmd",
+                "arguments",
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

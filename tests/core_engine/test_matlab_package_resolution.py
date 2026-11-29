@@ -126,6 +126,6 @@ def test_matlab_blanker_preserves_newlines_and_scales_linearly():
 
     # Unclosed `%{` openers must run in single-pass O(N) time (#7792).
     payload = "%{\nunterminated\n" * 5000
-    t0 = time.perf_counter()
+    t0 = time.thread_time()
     blank_matlab_for_imports(payload)
-    assert time.perf_counter() - t0 < 1.0
+    assert time.thread_time() - t0 < 1.0

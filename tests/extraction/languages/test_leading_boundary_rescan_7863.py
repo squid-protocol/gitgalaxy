@@ -12,9 +12,14 @@ LANGS = ["go", "javascript", "lua", "ruby", "swift", "dart"]
 
 # Dead but count-neutral members: the tail alternative (`is`, `Array[..]`) still matches the same construct.
 # `@todo` is in the shared GLOBAL_PLANNED_DEBT (all languages, IGNORECASE: the `todo` tail still counts it).
-ALLOWED = {("ruby", "generics", "::T::"), ("dart", "safety", "!is")} | {
-    (lang, "planned_debt", "@todo") for lang in LANGS
-}
+# `\b(?:\([^)]*\))?` in dart's func_start/class_start is an optional group (the rule matches without it), and its
+# `\b` only appears once a scan has normalised the pattern text, so the test sees it only after other tests ran.
+ALLOWED = {
+    ("ruby", "generics", "::T::"),
+    ("dart", "safety", "!is"),
+    ("dart", "func_start", r"\([^)]*\)"),
+    ("dart", "class_start", r"\([^)]*\)"),
+} | {(lang, "planned_debt", "@todo") for lang in LANGS}
 
 CASES = [
     ("go", "sync_locks", "\tatomic.AddInt64(&x, 1)"),
@@ -38,13 +43,20 @@ def test_whitespace_preceded_construct_matches(lang, rule, line):
 
 def _leading_b_members(pattern):
     """Top-level alternation members of every `\\b(` / `\\b(?:` group in `pattern`."""
-    for m in re.finditer(r"(?<![\w\\])\\b\((?:\?:)?", pattern):
+    for m in re.finditer(r"(?<![\w\\])\\b\((?:\?:|(?!\?))", pattern):
         depth, members, i = 0, [""], m.end()
         while i < len(pattern):
             ch = pattern[i]
             if ch == "\\":
                 members[-1] += pattern[i : i + 2]
                 i += 2
+                continue
+            if ch == "[":  # a character class holds `)` and `|` literally
+                j = i + 1
+                while j < len(pattern) and pattern[j] != "]":
+                    j += 2 if pattern[j] == "\\" else 1
+                members[-1] += pattern[i : j + 1]
+                i = j + 1
                 continue
             if ch == "(":
                 depth += 1

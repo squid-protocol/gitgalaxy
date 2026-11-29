@@ -137,7 +137,7 @@ def test_typescript_baseline_has_sop002_row_per_gap_family():
         assert row is not None, f"no baseline decoy row for typescript.{fam}"
         assert row["protocol"] == "SOP-002-v1"
         assert row["corpus"] == "decoy-spec"
-        assert row["string_counts"] is True
+        assert row["string_counts"] is False
 
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(TS_FAMILIES.items()))
@@ -173,8 +173,8 @@ def test_typescript_hashbang_comment(family: str, snippet: str):
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(TS_FAMILIES.items()))
 def test_typescript_string_literal_and_string_comment_boundary(family: str, snippet: str):
-    # G6: the snippet inside a string literal counts today (strings count by design, #2535).
-    assert _hits(family, f"const s = '{snippet.replace(chr(39), chr(34))}';\n") >= 1
+    # G6: the snippet inside a string literal does not count (the `outside_literals` default, 2026-11-29).
+    assert _hits(family, f"const s = '{snippet.replace(chr(39), chr(34))}';\n") == 0
     # G6b: URLs, escaped quotes and template literals before a comment do not leak the comment
     for prefix in ('const s = "http://x";', "const s = 'a \\' b';", "const s = `http://x`;", 'const s = "a \\" b";'):
         assert _hits(family, f"{prefix} // {snippet}\n") <= _hits(family, f"{prefix} // SENTINEL_NOOP\n")

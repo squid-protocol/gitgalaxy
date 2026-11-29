@@ -1217,7 +1217,7 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 2,
+      "cpp/godot/editor_node.cpp": 1,
       "cpp/godot/editor_node.h": 1,
       "cpp/godot/gdscript_vm.cpp": 4,
       "cpp/godot/main.cpp": 0,
@@ -1427,7 +1427,7 @@
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 0,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 2,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": 0,
@@ -1450,7 +1450,7 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 0,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 1,
+      "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 4,
       "dart/flutter/object.dart": 0,
       "dart/flutter/semantics.dart": 0,
@@ -2008,9 +2008,9 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 0
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 5,
+      "groovy/spock/DeepBlockRewriter.java": 4,
       "groovy/spock/SpecParser.java": 0,
-      "groovy/spock/SpecRewriter.java": 3,
+      "groovy/spock/SpecRewriter.java": 2,
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
@@ -3319,7 +3319,7 @@
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": 1,
+      "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
       "php/wordpress/formatting.php": 0,
       "php/wordpress/functions.php": 0,
@@ -4085,9 +4085,9 @@
       "rust/holylang/compile.rs": 0,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 3,
-      "rust/holylang/semantic.rs": 3,
-      "rust/holylang/transpiler.rs": 4
+      "rust/holylang/parser.rs": 1,
+      "rust/holylang/semantic.rs": 1,
+      "rust/holylang/transpiler.rs": 1
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
@@ -4167,8 +4167,8 @@
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0,
       "scala/kafka/KafkaApis.scala": 1,
-      "scala/kafka/KafkaRaftManager.scala": 6,
-      "scala/kafka/LogManager.scala": 16,
+      "scala/kafka/KafkaRaftManager.scala": 4,
+      "scala/kafka/LogManager.scala": 14,
       "scala/kafka/Partition.scala": 11,
       "scala/kafka/ReplicaManager.scala": 6,
       "scala/kafka/SocketServer.scala": 35
@@ -4895,9 +4895,9 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 1,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 0,
-      "typescript/vscode/gulpfile.vscode.ts": 2,
+      "typescript/vscode/gulpfile.vscode.ts": 0,
       "typescript/vscode/instantiationService.ts": 0,
       "typescript/vscode/ipc.ts": 0,
       "typescript/vscode/lifecycle.ts": 0,

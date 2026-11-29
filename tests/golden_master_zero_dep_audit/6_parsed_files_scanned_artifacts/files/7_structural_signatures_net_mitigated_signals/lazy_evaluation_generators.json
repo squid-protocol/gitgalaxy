@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 0,
-      "python/cython/Nodes.py": 5
+      "python/cython/Nodes.py": 3
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3615,7 +3615,7 @@
       "python/fastapi/fastapi/params.py": 0,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
-      "python/fastapi/fastapi/routing.py": 26,
+      "python/fastapi/fastapi/routing.py": 23,
       "python/fastapi/fastapi/sse.py": 0,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3654,7 +3654,7 @@
       "python/fastapi/tests/test_default_response_class.py": 0,
       "python/fastapi/tests/test_default_response_class_router.py": 0,
       "python/fastapi/tests/test_dependencies_utils.py": 0,
-      "python/fastapi/tests/test_dependency_after_yield_raise.py": 4,
+      "python/fastapi/tests/test_dependency_after_yield_raise.py": 2,
       "python/fastapi/tests/test_dependency_after_yield_streaming.py": 10,
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": 7,
       "python/fastapi/tests/test_dependency_cache.py": 0,
@@ -3669,7 +3669,7 @@
       "python/fastapi/tests/test_dependency_security_overrides.py": 0,
       "python/fastapi/tests/test_dependency_wrapped.py": 18,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 1,
-      "python/fastapi/tests/test_dependency_yield_scope.py": 13,
+      "python/fastapi/tests/test_dependency_yield_scope.py": 10,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 3,
       "python/fastapi/tests/test_depends_hashable.py": 0,
       "python/fastapi/tests/test_deprecated_openapi_prefix.py": 0,
@@ -3678,7 +3678,7 @@
       "python/fastapi/tests/test_duplicate_models_openapi.py": 0,
       "python/fastapi/tests/test_empty_router.py": 0,
       "python/fastapi/tests/test_enforce_once_required_parameter.py": 0,
-      "python/fastapi/tests/test_exception_handlers.py": 3,
+      "python/fastapi/tests/test_exception_handlers.py": 1,
       "python/fastapi/tests/test_extra_routes.py": 0,
       "python/fastapi/tests/test_fastapi_cli.py": 0,
       "python/fastapi/tests/test_file_and_form_order_issue_9116.py": 0,
@@ -4885,7 +4885,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 40,
+      "typescript/typescript_compiler/checker.ts": 34,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,

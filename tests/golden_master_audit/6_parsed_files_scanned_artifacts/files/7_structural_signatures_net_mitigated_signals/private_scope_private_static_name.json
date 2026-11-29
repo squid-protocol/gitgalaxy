@@ -1325,7 +1325,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 16,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 6
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 5
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
@@ -1342,7 +1342,7 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 6
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 274,
+      "csharp/roslyn/CSharpCompilation.cs": 273,
       "csharp/roslyn/CSharpSyntaxTree.cs": 36,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 435,
@@ -2093,8 +2093,8 @@
     "groovy/spring_boot_gradle": {
       "groovy/spring_boot_gradle/LICENSE.txt": 0,
       "groovy/spring_boot_gradle/build-plugin_spring-boot-antlib_build.gradle": 0,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 1,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 1,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 0,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 0,
       "groovy/spring_boot_gradle/build.gradle": 0,
       "groovy/spring_boot_gradle/buildSrc_build.gradle": 0,
       "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": 0,
@@ -2683,7 +2683,7 @@
       "kotlin/okhttp/OkHttp.android.kt": 2,
       "kotlin/okhttp/OkHttp.jvm.kt": 1,
       "kotlin/okhttp/OkHttp.kt": 0,
-      "kotlin/okhttp/build.gradle.kts": 3
+      "kotlin/okhttp/build.gradle.kts": 0
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
@@ -3275,7 +3275,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 7,
-      "php/guzzle/CurlFactory.php": 19,
+      "php/guzzle/CurlFactory.php": 18,
       "php/guzzle/CurlMultiHandler.php": 12,
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 2,
@@ -3320,9 +3320,9 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 21,
+      "php/wordpress/class-wp-query.php": 18,
       "php/wordpress/formatting.php": 0,
-      "php/wordpress/functions.php": 1,
+      "php/wordpress/functions.php": 0,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 0,
@@ -4842,7 +4842,7 @@
       "typescript/assemblyscript/builtins.ts": 0,
       "typescript/assemblyscript/compiler.ts": 81,
       "typescript/assemblyscript/package.json": 0,
-      "typescript/assemblyscript/parser.ts": 11
+      "typescript/assemblyscript/parser.ts": 7
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0
@@ -4885,10 +4885,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 7,
+      "typescript/typescript_compiler/checker.ts": 1,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 2,
+      "typescript/typescript_compiler/parser.ts": 0,
       "typescript/typescript_compiler/types.ts": 0
     },
     "typescript/vscode": {

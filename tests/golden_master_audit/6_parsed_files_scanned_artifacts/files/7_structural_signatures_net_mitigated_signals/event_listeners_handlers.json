@@ -531,11 +531,11 @@
       "c/cpython/Makefile.pre.in": 0,
       "c/cpython/ceval.c": 0,
       "c/cpython/compile.c": 0,
-      "c/cpython/dictobject.c": 3,
-      "c/cpython/frameobject.c": 7,
-      "c/cpython/gc.c": 24,
+      "c/cpython/dictobject.c": 2,
+      "c/cpython/frameobject.c": 6,
+      "c/cpython/gc.c": 20,
       "c/cpython/object.c": 0,
-      "c/cpython/typeobject.c": 14
+      "c/cpython/typeobject.c": 13
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 44,
+      "cobol/gnucobol_internals/codegen.c": 39,
       "cobol/gnucobol_internals/fileio.c": 3,
       "cobol/gnucobol_internals/numeric.c": 0,
       "cobol/gnucobol_internals/parser.y": 0,
@@ -1202,10 +1202,10 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
       "cpp/NVDA/__init__.py": 79,
-      "cpp/NVDA/braille.py": 44,
+      "cpp/NVDA/braille.py": 41,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 8,
+      "cpp/NVDA/core.py": 3,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
       "cpp/NVDA/inProcess.cpp": 0,
@@ -1217,14 +1217,14 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 82,
+      "cpp/godot/editor_node.cpp": 81,
       "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 1,
-      "cpp/godot/main.cpp": 5,
+      "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 5,
+      "cpp/godot/node.cpp": 4,
       "cpp/godot/node.h": 1,
-      "cpp/godot/object.cpp": 9,
+      "cpp/godot/object.cpp": 2,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 0,
@@ -1342,7 +1342,7 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 1,
+      "csharp/roslyn/CSharpCompilation.cs": 0,
       "csharp/roslyn/CSharpSyntaxTree.cs": 0,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 0,
@@ -1887,7 +1887,7 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": 2,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": 0,
@@ -2400,16 +2400,16 @@
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 10,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 9,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
       "javascript/node_tls_security_tests/test-tls-psk-server.js": 5,
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 2
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 6,
-      "javascript/react/ReactFiberWorkLoop.js": 6,
-      "javascript/react/ReactFlightServer.js": 5,
+      "javascript/react/ReactFiberBeginWork.js": 0,
+      "javascript/react/ReactFiberWorkLoop.js": 0,
+      "javascript/react/ReactFlightServer.js": 3,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 4
     },
@@ -3569,7 +3569,7 @@
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
       "python/airflow/s3.py": 0,
-      "python/airflow/scheduler_job_runner.py": 46
+      "python/airflow/scheduler_job_runner.py": 35
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3631,7 +3631,7 @@
       "python/fastapi/tests/test_additional_properties_bool.py": 0,
       "python/fastapi/tests/test_additional_response_extra.py": 0,
       "python/fastapi/tests/test_additional_responses_bad.py": 0,
-      "python/fastapi/tests/test_additional_responses_custom_model_in_callback.py": 2,
+      "python/fastapi/tests/test_additional_responses_custom_model_in_callback.py": 0,
       "python/fastapi/tests/test_additional_responses_custom_validationerror.py": 0,
       "python/fastapi/tests/test_additional_responses_default_validationerror.py": 0,
       "python/fastapi/tests/test_additional_responses_response_class.py": 0,
@@ -3687,7 +3687,7 @@
       "python/fastapi/tests/test_forms_from_non_typing_sequences.py": 0,
       "python/fastapi/tests/test_forms_single_model.py": 0,
       "python/fastapi/tests/test_forms_single_param.py": 0,
-      "python/fastapi/tests/test_generate_unique_id_function.py": 2,
+      "python/fastapi/tests/test_generate_unique_id_function.py": 0,
       "python/fastapi/tests/test_generic_parameterless_depends.py": 0,
       "python/fastapi/tests/test_get_model_definitions_formfeed_escape.py": 0,
       "python/fastapi/tests/test_get_request_body.py": 0,
@@ -3753,7 +3753,7 @@
       "python/fastapi/tests/test_return_none_stringified_annotations.py": 0,
       "python/fastapi/tests/test_route_scope.py": 0,
       "python/fastapi/tests/test_router_circular_import.py": 0,
-      "python/fastapi/tests/test_router_events.py": 9,
+      "python/fastapi/tests/test_router_events.py": 7,
       "python/fastapi/tests/test_router_prefix_with_template.py": 0,
       "python/fastapi/tests/test_router_redirect_slashes.py": 0,
       "python/fastapi/tests/test_schema_compat_pydantic_v2.py": 0,
@@ -3857,7 +3857,7 @@
       "python/numpy/_linalg.py": 0,
       "python/numpy/cfuncs.py": 0,
       "python/numpy/core.py": 0,
-      "python/numpy/crackfortran.py": 6,
+      "python/numpy/crackfortran.py": 0,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
       "python/numpy/genapi.py": 0,
@@ -3898,7 +3898,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 41,
+      "python/twisted/defer.py": 40,
       "python/twisted/http.py": 1,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0
@@ -4180,7 +4180,7 @@
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 0,
       "scheme/racket/eval.c": 0,
-      "scheme/racket/fun.c": 23,
+      "scheme/racket/fun.c": 18,
       "scheme/racket/io.ss": 0,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
@@ -4845,7 +4845,7 @@
       "typescript/assemblyscript/parser.ts": 0
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 7
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0,
@@ -4884,23 +4884,23 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 1,
-      "typescript/typescript_compiler/checker.ts": 2,
+      "typescript/typescript_compiler/binder.ts": 0,
+      "typescript/typescript_compiler/checker.ts": 0,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,
-      "typescript/typescript_compiler/types.ts": 2
+      "typescript/typescript_compiler/types.ts": 1
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 3,
+      "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 11,
-      "typescript/vscode/extHost.api.impl.ts": 1,
+      "typescript/vscode/eslint.config.js": 0,
+      "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 6,
-      "typescript/vscode/instantiationService.ts": 2,
-      "typescript/vscode/ipc.ts": 1,
-      "typescript/vscode/lifecycle.ts": 3,
+      "typescript/vscode/instantiationService.ts": 0,
+      "typescript/vscode/ipc.ts": 0,
+      "typescript/vscode/lifecycle.ts": 0,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 1
     },

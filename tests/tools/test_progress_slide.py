@@ -430,3 +430,20 @@ def test_the_unmeasured_github_boxes_keep_their_height(offline):
     cards = [e for e in root.iter("{http://www.w3.org/2000/svg}rect") if e.get("class") == "card"
              and float(e.get("x", 0)) > ps.W / 2 and float(e.get("height", 0)) < 80]  # fmt: skip
     assert cards and all(float(e.get("height")) >= 52 for e in cards)
+
+
+def test_a_test_estates_l5_work_is_shown_apart_and_never_totalled():
+    """#9632: the crucible's L5 programs were counted in its ladder row but its L5 bar said 'no planted-bug run yet'."""
+    burned = {"b": {"programs": [_program("A", "L5", score=1.0, l5=True, current=True, killed=4, survived=0)]}}
+    tests = {"t": {"programs": [
+        _program("X", "L5", score=1.0, l5=True, current=True, killed=6, survived=0),
+        _program("Y", "L4", score=0.5, l5=False, current=True, killed=1, survived=1),
+    ]}}  # fmt: skip
+    dm = {
+        **pr.det_mutation_component(burned, {}, {}),
+        "test_estates": pr.det_mutation_component(tests, {}, {})["estates"],
+    }
+    assert dm["total"]["l5"] == 1 and dm["test_estates"]["t"]["l5"] == 1 and dm["test_estates"]["t"]["measured"] == 2
+    lines = pr._det_mutation_lines(dm)
+    assert lines[-1].startswith("| `t` (test estate, not in the total) | 2 | 2 | 1 |")
+    assert lines[-2].startswith("| **Total** | 1 | 1 | 1 |")

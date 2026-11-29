@@ -53,7 +53,7 @@ C_FAMILIES: dict[str, str] = {
 
 # G6: strings holding the keyword. The anchored rules (`^static`, `^#include`) never see a mid-line string; the cast
 # text does count inside a string (#2535, by design).
-C_STRING_COUNTS: dict[str, bool] = {"explicit_casts": True, "globals": False, "import": False}
+C_STRING_COUNTS: dict[str, bool] = {"explicit_casts": False, "globals": False, "import": False}
 
 # An indented, non-global prefix: a column-0 `int z = 1;` would itself be a `globals` hit.
 _NOISE = "    z = 1;"
@@ -154,6 +154,16 @@ def test_c_string_literal_behaviour(family: str, snippet: str):
         # every literal arm can fire
         *[(("explicit_casts"), f"x = ({t}) y;\n") for t in ("int", "float", "double", "char", "bool", "long", "short")],
         ("explicit_casts", "x = (unsigned) y;\n"),
+        # #9469 recall: multi-word types, standard typedefs, digit and `(` operands
+        ("explicit_casts", "x = (unsigned char)c;\n"),
+        ("explicit_casts", "x = (long long) y;\n"),
+        ("explicit_casts", "x = (unsigned long int *) y;\n"),
+        ("explicit_casts", "x = (size_t)c;\n"),
+        ("explicit_casts", "x = (uint8_t)c;\n"),
+        ("explicit_casts", "x = (int64_t) y;\n"),
+        ("explicit_casts", "x = (int)3;\n"),
+        ("explicit_casts", "x = (int)(y + 1);\n"),
+        ("import", "#include_next <stdio.h>\n"),
         ("explicit_casts", "x = (signed) y;\n"),
         ("explicit_casts", "(void) y;\n"),
         ("explicit_casts", "p = (char *) q;\n"),
@@ -261,8 +271,11 @@ def test_c_explicit_casts_still_count_after_the_declarator_exclusion(src: str):
         ("import", "#include MACRO\n"),
         ("import", '#error "#include <x.h>"\n'),
         ("import", 'const char *s = "#include <x.h>";\n'),
-        # a GNU `#include_next` is a different directive name: not counted today (documented)
-        ("import", "#include_next <stdio.h>\n"),
+        # a declarator or sizeof followed by `(` is not a cast (#9433 guard holds for the widened rule)
+        ("explicit_casts", "int f(unsigned char)(x);\n"),
+        ("explicit_casts", "n = sizeof(size_t)(x);\n"),
+        ("explicit_casts", "void f(uint8_t) __attribute__((noreturn));\n"),
+        ("explicit_casts", "int g(long long);\n"),
     ],
 )
 def test_c_cross_family_negative_controls(family: str, src: str):

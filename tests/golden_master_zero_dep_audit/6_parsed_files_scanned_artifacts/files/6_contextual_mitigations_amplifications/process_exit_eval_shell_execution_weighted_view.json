@@ -26,9 +26,6 @@
       "crystal/kemal_framework/kemal_cli.cr": 5,
       "crystal/kemal_framework/kemal_file_upload.cr": 0
     },
-    "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": 0
-    },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/detect_test.go": 0
     },
@@ -266,7 +263,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 0
     },
     "swift/swift_nio_core": {
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 4
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 3
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/portbump.tcl": 0,
@@ -286,16 +283,13 @@
     "typescript/playwright": {
       "typescript/playwright/frames.ts": 1
     },
-    "typescript/vscode": {
-      "typescript/vscode/eslint.config.js": 0
-    },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": 0,
       "zig/bun/Parser.zig": 0,
       "zig/bun/napi.zig": 0
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 7,
+      "zig/mach/Core.zig": 8,
       "zig/mach/module.zig": 3
     },
     "zig/tigerbeetle": {

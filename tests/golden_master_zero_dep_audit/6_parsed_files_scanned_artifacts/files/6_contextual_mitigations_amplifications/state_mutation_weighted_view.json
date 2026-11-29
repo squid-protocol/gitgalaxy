@@ -163,13 +163,13 @@
       "c/cosmopolitan_intrin/countbits.c": 59
     },
     "c/cpython": {
-      "c/cpython/ceval.c": 838,
-      "c/cpython/compile.c": 484,
-      "c/cpython/dictobject.c": 1785,
+      "c/cpython/ceval.c": 832,
+      "c/cpython/compile.c": 478,
+      "c/cpython/dictobject.c": 1782,
       "c/cpython/frameobject.c": 438,
       "c/cpython/gc.c": 455,
       "c/cpython/object.c": 460,
-      "c/cpython/typeobject.c": 2438
+      "c/cpython/typeobject.c": 2381
     },
     "c/doom": {
       "c/doom/d_main.c": 450,
@@ -182,14 +182,14 @@
     },
     "c/micropython": {
       "c/micropython/compile.c": 764,
-      "c/micropython/emitnative.c": 359,
+      "c/micropython/emitnative.c": 335,
       "c/micropython/gc.c": 379,
       "c/micropython/objtype.c": 275,
       "c/micropython/vfs.c": 135,
       "c/micropython/vm.c": 361
     },
     "c/sqlite": {
-      "c/sqlite/lemon.c": 4985,
+      "c/sqlite/lemon.c": 4967,
       "c/sqlite/parse.y": 850
     },
     "cobol/CICS-Cobol": {
@@ -467,7 +467,7 @@
       "cobol/gnucobol/tutorial.cob": 89
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/codegen.c": 4567,
+      "cobol/gnucobol_internals/codegen.c": 4476,
       "cobol/gnucobol_internals/fileio.c": 4676,
       "cobol/gnucobol_internals/numeric.c": 982,
       "cobol/gnucobol_internals/parser.y": 5824,
@@ -485,21 +485,21 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/__init__.py": 1390,
-      "cpp/NVDA/braille.py": 1755,
-      "cpp/NVDA/core.py": 207,
+      "cpp/NVDA/braille.py": 1741,
+      "cpp/NVDA/core.py": 204,
       "cpp/NVDA/ensureuv.ps1": 27,
       "cpp/NVDA/espeak.py": 185,
       "cpp/NVDA/inProcess.cpp": 38,
       "cpp/NVDA/storage.cpp": 625
     },
     "cpp/godot": {
-      "cpp/godot/editor_node.cpp": 1889,
+      "cpp/godot/editor_node.cpp": 1877,
       "cpp/godot/editor_node.h": 7,
       "cpp/godot/gdscript_vm.cpp": 1218,
-      "cpp/godot/main.cpp": 2309,
+      "cpp/godot/main.cpp": 1706,
       "cpp/godot/node.cpp": 1199,
       "cpp/godot/node.h": 33,
-      "cpp/godot/object.cpp": 799,
+      "cpp/godot/object.cpp": 796,
       "cpp/godot/object.h": 49,
       "cpp/godot/rendering_server_default.cpp": 71,
       "cpp/godot/rendering_server_default.h": 9,
@@ -507,7 +507,7 @@
       "cpp/godot/variant.h": 49
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 677,
+      "cpp/mlir/flatbuffer_export.cc": 674,
       "cpp/mlir/glob_lit_test.bzl": 35,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 55,
       "cpp/mlir/tf_tfl_translate.cc": 62
@@ -517,7 +517,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": 6,
       "cpp/powertoys/centralized_kb_hook.cpp": 55,
       "cpp/powertoys/logger.cpp": 15,
-      "cpp/powertoys/main.cpp": 68
+      "cpp/powertoys/main.cpp": 52
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 9,
@@ -602,10 +602,10 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 518,
       "dart/flutter/events.dart": 33,
-      "dart/flutter/framework.dart": 572,
+      "dart/flutter/framework.dart": 534,
       "dart/flutter/navigator.dart": 588,
       "dart/flutter/object.dart": 1162,
-      "dart/flutter/semantics.dart": 1191,
+      "dart/flutter/semantics.dart": 1193,
       "dart/flutter/theme_data.dart": 414
     },
     "db2_sql/db2unit": {
@@ -617,10 +617,10 @@
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 28,
       "dockerfile/moby/builder/dockerfile/copy.go": 59,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 18,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 181,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 91,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 172,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 82,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 9,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 21,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 20,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 34,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 27,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 3,
@@ -701,7 +701,7 @@
       "fortran/wrf/module_initialize_real.F": 5861,
       "fortran/wrf/module_physics_init.F": 1470,
       "fortran/wrf/module_sf_noahdrv.F": 2680,
-      "fortran/wrf/sourcetree.py": 179,
+      "fortran/wrf/sourcetree.py": 176,
       "fortran/wrf/wrf_timeseries.F": 759
     },
     "fortran/wrf_physics": {
@@ -722,30 +722,31 @@
     "go/core": {
       "go/core/main.go": 113,
       "go/core/mgc.go": 305,
-      "go/core/proc.go": 1547,
-      "go/core/server.go": 631,
+      "go/core/proc.go": 1526,
+      "go/core/server.go": 624,
       "go/core/syscall_linux.go": 350,
-      "go/core/value.go": 476
+      "go/core/value.go": 470
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 55
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 110,
+      "go/kubernetes/csi_plugin.go": 98,
       "go/kubernetes/generic.go": 101,
       "go/kubernetes/kubelet.go": 25,
-      "go/kubernetes/proxier.go": 199,
+      "go/kubernetes/proxier.go": 196,
       "go/kubernetes/replica_set.go": 92,
       "go/kubernetes/scheduler.go": 99
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 5
     },
     "groovy/fineract_gradle_plugin": {
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 22,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 11,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 9,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 12,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 23,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 6,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 10
     },
     "groovy/flutter_android_gradle": {
@@ -759,7 +760,7 @@
     },
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/java_editor_build.gradle": 33,
-      "groovy/godot_android_gradle/java_lib_build.gradle": 35,
+      "groovy/godot_android_gradle/java_lib_build.gradle": 34,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 8,
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": 29
     },
@@ -782,7 +783,7 @@
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 3
     },
     "groovy/gradle_integtest_specs": {
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 5,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 3,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": 6
     },
     "groovy/gradle_sample_task_classes": {
@@ -791,7 +792,7 @@
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": 9
     },
     "groovy/jenkins_view_groovy": {
-      "groovy/jenkins_view_groovy/Jenkinsfile": 73,
+      "groovy/jenkins_view_groovy/Jenkinsfile": 22,
       "groovy/jenkins_view_groovy/jenkins_model_ArtifactManagerConfiguration_config.groovy": 3
     },
     "groovy/kotlin_build_gradle": {
@@ -860,8 +861,8 @@
       "html/threejs_shader_examples/webgl_custom_attributes.html": 44
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": 26,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 31
+      "html/vscode_webviews/github_auth_media_index.html": 12,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 28
     },
     "java/flutter_android_editing_tests": {
       "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 154
@@ -887,7 +888,7 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": 5
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": 337,
+      "javascript/jquery/ajax.js": 334,
       "javascript/jquery/buildFragment.js": 69,
       "javascript/jquery/core.js": 127,
       "javascript/jquery/css.js": 150,
@@ -896,20 +897,19 @@
       "javascript/jquery/tokenize.js": 43
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 51,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 3,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 12,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 13,
       "javascript/node_tls_security_tests/test-tls-psk-server.js": 12
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
       "javascript/react/ReactFiberBeginWork.js": 755,
-      "javascript/react/ReactFiberWorkLoop.js": 1030,
+      "javascript/react/ReactFiberWorkLoop.js": 1029,
       "javascript/react/ReactFlightServer.js": 1349,
-      "javascript/react/build.js": 46
+      "javascript/react/build.js": 43
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 34
+      "javascript/react_error_codes/extract-errors.js": 22
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 261,
@@ -941,7 +941,7 @@
     "kotlin/okhttp": {
       "kotlin/okhttp/Dispatcher.kt": 35,
       "kotlin/okhttp/OkHttp.android.kt": 3,
-      "kotlin/okhttp/build.gradle.kts": 47
+      "kotlin/okhttp/build.gradle.kts": 45
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 3
@@ -1141,7 +1141,7 @@
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 37,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 39,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 57,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 302,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 293,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 164,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 222,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 55,
@@ -1237,23 +1237,23 @@
       "php/magento2/Application.php": 13,
       "php/magento2/Http.php": 34,
       "php/magento2/Interceptor.php": 57,
-      "php/magento2/Mysql.php": 1651,
+      "php/magento2/Mysql.php": 1648,
       "php/magento2/ObjectManager.php": 16
     },
     "php/symfony": {
-      "php/symfony/Application.php": 652,
+      "php/symfony/Application.php": 645,
       "php/symfony/ContainerBuilder.php": 602,
       "php/symfony/EventDispatcher.php": 89,
       "php/symfony/HttpKernel.php": 111,
       "php/symfony/Parser.php": 163,
-      "php/symfony/Request.php": 881,
+      "php/symfony/Request.php": 874,
       "php/symfony/Router.php": 92
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 9,
-      "php/wordpress/class-wp-query.php": 2525,
-      "php/wordpress/formatting.php": 2311,
-      "php/wordpress/functions.php": 2848,
+      "php/wordpress/class-wp-query.php": 2500,
+      "php/wordpress/formatting.php": 2278,
+      "php/wordpress/functions.php": 2845,
       "php/wordpress/plugin.php": 207,
       "php/wordpress/wp-login.php": 447,
       "php/wordpress/wp-settings.php": 55
@@ -1387,24 +1387,18 @@
       "powershell/runtime/processrc.ps1": 65
     },
     "python/airflow": {
-      "python/airflow/dag.py": 196,
-      "python/airflow/s3.py": 545,
-      "python/airflow/scheduler_job_runner.py": 743
+      "python/airflow/dag.py": 192,
+      "python/airflow/s3.py": 542,
+      "python/airflow/scheduler_job_runner.py": 727
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 64,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 54,
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 17
     },
-    "python/airflow_opsgenie_tests": {
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 25
-    },
     "python/cython": {
       "python/cython/MemoryView.pyx": 548,
-      "python/cython/Nodes.py": 4961
-    },
-    "python/django_db_tests": {
-      "python/django_db_tests/test_utils.py": 5
+      "python/cython/Nodes.py": 4932
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": 76,
@@ -1415,7 +1409,7 @@
       "python/fastapi/fastapi/params.py": 72,
       "python/fastapi/fastapi/routing.py": 490,
       "python/fastapi/fastapi/sse.py": 25,
-      "python/fastapi/fastapi/utils.py": 22
+      "python/fastapi/fastapi/utils.py": 20
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/test_custom_middleware_exception.py": 25,
@@ -1465,9 +1459,9 @@
     "python/numpy": {
       "python/numpy/_linalg.py": 638,
       "python/numpy/cfuncs.py": 231,
-      "python/numpy/core.py": 2609,
-      "python/numpy/crackfortran.py": 3182,
-      "python/numpy/func2subr.py": 268,
+      "python/numpy/core.py": 2603,
+      "python/numpy/crackfortran.py": 3174,
+      "python/numpy/func2subr.py": 266,
       "python/numpy/genapi.py": 349,
       "python/numpy/generate_numpy_api.py": 92,
       "python/numpy/generate_ufunc_api.py": 62,
@@ -1488,9 +1482,9 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 430,
-      "python/twisted/http.py": 877,
+      "python/twisted/http.py": 875,
       "python/twisted/reflect.py": 120,
-      "python/twisted/transport.py": 570
+      "python/twisted/transport.py": 568
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": 13,
@@ -1607,7 +1601,7 @@
       "rust/bevy_asset_examples/rotation.rs": 13
     },
     "rust/holylang": {
-      "rust/holylang/compile.rs": 12,
+      "rust/holylang/compile.rs": 9,
       "rust/holylang/parser.rs": 96,
       "rust/holylang/semantic.rs": 61,
       "rust/holylang/transpiler.rs": 240
@@ -1860,7 +1854,7 @@
     },
     "swift/alamofire": {
       "swift/alamofire/Alamofire.podspec": 32,
-      "swift/alamofire/ParameterEncoder.swift": 18,
+      "swift/alamofire/ParameterEncoder.swift": 15,
       "swift/alamofire/Request.swift": 146,
       "swift/alamofire/Session.swift": 43
     },
@@ -1875,8 +1869,8 @@
       "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": 13
     },
     "swift/swift_argument_parser": {
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 43,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 28,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 27,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 24,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 48,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 8,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 18,
@@ -1895,10 +1889,10 @@
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": 36,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 96,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 87,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 7,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 37,
-      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 4,
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 3,
       "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": 6
     },
     "tcl/macports_port_api": {
@@ -1964,19 +1958,19 @@
       "typescript/playwright/connection.ts": 132,
       "typescript/playwright/crConnection.ts": 55,
       "typescript/playwright/dispatcher.ts": 126,
-      "typescript/playwright/frames.ts": 308
+      "typescript/playwright/frames.ts": 303
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/binder.ts": 721,
-      "typescript/typescript_compiler/checker.ts": 7663,
+      "typescript/typescript_compiler/checker.ts": 7665,
       "typescript/typescript_compiler/emitter.ts": 520,
       "typescript/typescript_compiler/parser.ts": 1276
     },
     "typescript/vscode": {
       "typescript/vscode/async.ts": 428,
-      "typescript/vscode/codeEditorWidget.ts": 300,
+      "typescript/vscode/codeEditorWidget.ts": 289,
       "typescript/vscode/extHost.api.impl.ts": 152,
-      "typescript/vscode/gulpfile.vscode.ts": 137,
+      "typescript/vscode/gulpfile.vscode.ts": 106,
       "typescript/vscode/instantiationService.ts": 115,
       "typescript/vscode/ipc.ts": 215,
       "typescript/vscode/lifecycle.ts": 150,
@@ -2052,14 +2046,14 @@
       "zig/tigerbeetle/counting_allocator.zig": 15,
       "zig/tigerbeetle/download.sh": 45,
       "zig/tigerbeetle/download.win.ps1": 23,
-      "zig/tigerbeetle/state_machine.zig": 212
+      "zig/tigerbeetle/state_machine.zig": 211
     },
     "zig/zig": {
       "zig/zig/Compilation.zig": 442,
       "zig/zig/InternPool.zig": 649,
       "zig/zig/Sema.zig": 2184,
       "zig/zig/Type.zig": 94,
-      "zig/zig/Zcu.zig": 205,
+      "zig/zig/Zcu.zig": 188,
       "zig/zig/main.zig": 1759
     },
     "zig/zls": {

@@ -121,19 +121,19 @@ def test_cpp_comment_lookalikes_do_not_hide_code(family: str, form: str, templat
     assert _hits(family, template.format(S=CPP_FAMILIES[family])) >= 1, f"cpp.{family} wrongly hidden by {form}"
 
 
-# --- G6: keyword inside a string literal (#2535: strings count by design, except where the rule is line-anchored) ---
+# --- G6: keyword inside a string literal does not count (the `outside_literals` default, 2026-11-29) ---
 @pytest.mark.parametrize("family", ["closures", "telemetry"])
-def test_cpp_string_literal_content_counts_by_design(family: str):
+def test_cpp_string_literal_content_does_not_count(family: str):
     snippet = CPP_FAMILIES[family].replace('"', "'")
-    assert _hits(family, f'const char* s = "{snippet}";\n') >= 1
-    assert _hits(family, f'auto r = R"x(\n{CPP_FAMILIES[family]}\n)x";\n') >= 1
+    assert _hits(family, f'const char* s = "{snippet}";\n') == 0
+    assert _hits(family, f'auto r = R"x(\n{CPP_FAMILIES[family]}\n)x";\n') == 0
 
 
 def test_cpp_import_is_line_anchored_so_a_quoted_string_does_not_count():
     assert _hits("import", 'const char* s = "#include <vector>";\n') == 0
     assert _hits("import", 'const char* s = "import std.core;";\n') == 0
-    # but a raw string whose body puts the text at the start of a line does (recorded, #2535)
-    assert _hits("import", 'auto r = R"x(\n#include <vector>\n)x";\n') >= 1
+    # and a raw string whose body puts the text at the start of a line does not either (a literal, 2026-11-29)
+    assert _hits("import", 'auto r = R"x(\n#include <vector>\n)x";\n') == 0
 
 
 # --- Req B: every literal alternation branch of the rule -----------------------------------------------------------

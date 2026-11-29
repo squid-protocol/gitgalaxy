@@ -202,14 +202,22 @@ finds every construct but also fires on strings does not look good.
   153 more only by a spec-grade parserless decoy test (SOP-002, grey cells with the share of checks passed), and 2,566 are
   not tested yet or have only a first-pass decoy test (SOP-001), which is too light to quote. The measured cells range from
   4% to 100% (lower of recall and precision), so the figure prints every score. The decoy tests plant each family's keyword
-  in a comment and in a string literal: comments are ignored in all 2,013 decoy-tested cells (65 languages), while a keyword
-  in a string literal counts in 87% of them (1,658 of 1,904; known behaviour,
+  in a comment and in a string literal: comments are ignored in all 2,093 decoy-tested cells (65 languages). Since 2026-11-29 a
+  keyword in a string literal is not a hit in the 19 string-masked languages (python and the brace-sliced languages: it still
+  counts in 16 of their 764 string-tested cells, where the string is the evidence), while in the other 46 languages it still
+  counts in 1,025 of 1,203 string-tested cells (the old behaviour,
   [#2535](https://github.com/squid-protocol/gitgalaxy/issues/2535)). A decoy test does not measure a family, so those cells
   stay one grey.
+- Light green cells are the next rung up, a planted-construct test (SOP-004,
+  [`planted-test-protocol.md`](docs/agents/planted-test-protocol.md)): known constructs of the family are planted in several
+  forms among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline, and scored as the lower
+  of recall and precision like a parser cell. It is more rigorous than a decoy test and less than a parser, so it sits
+  between the grey and the blue, and the figure prints its score. Where a parser cell also has a planted score, the cell shows
+  both: the parser number on top and the planted number, starred, in a green strip underneath.
 - Limit: one corpus per language, and the parser's reading is our interpretation of each contract, not ground truth.
   Cells marked † come from repositories that are not pinned, so they are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is
-  [`family_validity_matrix.svg`](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/self_scan/family_validity_matrix.svg).
+  [`family_validity_matrix.svg`](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg) (open the raw file: each cell shows a hover card with every measurement behind it).
 
 ![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
 

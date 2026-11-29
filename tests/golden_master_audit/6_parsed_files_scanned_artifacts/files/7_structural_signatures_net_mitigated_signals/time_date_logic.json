@@ -3319,9 +3319,9 @@
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": 1,
+      "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 11,
+      "php/wordpress/formatting.php": 10,
       "php/wordpress/functions.php": 24,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
@@ -3863,7 +3863,7 @@
       "python/numpy/genapi.py": 0,
       "python/numpy/generate_numpy_api.py": 0,
       "python/numpy/generate_ufunc_api.py": 0,
-      "python/numpy/generate_umath.py": 1,
+      "python/numpy/generate_umath.py": 0,
       "python/numpy/generate_umath_doc.py": 0,
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
@@ -4541,7 +4541,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 4
+      "sql/baseline/schema.php": 3
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -5090,7 +5090,7 @@
       "zig/tigerbeetle/state_machine.zig": 0
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 1,
+      "zig/zig/Compilation.zig": 0,
       "zig/zig/InternPool.zig": 0,
       "zig/zig/Sema.zig": 0,
       "zig/zig/Type.zig": 0,

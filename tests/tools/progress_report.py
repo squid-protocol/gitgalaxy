@@ -768,7 +768,11 @@ def build(
             "cics": cics,
             "cobolrt_rules": rules_component(rules),
             "mutation": mutation_component(mutation),
-            "det_mutation": det_mutation_component(reports, ledger or {}, claims or {}),
+            # the test estates' L5 work is shown apart: it never enters the burned estates' total (#9632)
+            "det_mutation": {
+                **det_mutation_component(reports, ledger or {}, claims or {}),
+                "test_estates": det_mutation_component(test_estates or {}, ledger or {}, claims or {})["estates"],
+            },
             "capabilities": capability_ledger.build(rules, cics),
             "crucibles": crucibles_component(cics_crucible, estate_crucible, estate_levels_plan),
         },
@@ -892,7 +896,11 @@ def _det_mutation_lines(dm: dict[str, Any]) -> list[str]:
             f"| {r['equivalent']} | {r['unreachable']} |"
         )
 
-    return [*(line(f"`{n}`", r) for n, r in dm["estates"].items()), line("**Total**", dm["total"])]
+    return [
+        *(line(f"`{n}`", r) for n, r in dm["estates"].items()),
+        line("**Total**", dm["total"]),
+        *(line(f"`{n}` (test estate, not in the total)", r) for n, r in dm.get("test_estates", {}).items()),
+    ]
 
 
 def _capability_lines(cap: dict[str, Any]) -> list[str]:

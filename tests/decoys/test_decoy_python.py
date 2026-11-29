@@ -67,14 +67,14 @@ PY_STRING_COUNTS: dict[str, bool] = {
     "cryptography": False,
     "dl_frameworks": False,
     "encapsulation": False,
-    "exfiltration_camouflage": True,
+    "exfiltration_camouflage": False,
     "hardware_bridge": False,
     "llm_api": False,
     "llm_orchestrator": False,
     "llm_vector_store": False,
     "memory_scraping": True,
     "ml_traditional": False,
-    "scientific": True,
+    "scientific": False,
 }
 
 # Every module name in each import-anchored rule's alternation (Req B branches).
@@ -184,7 +184,7 @@ def test_python_docstrings_read_zero(family: str, snippet: str):
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(PY_FAMILIES.items()))
 def test_python_string_literal_and_string_comment_boundary(family: str, snippet: str):
-    # G6: the snippet inside a one-line string literal; assert today's behaviour (#2535).
+    # G6: the snippet inside a one-line string literal; only `memory_scraping` (its arm is built from path strings) counts.
     quoted = snippet.replace('"', "'")
     got = _hits(family, f's = "{quoted}"\n')
     assert (got >= 1) is PY_STRING_COUNTS[family], f"python.{family} string count changed: {got}"

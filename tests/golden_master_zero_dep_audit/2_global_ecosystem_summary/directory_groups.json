@@ -255,11 +255,11 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 5.8,
-        "concurrency": 12.45,
+        "cognitive_load": 3.71,
+        "concurrency": 3.53,
         "dead_code": 0.0,
         "documentation": 11.88,
-        "safety_score": 22.83,
+        "safety_score": 22.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -268,7 +268,7 @@
         "verification": 2.02
       },
       "file_count": 8,
-      "total_mass": 203.54
+      "total_mass": 197.54
     },
     "apex/fflib_apex_common": {
       "avg_exposures": {
@@ -829,7 +829,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 80.53,
+        "safety_score": 81.31,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -842,22 +842,22 @@
     },
     "c/cpython": {
       "avg_exposures": {
-        "api_exposure": 15.52,
+        "api_exposure": 15.51,
         "churn": 0.0,
-        "cognitive_load": 50.78,
+        "cognitive_load": 50.49,
         "concurrency": 0.0,
         "dead_code": 2.48,
         "documentation": 100.0,
-        "safety_score": 60.89,
+        "safety_score": 60.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 87.23,
-        "tech_debt": 37.05,
+        "tech_debt": 37.02,
         "verification": 80.0
       },
       "file_count": 8,
-      "total_mass": 22611.14
+      "total_mass": 22538.14
     },
     "c/doom": {
       "avg_exposures": {
@@ -901,20 +901,20 @@
       "avg_exposures": {
         "api_exposure": 6.31,
         "churn": 0.0,
-        "cognitive_load": 30.03,
+        "cognitive_load": 29.8,
         "concurrency": 0.0,
         "dead_code": 0.41,
         "documentation": 58.33,
-        "safety_score": 35.9,
+        "safety_score": 35.86,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 49.74,
+        "state_flux": 49.62,
         "tech_debt": 18.56,
         "verification": 34.68
       },
       "file_count": 12,
-      "total_mass": 6563.54
+      "total_mass": 6539.54
     },
     "c/sqlite": {
       "avg_exposures": {
@@ -924,7 +924,7 @@
         "concurrency": 0.0,
         "dead_code": 1.33,
         "documentation": 25.0,
-        "safety_score": 40.75,
+        "safety_score": 40.74,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
@@ -933,7 +933,7 @@
         "verification": 40.0
       },
       "file_count": 4,
-      "total_mass": 9279.08
+      "total_mass": 9261.08
     },
     "cobol": {
       "avg_exposures": {
@@ -1222,13 +1222,13 @@
     },
     "cobol/gnucobol_internals": {
       "avg_exposures": {
-        "api_exposure": 5.05,
+        "api_exposure": 5.02,
         "churn": 0.0,
-        "cognitive_load": 57.09,
+        "cognitive_load": 57.04,
         "concurrency": 0.0,
         "dead_code": 0.69,
-        "documentation": 70.81,
-        "safety_score": 52.47,
+        "documentation": 70.8,
+        "safety_score": 52.42,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -1237,7 +1237,7 @@
         "verification": 57.47
       },
       "file_count": 7,
-      "total_mass": 37173.0
+      "total_mass": 37075.0
     },
     "cobol/zECS": {
       "avg_exposures": {
@@ -1300,77 +1300,77 @@
       "avg_exposures": {
         "api_exposure": 15.68,
         "churn": 0.0,
-        "cognitive_load": 35.9,
+        "cognitive_load": 35.76,
         "concurrency": 5.36,
         "dead_code": 0.0,
         "documentation": 29.19,
-        "safety_score": 40.6,
+        "safety_score": 40.57,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
         "state_flux": 58.32,
-        "tech_debt": 27.88,
+        "tech_debt": 27.86,
         "verification": 40.41
       },
       "file_count": 12,
-      "total_mass": 9139.94
+      "total_mass": 9063.44
     },
     "cpp/godot": {
       "avg_exposures": {
         "api_exposure": 14.03,
         "churn": 0.0,
-        "cognitive_load": 38.84,
+        "cognitive_load": 38.82,
         "concurrency": 0.0,
         "dead_code": 1.49,
         "documentation": 37.11,
-        "safety_score": 44.75,
+        "safety_score": 44.38,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.62,
         "state_flux": 43.67,
-        "tech_debt": 32.49,
+        "tech_debt": 32.04,
         "verification": 55.29
       },
       "file_count": 16,
-      "total_mass": 21685.62
+      "total_mass": 21067.62
     },
     "cpp/mlir": {
       "avg_exposures": {
         "api_exposure": 0.39,
         "churn": 0.0,
-        "cognitive_load": 22.57,
+        "cognitive_load": 22.54,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 91.43,
-        "safety_score": 36.04,
+        "safety_score": 36.03,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 55.51,
-        "tech_debt": 48.86,
+        "state_flux": 55.49,
+        "tech_debt": 48.79,
         "verification": 35.3
       },
       "file_count": 7,
-      "total_mass": 2759.62
+      "total_mass": 2756.62
     },
     "cpp/powertoys": {
       "avg_exposures": {
         "api_exposure": 12.54,
         "churn": 0.0,
-        "cognitive_load": 22.04,
+        "cognitive_load": 21.49,
         "concurrency": 5.64,
         "dead_code": 1.35,
         "documentation": 85.71,
-        "safety_score": 38.7,
+        "safety_score": 38.5,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 61.1,
+        "state_flux": 58.18,
         "tech_debt": 25.8,
         "verification": 35.66
       },
       "file_count": 7,
-      "total_mass": 1151.0
+      "total_mass": 1135.0
     },
     "cpp/serenity_ak_siphash_cpu": {
       "avg_exposures": {
@@ -1545,7 +1545,7 @@
     },
     "csharp/powershell_commands_utility": {
       "avg_exposures": {
-        "api_exposure": 3.11,
+        "api_exposure": 3.13,
         "churn": 0.0,
         "cognitive_load": 10.97,
         "concurrency": 0.0,
@@ -1585,11 +1585,11 @@
       "avg_exposures": {
         "api_exposure": 3.95,
         "churn": 0.0,
-        "cognitive_load": 22.02,
-        "concurrency": 20.17,
+        "cognitive_load": 21.9,
+        "concurrency": 18.73,
         "dead_code": 1.45,
         "documentation": 50.52,
-        "safety_score": 37.58,
+        "safety_score": 37.74,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -1598,7 +1598,7 @@
         "verification": 57.48
       },
       "file_count": 7,
-      "total_mass": 16134.7
+      "total_mass": 16124.7
     },
     "csharp/runtime_linq": {
       "avg_exposures": {
@@ -1608,7 +1608,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 74.11,
-        "safety_score": 44.59,
+        "safety_score": 44.69,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -1832,11 +1832,11 @@
       "avg_exposures": {
         "api_exposure": 2.21,
         "churn": 0.0,
-        "cognitive_load": 18.61,
-        "concurrency": 9.85,
+        "cognitive_load": 18.19,
+        "concurrency": 8.33,
         "dead_code": 0.94,
         "documentation": 33.07,
-        "safety_score": 32.67,
+        "safety_score": 32.76,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1845,14 +1845,14 @@
         "verification": 15.35
       },
       "file_count": 12,
-      "total_mass": 1165.1
+      "total_mass": 1160.1
     },
     "dart/dart_sdk_language_tests": {
       "avg_exposures": {
         "api_exposure": 5.61,
         "churn": 0.0,
         "cognitive_load": 13.7,
-        "concurrency": 13.04,
+        "concurrency": 8.33,
         "dead_code": 0.0,
         "documentation": 100.0,
         "safety_score": 24.66,
@@ -1864,26 +1864,26 @@
         "verification": 0.0
       },
       "file_count": 12,
-      "total_mass": 421.74
+      "total_mass": 419.74
     },
     "dart/flutter": {
       "avg_exposures": {
-        "api_exposure": 3.19,
+        "api_exposure": 3.12,
         "churn": 0.0,
-        "cognitive_load": 24.97,
-        "concurrency": 12.89,
+        "cognitive_load": 24.4,
+        "concurrency": 10.67,
         "dead_code": 0.72,
         "documentation": 43.97,
-        "safety_score": 36.06,
+        "safety_score": 36.45,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 85.64,
-        "tech_debt": 37.45,
+        "state_flux": 85.52,
+        "tech_debt": 36.99,
         "verification": 13.53
       },
       "file_count": 7,
-      "total_mass": 16851.8
+      "total_mass": 16778.1
     },
     "db2_sql": {
       "avg_exposures": {
@@ -1965,20 +1965,20 @@
       "avg_exposures": {
         "api_exposure": 2.89,
         "churn": 0.0,
-        "cognitive_load": 12.56,
-        "concurrency": 6.39,
+        "cognitive_load": 12.39,
+        "concurrency": 5.7,
         "dead_code": 0.0,
         "documentation": 66.73,
-        "safety_score": 35.17,
+        "safety_score": 33.46,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 54.44,
+        "state_flux": 52.29,
         "tech_debt": 64.23,
         "verification": 16.98
       },
       "file_count": 30,
-      "total_mass": 2757.18
+      "total_mass": 2728.18
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {
@@ -2307,11 +2307,11 @@
       "avg_exposures": {
         "api_exposure": 13.82,
         "churn": 0.0,
-        "cognitive_load": 44.18,
+        "cognitive_load": 44.07,
         "concurrency": 3.06,
         "dead_code": 7.98,
         "documentation": 76.91,
-        "safety_score": 72.86,
+        "safety_score": 72.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,
@@ -2320,7 +2320,7 @@
         "verification": 59.15
       },
       "file_count": 15,
-      "total_mass": 50565.4
+      "total_mass": 50547.4
     },
     "fortran/wrf_physics": {
       "avg_exposures": {
@@ -2364,7 +2364,7 @@
       "avg_exposures": {
         "api_exposure": 3.21,
         "churn": 0.0,
-        "cognitive_load": 9.35,
+        "cognitive_load": 9.43,
         "concurrency": 23.71,
         "dead_code": 0.0,
         "documentation": 28.12,
@@ -2377,7 +2377,7 @@
         "verification": 30.62
       },
       "file_count": 22,
-      "total_mass": 1170.34
+      "total_mass": 1194.24
     },
     "go": {
       "avg_exposures": {
@@ -2402,20 +2402,20 @@
       "avg_exposures": {
         "api_exposure": 3.69,
         "churn": 0.0,
-        "cognitive_load": 31.52,
-        "concurrency": 4.35,
+        "cognitive_load": 31.13,
+        "concurrency": 2.82,
         "dead_code": 1.82,
-        "documentation": 26.98,
-        "safety_score": 47.93,
+        "documentation": 26.91,
+        "safety_score": 47.89,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 74.92,
+        "state_flux": 74.91,
         "tech_debt": 41.14,
         "verification": 60.29
       },
       "file_count": 8,
-      "total_mass": 9709.12
+      "total_mass": 9668.12
     },
     "go/go_runtime_rand": {
       "avg_exposures": {
@@ -2440,39 +2440,39 @@
       "avg_exposures": {
         "api_exposure": 4.92,
         "churn": 0.0,
-        "cognitive_load": 16.44,
+        "cognitive_load": 16.22,
         "concurrency": 28.03,
         "dead_code": 0.0,
         "documentation": 24.25,
-        "safety_score": 45.5,
+        "safety_score": 45.38,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 81.49,
+        "state_flux": 81.08,
         "tech_debt": 45.24,
         "verification": 68.9
       },
       "file_count": 7,
-      "total_mass": 2422.26
+      "total_mass": 2407.26
     },
     "go/kubernetes_kubectl_tls": {
       "avg_exposures": {
         "api_exposure": 0.43,
         "churn": 0.0,
-        "cognitive_load": 8.51,
+        "cognitive_load": 6.6,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 51.49,
+        "safety_score": 49.95,
         "secrets_risk": 100.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 50.34,
+        "state_flux": 20.33,
         "tech_debt": 12.73,
         "verification": 0.0
       },
       "file_count": 1,
-      "total_mass": 39.58
+      "total_mass": 33.58
     },
     "groovy": {
       "avg_exposures": {
@@ -2497,20 +2497,20 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 14.63,
+        "cognitive_load": 14.38,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 88.89,
-        "safety_score": 49.07,
+        "safety_score": 49.13,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.44,
-        "state_flux": 59.08,
+        "state_flux": 60.97,
         "tech_debt": 55.78,
         "verification": 2.13
       },
       "file_count": 9,
-      "total_mass": 247.34
+      "total_mass": 250.54
     },
     "groovy/flutter_android_gradle": {
       "avg_exposures": {
@@ -2535,11 +2535,11 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 15.73,
-        "concurrency": 5.26,
+        "cognitive_load": 15.01,
+        "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 40.0,
-        "safety_score": 47.79,
+        "safety_score": 47.2,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.0,
@@ -2548,7 +2548,7 @@
         "verification": 2.08
       },
       "file_count": 10,
-      "total_mass": 328.34
+      "total_mass": 303.34
     },
     "groovy/gradle": {
       "avg_exposures": {
@@ -2558,7 +2558,7 @@
         "concurrency": 38.79,
         "dead_code": 1.76,
         "documentation": 98.74,
-        "safety_score": 57.5,
+        "safety_score": 57.42,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2573,7 +2573,7 @@
       "avg_exposures": {
         "api_exposure": 0.41,
         "churn": 0.0,
-        "cognitive_load": 8.86,
+        "cognitive_load": 8.91,
         "concurrency": 1.74,
         "dead_code": 0.0,
         "documentation": 83.75,
@@ -2586,7 +2586,7 @@
         "verification": 5.62
       },
       "file_count": 24,
-      "total_mass": 422.56
+      "total_mass": 424.26
     },
     "groovy/gradle_dsl_snippets": {
       "avg_exposures": {
@@ -2609,22 +2609,22 @@
     },
     "groovy/gradle_integtest_specs": {
       "avg_exposures": {
-        "api_exposure": 0.11,
+        "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 5.25,
-        "concurrency": 30.15,
+        "cognitive_load": 3.94,
+        "concurrency": 16.47,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 27.49,
+        "safety_score": 21.28,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 16.72,
+        "state_flux": 11.78,
         "tech_debt": 68.6,
         "verification": 4.9
       },
       "file_count": 30,
-      "total_mass": 456.2
+      "total_mass": 399.2
     },
     "groovy/gradle_sample_task_classes": {
       "avg_exposures": {
@@ -2649,20 +2649,20 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 4.9,
+        "cognitive_load": 3.58,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 3.33,
-        "safety_score": 16.98,
+        "safety_score": 16.62,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.33,
-        "state_flux": 7.15,
+        "state_flux": 6.13,
         "tech_debt": 0.86,
         "verification": 4.81
       },
       "file_count": 30,
-      "total_mass": 583.86
+      "total_mass": 531.86
     },
     "groovy/kotlin_build_gradle": {
       "avg_exposures": {
@@ -2715,7 +2715,7 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 74.9,
-        "tech_debt": 58.11,
+        "tech_debt": 42.55,
         "verification": 60.61
       },
       "file_count": 4,
@@ -2748,12 +2748,12 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 90.86,
-        "safety_score": 21.45,
+        "safety_score": 21.35,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 12.39,
-        "tech_debt": 88.95,
+        "state_flux": 14.05,
+        "tech_debt": 88.82,
         "verification": 2.32
       },
       "file_count": 24,
@@ -2786,7 +2786,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 17.86,
-        "safety_score": 51.58,
+        "safety_score": 51.5,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.21,
@@ -2795,7 +2795,7 @@
         "verification": 2.22
       },
       "file_count": 28,
-      "total_mass": 579.98
+      "total_mass": 576.98
     },
     "haskell": {
       "avg_exposures": {
@@ -3128,7 +3128,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 10.0,
-        "safety_score": 20.7,
+        "safety_score": 20.35,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.0,
@@ -3333,20 +3333,20 @@
       "avg_exposures": {
         "api_exposure": 4.35,
         "churn": 0.0,
-        "cognitive_load": 27.86,
+        "cognitive_load": 22.85,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 16.67,
-        "safety_score": 27.54,
+        "safety_score": 26.05,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 36.12,
+        "state_flux": 36.0,
         "tech_debt": 0.0,
         "verification": 1.94
       },
       "file_count": 6,
-      "total_mass": 1.51
+      "total_mass": 1.49
     },
     "html/wordpress_blocks": {
       "avg_exposures": {
@@ -3451,7 +3451,7 @@
         "concurrency": 10.9,
         "dead_code": 0.0,
         "documentation": 59.57,
-        "safety_score": 49.72,
+        "safety_score": 49.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -3523,11 +3523,11 @@
       "avg_exposures": {
         "api_exposure": 11.2,
         "churn": 0.0,
-        "cognitive_load": 74.52,
+        "cognitive_load": 74.43,
         "concurrency": 15.18,
         "dead_code": 0.0,
         "documentation": 87.5,
-        "safety_score": 60.81,
+        "safety_score": 60.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -3536,55 +3536,55 @@
         "verification": 50.65
       },
       "file_count": 8,
-      "total_mass": 2898.02
+      "total_mass": 2895.02
     },
     "javascript/node_tls_security_tests": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 21.06,
+        "cognitive_load": 12.42,
         "concurrency": 18.29,
         "dead_code": 0.0,
         "documentation": 14.29,
-        "safety_score": 40.54,
+        "safety_score": 21.73,
         "secrets_risk": 28.57,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 69.85,
+        "state_flux": 29.06,
         "tech_debt": 2.03,
         "verification": 2.3
       },
       "file_count": 7,
-      "total_mass": 232.5
+      "total_mass": 159.5
     },
     "javascript/react": {
       "avg_exposures": {
         "api_exposure": 18.04,
         "churn": 0.0,
-        "cognitive_load": 36.29,
-        "concurrency": 18.55,
+        "cognitive_load": 36.09,
+        "concurrency": 17.88,
         "dead_code": 0.0,
         "documentation": 91.41,
-        "safety_score": 43.44,
+        "safety_score": 43.34,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 68.55,
-        "tech_debt": 31.62,
+        "state_flux": 67.89,
+        "tech_debt": 28.84,
         "verification": 54.15
       },
       "file_count": 6,
-      "total_mass": 10449.02
+      "total_mass": 10441.42
     },
     "javascript/react_error_codes": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 80.17,
+        "cognitive_load": 76.68,
         "concurrency": 45.47,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 66.26,
+        "safety_score": 59.52,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3593,17 +3593,17 @@
         "verification": 2.38
       },
       "file_count": 1,
-      "total_mass": 52.46
+      "total_mass": 40.46
     },
     "javascript/threejs": {
       "avg_exposures": {
         "api_exposure": 4.36,
         "churn": 0.0,
-        "cognitive_load": 54.6,
+        "cognitive_load": 54.61,
         "concurrency": 21.68,
         "dead_code": 1.9,
         "documentation": 42.52,
-        "safety_score": 55.62,
+        "safety_score": 55.61,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3612,7 +3612,7 @@
         "verification": 68.9
       },
       "file_count": 7,
-      "total_mass": 8489.0
+      "total_mass": 8490.7
     },
     "jcl": {
       "avg_exposures": {
@@ -3865,20 +3865,20 @@
       "avg_exposures": {
         "api_exposure": 0.54,
         "churn": 0.0,
-        "cognitive_load": 8.42,
+        "cognitive_load": 8.28,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 8.13,
-        "safety_score": 23.8,
+        "safety_score": 23.9,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
-        "state_flux": 35.51,
+        "state_flux": 35.46,
         "tech_debt": 32.1,
         "verification": 13.1
       },
       "file_count": 7,
-      "total_mass": 242.96
+      "total_mass": 240.96
     },
     "kotlin/retrofit_kotlin": {
       "avg_exposures": {
@@ -3888,16 +3888,16 @@
         "concurrency": 21.65,
         "dead_code": 0.0,
         "documentation": 89.31,
-        "safety_score": 28.55,
+        "safety_score": 27.5,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.06,
-        "state_flux": 12.17,
+        "state_flux": 7.51,
         "tech_debt": 47.05,
         "verification": 2.22
       },
       "file_count": 17,
-      "total_mass": 342.0
+      "total_mass": 336.0
     },
     "kotlin/spring_boot_kotlin": {
       "avg_exposures": {
@@ -3907,16 +3907,16 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 80.0,
-        "safety_score": 28.06,
+        "safety_score": 25.26,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,
-        "state_flux": 3.75,
+        "state_flux": 2.42,
         "tech_debt": 44.69,
         "verification": 2.16
       },
       "file_count": 15,
-      "total_mass": 192.68
+      "total_mass": 190.68
     },
     "livecode": {
       "avg_exposures": {
@@ -4606,11 +4606,11 @@
       "avg_exposures": {
         "api_exposure": 10.06,
         "churn": 0.0,
-        "cognitive_load": 72.87,
+        "cognitive_load": 72.78,
         "concurrency": 61.87,
         "dead_code": 0.0,
         "documentation": 99.67,
-        "safety_score": 61.48,
+        "safety_score": 61.45,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4619,7 +4619,7 @@
         "verification": 59.33
       },
       "file_count": 15,
-      "total_mass": 3835.8
+      "total_mass": 3826.8
     },
     "objective-c/godot_ios": {
       "avg_exposures": {
@@ -4701,7 +4701,7 @@
       "avg_exposures": {
         "api_exposure": 1.76,
         "churn": 0.0,
-        "cognitive_load": 5.23,
+        "cognitive_load": 5.32,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 23.59,
@@ -4714,7 +4714,7 @@
         "verification": 9.76
       },
       "file_count": 31,
-      "total_mass": 949.18
+      "total_mass": 954.38
     },
     "perl": {
       "avg_exposures": {
@@ -4851,18 +4851,18 @@
     },
     "php/guzzle": {
       "avg_exposures": {
-        "api_exposure": 3.67,
+        "api_exposure": 3.68,
         "churn": 0.0,
         "cognitive_load": 37.53,
         "concurrency": 6.42,
         "dead_code": 0.0,
         "documentation": 21.0,
-        "safety_score": 65.82,
+        "safety_score": 65.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 99.97,
-        "tech_debt": 67.16,
+        "tech_debt": 65.42,
         "verification": 35.35
       },
       "file_count": 7,
@@ -4876,12 +4876,12 @@
         "concurrency": 1.62,
         "dead_code": 0.0,
         "documentation": 0.46,
-        "safety_score": 54.61,
+        "safety_score": 54.4,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
         "state_flux": 87.48,
-        "tech_debt": 82.43,
+        "tech_debt": 82.12,
         "verification": 70.0
       },
       "file_count": 8,
@@ -4914,7 +4914,7 @@
         "concurrency": 5.49,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 57.48,
+        "safety_score": 57.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -4923,17 +4923,17 @@
         "verification": 31.21
       },
       "file_count": 8,
-      "total_mass": 4351.1
+      "total_mass": 4348.1
     },
     "php/symfony": {
       "avg_exposures": {
         "api_exposure": 5.38,
         "churn": 0.0,
-        "cognitive_load": 51.99,
+        "cognitive_load": 51.35,
         "concurrency": 2.43,
         "dead_code": 0.0,
-        "documentation": 42.14,
-        "safety_score": 67.05,
+        "documentation": 42.75,
+        "safety_score": 66.9,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4942,7 +4942,7 @@
         "verification": 57.88
       },
       "file_count": 7,
-      "total_mass": 5528.82
+      "total_mass": 5514.82
     },
     "php/symfony_emoji_data": {
       "avg_exposures": {
@@ -4965,13 +4965,13 @@
     },
     "php/wordpress": {
       "avg_exposures": {
-        "api_exposure": 1.16,
+        "api_exposure": 1.18,
         "churn": 0.0,
         "cognitive_load": 26.7,
         "concurrency": 2.42,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 60.65,
+        "safety_score": 60.58,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -4980,7 +4980,7 @@
         "verification": 50.57
       },
       "file_count": 8,
-      "total_mass": 14112.32
+      "total_mass": 14051.32
     },
     "plaintext": {
       "avg_exposures": {
@@ -5442,26 +5442,26 @@
       "avg_exposures": {
         "api_exposure": 4.3,
         "churn": 0.0,
-        "cognitive_load": 38.64,
-        "concurrency": 29.38,
+        "cognitive_load": 37.48,
+        "concurrency": 29.35,
         "dead_code": 0.0,
         "documentation": 48.43,
-        "safety_score": 51.72,
+        "safety_score": 51.55,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 37.5,
         "state_flux": 75.0,
-        "tech_debt": 36.29,
+        "tech_debt": 36.05,
         "verification": 60.0
       },
       "file_count": 4,
-      "total_mass": 3813.82
+      "total_mass": 3642.12
     },
     "python/airflow_ai_providers": {
       "avg_exposures": {
         "api_exposure": 6.98,
         "churn": 0.0,
-        "cognitive_load": 23.81,
+        "cognitive_load": 23.43,
         "concurrency": 3.14,
         "dead_code": 0.0,
         "documentation": 48.58,
@@ -5474,36 +5474,36 @@
         "verification": 32.95
       },
       "file_count": 5,
-      "total_mass": 502.9
+      "total_mass": 500.6
     },
     "python/airflow_opsgenie_tests": {
       "avg_exposures": {
         "api_exposure": 4.7,
         "churn": 0.0,
-        "cognitive_load": 10.48,
+        "cognitive_load": 0.0,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 25.0,
+        "safety_score": 24.65,
         "secrets_risk": 49.99,
         "spec_match": 0.0,
         "stability": 25.0,
-        "state_flux": 49.85,
+        "state_flux": 49.71,
         "tech_debt": 49.62,
         "verification": 1.16
       },
       "file_count": 2,
-      "total_mass": 57.44
+      "total_mass": 55.44
     },
     "python/cython": {
       "avg_exposures": {
         "api_exposure": 31.41,
         "churn": 0.0,
-        "cognitive_load": 25.92,
-        "concurrency": 2.21,
+        "cognitive_load": 25.65,
+        "concurrency": 0.0,
         "dead_code": 0.88,
-        "documentation": 64.95,
-        "safety_score": 42.15,
+        "documentation": 64.94,
+        "safety_score": 42.13,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -5512,26 +5512,26 @@
         "verification": 27.48
       },
       "file_count": 6,
-      "total_mass": 13356.02
+      "total_mass": 12958.22
     },
     "python/django_db_tests": {
       "avg_exposures": {
         "api_exposure": 9.35,
         "churn": 0.0,
-        "cognitive_load": 13.69,
+        "cognitive_load": 13.01,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 90.0,
-        "safety_score": 49.18,
+        "safety_score": 48.82,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 65.32,
+        "state_flux": 58.99,
         "tech_debt": 99.21,
         "verification": 2.38
       },
       "file_count": 2,
-      "total_mass": 67.9
+      "total_mass": 64.5
     },
     "python/fastapi": {
       "avg_exposures": {
@@ -5556,30 +5556,30 @@
       "avg_exposures": {
         "api_exposure": 24.94,
         "churn": 0.0,
-        "cognitive_load": 13.48,
-        "concurrency": 18.74,
+        "cognitive_load": 12.88,
+        "concurrency": 18.7,
         "dead_code": 0.0,
         "documentation": 58.56,
         "safety_score": 44.04,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 42.5,
+        "state_flux": 42.49,
         "tech_debt": 6.42,
         "verification": 15.79
       },
       "file_count": 23,
-      "total_mass": 3763.8
+      "total_mass": 3610.0
     },
     "python/fastapi/tests": {
       "avg_exposures": {
         "api_exposure": 10.22,
         "churn": 0.0,
-        "cognitive_load": 4.05,
-        "concurrency": 22.49,
+        "cognitive_load": 3.39,
+        "concurrency": 22.1,
         "dead_code": 0.03,
-        "documentation": 96.74,
-        "safety_score": 44.96,
+        "documentation": 96.77,
+        "safety_score": 45.0,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -5588,7 +5588,7 @@
         "verification": 0.0
       },
       "file_count": 205,
-      "total_mass": 9930.36
+      "total_mass": 9722.66
     },
     "python/homeassistant_anthropic": {
       "avg_exposures": {
@@ -5632,7 +5632,7 @@
       "avg_exposures": {
         "api_exposure": 7.19,
         "churn": 0.0,
-        "cognitive_load": 56.63,
+        "cognitive_load": 56.44,
         "concurrency": 99.97,
         "dead_code": 0.0,
         "documentation": 100.0,
@@ -5642,10 +5642,10 @@
         "stability": 50.0,
         "state_flux": 99.98,
         "tech_debt": 87.55,
-        "verification": 28.26
+        "verification": 2.45
       },
       "file_count": 3,
-      "total_mass": 213.64
+      "total_mass": 205.64
     },
     "python/micropython_usb_tls": {
       "avg_exposures": {
@@ -5670,7 +5670,7 @@
       "avg_exposures": {
         "api_exposure": 14.06,
         "churn": 0.0,
-        "cognitive_load": 34.57,
+        "cognitive_load": 34.9,
         "concurrency": 0.0,
         "dead_code": 3.58,
         "documentation": 31.55,
@@ -5679,11 +5679,11 @@
         "spec_match": 0.0,
         "stability": 44.74,
         "state_flux": 73.51,
-        "tech_debt": 14.42,
+        "tech_debt": 14.38,
         "verification": 42.97
       },
       "file_count": 19,
-      "total_mass": 16943.38
+      "total_mass": 16733.68
     },
     "python/opencv_dnn_conversion": {
       "avg_exposures": {
@@ -5803,11 +5803,11 @@
       "avg_exposures": {
         "api_exposure": 15.77,
         "churn": 0.0,
-        "cognitive_load": 42.39,
+        "cognitive_load": 42.23,
         "concurrency": 0.0,
         "dead_code": 1.23,
-        "documentation": 29.9,
-        "safety_score": 71.8,
+        "documentation": 29.63,
+        "safety_score": 71.56,
         "secrets_risk": 6.14,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -5816,7 +5816,7 @@
         "verification": 80.0
       },
       "file_count": 4,
-      "total_mass": 4482.38
+      "total_mass": 4451.98
     },
     "python/wtfpython": {
       "avg_exposures": {
@@ -5831,7 +5831,7 @@
         "spec_match": 0.0,
         "stability": 41.67,
         "state_flux": 68.44,
-        "tech_debt": 26.6,
+        "tech_debt": 8.48,
         "verification": 14.88
       },
       "file_count": 6,
@@ -6164,20 +6164,20 @@
       "avg_exposures": {
         "api_exposure": 6.12,
         "churn": 0.0,
-        "cognitive_load": 16.52,
+        "cognitive_load": 15.33,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 56.79,
-        "safety_score": 48.21,
+        "safety_score": 48.26,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 52.51,
-        "tech_debt": 52.23,
+        "tech_debt": 15.41,
         "verification": 35.62
       },
       "file_count": 7,
-      "total_mass": 1379.26
+      "total_mass": 1376.26
     },
     "rust/serde": {
       "avg_exposures": {
@@ -6221,7 +6221,7 @@
       "avg_exposures": {
         "api_exposure": 12.26,
         "churn": 0.0,
-        "cognitive_load": 12.84,
+        "cognitive_load": 12.8,
         "concurrency": 53.46,
         "dead_code": 0.0,
         "documentation": 38.26,
@@ -6234,7 +6234,7 @@
         "verification": 26.06
       },
       "file_count": 13,
-      "total_mass": 1604.32
+      "total_mass": 1602.32
     },
     "rust/tokio_util_rand": {
       "avg_exposures": {
@@ -6259,20 +6259,20 @@
       "avg_exposures": {
         "api_exposure": 7.89,
         "churn": 0.0,
-        "cognitive_load": 9.11,
-        "concurrency": 6.82,
+        "cognitive_load": 9.09,
+        "concurrency": 6.48,
         "dead_code": 0.0,
         "documentation": 71.42,
         "safety_score": 42.61,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 37.69,
+        "state_flux": 37.89,
         "tech_debt": 70.98,
         "verification": 64.47
       },
       "file_count": 5,
-      "total_mass": 4240.16
+      "total_mass": 4239.16
     },
     "scala": {
       "avg_exposures": {
@@ -6335,11 +6335,11 @@
       "avg_exposures": {
         "api_exposure": 4.85,
         "churn": 0.0,
-        "cognitive_load": 12.4,
+        "cognitive_load": 13.01,
         "concurrency": 0.0,
         "dead_code": 0.69,
-        "documentation": 78.07,
-        "safety_score": 48.81,
+        "documentation": 78.13,
+        "safety_score": 48.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6348,7 +6348,7 @@
         "verification": 57.83
       },
       "file_count": 7,
-      "total_mass": 5912.74
+      "total_mass": 5925.54
     },
     "scheme": {
       "avg_exposures": {
@@ -6795,7 +6795,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 64.44,
+        "safety_score": 64.17,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7114,20 +7114,20 @@
       "avg_exposures": {
         "api_exposure": 7.81,
         "churn": 0.0,
-        "cognitive_load": 22.63,
-        "concurrency": 48.98,
+        "cognitive_load": 22.0,
+        "concurrency": 48.96,
         "dead_code": 0.0,
         "documentation": 12.85,
-        "safety_score": 40.78,
+        "safety_score": 41.06,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 57.83,
+        "state_flux": 57.55,
         "tech_debt": 18.91,
         "verification": 13.46
       },
       "file_count": 7,
-      "total_mass": 1294.6
+      "total_mass": 1285.6
     },
     "swift/ghostty_macos": {
       "avg_exposures": {
@@ -7137,7 +7137,7 @@
         "concurrency": 8.33,
         "dead_code": 0.0,
         "documentation": 37.5,
-        "safety_score": 37.99,
+        "safety_score": 38.31,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7152,20 +7152,20 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 24.61,
+        "cognitive_load": 23.28,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 69.71,
-        "safety_score": 45.75,
+        "safety_score": 45.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
-        "state_flux": 73.53,
+        "state_flux": 71.18,
         "tech_debt": 41.64,
         "verification": 20.11
       },
       "file_count": 13,
-      "total_mass": 975.24
+      "total_mass": 955.24
     },
     "swift/swift_nio_core": {
       "avg_exposures": {
@@ -7175,7 +7175,7 @@
         "concurrency": 24.65,
         "dead_code": 0.0,
         "documentation": 33.48,
-        "safety_score": 30.79,
+        "safety_score": 30.54,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -7190,20 +7190,20 @@
       "avg_exposures": {
         "api_exposure": 7.25,
         "churn": 0.0,
-        "cognitive_load": 18.41,
+        "cognitive_load": 18.11,
         "concurrency": 40.14,
         "dead_code": 0.0,
         "documentation": 35.32,
-        "safety_score": 34.95,
+        "safety_score": 34.73,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 48.36,
+        "state_flux": 46.83,
         "tech_debt": 29.09,
         "verification": 8.84
       },
       "file_count": 12,
-      "total_mass": 676.4
+      "total_mass": 660.4
     },
     "tabular": {
       "avg_exposures": {
@@ -7625,13 +7625,13 @@
     },
     "typescript/assemblyscript": {
       "avg_exposures": {
-        "api_exposure": 30.21,
+        "api_exposure": 30.22,
         "churn": 0.0,
         "cognitive_load": 30.07,
         "concurrency": 0.0,
         "dead_code": 0.87,
         "documentation": 44.87,
-        "safety_score": 40.34,
+        "safety_score": 40.35,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
@@ -7640,7 +7640,7 @@
         "verification": 53.72
       },
       "file_count": 6,
-      "total_mass": 19511.58
+      "total_mass": 19512.48
     },
     "typescript/effect_ai_anthropic": {
       "avg_exposures": {
@@ -7688,7 +7688,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 8.11,
-        "safety_score": 60.61,
+        "safety_score": 60.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7726,7 +7726,7 @@
         "concurrency": 71.53,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 24.18,
+        "safety_score": 24.73,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7760,58 +7760,58 @@
       "avg_exposures": {
         "api_exposure": 5.82,
         "churn": 0.0,
-        "cognitive_load": 43.17,
-        "concurrency": 46.33,
+        "cognitive_load": 43.12,
+        "concurrency": 46.26,
         "dead_code": 0.0,
         "documentation": 22.73,
-        "safety_score": 36.32,
+        "safety_score": 36.39,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 31.82,
-        "state_flux": 45.42,
-        "tech_debt": 41.92,
+        "state_flux": 45.41,
+        "tech_debt": 39.63,
         "verification": 36.78
       },
       "file_count": 11,
-      "total_mass": 3235.28
+      "total_mass": 3228.68
     },
     "typescript/typescript_compiler": {
       "avg_exposures": {
-        "api_exposure": 18.11,
+        "api_exposure": 18.14,
         "churn": 0.0,
-        "cognitive_load": 28.9,
-        "concurrency": 5.24,
+        "cognitive_load": 28.81,
+        "concurrency": 3.42,
         "dead_code": 3.73,
         "documentation": 60.23,
-        "safety_score": 40.5,
+        "safety_score": 40.48,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 35.71,
-        "state_flux": 54.0,
+        "state_flux": 54.01,
         "tech_debt": 25.72,
         "verification": 57.14
       },
       "file_count": 7,
-      "total_mass": 76946.38
+      "total_mass": 76944.33
     },
     "typescript/vscode": {
       "avg_exposures": {
-        "api_exposure": 7.64,
+        "api_exposure": 7.25,
         "churn": 0.0,
-        "cognitive_load": 31.16,
-        "concurrency": 39.26,
+        "cognitive_load": 29.39,
+        "concurrency": 33.01,
         "dead_code": 0.48,
         "documentation": 54.25,
-        "safety_score": 47.53,
+        "safety_score": 47.0,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.91,
-        "state_flux": 59.34,
-        "tech_debt": 49.78,
+        "state_flux": 58.91,
+        "tech_debt": 49.75,
         "verification": 58.39
       },
       "file_count": 11,
-      "total_mass": 8252.12
+      "total_mass": 8180.02
     },
     "typescript/zod": {
       "avg_exposures": {
@@ -8404,22 +8404,22 @@
     },
     "zig/mach": {
       "avg_exposures": {
-        "api_exposure": 33.68,
+        "api_exposure": 33.66,
         "churn": 0.0,
         "cognitive_load": 12.45,
         "concurrency": 1.67,
         "dead_code": 2.38,
-        "documentation": 53.4,
-        "safety_score": 34.05,
+        "documentation": 53.43,
+        "safety_score": 34.15,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 41.04,
-        "tech_debt": 45.63,
+        "tech_debt": 44.92,
         "verification": 41.23
       },
       "file_count": 8,
-      "total_mass": 3062.78
+      "total_mass": 3058.78
     },
     "zig/tigerbeetle": {
       "avg_exposures": {
@@ -8433,31 +8433,31 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 53.51,
+        "state_flux": 53.49,
         "tech_debt": 16.42,
         "verification": 21.8
       },
       "file_count": 12,
-      "total_mass": 4928.1
+      "total_mass": 4927.1
     },
     "zig/zig": {
       "avg_exposures": {
-        "api_exposure": 73.39,
+        "api_exposure": 72.18,
         "churn": 0.0,
-        "cognitive_load": 23.02,
-        "concurrency": 8.31,
+        "cognitive_load": 22.92,
+        "concurrency": 6.3,
         "dead_code": 3.23,
-        "documentation": 73.08,
-        "safety_score": 45.82,
+        "documentation": 73.19,
+        "safety_score": 45.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 55.5,
-        "tech_debt": 11.8,
+        "state_flux": 54.72,
+        "tech_debt": 11.59,
         "verification": 15.45
       },
       "file_count": 6,
-      "total_mass": 39493.56
+      "total_mass": 39447.56
     },
     "zig/zig_std_linux_mips": {
       "avg_exposures": {
@@ -8480,12 +8480,12 @@
     },
     "zig/zls": {
       "avg_exposures": {
-        "api_exposure": 35.55,
+        "api_exposure": 35.52,
         "churn": 0.0,
-        "cognitive_load": 14.06,
+        "cognitive_load": 14.04,
         "concurrency": 10.69,
         "dead_code": 1.86,
-        "documentation": 82.47,
+        "documentation": 82.46,
         "safety_score": 40.71,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -8495,7 +8495,7 @@
         "verification": 12.12
       },
       "file_count": 8,
-      "total_mass": 8725.88
+      "total_mass": 8724.88
     }
   }
 }

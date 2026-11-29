@@ -6876,7 +6876,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "15.18%",
         "Documentation Exposure": "87.5%",
-        "Error & Exception Exposure": "60.82%",
+        "Error & Exception Exposure": "60.81%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -6885,7 +6885,7 @@
         "Testing Exposure": "50.65%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2899.02,
+      "Directory Group Magnitude": 2898.02,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_1": "25.0%",
@@ -6942,20 +6942,20 @@
     "javascript/react": {
       "Average Risk Exposures": {
         "API Exposure": "18.04%",
-        "Cognitive Load Exposure": "36.28%",
+        "Cognitive Load Exposure": "36.29%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "18.54%",
+        "Concurrency Exposure": "18.55%",
         "Documentation Exposure": "91.41%",
         "Error & Exception Exposure": "43.44%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "68.54%",
+        "State Flux Exposure": "68.55%",
         "Tech Debt Exposure": "31.62%",
         "Testing Exposure": "54.15%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 10448.94,
+      "Directory Group Magnitude": 10449.02,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_4": "33.3%",
         "file_cluster_6": "33.3%",
@@ -14634,7 +14634,7 @@
     "typescript/excalidraw_text_wrapping": {
       "Average Risk Exposures": {
         "API Exposure": "5.42%",
-        "Cognitive Load Exposure": "29.21%",
+        "Cognitive Load Exposure": "29.05%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "8.11%",

@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 22,
+      "javascript/jquery/ajax.js": 23,
       "javascript/jquery/buildFragment.js": 4,
       "javascript/jquery/core.js": 4,
       "javascript/jquery/css.js": 7,
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 0,
       "javascript/react/ReactFlightServer.js": 3,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 9
+      "javascript/react/build.js": 11
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 2
@@ -4853,7 +4853,7 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 22
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 23
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0,

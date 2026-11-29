@@ -186,7 +186,6 @@ def test_javascript_string_literal_and_string_comment_boundary(family: str, snip
     assert _hits(family, f'const s = "//"; {snippet}\n') >= 1
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9452")
 def test_javascript_regex_literal_with_slashes_is_not_a_comment():
     assert _hits("telemetry", 'if (/^https?:\\/\\//.test(u)) logger.info("x");\n') >= 1
 
@@ -296,7 +295,6 @@ def test_javascript_exfiltration_boundaries(src: str):
     assert _hits("exfiltration_camouflage", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9455")
 @pytest.mark.parametrize("src", ['fetch("/api/blog");\n', 'fetch("/changelog");\n'])
 def test_javascript_exfiltration_keyword_left_boundary(src: str):
     assert _hits("exfiltration_camouflage", src) == 0
@@ -325,7 +323,6 @@ def test_javascript_rce_funnel_boundaries(src: str):
     assert _hits("rce_funnel", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9457")
 @pytest.mark.parametrize("src", ['my_child_process.spawn("python");\n', 'xchild_process.exec("bash");\n'])
 def test_javascript_rce_funnel_left_boundary(src: str):
     assert _hits("rce_funnel", src) == 0
@@ -397,3 +394,26 @@ def test_javascript_telemetry_vs_debug_prints(family: str, src: str):
 )
 def test_javascript_scientific_left_boundary_keeps_real_imports(src: str):
     assert _hits("scientific", src) >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'const r = /[/]x/g; logger.info("x");\n',
+        'return /a\\/\\//.test(s) && logger.info("x");\n',
+        'x = [/\\//, 1]; logger.info("x");\n',
+    ],
+)
+def test_javascript_regex_literal_shapes_keep_the_rest_of_the_line(src: str):
+    assert _hits("telemetry", src) >= 1
+
+
+@pytest.mark.parametrize("src", ["x = a / b / c; // logger.info('x')\n", "x = a /* c */ / d; // logger.info('x')\n"])
+def test_javascript_division_before_comment_still_strips_the_comment(src: str):
+    assert _hits("telemetry", src) == 0
+
+
+@pytest.mark.parametrize("word", ["telemetry", "metrics", "audit", "checkmarx", "log"])
+def test_javascript_exfiltration_every_keyword_left_boundary(word: str):
+    assert _hits("exfiltration_camouflage", f'fetch("/api/x{word}", {{ method: "POST" }});\n') == 0
+    assert _hits("exfiltration_camouflage", f'fetch("https://c.example.com/{word}", {{ method: "POST" }});\n') >= 1

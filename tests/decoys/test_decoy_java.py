@@ -5,7 +5,7 @@ Covers only the code-stream families that had a rule in java.py but no decoy row
 in tests/family_validity_baseline.json: api, explicit_casts, import.
 Nested block comments are NOT part of Java (JLS 3.7): the first `*/` closes the comment, so the nested test asserts the code after it counts.
 Every check runs through the real Prism.split_streams() + StructuralExtractor.splice()
-pipeline. Known engine leaks are locked as xfail(strict=True) with their issue.
+pipeline. A known engine leak is locked as xfail(strict=True) with its issue; none is open now.
 """
 
 from __future__ import annotations
@@ -39,10 +39,6 @@ def _hits(family: str, src: str) -> int:
         raw_content=src,
     )
     return int((res.get("equations") or {}).get(family, 0))
-
-
-def _xfail(issue: int):
-    return pytest.mark.xfail(strict=True, reason=f"https://github.com/squid-protocol/gitgalaxy/issues/{issue}")
 
 
 # One authentic positive control per gap-cell family (Req C).

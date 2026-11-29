@@ -1,5 +1,5 @@
 # ruff: noqa: S101
-"""#8863: the tree-sitter oracles written per language beyond the first six (C#, Kotlin, Swift, Scala; Ruby, PHP, Lua, shell).
+"""#8863: the tree-sitter oracles written per language beyond the first six (C#, Kotlin, Swift, Scala; Ruby, PHP, Lua, shell; C++).
 
 Each case is one construct in one language: [language, source, function, oracle key, expected count], in family_oracle_cases.json. They were written
 against each grammar and pin the readings the oracles make of the family contracts (an anonymous callable, a bitwise operator in operator position, a
@@ -28,8 +28,8 @@ except ImportError:
 needs_ts = pytest.mark.skipif(not HAVE_TS, reason="tree_sitter_language_pack (the translator extra) is not installed")
 
 FIXTURE = json.loads((TOOLS / "family_oracle_cases.json").read_text(encoding="utf-8"))
-CASES = [tuple(c) for group in ("a", "b") for c in FIXTURE[group]]
-LANGUAGES = ("csharp", "kotlin", "swift", "scala", "ruby", "php", "lua", "shell")
+CASES = [tuple(c) for group in ("a", "b", "c") for c in FIXTURE[group]]
+LANGUAGES = ("csharp", "kotlin", "swift", "scala", "ruby", "php", "lua", "shell", "cpp")
 
 
 def _count(lang: str, src: str, name: str, key: str) -> int | None:
@@ -39,7 +39,7 @@ def _count(lang: str, src: str, name: str, key: str) -> int | None:
     return None if node is None else oracle.count(node)[0].get(key, 0)
 
 
-def test_the_eight_languages_are_registered_and_shell_is_the_bash_grammar():
+def test_the_nine_languages_are_registered_and_shell_is_the_bash_grammar():
     assert set(LANGUAGES) <= set(ts.languages())
     assert ts.get_oracle("shell") is ts.get_oracle("bash")
     assert ts.get_oracle("cobol") is None
@@ -73,7 +73,7 @@ def test_unknown_language_is_still_refused(tmp_path):
     db = tmp_path / "x.db"
     db.write_bytes(b"")
     with pytest.raises(SystemExit, match="no oracle"):
-        fo.get_oracle("cobol")
+        fo.get_oracle("nosuchlang")
 
 
 def test_grammar_names_fall_back_through_the_pack_s_renames(monkeypatch):
@@ -101,3 +101,49 @@ def test_grammar_names_fall_back_through_the_pack_s_renames(monkeypatch):
             types.SimpleNamespace(get_parser=lambda n: (_ for _ in ()).throw(LookupError(n))),
         )
         ts.get_parser("c_sharp")
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ["c", "cpp"])
+def test_c_stream_writers_count_as_debug_prints_only_on_the_console(lang):
+    """debug_prints excludes output addressed to a file or writer: fprintf(fp, ...) is not a site, fprintf(stderr, ...) is."""
+    src = """
+    void f(FILE *fp) { fprintf(fp, "x"); fputs("y", fp); fputc('z', fp); putc('z', fp); vfprintf(fp, "x", 0); }
+    void g(FILE *fp) { fprintf(stderr, "x"); fputs("y", stdout); putc('z', stderr); printf("w"); }
+    """
+    assert _count(lang, src, "f", "print") == 0
+    assert _count(lang, src, "g", "print") == 4
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("package p\n\n//go:noinline\nfunc f() {}\n", 1),
+        ("package p\n\n// a plain comment\nfunc f() {}\n", 0),
+        ("package p\n\nfunc f() {}\n", 0),
+        ("package p\n\n//go:build linux\n\n//go:nosplit\n//go:noinline\nfunc f() {}\n", 2),
+        ('package p\n\nfunc f() {\n\ttype T struct {\n\t\tA int `json:"a"`\n\t\tB int\n\t}\n}\n', 1),
+        ("package p\n\nfunc f() {\n\ttype T struct {\n\t\tA int\n\t}\n}\n", 0),
+    ],
+    ids=["pragma", "plain-comment", "none", "pragmas-not-file-build", "struct-tag", "untagged-field"],
+)
+def test_go_decorators_are_pragmas_above_and_struct_tags_inside(src, want):
+    """#8868: Go's attribute syntax on a declaration is a `//go:` pragma line directly above it or a tagged field; a plain comment is neither."""
+    assert _count("go", src, "f", "decorators") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("fn f() { let s = assert_ok!(TcpListener::bind(a).await); }", 1),
+        ('fn f() { let m = format!("{:?}", OpenOptions::new().mode(1)); }', 1),
+        ("fn f() { let s = TcpStream::connect(a); }", 1),
+        ('fn f() { let m = format!("{}", helper::go(1)); }', 0),
+        ("fn f() { let s = assert_ok!(srv.accept().await); }", 0),
+    ],
+)
+def test_rust_io_reads_type_path_calls_inside_a_macro_argument_9340(src, want):
+    """A macro's arguments are a token tree to the grammar; the call inside `assert_ok!(..)` still opens the socket."""
+    assert _count("rust", src, "f", "io") == want

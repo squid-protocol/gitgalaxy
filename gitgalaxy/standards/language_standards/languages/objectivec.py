@@ -118,7 +118,7 @@ DEFINITION: dict[str, Any] = {
         # (planted 3, +260%) -> exact.
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args: Parameters / Coupling. Captures method parameters (colons), C-style args, and Blocks (^).
+        # 2. args (Calls & Signatures With Arguments). Captures method parameters (colons), C-style args, and Blocks (^).
         "args": re.compile(
             # =====================================================================
             # [ THE GHOST ARGS & BLOCK SHIELD (OBJECTIVE-C) ]
@@ -559,7 +559,7 @@ DEFINITION: dict[str, Any] = {
         # cpp, csharp, groovy, shell, and sqlite earlier in this epic.
         # Bounded both quantifiers.
         "spec_exposure": re.compile(
-            r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit|RFC|W3C|CERN|TBL|ENQUIRE)[^\]]{0,300}\]|\b(?:WorldWideWeb|HyperText\s+Proposal|NeXTSTEP\s+Docs)\b",
+            r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=])|RFC|W3C|CERN|TBL|ENQUIRE)[^\]]{0,300}\]|\b(?:WorldWideWeb|HyperText\s+Proposal|NeXTSTEP\s+Docs)\b",
             re.I,
         ),
         "ssr_boundaries": re.compile(r"\b(WOComponent|WOResponse|WOContext|WOApplication|WODirectAction|WebObjects)\b"),
@@ -606,7 +606,7 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: @throw never matched -- same \b-before-@ shape as
         # branch's fix above.
         "panics_and_aborts": re.compile(r"@(throw)\b|\b(abort|exit)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) Forcing threads to sleep.
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Forcing threads to sleep.
         # #8907: the Foundation sleep and the timed deferrals are the same contract
         # ("a sleep, a timed wait, a timeout-driven deferral").
         "thread_sleeps": re.compile(

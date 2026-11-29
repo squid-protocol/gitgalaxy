@@ -87,8 +87,14 @@ class Step:
     lowered: str | None = None  # #4268: a DFSORT step lowered to COBOL (dfsort.cobol_program)
     sort_service: str = ""  # #4268: the class of its det translation (a service the step runs), "" until ported
     sort_java: str = ""  # that service's source
+    concat: int = 0  # a SORT whose SORTIN is a concatenation: its datasets (the k-th, k > 1, is the DD `SORTIN<k>`)
+    if_chain: list[list] = field(
+        default_factory=list
+    )  # #8886: [IF line key, condition, in its ELSE clause], outermost first
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
+    # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
+    ice043a: str = ""
     lowered_path: str = ""  # its resource, set once the job's class is named
     copy_dds: tuple[str, str] | None = None  # #4268: the (input, output) DDs of an IDCAMS REPRO copy
     idcams_deck: str | None = (
@@ -158,6 +164,12 @@ class BatchForge:
             self.sysin.setdefault((d["file"], d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
             )
+        # #8886: a control-statement library's members, {member: text}, for a SYSIN that is a dataset member (`LIB(MEMBER)`).
+        # The caller reads them from the estate's own library (CardDemo's app/ctl); none is invented here.
+        self.members: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("control_members") or {}).items()}
+        # #8886 slice 10: {JOB: IDCAMS deck} the job's catalog holds when its first IDCAMS step starts (an entry an
+        # earlier job catalogued, e.g. the KSDS TRANBKP STEP10 DEFINEs); the deck is run before that step, no RC kept
+        self.catalog_seeds: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("catalog_seeds") or {}).items()}
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
         taken: set[str] = set()
@@ -196,6 +208,7 @@ class BatchForge:
                           dds.get((j["file"], s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
                 st.parm = ps.get("parm")
+                st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
                     st.refused = self._iebgener_refusal(j["file"], s["ordinal"], st)
                 elif prog in IDCAMS:
@@ -244,9 +257,12 @@ class BatchForge:
         """#4268: an IDCAMS step is a record copy only while its SYSIN is one `REPRO INFILE(dd) OUTFILE(dd)`
         (`idcams.parse`, proven against GnuCOBOL); every other command or parameter, a SYSIN dataset, or a REPRO whose
         DDs are not datasets of the step is refused by name. The two DDs are kept on the step."""
-        if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
-            return "its SYSIN is a dataset of control statements (not read)"
         decks = self._deck(file, ordinal, st, "SYSIN")
+        member = self._sysin_member(st)
+        if member is not None:
+            decks = [member]
+        elif any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
+            return "its SYSIN is a dataset of control statements (not read)"
         if len(decks) != 1:
             return "has no single in-stream SYSIN of IDCAMS commands"
         try:
@@ -295,6 +311,23 @@ class BatchForge:
         st.parm = None
         return None
 
+    def _sysin_member(self, st: Step) -> str | None:
+        """#8886: the text of a SYSIN that is a member of a control-statement library the caller supplied
+        (`estate["control_members"]`), matched on `LIB(MEMBER)` when the estate keyed it so, else on the member name; None when it is not one, or no text
+        was supplied for that member (the step then stays refused by name). /* ... */ comment lines are IDCAMS comments."""
+        for d in st.dds:
+            dsn = (d.get("dsn") or "") if d.get("dd") == "SYSIN" else ""
+            m = re.fullmatch(r"([^()]*)\(([A-Za-z0-9@#$]{1,8})\)", dsn)
+            if not m:
+                continue
+            # A key spelled `LIBRARY(MEMBER)` (the library text exactly as the step names it, e.g. `&CNTLLIB`) matches only
+            # that library; a bare member key matches any library (the caller states there is one). #8886
+            text = self.members.get(f"{m.group(1)}({m.group(2)})".upper(), self.members.get(m.group(2).upper()))
+            if text is not None:
+                text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+                return "\n".join(ln for ln in text.splitlines() if ln.strip())
+        return None
+
     def _deck(self, file: str, ordinal: int, st: Step, dd: str) -> list[str]:
         """The in-stream bodies of the step's `dd` (job_sysin), the procedure step's else the job step's."""
         return self.sysin.get((file, ordinal, st.proc_step, dd)) or self.sysin.get((file, ordinal, None, dd)) or []
@@ -319,16 +352,21 @@ class BatchForge:
         except dfsort.Refused as e:
             return f"uses {e}, which the DFSORT model refuses"
         merge = ctl.verb == "MERGE"
+        n_in = sum(1 for d in st.dds if d.get("dd") == "SORTIN")
+        # SORTIN followed by unnamed DDs is a concatenation (unless the job names a SORTIN2 itself): input k is `SORTIN<k>`
+        st.concat = n_in if (not merge and n_in > 1 and not any(d.get("dd") == "SORTIN2" for d in st.dds)) else 0
         names = (
             sorted({d["dd"] for d in st.dds if re.fullmatch(r"SORTIN[0-9]{2}", d.get("dd") or "")})
             if merge
-            else ["SORTIN"]
+            else ["SORTIN"] + [f"SORTIN{k}" for k in range(2, st.concat + 1)]
         )
-        if not names or not all(any(d.get("dd") == n and d.get("dsn") for d in st.dds) for n in names):
+        if not names or not all(self._input_dsn(st, n) for n in names):
             return f"is a DFSORT {ctl.verb} the model lowers, but {'/'.join(names) or 'SORTINnn'} is not a dataset"
         if not any(d.get("dd") == "SORTOUT" and d.get("dsn") for d in st.dds):
             return f"is a DFSORT {ctl.verb} the model lowers, but SORTOUT is not a dataset"
-        reclen = self._sort_reclen(file, st, names, bool(ctl.outrec))
+        reclen = self._sort_reclen(
+            file, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, bool(ctl.outrec)
+        )
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
         try:
@@ -336,7 +374,33 @@ class BatchForge:
         except dfsort.Refused as e:
             return f"is a DFSORT {ctl.verb} the model reads, but lowering refuses {e}"
         st.lowered_note = f"{reclen[0]}-byte fixed records, LRECL from {reclen[1]}"
+        st.ice043a = self._short_outrec(st, ctl)
         return None
+
+    @staticmethod
+    def _short_outrec(st: Step, ctl: dfsort.Control) -> str:
+        """#8886: DFSORT ends a step with ICE043A (reason 9, SC23-6879) when its SORTOUT states fixed records (RECFM F*) of an
+        LRECL larger than the length OUTREC builds: it never pads (register F4). The words of the stop, or "" when the DD
+        states no such LRECL (then nothing is claimed)."""
+        if not ctl.outrec:
+            return ""
+        built = sum(dfsort._out_len(x) for x in ctl.outrec)
+        for d in st.dds:
+            fixed = d.get("dd") == "SORTOUT" and d.get("lrecl") and str(d.get("recfm") or "").upper().startswith("F")
+            if fixed and built < int(d["lrecl"]):
+                return (
+                    f"ICE043A reason 9: OUTREC builds {built} bytes under SORTOUT's fixed LRECL={d['lrecl']} "
+                    "(IBM ends the step, RC=16; no pad is guessed)"
+                )
+        return ""
+
+    @staticmethod
+    def _input_dsn(st: Step, name: str) -> bool:
+        """Whether the input DD `name` of a SORT / MERGE is a dataset (a concatenated SORTIN's k-th is the k-th SORTIN row)."""
+        if st.concat and (m := re.fullmatch(r"SORTIN([0-9]+)", name)):
+            rows = [d for d in st.dds if d.get("dd") == "SORTIN"]
+            return len(rows) >= int(m.group(1)) and bool(rows[int(m.group(1)) - 1].get("dsn"))
+        return any(d.get("dd") == name and d.get("dsn") for d in st.dds)
 
     def _port_sort(self, base: str, st: Step) -> None:
         """#4268: the det translation of a lowered SORT step (the port `test_dfsort_4268.py` proves against GnuCOBOL),
@@ -349,7 +413,7 @@ class BatchForge:
 
         cls = f"DfsortStep{java_class_base(base)}{java_class_base(self._const(st.name))}Service"
         pid = "GGSRT" + format(zlib.crc32(f"{base}/{st.name}".encode()) & 0xFFFFFF, "06X")
-        if st.lowered is None:
+        if st.lowered is None or st.ice043a:  # a step IBM ends before it sorts has no port to run
             return
         src = st.lowered.replace("PROGRAM-ID. DFSORTST.", f"PROGRAM-ID. {pid}.")
         try:
@@ -378,8 +442,14 @@ class BatchForge:
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
         key = {(d.get("dsn"), d.get("generation")) for d in own}
+        dsns = {k[0] for k in key}
+        # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
+        # holds for every generation; a row that names a generation is matched on that generation only
         elsewhere = [
-            d for d in self.file_dds.get(file, []) if (d.get("dsn"), d.get("generation")) in key and d not in own
+            d
+            for d in self.file_dds.get(file, [])
+            if d not in own
+            and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
         ]
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]
         if not rebuilt:
@@ -551,8 +621,16 @@ class BatchForge:
             java.append(f"    static final List<Dd> DDS_{self._const(st.name)} = List.of({self._dds(st)});")
         java.append("")
         bean = j.cls[0].lower() + j.cls[1 : -len("Config")]  # unique, as the class is
-        java += ["    @Bean", f"    public Job {bean}({', '.join(params)}) {{",
-                 f"        return new JobBuilder({_jstr(j.spring)}, jobRepository)"]  # fmt: skip
+        java += ["    @Bean", f"    public Job {bean}({', '.join(params)}) {{"]
+        for st in j.steps:
+            if st.if_chain:  # #8886: the IF constructs of the step, by job and step (JclConditions.bypassed)
+                rows = ", ".join("{" + ", ".join(_jstr(c if isinstance(c, str) else str(c).lower()) for c in r) + "}"
+                                 for r in st.if_chain)  # fmt: skip
+                java.append(f"        steps.ifChain({_jstr(j.spring)}, {_jstr(st.jcl)}, new String[][] {{{rows}}});")
+        java += [
+            f"        return new JobBuilder({_jstr(j.spring)}, jobRepository)",
+            "                .listener(steps.abends())",
+        ]
         for i, st in enumerate(j.steps):
             verb = ".start" if i == 0 else ".next"
             java.append(f"                {verb}(new StepBuilder({_jstr(st.name)}, jobRepository)")
@@ -584,9 +662,22 @@ class BatchForge:
 
     @staticmethod
     def _dds(st: Step) -> str:
-        return ", ".join(f"new Dd({_jstr(d['dd'])}, {_jstr(d.get('dsn'))}, {_jstr(d.get('disp'))}, "
-                         f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))})"
-                         for d in st.dds if d.get("dd"))  # fmt: skip
+        seen = 0
+        out = []
+        for d in st.dds:
+            if not d.get("dd"):
+                continue
+            name = d["dd"]
+            if (
+                st.concat and st.lowered and name == "SORTIN"
+            ):  # the k-th dataset of the concatenation is the lowered input SORTIN<k>
+                seen += 1
+                name = "SORTIN" if seen == 1 else f"SORTIN{seen}"
+            out.append(
+                f"new Dd({_jstr(name)}, {_jstr(d.get('dsn'))}, {_jstr(d.get('disp'))}, "
+                f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))})"
+            )
+        return ", ".join(out)
 
     def _step_todo(self, st: Step) -> str | None:
         p = st.program or "?"
@@ -600,7 +691,7 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run as a plain copy: a utility step to port"
         if p in SORTS and st.refused:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run: a utility step to port"
-        if p in SORTS and st.sort_service:
+        if p in SORTS and (st.sort_service or st.ice043a):
             return None
         if p in SORTS and st.lowered:
             why = st.not_ported or "it is not det-ported yet"
@@ -618,6 +709,18 @@ class BatchForge:
             return f"TODO: {st.jcl} runs the utility {p} through {st.runner} ({st.via}) -- a utility step to port"
         return f"TODO: {st.jcl} runs the utility {p} (its control statements are in SYSIN) -- a utility step to port"
 
+    @staticmethod
+    def _if_chain(call: dict, ps: dict, in_proc: bool) -> list[list]:
+        """#8886: the IF constructs a step sits in, outermost first. IBM fixes a construct's result when it is first
+        evaluated (Example 9), so each carries its IF statement's line as the key; a procedure's own IF is keyed by the
+        call (each call evaluates its own)."""
+        chain = [[str(line), expr, bool(in_else)] for line, expr, in_else in call.get("if_chain") or []]
+        if in_proc:
+            chain += [
+                [f"{call['step']}.{line}", expr, bool(in_else)] for line, expr, in_else in ps.get("if_chain") or []
+            ]
+        return chain
+
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         head = f"{_jstr(st.name)}, {_jstr(st.jcl)}, {_jstr(j.cond)}, {_jstr(st.cond)}, {_jstr(st.if_cond)}"
@@ -626,6 +729,8 @@ class BatchForge:
             return f"steps.utility({head}, {_jstr(st.program)}, {_jstr(todo.split(': ', 1)[-1])})"
         if st.key:
             return f"steps.program({head}, () -> {self._var(st.key)}.runBatch({consts}, {_jstr(st.parm)}))"
+        if st.ice043a:  # #8886: IBM's ICE043A termination, not a run of the sort
+            return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
             return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({consts}, null))"
         if st.program == "IEFBR14":
@@ -635,7 +740,10 @@ class BatchForge:
         if st.program in IDCAMS and st.copy_dds:
             return f"steps.copy({head}, {consts}, {_jstr(st.copy_dds[0])}, {_jstr(st.copy_dds[1])})"
         if st.program in IDCAMS and st.idcams_deck:  # #8886: the model's run, the job's catalog kept between steps
-            return f"steps.idcams({head}, {consts}, {_jstr(st.idcams_deck, text=True)})"
+            seed = self.catalog_seeds.get(j.job.upper())
+            first = next((s for s in j.steps if s.idcams_deck), None) is st
+            tail = f", {_jstr(seed, text=True)}" if seed and first else ""
+            return f"steps.idcams({head}, {consts}, {_jstr(st.idcams_deck, text=True)}{tail})"
         todo = self._step_todo(st) or ""
         return f"steps.utility({head}, {_jstr(st.program)}, {_jstr(todo.split(': ', 1)[-1])})"
 
@@ -1094,22 +1202,38 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
  * Datasets as files (#3622): DSN A.B.C is `<gitgalaxy.datasets.directory>/A.B.C`; a GDG base is a directory
- * of generations G0001V00, G0002V00, ... -- (+1) the next, (0) the current, (-n) n before it.
+ * of generations G0001V00, G0002V00, ... -- (+1) the next, (0) the current, (-n) n before it. As on z/OS, a relative
+ * number is resolved ONCE per job (#8886): the newest generation is read the first time the job names the base, so
+ * (+1) is the same generation for the step that writes it and the steps after it, and (0) stays the generation the
+ * job started with. `enter(jobId)` (each step does it) starts a new job's snapshot; a caller that never enters one
+ * (a service run alone) counts the generations live.
  */
 @Component
 public class DatasetResolver {
 
     private final Path root;
+    private final ThreadLocal<Long> job = new ThreadLocal<>();
+    private final ThreadLocal<Map<Path, Integer>> newest = ThreadLocal.withInitial(HashMap::new);
 
     public DatasetResolver(@Value("${gitgalaxy.datasets.directory:datasets}") String root) {
         this.root = Path.of(root);
+    }
+
+    /** A step of job execution `jobId` is starting: a different job than the last drops the generation snapshot. */
+    public void enter(long jobId) {
+        if (!Long.valueOf(jobId).equals(job.get())) {
+            job.set(jobId);
+            newest.get().clear();
+        }
     }
 
     public Path path(Dd dd) {
@@ -1120,7 +1244,7 @@ public class DatasetResolver {
         if (dd.generation() == null) {
             return base;
         }
-        int current = latest(base);
+        int current = job.get() == null ? latest(base) : newest.get().computeIfAbsent(base, this::latest);
         int g = current + Integer.parseInt(dd.generation().replace("+", ""));
         return base.resolve(String.format(Locale.ROOT, "G%04dV00", Math.max(g, 1)));
     }
@@ -1150,14 +1274,25 @@ import java.util.regex.Pattern;
 /**
  * JCL step conditions (#3622), against the return codes of the steps before.
  *   COND=(code,op[,step]),... bypasses the step when ANY test holds: `code op RC` for the named step,
- *   else for every step before (COND=(4,LT): bypass if 4 < some RC). EVEN / ONLY concern abends, which
- *   stop a Spring Batch job: they are not evaluated here.
+ *   else for every step before (COND=(4,LT): bypass if 4 < some RC). A step that abended has no return code
+ *   (its tests are false) and is recorded with its completion code (#8886): after it a step is bypassed unless
+ *   its COND names EVEN or ONLY, or its IF names ABEND / ABENDCC (startsAfterAbend, IBM's default). ONLY
+ *   bypasses while no step has abended.
  *   IF (expression) THEN: RC, step.RC, relational operators, AND / & / OR / | / NOT; RC alone is the
- *   highest return code so far.
+ *   highest return code so far. step.RUN is true when the step ran (a return code or an abend); ABEND is true
+ *   once any step abended, step.ABEND once that step did, step.ABENDCC = code when its completion code is
+ *   `code` (false for a step that did not abend). Each reads and drops its own `= value`.
  */
 public final class JclConditions {
 
     private static final Pattern TEST = Pattern.compile("(\\\\d+)\\\\s*,\\\\s*(GT|GE|EQ|LT|LE|NE)\\\\s*(?:,\\\\s*([A-Z0-9#@$.]+))?");
+
+    private static final Pattern ONLY = Pattern.compile("(?<![A-Z0-9#@$])ONLY(?![A-Z0-9#@$])");
+
+    private static final Pattern EVEN = Pattern.compile("(?<![A-Z0-9#@$])EVEN(?![A-Z0-9#@$])");
+
+    private static final Pattern NAMES_ABEND = Pattern.compile(
+            "(?<![A-Z0-9#@$])(?:[A-Z0-9#@$]+\\\\.)*ABEND(?:CC)?(?![A-Z0-9#@$])");
 
     private JclConditions() {
     }
@@ -1166,7 +1301,16 @@ public final class JclConditions {
         if (cond == null || rcs.isEmpty()) {
             return false;
         }
-        Matcher m = TEST.matcher(cond.toUpperCase(Locale.ROOT));
+        String upper = cond.toUpperCase(Locale.ROOT);
+        if (ONLY.matcher(upper).find()) {
+            return true;
+        }
+        return testsHold(upper, rcs);
+    }
+
+    /** Whether any `code op RC` test of a COND (upper case) holds; a step with no return code (bypassed, abended) tests false. */
+    private static boolean testsHold(String upper, Map<String, Integer> rcs) {
+        Matcher m = TEST.matcher(upper);
         while (m.find()) {
             int code = Integer.parseInt(m.group(1));
             String op = m.group(2);
@@ -1186,6 +1330,65 @@ public final class JclConditions {
         return false;
     }
 
+    /**
+     * Whether a step starts once some step has abended (`abends`: step -> completion code, in order). IBM's default
+     * is to bypass it; a COND naming EVEN or ONLY, or an IF naming ABEND / ABENDCC, lifts that default, and the
+     * step's own IF, JOB COND and COND tests still decide (jcl_flow's `_starts`, the engine's reading, is the twin).
+     */
+    public static boolean startsAfterAbend(String jobCond, String cond, String ifCond, Map<String, Integer> rcs,
+            Map<String, String> abends) {
+        boolean inIf = ifCond != null && !ifCond.isBlank();
+        if (inIf && (!NAMES_ABEND.matcher(ifCond.toUpperCase(Locale.ROOT)).find() || !holds(ifCond, rcs, abends))) {
+            return false;
+        }
+        return liftsAbendDefault(jobCond, cond, inIf, rcs);
+    }
+
+    /**
+     * Whether a step the abend default would bypass starts: EVEN / ONLY or an IF lifts it, and the step's JOB COND
+     * and COND tests still decide.
+     */
+    private static boolean liftsAbendDefault(String jobCond, String cond, boolean inIf, Map<String, Integer> rcs) {
+        String upper = cond == null ? "" : cond.toUpperCase(Locale.ROOT);
+        if (!(EVEN.matcher(upper).find() || ONLY.matcher(upper).find()) && !inIf) {
+            return false;
+        }
+        return !(jobCond != null && testsHold(jobCond.toUpperCase(Locale.ROOT), rcs)) && !testsHold(upper, rcs);
+    }
+
+    /**
+     * Whether a step is bypassed. `chain` (null: the flat `ifCond`) holds the IF constructs the step sits in, outermost
+     * first, {line of the IF, its condition, "true" in its ELSE clause}: IBM fixes a construct's result when it is first
+     * evaluated and does not re-evaluate it for its later steps (JCL Reference, IF/THEN/ELSE Example 9), so `frozen`
+     * (IF line -> result, kept per job) holds the results. jcl_flow's `_starts` is the engine's twin.
+     */
+    public static boolean bypassed(String jobCond, String cond, String ifCond, String[][] chain,
+            Map<String, Integer> rcs, Map<String, String> abends, Map<String, Boolean> frozen) {
+        if (chain == null || chain.length == 0) {
+            return !abends.isEmpty() ? !startsAfterAbend(jobCond, cond, ifCond, rcs, abends)
+                    : bypass(jobCond, rcs) || bypass(cond, rcs) || !holds(ifCond, rcs);
+        }
+        StringBuilder names = new StringBuilder();
+        for (String[] c : chain) {
+            names.append(c[1]).append(' ');
+        }
+        for (String[] c : chain) {
+            Boolean done = frozen.get(c[0]);
+            if (done == null) {
+                if (!abends.isEmpty() && !NAMES_ABEND.matcher(names.toString().toUpperCase(Locale.ROOT)).find()) {
+                    return true;
+                }
+                done = holds(c[1], rcs, abends);
+                frozen.put(c[0], done);
+            }
+            if (done == Boolean.parseBoolean(c[2])) {
+                return true;
+            }
+        }
+        return abends.isEmpty() ? bypass(jobCond, rcs) || bypass(cond, rcs)
+                : !liftsAbendDefault(jobCond, cond, true, rcs);
+    }
+
     static boolean compare(int left, String op, int right) {
         return switch (op) {
             case "GT", ">" -> left > right;
@@ -1200,10 +1403,15 @@ public final class JclConditions {
 
     /** Whether an IF expression holds (true when there is none). */
     public static boolean holds(String expression, Map<String, Integer> rcs) {
+        return holds(expression, rcs, Map.of());
+    }
+
+    /** `holds`, with the steps that abended and their completion codes. */
+    public static boolean holds(String expression, Map<String, Integer> rcs, Map<String, String> abends) {
         if (expression == null || expression.isBlank()) {
             return true;
         }
-        return new Parser(tokens(expression), rcs).or();
+        return new Parser(tokens(expression), rcs, abends).or();
     }
 
     private static List<String> tokens(String text) {
@@ -1219,11 +1427,13 @@ public final class JclConditions {
     private static final class Parser {
         private final List<String> t;
         private final Map<String, Integer> rcs;
+        private final Map<String, String> abends;
         private int i;
 
-        Parser(List<String> t, Map<String, Integer> rcs) {
+        Parser(List<String> t, Map<String, Integer> rcs, Map<String, String> abends) {
             this.t = t;
             this.rcs = rcs;
+            this.abends = abends;
         }
 
         private String peek() {
@@ -1266,14 +1476,50 @@ public final class JclConditions {
 
         boolean relation() {
             String left = t.get(i++);
+            if (left.endsWith("ABENDCC")) {
+                return abendCode(left.length() > 7 ? left.substring(0, left.length() - 8) : "");
+            }
             if (!left.endsWith("RC")) {
-                return !left.contains("ABEND");  // ABEND / step.ABEND: no abended step continues a Spring Batch job
+                String step = left.contains(".") ? left.substring(0, left.lastIndexOf('.')) : "";
+                boolean v = left.endsWith("RUN") ? rcs.containsKey(step) || abends.containsKey(step)
+                        : step.isEmpty() ? !abends.isEmpty() : abends.containsKey(step);
+                return operand(v);
             }
             String op = t.get(i++);
             int right = Integer.parseInt(t.get(i++));
+            String step = left.equals("RC") ? "" : left.substring(0, left.length() - 3);
+            if (abends.containsKey(step)) {
+                return false;  // an abended step has no return code
+            }
             int rc = left.equals("RC") ? rcs.values().stream().mapToInt(Integer::intValue).max().orElse(0)
-                    : rcs.getOrDefault(left.substring(0, left.length() - 3), 0);
+                    : rcs.getOrDefault(step, 0);
             return compare(rc, op, right);
+        }
+
+        /** `[step.]ABENDCC = code` (or NE): the step's completion code, else the latest abend's; none abended is false. */
+        private boolean abendCode(String step) {
+            String op = peek();
+            i++;
+            String want = peek();
+            i++;
+            String have = step.isEmpty() ? abends.values().stream().reduce((a, b) -> b).orElse(null) : abends.get(step);
+            if (have == null) {
+                return false;
+            }
+            return op.equals("=") == have.equals(want);
+        }
+
+        /** `value`, after reading the `= TRUE|FALSE` that follows a flag; none leaves it as is. */
+        private boolean operand(boolean value) {
+            String op = peek();
+            if (!(op.equals("=") || op.equals("\\u00ac=") || op.equals("^="))) {
+                return value;
+            }
+            i++;
+            String operand = peek();
+            i++;
+            boolean same = operand.equals("TRUE") == value;
+            return op.equals("=") ? same : !same;
         }
     }
 }
@@ -1288,17 +1534,20 @@ import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 //{IDCAMS_IMPORT}
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.ToIntFunction;
 import __BASE__.cobolrt.job.Idcams;
 //{/IDCAMS_IMPORT}
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.repeat.RepeatStatus;
@@ -1316,6 +1565,7 @@ public class JclSteps {
     private static final Logger LOG = LoggerFactory.getLogger(JclSteps.class);
     private final DatasetResolver datasets;
     private final boolean skipUnimplemented;
+    private final Map<String, String[][]> ifChains = new ConcurrentHashMap<>();
 //{IDCAMS_IMPORT}
     private final Map<Long, Map<String, Idcams.Entry>> catalogs = new ConcurrentHashMap<>();
 //{/IDCAMS_IMPORT}
@@ -1324,6 +1574,11 @@ public class JclSteps {
             @Value("${gitgalaxy.batch.skip-unimplemented:false}") boolean skipUnimplemented) {
         this.datasets = datasets;
         this.skipUnimplemented = skipUnimplemented;
+    }
+
+    /** The IF constructs a step sits in, outermost first: {line of the IF, its condition, "true" in its ELSE clause}. */
+    public void ifChain(String job, String jcl, String[][] chain) {
+        ifChains.put(job + "/" + jcl, chain);
     }
 
     /** A step running a program of the estate: its service's runBatch, whose result is RETURN-CODE. */
@@ -1390,8 +1645,57 @@ public class JclSteps {
      */
     public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String deck) {
+        return idcams(name, jcl, jobCond, cond, ifCond, dds, deck, "");
+    }
+
+    /**
+     * A catalogued KSDS whose dataset file the resolver finds (a cluster another job loaded) holds that file's records:
+     * fixed-length ones (RECORDSIZE avg = max), cut at that length and kept in key order. A cluster with no such file
+     * stays empty; a file that is not a whole number of records is refused by name, never truncated.
+     */
+    private void loadSeededClusters(String jcl, Map<String, Idcams.Entry> catalog) {
+        for (Idcams.Entry e : catalog.values()) {
+            if (!(e instanceof Idcams.Cluster c) || !c.records.isEmpty() || c.avg != c.max || c.avg <= 0) {
+                continue;
+            }
+            Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
+            if (p == null || !Files.isRegularFile(p)) {
+                continue;
+            }
+            try {
+                byte[] all = Files.readAllBytes(p);
+                if (all.length % c.avg != 0) {
+                    throw new UnsupportedOperationException(jcl + " IDCAMS catalog seed: " + c.name + " dataset holds "
+                        + all.length + " bytes, not a whole number of RECORDSIZE " + c.avg + " records");
+                }
+                List<byte[]> recs = new ArrayList<>();
+                for (int i = 0; i < all.length; i += c.avg) {
+                    recs.add(java.util.Arrays.copyOfRange(all, i, i + c.avg));
+                }
+                if (c.indexed) {
+                    recs.sort((a, b) -> java.util.Arrays.compareUnsigned(a, c.keyOff, c.keyOff + c.keyLen,
+                        b, c.keyOff, c.keyOff + c.keyLen));
+                }
+                c.records = recs;
+            } catch (IOException ex) {
+                throw new UncheckedIOException(ex);
+            }
+        }
+    }
+
+    /** `idcams`, the job's catalog first holding what `seed` (an IDCAMS deck, no return code kept) defines. */
+    public Tasklet idcams(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String deck, String seed) {
         return guardedJob(jcl, jobCond, cond, ifCond, jobId -> {
             Map<String, Idcams.Entry> catalog = catalogs.computeIfAbsent(jobId, k -> new LinkedHashMap<>());
+            if (!seed.isEmpty()) {
+                try {
+                    catalog = Idcams.run(seed, catalog, new LinkedHashMap<>()).catalog;
+                } catch (Idcams.Refused e) {
+                    throw new UnsupportedOperationException(jcl + " IDCAMS catalog seed: " + e.getMessage(), e);
+                }
+                loadSeededClusters(jcl, catalog);
+            }
             Map<String, Object> ddMap = new LinkedHashMap<>();
             Map<String, Path> files = new LinkedHashMap<>();
             try {
@@ -1465,6 +1769,15 @@ public class JclSteps {
     }
 //{/IDCAMS_METHOD}
 
+    /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
+     *  reason is logged, so COND / IF on it behave as in the chain. */
+    public Tasklet ended(String name, String jcl, String jobCond, String cond, String ifCond, int rc, String why) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            LOG.warn("{} ended RC={}: {}", jcl, rc, why);
+            return rc;
+        });
+    }
+
     /** A utility not implemented here (SORT, IDCAMS, a TSO / IMS runner, ...): fails the job, unless
      *  gitgalaxy.batch.skip-unimplemented is set -- then it logs and returns 0. Never a silent success. */
     public Tasklet utility(String name, String jcl, String jobCond, String cond, String ifCond, String program,
@@ -1483,16 +1796,46 @@ public class JclSteps {
         return (contribution, chunk) -> {
             ExecutionContext ctx = chunk.getStepContext().getStepExecution().getJobExecution().getExecutionContext();
             Map<String, Integer> rcs = new LinkedHashMap<>((Map<String, Integer>) ctx.get("jcl.rc", Map.class, Map.of()));
-            if (JclConditions.bypass(jobCond, rcs) || JclConditions.bypass(cond, rcs)
-                    || !JclConditions.holds(ifCond, rcs)) {
+            Map<String, String> abends = new LinkedHashMap<>(
+                    (Map<String, String>) ctx.get("jcl.abend", Map.class, Map.of()));
+            Map<String, Boolean> frozen = new LinkedHashMap<>(
+                    (Map<String, Boolean>) ctx.get("jcl.if", Map.class, Map.of()));
+            String[][] chain = ifChains.get(chunk.getStepContext().getJobName() + "/" + jcl);
+            boolean bypassed = JclConditions.bypassed(jobCond, cond, ifCond, chain, rcs, abends, frozen);
+            ctx.put("jcl.if", frozen);  // an IF construct's result stays fixed for the rest of the job (IBM Example 9)
+            if (bypassed) {  // COND / IF; after an abend IBM bypasses unless EVEN / ONLY / IF ABEND says so
                 contribution.setExitStatus(new ExitStatus("BYPASSED"));
                 return RepeatStatus.FINISHED;
             }
-            int rc = run.getAsInt();
+            datasets.enter(chunk.getStepContext().getStepExecution().getJobExecutionId());
+            int rc;
+            try {
+                rc = run.getAsInt();
+            } catch (CobolAbend abend) {  // ABEND Unnnn: no return code; the job goes on as IBM's flush rules say
+                abends.put(jcl, abend.code());
+                ctx.put("jcl.abend", abends);
+                LOG.warn("{} ended ABEND {}: {}", jcl, abend.code(), abend.getMessage());
+                contribution.setExitStatus(new ExitStatus("ABEND " + abend.code()));
+                return RepeatStatus.FINISHED;
+            }
             rcs.put(jcl, rc);
             ctx.put("jcl.rc", rcs);
             contribution.setExitStatus(new ExitStatus("RC=" + rc));
             return RepeatStatus.FINISHED;
+        };
+    }
+
+    /** A job that had a step abend ends FAILED (ABEND Unnnn), though its later steps ran as IBM's flush rules say. */
+    public JobExecutionListener abends() {
+        return new JobExecutionListener() {
+            @Override
+            public void afterJob(JobExecution job) {
+                Map<?, ?> abended = job.getExecutionContext().get("jcl.abend", Map.class, Map.of());
+                if (!abended.isEmpty()) {
+                    job.setStatus(BatchStatus.FAILED);
+                    job.setExitStatus(new ExitStatus("ABEND " + abended.values().iterator().next()));
+                }
+            }
         };
     }
 }

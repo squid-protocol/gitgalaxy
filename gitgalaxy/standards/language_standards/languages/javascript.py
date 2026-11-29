@@ -97,7 +97,7 @@ DEFINITION: dict[str, Any] = {
         # Decisions and logical jumps. EXCLUDES throw (bailout_hits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?\?|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded to prevent ReDoS on massive positional/destructured sets.
         "args": re.compile(
             # =====================================================================
@@ -152,7 +152,7 @@ DEFINITION: dict[str, Any] = {
             r")",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural declaration boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
         "structural_boundaries": re.compile(
             r"\b(let|var|import|export|return|break|continue|class|extends|super|await|delete|yield)\b|=>"
@@ -251,7 +251,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|typeof|instanceof|Array\.isArray|Number\.(?:isFinite|isNaN)|Object\.hasOwn)\b|===|!==|\?\?|\?\."
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Loose equality and bypasses. (?<![=!]) on the == branch: without
         # it, `===`/`!==` (strict equality/inequality -- explicitly SAFE
         # per this language's own `safety` rule) both still matched via
@@ -363,7 +363,15 @@ DEFINITION: dict[str, Any] = {
             r'<[A-Z]\w+|className=|use(?:State|Effect|Context|Reducer|Ref|Memo|Callback|Transition)|props\.|this\.state|document\.(?:getElementById|querySelector|addEventListener)|["\']use\s+(?:client|server)["\']'
         ),
         # 17. closures (Closures / Anonymous Functions)
-        "closures": re.compile(r"=>[ \t]*\{|\(\)[ \t]*=>|function\s*\([^)]*\)[ \t]*\{"),
+        # #8868: anonymous callables only -- every value arrow (single-parameter and expression-bodied too) and
+        # `function (`. A unit's slice starts at its own name, so `name = function (` / `name: function (` /
+        # `x.y = function (` is the unit's OWN header, not a closure inside itself: a `function` straight after
+        # `=` or `:` is skipped (jquery `ajaxSetup: function(` scored 0.31 precision). A callback argument,
+        # `return function` and an IIFE are the closures.
+        "closures": re.compile(
+            r"(?:\((?:[^()]|\([^()]*\))*\)|(?<![\w$.)])[\w$]+)[ \t]*=>"
+            r"|(?<![=:])(?<![=:][ \t])(?<![=:][ \t]async[ \t])\bfunction\s*\*?\s*\("
+        ),
         # 18. globals (Global / Shared State)
         "globals": re.compile(
             # #2858 contract corollary 3: `self` and `global` are everyday
@@ -379,7 +387,11 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(r"@template\s+\w+|/\*\*\s*@type\s*(?:\{|<\w+)"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
-        "scientific": re.compile(r"\b(?:import|require|from)\b.*?(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"),
+        # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
+        # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
+        "scientific": re.compile(
+            r"\b(?:import|require|from)\b[^;\n]*?(?<![\w-])" + r"(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"
+        ),
         # hardware_bridge / cryptography (#4238): anchored on the package specifier, see
         # _shared_patterns.py. #2898 removed webgl (a renderer, not a peripheral).
         "hardware_bridge": JS_HARDWARE_BRIDGE,
@@ -476,16 +488,25 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"\b(Number|String|Boolean|BigInt|Symbol|Array\.from)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(throw|abort|process\.exit)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\b(sleep|delay|setTimeout|setInterval|Atomics\.wait)\b"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        "thread_sleeps": re.compile(r"\b(sleep|delay|setTimeout|setInterval|setImmediate|Atomics\.wait)\b"),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"<<|>>>?|\^|~"),
+        # #9342: a bitwise operator in operator position (the contract): binary `&` and `|` count, as do their compound forms
+        # (`&=` `|=` `^=` `<<=` `>>=`); a regex literal's `^` anchor, `[^x]` class, `[<<]` or `a|b` alternation is not one.
+        # An operand is a word, `$`, `)` or `]`. `|` needs a space after it or a digit (`x|0`): `/a|b/` is an alternation.
+        "bitwise_ops": re.compile(
+            r"(?<!\[)<<|(?<!\[)>>>?"
+            r"|(?<=[\w$)\]])[ \t]*\^"
+            r"|(?<=[\w$)\]])[ \t]*&(?!&)"
+            r"|(?<=[\w$)\]])[ \t]*\|=|(?<=[\w$)\]])[ \t]+\|(?![|=])[ \t]|(?<=[\w$)\]])\|(?=\d)"
+            r"|(?<=[\s(=,&|^?:!{};+-])~"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\bObject\.(?:freeze|seal)\b"
         ),  # #2772 C1: `const` is the ordinary binding declaration; the runtime lock calls are the sites
@@ -524,19 +545,30 @@ DEFINITION: dict[str, Any] = {
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
         ),
         "serialization_parsing": re.compile(r"\b(JSON\.parse|JSON\.stringify)\b"),
-        "regex_execution": re.compile(r"\bnew\s+RegExp\b|\.(match|replace|search|split)\s*\("),
+        # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside
+        # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
+        # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.
+        "regex_execution": re.compile(
+            r"\bnew\s+RegExp\b"
+            r"|(?<!child_process)\.(?:match|matchAll|replace|replaceAll|search|split|exec|test)\s*\("
+            r"|(?:[(,=:!&|?\[{]|\breturn)[ \t]*/(?![/*])"
+            r"(?:[^/\n\\\[]|\\.|\[(?:[^\]\n\\]|\\.)*\])+/[dgimsuvy]*(?=[ \t]*(?:[.),;\]}]|$))",
+            re.MULTILINE,
+        ),
         "time_date_logic": re.compile(
-            r"\b(Date\.now|new\s+Date|setTimeout|setInterval|clearTimeout|clearInterval|performance\.now)\b"
+            r"\b(Date\.now|new\s+Date|performance\.now)\b"  # #8868: timers are thread_sleeps' timed waits, not clock values
         ),
         "ipc_rpc_bridges": re.compile(r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"),
         # system_config_mutation (#3084): contract-level absence. runtime/app
         # layer; host configuration is reachable only through child_process
         # command text (high_risk_execution's exec boundary).
         "system_config_mutation": None,
-        # --- PHASE 4: APPSEC & AI SENSORS (Zero-Trust Pipelines) ---
-        "rce_funnel": re.compile(r"child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python|bash|sh|bun|node)\b"),
+        # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
+        "rce_funnel": re.compile(
+            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python|bash|sh|bun|node)\b"
+        ),
         "exfiltration_camouflage": re.compile(
-            r"\b(fetch|axios\.post|https\.request)\s*\([^)]*(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"\b(fetch|axios\.post|https\.request)\s*\([^)]*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

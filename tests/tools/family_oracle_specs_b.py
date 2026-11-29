@@ -269,8 +269,8 @@ _LUA_CALLS = {
     ),
     # os.time/date/clock/difftime are the entire standard clock and calendar library.
     "time": ("os.time", "os.date", "os.clock", "os.difftime"),
-    # io.open/lines/read/input/output/popen/tmpfile open streams; os.remove/rename/tmpname touch files; file handles are read/written with
-    # :read/:write/:lines/:seek. `require`/`dofile` are imports (not listed), io.write is the console (print above).
+    # io.open/lines/read/input/output/popen/tmpfile open streams; os.remove/rename are cleanup's and tmpname only returns a name
+    # (#9339); file handles are read/written with :read/:write/:lines/:seek (method calls only). `require`/`dofile` are imports (not listed), io.write is the console (print above).
     "io": (
         "io.open",
         "io.lines",
@@ -279,10 +279,6 @@ _LUA_CALLS = {
         "io.output",
         "io.popen",
         "io.tmpfile",
-        "os.remove",
-        "os.rename",
-        "os.tmpname",
-        "loadfile",
         "*.read",
         "*.write",
         "*.lines",
@@ -519,6 +515,10 @@ class BOracle(TreeSitterOracle):
                 "elsif",
                 "if",
                 "unless",
+                "if_modifier",
+                "unless_modifier",
+                "while_modifier",
+                "until_modifier",
             },
         }.get(self.lang, set())
 
@@ -614,7 +614,18 @@ class BOracle(TreeSitterOracle):
         return best
 
     def _documented(self, fn) -> bool:
-        com = _contiguous_comments(fn)
+        anchor = fn
+        if self.lang == "ruby":
+            # #9331: YARD and Sorbet attach the comment above a `sig { ... }` / `sig do ... end` to the method under it
+            prev = fn.prev_sibling
+            while (
+                prev is not None
+                and prev.type == "call"
+                and _text(prev).lstrip().startswith("sig")
+                and (prev.end_point[0] >= anchor.start_point[0] - 1)
+            ):
+                anchor, prev = prev, prev.prev_sibling
+        com = _contiguous_comments(anchor)
         if not com:
             return False
         if self.lang == "php":
@@ -734,7 +745,7 @@ class BOracle(TreeSitterOracle):
             n.parent is not None
             and n.parent.type == "binary"
             and _op(n.parent) == "<<"
-            and n.parent.child_by_field_name("left") is n
+            and n.parent.child_by_field_name("left") == n
         ):
             n = n.parent
         return n.parent is not None and n.parent.type in self.stmt_parents
@@ -780,11 +791,11 @@ class BOracle(TreeSitterOracle):
                 op = _op(node)
             if t in ("binary", "binary_expression"):
                 if op in ("&&", "||", "and", "or"):
-                    add("branch", op)
+                    add("short_circuit", op)
                 elif lang == "php" and op == "??":
                     add("branch", op)  # value-selection operator: counts per branch_rule_contract.md ("stay dual")
                 if (
-                    op in ("<<", ">>", "^", "&", "|")
+                    (op in ("<<", ">>", "&", "|") or (op == "^" and lang != "lua"))  # Lua `^` is exponentiation (#9339)
                     or (lang == "lua" and op == "~")
                     or (lang == "bash" and op in ("<<=", ">>=", "^=", "&=", "|="))
                 ):
@@ -815,7 +826,9 @@ class BOracle(TreeSitterOracle):
             elif t in ("operator_assignment", "augmented_assignment_expression"):
                 if op in ("<<=", ">>=", "^=", "&=", "|="):
                     add("bitwise", op)
-                elif (op in ("||=", "&&=") and lang == "ruby") or (op == "??=" and lang == "php"):
+                elif op in ("||=", "&&=") and lang == "ruby":
+                    add("short_circuit", op)
+                elif op == "??=" and lang == "php":
                     add("branch", op)
             elif t in ("unary", "unary_expression", "unary_op_expression") and op == "~":
                 add("bitwise", "~")
@@ -824,7 +837,7 @@ class BOracle(TreeSitterOracle):
                 if t == "list":
                     for c in node.children:
                         if not c.is_named and c.type in ("&&", "||"):
-                            add("branch", c.type)
+                            add("short_circuit", c.type)
                 elif t == "file_redirect" and self._sh_file_dest(node) is not None:
                     add("io", "redirect")
                 elif (
@@ -872,6 +885,12 @@ class BOracle(TreeSitterOracle):
                         continue
                     if lang == "lua" and hit == "*.find":
                         continue
+                    if lang == "lua" and key == "io" and hit in ("*.read", "*.write", "*.lines", "*.seek"):
+                        # #9339: only a file-handle METHOD call (f:read) is a stream operation; pandoc.read / password.read are plain
+                        # functions, and io.stdout:/io.stderr: are the console handles (print's).
+                        fn = node.child_by_field_name("name")
+                        if fn is None or fn.type != "method_index_expression" or recv in ("io.stdout", "io.stderr"):
+                            continue
                     if (
                         lang == "ruby"
                         and key == "io"
@@ -895,6 +914,11 @@ class BOracle(TreeSitterOracle):
         n["args"] = self._args(fn)
         if lang == "php":
             deco = [c for c in fn.children if c.type == "attribute_list"]
+            # #8863: a parameter attribute (`#[\SensitiveParameter] $password`) is a metadata attribute on the declaration it
+            # precedes, as for C# (family_oracle_specs_a); `formal_parameters` holds the parameters, never the body's closures.
+            for params in (c for c in fn.children if c.type == "formal_parameters"):
+                for prm in params.children:
+                    deco.extend(al for al in prm.children if al.type == "attribute_list")
             cnt = sum(1 for d in deco for a in _walk(d) if a.type == "attribute")
             if cnt:
                 n["decorators"] = cnt

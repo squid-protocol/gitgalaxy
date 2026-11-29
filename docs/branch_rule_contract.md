@@ -80,18 +80,24 @@ translation of GenApp's LGACDB01 (`Lgacdb01.insertCustomer`, one if/else)
 scored complexity 21, 19 of it the `?` placeholders in its two INSERT strings.
 The 18 brace-family languages (apex, c, cpp, csharp, dart, go, groovy, java,
 javascript, kotlin, objective-c, php, rust, scala, solidity, swift, typescript,
-zig) opt `branch` into the `outside_literals` scope filter, which for them
+zig) opted `branch` into the `outside_literals` scope filter first; since
+2026-11-29 that filter is the default for every code-stream family rule of those
+languages and python (`gitgalaxy/standards/string_evidence.py`). It drops a match
+whose first non-blank character is inside a literal, so a rule whose match only
+starts in code and runs on into a string argument (`open("f")`) still counts. For them it
 shields with the brace slicer's own literal syntax (char literals, raw and
 verbatim strings, text blocks, template literals; a rust lifetime is not a
 literal). The pins are `tests/extraction/languages/test_branch_literals.py`,
 through the real extractor, since a bare regex never sees the filter. A
-JS/TS template literal's `${a ? b : c}` is shielded with its literal: a known,
-accepted undercount.
+JS/TS template literal's `${a ? b : c}` (and a kotlin/scala/dart/groovy `${...}`, a
+python f-string `{...}`) is code: the filter keeps the hole's text, so its `?` counts.
 
 **Perl (#8908).** Perl is not one of the 18, but its `branch`, `decorators` and `bitwise_ops` opt into the
 `perl_literals` scope filter (`detector._build_perl_safe_stream`): a string, or a `m//`, `s///`, `qr//`, `tr`, `q`/`qq`
 or bare `/.../` regex literal, is not code, so `(?:a|b)` and `"dbi:mysql:host"` count nothing. A ternary counts once, at
 its `?`; a `:` is never a decision. Pins: `tests/extraction/languages/test_perl_branch_literals_8908.py`.
+
+**Rust's `?` (#8868).** The try operator is a conditional early return (Ok continues, Err leaves; it desugars to a `match`), so it is a decision and counts; corollary 3 excludes only unconditional transfers. A `?Sized` bound and a `?` in a literal do not count. The Rust oracle reads `try_expression` as a branch.
 
 **Java's `:` and `?`.** A ternary is one decision, counted at its `?` (the
 "value-selection" dual below; java also counted its `:`, so every ternary read

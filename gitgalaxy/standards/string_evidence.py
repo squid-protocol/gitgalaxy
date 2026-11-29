@@ -1,0 +1,130 @@
+"""Which keyword-family rules read string literals, and which never do (the stream default).
+
+Owner decision 2026-11-29: a keyword inside a string literal is not a code-structure hit.
+`detector.StructuralExtractor` therefore applies the `outside_literals` scope filter (#4136,
+`docs/branch_rule_contract.md`) to every code-stream family rule by default, for the languages in
+`STRING_MASKED_LANGS`. This module is the ONE place that says where that default does not apply.
+
+Three layers, strongest first:
+
+1. A language's own `_scope_filters` entry for a rule always wins (an explicit filter, including
+   perl's `perl_literals`, replaces the default).
+2. `READS_STRINGS_RULES` -- one `(language, rule)` whose count is read FROM a string literal.
+3. `READS_STRINGS_FAMILIES` -- a family whose evidence lives in a string in every language.
+
+Every entry carries a one-line reason naming the string evidence; `tests/test_string_mask_default.py`
+fails an entry with no reason and an entry naming a family or rule that does not exist.
+"""
+
+from __future__ import annotations
+
+# Families whose rules never see a code stream keyword equation: they read the comment surface
+# (doc, ownership, spec_exposure), a security string
+# (hardcoded_secrets), a unit boundary rather than a count (calls_out, args, func_start,
+# class_start, structural_boundaries) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
+# tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `dead_code`,
+# `planned_debt` and `fragile_debt` are NOT here (#9640): they are comment-stream families, but
+# `coding_analysis` also runs their rules over the code stream, where a marker inside a string literal
+# (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc`, `ownership` and
+# `spec_exposure` stay exempt until measured (their comment surface also carries python docstrings).
+STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
+    {
+        "doc",
+        "ownership",
+        "spec_exposure",
+        "calls_out",
+        "args",
+        "func_start",
+        "class_start",
+        "structural_boundaries",
+        "hardcoded_secrets",
+        "lit_code_blocks",
+        "lit_diagrams",
+        "lit_headers",
+        "lit_links",
+    }
+)
+
+# Security-lens keys (`sec_hardcoded_secrets`, `sec_*`): the secret IS the string literal, so the lens
+# reads the unmasked stream (the base-schema `hardcoded_secrets` family is exempt above for the same reason).
+STRING_MASK_EXEMPT_PREFIXES: tuple[str, ...] = ("sec_",)
+
+# The languages whose literal shield is verified for a family-wide default: the brace-sliced
+# languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax) and
+# python (`_build_indentation_safe_stream` is python-shaped). Any other language keeps its own
+# `_scope_filters` (or none): the python-shaped shield reads a lisp `'x`, a lua `#t`, an Ada
+# `'Length` or a shell `#` as a literal, so it cannot be a default there.
+STRING_MASKED_LANGS: frozenset[str] = frozenset(
+    {
+        "python",
+        "apex", "c", "cpp", "csharp", "dart", "go", "groovy", "java", "javascript", "kotlin",
+        "objective-c", "php", "rust", "scala", "solidity", "swift", "typescript", "zig",
+    }
+)  # fmt: skip
+
+# family -> reason (the string evidence the count needs). Empty on purpose: the filter drops a match
+# only when its FIRST non-blank character is inside a literal, so a rule that reads a string
+# ARGUMENT (`require('crypto')`, `from 'openai'`, `import "fmt"`, `#include "x.h"`, `open("f")`,
+# `@Deprecated("x")`, `d["k"] = v`) starts in code and is kept without an entry. Checked, no entry
+# needed: java/c/js/ts/go/python `import`, js/ts `cryptography`, `llm_api`, `llm_orchestrator`,
+# `llm_vector_store`, `dl_frameworks`, `hardware_bridge`, `rce_funnel`, python/js `api` routes,
+# `dependency_injection` tokens, `telemetry` calls (each starts at its call or keyword).
+READS_STRINGS_FAMILIES: dict[str, str] = {}
+
+# (language, rule) -> reason: rules with an arm that BEGINS at a string, char or regex literal, so the
+# literal itself is the evidence and the shield would blank the match's first character.
+READS_STRINGS_RULES: dict[tuple[str, str], str] = {
+    ("go", "decorators"): 'a struct tag is a raw-string literal (`json:"id"`); the match begins at its backtick',
+    (
+        "groovy",
+        "high_risk_execution",
+    ): 'the arm `"cmd".execute(` begins at the closing quote of the string being executed',
+    ("javascript", "ui_framework"): "the `'use client'` / `'use server'` directive is a string literal",
+    ("python", "memory_scraping"): "the `'/proc/' + pid + '/mem'` arm is built from the path string literals",
+    (
+        "scala",
+        "macros",
+    ): "a splice `${...}` is written inside an interpolated string and a quote `'{` opens at a quote char",
+    (
+        "scala",
+        "regex_execution",
+    ): 'a `"..."\\.r` regex is a string literal followed by `.r`; the match begins at the quote',
+    ("typescript", "ui_framework"): "the `'use client'` / `'use server'` directive is a string literal",
+}
+
+
+def allowlist_problems(
+    families: dict[str, str],
+    rules: dict[tuple[str, str], str],
+    known_families: set[str],
+    known_rules: dict[str, set[str]],
+) -> list[str]:
+    """What is wrong with an allowlist: an entry with no reason, a family that does not exist, a
+    (language, rule) that does not exist, or an entry for a language or family the default never reaches."""
+    problems: list[str] = []
+    for fam, reason in families.items():
+        if not reason.strip():
+            problems.append(f"family {fam!r} has no reason")
+        if fam not in known_families:
+            problems.append(f"family {fam!r} is not a signal family")
+        if fam in STRING_MASK_EXEMPT_FAMILIES:
+            problems.append(f"family {fam!r} is already exempt from the default")
+    for (lang, rule), reason in rules.items():
+        if not reason.strip():
+            problems.append(f"rule {lang}::{rule} has no reason")
+        if rule not in known_rules.get(lang, set()):
+            problems.append(f"rule {lang}::{rule} does not exist")
+        if lang not in STRING_MASKED_LANGS:
+            problems.append(f"rule {lang}::{rule}: {lang} is not a string-masked language")
+    return problems
+
+
+def default_scope_filter(lang: str, rule_name: str, family: str) -> str | None:
+    """The scope filter a rule gets when its language declares none: `outside_literals`, or None."""
+    if lang not in STRING_MASKED_LANGS or family in STRING_MASK_EXEMPT_FAMILIES:
+        return None
+    if family.startswith(STRING_MASK_EXEMPT_PREFIXES):
+        return None
+    if family in READS_STRINGS_FAMILIES or (lang, rule_name) in READS_STRINGS_RULES:
+        return None
+    return "outside_literals"

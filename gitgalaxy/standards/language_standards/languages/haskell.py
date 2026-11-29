@@ -326,7 +326,7 @@ DEFINITION: dict[str, Any] = {
         # branch: decisions that split flow. Includes guards (|) and modern \cases.
         "branch": re.compile(r"\b(if|else|case|MultiWayIf)\b|\\cases?|^[ \t]*\|", re.M),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # args: Parameters / Coupling. Captures type signatures, lambda bindings, and explicit @type apps.
+        # args (Calls & Signatures With Arguments). Captures type signatures, lambda bindings, and explicit @type apps.
         # #1209: the type-signature and lambda-parameter spans wrapped in
         # their own capture groups (was only reachable via group(0), the
         # whole match including the leading "::"/"\") so detector.py's
@@ -543,7 +543,7 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(r"\b(?:die|exitWith|exitFailure|exitSuccess)\b|\berror\s+\""),
         # io: I/O & Network Boundaries. IO Monad and hardware interactions.
         "io": re.compile(
-            r"\b(readFile|writeFile|appendFile|hGetContents|hPutStr|openFile|withFile|getLine|getChar|Socket|Connection|runDB)\b"
+            r"\b(readFile|writeFile|appendFile|hGetContents|hGetLine|hGetChar|hPutStr|hPutStrLn|putStrLn|putStr|getContents|interact|openFile|withFile|getLine|getChar|Socket|Connection|runDB)\b"
         ),
         # api: Public Surface Area. Captured via module headers. Captures both explicit lists and implicit "all" exports.
         "api": re.compile(
@@ -700,7 +700,7 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"\b(unsafeCoerce|coerce|fromIntegral|realToFrac|floor|ceiling|truncate|round)\b"),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(throw|throwIO|panic|error)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(threadDelay)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(

@@ -184,7 +184,7 @@ _DD_SIGN_SEPARATE = re.compile(r"\b(?:LEADING|TRAILING)\s+SEPARATE\b")
 _DD_SIGN_LEADING_SEPARATE = re.compile(r"\bLEADING\s+SEPARATE\b")  # which end the sign byte is at
 _DD_USAGE = re.compile(
     r"(?:\bUSAGE\s+(?:IS\s+)?)?(?<![A-Z0-9-])"
-    r"(COMPUTATIONAL(?:-[1-6])?|COMP(?:-[1-6])?|BINARY|PACKED-DECIMAL|DISPLAY(?:-1)?|INDEX|POINTER)(?![A-Z0-9-])"
+    r"(COMPUTATIONAL(?:-[1-6])?|COMP(?:-[1-6])?|BINARY|PACKED-DECIMAL|DISPLAY(?:-1)?|NATIONAL|INDEX|POINTER)(?![A-Z0-9-])"
 )
 _DD_OCCURS = re.compile(r"\bOCCURS\s+(\d+)(?:\s+TO\s+(\d+))?")
 _DD_DEPENDING = re.compile(rf"\bDEPENDING\s+(?:ON\s+)?({NAME})")
@@ -1646,6 +1646,48 @@ def _pli_clause_starts(stmt: list) -> list[int]:
     return out
 
 
+def pli_block_damage(text: str) -> list[str]:
+    """Why a PL/I source cannot be read for procedure extents, or [] when its blocks balance. A source with an `END`
+    that closes nothing, blocks still open at the end of the file, or a `WHEN` outside any `SELECT` has had lines cut
+    out (DSF R001O301: sequence numbers jump, no SELECT in the file); it has no balanced reading, so the key does not
+    sample it (#9215). This reads the same block structure as `pli_units`."""
+    reasons: list[str] = []
+    stack: list[list[str]] = []  # per open block: its labels, and "SELECT" for a select group
+    for stmt in _pli_statements(_pli_token_stream(_pli_source_lines(text))):
+        if not stmt:
+            continue
+        labels, rest = _pli_unlabelled(stmt)
+        words = [t[1] if t[0] != "string" else None for t in rest]
+        if words and words[0] in ("PROC", "PROCEDURE") and labels:
+            stack.append(labels)
+            continue
+        if words and words[0] == "END":
+            name = words[1] if len(words) > 1 and rest[1][0] == "word" else None
+            if not stack:
+                reasons.append(f"END at line {stmt[-1][2]} closes nothing")
+                continue
+            while stack:
+                block = stack.pop()
+                if name is None or name in block:
+                    break
+            else:
+                reasons.append(f"END {name} at line {stmt[-1][2]} names no open block")
+            continue
+        for i in _pli_clause_starts(rest):
+            if words[i] in ("DO", "BEGIN"):
+                stack.append(labels)
+                break
+            if words[i] == "SELECT":
+                stack.append([*labels, "SELECT"])
+                break
+            if words[i] in ("WHEN", "OTHERWISE") and not any("SELECT" in b for b in stack):
+                reasons.append(f"{words[i]} at line {stmt[0][2]} is outside any SELECT")
+                break
+    if stack:
+        reasons.append(f"{len(stack)} block(s) still open at the end of the file")
+    return reasons
+
+
 def pli_units(text: str, included: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     """#4318: every PROC / PROCEDURE of one PL/I source as a key unit, in source order:
     `{name, kind: "procedure", line, end, block_end, nested_in, edges}`.
@@ -1833,9 +1875,11 @@ def draft_pli_calls(repo: Path) -> dict[str, dict[str, Any]]:
 # cics_constant. SUBSTR(A, ...) / UNSPEC(A) / ... as a target is A, target_refmod.
 # A statement starting with a keyword is an assignment only when `=` follows its
 # first word; the action is read after labels, IF ... THEN, ELSE, OTHERWISE,
-# WHEN(...) and an ON condition (`ON ENDFILE(F) EOF = '1'B;`). A call to a user
-# function reads as an array element (its name the source): only a built-in is
-# known to be a function. DSF is too large to key in full (~108k rows): `pli_moves` keys a
+# WHEN(...) and an ON condition (`ON ENDFILE(F) EOF = '1'B;`). A user function
+# declared in the same file (ENTRY / RETURNS in a DECLARE, or a PROC / ENTRY label with
+# RETURNS) is a call like a built-in: its arguments are scanned, its name is no source
+# (#9230). An undeclared name followed by `(` reads as an array element (its name the
+# source): declarations in an %INCLUDE are not resolved. DSF is too large to key in full (~108k rows): `pli_moves` keys a
 # seeded sample of its PL/I files (every PL/I file of a smaller corpus).
 _PLI_MV_KEYWORDS = set(
     "IF DO DCL DECLARE CALL RETURN GO GOTO END SELECT WHEN OTHERWISE ON REVERT SIGNAL OPEN CLOSE READ WRITE "
@@ -1878,7 +1922,44 @@ def _pli_ref(stmt: list, i: int) -> tuple[str | None, int]:
     return ".".join(parts), j
 
 
-def _pli_mv_sources(expr: list) -> list[tuple[str, str]]:
+def _pli_declared_functions(stream: list) -> set[str]:
+    """Names this file declares as functions (#9230): a DECLARE item (or a `(A, B)` factored
+    list) carrying ENTRY or RETURNS, and a PROC / ENTRY label statement carrying RETURNS."""
+    names: set[str] = set()
+    for whole in _pli_statements(stream):
+        words = {t[1] for t in whole if t[0] == "word"}
+        if not words & {"ENTRY", "RETURNS"}:
+            continue
+        i = 0
+        while i + 1 < len(whole) and whole[i][0] == "word" and whole[i + 1][1] == ":":
+            if "RETURNS" in words and words & {"PROC", "PROCEDURE", "ENTRY"}:
+                names.add(whole[i][1])
+            i += 2
+        if i >= len(whole) or whole[i][1] not in ("DCL", "DECLARE"):
+            continue
+        item: list = []
+        depth = 0
+        for t in [*whole[i + 1 :], (None, ",", 0)]:
+            if t[1] == "," and depth == 0:
+                while item and _pli_is_number(item[0]):
+                    item = item[1:]
+                if item and item[0][1] == "(":
+                    end = _pli_group(item, 0)
+                    heads, rest = [x[1] for x in item[1 : end - 1] if x[0] == "word"], item[end:]
+                elif item and item[0][0] == "word":
+                    heads, rest = [item[0][1]], item[1:]
+                else:
+                    heads, rest = [], []
+                if any(x[0] == "word" and x[1] in ("ENTRY", "RETURNS") for x in rest):
+                    names.update(heads)
+                item = []
+                continue
+            depth += {"(": 1, ")": -1}.get(t[1], 0)
+            item.append(t)
+    return names
+
+
+def _pli_mv_sources(expr: list, functions: frozenset[str] | set[str] = frozenset()) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     i = 0
     while i < len(expr):
@@ -1894,7 +1975,7 @@ def _pli_mv_sources(expr: list) -> list[tuple[str, str]]:
             end = _pli_group(expr, i + 1)
             item = (tok[1] + "(" + "".join(t[1] for t in expr[i + 2 : end - 1]) + ")", "cics_constant")
             i = end
-        elif nxt == "(" and tok[1] in _PLI_BUILTINS:
+        elif nxt == "(" and (tok[1] in _PLI_BUILTINS or tok[1] in functions):
             i += 1
             continue
         else:
@@ -1905,14 +1986,14 @@ def _pli_mv_sources(expr: list) -> list[tuple[str, str]]:
     return out
 
 
-def _pli_mv_single(expr: list) -> tuple[str, str] | None:
+def _pli_mv_single(expr: list, functions: frozenset[str] | set[str] = frozenset()) -> tuple[str, str] | None:
     body = expr[1:] if expr and expr[0][1] in ("-", "+") else expr
     # A literal: one string, or one number (`1`, `1.5` = word . word).
     if len(body) == 1 and (body[0][0] == "string" or _pli_is_number(body[0])):
         return "".join(t[1] for t in expr), "literal"
     if len(body) == 3 and _pli_is_number(body[0]) and body[1][1] == "." and _pli_is_number(body[2]):
         return "".join(t[1] for t in expr), "literal"
-    if body and body[0][0] == "word" and body[0][1] in _PLI_BUILTINS:
+    if body and body[0][0] == "word" and (body[0][1] in _PLI_BUILTINS or body[0][1] in functions):
         if len(body) == 1 or (body[1][1] == "(" and _pli_group(body, 1) == len(body)):
             return body[0][1], "function"
     return None
@@ -1948,7 +2029,9 @@ def _pli_action_start(stmt: list) -> int:
 def pli_move_rows(text: str) -> list[dict[str, Any]]:
     """Every PL/I assignment's data-move rows, this tool's own reading (see above)."""
     rows: list[dict[str, Any]] = []
-    for whole in _pli_statements(_pli_token_stream(_pli_source_lines(text))):
+    stream = _pli_token_stream(_pli_source_lines(text))
+    functions = _pli_declared_functions(stream)
+    for whole in _pli_statements(stream):
         stmt = whole[_pli_action_start(whole) :]
         if not stmt or stmt[0][0] != "word" or _pli_is_number(stmt[0]):
             continue
@@ -1984,11 +2067,11 @@ def pli_move_rows(text: str) -> list[dict[str, Any]]:
             if expr[j][1] == "," and expr[j + 1][1] == "BY" and expr[j + 2][1] == "NAME":
                 expr, corr = expr[:j], True
                 break
-        sources = _pli_mv_sources(expr)
+        sources = _pli_mv_sources(expr, functions)
         for target, partial in targets:
             srcs = ([(target, "item")] if compound else []) + [x for x in sources if not (compound and x[0] == target)]
             if not srcs:
-                single = _pli_mv_single(expr)
+                single = _pli_mv_single(expr, functions)
                 srcs = [single] if single else []
             for src, kind in srcs:
                 rows.append({"verb": "ASSIGN", "source": src, "kind": kind, "target": target, "corr": corr,
@@ -1996,18 +2079,49 @@ def pli_move_rows(text: str) -> list[dict[str, Any]]:
     return rows
 
 
-PLI_MOVES_SAMPLE = 25  # DSF files keyed (seeded); every PL/I file of a corpus at most this large
+PLI_MOVES_BASE = 25  # the first seeded draw of DSF, blind-reviewed by census: always kept, never replaced
+PLI_MOVES_SAMPLE = 150  # files keyed when a corpus has more PL/I files than this: the base plus a second draw
 PLI_MOVES_SEED = 3491
+PLI_MOVES_EXTENSION_SEED = 3492
+
+
+def pli_moves_files(files: list[str], unbalanced: frozenset[str] = frozenset()) -> list[str]:
+    """The PL/I files whose moves (and, with them, procedure extents) are keyed: every file of a corpus of at most
+    PLI_MOVES_SAMPLE, else the first draw (PLI_MOVES_BASE files, seed PLI_MOVES_SEED) plus a second seeded draw from
+    the rest. Extending keeps the reviewed files, so widening the key never discards a signed-off one.
+
+    `unbalanced` (pli_block_damage) are files with no balanced block reading (cut-down sources, %INCLUDE fragments):
+    never drawn in the second draw; each one that draw picked is replaced by a further seeded draw (#9215), so the
+    other drawn files stay put. A base file is kept even if unbalanced -- it was already reviewed."""
+    files = sorted(files)
+    if len(files) <= PLI_MOVES_SAMPLE:
+        return files
+    base = random.Random(PLI_MOVES_SEED).sample(files, PLI_MOVES_BASE)
+    rest = sorted(set(files) - set(base))
+    want = PLI_MOVES_SAMPLE - PLI_MOVES_BASE
+    drawn = random.Random(PLI_MOVES_EXTENSION_SEED).sample(rest, want)
+    kept = [f for f in drawn if f not in unbalanced]
+    if len(kept) < want:
+        pool = sorted(set(rest) - set(drawn) - unbalanced)
+        kept += random.Random(PLI_MOVES_EXTENSION_SEED + 1).sample(pool, want - len(kept))
+    return sorted({*base, *kept})
 
 
 def draft_pli_moves(repo: Path) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    """Drafted PL/I data moves (#3491 part 3) and the key's scope: every PL/I file,
-    or a seeded sample of PLI_MOVES_SAMPLE when there are more (DSF)."""
-    files = sorted(_pli_files(repo))
-    scope = {"files": len(files), "keyed": len(files), "seed": None}
-    if len(files) > PLI_MOVES_SAMPLE:
-        files = sorted(random.Random(PLI_MOVES_SEED).sample(files, PLI_MOVES_SAMPLE))
-        scope = {"files": scope["files"], "keyed": len(files), "seed": PLI_MOVES_SEED}
+    """Drafted PL/I data moves (#3491 part 3) and the key's scope: every PL/I file, or the seeded sample of
+    pli_moves_files when there are more than PLI_MOVES_SAMPLE (DSF), leaving out the files whose blocks do not balance."""
+    all_files = sorted(_pli_files(repo))
+    unbalanced = frozenset(rel for rel in all_files if pli_block_damage(read_key_text(repo / rel)))
+    files = pli_moves_files(all_files, unbalanced)
+    scope: dict[str, Any] = {"files": len(all_files), "keyed": len(files), "seed": None}
+    if len(all_files) > PLI_MOVES_SAMPLE:
+        scope.update(
+            seed=PLI_MOVES_SEED,
+            base=PLI_MOVES_BASE,
+            extension_seed=PLI_MOVES_EXTENSION_SEED,
+            sample=PLI_MOVES_SAMPLE,
+            excluded_unbalanced=sorted(unbalanced),
+        )
     out = {
         rel: {
             "moves": sorted(data_move_keys(pli_move_rows(read_key_text(repo / rel)))),
@@ -4836,6 +4950,8 @@ def call_using_rows(path: Path) -> list[dict[str, Any]]:
     for m in re.finditer(r"\bENTRY\s+(?:'([^']*)'|\"([^\"]*)\")", src.raw_text):
         if src.text[m.start() : m.start() + 5] != "ENTRY":
             continue
+        if re.search(r"(?<![A-Z0-9-])TO\s*$", src.text[max(0, m.start() - 20) : m.start()], re.I):
+            continue  # `SET ROUTINE TO ENTRY 'X'` is a pointer value, not an ENTRY statement
         rows.append(
             {
                 "kind": "ENTRY",
@@ -6664,6 +6780,8 @@ def add_extents(repo: Path, key: dict[str, Any]) -> list[str]:
     existing = key.get("pli_units", {})
     scope = pli_unit_scope(repo, key)
     included = frozenset(pli_included_procedures(_pli_files(repo))) if scope else frozenset()
+    for rel in [r for r in existing if r not in scope and not existing[r].get("extents_validated")]:
+        del existing[rel]  # its file left the keyed scope
     for rel in scope:
         if not existing.get(rel, {}).get("extents_validated"):
             existing[rel] = {"units": pli_units(read_key_text(repo / rel), included), "extents_validated": False}
@@ -7951,6 +8069,8 @@ def main() -> int:
         for rel, entry in drafted.items():
             if not existing_pm.get(rel, {}).get("pli_moves_validated"):
                 existing_pm[rel] = entry
+        for rel in [r for r in existing_pm if r not in drafted and not existing_pm[r].get("pli_moves_validated")]:
+            del existing_pm[rel]  # a draft that left the scope (an unbalanced source, #9215) is not kept
         key["pli_moves"], key["pli_moves_scope"] = existing_pm, scope
         args.key.write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
         print(f"drafted {len(existing_pm)} PL/I data-move files ({scope['keyed']} of {scope['files']}) -> {args.key}")

@@ -20,7 +20,7 @@ out noise before the heavy static analysis engines are loaded into memory.
 from typing import Any
 
 # ------------------------------------------------------------------
-# ZERO-TRUST IMPORT CONTROL (Import Policy Gate)
+# IMPORT ALLOW/DENY CONTROL (Import Policy Gate)
 # Defines allowed and banned external dependencies (NPM, PyPI, Composer)
 # ------------------------------------------------------------------
 # True  = Strict Mode (Only allow packages explicitly in APPROVED_IMPORTS)
@@ -553,6 +553,11 @@ LEXICAL_FAMILY_HEURISTICS = {
         # branches for this family: REXX strings double their quote to escape,
         # never backslash, and cannot span lines.
         "recursive_block_rexx": {"delimiters": ["--", "/*", "*/"]},
+        # 2e. Recursive Block, ML dialect (#9303)
+        # OCaml's nesting `(* ... *)` comments (`(** ... *)` doc comments included), no line-comment
+        # token (so only two delimiters). Strings, `{id|...|id}` quoted strings and char literals
+        # are shielded first. Examples: ocaml.
+        "recursive_block_ml": {"delimiters": ["(*", "*)"]},
         # 3. Line Exclusive
         # The language possesses no native multi-line block syntax. The engine ignores closing tags.
         # Examples: Python, Shell, Makefile, Ruby, Perl, Assembly.
@@ -592,8 +597,10 @@ LEXICAL_FAMILY_HEURISTICS = {
                 "perl": ["#"],
                 "embedded_python": ["#"],
                 "zig": ["//"],
+                "hcl": ["#", "//"],  # #9553: `/* */` blocks go through the block pre-pass in prism.py
                 "dockerfile": ["#"],
                 "matlab": ["%"],
+                "erlang": ["%"],  # #9200: `#` is a record sigil (`#state{}`), not a comment
                 "makefile": ["#"],
                 "csv": ["#"],
                 "yaml": ["#"],

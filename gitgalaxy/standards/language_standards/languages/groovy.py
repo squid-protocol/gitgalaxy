@@ -70,7 +70,7 @@ DEFINITION: dict[str, Any] = {
         # by `.` / `[` counts (ternary `a ? b : c`; Elvis `?:` counts once).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|in)\b|\?(?![.\[])"),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Captures standard method arguments and Groovy closures (x, y ->)
         # CRITICAL FIX: Anchored the parenthesis capture to method signatures so it
         # doesn't hallucinate every standard method call or if-statement in the file.
@@ -199,7 +199,7 @@ DEFINITION: dict[str, Any] = {
             + r"$]{0,100}|)[ \t\n]*->",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         "structural_boundaries": re.compile(
             r"\b(def|class|interface|trait|enum|record|import|package|extends|implements|return|yield|sealed|permits|non-sealed)\b"
         ),
@@ -583,7 +583,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(throw|System\.exit|GradleException)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(Thread\.sleep|sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # EXCLUDES `<<` and `>>` because Groovy heavily overloads `<<` for list/stream appending.

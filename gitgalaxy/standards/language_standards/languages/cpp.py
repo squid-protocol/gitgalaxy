@@ -27,6 +27,12 @@ from .._shared_patterns import (
 # definition; the template argument list nests two levels and is bounded by the `::`.
 _TPL_QUAL = r"(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?"
 
+# #9328: a lone scope-delimiter macro line (`FMT_END_NAMESPACE`, `FMT_BEGIN_EXPORT`, `G_BEGIN_DECLS`) is never a return
+# type. Left in the generic branch it was read as one: `FMT_END_NAMESPACE\nTEST(a, b) {` became a unit named `TEST`
+# (the function-macro branch never saw its line) and `FMT_BEGIN_EXPORT\n/** doc */ inline auto f()` started at the macro.
+# The match retries at the next line. Named by its BEGIN/END/NAMESPACE/DECLS word, so `HRESULT\nFoo()` stays a definition.
+_SCOPE_MACRO_LINE = r"(?![A-Z0-9_]*(?:BEGIN|END|NAMESPACE|DECLS)[A-Z0-9_]*[ \t]*(?:\([ \t]*\))?[ \t]*(?:\r?\n|\Z))"
+
 # #5462: the tail between a definition's parameter list and its body (func_start item 8).
 # A one-level-nested parenthesised group: `noexcept(sizeof(T) > 4)`, `throw(A, B)`, `decltype(a + b)`.
 _PARENS = r"\((?:[^()]|\([^()]*\))*\)"
@@ -43,8 +49,10 @@ _ANNOT_MACRO = (
     r"[ \t]*\n[ \t]+(?=[A-Z0-9_]{0,63}(?:LOCK|EXCLUDE|REQUIRE|ACQUIRE|RELEASE|GUARDED))[A-Z][A-Z0-9_]{1,63}[ \t]*"
     + _PARENS
 )
-# A trailing return type token: a qualified name with template arguments (`std::map<int, int>`).
-_RET_TOKEN = r"[a-zA-Z_:" + ID_CONTINUE + r"*<>]+"
+# A trailing return type token: a qualified name with optional template arguments
+# (`std::map<int, int>`, `join_view<decltype(a), decltype(b)>`). Excludes `{};` to stay bounded.
+_RET_TPL = r"(?:<(?:[^<>{};]|<(?:[^<>{};]|<[^<>{};]*>)*>)*>)?"
+_RET_TOKEN = r"[a-zA-Z_:" + ID_CONTINUE + r"*]+" + _RET_TPL
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -165,7 +173,7 @@ DEFINITION: dict[str, Any] = {
         # EXCLUDES exceptions (bailout_hits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do|break|continue|co_yield|co_await)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of functions and lambdas. Bounded to prevent ReDoS on massive signatures.
         # OUT-OF-LINE OPERATOR + RULE 11 FIX (epic #813/#821): same gaps as func_start -- no
         # allowance for a class-qualified operator name (`TargetClass::operator=`) at all, and
@@ -237,6 +245,8 @@ DEFINITION: dict[str, Any] = {
             #   from crossing into preprocessor directives, capping the permutation tree.
             # =====================================================================
             r"^[ \t]*"
+            + _SCOPE_MACRO_LINE
+            +
             # BUG FIX (false-positive correctness): the return-type loop
             # (item 4) never excluded control-flow keywords from being
             # consumed as a generic return-type word -- only the later
@@ -517,7 +527,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).
         # BUG FIX (Rule 9): `void\s*\*` ends in `*` (non-word) but shared
         # a trailing `\b` with word-ending `std::any` -- the boundary
@@ -536,6 +546,10 @@ DEFINITION: dict[str, Any] = {
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(std::fstream|std::ifstream|std::ofstream|std::filesystem|fopen|fread|fwrite|socket|recv|send|asio::|curl_easy_perform|std::cin)\b"
+            # #8868 libc/POSIX transfer calls, call form only; member calls and longer names stay out.
+            r"|(?<![.>\w])(?:fgets|fputs|fgetc|fputc|mmap|pread|pwrite|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
+            # #9335 a capitalised class's static open (`FileAccess::open(`, `DirAccess::open(`): a file or directory handle.
+            r"|\b[A-Z]\w{2,40}::open[ \t]{0,4}\("
         ),
         # 10. api (Public Surface Area)
         # Code exposed to the world. Explicit visibility and module exports.
@@ -635,7 +649,11 @@ DEFINITION: dict[str, Any] = {
         "ui_framework": re.compile(r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(
-            r"\[[^\]]*\]\s*(?:<[^>]*>\s*)?(?:\([^)]*\))?\s*(?:(?:mutable|constexpr|consteval|noexcept)\s+)*(?:mutable|constexpr|consteval|noexcept)?\s*(?:->\s*["
+            # #9441: a lambda introducer `[` never directly follows an identifier character or `]`; an array
+            # declarator / subscript (`a[] {..}`, `new int[3]{..}`, `m[2] {}`) always does.
+            r"(?<!["
+            + ID_CONTINUE
+            + r"\]])\[[^\]]*\]\s*(?:<[^>]*>\s*)?(?:\([^)]*\))?\s*(?:(?:mutable|constexpr|consteval|noexcept)\s+)*(?:mutable|constexpr|consteval|noexcept)?\s*(?:->\s*["
             + ID_CONTINUE
             + r":<>_]+)?[ \t]*\{"
         ),
@@ -652,7 +670,9 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 19. decorators (Decorators / Annotations)
-        "decorators": re.compile(r"\[\[\s*[" + ID_START + r":][^\]]*\]\]"),
+        # #9335: `[[fallthrough]];` / `[[likely]];` stand alone as a statement and attach to no declaration; an
+        # attribute that precedes a declaration or statement is not followed by `;`.
+        "decorators": re.compile(r"\[\[\s*[" + ID_START + r":][^\]]*\]\](?![ \t]*;)"),
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(r"\btemplate\s*<[^>]*>|\b(?:concept|requires)\b"),
         # 21. comprehensions (Iterators / Comprehensions)
@@ -791,19 +811,45 @@ DEFINITION: dict[str, Any] = {
             + r"]"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|abort|exit|_Exit|quick_exit|std::terminate|longjmp)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a
+        # member call (godot's `bool exit = false;`, `while (!exit)`, `span.exit()`); `exit` takes no space before `(` so prose in a
+        # string (`"leaked at exit (run with"`) is not a call; `throw` and `std::terminate` stay keywords.
+        "panics_and_aborts": re.compile(
+            r"\bthrow\b|\bstd::terminate\b|(?<![.>\w])(?:(?:abort|_Exit|quick_exit|longjmp)[ \t]*\(|exit\()"
+        ),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Admission of race conditions or lazy polling.
-        "thread_sleeps": re.compile(r"\b(sleep|delay|usleep|nanosleep|std::this_thread::sleep_for)\b"),
+        # #9335: call form, so `"--frame-delay"` and a `delay` variable are not sleeps; `Sleep` / `SleepEx` (Win32) and
+        # `thrd_sleep` are the same call under another spelling.
+        "thread_sleeps": re.compile(
+            r"(?<![.>\w])(?:sleep|usleep|nanosleep|Sleep|SleepEx|thrd_sleep|delay)[ \t]*\("
+            r"|\bsleep_(?:for|until)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        # Low-level byte manipulation. CRITICAL: Removed bare `<<` and `>>` to prevent catastrophic false positives on `std::cout` and `std::cin` streams. Explicit bitwise assignments (`<<=`, `&=`) are retained as they are unambiguous.
-        "bitwise_ops": re.compile(r"\^|(?<![=!])~|<<=|>>=|&=|\|=|\^="),
+        # Low-level byte manipulation. A bare `<<` / `>>` is a stream insertion or a template close far more often than a
+        # shift, so (#9335) a shift counts only beside a numeric or ALL_CAPS operand with no string literal against the
+        # operator; `&` / `|` count only against a numeric mask or an ALL_CAPS flag (a bare `T &x` is a reference, `a | b`
+        # between lowercase names is not told from a lambda or a stream). `~` is a complement only after an operator, never a
+        # destructor name. `^` and the compound assignments are unambiguous.
+        "bitwise_ops": re.compile(
+            r"\^"
+            r"|(?:(?<![-:])[=(,&|^+*/%<>?!]|\breturn\b)[ \t]*~"
+            r"|<<=|>>=|&=|\|="
+            r"|\b\d[\w']{0,20}[ \t]*<<(?![=<])"
+            r"|<<(?![=<])[ \t]*(?:\d|[A-Z][A-Z0-9_]{2,}\b)"
+            r"|>>(?![=>])[ \t]*(?:\d|[A-Z][A-Z0-9_]{2,}\b)"
+            r"|[\w)\]][ \t]*&(?![&=])[ \t]*(?:\d|[A-Z][A-Z0-9_]{2,}\b)"
+            r"|\b[A-Z][A-Z0-9_]{2,}[ \t]*&(?![&=])[ \t]*[\w(]"
+            r"|\b(?:0[xX][0-9A-Fa-f]+|\d+)[ \t]*&(?![&=])"
+            r"|\b[A-Z][A-Z0-9_]{2,}[ \t]*(?<!\|)\|(?![|=])"
+            r"|(?<![|])\|(?![|=])[ \t]*(?:\w{1,40}::){0,3}[A-Z][A-Z0-9_]{2,}\b"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mutex|lock|synchronized|Semaphore|std::lock_guard|std::scoped_lock|std::unique_lock|mtx_lock)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(const|constexpr|consteval|constinit|final|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),

@@ -53,7 +53,7 @@ DEFINITION: dict[str, Any] = {
             r"@media\b|@supports\b|@container\b|@starting-style\b|:(?:has|is|where|not)\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # =====================================================================
         # A STATED ABSENCE (#2893). The `args` contract is "the parameters a
         # callable declares". CSS declares no callable, so it declares no
@@ -108,7 +108,7 @@ DEFINITION: dict[str, Any] = {
         # Corpus: keyword-rosetta `args-no-parameter-surface-morphology`.
         # =====================================================================
         "args": None,
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (none in CSS) and !important (freeze_hits).
         # BUG FIX: all 8 at-rule alternatives are `@`-prefixed -- same
         # leading-\b bug as branch above. None ever matched.
@@ -328,7 +328,7 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Execution resets.
         "panics_and_aborts": re.compile(r"\b(unset|initial|revert|revert-layer)\b", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(?:transition-delay|animation-delay)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": None,

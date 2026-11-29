@@ -59,7 +59,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # M4 branching logic and Autoconf shell-generation branches.
         "branch": re.compile(r"\b(?:ifelse|ifdef|AS_IF|AS_CASE|m4_if|m4_case|m4_cond|m4_ifval|m4_ifblank)\b"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # M4 positional arguments.
         # #2784: m4, like shell, has NO formal parameter list -- `m4_define(foo,
         # [...])` names no parameters, and `$1`/`$@` inside the body IS the whole
@@ -83,7 +83,7 @@ DEFINITION: dict[str, Any] = {
         # macro's own name) never raises the max, both handled by that helper.
         "args": re.compile(r"(\$[0-9]+|\$[@*#])"),
         "_args_findall_max_groups": {1},
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Execution flow diversion and dependency signaling.
         "structural_boundaries": re.compile(r"\b(?:divert|undivert|m4_divert|m4_undivert|m4_require|AC_REQUIRE)\b"),
         # 4. func_start (Executable Logic Anchors)
@@ -249,7 +249,7 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard aborts.
         "panics_and_aborts": re.compile(r"\b(?:m4_fatal|AC_MSG_ERROR|AC_MSG_FAILURE|AS_EXIT)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Raw sleeps in generated scripts.
         "thread_sleeps": re.compile(r"\b(?:sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)

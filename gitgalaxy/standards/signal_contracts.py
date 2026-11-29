@@ -54,17 +54,25 @@ from dataclasses import dataclass
 
 STREAM_CONTRACT = """
 **A rule runs over the file's code stream: the text left after `prism.py` removes the
-comment surface for the language's `lexical_family`. String literals are never masked,
-for any rule, in any language** (gitgalaxy#2535 traced this to ground with direct scans:
-there is no shielding mechanism). Corollaries:
+comment surface for the language's `lexical_family`. A string literal is masked for every
+code-stream rule** (owner decision 2026-11-29, reversing gitgalaxy#2535's "never masked"): the
+registry-declared `outside_literals` scope filter (gitgalaxy#4136) is the default for every
+code-stream family rule in the languages whose literal shield is verified (the brace-sliced
+languages and python; `gitgalaxy/standards/string_evidence.py`). Corollaries:
 
-1. A keyword inside a string literal is a real hit for every rule. A rule that must not
-   count one has to exclude it itself -- in its pattern, or by opting into the
-   `outside_literals` scope filter, which drops a match that touches a string literal or
-   comment (gitgalaxy#4136; python `vectorized_math`'s `@` arm; the 18 brace-family
-   `branch` rules, whose `?` read every JDBC `"values (?, ?)"` placeholder as a ternary,
-   shield with the brace slicer's literal syntax -- docs/branch_rule_contract.md). A corpus that plants a
-   decoy inside a string is testing the rule, not the stream (keyword-rosetta #17, #71, #73).
+1. A keyword inside a string literal is not a hit. The filter drops a match whose first
+   non-blank character is inside a string, char, template or regex literal (or a comment), in
+   the shielded copy of the file the engine builds once per file and shares across the rules
+   (the brace slicer's literal syntax -- raw, wide and text-block strings, escapes, line
+   continuations, `${...}` and f-string holes kept as code -- docs/branch_rule_contract.md).
+   A match that merely STARTS in code and runs on into a string (`open("f")`, `d["k"] = v`,
+   `@Deprecated("x")`, `#include "x.h"`, `from 'openai'`) is a code construct and counts. A
+   rule whose evidence is the literal itself (a rule arm that begins at a string, char or regex
+   literal) is on the `READS_STRINGS_*` allowlist in `string_evidence.py`, one reason per entry.
+   A language whose rules already declare their own `_scope_filters` entry keeps it. Known gap:
+   a line-anchored rule that reaches its keyword through `^[^\n]*?` (kotlin `explicit_casts`)
+   starts in the code before the string and still counts a keyword inside it. A corpus that
+   plants a decoy inside a string now tests the filter, not the stream (keyword-rosetta #17, #71, #73).
 2. Comment-stream rules (`dead_code`, `doc`, `ownership`, `planned_debt`, `fragile_debt`,
    `spec_exposure`) read the comment surface instead; a language whose comment syntax
    `prism.py` does not know sends its comments into the code stream (gitgalaxy#2610, jcl).
@@ -255,7 +263,10 @@ _ROWS = [
         "safety_bypasses",
         "safety",
         "site",
-        "Syntax that actively bypasses type safety, swallows errors, or relies on unpredictable state",
+        "A site that opts out of a safety check the language or its tooling would otherwise enforce -- a forced unwrap or unchecked cast, an escape-hatch type, a raw-memory reinterpretation, a swallowed error, or a lint or type-checker suppression -- in the construct's own syntax",
+        status="declared",
+        doc="docs/planted_family_contracts.md",
+        issue=8862,
         planted=True,
     ),
     _c(
@@ -297,9 +308,24 @@ _ROWS = [
         issue=2765,
         planted=True,
     ),
-    _c("dead_code", "safety", "annotation", "Commented-out structural code and unused logic trails"),
     _c(
-        "doc", "safety", "annotation", "Structured documentation meant to be parsed by IDEs or generators", planted=True
+        "dead_code",
+        "safety",
+        "annotation",
+        "A comment that holds code the program no longer runs -- a keyword-led line or a statement in the language's own syntax inside a comment, as opposed to prose or documentation -- read from the comment surface",
+        status="declared",
+        doc="docs/unplanted_family_contracts.md",
+        issue=8862,
+    ),
+    _c(
+        "doc",
+        "safety",
+        "annotation",
+        "A comment block in the language's structured documentation form -- the form a documentation tool or IDE parses, such as a doc comment, a docstring or a tagged block -- read from the comment surface",
+        status="declared",
+        doc="docs/planted_family_contracts.md",
+        issue=8862,
+        planted=True,
     ),
     _c(
         "test",
@@ -312,7 +338,15 @@ _ROWS = [
         planted=True,
     ),
     # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
-    _c("concurrency", "architecture", "site", "Asynchronous logic and parallel execution"),
+    _c(
+        "concurrency",
+        "architecture",
+        "site",
+        "A site that starts, schedules, awaits or hands off work to run concurrently with its caller -- an async or await keyword, a task, thread, goroutine or promise constructor, an executor or timer submission -- in its own keyword or call form",
+        status="declared",
+        doc="docs/resource_family_contracts.md",
+        issue=8862,
+    ),
     _c(
         "ui_framework",
         "architecture",
@@ -381,7 +415,10 @@ _ROWS = [
         "reflection_metaprogramming",
         "architecture",
         "site",
-        "Metaprogramming, reflection, and dynamic property assignment",
+        "A site that inspects or alters a program's own structure at run time -- a reflection or introspection call, a dynamic attribute or member lookup or assignment, or a macro, quote or code-generation form -- in its own call or keyword form",
+        status="declared",
+        doc="docs/unplanted_family_contracts.md",
+        issue=8862,
     ),
     _c(
         "import",
@@ -404,8 +441,26 @@ _ROWS = [
         planted=True,
     ),
     # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
-    _c("planned_debt", "subsystems", "annotation", "Annotated future work", planted=True),
-    _c("fragile_debt", "subsystems", "annotation", "Explicit admissions of fragile or dangerous logic", planted=True),
+    _c(
+        "planned_debt",
+        "subsystems",
+        "annotation",
+        "A comment marker that records work the author intends to do later -- TODO, WIP, STUB or the language's equivalent -- read from the comment surface",
+        status="declared",
+        doc="docs/planted_family_contracts.md",
+        issue=8862,
+        planted=True,
+    ),
+    _c(
+        "fragile_debt",
+        "subsystems",
+        "annotation",
+        "A comment marker in which the author admits the code beneath it is fragile, dangerous or a shortcut -- HACK, FIXME, XXX or the language's equivalent -- read from the comment surface",
+        status="declared",
+        doc="docs/planted_family_contracts.md",
+        issue=8862,
+        planted=True,
+    ),
     _c(
         "hardcoded_secrets",
         "subsystems",
@@ -415,7 +470,15 @@ _ROWS = [
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
     ),
-    _c("spec_exposure", "subsystems", "annotation", "Audit tags establishing traceability of intent"),
+    _c(
+        "spec_exposure",
+        "subsystems",
+        "annotation",
+        "A comment tag that ties code to a requirement, specification or audit item -- a bracketed identifier such as [SPEC-123] or an audit marker -- read from the comment surface",
+        status="declared",
+        doc="docs/unplanted_family_contracts.md",
+        issue=8862,
+    ),
     _c(
         "ssr_boundaries",
         "subsystems",
@@ -480,8 +543,25 @@ _ROWS = [
         issue=2897,
     ),
     # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
-    _c("telemetry", "resources", "site", "Structured logging and observability frameworks", planted=True),
-    _c("debug_prints", "resources", "site", "Ad-hoc, temporary debug statements"),
+    _c(
+        "telemetry",
+        "resources",
+        "site",
+        "A call that records a log line, a metric or a trace through a logging or observability framework, as opposed to a bare print to standard output -- in the framework's own call form",
+        status="declared",
+        doc="docs/planted_family_contracts.md",
+        issue=8862,
+        planted=True,
+    ),
+    _c(
+        "debug_prints",
+        "resources",
+        "site",
+        "A site that writes text to the console or a diagnostic stream for a developer to read while the program runs -- a print, echo, dump or trace call -- in its own call or statement form; output addressed to a file or writer, and structured logging (telemetry), are not sites",
+        status="declared",
+        doc="docs/resource_family_contracts.md",
+        issue=8862,
+    ),
     _c(
         "explicit_casts",
         "resources",
@@ -518,7 +598,15 @@ _ROWS = [
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
     ),
-    _c("sync_locks", "resources", "site", "Explicitly coordinating threaded logic to prevent race conditions"),
+    _c(
+        "sync_locks",
+        "resources",
+        "site",
+        "A site that acquires, releases or wraps a mutual-exclusion or atomic-ordering primitive so that threaded code does not race -- a lock or unlock call, a mutex, semaphore or synchronized region, an atomic operation -- in its own invocation form",
+        status="declared",
+        doc="docs/resource_family_contracts.md",
+        issue=8862,
+    ),
     _c(
         "immutability_locks",
         "resources",
@@ -621,7 +709,15 @@ _ROWS = [
         issue=3084,
     ),
     # --- AI/ML EXTENSION PACK (python, javascript, typescript) ---
-    _c("llm_api", "ai-ml", "site", "Direct calls into a hosted LLM provider SDK"),
+    _c(
+        "llm_api",
+        "ai-ml",
+        "site",
+        "A site that binds the program to a hosted LLM provider's SDK -- an import of the provider's client package or a call on its client -- in the language's own import or call form",
+        status="declared",
+        doc="docs/unplanted_family_contracts.md",
+        issue=8862,
+    ),
     _c(
         "llm_orchestrator",
         "ai-ml",
@@ -694,7 +790,7 @@ _ROWS = [
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
     ),
-    # --- APPSEC SENSORS (zero-trust pipelines) ---
+    # --- APPSEC SENSORS (pipeline security) ---
     _c(
         "rce_funnel",
         "appsec",

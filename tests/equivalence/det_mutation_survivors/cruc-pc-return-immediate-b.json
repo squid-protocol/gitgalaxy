@@ -60,6 +60,27 @@
    ]
   },
   {
+   "id": "1297632937",
+   "op": "LIT",
+   "line": 40,
+   "before": "\"ICAgICAgICAgICBDPTAw\"));",
+   "after": "\"XCAgICAgICAgICBDPTAw\"));",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of s_WS_BLOG is BLOG-TAG(1): both arms of the IF MOVE 'B1 ' or 'B2 ' over all 3 tag bytes before LOG-B, the only reader (WRITEQ TS FROM(WS-BLOG)); initialState() restores the image on every entry, so the first byte never reaches the queue. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
    "id": "bfea8a8c80",
    "op": "LIT",
    "line": 44,
@@ -69,6 +90,90 @@
    "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "4affd7835a",
+   "op": "LIT",
+   "line": 46,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "harness-gap",
+   "reason": "byte 0 of the 2-byte GG_RETURN_CODE image becomes X'5C': the item is read only by the returnCode() accessor after the run, which no compared scenario reads (the harness compares screen, COMMAREA, TS writes and abend), and PCIMMB never stores RETURN-CODE. Ten new inputs left it alive. Open: the harness does not compare the return code.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "8eb1c91eca",
+   "op": "CON",
+   "line": 52,
+   "before": "private final Field f2_WS_BLOG = Field.group(s_WS_BLOG, 0, 15);",
+   "after": "private final Field f2_WS_BLOG = Field.group(s_WS_BLOG, 0, 16);",
+   "verdict": "equivalent",
+   "reason": "f2_WS_BLOG is read only by DetCics.padded(f2_WS_BLOG, 15, ...), which copies min(15, f.length()) bytes: length 16 copies the same 15. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "f59bad5e37",
+   "op": "CON",
+   "line": 54,
+   "before": "private final Field f4_BLOG_TEXT = Field.alphanumeric(s_WS_BLOG, 3, 7, false);",
+   "after": "private final Field f4_BLOG_TEXT = Field.alphanumeric(s_WS_BLOG, 3, 8, false);",
+   "verdict": "equivalent",
+   "reason": "BLOG-TEXT widened from 7 to 8 bytes: its only writer is MOVE CA-TEXT (7 bytes) TO BLOG-TEXT, which space-pads the 8th byte, byte 10 of WS-BLOG, and that byte is FILLER VALUE ' ' which nothing else writes: the same space. Ten new inputs (binary and blank text) left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "3f16568ab4",
+   "op": "CON",
+   "line": 56,
+   "before": "private final Field f7_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 8);",
+   "after": "private final Field f7_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 9);",
+   "verdict": "equivalent",
+   "reason": "f7_DFHCOMMAREA length 8 -> 9: the field is used only through storage() and offset() (out_PcimmaWsCa, Cobol.commarea(f7, 8) which takes its size from the argument), so its declared length is never read. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
    ]
   },
   {
@@ -228,6 +333,48 @@
    ]
   },
   {
+   "id": "50617e4dfa",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN widened from 4 to 5 bytes is stored and read back through the same field, so the value round-trips; no other EIB field the program reads is in the extra byte (EIBAID is read from task.aid()). Areas of 9, 99, 100 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "5186422fac",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN scale 0 to 1 is stored (calen scaled by 10) and read back through the same field, so WS-CALEN receives the same integer for every EIBCALEN; areas of 9, 99, 100 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "a62866fb5a",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is stored and read back through the same field f18_EIBCALEN, so a one-byte shift of its offset round-trips; the program reads no other EIB field (EIBAID is read from task.aid(), EIBTRNID/EIBTRMID/EIBDATE/EIBTIME are only written). Areas of 1 to 120 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
    "id": "0e2bd696f6",
    "op": "CON",
    "line": 65,
@@ -312,6 +459,48 @@
    ]
   },
   {
+   "id": "bd61bfa3a4",
+   "op": "CON",
+   "line": 67,
+   "before": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "harness-gap",
+   "reason": "GG_RETURN_CODE moved to offset 1 of its 2-byte image: the item is read only by the returnCode() accessor after the run, which no compared scenario reads, and PCIMMB never stores RETURN-CODE. Ten new inputs left it alive. Open: the harness does not compare the return code.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "ede702efe0",
+   "op": "CON",
+   "line": 67,
+   "before": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "harness-gap",
+   "reason": "GG_RETURN_CODE widened from 4 to 5 bytes: the item is read only by the returnCode() accessor after the run, which no compared scenario reads, and PCIMMB never stores RETURN-CODE. Ten new inputs left it alive. Open: the harness does not compare the return code.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
    "id": "1a6264004e",
    "op": "ROR",
    "line": 80,
@@ -360,15 +549,63 @@
    ]
   },
   {
-   "id": "a3679db9c3",
-   "op": "DEL",
-   "line": 81,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "abended() is reached from no entry point of the program (no-entry-path)",
+   "id": "59e00c95ed",
+   "op": "LIT",
+   "line": 84,
+   "before": "java.util.Map.entry(\"LOG-B\", 1),",
+   "after": "java.util.Map.entry(\"XOG-B\", 1),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
    "tried": [
-    "no-entry-path"
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "e3afbb1268",
+   "op": "CON",
+   "line": 84,
+   "before": "java.util.Map.entry(\"LOG-B\", 1),",
+   "after": "java.util.Map.entry(\"LOG-B\", 2),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "1345f710ec",
+   "op": "LIT",
+   "line": 85,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "3ef028eb2f",
+   "op": "CON",
+   "line": 85,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
    ]
   },
   {
@@ -432,6 +669,90 @@
    ]
   },
   {
+   "id": "4ebcb30075",
+   "op": "AOR",
+   "line": 101,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base - 0, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base + 0 -> base - 0 in in_PcimmaWsCa: the two expressions are equal for every int. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "a229f47b42",
+   "op": "CON",
+   "line": 101,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 2, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "in_PcimmaWsCa (stage byte widened from 1 to 2) copies a typed PcimmaWsCa DTO into DFHCOMMAREA (line 165) and the harness gives the task a byte-array COMMAREA in every scenario, so the DTO branch's difference is never compared (a typed entry would show it as a different COMMAREA on RETURN). Ten new byte-area inputs left it alive. Open: the harness does not enter the typed DTO.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "0aa0212c1d",
+   "op": "CON",
+   "line": 102,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 8, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "in_PcimmaWsCa (text widened from 7 to 8 bytes) copies a typed PcimmaWsCa DTO into DFHCOMMAREA (line 165) and the harness gives the task a byte-array COMMAREA in every scenario, so the DTO branch's difference is never compared (a typed entry would show it as a different COMMAREA on RETURN). Ten new byte-area inputs left it alive. Open: the harness does not enter the typed DTO.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "dce76cced5",
+   "op": "AOR",
+   "line": 106,
+   "before": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base - 0, 1, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base + 0 -> base - 0 in fill_PcimmaWsCa: the two expressions are equal for every int. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
    "id": "4a87a2c3bd",
    "op": "DEL",
    "line": 141,
@@ -441,6 +762,62 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "81b2ef8415",
+   "op": "DEL",
+   "line": 153,
+   "before": "Cobol.move(task.transid(), f13_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f13_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "deletes the store of EIBTRNID: PCIMMB.cbl (lines 22-42) names only EIBCALEN among the EIB fields and RETURN TRANSID takes the literal PC52, so no statement of the program reads EIBTRNID; the field is not an output the proof compares",
+   "tried": [
+    "clear-s1",
+    "hex-100",
+    "hex-300",
+    "hex-7-s1",
+    "hex-99-s2",
+    "pf1-hex9",
+    "short-calen-3",
+    "stage-1-clear",
+    "stage-1-hex-short",
+    "stage-3"
+   ]
+  },
+  {
+   "id": "84117e8169",
+   "op": "DEL",
+   "line": 155,
+   "before": "Cobol.store(f14_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f14_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "deletes the store of EIBTASKN: PCIMMB.cbl (lines 22-42) names only EIBCALEN among the EIB fields, so no statement of the program reads EIBTASKN; the field is not an output the proof compares",
+   "tried": [
+    "clear-s1",
+    "hex-100",
+    "hex-300",
+    "hex-7-s1",
+    "hex-99-s2",
+    "pf1-hex9",
+    "short-calen-3",
+    "stage-1-clear",
+    "stage-1-hex-short",
+    "stage-3"
+   ]
+  },
+  {
+   "id": "884019d03d",
+   "op": "CON",
+   "line": 163,
+   "before": "int calen = 0;",
+   "after": "int calen = 1;",
+   "verdict": "unreachable",
+   "reason": "the `calen = 0` default survives only when no COMMAREA reaches the task (no typed area, no byte[] area, no link area): EIBCALEN 0, where PCIMMB's first statement reads CA-TEXT from an unaddressed DFHCOMMAREA, which IBM leaves undefined (ASRA); the port and cobc differ there (NULs vs spaces, the port-differs result of the null-COMMAREA attempt). Every defined entry assigns calen from a 1, 5, 8, 9, 15, 99, 100 or 120-byte area.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
    ]
   },
   {
@@ -576,6 +953,36 @@
    ]
   },
   {
+   "id": "9a067f26db",
+   "op": "ROR",
+   "line": 183,
+   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
+   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
+   "verdict": "equivalent",
+   "reason": "`calen <= length` differs from `calen < length` only at calen == 8 (the layout size), where the branch copies the area to its own length and the write-back restores the same bytes: stage-1-hex-equal-8 runs both forms with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "b4e83c4709",
+   "op": "DEL",
+   "line": 208,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "the deleted caBack.run() sits behind the end-of-program guard !task.ended(): both branches of MAIN-PARA end in EXEC CICS RETURN with no RESP, which ends the task, so the guard is false on every path; five inputs did not enter it",
+   "tried": [
+    "s0-text",
+    "s2-hex-long-20",
+    "s2-hex-long-wq-invreq",
+    "s2-hex-short-3",
+    "s2-wq-nospace"
+   ]
+  },
+  {
    "id": "318f3d97d8",
    "op": "LIT",
    "line": 216,
@@ -600,6 +1007,45 @@
    ]
   },
   {
+   "id": "ee4059ee21",
+   "op": "CON",
+   "line": 250,
+   "before": "private int[] performThru = new int[64];",
+   "after": "private int[] performThru = new int[65];",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack never holds more than 3 entries, so a capacity of 65 is never filled (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4782083dd4",
+   "op": "CON",
+   "line": 251,
+   "before": "private int performDepth = 0;",
+   "after": "private int performDepth = 1;",
+   "verdict": "equivalent",
+   "reason": "performDepth is set to 0 by initialState() at the start of every runTask (line 134) before any perform(), so its field initialiser is never read; four screening inputs killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "27efe23789",
+   "op": "DEL",
+   "line": 259,
+   "before": "super(null, null, false, false);",
+   "after": "/* super(null, null, false, false); */",
+   "verdict": "equivalent",
+   "reason": "PerformExit is never thrown (perform()'s tail is dead), so how it is built is never seen (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "d47d8ee519",
    "op": "DEL",
    "line": 262,
@@ -609,6 +1055,279 @@
    "reason": "Goback carries nothing a handler reads (empty catch bodies, no message / cause / trace call anywhere): the stack-trace and suppression flags are never seen (exception-ctor)",
    "tried": [
     "exception-ctor"
+   ]
+  },
+  {
+   "id": "380e4d2530",
+   "op": "DEL",
+   "line": 270,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 3 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a776f1b852",
+   "op": "CON",
+   "line": 270,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 3 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bce8ef1d3d",
+   "op": "AOR",
+   "line": 270,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 3 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "059359eb4f",
+   "op": "CON",
+   "line": 283,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 1; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "074a711aa5",
+   "op": "AOR",
+   "line": 283,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 0; d++) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "27ab32dab4",
+   "op": "CON",
+   "line": 283,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 2; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "80fe822728",
+   "op": "AOR",
+   "line": 283,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine + 1; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c7ed909169",
+   "op": "ROR",
+   "line": 283,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d > 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "dfeaf8d40c",
+   "op": "ROR",
+   "line": 283,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d < 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bd76b32f7a",
+   "op": "ROR",
+   "line": 284,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (performThru[d] != i) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c3d732bee2",
+   "op": "NEG",
+   "line": 284,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (!(performThru[d] == i)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "2486eeb367",
+   "op": "ROR",
+   "line": 289,
+   "before": "if (next >= 2) {",
+   "after": "if (next < 2) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "87b7d01db6",
+   "op": "ROR",
+   "line": 289,
+   "before": "if (next >= 2) {",
+   "after": "if (next > 2) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a8a3220ce5",
+   "op": "CON",
+   "line": 289,
+   "before": "if (next >= 2) {",
+   "after": "if (next >= 3) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "cc252e4d95",
+   "op": "NEG",
+   "line": 289,
+   "before": "if (next >= 2) {",
+   "after": "if (!(next >= 2)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "6ca09a9bc8",
+   "op": "DEL",
+   "line": 292,
+   "before": "i = next;",
+   "after": "/* i = next; */",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "72f7fabf2f",
+   "op": "ROR",
+   "line": 295,
+   "before": "if (e.depth != mine) {",
+   "after": "if (e.depth == mine) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c98ab0c809",
+   "op": "NEG",
+   "line": 295,
+   "before": "if (e.depth != mine) {",
+   "after": "if (!(e.depth != mine)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "945f76ca1c",
+   "op": "DEL",
+   "line": 299,
+   "before": "performDepth = mine;",
+   "after": "/* performDepth = mine; */",
+   "verdict": "equivalent",
+   "reason": "the finally in perform() restores performDepth only for a later PERFORM in the same task; PCIMMB runs one PERFORM (LOG-B) per task path and initialState() resets the depth each task, so the stale depth is never read; four screening inputs killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "75f42b2969",
+   "op": "LIT",
+   "line": 307,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "equivalent",
+   "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "73ad11d2e0",
+   "op": "CON",
+   "line": 314,
+   "before": "f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 2, 0, false, false, CS);",
+   "after": "f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CALEN PIC 99 vs 999 differ only in the hundreds digit, and WS-CALEN is read only by MOVE WS-CALEN TO BLOG-CALEN (PIC 99), which keeps the two low digits: identical for every EIBCALEN. A 100-byte (stage 1) and 99-byte (stage 2) area ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "561956eda2",
+   "op": "DEL",
+   "line": 337,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the deleted caBack.run() is the one before the stage-2 plain RETURN; MAIN-PARA stores nothing into DFHCOMMAREA on that path (MOVE '2' TO CA-STAGE is stage 1 only), so caBack copies back the bytes the area already holds, long or short; five inputs did not separate it",
+   "tried": [
+    "s0-text",
+    "s2-hex-long-20",
+    "s2-hex-long-wq-invreq",
+    "s2-hex-short-3",
+    "s2-wq-nospace"
    ]
   },
   {
@@ -626,13 +1345,40 @@
   {
    "id": "4fd8d8b205",
    "op": "DEL",
-   "line": 366,
+   "line": 349,
    "before": "Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
    "after": "/* Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
    "verdict": "equivalent",
-   "reason": "f40_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "PCIMMB never names EIBRESP2 or a RESP option, so the stored 0 is read by nothing; the log WRITEQ with NOSPACE and IOERR faults did not separate it",
    "tried": [
-    "eib-resp-unread"
+    "s2-long-hex-40",
+    "s2-wq-ioerr-short",
+    "s2-wq-nospace",
+    "s3-text"
+   ]
+  },
+  {
+   "id": "32cd21f44d",
+   "op": "ROR",
+   "line": 352,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c8d9668af0",
+   "op": "CON",
+   "line": 352,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

@@ -72,6 +72,22 @@
    ]
   },
   {
+   "id": "1e72e6481c",
+   "op": "LIT",
+   "line": 43,
+   "before": "\"ICAgICAgICAgICAgAAAgICAgIAAAICAgICAAACAgICAgAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgAAAgICAgIAAAICAgICAAACAgICAgAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "line 43 is the VALUE image of PCDTI (the input map area); the COBOL never names PCDTI (only PCDTO is MOVEd and SENT), so byte 0 of its initial image is never read or sent; thirteen inputs (AIDs ENTER, PF3, PF12, PF4, CLEAR, areas of 1 to 20 bytes, SEND faults) left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
    "id": "02c6ad005d",
    "op": "LIT",
    "line": 45,
@@ -81,6 +97,22 @@
    "reason": "every read of image byte(s) [0] of s_WS_CA follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "22d9fc5d08",
+   "op": "LIT",
+   "line": 49,
+   "before": "\"ICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
+   "after": "\"XCAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
+   "verdict": "equivalent",
+   "reason": "line 49 is the VALUE image of DFHCOMMAREA and the mutant changes byte 0 only (base64 'IC' to 'XC': 0x20 to 0x5C); byte 0 is overwritten by loadCommarea whenever EIBCALEN >= 1, and with EIBCALEN = 0 the program SENDs TEXT and RETURNs without reading DFHCOMMAREA; areas of 1, 2, 3, 5, 9, 10, 11, 20 bytes and no area left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
    ]
   },
   {
@@ -96,15 +128,35 @@
    ]
   },
   {
+   "id": "2a0365c06a",
+   "op": "LIT",
+   "line": 53,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "harness-gap",
+   "reason": "line 53 is the image of GG_RETURN_CODE (byte 0 0x00 -> 0x5C); the COBOL never reads it and only runProgram returns it, which the CICS harness does not call (it enters runTask); thirteen inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
    "id": "351bca91e6",
    "op": "CON",
    "line": 62,
    "before": "private final Field f28_DVISITSL = Field.binary(s_PCDTI, 12, 4, 0, true, false);",
    "after": "private final Field f28_DVISITSL = Field.binary(s_PCDTI, 12, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DVISITSL (PCDTI) (solver-unread)",
+   "reason": "DVISITSL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and widening to 5 digits reads bytes 12..15 (a 4-byte item), the extra byte 15 being the first byte of the DVISITSO text: its three high-order bytes are X'00' on every path, so the value is 0..255 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -114,9 +166,13 @@
    "before": "private final Field f28_DVISITSL = Field.binary(s_PCDTI, 12, 4, 0, true, false);",
    "after": "private final Field f28_DVISITSL = Field.binary(s_PCDTI, 13, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DVISITSL (PCDTI) (solver-unread)",
+   "reason": "DVISITSL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and moving the offset to 13 reads bytes 13..14, one into the attribute byte: both bytes are X'00' on every path, so the value is 0 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -163,9 +219,13 @@
    "before": "private final Field f33_DLASTL = Field.binary(s_PCDTI, 19, 4, 0, true, false);",
    "after": "private final Field f33_DLASTL = Field.binary(s_PCDTI, 19, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DLASTL (PCDTI) (solver-unread)",
+   "reason": "DLASTL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and widening to 5 digits reads bytes 19..22 (a 4-byte item), the extra byte 22 being the first byte of the DLASTO text: its three high-order bytes are X'00' on every path, so the value is 0..255 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -175,9 +235,13 @@
    "before": "private final Field f33_DLASTL = Field.binary(s_PCDTI, 19, 4, 0, true, false);",
    "after": "private final Field f33_DLASTL = Field.binary(s_PCDTI, 20, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DLASTL (PCDTI) (solver-unread)",
+   "reason": "DLASTL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and moving the offset to 20 reads bytes 20..21, one into the attribute byte: both bytes are X'00' on every path, so the value is 0 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -212,9 +276,13 @@
    "before": "private final Field f38_DTRANL = Field.binary(s_PCDTI, 26, 4, 0, true, false);",
    "after": "private final Field f38_DTRANL = Field.binary(s_PCDTI, 27, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DTRANL (PCDTI) (solver-unread)",
+   "reason": "DTRANL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and moving the offset to 27 reads bytes 27..28, one into the attribute byte: both bytes are X'00' on every path, so the value is 0 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -224,9 +292,13 @@
    "before": "private final Field f38_DTRANL = Field.binary(s_PCDTI, 26, 4, 0, true, false);",
    "after": "private final Field f38_DTRANL = Field.binary(s_PCDTI, 26, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DTRANL (PCDTI) (solver-unread)",
+   "reason": "DTRANL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and widening to 5 digits reads bytes 26..29 (a 4-byte item), the extra byte 29 being the first byte of the DTRANO text: its three high-order bytes are X'00' on every path, so the value is 0..255 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -261,9 +333,13 @@
    "before": "private final Field f43_DMSGL = Field.binary(s_PCDTI, 33, 4, 0, true, false);",
    "after": "private final Field f43_DMSGL = Field.binary(s_PCDTI, 33, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DMSGL (PCDTI) (solver-unread)",
+   "reason": "DMSGL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and widening to 5 digits reads bytes 33..36 (a 4-byte item), the extra byte 36 being the first byte of the DMSGO text: its three high-order bytes are X'00' on every path, so the value is 0..255 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -273,9 +349,13 @@
    "before": "private final Field f43_DMSGL = Field.binary(s_PCDTI, 33, 4, 0, true, false);",
    "after": "private final Field f43_DMSGL = Field.binary(s_PCDTI, 34, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses DMSGL (PCDTI) (solver-unread)",
+   "reason": "DMSGL is never named by PCDETL, and the only read of the port's item is the SEND MAP cursor test `== -1`; MOVE LOW-VALUES TO PCDTO zeroes all of PCDTI before the one SEND MAP, so the length bytes and the attribute byte are X'00' and moving the offset to 34 reads bytes 34..35, one into the attribute byte: both bytes are X'00' on every path, so the value is 0 and never -1. Five inputs (all-X'FF' COMMAREA, X'FF' visits only, X'FF' last only, X'00' area, 9999/ZZZZ under CLEAR) left it alive: hand-read source argument plus the attack, not a tool fact.",
    "tried": [
-    "solver-unread"
+    "digits-area",
+    "ff-area",
+    "ff-last-only",
+    "ff-visits-only",
+    "low-area"
    ]
   },
   {
@@ -361,6 +441,54 @@
    "reason": "field_observability: dead window: no reachable statement or runtime reader reads DTRANO or bytes 29-33 of PCDTI (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "23a1da46a3",
+   "op": "CON",
+   "line": 76,
+   "before": "private final Field f59_MN_VISITS = Field.zoned(s_WS_CA, 0, 4, 0, false, false, false);",
+   "after": "private final Field f59_MN_VISITS = Field.zoned(s_WS_CA, 0, 4, 1, false, false, false);",
+   "verdict": "case-gap",
+   "reason": "MN_VISITS scale 0 -> 1: the MOVE of a scaled zoned item to the alphanumeric DVISITSO should drop or shift the implied decimal, yet five inputs (1234, ten digits, a D-zone digit, X'FF', typed 9999) left it alive, so the screen compares no difference. Not stated equivalent: the port's reading of a scaled sender is not shown to match this one. Open: needs an input and a compare that exposes DVISITSO text for a scaled sender.",
+   "tried": [
+    "all-high",
+    "digits-all-flag-zz",
+    "nine-digit-visits",
+    "signed-nibble-visits",
+    "typed-9999"
+   ]
+  },
+  {
+   "id": "958d32b419",
+   "op": "CON",
+   "line": 76,
+   "before": "private final Field f59_MN_VISITS = Field.zoned(s_WS_CA, 0, 4, 0, false, false, false);",
+   "after": "private final Field f59_MN_VISITS = Field.zoned(s_WS_CA, 0, 5, 0, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "MN_VISITS widened from 4 to 5 digits (offset 0): its only read is MOVE MN-VISITS TO DVISITSO, a 4-byte alphanumeric item, so the 5-character source text is cut to its first four, which are the same bytes as the 4-digit item's. The extra byte is the first byte of MN-LAST. Five inputs (1234/ABCD/ZZ with non-digit byte 5, ten digits, a D-zone digit, all X'FF' under CLEAR, typed 9999/ABCD/Q) left it alive: a hand-read truncation argument plus the attack, not a tool fact.",
+   "tried": [
+    "all-high",
+    "digits-all-flag-zz",
+    "nine-digit-visits",
+    "signed-nibble-visits",
+    "typed-9999"
+   ]
+  },
+  {
+   "id": "2346749beb",
+   "op": "CON",
+   "line": 77,
+   "before": "private final Field f60_MN_LAST = Field.alphanumeric(s_WS_CA, 4, 4, false);",
+   "after": "private final Field f60_MN_LAST = Field.alphanumeric(s_WS_CA, 4, 5, false);",
+   "verdict": "equivalent",
+   "reason": "MN_LAST widened from 4 to 5 bytes (offset 4): its only read is MOVE MN-LAST TO DLASTO, a 4-byte alphanumeric item, so the 5-byte source is truncated on the right to its first four, the same bytes as before. The extra byte is the first byte of MN-FLAG, which the inputs set to Z, Q, 0 and X'FF'. Five inputs left it alive: a hand-read truncation argument plus the attack, not a tool fact.",
+   "tried": [
+    "all-high",
+    "digits-all-flag-zz",
+    "nine-digit-visits",
+    "signed-nibble-visits",
+    "typed-9999"
    ]
   },
   {
@@ -484,6 +612,81 @@
    ]
   },
   {
+   "id": "7c3ccb5852",
+   "op": "CON",
+   "line": 85,
+   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "case-gap",
+   "reason": "EIBCALEN is read once, in `IF EIBCALEN = 0` (PCDETL.cbl line 22): the shifted or widened width 5 geometry still reads zero for a zero length and nonzero otherwise on every input tried (no-COMMAREA runs under 6 AIDs and 3 terminals; 1, 3, 10, 19 and 300-byte areas); an input that puts a nonzero byte at the offset-shifted read of a zero EIBCALEN was not found, so a case-gap, not equivalent",
+   "tried": [
+    "calen-1-pf12",
+    "calen-300-hex",
+    "ctx-no-terminal",
+    "ctx-term-t001",
+    "ctx-term-zzzz",
+    "no-ca-dfhclear",
+    "no-ca-dfhpa1",
+    "no-ca-dfhpf1",
+    "no-ca-dfhpf12",
+    "no-ca-dfhpf24",
+    "no-ca-dfhpf3",
+    "noctx-no-terminal",
+    "noctx-term-t001",
+    "noctx-term-zzzz"
+   ]
+  },
+  {
+   "id": "a3aa749503",
+   "op": "CON",
+   "line": 85,
+   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "case-gap",
+   "reason": "EIBCALEN is read once, in `IF EIBCALEN = 0` (PCDETL.cbl line 22): the shifted or widened scale 1 geometry still reads zero for a zero length and nonzero otherwise on every input tried (no-COMMAREA runs under 6 AIDs and 3 terminals; 1, 3, 10, 19 and 300-byte areas); an input that puts a nonzero byte at the offset-shifted read of a zero EIBCALEN was not found, so a case-gap, not equivalent",
+   "tried": [
+    "calen-1-pf12",
+    "calen-300-hex",
+    "ctx-no-terminal",
+    "ctx-term-t001",
+    "ctx-term-zzzz",
+    "no-ca-dfhclear",
+    "no-ca-dfhpa1",
+    "no-ca-dfhpf1",
+    "no-ca-dfhpf12",
+    "no-ca-dfhpf24",
+    "no-ca-dfhpf3",
+    "noctx-no-terminal",
+    "noctx-term-t001",
+    "noctx-term-zzzz"
+   ]
+  },
+  {
+   "id": "f8ad536b75",
+   "op": "CON",
+   "line": 85,
+   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "case-gap",
+   "reason": "EIBCALEN is read once, in `IF EIBCALEN = 0` (PCDETL.cbl line 22): the shifted or widened offset 25 geometry still reads zero for a zero length and nonzero otherwise on every input tried (no-COMMAREA runs under 6 AIDs and 3 terminals; 1, 3, 10, 19 and 300-byte areas); an input that puts a nonzero byte at the offset-shifted read of a zero EIBCALEN was not found, so a case-gap, not equivalent",
+   "tried": [
+    "calen-1-pf12",
+    "calen-300-hex",
+    "ctx-no-terminal",
+    "ctx-term-t001",
+    "ctx-term-zzzz",
+    "no-ca-dfhclear",
+    "no-ca-dfhpa1",
+    "no-ca-dfhpf1",
+    "no-ca-dfhpf12",
+    "no-ca-dfhpf24",
+    "no-ca-dfhpf3",
+    "noctx-no-terminal",
+    "noctx-term-t001",
+    "noctx-term-zzzz"
+   ]
+  },
+  {
    "id": "18adcfac7f",
    "op": "CON",
    "line": 86,
@@ -568,6 +771,102 @@
    ]
   },
   {
+   "id": "994ce83708",
+   "op": "CON",
+   "line": 88,
+   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "harness-gap",
+   "reason": "GG_RETURN_CODE widened from 4 to 5 digits: the item is read only by the returnCode() accessor after the run, which no compared scenario reads, and PCDETL never stores RETURN-CODE. Five inputs left it alive. Open: the harness does not compare the return code.",
+   "tried": [
+    "all-high",
+    "digits-all-flag-zz",
+    "nine-digit-visits",
+    "signed-nibble-visits",
+    "typed-9999"
+   ]
+  },
+  {
+   "id": "fac30f8c23",
+   "op": "CON",
+   "line": 88,
+   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "harness-gap",
+   "reason": "GG_RETURN_CODE moved to offset 1 of its 2-byte image: the item is read only by the returnCode() accessor after the run, which no compared scenario reads (the harness compares screen, COMMAREA and abend), and PCDETL never stores RETURN-CODE. Five inputs left it alive. Open: the harness does not compare the return code.",
+   "tried": [
+    "all-high",
+    "digits-all-flag-zz",
+    "nine-digit-visits",
+    "signed-nibble-visits",
+    "typed-9999"
+   ]
+  },
+  {
+   "id": "2dda22e406",
+   "op": "LIT",
+   "line": 103,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS entry name is read only by paragraph(name) for PERFORM / GO TO / HANDLE labels and by condition() when a handler label is set; PCDETL has none of these (one paragraph, no HANDLE CONDITION, no PERFORM), and perform(0, 0) enters by index; SEND TEXT / SEND MAP faults (the only paths into condition()) and thirteen further inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "ce9988a914",
+   "op": "CON",
+   "line": 103,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
+   "verdict": "equivalent",
+   "reason": "the entry's index 0 -> 1 is read only through paragraph(name) and condition()'s label lookup, which PCDETL never reaches with a label (no HANDLE CONDITION, PERFORM or GO TO); runTask enters with perform(0, 0), not through the table; SEND faults and thirteen further inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "3a77f5cf77",
+   "op": "DEL",
+   "line": 123,
+   "before": "System.arraycopy(IMAGE_s_PCDTI, 0, s_PCDTI.bytes, 0, IMAGE_s_PCDTI.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PCDTI, 0, s_PCDTI.bytes, 0, IMAGE_s_PCDTI.length); */",
+   "verdict": "equivalent",
+   "reason": "deleting the initialState copy of the PCDTI image leaves PCDTI zeroed instead of spaces/low-values; PCDTI is never referenced by the PROCEDURE DIVISION (PCDTO is built by MOVE LOW-VALUES and sent), so no byte of it reaches the map, EIB or COMMAREA; thirteen inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "ebbc7b4713",
+   "op": "DEL",
+   "line": 127,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "deleting the DFHEIBLK image copy leaves the EIB bytes zero instead of spaces/packed zero; the only EIB items the COBOL reads are EIBCALEN and EIBTRNID, and runTask stores both on every task (EIBCALEN by Cobol.store, EIBTRNID by Cobol.move of transid) after initialState, so every read byte is overwritten; thirteen inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
    "id": "aaf7f7f8aa",
    "op": "DEL",
    "line": 137,
@@ -604,6 +903,120 @@
    ]
   },
   {
+   "id": "008f67c6f0",
+   "op": "DEL",
+   "line": 150,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack = () -> { } resets the copy-back hook per task; caBack becomes non-trivial only for a LINKed area (task.linkArea() non-null, REST facade) or an exact area shorter than 10 bytes, and runTask reassigns it in both arms before use; on any other task the stale hook would only write the previous task's bytes into the previous task's own area, which the harness no longer reads; areas of 1, 2, 5, 10, 11, 20 bytes in sequence left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "7c89705139",
+   "op": "DEL",
+   "line": 151,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "handlers.clear() empties a map PCDETL never fills: the source has no HANDLE CONDITION, HANDLE ABEND or IGNORE CONDITION, so the map is empty at entry and clear() changes nothing, even on a reused instance; SEND faults and thirteen further inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "3d8cc47b74",
+   "op": "ROR",
+   "line": 155,
+   "before": "Cobol.move(task.termid() == null ? \"\" : task.termid(), f69_EIBTRMID, CS);",
+   "after": "Cobol.move(task.termid() != null ? \"\" : task.termid(), f69_EIBTRMID, CS);",
+   "verdict": "harness-gap",
+   "reason": "the flipped null test changes what is stored into EIBTRMID (empty for a real terminal, a null move for none); PCDETL reads no EIB item but EIBCALEN, so only a compare of the EIB block would show it. Tried terminals PC12, AB, T001, ZZZZ and none: the screen, COMMAREA and abend are identical, and the harness compares none of the EIB items",
+   "tried": [
+    "calen-1-pf12",
+    "calen-300-hex",
+    "ctx-no-terminal",
+    "ctx-term-t001",
+    "ctx-term-zzzz",
+    "no-ca-dfhclear",
+    "no-ca-dfhpa1",
+    "no-ca-dfhpf1",
+    "no-ca-dfhpf12",
+    "no-ca-dfhpf24",
+    "no-ca-dfhpf3",
+    "noctx-no-terminal",
+    "noctx-term-t001",
+    "noctx-term-zzzz"
+   ]
+  },
+  {
+   "id": "cd8ad32bf2",
+   "op": "DEL",
+   "line": 156,
+   "before": "Cobol.store(f68_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f68_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "harness-gap",
+   "reason": "the deleted store leaves EIBTASKN zero instead of the task number; PCDETL reads no EIB item but EIBCALEN, so only a compare of the EIB block would show it. Tried 6 AIDs, 4 terminals and 5 COMMAREA lengths: the screen, COMMAREA and abend are identical, and the harness compares none of the EIB items",
+   "tried": [
+    "calen-1-pf12",
+    "calen-300-hex",
+    "ctx-no-terminal",
+    "ctx-term-t001",
+    "ctx-term-zzzz",
+    "no-ca-dfhclear",
+    "no-ca-dfhpa1",
+    "no-ca-dfhpf1",
+    "no-ca-dfhpf12",
+    "no-ca-dfhpf24",
+    "no-ca-dfhpf3",
+    "noctx-no-terminal",
+    "noctx-term-t001",
+    "noctx-term-zzzz"
+   ]
+  },
+  {
+   "id": "46b8c037f4",
+   "op": "ROR",
+   "line": 160,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "harness-gap",
+   "reason": "the negated null test differs from the port only when task.aid() is null (switch on a null String throws); the harness cannot give a task no AID: the oracle refuses a null AID ('aid must be a DFH AID name'), so no input reaches it; for a non-null AID the switch has only a default arm and both read the same; areas of 1 to 20 bytes under ENTER, PF3, PF4, PF12, CLEAR left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "14c6db23db",
+   "op": "DEL",
+   "line": 165,
+   "before": "s_DFHCOMMAREA.beyond = null;",
+   "after": "/* s_DFHCOMMAREA.beyond = null; */",
+   "verdict": "equivalent",
+   "reason": "s_DFHCOMMAREA.beyond is read only by the caBack copy-back that runs when task.linkArea() is non-null, and in that arm loadCommarea(s_DFHCOMMAREA, raw) assigns beyond itself first; on every other path beyond is not read, so clearing it per task is unobservable; areas of 11 and 20 bytes followed by shorter ones left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
    "id": "caa4ce2c2a",
    "op": "DEL",
    "line": 167,
@@ -613,6 +1026,38 @@
    "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
    "tried": [
     "never-populated"
+   ]
+  },
+  {
+   "id": "9166cf8689",
+   "op": "DEL",
+   "line": 168,
+   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
+   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */",
+   "verdict": "case-gap",
+   "reason": "DEL at line 168: DetCics.loadCommarea of the typed layout bytes. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived: the loaded layout matches the area the input already carried. Open.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "40d296f033",
+   "op": "DEL",
+   "line": 173,
+   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
+   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */",
+   "verdict": "case-gap",
+   "reason": "DEL at line 173: DetCics.loadCommarea of the typed layout bytes in the calen == 0 && non-byte[] arm. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived. Open: this arm is entered only with a typed COMMAREA object and calen 0.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
    ]
   },
   {
@@ -736,6 +1181,182 @@
    ]
   },
   {
+   "id": "dc93748f79",
+   "op": "DEL",
+   "line": 178,
+   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, raw);",
+   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, raw); */",
+   "verdict": "case-gap",
+   "reason": "DEL at line 178: DetCics.loadCommarea(s_DFHCOMMAREA, raw) for task.linkArea() bytes. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived: the compared scenarios pass the COMMAREA as typed fields, not as raw link bytes. Open.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "09bfdc00aa",
+   "op": "CON",
+   "line": 181,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };",
+   "verdict": "case-gap",
+   "reason": "CON at line 181: source offset 0 -> 1 when copying the beyond-area bytes back into the link bytes. Reached only when s_DFHCOMMAREA.beyond != null (a link area longer than 10 bytes). calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived. Open: needs a long link area whose returned tail is read.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "868b2e491d",
+   "op": "AOR",
+   "line": 181,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };",
+   "verdict": "case-gap",
+   "reason": "AOR at line 181: raw.length - keep -> raw.length + keep, the length of the beyond-area copy-back. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived; the larger length would overrun raw and throw only when beyond != null, which none of the 5 inputs reached with a compared result. Open.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "9d35ad2668",
+   "op": "DEL",
+   "line": 181,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
+   "verdict": "case-gap",
+   "reason": "DEL at line 181: the caBack that copies the typed area back into the caller's link bytes (task.linkArea()). calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived: the compared run does not read the link bytes back after the program returns. Open: the case needs a scenario whose caller inspects the returned link area.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "082d72b8e8",
+   "op": "ROR",
+   "line": 184,
+   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
+   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
+   "verdict": "case-gap",
+   "reason": "ROR at line 184 (< -> <=): the body runs when calen == 10 and exactCommarea() holds; the copy of 10 bytes into a 10-byte area changes nothing the program shows. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived; no input of the case made exactCommarea() true with calen 10 and a result that differs. Open until an input states that geometry with a compared difference.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "474139a9b9",
+   "op": "COR",
+   "line": 184,
+   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
+   "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {",
+   "verdict": "case-gap",
+   "reason": "COR at line 184 (&& -> ||): it differs from the port only where the area is not exact (task.exactCommarea() false) and calen < 10; the case enters PCDETL as a LINKed program (linked: true), so that is the case's own entry. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: events equal, or 0/0 events (both sides refused a reference past EIBCALEN, X23), so the end state is not compared. Open: a short LINKed COMMAREA whose COBOL run completes without reading past EIBCALEN is not in the case.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "77c137d144",
+   "op": "DEL",
+   "line": 189,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "case-gap",
+   "reason": "DEL at line 189: the caBack that restores the whole area after the exact-length cut at line 184. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived; the cut at 184 is not taken by the case's LINKed entry (exactCommarea() is level-1 only), so no restore is compared. Open: needs a level-1 entry with commarea_length.",
+   "tried": [
+    "calen-hex-0-fill",
+    "calen-hex-9",
+    "calen-len-1",
+    "calen-len-10",
+    "calen-len-4"
+   ]
+  },
+  {
+   "id": "7feaa80e84",
+   "op": "CON",
+   "line": 194,
+   "before": "perform(0, 0);",
+   "after": "perform(0, 1);",
+   "verdict": "equivalent",
+   "reason": "perform(0, 1) changes only the `thru` that perform() stores in performThru and compares to i after run(i) returns; MAIN-PARA never returns normally (every path ends in a RETURN that throws Goback, and the `GOTO | to` return needs a HANDLE label the program lacks), so `thru` is never read; eleven inputs did not separate it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "6129a8c734",
+   "op": "DEL",
+   "line": 209,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the deleted caBack.run() is guarded by !task.ended(); both RETURN paths end the task, so it is false there, and on an abend path caBack would copy back bytes the program never stored (PCDETL only reads DFHCOMMAREA), so the COMMAREA is the same either way; eleven inputs did not separate it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "a72f8b8c3d",
+   "op": "DEL",
+   "line": 213,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "harness-gap",
+   "reason": "deleting the restore of the TRUNC mode in the finally block leaves the process-wide TRUNC(STD) swap in place after the task; runTask re-swaps on entry and PCDETL does no binary arithmetic (only MOVEs and SEND), so the program's output is unchanged; the effect is on code that runs after runTask in the same JVM, which the harness does not observe; thirteen inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "3874a73f86",
+   "op": "DEL",
+   "line": 214,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "harness-gap",
+   "reason": "deleting the restore of NUMPROC in the finally block leaves the NOPFD swap in place after the task; runTask re-swaps on entry and PCDETL does no packed arithmetic, so the program's output is unchanged; the effect is on later code in the same JVM, which the harness does not observe; thirteen inputs left it alive",
+   "tried": [
+    "calen-10-clear-no-terminal",
+    "calen-10-hex-pf12",
+    "calen-2-hex-digits",
+    "calen-5-hex-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
    "id": "8ab028bca2",
    "op": "LIT",
    "line": 217,
@@ -760,6 +1381,226 @@
    ]
   },
   {
+   "id": "3fda0bf87e",
+   "op": "LIT",
+   "line": 221,
+   "before": "region.run(task, \"PCDETL\", this::runTask);",
+   "after": "region.run(task, \"XCDETL\", this::runTask);",
+   "verdict": "harness-gap",
+   "reason": "LIT at line 221: the program name passed to region.run in handleTransaction(String, Object), a REST facade method. The harness enters runTask directly, never handleTransaction, so the name is not read by any compared run.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "0077851d22",
+   "op": "COR",
+   "line": 226,
+   "before": "if (request instanceof byte[] && area != null) {",
+   "after": "if (request instanceof byte[] || area != null) {",
+   "verdict": "harness-gap",
+   "reason": "COR at line 226: && -> || in the same handleTransaction(..., area) guard; a REST caller passing only one of request-bytes or area would be refused. The harness never enters this method.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "17545fac02",
+   "op": "ROR",
+   "line": 226,
+   "before": "if (request instanceof byte[] && area != null) {",
+   "after": "if (request instanceof byte[] && area == null) {",
+   "verdict": "harness-gap",
+   "reason": "ROR at line 226: area != null -> area == null in the same guard; REST-only, the harness never calls handleTransaction(..., area).",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "e01e66c0cb",
+   "op": "NEG",
+   "line": 226,
+   "before": "if (request instanceof byte[] && area != null) {",
+   "after": "if (!(request instanceof byte[] && area != null)) {",
+   "verdict": "harness-gap",
+   "reason": "NEG at line 226: inverts the byte[]-plus-area guard of handleTransaction(transid, request, area). That REST facade entry is not called by the harness (it runs runTask with COMMAREA bytes), so the guard is never evaluated; a REST caller passing both would be refused or accepted wrongly. Not compared.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "5160511fc8",
+   "op": "LIT",
+   "line": 227,
+   "before": "throw new IllegalArgumentException(\"handleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
+   "after": "throw new IllegalArgumentException(\"XandleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
+   "verdict": "harness-gap",
+   "reason": "LIT at line 227: the text of the IllegalArgumentException thrown by the handleTransaction(..., area) guard; only a REST caller who passes both sees it, and the harness compares no exception text from that entry.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "b605f06aee",
+   "op": "LIT",
+   "line": 231,
+   "before": "region.run(task, \"PCDETL\", this::runTask);",
+   "after": "region.run(task, \"XCDETL\", this::runTask);",
+   "verdict": "harness-gap",
+   "reason": "LIT at line 231: the program name given to region.run in handleTransaction(..., area), a REST-only entry the harness never calls.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "3eb3f5d79d",
+   "op": "DEL",
+   "line": 232,
+   "before": "lastAnswerBytes = task.returnedBytes();",
+   "after": "/* lastAnswerBytes = task.returnedBytes(); */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 232: drops lastAnswerBytes, the facade helper the byte-carrying handleTransaction fills for a REST caller. The harness never calls that method, so nothing reads the helper.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "2aac488e48",
+   "op": "LIT",
+   "line": 245,
+   "before": "CicsTask task = region.linked(\"PCDETL\", request, area);",
+   "after": "CicsTask task = region.linked(\"XCDETL\", request, area);",
+   "verdict": "harness-gap",
+   "reason": "LIT at line 245: the program name given to region.linked in handleLink(request, area), a REST-only entry (the harness enters runTask).",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "29255f7231",
+   "op": "LIT",
+   "line": 246,
+   "before": "region.run(task, \"PCDETL\", this::runTask);",
+   "after": "region.run(task, \"XCDETL\", this::runTask);",
+   "verdict": "harness-gap",
+   "reason": "LIT at line 246: the program name given to region.run in handleLink(request, area), REST-only; not entered by the harness.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "39b7f8815e",
+   "op": "DEL",
+   "line": 248,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 248: drops lastLinkBytes, the helper handleLink(request, area) fills with the bytes the program left in the COMMAREA. The harness never calls that method, so the helper is never compared.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "e3e3d9cfb6",
+   "op": "ROR",
+   "line": 248,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "verdict": "harness-gap",
+   "reason": "ROR at line 248: left != null -> left == null in the lastLinkBytes expression of handleLink(request, area); REST-only, not compared.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "e8cd6679df",
+   "op": "COR",
+   "line": 248,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "verdict": "harness-gap",
+   "reason": "COR at line 248: && -> || in the lastLinkBytes expression of handleLink(request, area); a REST caller would see a different helper value. The harness never calls it.",
+   "tried": [
+    "calen-12-distinct",
+    "calen-9",
+    "pf3-with-context",
+    "ten-byte-binary-area"
+   ]
+  },
+  {
+   "id": "a9d4e4c37f",
+   "op": "CON",
+   "line": 277,
+   "before": "private int[] performThru = new int[64];",
+   "after": "private int[] performThru = new int[65];",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack never holds more than 2 entries, so a capacity of 65 is never filled (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bb320cb330",
+   "op": "CON",
+   "line": 278,
+   "before": "private int performDepth = 0;",
+   "after": "private int performDepth = 1;",
+   "verdict": "equivalent",
+   "reason": "performDepth starts at 1 instead of 0: it only indexes performThru, whose entries are read in the code after run(i) returns, and MAIN-PARA never returns normally (it ends in a RETURN that throws Goback), so no entry is read; eleven inputs did not separate it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "91b374ab53",
+   "op": "DEL",
+   "line": 286,
+   "before": "super(null, null, false, false);",
+   "after": "/* super(null, null, false, false); */",
+   "verdict": "equivalent",
+   "reason": "PerformExit is never thrown (perform()'s tail is dead), so how it is built is never seen (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "948756a830",
    "op": "DEL",
    "line": 291,
@@ -772,15 +1613,477 @@
    ]
   },
   {
+   "id": "0bb3ebf678",
+   "op": "CON",
+   "line": 297,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4cc3c0fb13",
+   "op": "DEL",
+   "line": 297,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8e642a009f",
+   "op": "AOR",
+   "line": 297,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bb7cde6ef8",
+   "op": "AOR",
+   "line": 299,
+   "before": "performThru[performDepth++] = thru;",
+   "after": "performThru[performDepth--] = thru;",
+   "verdict": "equivalent",
+   "reason": "performThru[performDepth--] stores `thru` in slot 0 as the original does and leaves performDepth at -1 until the finally block resets it to `mine`; nothing reads performDepth or the slot while MAIN-PARA runs (no nested PERFORM, MAIN-PARA never returns normally); eleven inputs did not separate it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "7b6584e064",
+   "op": "ROR",
+   "line": 304,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) == 0;",
+   "verdict": "unreachable",
+   "reason": "`jumped` is computed from run(i)'s return value, and MAIN-PARA never returns normally (both RETURNs throw Goback; the `GOTO | to` returns need a HANDLE label, absent from the program), so this line is not reached by any input; eleven inputs did not enter it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "bedd298876",
+   "op": "CON",
+   "line": 304,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) != 1;",
+   "verdict": "unreachable",
+   "reason": "the GOTO-bit test runs on run(i)'s return value, and MAIN-PARA ends in a RETURN that throws Goback on every path (the only `return GOTO | to` needs a HANDLE label the program lacks), so the line is never reached; eleven inputs did not enter it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "bd2dccbcac",
+   "op": "NEG",
+   "line": 306,
+   "before": "if (!jumped) {",
+   "after": "if (!(!jumped)) {",
+   "verdict": "unreachable",
+   "reason": "the `if (!jumped)` test follows run(i) returning, which MAIN-PARA never does: the EIBCALEN = 0 branch and the map branch both end in RETURN, which throws Goback; eleven inputs did not enter it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "45a5bf3e52",
+   "op": "ROR",
+   "line": 307,
+   "before": "if (i == thru) {",
+   "after": "if (i != thru) {",
+   "verdict": "unreachable",
+   "reason": "the `i != thru` form of the paragraph-end test sits after run(0) returns, and run(0) always ends in the Goback thrown by EXEC CICS RETURN, so no input gets there; eleven inputs did not enter it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "9c9cda9096",
+   "op": "NEG",
+   "line": 307,
+   "before": "if (i == thru) {",
+   "after": "if (!(i == thru)) {",
+   "verdict": "unreachable",
+   "reason": "`i == thru` is evaluated only after run(0) returns normally; MAIN-PARA throws Goback at its RETURN on every path, so the comparison is never reached; eleven inputs did not enter it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "64801b7631",
+   "op": "DEL",
+   "line": 308,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "unreachable",
+   "reason": "the deleted `return` is the paragraph-end exit taken after run(0) returns normally; MAIN-PARA ends every path in a RETURN that throws Goback, so no input reaches it; eleven inputs did not enter it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "15b8295bdf",
+   "op": "CON",
+   "line": 310,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 2; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "2adcd7cf16",
+   "op": "ROR",
+   "line": 310,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d > 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "2bd4f1daa9",
+   "op": "CON",
+   "line": 310,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 1; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7f2fad194e",
+   "op": "ROR",
+   "line": 310,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d < 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bf1f6ff6c8",
+   "op": "AOR",
+   "line": 310,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine + 1; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d088fc2c15",
+   "op": "AOR",
+   "line": 310,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 0; d++) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1f96903296",
+   "op": "NEG",
+   "line": 311,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (!(performThru[d] == i)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b88c846057",
+   "op": "ROR",
+   "line": 311,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (performThru[d] != i) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1550effc58",
+   "op": "NEG",
+   "line": 316,
+   "before": "if (next >= 1) {",
+   "after": "if (!(next >= 1)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7f79cf0286",
+   "op": "CON",
+   "line": 316,
+   "before": "if (next >= 1) {",
+   "after": "if (next >= 2) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a9bd217932",
+   "op": "ROR",
+   "line": 316,
+   "before": "if (next >= 1) {",
+   "after": "if (next < 1) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e473871920",
+   "op": "ROR",
+   "line": 316,
+   "before": "if (next >= 1) {",
+   "after": "if (next > 1) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c7c83d3b2a",
+   "op": "DEL",
+   "line": 319,
+   "before": "i = next;",
+   "after": "/* i = next; */",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "9f8c88e974",
+   "op": "NEG",
+   "line": 322,
+   "before": "if (e.depth != mine) {",
+   "after": "if (!(e.depth != mine)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d47279d8a7",
+   "op": "ROR",
+   "line": 322,
+   "before": "if (e.depth != mine) {",
+   "after": "if (e.depth == mine) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e4be7cac0e",
+   "op": "DEL",
+   "line": 326,
+   "before": "performDepth = mine;",
+   "after": "/* performDepth = mine; */",
+   "verdict": "equivalent",
+   "reason": "the finally block's performDepth = mine only resets the PERFORM stack depth; the stack is read only after run(i) returns, which MAIN-PARA never does (it ends in a RETURN that throws Goback), and the 64-slot array never fills in a task, so a left-over depth is never seen; eleven inputs did not separate it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
+   "id": "05bc25ec8b",
+   "op": "LIT",
+   "line": 333,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "equivalent",
+   "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "6153800430",
+   "op": "CON",
+   "line": 344,
+   "before": "if (planned2[0] == 0) task.sendText(text1.substring(0, Math.min(text1.length(), 28)), 28, \"ERASE\");",
+   "after": "if (planned2[0] == 0) task.sendText(text1.substring(0, Math.min(text1.length(), 29)), 28, \"ERASE\");",
+   "verdict": "equivalent",
+   "reason": "text1 is WS-NOCTX, PIC X(28): Cobol.text always yields 28 characters, so Math.min(text1.length(), 29) and min(..., 28) are both 28 and the substring is the same; eleven inputs did not separate it",
+   "tried": [
+    "clear-ctx",
+    "hex-ff-10",
+    "hex-nul-10",
+    "pa1-hex-4",
+    "pf3-ctx"
+   ]
+  },
+  {
    "id": "bcb27a94d6",
    "op": "DEL",
-   "line": 364,
+   "line": 345,
    "before": "Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
    "after": "/* Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS); */",
    "verdict": "equivalent",
-   "reason": "f93_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f93_EIBRESP after the no-context SEND TEXT is only stored into: the port branches on planned2[0], not on EIBRESP, and no read EIB item shares its bytes (eib-resp-unread); the same three SEND TEXT faults left it alive",
    "tried": [
-    "eib-resp-unread"
+    "sendtext-invreq-resp2-200",
+    "sendtext-lengerr-pf3",
+    "sendtext-tsioerr-clear"
+   ]
+  },
+  {
+   "id": "2d77208678",
+   "op": "DEL",
+   "line": 346,
+   "before": "Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS);",
+   "after": "/* Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f94_EIBRESP2 after the no-context SEND TEXT is only stored into: the port reads the answer from planned2 and no read EIB item shares its bytes (eib-resp-unread); three SEND TEXT faults (INVREQ RESP2 200, TSIOERR with CLEAR, LENGERR with PF3) left it alive",
+   "tried": [
+    "sendtext-invreq-resp2-200",
+    "sendtext-lengerr-pf3",
+    "sendtext-tsioerr-clear"
+   ]
+  },
+  {
+   "id": "351d03d576",
+   "op": "NEG",
+   "line": 349,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "the negated `to >= 0` guards a return that never runs: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans none of those on SEND TEXT (INVREQ, LENGERR, TSIOERR only); the same SEND TEXT faults and eight further inputs left it alive",
+   "tried": [
+    "clear-long-hex-30",
+    "enter-hex-9",
+    "pa2-no-context",
+    "pf1-ctx-visits-7",
+    "pf12-hex-ctx",
+    "pf24-hex-11",
+    "sendmap-ioerr-pa3",
+    "sendtext-resp-ioerr-pf1"
+   ]
+  },
+  {
+   "id": "a70500adff",
+   "op": "ROR",
+   "line": 349,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "be7374e505",
+   "op": "CON",
+   "line": 349,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c893dbe65b",
+   "op": "ROR",
+   "line": 349,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a3a94b90eb",
+   "op": "DEL",
+   "line": 352,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack.run() before the no-context RETURN copies s_DFHCOMMAREA back to the LINK area; PCDETL only reads DFHCOMMAREA (MOVE DFHCOMMAREA TO WS-CA, source line 27: no store into it), so the copied bytes equal the bytes loaded; eight inputs (EIBCALEN 9, 11, 29, exact 10, none) left it alive",
+   "tried": [
+    "clear-long-hex-30",
+    "enter-hex-9",
+    "pa2-no-context",
+    "pf1-ctx-visits-7",
+    "pf12-hex-ctx",
+    "pf24-hex-11",
+    "sendmap-ioerr-pa3",
+    "sendtext-resp-ioerr-pf1"
    ]
   },
   {
@@ -796,27 +2099,117 @@
    ]
   },
   {
-   "id": "2d77208678",
-   "op": "DEL",
-   "line": 365,
-   "before": "Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS);",
-   "after": "/* Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f94_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
    "id": "ba9cc21f34",
    "op": "DEL",
-   "line": 401,
+   "line": 382,
    "before": "Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned6[0]), false, CS);",
    "after": "/* Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned6[0]), false, CS); */",
    "verdict": "equivalent",
-   "reason": "f93_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f93_EIBRESP after the context-arm SEND MAP is only stored into: the port branches on planned6[0], not on EIBRESP (eib-resp-unread); the same three SEND MAP faults left it alive",
    "tried": [
-    "eib-resp-unread"
+    "sendmap-invmpsz-resp2-visits-0",
+    "sendmap-invreq-resp2-200-visits-9",
+    "sendmap-tsioerr-enter-visits-5"
+   ]
+  },
+  {
+   "id": "3876939ed6",
+   "op": "DEL",
+   "line": 383,
+   "before": "Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned6[1]), false, CS);",
+   "after": "/* Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned6[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f94_EIBRESP2 after the context-arm SEND MAP is only stored into: the port reads planned6[1] and the RETURN that follows never reads EIB items (eib-resp-unread); three SEND MAP faults (INVREQ RESP2 200 with PF3, INVMPSZ with CLEAR on an empty context, TSIOERR with a populated context) left it alive",
+   "tried": [
+    "sendmap-invmpsz-resp2-visits-0",
+    "sendmap-invreq-resp2-200-visits-9",
+    "sendmap-tsioerr-enter-visits-5"
+   ]
+  },
+  {
+   "id": "0f64484f9c",
+   "op": "ROR",
+   "line": 386,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "622b8f45e0",
+   "op": "ROR",
+   "line": 386,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "bebcc6fa5d",
+   "op": "NEG",
+   "line": 386,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "f6ec175c65",
+   "op": "CON",
+   "line": 386,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "94098dc82b",
+   "op": "DEL",
+   "line": 389,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack.run() before RETURN TRANSID('PC11') on the context arm copies s_DFHCOMMAREA back; PCDETL never stores into DFHCOMMAREA (only MOVE DFHCOMMAREA TO WS-CA), so the bytes written back are the ones loaded; eight inputs (EIBCALEN 9, 11, 29, populated, SEND MAP fault) left it alive",
+   "tried": [
+    "clear-long-hex-30",
+    "enter-hex-9",
+    "pa2-no-context",
+    "pf1-ctx-visits-7",
+    "pf12-hex-ctx",
+    "pf24-hex-11",
+    "sendmap-ioerr-pa3",
+    "sendtext-resp-ioerr-pf1"
+   ]
+  },
+  {
+   "id": "2de8e121bc",
+   "op": "NEG",
+   "line": 391,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "`if (!(true)) throw new Goback()` falls through to `return 1`: perform() returns at i == thru (paragraph 0 is the only one) instead of the Goback catch in runTask, and after RETURN TRANSID task.ended() is true so the tail `if (!task.ended())` block is skipped either way; eight inputs with PF, PA, CLEAR and ENTER keys on both arms left it alive",
+   "tried": [
+    "clear-long-hex-30",
+    "enter-hex-9",
+    "pa2-no-context",
+    "pf1-ctx-visits-7",
+    "pf12-hex-ctx",
+    "pf24-hex-11",
+    "sendmap-ioerr-pa3",
+    "sendtext-resp-ioerr-pf1"
    ]
   },
   {
@@ -827,18 +2220,6 @@
    "after": "Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned6[1]), false, CS);",
    "verdict": "equivalent",
    "reason": "f93_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "3876939ed6",
-   "op": "DEL",
-   "line": 402,
-   "before": "Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned6[1]), false, CS);",
-   "after": "/* Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned6[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f94_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
    ]

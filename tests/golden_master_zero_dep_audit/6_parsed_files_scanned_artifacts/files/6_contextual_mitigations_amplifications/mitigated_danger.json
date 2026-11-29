@@ -17,8 +17,14 @@
     "cpp/NVDA": {
       "cpp/NVDA/ensureuv.ps1": "4 instances"
     },
-    "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": "1 instances"
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": "1 instances",
+      "crystal/crystal_stdlib_http/cookies.cr": "4 instances",
+      "crystal/crystal_stdlib_http/request.cr": "2 instances"
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal_cli.cr": "1 instances",
+      "crystal/kemal_framework/kemal_file_upload.cr": "2 instances"
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/detect_test.go": "1 instances"
@@ -30,8 +36,16 @@
       "embedded_python/meow_turtle/app.py": "1 instances",
       "embedded_python/meow_turtle/boot.py": "2 instances"
     },
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": "1 instances",
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "1 instances",
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "2 instances"
+    },
     "fortran/wrf": {
       "fortran/wrf/module_physics_init.F": "2 instances"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "1 instances"
     },
     "go/core": {
       "go/core/main.go": "4 instances",
@@ -40,6 +54,9 @@
     },
     "haskell/pandoc": {
       "haskell/pandoc/App.hs": "1 instances"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/src_XMonad_Main.hs": "1 instances"
     },
     "javascript/react": {
       "javascript/react/build.js": "2 instances"
@@ -52,6 +69,21 @@
     },
     "jcl/cics-genapp": {
       "jcl/cics-genapp/db2cre.jcl": "8 instances"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "6 instances",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "9 instances",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "3 instances",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "1 instances",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "9 instances",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "1 instances",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "28 instances",
+      "julia/dataframes_jl/dataframe_insertion.jl": "39 instances",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "1 instances",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "18 instances",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "2 instances",
+      "julia/dataframes_jl/other_index.jl": "9 instances",
+      "julia/dataframes_jl/other_metadata.jl": "23 instances"
     },
     "livecode/livecode": {
       "livecode/livecode/builder_utilities.livecodescript": "1 instances",
@@ -87,6 +119,9 @@
     },
     "lua/redis": {
       "lua/redis/luac.lua": "1 instances"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/browsers.nim": "3 instances"
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/HText.c": "1 instances"
@@ -148,6 +183,14 @@
     "python/numpy": {
       "python/numpy/crackfortran.py": "8 instances"
     },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "1 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "1 instances",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "1 instances"
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "5 instances"
+    },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/cmpsc.rexx": "2 instances",
       "rexx/hercules_hyperion/hcommand.rexx": "2 instances",
@@ -161,6 +204,9 @@
       "rexx/ibm_z_zos/rangelks2.rexx": "1 instances",
       "rexx/ibm_z_zos/wjscrck.rexx": "2 instances"
     },
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "23 instances"
+    },
     "ruby/rails": {
       "ruby/rails/Rakefile": "1 instances"
     },
@@ -171,7 +217,7 @@
     "rust/holylang": {
       "rust/holylang/parser.rs": "1 instances",
       "rust/holylang/semantic.rs": "11 instances",
-      "rust/holylang/transpiler.rs": "11 instances"
+      "rust/holylang/transpiler.rs": "2 instances"
     },
     "rust/serde": {
       "rust/serde/serde_derive_de.rs": "1 instances"
@@ -205,9 +251,19 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/Proxy.sol": "1 instances"
     },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "2 instances"
+    },
     "swift/alamofire": {
       "swift/alamofire/AFError.swift": "1 instances",
       "swift/alamofire/Session.swift": "2 instances"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "1 instances",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "1 instances"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "1 instances"
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/portbump.tcl": "2 instances",
@@ -227,16 +283,13 @@
     "typescript/playwright": {
       "typescript/playwright/frames.ts": "2 instances"
     },
-    "typescript/vscode": {
-      "typescript/vscode/eslint.config.js": "1 instances"
-    },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": "1 instances",
       "zig/bun/Parser.zig": "1 instances",
       "zig/bun/napi.zig": "2 instances"
     },
     "zig/mach": {
-      "zig/mach/Core.zig": "7 instances",
+      "zig/mach/Core.zig": "6 instances",
       "zig/mach/module.zig": "1 instances"
     },
     "zig/tigerbeetle": {
@@ -248,7 +301,7 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": "8 instances",
       "zig/zig/InternPool.zig": "1 instances",
-      "zig/zig/Sema.zig": "17 instances",
+      "zig/zig/Sema.zig": "16 instances",
       "zig/zig/main.zig": "5 instances"
     }
   },

@@ -288,7 +288,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         "short_circuit": re.compile(r"(?<![-$.\w])-(?:and|or|xor)\b"),
-        # args: Parameters / Coupling. Captures the param block mass of functions and script files.
+        # args (Calls & Signatures With Arguments). Captures the param block mass of functions and script files.
         # RULE 11 FIX (epic #813/#834): both alternatives used the flat `\([^)]*\)`,
         # truncating at the FIRST `)` and breaking on a realistic default-value expression
         # containing its own parens (`param($Config = (Get-DefaultConfig))`, extremely common
@@ -625,7 +625,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: throw/Exit/-ErrorAction Stop)
         "panics_and_aborts": re.compile(r"\b(throw|Exit)\b|-ErrorAction\s+Stop", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(Start-Sleep|sleep)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. CRITICAL: Removed the pipe '|' (PHP 8 Union Types), ampersand '&' (Pass-by-reference `&$var`), and used lookarounds for `<<` to prevent triggering on Heredocs (`<<<EOF`).

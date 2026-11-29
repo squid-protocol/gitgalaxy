@@ -1,0 +1,362 @@
+{
+  "groups": {
+    "ada/alire": {
+      "ada/alire/alire-toolchains.adb": 11,
+      "ada/alire/alr-commands-init.adb": 12
+    },
+    "agc_assembly/apollo-11": {
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 123,
+      "agc_assembly/apollo-11/EXECUTIVE.agc": 24,
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 14,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 135,
+      "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": 6,
+      "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": 15,
+      "agc_assembly/apollo-11/WAITLIST.agc": 9
+    },
+    "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": 33,
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 35,
+      "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 6,
+      "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 13,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 6,
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 25
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": 6,
+      "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": 12,
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": 6,
+      "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 12,
+      "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": 6,
+      "agc_assembly/apollo-11_luminary099_lm/P12.agc": 25,
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 69
+    },
+    "cobol/cics-banking-sample-application-cbsa": {
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": 6,
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl": 6,
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY3.cbl": 6,
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl": 6,
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl": 6,
+      "cobol/cics-banking-sample-application-cbsa/CREACC.cbl": 12,
+      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": 58
+    },
+    "cobol/cics-genapp": {
+      "cobol/cics-genapp/lgicvs01.cbl": 12,
+      "cobol/cics-genapp/lgtestc1.cbl": 7
+    },
+    "cobol/zECS": {
+      "cobol/zECS/ZECS000.cbl": 25,
+      "cobol/zECS/ZECSPLT.cbl": 6
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/braille.py": 13,
+      "cpp/NVDA/core.py": 22
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 6
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/server.cr": 13
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": 73,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 17,
+      "csharp/roslyn/MethodCompiler.cs": 35
+    },
+    "dart/dart_sdk_analyzer": {
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 47
+    },
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": 195
+    },
+    "dart/flutter": {
+      "dart/flutter/editable_text.dart": 85
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/builder.go": 7,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 49
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/agent.ex": 158
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/agent_test.exs": 74
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 18,
+      "embedded_python/meow_turtle/app.py": 16,
+      "embedded_python/meow_turtle/logging.py": 18,
+      "embedded_python/meow_turtle/sensors.py": 19
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 49,
+      "erlang/ranch_socket_pool/ranch_server.erl": 30
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 282
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Core.fs": 17,
+      "fsharp/giraffe_web/Csrf.fs": 16
+    },
+    "go/core": {
+      "go/core/mgc.go": 31,
+      "go/core/proc.go": 14,
+      "go/core/server.go": 83
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": 15,
+      "go/kubernetes/generic.go": 19,
+      "go/kubernetes/kubelet.go": 12,
+      "go/kubernetes/replica_set.go": 20,
+      "go/kubernetes/scheduler.go": 7
+    },
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": 34,
+      "groovy/gradle/DefaultProject.java": 6
+    },
+    "groovy/gradle_sample_task_classes": {
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": 6
+    },
+    "groovy/retrofit_gradle": {
+      "groovy/retrofit_gradle/build.gradle": 24
+    },
+    "groovy/spock_core_groovy": {
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": 27
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 7
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/github_auth_media_index.html": 6,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 29
+    },
+    "java/springboot": {
+      "java/springboot/OnClassCondition.java": 8,
+      "java/springboot/SpringApplication.java": 29
+    },
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": 13,
+      "javascript/jquery/deferred.js": 13
+    },
+    "javascript/react": {
+      "javascript/react/ReactFiberWorkLoop.js": 7,
+      "javascript/react/ReactFlightServer.js": 103,
+      "javascript/react/build.js": 21
+    },
+    "javascript/threejs": {
+      "javascript/threejs/Editor.js": 8,
+      "javascript/threejs/GLTFLoader.js": 400,
+      "javascript/threejs/WebGLRenderer.js": 10
+    },
+    "livecode/livecode": {
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": 6,
+      "livecode/livecode/builder_utilities.livecodescript": 27,
+      "livecode/livecode/installer_utilities.livecodescript": 18,
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": 26,
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": 6,
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": 6,
+      "livecode/livecode/revdeploylibraryios.livecodescript": 24,
+      "livecode/livecode/revliburl.livecodescript": 87,
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": 31
+    },
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/big.lua": 19,
+      "lua/cosmopolitan/calls.lua": 6,
+      "lua/cosmopolitan/coroutine.lua": 689,
+      "lua/cosmopolitan/cstack.lua": 56,
+      "lua/cosmopolitan/db.lua": 93,
+      "lua/cosmopolitan/errors.lua": 20,
+      "lua/cosmopolitan/files.lua": 18,
+      "lua/cosmopolitan/gc.lua": 50,
+      "lua/cosmopolitan/gengc.lua": 30,
+      "lua/cosmopolitan/locals.lua": 130,
+      "lua/cosmopolitan/nextvar.lua": 9
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/eeg_eval.m": 6
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/asyncfile.nim": 26,
+      "nim/nim_stdlib/asyncfutures.nim": 73,
+      "nim/nim_stdlib/asynchttpserver.nim": 116,
+      "nim/nim_stdlib/asyncmacro.nim": 56,
+      "nim/nim_stdlib/asyncnet.nim": 83,
+      "nim/nim_stdlib/concurrency_atomics.nim": 65
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 12,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 13,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 36,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 13,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 43,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 13,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 45,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 43,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 12,
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 12
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 27
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": 10
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": 89,
+      "perl/mojo/Promise.pm": 115
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": 240
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 13
+    },
+    "php/symfony": {
+      "php/symfony/ContainerBuilder.php": 6
+    },
+    "php/wordpress": {
+      "php/wordpress/functions.php": 30
+    },
+    "powershell/core": {
+      "powershell/core/RegisterMicrosoftUpdate.ps1": 18,
+      "powershell/core/SSHRemoting.Basic.Tests.ps1": 6
+    },
+    "python/airflow": {
+      "python/airflow/s3.py": 109,
+      "python/airflow/scheduler_job_runner.py": 14
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/applications.py": 31,
+      "python/fastapi/fastapi/concurrency.py": 19,
+      "python/fastapi/fastapi/exception_handlers.py": 9,
+      "python/fastapi/fastapi/routing.py": 193
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_custom_middleware_exception.py": 25,
+      "python/fastapi/tests/test_datastructures.py": 22,
+      "python/fastapi/tests/test_dependency_contextmanager.py": 69,
+      "python/fastapi/tests/test_dependency_contextvars.py": 18,
+      "python/fastapi/tests/test_dependency_wrapped.py": 61,
+      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 6,
+      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 25,
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": 52,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 19,
+      "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": 6,
+      "python/fastapi/tests/test_response_change_status_code.py": 8,
+      "python/fastapi/tests/test_response_model_data_filter.py": 13,
+      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": 13,
+      "python/fastapi/tests/test_router_events.py": 43,
+      "python/fastapi/tests/test_stream_cancellation.py": 46,
+      "python/fastapi/tests/test_stringified_annotation_dependency.py": 16,
+      "python/fastapi/tests/test_ws_router.py": 67
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/coordinator.py": 12
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/aranet___init__.py": 14,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 101
+    },
+    "python/langchain_agents": {
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 13,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 13,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 12
+    },
+    "rust/bevy": {
+      "rust/bevy/bevy_ecs_world.rs": 29
+    },
+    "rust/tokio": {
+      "rust/tokio/builder.rs": 112
+    },
+    "scala/kafka": {
+      "scala/kafka/ReplicaManager.scala": 9
+    },
+    "shell/freebsd-src": {
+      "shell/freebsd-src/dd2_test.sh": 24,
+      "shell/freebsd-src/dtest.sh": 12,
+      "shell/freebsd-src/pgrep-_f_test.sh": 6,
+      "shell/freebsd-src/pwait_test.sh": 91
+    },
+    "shell/haiku": {
+      "shell/haiku/HardwareChecker.sh": 13,
+      "shell/haiku/catmerge.sh": 14
+    },
+    "shell/kubernetes": {
+      "shell/kubernetes/_update-generated-proto-bindings-dockerized.sh": 6,
+      "shell/kubernetes/common.sh": 12,
+      "shell/kubernetes/configure-helper.sh": 21,
+      "shell/kubernetes/etcd.sh": 14,
+      "shell/kubernetes/log-dump.sh": 63
+    },
+    "shell/moby": {
+      "shell/moby/support.sh": 6,
+      "shell/moby/validate-swagger-gen.sh": 6
+    },
+    "shell/reactos": {
+      "shell/reactos/remaster.sh": 6
+    },
+    "shell/serenity": {
+      "shell/serenity/builtin.sh": 12
+    },
+    "swift/alamofire": {
+      "swift/alamofire/Request.swift": 125,
+      "swift/alamofire/Session.swift": 74
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 20
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 12,
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 41
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 57,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 8,
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 20
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/portlint.tcl": 6
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/tester.tcl": 9,
+      "tcl/sqlite/testrunner.tcl": 32
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": 8
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": 10,
+      "typescript/playwright/connection.ts": 27,
+      "typescript/playwright/crConnection.ts": 31,
+      "typescript/playwright/dispatcher.ts": 63,
+      "typescript/playwright/frames.ts": 547
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": 667,
+      "typescript/vscode/codeEditorWidget.ts": 10,
+      "typescript/vscode/extHost.api.impl.ts": 49,
+      "typescript/vscode/ipc.ts": 105,
+      "typescript/vscode/lifecycle.ts": 13
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/pr.yml": 6
+    },
+    "zig/mach": {
+      "zig/mach/graph.zig": 17,
+      "zig/mach/module.zig": 7
+    },
+    "zig/zig": {
+      "zig/zig/InternPool.zig": 269,
+      "zig/zig/Zcu.zig": 7
+    },
+    "zig/zls": {
+      "zig/zls/DocumentStore.zig": 19,
+      "zig/zls/Server.zig": 6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ]
+}

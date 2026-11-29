@@ -12,17 +12,23 @@ The forge here is the REAL one for the estate: skeletons only for the estate's o
 here: "listed, not generated", `BatchForge.jobs[].kind == "utility"`, and the report says so per step).
 
 What is stood in, named in the result: a program step calls a stub service whose `runBatch` returns the chain's COBOL
-return code for that step (the proven ports are not linked: a later slice). A utility step the forge cannot run
+return code for that step (the proven ports are not linked into THIS javac build: it has no JPA stack; #8886 slice 22
+reads the generation the proven port wrote as the service of the same generated job from the chain's own run, a dataset
+row's `ported`, see `equivalence_job.java_generations`). A utility step the forge cannot run
 (`steps.utility`) FAILS the job as shipped (`strict`); with `gitgalaxy.batch.skip-unimplemented` it logs and returns 0
 (`skip`): both are run and reported, neither is a pass for the chain's answer.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -173,16 +179,85 @@ def dcb_facts(jcl_members: dict[str, str], datasets: dict[str, dict]) -> list[di
     ]  # fmt: skip
 
 
-def seed_datasets(datasets: dict[str, dict], root: Path) -> None:
+def jcl_instream_deck(jcl: str, step: str) -> str:
+    """The in-stream SYSIN text (`SYSIN DD *` up to `/*`) of the named step of a JCL member (#8886 slice 10)."""
+    lines, in_step, deck = jcl.splitlines(), False, None
+    for ln in lines:
+        if deck is not None:
+            if ln.startswith("/*") or ln.startswith("//"):
+                return "\n".join(deck)
+            deck.append(ln.rstrip())
+        elif ln.startswith("//"):
+            if re.match(rf"//{re.escape(step)}\s+EXEC\b", ln):
+                in_step = True
+            elif in_step and re.match(r"//\w+\s+EXEC\b", ln):
+                break
+            elif in_step and re.match(r"//SYSIN\s+DD\s+\*", ln):
+                deck = []
+    if deck is None:
+        raise ValueError(f"no in-stream SYSIN for step {step}")
+    return "\n".join(deck)
+
+
+def chain_generations(chain: Path | None, dsn: str) -> list[Path]:
+    """The generations of a GDG base the COBOL chain catalogued (`equivalence_job` writes `<dir>/<base>/GnnnnV00`), oldest
+    first; empty without a chain directory or when the chain never held the base."""
+    return sorted(p for p in (chain / dsn).iterdir() if p.is_file()) if chain and (chain / dsn).is_dir() else []
+
+
+def chain_fed(outputs: Path | None, d: dict) -> Path | None:
+    """The file the chain's step output a dataset is fed from (`chain_feed`: {case, dd}), None when the spec names none or the
+    chain did not export it."""
+    f = d.get("chain_feed")
+    p = outputs / f["case"] / f["dd"] if outputs and f else None
+    return p if p is not None and p.is_file() else None
+
+
+def seed_datasets(
+    datasets: dict[str, dict], root: Path, chain: Path | None = None, outputs: Path | None = None
+) -> None:
     """Write each seeded input dataset as the file the DatasetResolver finds under `root` (DSN = file name): the seed's
-    lines as `lrecl`-byte fixed records with no line ending, the form a RECFM=F(B) dataset has."""
+    lines as `lrecl`-byte fixed records with no line ending, the form a RECFM=F(B) dataset has.
+
+    #8886 slice 18: a GDG base the chain catalogued (`chain`) is seeded with the chain's own generations, byte for byte
+    and under their own numbers, so (0) is the generation the COBOL step read; the fixture seed is the fallback."""
     for dsn, d in datasets.items():
-        if d.get("seed"):
+        gens = chain_generations(chain, dsn) if d.get("gdg") else []
+        fed = chain_fed(outputs, d)
+        if fed is not None and not d.get("gdg"):  # #8886 slice 21: the bytes the chain's earlier step left this dataset
+            if fed.stat().st_size % d["lrecl"]:
+                raise ValueError(f"{fed}: not whole records of {d['lrecl']} bytes")
+            shutil.copyfile(fed, root / dsn)
+        elif gens:
+            (root / dsn).mkdir(parents=True, exist_ok=True)
+            for g in gens:
+                if g.stat().st_size % d["lrecl"]:
+                    raise ValueError(f"{g}: not whole records of {d['lrecl']} bytes")
+                shutil.copyfile(g, root / dsn / g.name)
+        elif d.get("seed"):
             lines = (REPO / d["seed"]).read_bytes().split(b"\n")
             recs = [ln for ln in lines if ln]
             if any(len(r) != d["lrecl"] for r in recs):
                 raise ValueError(f"{d['seed']}: a record is not {d['lrecl']} bytes")
-            (root / dsn).write_bytes(b"".join(recs))
+            data = b"".join(recs)
+            if d.get("gdg"):  # a GDG base is a directory of generations: the seed is its current one, G0001V00
+                (root / dsn).mkdir(parents=True, exist_ok=True)
+                (root / dsn / "G0001V00").write_bytes(data)
+            else:
+                (root / dsn).write_bytes(data)
+
+
+def _listing(ds: Path) -> dict[str, dict]:
+    """The files under a datasets directory (size and digest); a GDG base is a directory, each generation `DSN(Gnnnn)`."""
+    files = {p.name: {"size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+             for p in sorted(ds.iterdir()) if p.is_file()}  # fmt: skip
+    for gdg in sorted(p for p in ds.iterdir() if p.is_dir()):
+        for g in sorted(gdg.iterdir()):
+            files[f"{gdg.name}({g.name})"] = {
+                "size": g.stat().st_size,
+                "sha256": hashlib.sha256(g.read_bytes()).hexdigest(),
+            }
+    return files
 
 
 def forge_estate(
@@ -193,6 +268,8 @@ def forge_estate(
     package: str = "com.gitgalaxy",
     datasets=None,
     utility_jobs=(),
+    control_members=None,
+    catalog_seeds=None,
 ):
     """The real forge over the estate: skeletons for the corpus's own COBOL programs, the scan's job rows.
 
@@ -225,7 +302,8 @@ def forge_estate(
                 job.kind, job.reason = "application", f"utility-only, forged on request ({job.reason})"
             return job
 
-    return BatchForge(skeletons, {"sections": sections}, package, load_target(None))
+    estate = {"sections": sections, "control_members": control_members or {}, "catalog_seeds": catalog_seeds or {}}
+    return BatchForge(skeletons, estate, package, load_target(None))
 
 
 def _kind(job) -> str:
@@ -238,14 +316,95 @@ def _service_class(key: str) -> str:
     return java_class_base(key) + "Service"
 
 
+def compare_final(spec: dict, outputs: Path | None, run: dict) -> list[dict]:
+    """The datasets a step leaves that no GDG catalogs (a KSDS after REPRO): per spec `final_outputs` entry
+    `{case, dd, job, dataset}`, the bytes the COBOL chain's step wrote to that DD (`outputs/<case>/<DD>`) against the
+    file the forged job left under the dataset's name, per mode. Same row shape as `compare_datasets`, so `render` and
+    `differs` carry it: no chain output, or no file from the job, is `differs` and says so."""
+    rows = []
+    for f in spec.get("final_outputs", ()):
+        want_file = outputs / f["case"] / f["dd"] if outputs else None
+        want = None
+        if want_file is not None and want_file.is_file():
+            data = want_file.read_bytes()
+            want = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        row: dict = {"case": f["case"], "job": f["job"], "dataset": f["dataset"], "chain": want, "modes": {}}
+        for mode in ("strict", "skip"):
+            got = run.get("datasets_by_job", {}).get(mode, {}).get(f["job"], {}).get(f["dataset"])
+            if want is None:
+                issue = f"the chain exported no {f['case']}/{f['dd']}"
+            elif got is None:
+                issue = f"{f['job']} left no {f['dataset']}"
+            elif (got["size"], got["sha256"]) != (want["size"], want["sha256"]):
+                issue = f"{got['size']} bytes {got['sha256'][:12]}, chain {want['size']} bytes {want['sha256'][:12]}"
+            else:
+                issue = None
+            row["modes"][mode] = {"status": "differs" if issue else "equal", "got": got, "issue": issue}
+        rows.append(row)
+    return rows
+
+
+def compare_program_outputs(spec: dict, report: dict, outputs: Path | None, run: dict) -> list[dict]:
+    """#8886 slice 25: the datasets a program step leaves that no GDG catalogs (POSTTRAN's ACCTFILE / TCATBALF / DALYREJS,
+    INTCALC's ACCTFILE): per spec `program_outputs` entry `{case, dd, job, dataset}`, the bytes the COBOL chain's step wrote
+    (`outputs/<case>/<DD>`) against (a) the bytes the proven port left in that DD when the chain's Java side ran the step as
+    the generated job (`java_out` in the chain report, `ported`: re-compared here with the chain's file, not read off the
+    report's own `equal`) and (b) the file the javac Spring run left under the dataset's name, per mode. That run has no port
+    linked (no JPA stack), so its program steps write nothing and (b) differs, named, never rounded."""
+    steps = {s["case"]: s for s in report.get("steps", ())}
+    rows = []
+    for f in spec.get("program_outputs", ()):
+        want_file = outputs / f["case"] / f["dd"] if outputs else None
+        want = None
+        if want_file is not None and want_file.is_file():
+            data = want_file.read_bytes()
+            want = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        row: dict = {"case": f["case"], "job": f["job"], "dataset": f["dataset"], "chain": want, "modes": {}}
+        java = ((steps.get(f["case"]) or {}).get("java_out") or {}).get(f["dd"])
+        if java is not None and want is not None:
+            same = (java["size"], java["sha256"]) == (want["size"], want["sha256"])
+            row["ported"] = {"status": "equal" if same else "differs", "got": {k: java[k] for k in ("size", "sha256")}}
+            if not same and java.get("filler_differs"):
+                # every field equal, only FILLER bytes apart (diff_records counts a FILLER apart: IBM's INITIALIZE leaves one
+                # untouched, so the bytes are the runtime's leftover): stated by name with its count, never "equal"
+                row["ported"] = {
+                    **row["ported"],
+                    "status": "equal-outside-filler",
+                    "filler_records": java["filler_differs"],
+                }
+        else:
+            why = "the chain exported no bytes" if want is None else "the chain's Java run left no bytes"
+            row["ported"] = {"status": "differs", "got": None, "issue": f"{f['case']}/{f['dd']}: {why}"}
+        for mode in ("strict", "skip"):
+            files = run.get("datasets_by_job", {}).get(mode, {}).get(f["job"], {})
+            got = files.get(f["dataset"])
+            if want is None:
+                issue = f"the chain exported no {f['case']}/{f['dd']}"
+            elif got is None:
+                issue = f"{f['job']} left no {f['dataset']} (the stubbed program step wrote nothing)"
+            elif (got["size"], got["sha256"]) != (want["size"], want["sha256"]):
+                issue = f"{got['size']} bytes {got['sha256'][:12]}, chain {want['size']} bytes {want['sha256'][:12]}"
+            else:
+                issue = None
+            row["modes"][mode] = {"status": "differs" if issue else "equal", "got": got, "issue": issue}
+        rows.append(row)
+    return rows
+
+
 def run_forged(
-    forge, rc_by_step: dict[tuple[str, str], int | None], datasets: Path, work: Path, seeds: dict | None = None
+    forge,
+    rc_by_step: dict[tuple[str, str], int | None],
+    datasets: Path,
+    work: Path,
+    seeds: dict | None = None,
+    chain: Path | None = None,
+    outputs: Path | None = None,
 ) -> dict | None:
     """Compile the forge's generated sources and run every generated job, strict and skip-unimplemented.
 
     `rc_by_step[(job, jcl step)]` is the chain's return code for a program step (the stub service returns it).
     Returns {mode: {job: {"status", "exit", "steps": {name: (exit code, failure)}}}, "datasets": {mode: {file: {size,
-    sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`)."""
+    sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`, from `chain`'s generations where it has them)."""
     jars = classpath()
     if jars is None or not shutil.which("javac") or not shutil.which("java"):
         return None
@@ -293,27 +452,44 @@ def run_forged(
     configs = [f"{PKG}.{n}" for n in src if n.endswith("JobConfig")]
     out: dict[str, dict] = {}
     for mode, skip in (("strict", "false"), ("skip", "true")):
-        ds = datasets / mode
-        ds.mkdir(parents=True)
-        seed_datasets(seeds or {}, ds)
-        cmd = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *(f"-Dgg.rc.{c}={v}" for c, v in rcs.items()),
-               "-cp", f"{classes}:{cp}", f"{PKG}.SpringDrive", str(ds), skip, *configs]  # fmt: skip
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=300)
-        if r.returncode:
-            raise RuntimeError(r.stderr[-4000:])
         jobs: dict[str, dict] = {}
-        cur = None
-        for ln in r.stdout.splitlines():
-            f = ln.split("\t")
-            if f[0] == "JOB":
-                cur = jobs[f[1]] = {"status": f[2], "exit": f[3], "steps": {}}
-            elif f[0] == "STEP" and cur is not None:
-                cur["steps"][f[1]] = (f[2], None if f[3] == "-" else f[3])
+        by_job: dict[str, dict] = {}
+        seeded_by_job: dict[str, dict] = {}
+        for (
+            config
+        ) in configs:  # one JVM and a freshly seeded directory per job: each job is its own case (#8886 slice 8)
+            ds = datasets / mode / config.rsplit(".", 1)[-1]
+            ds.mkdir(parents=True)
+            seed_datasets(seeds or {}, ds, chain, outputs)
+            seeded = _listing(ds)
+            cmd = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *(f"-Dgg.rc.{c}={v}" for c, v in rcs.items()),
+                   "-cp", f"{classes}:{cp}", f"{PKG}.SpringDrive", str(ds), skip, config]  # fmt: skip
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=300)
+            if r.returncode:
+                raise RuntimeError(r.stderr[-4000:])
+            cur = None
+            ran: list[str] = []
+            for ln in r.stdout.splitlines():
+                f = ln.split("\t")
+                if f[0] == "JOB":
+                    cur = jobs[f[1]] = {"status": f[2], "exit": f[3], "steps": {}}
+                    ran.append(f[1])
+                elif f[0] == "STEP" and cur is not None:
+                    cur["steps"][f[1]] = (f[2], None if f[3] == "-" else f[3])
+            after = _listing(ds)
+            for name in ran:
+                by_job[name], seeded_by_job[name] = after, seeded
         out[mode] = jobs
-        # what the jobs left in the datasets directory (size and digest: the run's own files, compared by the caller)
-        files = {p.name: {"size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
-                 for p in sorted(ds.iterdir()) if p.is_file()}  # fmt: skip
-        out.setdefault("datasets", {})[mode] = files
+        # what the jobs left in their datasets directories (size and digest): `datasets_by_job` per job; `datasets` the
+        # union, a job's output (a file it created or changed against its own seeds) overriding a seeded copy
+        union: dict[str, dict] = {}
+        for listing in by_job.values():
+            for k, v in listing.items():
+                union.setdefault(k, v)
+        for name, listing in by_job.items():
+            union.update({k: v for k, v in listing.items() if seeded_by_job[name].get(k) != v})
+        out.setdefault("datasets", {})[mode] = union
+        out.setdefault("datasets_by_job", {})[mode] = by_job
     return out
 
 
@@ -366,8 +542,68 @@ def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[
     return rows
 
 
-def scan_and_run(spec: dict, case: dict, report: dict, corpus: Path, chain_rcs) -> dict | None:
-    """The whole slice-2 run for one job case; None when Spring or a JDK is missing."""
+def seeded_names(datasets: dict[str, dict] | None, chain: Path | None = None) -> set[str]:
+    """The file names `seed_datasets` writes (a GDG base's seed is its generation G0001V00, or the chain's generations),
+    as `_listing` names them."""
+    names: set[str] = set()
+    for dsn, d in (datasets or {}).items():
+        gens = chain_generations(chain, dsn) if d.get("gdg") else []
+        if gens:
+            names |= {f"{dsn}({g.name})" for g in gens}
+        elif d.get("seed"):
+            names.add(f"{dsn}(G0001V00)" if d.get("gdg") else dsn)
+    return names
+
+
+def compare_datasets(spec: dict, report: dict, run: dict, chain: Path | None = None) -> list[dict]:
+    """Every dataset the chain's steps catalogued (`gdg_created` in the chain report: base -> size and digest of the
+    generation a step wrote) against what the forged job left under Spring, per mode: the newest generation of that base
+    the job wrote, beyond the seeded one. `equal` needs the same size and digest. A step that ran stubbed or on a seed
+    that is not the chain's own input differs, and says so: the row names both digests, never rounds them."""
+    case_job = {m["case"]: m["job"] for m in spec["steps"]}
+    seeded = seeded_names(spec.get("datasets"), chain)
+    rows = []
+    for st in report["steps"]:
+        for base, want in (st.get("gdg_created") or {}).items():
+            job = case_job.get(st["case"])
+            row: dict = {"case": st["case"], "job": job, "dataset": base, "chain": want, "modes": {}}
+            if ported := (st.get("java_gdg") or {}).get(base):
+                # #8886 slice 22: the generation the PROVEN PORT wrote as the step's service in the generated job (the
+                # chain's own Java run, `equivalence_job.java_generations`), beside the stubbed Spring rows below
+                row["ported"] = {
+                    "status": "equal" if ported["equal"] else "differs",
+                    "got": {k: ported[k] for k in ("size", "sha256")},
+                }
+            for mode in ("strict", "skip"):
+                files = run.get("datasets_by_job", {}).get(mode, {}).get(job, {})
+                new = sorted(k for k in files if k.startswith(f"{base}(") and k not in seeded)
+                if not new:
+                    issue = f"{job} wrote no new generation of {base}"
+                    row["modes"][mode] = {"status": "differs", "got": None, "issue": issue}
+                    continue
+                got = files[new[-1]]
+                same = (got["size"], got["sha256"]) == (want["size"], want["sha256"])
+                row["modes"][mode] = {
+                    "status": "equal" if same else "differs", "got": got, "generation": new[-1],
+                    "issue": None if same else (
+                        f"{new[-1]}: {got['size']} bytes {got['sha256'][:12]}, chain {want['size']} bytes {want['sha256'][:12]}"
+                    ),
+                }  # fmt: skip
+            rows.append(row)
+    return rows
+
+
+def scan_and_run(
+    spec: dict,
+    case: dict,
+    report: dict,
+    corpus: Path,
+    chain_rcs,
+    chain: Path | None = None,
+    outputs: Path | None = None,
+) -> dict | None:
+    """The whole slice-2 run for one job case; None when Spring or a JDK is missing. `chain` is the directory the COBOL
+    chain exported its generations to (`report["generations_dir"]`): the Spring jobs read those bytes."""
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
 
     work = Path(tempfile.mkdtemp(prefix="forged-spring-"))
@@ -383,17 +619,27 @@ def scan_and_run(spec: dict, case: dict, report: dict, corpus: Path, chain_rcs) 
             spec["jobs"],
             datasets=spec.get("datasets"),
             utility_jobs=spec.get("forge_utility_jobs", ()),
+            # #8886 slice 9: the estate's own control-statement library (a SYSIN `LIB(MEMBER)`), read from the corpus
+            control_members={m: (corpus / p).read_text("utf-8") for m, p in spec.get("control_members", {}).items()},
+            # #8886 slice 10: a job's catalog starts with what another job's IDCAMS step DEFINEd (TRANIDX's KSDS)
+            catalog_seeds={
+                job: jcl_instream_deck((corpus / spec["jcl_dir"] / c["jcl"]).read_text("utf-8"), c["step"])
+                for job, c in spec.get("catalog_seeds", {}).items()
+            },
         )
         rcs = chain_rcs(report)
         ran = {s["case"] for s in case["steps"]} - set((report.get("ibm_stop") or {}).get("not_reached") or [])
         # a program step's stub returns the RC of the case step that covers it
         rc_by_step = {(m["job"], j): rcs.get(m["case"]) for m in spec["steps"] for j in m["jcl_steps"]}
-        run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"))
+        run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"), chain, outputs)
         if run is None:
             return None
         rows = compare_run(forge, spec, rcs, ran, run)
         return {
             "rows": rows,
+            "datasets": compare_datasets(spec, report, run, chain)
+            + compare_final(spec, outputs, run)
+            + compare_program_outputs(spec, report, outputs, run),
             "jobs": {j.job: {"kind": _kind(j), "reason": j.reason} for j in forge.jobs},
             "raw": run,
             "idcams_lowered": sorted(  # the steps the forge runs through the IDCAMS model, not a copy or `utility`
@@ -413,9 +659,112 @@ def render(res: dict, case_name: str) -> list[str]:
                 f"{case_name} executed step {r['case']} [{r['job']}.{'+'.join(r['jcl_steps'])}] {mode}: {md['status']}"
             )
             out += [f"    differs: {i}" for i in md["issues"]]
+    for d in res.get("datasets", ()):
+        for mode in ("strict", "skip"):
+            md = d["modes"][mode]
+            out.append(f"{case_name} dataset {d['dataset']} [{d['job']}, step {d['case']}] {mode}: {md['status']}")
+            if md["issue"]:
+                out.append(f"    differs: {md['issue']}")
+        if p := d.get("ported"):
+            out.append(
+                f"{case_name} dataset {d['dataset']} [{d['job']}, step {d['case']}] ported (linked port): {p['status']}"
+            )
+            if p.get("issue"):
+                out.append(f"    differs: {p['issue']}")
+            if p.get("filler_records"):
+                out.append(f"    every field equal; FILLER bytes differ in {p['filler_records']} records (not a field)")
     for mode in ("strict", "skip"):
         n = sum(r["modes"][mode]["status"] == "equal" for r in res["rows"])
         out.append(
             f"{case_name}: executed Spring jobs equal to the chain over {n} of {len(res['rows'])} steps ({mode})"
         )
     return out
+
+
+def differs(res: dict) -> list[str]:
+    """Every row and dataset of a run that is not equal to the chain, in either mode: the lines a run must not round away."""
+    out = [
+        f"step {r['case']} [{r['job']}] {m}"
+        for r in res["rows"]
+        for m in ("strict", "skip")
+        if r["modes"][m]["status"] != "equal"
+    ]
+    out += [
+        f"dataset {d['dataset']} [{d['job']}] {m}"
+        for d in res.get("datasets", ())
+        for m in ("strict", "skip")
+        if d["modes"][m]["status"] != "equal"
+    ]  # fmt: skip
+    out += [
+        f"dataset {d['dataset']} [{d['job']}] ported"
+        for d in res.get("datasets", ())
+        if d.get("ported", {}).get("status", "equal") != "equal"
+    ]  # a linked port's bytes that are not the chain's are never rounded away (#8886 slice 25)
+    return out
+
+
+def run_chain(case_name: str, keep: Path) -> Path:
+    """Run the COBOL chain of a job case (`equivalence.py run CASE --keep DIR`) and return its report.json. A chain that is
+    not proven still writes its report (the Spring run is compared with what the chain did, step by step), so only a missing
+    report is an error."""
+    subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("equivalence.py")), "run", case_name, "--keep", str(keep)],
+        check=False,
+    )
+    report = keep / "report.json"
+    if not report.is_file():
+        raise SystemExit(f"{case_name}: the chain wrote no report.json under {keep}")
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    """One command: the generated Spring Batch jobs of a job case, executed, set against the COBOL chain's report.
+    Exit 1 when any step or dataset differs in either mode (the stubbed program rows included: never rounded)."""
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--spec", required=True, type=Path, help="tests/equivalence/jobs/<case>.forged.json")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--report", type=Path, help="the report.json of an `equivalence.py run <case>`")
+    src.add_argument("--run-chain", type=Path, metavar="DIR", help="run the COBOL chain first, keeping it in DIR")
+    ap.add_argument(
+        "--corpus", type=Path, help="the corpus root (default: the spec's corpus under GITGALAXY_MAINFRAME_CORPORA)"
+    )
+    ap.add_argument("--json", type=Path, help="write the rows and datasets here")
+    a = ap.parse_args(argv)
+    repo = Path(__file__).resolve().parents[2]
+    spec = json.loads(a.spec.read_text(encoding="utf-8"))
+    case = json.loads((repo / "tests/equivalence/jobs" / f"{spec['case']}.json").read_text(encoding="utf-8"))
+    report_path = a.report or run_chain(spec["case"], a.run_chain)
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    corpus = (
+        a.corpus or Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", repo / ".mainframe_corpora")) / spec["corpus"]
+    )
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import equivalence_forged_job as efj
+
+    res = scan_and_run(
+        spec,
+        case,
+        report,
+        corpus,
+        efj.chain_rcs,
+        Path(report["generations_dir"]) if report.get("generations_dir") else None,
+        Path(report["outputs_dir"]) if report.get("outputs_dir") else None,
+    )
+    if res is None:
+        print("no Spring Batch jars or JDK: nothing was run", file=sys.stderr)
+        return 2
+    print("\n".join(render(res, spec["case"])))
+    bad = differs(res)
+    print(
+        f"{spec['case']}: {len(bad)} step/dataset results differ from the chain"
+        + (f": {'; '.join(bad)}" if bad else "")
+    )
+    if a.json:
+        a.json.write_text(
+            json.dumps({k: res[k] for k in ("rows", "datasets", "jobs")}, indent=2, default=str), encoding="utf-8"
+        )
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

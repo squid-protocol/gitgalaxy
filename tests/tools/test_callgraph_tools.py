@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import call_graph_resolution as cgr
 import callgraph_check
 import callgraph_refs
+import clang_callgraph
 import callgraph_triage
 import explain_call
 
@@ -335,3 +336,29 @@ def test_check_gate_detail_quotes_the_run_and_the_baseline():
 def test_check_rejects_a_language_with_no_reference():
     with pytest.raises(SystemExit):
         callgraph_check.main(["--langs", "cobol"])
+
+
+@pytest.mark.parametrize("sep", ["\x85", "\x0c", "\x1c", "\x1d", "\x1e", " "])
+def test_split_lines_breaks_only_on_what_clang_counts(sep):
+    # str.splitlines breaks on these; a latin-1 decode of UTF-8 yields \x85 from a continuation byte (#9328)
+    assert clang_callgraph.split_lines(f"a{sep}b\nc\n") == [f"a{sep}b", "c"]
+
+
+def test_split_lines_handles_crlf_cr_and_a_missing_final_newline():
+    assert clang_callgraph.split_lines("a\r\nb\rc\nd") == ["a", "b", "c", "d"]
+    assert clang_callgraph.split_lines("") == []
+
+
+@pytest.mark.skipif(clang_callgraph.libclang_version() is None, reason="libclang is not installed")
+def test_a_gtest_name_is_read_from_its_own_line_after_non_ascii_text(tmp_path):
+    # "…" is e2 80 a6 and "Å" is c3 85: read as latin-1 the second holds \x85, which splitlines breaks on
+    (tmp_path / "t.cc").write_text(
+        "#define TEST(a, b) void a##_##b##_Test::TestBody()\n"
+        "struct s_n_Test { void TestBody(); };\n"
+        "// Å …\n"
+        "int helper() { return 1; }\n"
+        "TEST(s, n) { helper(); }\n",
+        encoding="utf-8",
+    )
+    out = clang_callgraph.build(tmp_path, "cpp")
+    assert "n" in {a[1] for a, _, _ in out["edges"]}

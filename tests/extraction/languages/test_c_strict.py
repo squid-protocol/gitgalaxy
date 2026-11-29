@@ -160,6 +160,9 @@ _C_SIMPLE_CASES = [
     ("serialization_parsing", "cJSON_Parse(str);", "x = 1;"),
     ("regex_execution", "regcomp(&re, pattern, 0);", "x = 1;"),
     ("time_date_logic", "time_t t = time(NULL);", "x = 1;"),
+    ("time_date_logic", "now = time(NULL);", "now = obj.time(x);"),
+    ("time_date_logic", "d = difftime(a, b);", "n = ptr->time(x);"),
+    ("time_date_logic", "c = clock();", "r = runtime(x) + uptime(y);"),
     ("ipc_rpc_bridges", "pipe(fds);", "x = 1;"),
 ]
 
@@ -288,6 +291,28 @@ def test_c_explicit_casts_vs_pointers_no_false_collision():
     cast_and_ptr = "int *y = (int*)malloc(10);"
     assert explicit_casts.search(cast_and_ptr)
     assert pointers.search(cast_and_ptr), "a real pointer declaration alongside a cast should still fire pointers"
+
+
+@pytest.mark.parametrize(
+    "declarator",
+    [
+        "void abort(void) __attribute__((noreturn));",
+        "extern int f(void) __THROW;",
+        "extern int f (int) __attribute__((x));",
+    ],
+)
+def test_c_function_declarator_before_attribute_is_not_a_cast(declarator):
+    """#9433: a parameter list `f(void) __attribute__(...)` is a declarator, not a cast."""
+    assert not C_RULES["explicit_casts"].search(declarator)
+
+
+@pytest.mark.parametrize(
+    "cast",
+    ["return (int) x;", "else (int) y;", "do (void) g();", "case (int) z:", "x = (int) y;"],
+)
+def test_c_cast_after_expression_keyword_still_counts(cast):
+    """#9433: the declarator guard keeps the keywords that take an expression, so a cast after them still fires."""
+    assert C_RULES["explicit_casts"].search(cast)
 
 
 def test_c_func_start_vs_macros_no_false_collision():
@@ -432,6 +457,8 @@ def test_c_redos_immunity_sweep():
     assert_redos_immune(C_RULES["decorators"], "[[" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["generics"], "_Generic(" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["explicit_casts"], "(int" + " " * 100000, timeout_sec=3.0)
+    assert_redos_immune(C_RULES["explicit_casts"], "(unsigned" + " int" * 30000, timeout_sec=3.0)
+    assert_redos_immune(C_RULES["explicit_casts"], "(unsigned" + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["_dependency_capture"], "#include <" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["import"], "#include <" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["inline_asm"], "asm" + " " * 100000, timeout_sec=3.0)
@@ -442,6 +469,17 @@ def test_c_redos_immunity_sweep():
     assert C_RULES["func_start"].search("int foo(int a) {")
     assert C_RULES["class_start"].search("struct Point {")
     assert C_RULES["explicit_casts"].search("y = (int)x;")
+
+
+def test_c_cast_recall_and_include_next_9469():
+    """#9469: multi-word / typedef / digit / paren-operand casts count; a declarator still does not; `#include_next` imports."""
+    cast = C_RULES["explicit_casts"]
+    for src in ("(unsigned char)c", "(size_t)c", "(uint8_t)c", "(long long)c", "(int)3", "(int)(x)"):
+        assert cast.search(f"y = {src};"), src
+    for src in ("int f(unsigned char)(x);", "n = sizeof(size_t)(x);", "int g(long long);"):
+        assert not cast.search(src), src
+    assert C_RULES["import"].search("#include_next <stdio.h>")
+    assert C_RULES["_dependency_capture"].search("#include_next <stdio.h>").group(1) == "stdio.h"
 
 
 def test_c_doc_block_and_line_marker_count_once_regression():
@@ -581,3 +619,43 @@ def test_c_doc_excludes_ascii_star_banners():
     assert not doc.search("/*** dict_keys ***/")
     assert not doc.search('/********** From the file "build.h" ************************************/')
     assert not doc.search("////////////////////////////////////////////////////////////////////////////////")
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "fgets(buf, n, fp);",
+        "fputs(s, fp);",
+        "c = fgetc(fp);",
+        "fputc(c, fp);",
+        "getline(&line, &cap, fp);",
+        "getdelim(&line, &cap, ',', fp);",
+        "p = mmap(0, n, PROT_READ, MAP_SHARED, fd, 0);",
+        "pread(fd, buf, n, off);",
+        "pwrite(fd, buf, n, off);",
+        "recvfrom(s, buf, n, 0, a, &l);",
+        "sendto(s, buf, n, 0, a, l);",
+        "recvmsg(s, &m, 0);",
+        "sendmsg(s, &m, 0);",
+    ],
+)
+def test_c_io_counts_libc_transfer_calls_8868(call):
+    assert C_RULES["io"].search(call), call
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "x.fgets(a);",
+        "p->mmap(a);",
+        "myfgets(buf);",
+        "fgetsx(buf);",
+        "int mmap_size = 4;",
+        "// fgets is not called here",
+        "#include <sys/mman.h>",
+        "close(fd);",
+        "fclose(fp);",
+    ],
+)
+def test_c_io_ignores_look_alikes_and_cleanup_8868(text):
+    assert not C_RULES["io"].search(text), text

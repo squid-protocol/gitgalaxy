@@ -1,0 +1,236 @@
+"""A keyword inside a string literal is not a code-structure hit (owner decision 2026-11-29).
+
+`outside_literals` (#4136) is the default scope filter of every code-stream family rule in the
+string-masked languages; `gitgalaxy/standards/string_evidence.py` is the one place that says where it
+does not apply. This file pins the allowlist's shape, the per-shield traps (f-strings, docstrings,
+template literals, text blocks, raw/wide strings, escaped quotes, continued lines, regex literals), and
+that a construct sitting NEXT to a string (`open("f")`, `#include "x.h"`) still counts.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+import family_decoy_runner as fdr
+
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards import signal_contracts as sc
+from gitgalaxy.standards import string_evidence as se
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+_PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def _hits(lang: str, family: str, src: str) -> int:
+    ref = _PRISM.split_streams(src, lang)
+    res = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(
+        code_stream=ref["code_stream"], comment_stream=ref["comment_stream"], raw_content=src
+    )
+    return int((res.get("equations") or {}).get(family, 0))
+
+
+def _known_rules() -> dict[str, set[str]]:
+    return {lang: set((d.get("rules") or {})) for lang, d in LANGUAGE_DEFINITIONS.items()}
+
+
+# --- the allowlist is data in one place, and every entry says why -------------------------------
+
+
+def test_every_allowlist_entry_has_a_reason_and_names_something_real():
+    assert (
+        se.allowlist_problems(se.READS_STRINGS_FAMILIES, se.READS_STRINGS_RULES, set(sc.CONTRACTS), _known_rules())
+        == []
+    )
+
+
+def test_an_entry_with_no_reason_fails():
+    problems = se.allowlist_problems({"import": "  "}, {("go", "decorators"): ""}, set(sc.CONTRACTS), _known_rules())
+    assert "family 'import' has no reason" in problems
+    assert "rule go::decorators has no reason" in problems
+
+
+def test_an_entry_naming_a_family_that_does_not_exist_fails():
+    problems = se.allowlist_problems(
+        {"no_such_family": "x"}, {("go", "no_such_rule"): "x"}, set(sc.CONTRACTS), _known_rules()
+    )
+    assert "family 'no_such_family' is not a signal family" in problems
+    assert "rule go::no_such_rule does not exist" in problems
+
+
+def test_an_entry_for_a_family_the_default_never_reaches_fails():
+    problems = se.allowlist_problems({"doc": "x"}, {("ruby", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
+    assert "family 'doc' is already exempt from the default" in problems
+    assert "rule ruby::branch: ruby is not a string-masked language" in problems
+
+
+def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
+    assert se.STRING_MASK_EXEMPT_FAMILIES <= fdr.NON_DECOY_FAMILIES
+    # #9640: the debt and dead-code families are masked even though they read the comment surface
+    assert not {"dead_code", "planned_debt", "fragile_debt"} & se.STRING_MASK_EXEMPT_FAMILIES
+
+
+@pytest.mark.parametrize("family", ["planned_debt", "fragile_debt"])
+@pytest.mark.parametrize(
+    ("lang", "string_src", "comment_src"),
+    [
+        ("python", 'x = "TODO HACK FIXME"\n', "x = 1  # TODO HACK FIXME\n"),
+        ("javascript", 'const a = "TODO HACK FIXME";\n', "const a = 1; // TODO HACK FIXME\n"),
+        ("c", 'const char *s = "TODO HACK FIXME";\n', "int a; // TODO HACK FIXME\n"),
+    ],
+)
+def test_a_debt_marker_inside_a_string_is_not_a_hit_but_one_in_a_comment_is(lang, string_src, comment_src, family):
+    assert _hits(lang, family, string_src) == 0
+    assert _hits(lang, family, comment_src) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "string_src", "comment_src"),
+    [
+        ("python", 'x = "# if (a == b) { foo(); }"\n', "# if (a == b) { foo(); }\n"),
+        ("c", 'const char *s = "// int a = foo(b);";\n', "// int a = foo(b);\n"),
+    ],
+)
+def test_commented_out_code_inside_a_string_is_not_dead_code(lang, string_src, comment_src):
+    assert _hits(lang, "dead_code", string_src) == 0
+    assert _hits(lang, "dead_code", comment_src) >= 1
+
+
+# (language, rule) -> a snippet whose only evidence is a literal; removing the entry must zero it
+_NEEDS_ENTRY: dict[tuple[str, str], str] = {
+    ("go", "decorators"): 'type T struct {\n\tID int `json:"id"`\n}\n',
+    ("groovy", "high_risk_execution"): '"ls".execute()\n',
+    ("javascript", "ui_framework"): '"use client";\n',
+    ("python", "memory_scraping"): 'p = "/proc/" + str(pid) + "/mem"\n',
+    ("scala", "macros"): 'val s = s"a ${x}"\n',
+    ("scala", "regex_execution"): 'val r = "a+".r\n',
+    ("typescript", "ui_framework"): '"use client";\n',
+}
+
+
+def test_every_entry_has_a_probe_and_every_probe_an_entry():
+    assert set(_NEEDS_ENTRY) == set(se.READS_STRINGS_RULES)
+
+
+@pytest.mark.parametrize(("key", "src"), sorted(_NEEDS_ENTRY.items()))
+def test_an_entry_is_needed_without_it_the_literal_evidence_is_masked(key, src, monkeypatch):
+    lang, rule = key
+    assert _hits(lang, rule, src) >= 1
+    monkeypatch.delitem(se.READS_STRINGS_RULES, key)
+    assert _hits(lang, rule, src) == 0
+
+
+def test_an_explicit_scope_filter_wins_over_the_default(monkeypatch):
+    # kotlin declares its own `branch` filter; the default must not replace or duplicate it
+    ex = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS)
+    rules = ex._rules_of(LANGUAGE_DEFINITIONS["kotlin"])
+    explicit = dict(rules["_scope_filters"])
+    effective = ex._effective_scope_filters("kotlin", rules)
+    assert all(effective[r] == f for r, f in explicit.items())
+    assert effective["import"] == "outside_literals"  # a rule with no declared filter gets the default
+
+
+def test_a_language_without_a_verified_shield_keeps_no_default():
+    ex = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS)
+    assert ex._effective_scope_filters("ruby", ex._rules_of(LANGUAGE_DEFINITIONS["ruby"])) == {}
+
+
+# --- the per-shield traps: the keyword is in a literal, so it does not count -------------------
+
+_MASKED = [
+    # python: plain, escaped quote, line-continued, docstring, f-string literal text
+    ("python", "branch", 'msg = "if x is big"\n'),
+    ("python", "branch", "msg = 'if x is big'\n"),
+    ("python", "branch", 's = "say \\"if x\\" now"\n'),
+    ("python", "branch", 's = "if x \\\n  if y"\n'),
+    ("python", "branch", 'def f():\n    """if x or y\n    if z"""\n    return 1\n'),
+    ("python", "branch", 's = f"if {x} done"\n'),
+    ("python", "io", 'f = "open(x)"\n'),
+    # javascript / typescript: strings, escapes, continuation, regex literal, template literal text
+    ("javascript", "branch", 'const a = "x ? y";\n'),
+    ("javascript", "branch", 'const a = "a \\" ? b";\n'),
+    ("javascript", "branch", 'const a = "a ? \\\n b";\n'),
+    ("javascript", "branch", "const r = /a?b/;\n"),
+    ("javascript", "branch", "const a = `x ? y`;\n"),
+    ("typescript", "bitwise_ops", 'export const f = "~lib/builtins/f";\n'),
+    # java: string and text block
+    ("java", "branch", 'String s = "a ? b";\n'),
+    ("java", "branch", 'String s = """\n  a ? b\n  """;\n'),
+    ("java", "decorators", 'String s = "\n@Foo";\n'),
+    # go: interpreted and raw strings
+    ("go", "branch", 'x := "if a"\n'),
+    ("go", "branch", "x := `if a ? b`\n"),
+    ("go", "reflection_metaprogramming", 'panic("reflect.Value")\n'),
+    # c / c++: string, wide string, char literal, raw string, u8 string
+    ("c", "branch", 'const char *s = "if (x) ? y";\n'),
+    ("c", "branch", 'const wchar_t *s = L"if x ? y";\n'),
+    ("c", "branch", "char c = '?';\n"),
+    ("c", "bitwise_ops", 'const char *s = "a << 3";\n'),
+    ("cpp", "branch", 'auto s = R"(if x ? y)";\n'),
+    ("cpp", "branch", 'auto s = u8"if x ? y";\n'),
+]
+
+
+@pytest.mark.parametrize(("lang", "family", "src"), _MASKED)
+def test_a_keyword_inside_a_literal_does_not_count(lang, family, src):
+    assert _hits(lang, family, src) == 0
+
+
+# --- the same constructs in code count: the shield does not over-mask -----------------------------
+
+_COUNTED = [
+    ("python", "branch", "if x:\n    pass\n", 1),
+    ("python", "branch", 's = f"{a if b else c} tail"\n', 2),  # an f-string hole is code
+    ("javascript", "branch", "const a = x ? 1 : 2;\n", 1),
+    ("javascript", "branch", "const a = `if x ${c ? b : d}`;\n", 1),  # a template `${...}` hole is code
+    ("typescript", "branch", "const a = `if x ${c ? b : d}`;\n", 1),
+    ("java", "branch", "int v = x ? 1 : 2;\n", 1),
+    ("go", "branch", "if a {\n}\n", 1),
+    ("c", "branch", "int v = x ? 1 : 2;\n", 1),
+    ("cpp", "branch", "int v = 1'000 ? 1 : 2;\n", 1),  # a digit separator is not a char literal
+    ("c", "bitwise_ops", "#define SHIFT(a) ((a) << 3)\n", 1),  # a macro body is code
+    ("rust", "generics", "fn f<'a>(x: &'a str) {}\n", 2),  # a lifetime is not a char literal
+]
+
+
+@pytest.mark.parametrize(("lang", "family", "src", "want"), _COUNTED)
+def test_the_same_construct_in_code_still_counts(lang, family, src, want):
+    assert _hits(lang, family, src) == want
+
+
+# --- a match that merely sits NEXT to a string (its argument) is still a code construct ---------
+
+_NEXT_TO_A_STRING = [
+    ("python", "io", 'f = open("f")\n'),
+    ("python", "state_mutation", 'd["k"] = 1\n'),
+    ("javascript", "io", 'const p = require("path");\n'),
+    ("javascript", "api", 'app.get("/x", h);\n'),
+    ("javascript", "cryptography", 'const c = require("crypto");\n'),
+    ("typescript", "llm_api", 'import OpenAI from "openai";\n'),
+    ("java", "decorators", '@SuppressWarnings("x")\nclass A {}\n'),
+    ("go", "import", 'import "fmt"\n'),
+    ("go", "reflection_metaprogramming", 'import "C"\n'),
+    ("c", "import", '#include "x.h"\n'),
+]
+
+
+@pytest.mark.parametrize(("lang", "family", "src"), _NEXT_TO_A_STRING)
+def test_a_construct_next_to_a_string_argument_still_counts(lang, family, src):
+    assert _hits(lang, family, src) >= 1
+
+
+def test_an_explicit_c_branch_rule_still_blanks_a_directive_body():
+    # the C boundary shield blanks every `#` line, and the branch rule has always read through it;
+    # only a rule that gets the filter by default sees a macro body as code
+    assert _hits("c", "branch", "#define PICK(a) ((a) ? 1 : 0)\n") == 0
+
+
+def test_a_security_lens_key_reads_the_unmasked_stream():
+    # a secret IS a string literal: `sec_*` keys never get the default filter
+    assert se.default_scope_filter("python", "sec_hardcoded_secrets", "sec_hardcoded_secrets") is None
+    assert se.default_scope_filter("python", "branch", "branch") == "outside_literals"

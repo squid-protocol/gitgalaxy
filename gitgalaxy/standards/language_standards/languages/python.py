@@ -27,6 +27,10 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #8863: a comprehension's `for` is followed by a target list and `in` (`for x in`, `for a, b in`); the
+# word `for` in a log string or comment between brackets is not one.
+_COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -141,7 +145,7 @@ DEFINITION: dict[str, Any] = {
             + r"|(?m:^[ \t]*(?:match|case)\b(?![ \t]*[=:.,)\]])(?=[^\n]*:))"
         ),
         "short_circuit": re.compile(r"\b(?:and|or)\b"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Signatures for def/lambda. Bounded generics and params [^)]*.
         # RULE 11 FIX (epic #813/#818): the PEP 695 (3.12+) generic-parameter step-over was a
         # flat `[^\]]*`, truncating at the FIRST `]` and breaking any type param with a
@@ -183,7 +187,7 @@ DEFINITION: dict[str, Any] = {
             r"\*{0,2}[ \t]*([" + ID_CONTINUE + r"]+)[ \t]*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (freeze_hits).
         "structural_boundaries": re.compile(
             r"\b(def|class|return|import|from|as|with|pass|continue|break|await|assert|del|global|nonlocal|type)\b"
@@ -264,7 +268,7 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
@@ -279,6 +283,8 @@ DEFINITION: dict[str, Any] = {
         # #8865: subprocess.check_call/check_output/getoutput/getstatusoutput spawn a process like call/run.
         "high_risk_execution": re.compile(
             r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
+            # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
+            r"|(?<![.\w])exit(?=[ \t]*\()"
         ),
         # 9. io (I/O & Network Boundaries)
         # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
@@ -286,10 +292,16 @@ DEFINITION: dict[str, Any] = {
         # `sys.argv`, `sys.path` stay with `globals`, #2593), and the Path method forms
         # (`Path(p).read_text()`, `.glob(`) count without the word `pathlib` being present.
         "io": re.compile(
-            r"\b(open|requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\b"
+            r"\bopen[ \t]*\("
+            # #9311 / io contract C1: the builtin `open` and the I/O module names referenced BARE (`reader = open`,
+            # `plug = socket`, the rosetta plant) fire; attribute access (`self.socket`), a name being assigned or
+            # keyworded (`socket = s`, `open=True`), a string and an import line do not.
+            r"|(?<![.\w'\"])(?<!import )(?<!from )(?:open|requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)"
+            r"(?![\w.('\"\[]|[ \t]*[=:,](?!=))"
+            r"|(?<![.\w])(?:requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\.\w+[ \t]*\("
             r"|\bos\.(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
             r"|\bsys\.(?:stdin|stdout|stderr)\b"
-            r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir)[ \t]*\("
+            r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|write|writelines|mkdir|copyfile)[ \t]*\("
         ),
         # 10. api (Public Surface Area)
         # Implicit public defaults (undercased root definitions) + explicit __all__.
@@ -392,9 +404,18 @@ DEFINITION: dict[str, Any] = {
         # Matches embedded_python's (correct, already ReDoS-bounded)
         # comprehension pattern.
         "comprehensions": re.compile(
-            r"\[[^\]]{0,500}\bfor\b[^\]]{0,500}\]|\{[^}]{0,500}\bfor\b[^}]{0,500}\}|\([^)]{0,500}\bfor\b[^)]{0,500}\)"
+            r"\[[^\]]{0,500}\b" + _COMP_FOR + r"[^\]]{0,500}\]|\{[^}]{0,500}\b" + _COMP_FOR + r"[^}]{0,500}\}"
+            r"|\([^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #8863: the functional builtins, as BARE names (`map(f, xs)`) or the two qualified forms people write
+            # (`functools.reduce(`, `itertools.starmap(`). Not a method of something else: `qs.filter(` /
+            # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).
+            r"|(?<![.\w])(?:map|filter|reduce|starmap)[ \t]*\(|\b(?:functools\.reduce|itertools\.starmap)[ \t]*\("
         ),
-        "scientific": re.compile(r"\b(?:import|require|from)\b.*?(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"),
+        # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
+        # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
+        "scientific": re.compile(
+            r"\b(?:import|require|from)\b[^;\n]*?(?<![\w-])" + r"(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"
+        ),
         # hardware_bridge / cryptography (#4238): anchored on the top-level package, see
         # _shared_patterns.py. #2898 added hashlib/hmac to the cryptography names.
         "hardware_bridge": PY_HARDWARE_BRIDGE,
@@ -402,7 +423,7 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and class-level binding.
         "reflection_metaprogramming": re.compile(
-            r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|@(?:staticmethod|classmethod|property)|\b(?:getattr|setattr|inspect\.)\b"
+            r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,
@@ -477,6 +498,8 @@ DEFINITION: dict[str, Any] = {
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
             r"\b(logging|logger|structlog|sentry_sdk|datadog|loguru)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            r"|\b_?log(?:ger)?\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            r"|\b(?:LOG|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\b(print|input)\s*\("),
@@ -484,20 +507,36 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(raise|quit|exit|sys\.exit|abort)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\b(time\.sleep|asyncio\.sleep|Thread\.join)\b"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        "thread_sleeps": re.compile(r"\b(?:time\.sleep|asyncio\.sleep|anyio\.sleep|Thread\.join)\b|\bsleep[ \t]*\("),
         # 43. bitwise_ops (Bitwise Operations)
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
         # `None |` type union is not a bitwise operator on values. Characters inside strings still
         # count (documented behaviour, #2535 / #8866).
-        "bitwise_ops": re.compile(r"<<|>>|\^|~" + r"|&" + r"|(?<!None)(?<!None )\|(?!\s*None\b)"),
+        "bitwise_ops": re.compile(
+            # Lines that cannot hold a bitwise value expression are skipped whole (#8863): a `def` header, a
+            # `name: A | B` parameter / annotation, a `->` return annotation, a `| X` continuation or a
+            # `A | B,` / `A | B = default` parameter line (type unions). On any other line the operator counts
+            # only before the first quote character (`&` / `^` / `<<` inside a string literal, a C-code
+            # template or a URL query is text, not an operator); `| None` stays excluded. An operator after
+            # a string on the same line is missed: the documented cost of having no per-family string
+            # shield (#2535).
+            r"(?m:^(?![ \t]*(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[ \t]*\||[^\n]*->"
+            r"|[\w.\[\], \t|]*\|(?!=)[\w.\[\], \t|]*(?:,|=(?!=))))[^\"'\n]*?)"
+            r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
+        ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(Lock|RLock|Semaphore|BoundedSemaphore|Event|Condition|Barrier)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        "sync_locks": re.compile(
+            r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
+        ),
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?<!def )(close|__exit__|del|shutdown|cleanup)\b\s*\("
+            r"\b(?<!def )(close|__exit__|shutdown|cleanup|rmtree|unlink|rmdir|removedirs|remove)\b\s*\("
+            # #8862 cleanup contract: also the openers of a guaranteed-teardown region (`with x:` / `with f(..)`,
+            # `finally:`) and the `del` statement, not only the call forms
+            r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+[\w.\[(]"
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # Captures protected/private members via underscore convention.
@@ -511,7 +550,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(?:async[ \t]+)?def[ \t]+(?!__\w+__[ \t]*\()_\w+"
             r"|^[ \t]*class[ \t]+(?!__\w+__\b)_\w+"
             r"|^(?!__\w+__[ \t]*=)_[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*=(?!=)"
-            r"|self\.(?!__\w+__[ \t]*=)_\w+[ \t]*=(?!=)",
+            r"|(?<![" + ID_CONTINUE + r".])self\.(?!__\w+__[ \t]*=)_\w+[ \t]*=(?!=)",
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
@@ -578,22 +617,26 @@ DEFINITION: dict[str, Any] = {
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);
         # `datetime.now` after `from datetime import datetime` matches via the `datetime.` prefix.
         "time_date_logic": re.compile(
-            r"\b(?:datetime\.datetime|timedelta|time\.sleep|time\.time|calendar"
+            r"\b(?:datetime\.datetime|timedelta|time\.time|calendar"
             r"|time\.(?:perf_counter|monotonic|process_time|thread_time)(?:_ns)?"
             r"|time\.(?:time_ns|gmtime|localtime|mktime|strftime|strptime|ctime|asctime)"
             r"|datetime\.(?:now|utcnow|today|fromtimestamp|utcfromtimestamp|fromisoformat|strptime)"
             r"|(?:perf_counter|monotonic|process_time)(?:_ns)?(?=[ \t]*\()|time_ns(?=[ \t]*\())\b"
-            r"|\.(?:strftime|strptime|isoformat)[ \t]*\("
+            r"|\.(?:strftime|strptime|isoformat|now|utcnow|today)[ \t]*\("
+            r"|\b(?:gmtime|localtime|mktime)(?=[ \t]*\()"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O
         # or subprocess (their owners').
         "system_config_mutation": None,
-        # --- PHASE 4: APPSEC & AI SENSORS (Zero-Trust Pipelines) ---
-        "memory_scraping": re.compile(r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|f?['\"]\{[^}]*\})|/proc/\w+/mem"),
+        # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
+        "memory_scraping": re.compile(
+            r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
+            r"|/proc/\w+/mem\b"
+        ),
         "exfiltration_camouflage": re.compile(
-            r"\b(requests\.post|urllib\.request|httpx\.post)\s*\([^)]*(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"\b(requests\.post|urllib\.request\.(?:urlopen|Request)|httpx\.post)\s*\([^)]*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

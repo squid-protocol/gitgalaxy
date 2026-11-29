@@ -116,7 +116,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<!\$)(?<!->)(?<!::)\b(if|else|elseif|switch|case|default|foreach|for|while|do|break|continue|match)\b|(?<!<)\?\?|(?<!<)\?(?!>)"
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Signatures for functions and arrow functions. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group (was
         # only reachable via group(0), the whole match including the
@@ -129,7 +129,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<!\$)(?<!->)(?<!::)\b(?:function|fn)[ \t\n]*(?:&[ \t\n]*)?(?:/\*.*?\*/[ \t\n]*){0,3}([a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*)?[ \t\n]*(\((?:(?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|\((?:(?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|\((?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")*\))*\))*\))",
             re.M | re.I,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (freeze_hits).
         "structural_boundaries": re.compile(
             r"(?<!\$)(?<!->)(?<!::)\b(namespace|use|class|interface|trait|enum|function|return|yield|declare|require|require_once|include|include_once|as|implements|extends|clone|new|goto)\b"
@@ -150,7 +150,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|declare\s*\(\s*strict_types[ \t]*=\s*1\s*\)|readonly|Throwable|Exception|assert|isset|empty|is_null|instanceof)\b|\?\?|\?->|#\[Override\]"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: error suppression, eval, loose equality)
         # Error suppression, dangerous eval, and loose equality.
         # (?<![=!]) on the == branch: without it, `===`/`!==` (strict
         # equality/inequality, explicitly SAFE per this language's own
@@ -175,8 +175,18 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
+        # #8863 (io contract: data moving between the program and a system outside its runtime): a CALL of a file, stream,
+        # socket, curl or database-driver function, or `new PDO` / `new mysqli`, or a static `PDO::method(` call (the keyword-rosetta plant; `PDO::ATTR_*` is a constant, not a call). Measured on the pinned crucible, the old
+        # bare words counted a `header` in a comment or name, `\PDO::ATTR_*` constants, `PDO $pdo` hints and `$_GET` reads
+        # (a variable read is not an operation; whether a request superglobal is io is a question on #8863), and missed
+        # `unlink` / `mkdir` / `scandir` / `opendir` / `readdir` / `touch`. A method of the same name (`$f->copy()`) is not the function.
         "io": re.compile(
-            r"\b(fopen|fread|fwrite|file_get_contents|file_put_contents|PDO|mysqli|curl_exec|socket|header|setcookie)\b|\$_(?:GET|POST|FILES|REQUEST|COOKIE)"
+            r"(?<![>:$\w])(?:fopen|fread|fwrite|fputs|fgets|fgetc|fgetcsv|fputcsv|fscanf|file_get_contents|file_put_contents"
+            r"|file|readfile|fpassthru|unlink|rename|copy|mkdir|rmdir|touch|tempnam|tmpfile|scandir|glob|opendir|readdir"
+            r"|fsockopen|pfsockopen|stream_socket_client|stream_socket_server|stream_get_contents|curl_exec|move_uploaded_file"
+            r"|readline|mysqli_connect|mysqli_query|pg_connect|pg_query)[ \t]*\("
+            r"|\bnew[ \t]+\\?(?:PDO|mysqli)\b"
+            r"|(?<![>:$\w])\\?PDO::\w+[ \t]*\("
         ),
         # 10. api (Public Surface Area)
         # Exposed surface. Explicit public markers + attribute routes.
@@ -204,7 +214,12 @@ DEFINITION: dict[str, Any] = {
             + r"\\|]*[ \t\n]+\$["
             + ID_START
             + r"])"
-            r"|#\[(?:ApiResource|Route|Get|Post|Put|Delete|Patch)[^\]]*\]"
+            # #9468: an attribute may be namespace-qualified (`#[\App\Route]`); the last segment is the name.
+            r"|#\[(?:\\?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*\\)*(?:ApiResource|Route|Get|Post|Put|Delete|Patch)\b[^\]]*\]"
         ),
         # 11. flux (State Mutation)
         # Mutation of state. Variable reassignments and array mutators.
@@ -309,7 +324,10 @@ DEFINITION: dict[str, Any] = {
         # before failing. Confirmed genuine O(n^2) scaling (0.045s/
         # 0.18s/0.71s/2.85s for n=10k/20k/40k/80k, ~4x per doubling).
         # Bounded both to reasonable caps.
-        "decorators": re.compile(r"#\[\s*[a-zA-Z0-9_:\\]{1,100}[^\]]{0,300}\]", re.M),
+        # #8863: an attribute starts a line or follows `(`, `,` or `=` (a parameter, a promoted property, an arrow fn). `#[` inside a
+        # string -- a regex such as '#[0-9]{2}#' or '#[dj]\\.? F#' -- follows a quote or an operand, and an attribute name never starts
+        # with a digit.
+        "decorators": re.compile(r"(?<![\w'\"\]#/])#\[[ \t]*[\\a-zA-Z_][a-zA-Z0-9_:\\]{0,99}[^\]\n]{0,300}\]"),
         # 20. generics (Generics / Type Parameters)
         # Simulated/Docblock generics.
         "generics": re.compile(
@@ -428,26 +446,42 @@ DEFINITION: dict[str, Any] = {
         # trailing \b only fired when a word char immediately followed
         # the paren -- never true for the idiomatic Laravel chain form
         # `logger()->info('message')`, where `)` follows.
+        # #9447/#9448: the severity must be the logging METHOD (`Log::info(`, `->info(`), not any later word on the line, and
+        # `logger(` needs a leading boundary (`my_logger()`). `error_log` is itself the log call (no severity word).
         "telemetry": re.compile(
-            r"(?:\b(?:Log::|LoggerInterface|Monolog\\|error_log|Psr\\Log)\b|logger\()"
-            r".*?(?:info|error|warning|debug|trace|notice|critical|alert|emergency)\b",
+            r"\bLog::(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
+            r"|\berror_log\b"
+            r"|(?<![\w$>:])logger\(.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
+            r"|\b(?:LoggerInterface|Monolog\\|Psr\\Log)\b.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #8010: die/exit end the request (panics_and_aborts), they are not prints.
-        "debug_prints": re.compile(r"\b(echo|print|var_dump|print_r|printf|vprintf|var_export|dd|dump)\b"),
+        # #8863: `echo` / `print` as statements and the dump functions as CALLS. `->dump()` (a dumper object's method), a bare `dd`
+        # inside a regex alternation (`dl|dd|dt`) and a `$print` variable are not console output.
+        "debug_prints": re.compile(
+            r"(?<![\w$>:'\"|])(?:echo|print)\b|(?<![\w$>:|])(?:var_dump|print_r|printf|vprintf|var_export|dd|dump)[ \t]*\("
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             r"\((?:int|integer|bool|boolean|float|double|string|array|object|unset)\)\s*|\bsettype\s*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(throw|die|exit|abort)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|time_nanosleep|time_sleep_until)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # #2899: `&` no longer matches HTML entities (&amp;, &#123;) inside the string
         # stream -- 12316 of php's 15137 crucible hits were entity ampersands.
-        "bitwise_ops": re.compile(r"<<|>>|(?<!&)&(?!&)(?![a-zA-Z#][" + ID_CONTINUE + r"]*;)|(?<!\|)\|(?!\|)|\^|~"),
+        # #8863: a bitwise operator between value operands: `&` `|` `^` `<<` `>>` (and the compound `&=` `|=` `^=` `<<=` `>>=`) after an
+        # operand (word, `)` or `]`) and before whitespace, or the unary complement `~` before an operand. A by-reference
+        # `&$x`, a union type `int|string`, a `<<<` heredoc opener, a regex `^` / `~` and a `'<<'` string are not operators
+        # (measured: 188 functions fired against 24 the parser sees, the rest were those forms). PSR-12 spaces binary operators.
+        "bitwise_ops": re.compile(
+            r"(?:[\w)\]'\"])[ \t]+(?:[&|^](?![&|])=?|<<(?!<)=?|>>=?)(?=[ \t]|$)"
+            r"|(?<![\w'\"~/#])~(?=[$(\\\w])",
+            re.M,
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(mutex|lock|synchronized|Semaphore|flock|sem_acquire)\b", re.I),
         # 45. immutability_locks (Immutability Constraints)
@@ -458,7 +492,9 @@ DEFINITION: dict[str, Any] = {
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.on\(|addEventListener|subscribe|@KafkaListener|@RabbitListener"),
+        # #9468: a name that merely contains the word (`unsubscribe`, `subscribers`, `myaddEventListener`,
+        # `$subscribe`) is not a listener registration.
+        "listeners": re.compile(r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `mock\(`/`fake\(` both end on `(` (non-word), so the
         # shared trailing \b only fired when a word char immediately
@@ -485,7 +521,12 @@ DEFINITION: dict[str, Any] = {
         # immediately followed the paren -- never true for the
         # zero-argument form (`time()`) or a quoted format string
         # (`date("Y-m-d")`).
-        "time_date_logic": re.compile(r"\b(?:strtotime|DateTime(?:Immutable)?|date_create)\b|\btime\s*\(|\bdate\s*\("),
+        # #8863: also the gm / mk / micro / hr clock functions, the calendar checks and the interval / timezone / period classes.
+        "time_date_logic": re.compile(
+            r"\b(?:strtotime|DateTime(?:Immutable|Zone)?|DateInterval|DatePeriod|date_create(?:_immutable)?|date_(?:diff|add|sub|parse|format))\b(?![ \t]*[$&.])"
+            r"|(?<![>:$\w])(?:time|date|gmdate|mktime|gmmktime|microtime|hrtime|idate|getdate|localtime|checkdate|strftime|gmstrftime"
+            r"|date_default_timezone_(?:get|set))\s*\("
+        ),
         "ipc_rpc_bridges": re.compile(r"\b(shell_exec|exec|system|passthru|proc_open|curl_exec|fsockopen)\b"),
         # system_config_mutation (#3084): contract-level absence. web-app layer;
         # ini_set( tunes the current process only (program-own state, not

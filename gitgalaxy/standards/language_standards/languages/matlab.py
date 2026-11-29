@@ -69,7 +69,7 @@ DEFINITION: dict[str, Any] = {
         "args": re.compile(
             r"\bfunction(?:[ \t\n]|\.\.\.[^\n]*\n)+(?:\[[^\]]*\](?:[ \t\n]|\.\.\.[^\n]*\n)*=(?:[ \t\n]|\.\.\.[^\n]*\n)*|[a-zA-Z_]\w*(?:[ \t\n]|\.\.\.[^\n]*\n)*=(?:[ \t\n]|\.\.\.[^\n]*\n)*)?([a-zA-Z_]\w*)(?:[ \t\n]|\.\.\.[^\n]*\n)*(\([^)]*\))|@(?:[ \t\n]|\.\.\.[^\n]*\n)*(\([^)]*\))"
         ),
-        # linear: Structural boundaries defining straight-line execution.
+        # structural_boundaries (Structural Keywords): classdef/properties/methods/return/end and the like.
         # CRITICAL GUARDRAIL: Access modifiers (private, protected) explicitly omitted.
         "structural_boundaries": re.compile(
             r"\b(?:classdef|properties|methods|events|enumeration|return|global|persistent|continue|break|end)\b"
@@ -251,7 +251,9 @@ DEFINITION: dict[str, Any] = {
         # independently in embedded_python, css, and tcl in this epic.
         # Confirmed via scaling sweep (~4x per doubling before the fix).
         # Bounded both quantifiers, consistent with the established fix.
-        "spec_exposure": re.compile(r"\[(?:[ \t]*SPEC[ \t]*-[ \t]*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
+        "spec_exposure": re.compile(
+            r"\[(?:[ \t]*SPEC[ \t]*-[ \t]*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
+        ),
         # ssr_boundaries: Web App compiler hooks.
         "ssr_boundaries": re.compile(r"\b(?:webwindow|htmlTree)\b"),
         # events: MATLAB Object-Oriented Event triggering.
@@ -287,7 +289,7 @@ DEFINITION: dict[str, Any] = {
         # "error" is always a method-call chain, never the standalone
         # builtin, so excluded via a negative lookbehind.
         "panics_and_aborts": re.compile(r"\b(?:throw|rethrow|MException|throwAsCaller)\b|(?<!\.)\berror\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\bpause[ \t]*\("),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(?:bitand|bitor|bitxor|bitcmp|bitshift|bitset|bitget)\b"),

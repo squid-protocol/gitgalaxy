@@ -93,7 +93,7 @@ DEFINITION: dict[str, Any] = {
         # Decisions and logical jumps. EXCLUDES raise/throw (bailout_hits).
         "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of methods, lambdas, and blocks. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group in
         # all four branches (was only reachable via group(0), the whole
@@ -115,7 +115,7 @@ DEFINITION: dict[str, Any] = {
             r"->\s*(\((?:(?:(?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|\((?:(?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|\((?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")*\))*\))*)\))",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
         "structural_boundaries": re.compile(
             r"\b(class|module|def|yield|return|super|alias|undef|require|require_relative|include|extend|prepend|attr_reader|attr_writer|attr_accessor|Data\.define|begin|retry)\b"
@@ -163,7 +163,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\&\.|\b(rescue|ensure|fetch|frozen_string_literal|freeze|catch|throw|safe_load|T\.must|T\.let|T\.cast|T\.bind)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: eval/send dynamic dispatch and Sorbet escape hatches)
         # Dynamic logic bypasses and Sorbet escape hatches.
         "safety_bypasses": re.compile(
             r"\b(eval|class_eval|instance_eval|module_eval|send|__send__|public_send|binding|instance_variable_set|unsafe_load|T\.unsafe|T\.untyped)\b"
@@ -176,8 +176,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
         ),
         # 9. io (I/O & Network Boundaries)
+        # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
+        # (any Enumerable#find, Hash#update, model `create`) and the bare class names `File` / `Dir` (File::SEPARATOR,
+        # File.join / basename / expand_path path-string work, File.exist? metadata) are not data movement. Count the operative
+        # calls: File/Dir/IO/FileUtils/Tempfile data calls, socket and HTTP classes, `URI.open`, a Kernel `open` / `gets`
+        # call, and `.read` / `.write` / `.open` / `.mkpath` / `.rmtree` on any receiver (Pathname, IO, File).
         "io": re.compile(
-            r"\b(File|Dir|IO|Net::HTTP|URI\.open|Socket|TCPSocket|FileUtils|ActiveRecord::Base|find|where|create|update|destroy)\b"
+            r"\bFile\.(?:read|write|open|binread|binwrite|readlines|foreach|delete|unlink|rename|new|copy_stream|symlink|chmod|truncate)\b"
+            r"|\bDir\.(?:glob|entries|children|each_child|mkdir|rmdir|foreach|\[)"
+            r"|\b(?:IO|FileUtils|Tempfile)\.[a-z_]"
+            r"|\bNet::HTTP\b|\bURI\.open\b|\b(?:TCP|UDP|UNIX)?Socket\b|\bTCPServer\b"
+            r"|\.(?:read|write|readlines|binread|binwrite|open|mkpath|rmtree|readpartial)\b"
+            r"|(?<![\w.:@$])(?<!def )(?:open|gets|readlines|readline)\b(?=\(|[ \t]+[\w\"'])"
         ),
         # 10. api (Public Surface Area)
         # Implicit public defaults (undercased defs) + explicit module functions.
@@ -250,9 +260,12 @@ DEFINITION: dict[str, Any] = {
             )
         ),
         # 13. doc (Structured Documentation)
-        # Captures YARD tags, Sorbet signatures, RDoc blocks/modifiers, and standard documentation headers.
+        # Captures YARD tags, RDoc blocks/modifiers, and standard documentation headers.
+        # #9331 (family validity, cause: the rule counts another construct): a Sorbet `sig { ... }` is code, not the comment
+        # surface the doc contract reads, and nearly every method in a typed codebase has one: it no longer counts. `:nodoc:` asks
+        # RDoc to leave the item OUT of the documentation, so it is the opposite of documented and no longer counts either.
         "doc": re.compile(
-            r"^[ \t]*#\s*@(?:param|return|api|yield|raise|see|abstract|deprecated|note|example)|^[ \t]*sig[ \t]*\{|^=begin\s+(?:rdoc|pod)\b|^[ \t]*#\s*(?::nodoc:|:yields:|:args:|:return:)|^[ \t]*#\s*(?:Description|Usage|Example|Summary):\s+",
+            r"^[ \t]*#\s*@(?:param|return|api|yield|raise|see|abstract|deprecated|note|example)|^=begin\s+(?:rdoc|pod)\b|^[ \t]*#\s*(?::yields:|:args:|:return:)|^[ \t]*#\s*(?:Description|Usage|Example|Summary):\s+",
             re.M | re.I,
         ),
         # 14. test (Testing & Assertions)
@@ -307,7 +320,9 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(r"\b(?:T::|::T::)?(?:Array|Hash|Set|Enumerable|Class)\[[^\]]*\]"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
-            r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b(?:[ \t]*\{|\s*do)"
+            r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
+            # an argument list may sit between the method and its block: `.inject(0) {`, `.each_with_object([]) {` (#9442)
+            r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         "scientific": re.compile(r"\b(Math|Complex|Rational|Matrix|Vector|Numo::NArray|BigDecimal)\b"),
@@ -320,7 +335,11 @@ DEFINITION: dict[str, Any] = {
             r"|respond_to_missing\?"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"\b(?:require|require_relative|load|autoload)\b[^'\"]*['\"]", re.M),
+        "import": re.compile(
+            # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
+            r"(?<!\.)\b(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (RUBY) ]
@@ -343,7 +362,7 @@ DEFINITION: dict[str, Any] = {
             # safely bridges across optional parentheses, whitespace, and `autoload` symbol arguments
             # to securely capture the target string.
             # =====================================================================
-            r"\b(?:require|require_relative|load|autoload)\b[ \t\n(]*(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|\b(?:include|extend)\b[ \t\n(]+([^\W\d]["
+            r"(?<!\.)\b(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[ \t\n(]*(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|\b(?:include|extend)\b[ \t\n(]+([^\W\d]["
             + ID_CONTINUE
             + r"]*(?:::[^\W\d]["
             + ID_CONTINUE
@@ -392,14 +411,22 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:Rails\.logger|Logger\.new|SemanticLogger|["
+            r"\b(?:Rails\.logger|Logger\.new|SemanticLogger|(?:["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
+            + r"]*)?logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(puts|print|p|pp|warn)\b"),
+        # #9331 (family validity, cause: the rule counts another construct): bare `\bp\b` / `\bprint\b` / `\bwarn\b` matched a block
+        # parameter (`{ |p| ... }`), `p.name`, `logger.warn` (a framework call: telemetry's), a `def puts` override and a word in a
+        # string. Count the Kernel call form only: no receiver, not a `def`, and called with `(` or an argument. The console
+        # objects `$stdout` / `$stderr` / `STDOUT` / `STDERR` are the console themselves; any other receiver is a writer.
+        "debug_prints": re.compile(
+            r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|putc|pp|p|warn)\b"
+            r"(?=\(|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
+            r"|\$std(?:out|err)\.(?:puts|print|printf|write)\b|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write)\b"
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
@@ -409,10 +436,25 @@ DEFINITION: dict[str, Any] = {
         # its own bare `exit` alternative), there's no bare `exit` here
         # to save it. Never matched.
         "panics_and_aborts": re.compile(r"\b(?:raise|fail|abort)\b|\bexit!"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\bsleep\b\s*[0-9.]+"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #9331 (family validity, cause: a missing form): Kernel#sleep is the pause whatever its argument, so `sleep(timeout)`,
+        # `sleep delay` and `Kernel.sleep 1` count, not only a numeric literal. A `def sleep`, `sleep = x`, a `:sleep` symbol,
+        # a `sleep:` key, `obj.sleep` and `sleep_time` are not the call.
+        "thread_sleeps": re.compile(
+            r"\bKernel\.sleep\b"
+            r"|(?<![\w.@$:])(?<!def[ \t])sleep(?:\(|[ \t]+(?![=:]|do\b)[\w\"'(@$:.\[-])"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"\^|(?<![=!])~"),
+        # #9331 (family validity, cause: the rule counts another construct): a bare `\^` matched the anchor of a regex literal
+        # (`/^foo/`, `[^a]`), and `~` the squiggly heredoc `<<~EOS`. Count an operator between operands: `^`, `&`, `|` with an
+        # operand before and a space after (so a block parameter `|x|`, `&block`, `&.`, `&&`, `||` are out), `<<` / `>>` shifts
+        # with a number operand or a `>>`, the op-assignments `^= &= |= <<= >>=`, and the unary complement `~x`.
+        "bitwise_ops": re.compile(
+            r"(?<=[\w)\]])[ \t]+[\^&|](?![&|=.:\w(\[@$])[ \t]+(?=[\w(\[@$:!-])"
+            r"|(?<![|&])[\^&|<>]{1,2}=(?!=)(?<=[ \t][\^&|]=)|(?<=[ \t])(?:<<|>>)=(?=[ \t])"
+            r"|\b\d[\w]*[ \t]*(?:<<|>>)(?![<>=~-])|(?<=[\w)\]])[ \t]+(?:<<|>>)[ \t]+\d|(?<=[\w)\]])[ \t]+>>[ \t]+(?=[\w(@$:])"
+            r"|(?<![\w=!<~\"'/\\:.-])~(?=[\w(@$])"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mutex|lock|synchronized|Semaphore|Monitor|Atomic["
@@ -442,15 +484,27 @@ DEFINITION: dict[str, Any] = {
         # identifiers and definitions out.
         "auth_middleware": re.compile(
             r"\bbefore_action[ \t]+:authenticate_[" + ID_CONTINUE + r"]+!?"
-            r"|\bauthenticate_[" + ID_CONTINUE + r"]+!"
+            r"|(?<!def )(?<!def\t)(?<!self\.)\bauthenticate_[" + ID_CONTINUE + r"]+!"
             r"|\buser_signed_in\?"
             r"|\bcan\?[ \t]*\(?[ \t]*:"
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
         ),
         "serialization_parsing": re.compile(r"\b(JSON\.parse|YAML\.load|Marshal\.load|Nokogiri::(?:XML|HTML))\b"),
-        "regex_execution": re.compile(r"\b(Regexp\.new)\b|\.(match|scan|gsub|sub)\b|=~"),
-        "time_date_logic": re.compile(r"\b(Time\.now|Date\.today|DateTime\.now|sleep)\b"),
+        # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
+        # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
+        "regex_execution": re.compile(
+            r"\bRegexp\.(?:new|compile|union)\b|\.(?:match|scan|gsub|sub)\b|[=!]~"
+            r"|(?:[(\[,=~]|\b(?:when|if|unless|return))[ \t]*/(?![ \t=*/])[^/\n]+/[imxounse]*"
+            r"|%r(?=[{(\[<|!/])"
+        ),
+        # #9331: `sleep` is not a clock value (time_date_logic contract; thread_sleeps owns it). Count a call on the stdlib calendar
+        # classes (Time.now / at / parse / mktime, Date.today / parse, DateTime.*), the monotonic clock, Benchmark, and the
+        # formatting calls strftime / iso8601 / httpdate / rfc2822 / xmlschema.
+        "time_date_logic": re.compile(
+            r"\b(?:Time|Date|DateTime)\.[a-z_]|\bProcess\.clock_gettime\b|\bBenchmark\.[a-z_]"
+            r"|\.(?:strftime|iso8601|httpdate|rfc2822|xmlschema)\b"
+        ),
         # BUG FIX: `system\s*\(` ends on `(` and `%x\{` both starts and
         # ends on non-word characters (`%` / `{`) -- the shared \b
         # boundaries could never fire for either. Neither ever matched.

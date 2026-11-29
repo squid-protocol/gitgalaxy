@@ -84,7 +84,7 @@ DEFINITION: dict[str, Any] = {
         # Decisions and jumps. EXCLUDES exit/abort (bailout_hits).
         "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded negation [^)]* to prevent ReDoS on massive param lists.
         "args": re.compile(
             # =====================================================================
@@ -141,7 +141,7 @@ DEFINITION: dict[str, Any] = {
             + r"])(?:[^)(]|\([^)]*\))*\))",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
         "structural_boundaries": re.compile(
             r"\b(struct|union|enum|typedef|return|break|continue|void|restrict|auto|bool|true|false|_BitInt|alignas|alignof)\b"
@@ -227,7 +227,7 @@ DEFINITION: dict[str, Any] = {
             # it also double-counted with `pointers`.
             r"\b(assert|static_assert|_Static_assert|snprintf|strncat|strncpy|calloc|nullptr|unreachable|ckd_add|ckd_sub|ckd_mul)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Dangerous legacy functions and raw void manipulation.
         "safety_bypasses": re.compile(
             r"\b(strcpy|strcat|sprintf|gets|alloca)\b|\(["
@@ -250,6 +250,10 @@ DEFINITION: dict[str, Any] = {
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
+            # #8868 libc/POSIX transfer calls the contract names (close stays cleanup's, C2); member calls
+            # (`x.fgets(`, `p->mmap(`) and longer names (`myfgets(`) stay out.
+            r"|(?<![.>\w])(?:fgets|fputs|fgetc|fputc|getline|getdelim|mmap|pread|pwrite"
+            r"|recvfrom|sendto|recvmsg|sendmsg)[ \t]{0,4}\("
             # #8016 kernel / BSD vocabulary: MMIO, port I/O, user copies, bus_space.
             r"|\b(?:(?:read|write)[bwlq](?:_relaxed)?|io(?:read|write)(?:8|16|32|64)(?:be)?"
             r"|(?:in|out)[bwl]|copy_(?:to|from)_user|__copy_(?:to|from)_user"
@@ -421,8 +425,10 @@ DEFINITION: dict[str, Any] = {
             r"^#\s*define\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*\([^)]*\)|\bgoto\b", re.M
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r'^[ \t]*#[ \t]*(?:include|embed)\s*[<"][^>"]+[>"]', re.M),
-        "_dependency_capture": re.compile(r'^[ \t]*#[ \t\n]*(?:include|embed)[ \t\n]*[<"]([^>"]+)[>"]', re.M),
+        "import": re.compile(r'^[ \t]*#[ \t]*(?:include_next|include|embed)\s*[<"][^>"]+[>"]', re.M),
+        "_dependency_capture": re.compile(
+            r'^[ \t]*#[ \t\n]*(?:include_next|include|embed)[ \t\n]*[<"]([^>"]+)[>"]', re.M
+        ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 the copyright notice and the license's own prose out (51 -> 0 on the crucible); \author, keyed lines, Xcode's dated `Created by` in
         "ownership": re.compile(
@@ -440,7 +446,11 @@ DEFINITION: dict[str, Any] = {
         # same ReDoS shape already found and fixed independently in
         # embedded_python, css, tcl, matlab, scheme, typescript, and
         # rust earlier in this epic. Bounded both quantifiers.
-        "spec_exposure": re.compile(r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
+        # #8862: a tag is `[spec` / `[audit` as a whole word; `[SPECIAL_X]`, `[spec, ret]` and `[Spec=%v]` are code or
+        # log text the second (code-stream) pass also reads, not a traceability tag.
+        "spec_exposure": re.compile(
+            r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
+        ),
         # 31. ssr_boundaries (Server-Side Rendering)
         "ssr_boundaries": re.compile(r"\b(FCGI_Accept|khttp_parse|MHD_start_daemon|facil\.io)\b"),
         # 32. events (Event Emitters / Pub-Sub)
@@ -481,7 +491,14 @@ DEFINITION: dict[str, Any] = {
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(r"\b(?:syslog|openlog|log_info|log_error|log_warn|log_debug|vsyslog)\b"),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(printf|fprintf|vprintf|puts|putchar|perror)\b"),
+        # #9334: the contract is text for a developer on the console. `printf`/`puts`/`putchar`/`perror` always write to
+        # stdout/stderr; the stream-addressed writers (`fprintf(out, ...)`, `fputs(s, fp)`) count only when the stream is
+        # `stdout` or `stderr`. Output to a file or writer is not a debug print.
+        "debug_prints": re.compile(
+            r"\b(?:printf|vprintf|puts|putchar|perror)\b"
+            r"|\b(?:fprintf|vfprintf)[ \t]*\([ \t]*std(?:out|err)\b"
+            r"|\b(?:fputs|fputc|putc)[ \t]*\([^;\n]{0,160}?,[ \t]*std(?:out|err)[ \t]*\)"
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
             # =====================================================================
@@ -490,16 +507,34 @@ DEFINITION: dict[str, Any] = {
             # is spaced asterisks like `(int * * *)`. Flattened to strictly linear
             # `[ \t\n]*(?:\*[ \t\n]*)*` to prevent any overlapping whitespace matching.
             # =====================================================================
-            r"\(\s*(?:int|float|double|char|bool|long|short|unsigned|signed|void)[ \t\n]*(?:\*[ \t\n]*)*\)\s*["
-            + ID_START
-            + r"]"
+            # #9433: a parameter list `f(void) __THROW` / `f (int) __attribute__((x))` is a declarator, not a cast: the `(`
+            # may not follow an identifier (none or one space), except after the keywords that take an expression.
+            r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+            # #9469: a multi-word type (`unsigned char`, `long long`), a standard typedef (`size_t`, `uint8_t`) and an
+            # operand that starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
+            r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
+            r"|(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
+            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(abort|exit|_Exit|quick_exit|return\s+-1)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);
+        # `_exit` is the async-signal-safe exit, which `\bexit\b` cannot see (`_` is a word character).
+        # #9334: call form only (the contract's "in statement or call form"): a parameter or field named `exit`, or the word
+        # `abort` inside a string ("abort-current-continuation"), is not an abort; a member call (`x.abort()`) is not
+        # the libc one.
+        "panics_and_aborts": re.compile(r"(?<![.>\w])(?:abort|exit|_exit|_Exit|quick_exit)[ \t]*\("),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep|thrd_sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|&=|\|=|\^="),
+        # #9334: binary `&` and `|` count in operator position (after an operand: a non-keyword word or number, `]`, or `)`),
+        # never `&&`/`||`, a compound `&=`/`|=` (the arms below), or an address-of (`return &x`, `f(a, &b)`, `= &c`,
+        # a cast then `&x`: `)` needs a space after the `&`).
+        "bitwise_ops": re.compile(
+            r"<<|>>|\^|(?<![=!])~|<<=|>>=|&=|\|=|\^="
+            r"|\b(?!(?:return|sizeof|case|goto|else|do)\b)\w+[ \t]*(?:&(?![&=])|\|(?![|=]))"
+            r"|\][ \t]*(?:&(?![&=])|\|(?![|=]))"
+            r"|\)[ \t]*(?:&(?![&=])[ \t]|\|(?![|=]))"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mtx_lock|mtx_unlock|pthread_mutex_lock|atomic_flag_test_and_set|atomic_store)\b"
@@ -509,7 +544,7 @@ DEFINITION: dict[str, Any] = {
             r"|sx_[xs]?(?:un)?lock|rw_(?:r|w)?(?:un)?lock|EnterCriticalSection|LeaveCriticalSection"
             r"|(?:Acquire|Release)SRWLock\w+|Interlocked\w+)\s*\("
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(const|constexpr|alignas|restrict)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
@@ -538,7 +573,12 @@ DEFINITION: dict[str, Any] = {
         ),
         "serialization_parsing": re.compile(r"\b(cJSON_Parse|json_loads|xmlReadMemory|xmlParseFile|jansson)\b"),
         "regex_execution": re.compile(r"\b(regcomp|regexec|regfree)\b"),
-        "time_date_logic": re.compile(r"\b(time_t|clock_gettime|gettimeofday|localtime_r?|strftime)\b"),
+        "time_date_logic": re.compile(
+            # #9334: call-anchored (contract: "at its invocation"). A bare `time_t` declaration or cast is a type, not
+            # a clock computation (28 of redis's 30 over-counted functions); the call that fills it (`time(`) counts
+            r"(?<![.>\w])(?:clock_gettime|gettimeofday|(?:local|gm)time(?:_r)?|strftime|strptime|difftime|mktime"
+            r"|timegm|ctime(?:_r)?|asctime(?:_r)?|time|clock)\s*\("
+        ),
         "ipc_rpc_bridges": re.compile(r"\b(fork|pipe|shmget|shmat|mmap|socket|bind|listen|accept)\b"),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation form -- a sysfs/registry/conf-file write is ordinary

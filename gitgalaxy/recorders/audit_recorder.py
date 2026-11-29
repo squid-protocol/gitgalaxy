@@ -506,12 +506,13 @@ class AuditRecorder:
         # gitgalaxy#2991: canonical new-name -> legacy risk_* mapping, bound
         # here for parity with the other 4 definition sites. Deliberately NOT
         # used to change any EXPOSURE_LABELS/FRIENDLY_MAP-derived string below
-        # -- this recorder's JSON ("Average Risk Exposures", "Vulnerability &
-        # Risk Exposures", ...) is exactly what tests/golden_master_audit.json
-        # and tests/golden_master_zero_dep_audit.json bless byte-for-byte
-        # (see tests/test_golden_crucible.py); changing these label strings
-        # would fail the golden-crucible regression test without a deliberate,
-        # separate golden-master regen this PR does not perform.
+        # -- this recorder's risk-exposure labels ("Average Risk Exposures",
+        # "Vulnerability & Risk Exposures", ...) are blessed byte-for-byte by the
+        # tests/golden_master_audit/ and tests/golden_master_zero_dep_audit/
+        # fixtures (directories of per-section JSON parts); a change to them
+        # needs a deliberate golden re-bless. Signal-count labels are different:
+        # since gitgalaxy#8009 they are display names via
+        # config.signal_display_name() (see the call sites below).
         self.VECTOR_NAMES = schemas.get("VECTOR_NAMES", {})
 
         # PERFORMANCE OPTIMIZATION: Pre-cache all labels to avoid regex overhead on the hot path
@@ -775,7 +776,10 @@ class AuditRecorder:
             # #2813: section 7 below carries raw counts; the proximity-weighted figure
             # each of those counts used to carry is shown here, beside its tally.
             for key, val in (telemetry.get("weighted_signals") or {}).items():
-                formatted_mitigations[f"{self.format_label(key)} (Weighted View)"] = val
+                # gitgalaxy#8009: a signal is named by its display name (as the brief's weighted view is).
+                shown = config.signal_display_name(key)
+                label = shown if shown != key else self.format_label(key)
+                formatted_mitigations[f"{label} (Weighted View)"] = val
 
             # Assemble the individual artifact profile
             file_profile = {
@@ -829,7 +833,10 @@ class AuditRecorder:
                         "Is Public": int(func.get("is_public", False)),
                         "Is Documented": int(func.get("is_documented", False)),
                         "Has Header Comment": int(func.get("has_header_comment", False)),
-                        "Reflection Hits": func.get("hit_vector", {}).get("reflection_metaprogramming", 0),
+                        # gitgalaxy#8009: named by the signal's display name, not "Reflection".
+                        f"{config.signal_display_name('reflection_metaprogramming')} Hits": func.get(
+                            "hit_vector", {}
+                        ).get("reflection_metaprogramming", 0),
                     }
                     for func in file_data.get("functions", [])
                     # #4110: the same population as the DB's function_data.

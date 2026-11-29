@@ -67,6 +67,9 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 INIT_LIST_QUALIFIER = "<init>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
 C_STATIC_SHAPE = "static"
+# #9327: the `def_shape` of a C/C++ unit written `MACRO(arg) {` where the repo `#define` pastes `arg` into the symbol
+# (`TEST_IMPL(kill)` -> `run_test_kill`): named for `arg`, but no call of that name reaches it
+C_MACRO_NAMED_SHAPE = "macro"
 # #8161 (PR 5): the `def_shape` of a Kotlin extension function (`fun T.f()`: free, yet reached through a receiver) and a C# extension method
 EXTENSION_SHAPE = "extension"
 
@@ -871,14 +874,19 @@ def _rank(src_parts: tuple[str, ...], d: "_Definition") -> tuple[int, int]:
 
 class _Definition:
     __slots__ = (
+        "arg0_kind",
         "arity",
+        "char_width",
         "dir",
+        "ext_receiver",
+        "is_const",
         "kind",
         "line",
         "max_arity",
         "min_arity",
         "name",
         "owner_key",
+        "param_names",
         "params",
         "parts",
         "path",
@@ -903,7 +911,12 @@ class _Definition:
         arity: int | None = None,
         pkg: str | None = None,
         params: list[str] | None = None,
+        param_names: list[str] | None = None,
         return_type: str | None = None,
+        ext_receiver: str | None = None,
+        is_const: bool = False,
+        char_width: str | None = None,
+        arg0_kind: str | None = None,
     ) -> None:
         self.path = path
         self.dir = dir_
@@ -921,10 +934,19 @@ class _Definition:
         self.arity = arity
         # #8161 (J1): the declared parameter types (java_arg_types), None when unread
         self.params = params
+        self.param_names = param_names
         # #8161 (Y2): a Python `@property` / `@cached_property` getter: reading the attribute runs it
         self.prop = False
         # Declared return class name on the function header (for cross-function receiver typing)
         self.return_type = return_type
+        # Kotlin extension function receiver type (`fun ArrayType.descriptor(...)` -> `"ArrayType"`)
+        self.ext_receiver = ext_receiver
+        # C++ `const`-qualified member function (`auto data() const -> const T*`)
+        self.is_const = is_const
+        # C++ narrow vs wide character parameter overload tag (`"narrow"` | `"wide"`)
+        self.char_width = char_width
+        # C++ first-parameter kind tag (`"str"` | `"non_str"` | `"compiled"`)
+        self.arg0_kind = arg0_kind
         # #8161 (P5): the counts a call may pass (C++ defaults widen the fewest; a variadic has no most)
         self.min_arity: int | None = arity
         self.max_arity: int | None = arity
@@ -939,7 +961,7 @@ class _Definition:
 class _Set:
     """One filtered candidate list with the lookups the ladder needs, built once."""
 
-    __slots__ = ("_prefix", "by_dir", "by_path", "defs", "n_paths", "owners")
+    __slots__ = ("_prefix", "by_dir", "by_path", "defs", "dup_paths", "n_paths", "owners")
 
     def __init__(self, defs: list[_Definition], signatures: tuple[_Definition, ...] = ()) -> None:
         self.defs = defs
@@ -950,6 +972,8 @@ class _Set:
         # counts too: a receiver may be that type, so it is one more candidate
         # class, though never a target itself.
         self.owners: dict[str, set[str | None]] = {}
+        # paths holding the name more than once (C `#if` / `#else` variants of one function)
+        self.dup_paths: set[str] = set()
         for d in signatures:
             self.owners.setdefault(d.path, set()).add(d.owner_key)
         for d in defs:
@@ -957,6 +981,8 @@ class _Set:
             if d.path not in self.by_path:
                 self.by_path[d.path] = d
                 self.by_dir.setdefault(d.pkg, []).append(d)
+            elif d.kind == "function":
+                self.dup_paths.add(d.path)
         self.n_paths = len(self.by_path)
         self._prefix: dict[tuple[str, ...], list[_Definition]] | None = None
 
@@ -1063,6 +1089,10 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                 # #7170: a COBOL main line is named after its program but entered at the
                 # program's start, never PERFORMed or called by that name: a caller, not a target.
                 continue
+            if shape == C_MACRO_NAMED_SHAPE:
+                # #9327: `TEST_IMPL(kill) {` is `run_test_kill`: libc's `kill(...)` is not a call of it, and a
+                # `kill` helper in the same file is not a recursion through it. A caller, never a target.
+                continue
             name = str(func.get("name") or "")
             leaf, prefix = _leaf(name)
             if not leaf:
@@ -1102,7 +1132,16 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                 int(func.get("args", 0) or 0),
                 pkg=pkg,
                 params=func.get("param_types"),
+                param_names=func.get("param_names"),
                 return_type=func.get("return_type"),
+                ext_receiver=(
+                    (func.get("calls_out_receiver_types") or {}).get("this")
+                    if lang == "kotlin" and shape == EXTENSION_SHAPE
+                    else None
+                ),
+                is_const=bool(func.get("is_const_method")) if lang == "cpp" else False,
+                char_width=func.get("cpp_char_width") if lang == "cpp" else None,
+                arg0_kind=func.get("cpp_arg0_kind") if lang == "cpp" else None,
             )
             definition.prop = bool(_PROPERTY_DECORATORS.intersection(func.get("decorated_by") or ()))
             rng = func.get("arity_range")
@@ -1141,14 +1180,17 @@ _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
 _CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c"})
 
 
-def _constructor_of(index: dict[tuple[str, str], "_Bucket"], cls: _Definition, lang: str) -> _Definition | None:
+def _constructor_of(
+    index: dict[tuple[str, str], "_Bucket"],
+    cls: _Definition,
+    lang: str,
+    imports: dict[str, set[str]] | None = None,
+) -> _Definition | None:
     """The constructor method of class definition `cls`, if the scan extracted one.
 
     One in the class's own file, else one beside it with the same stem (a C++
-    `foo.h` class, its `Foo::Foo` in `foo.cpp`). Owner keys are bare class
-    names, so a constructor anywhere else may belong to another class of the
-    same name and is never taken. None when the class has no constructor of
-    its own (an inherited or implicit one): the call keeps the class.
+    `foo.h` class, its `Foo::Foo` in `foo.cpp`), or in C++ a same-stem `.cc`/`.cpp`
+    implementation file that `#include`s the class's header (`include/fmt/os.h` -> `src/os.cc`).
     """
     leaf = _leaf(cls.name)[0]
     names = _CONSTRUCTOR_NAMES.get(lang) or ((leaf,) if lang in _CLASS_NAMED_CONSTRUCTOR_LANGS else ())
@@ -1165,6 +1207,10 @@ def _constructor_of(index: dict[tuple[str, str], "_Bucket"], cls: _Definition, l
         for d in defs:
             if d.dir == cls.dir and d.stem == cls.stem:
                 return d
+        if lang == "cpp" and imports:
+            for d in defs:
+                if d.stem == cls.stem and cls.path in imports.get(d.path, ()):
+                    return d
     return None
 
 
@@ -1222,6 +1268,10 @@ _NOT_A_TYPE = frozenset({"return", "typedef", "using", "delete", "goto", "case",
 _COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 
 
+_CPP_WRAPPER_TYPES = frozenset({"unique_ptr", "shared_ptr", "weak_ptr", "optional", "expected"})
+_CPP_WRAPPER_ARG = re.compile(r"\s*<\s*(?:const\s+)?(?:typename\s+)?(" + _UQID + r")")
+
+
 def class_alias_names(texts: Any) -> frozenset[str]:
     """#6266: the names that alias a class the texts declare (`Base` of `typedef Private<P> Base;`), over C++ sources."""
     return class_alias_tables(("", t) for t in texts)[0]
@@ -1243,7 +1293,13 @@ def class_alias_tables_full(sources: Any) -> tuple[frozenset[str], dict[str, fro
             aliases.add(pair)
             by_path.setdefault(path, set()).add(pair)
         for m in _TYPE_ALIAS_DECL.finditer(clean):
-            type_aliases.add((m.group(2) or m.group(3), (m.group(1) or m.group(4)).rsplit("::", 1)[-1]))
+            alias_name = m.group(2) or m.group(3)
+            target = (m.group(1) or m.group(4)).rsplit("::", 1)[-1]
+            if target in _CPP_WRAPPER_TYPES and m.group(4):
+                wm = _CPP_WRAPPER_ARG.match(clean, m.end())
+                if wm is not None:
+                    target = wm.group(1).rsplit("::", 1)[-1]
+            type_aliases.add((alias_name, target))
         fields.update(
             m.group(2) for m in _FIELD_DECL.finditer(_ALIAS_DECL.sub(" ", clean)) if m.group(1) not in _NOT_A_TYPE
         )
@@ -1413,6 +1469,28 @@ def _parent_names(raw: Any) -> list[str]:
     return [_leaf(m.group(0))[0] for m in heads if m and m.group(0) not in _PARENT_LIST_KEYWORDS]
 
 
+def _qualified_parent_pairs(raw: Any) -> list[tuple[str, str]]:
+    """Extract `(outer, inner)` pairs from qualified parent entries like `Annotatable.Builder<Builder>`."""
+    text = str(raw)
+    for _ in range(8):
+        stripped = _PARENT_TYPE_ARGS.sub("", text)
+        if stripped == text:
+            break
+        text = stripped
+    out: list[tuple[str, str]] = []
+    for part in re.split(r"[,\s]+", text):
+        if not part or "=" in part:
+            continue
+        m = _PARENT_NAME.match(part)
+        if not m or m.group(0) in _PARENT_LIST_KEYWORDS:
+            continue
+        tok = m.group(0)
+        if "." in tok:
+            outer, inner = tok.rsplit(".", 1)
+            out.append((outer.rsplit(".", 1)[-1], inner))
+    return out
+
+
 def _ancestry(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], set[str]]:
     """(link group, class key) -> the names it inherits from, directly."""
     parents: dict[tuple[str, str], set[str]] = {}
@@ -1545,6 +1623,7 @@ class _File:
         "path",
         "pkg",
         "rust",
+        "super_stems",
     )
 
     def __init__(
@@ -1557,6 +1636,7 @@ class _File:
         includes: set[str] | None = None,
     ) -> None:
         self.path = path
+        self.super_stems: dict[str, set[str]] = {}
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -1669,6 +1749,11 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
         return _visible_receiver(cset, caller, cache)
     own = cset.by_path.get(caller.path)
     if own is not None:
+        # a C file defining one name twice does it under `#if` / `#else`; which body a build links is the
+        # preprocessor's call (libuv thread.c keeps the real one first, uv-common.c the fallback last), so a
+        # name with no way to pick is a tie, not a confident edge
+        if caller.lang in VARIANT_LANGS and caller.path in cset.dup_paths:
+            return "tie", None
         return "file", own
     if caller.imported:
         hit = _nearest_imported(cset, caller, cache)
@@ -2023,6 +2108,11 @@ def _resolve_one(
             return "unseen", d  # #3443: the only definition, but not one this caller can see
         if step == "unique" and d is not None and _in_test_dir(d.path) and not _in_test_dir(caller.path):
             return "unseen", d  # production code never links to a test-only definition
+        if step == "none" and qualifier == "" and caller.lang == "kotlin":
+            # Kotlin `import pkg.ObjectName.fn` lets a singleton `object` / companion method be called bare.
+            imp_methods = [m for p, m in bucket.methods.by_path.items() if p in caller.imported]
+            if len(imp_methods) == 1:
+                return "import", imp_methods[0]
         return step, d
 
     if caller.lang in _PATH_QUALIFIED_LANGS and qualifier is not None and qualifier.startswith("::"):
@@ -2048,6 +2138,19 @@ def _resolve_one(
             d = owned(owner_key)
             if d is not None:
                 return "class", d
+        if lineage and caller.super_stems:
+            stems = caller.super_stems.get(lineage[0])
+            if stems:
+                hits = [
+                    d
+                    for d in by_owner.get(lineage[0], ())
+                    if d.path != caller.path and _key(d.stem, caller.lang) in stems
+                ]
+                if hits:
+                    visible = [d for d in hits if d.path in caller.imported or d.pkg == caller.pkg]
+                    pool = visible or hits
+                    if len({d.path for d in pool}) == 1 and (caller.lang != "kotlin" or len(pool) == 1):
+                        return "class", pool[0]
         return "none", None
     if typed and qualifier in typed and not ns:
         # The receiver's class is known from this function (`app = FastAPI()`):
@@ -2110,10 +2213,12 @@ def _resolve_one(
     if qualifier in _BUILTIN_NAMESPACES.get(caller.lang, ()) and bucket.defs:
         return "none", None  # #3756: `Number.isFinite`, `JSON.parse`: the global, not a repo method
     if ns:
-        # only a free function the caller can see: `std::move(x)` must not reach a repo `move` elsewhere
+        # only a free function the caller can see: `std::move(x)` must not reach a repo `move` elsewhere,
+        # nor may a namespace-qualified call (`fmt::scan`) fall through to a class method (`scanner::scan`).
         step, d = _ladder(bucket.free, caller, True, cache)
         if step in ("file", "import"):
             return step, d
+        return "none", None
     cset = bucket.methods
     step, d = _ladder(cset, caller, True, cache)
     if (
@@ -2238,6 +2343,7 @@ def _choose_overloads(
                     lang,
                     subtype,
                     [d.min_arity if d.min_arity is not None else len(d.params or ()) for d in match],
+                    [d.param_names for d in match],
                 )
                 for t in sites
             ]
@@ -2246,7 +2352,12 @@ def _choose_overloads(
         if not sites or any(k is None for k in chosen):
             if lang == "cpp":
                 exact = _arity_matches(overloads, n)
-                if len(exact) == 1:
+                if len(exact) == 1 and (
+                    exact[0].max_arity is not None
+                    or not any(
+                        d is not exact[0] and d.max_arity is None and d.arity is not None and d.arity < n for d in match
+                    )
+                ):
                     if exact[0] not in picked:
                         picked.append(exact[0])
                     continue
@@ -2306,6 +2417,24 @@ def _apply_declared_arities(index: dict[tuple[str, str], "_Bucket"], parsed_file
                     continue
                 for d in bucket.defs:
                     if d.kind != "function" or d.owner_key != owner:
+                        continue
+                    for fewest, most, count in ranges:
+                        if d.arity == count:
+                            d.min_arity = min(int(fewest), d.min_arity if d.min_arity is not None else int(fewest))
+                            if most is None:
+                                d.max_arity = None
+        free_declared = f.get("free_func_arities") or {}
+        if free_declared and lang == "cpp":
+            hdr_path = str(f.get("path") or "")
+            hdr_stem = _stem(hdr_path)
+            for fname, ranges in free_declared.items():
+                bucket = index.get((group, _key(fname, lang)))
+                if bucket is None:
+                    continue
+                for d in bucket.defs:
+                    if d.kind != "function" or d.owner_key:
+                        continue
+                    if d.path != hdr_path and d.stem != hdr_stem:
                         continue
                     for fewest, most, count in ranges:
                         if d.arity == count:
@@ -2486,12 +2615,13 @@ def _resolve_call_return_type(
     typed: dict[str, list[str]],
     typed_scope: dict[str, set[str]],
     static_memo: dict[tuple[int, str], _Bucket],
+    class_alias_targets: dict[str, str] | None = None,
 ) -> tuple[list[str], set[str] | None] | None:
     """Resolve a call expression or chain (`get_store()`, `svc.get_store()`) to `(return_lineage, scope_files)`."""
     if not expr:
         return None
     segments = [s for s in expr.split(".") if s]
-    if not segments or len(segments) > 4:
+    if not segments or len(segments) > 6:
         return None
 
     def _step(
@@ -2501,11 +2631,20 @@ def _resolve_call_return_type(
         st, d = _resolve_one(bkt, caller, lineage, qual, cache, step_typed, step_scope)
         if RESOLUTION_OF_STEP.get(st) not in CONFIDENT_RESOLUTIONS or d is None or not d.return_type:
             return None
-        if not _is_class(index, group, d.return_type, lang):
+        ret_raw = d.return_type
+        if "." in ret_raw:
+            outer, _, inner = ret_raw.rpartition(".")
+            outer_files = caller.class_files.get(_key(outer, lang), set())
+            if outer_files and _is_class(index, group, inner, lang):
+                return _lineage(inner, group, lang, parents), outer_files
+            ret_raw = inner
+        if lang == "cpp" and class_alias_targets:
+            ret_raw = class_alias_targets.get(ret_raw, ret_raw)
+        if not _is_class(index, group, ret_raw, lang):
             return None
-        ret_lin = _lineage(d.return_type, group, lang, parents)
-        ret_key = _key(d.return_type, lang)
-        # If multiple files define `d.return_type` (e.g. Kotlin's nested `Builder`), scope to `d.path`
+        ret_lin = _lineage(ret_raw, group, lang, parents)
+        ret_key = _key(ret_raw, lang)
+        # If multiple files define `ret_raw` (e.g. Kotlin's nested `Builder`), scope to `d.path`
         files = caller.class_files.get(ret_key, set())
         scope = {d.path} if len(files) > 1 and d.path in files else None
         return ret_lin, scope
@@ -2532,7 +2671,7 @@ def _resolve_call_return_type(
     for idx, seg in enumerate(segments[1:], start=1):
         is_last = idx == len(segments) - 1
         if not seg.endswith("()") and not is_last:
-            if idx == 1 and first in _SELF_RECEIVERS and f"{first}.{seg}" in typed:
+            if idx == 1 and (first in _SELF_RECEIVERS or lang == "cpp") and f"{first}.{seg}" in typed:
                 cur_lineage = typed[f"{first}.{seg}"]
                 cur_scope = typed_scope.get(f"{first}.{seg}")
                 continue
@@ -2543,12 +2682,101 @@ def _resolve_call_return_type(
             hit = _step("<chain>", callee_name, {**typed, "<chain>": cur_lineage}, next_scope)
         elif idx == 1:
             hit = _step(first, callee_name, typed, typed_scope)
+            if hit is None and lang == "cpp":
+                hit = _step("", callee_name, typed, typed_scope)
         else:
             return None
         if hit is None:
             return None
         cur_lineage, cur_scope = hit
     return (cur_lineage, cur_scope) if cur_lineage is not None else None
+
+
+def _resolve_call_return_name(
+    expr: str,
+    index: dict[tuple[str, str], _Bucket],
+    group: str,
+    lang: str,
+    caller: _File,
+    lineage: list[str],
+    cache: _Cache,
+    parents: dict[tuple[str, str], set[str]],
+    typed: dict[str, list[str]],
+    typed_scope: dict[str, set[str]],
+    static_memo: dict[tuple[int, str], _Bucket],
+) -> str | None:
+    """Resolve a call expression (`CodeBlock.of()`, `x.asTypeName()`) to its declared return class leaf name."""
+    if not expr:
+        return None
+    segments = [s for s in expr.split(".") if s]
+    if not segments or len(segments) > 6:
+        return None
+
+    def _step_raw(
+        qual: str, callee_name: str, step_typed: dict[str, list[str]], step_scope: dict[str, set[str]]
+    ) -> tuple[str, list[str], set[str] | None] | None:
+        bkt = _visible_statics(index.get((group, _key(callee_name, lang))), caller, static_memo)
+        st, d = _resolve_one(bkt, caller, lineage, qual, cache, step_typed, step_scope)
+        if RESOLUTION_OF_STEP.get(st) not in CONFIDENT_RESOLUTIONS or d is None or not d.return_type:
+            return None
+        # If multiple overloads exist at `d`, only trust `d.return_type` when all overloads agree on it.
+        ovs = _overloads(index, d, group, lang)
+        ret_raw = d.return_type
+        if len(ovs) > 1 and any((o.return_type or "").rsplit(".", 1)[-1] != ret_raw.rsplit(".", 1)[-1] for o in ovs):
+            return None
+        leaf = ret_raw.rsplit(".", 1)[-1]
+        if "." in ret_raw:
+            outer, _, inner = ret_raw.rpartition(".")
+            outer_files = caller.class_files.get(_key(outer, lang), set())
+            if outer_files and _is_class(index, group, inner, lang):
+                return inner, _lineage(inner, group, lang, parents), outer_files
+        if not _is_class(index, group, leaf, lang):
+            return leaf, [], None
+        ret_lin = _lineage(leaf, group, lang, parents)
+        files = caller.class_files.get(_key(leaf, lang), set())
+        scope = {d.path} if len(files) > 1 and d.path in files else None
+        return leaf, ret_lin, scope
+
+    if len(segments) == 1:
+        seg = segments[0]
+        hit = _step_raw("", seg[:-2] if seg.endswith("()") else seg, typed, typed_scope)
+        return hit[0] if hit else None
+
+    cur_name: str | None = None
+    cur_lineage: list[str] | None = None
+    cur_scope: set[str] | None = None
+    first = segments[0]
+    if first in _SELF_RECEIVERS and lineage:
+        cur_lineage = lineage
+    elif first in typed:
+        cur_lineage = typed[first]
+        cur_scope = typed_scope.get(first)
+    elif first.endswith("()"):
+        hit = _step_raw("", first[:-2], typed, typed_scope)
+        if hit is None or not hit[1]:
+            return None
+        cur_name, cur_lineage, cur_scope = hit
+
+    for idx, seg in enumerate(segments[1:], start=1):
+        is_last = idx == len(segments) - 1
+        if not seg.endswith("()") and not is_last:
+            if idx == 1 and (first in _SELF_RECEIVERS or lang == "cpp") and f"{first}.{seg}" in typed:
+                cur_lineage = typed[f"{first}.{seg}"]
+                cur_scope = typed_scope.get(f"{first}.{seg}")
+                continue
+            return None
+        callee_name = seg[:-2] if seg.endswith("()") else seg
+        if cur_lineage:
+            next_scope = {**typed_scope, "<chain>": cur_scope} if cur_scope is not None else typed_scope
+            hit = _step_raw("<chain>", callee_name, {**typed, "<chain>": cur_lineage}, next_scope)
+        elif idx == 1:
+            hit = _step_raw(first, callee_name, typed, typed_scope)
+        else:
+            return None
+        if hit is None:
+            return None
+        cur_name, cur_lineage, cur_scope = hit
+    return cur_name
 
 
 def resolve_calls(
@@ -2584,6 +2812,20 @@ def resolve_calls(
     """
     index = _index(parsed_files)
     _apply_declared_arities(index, parsed_files)
+    cpp_class_fields: dict[str, dict[str, str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "cpp":
+            continue
+        for cls in f.get("classes", []) or []:
+            cname = str(cls.get("name") or "")
+            ftypes = cls.get("field_types") or {}
+            if cname and ftypes:
+                ckey = _key(_leaf(cname)[0], "cpp")
+                bucket_f = cpp_class_fields.setdefault(ckey, {})
+                for fname, ftype in ftypes.items():
+                    if ftype and fname not in bucket_f:
+                        resolved_ft = (class_alias_targets or {}).get(str(ftype), str(ftype))
+                        bucket_f[fname] = resolved_ft
     parents = _ancestry(parsed_files)
     # proximity depends only on the caller's directory, so the nearest pick for
     # a candidate set is shared by every caller in that directory
@@ -2645,10 +2887,17 @@ def resolve_calls(
         caller.class_files = class_files
         lang_counts = by_lang.setdefault(lang, Counter())
         file_parents: dict[str, set[str]] = {}
+        super_stems: dict[str, set[str]] = {}
         for cls in f.get("classes", []) or []:
             if cls.get("name"):
+                cname_key = _key(str(cls["name"]), lang)
                 bases = {n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)}
-                file_parents.setdefault(_key(str(cls["name"]), lang), set()).update(_key(b, lang) for b in bases)
+                file_parents.setdefault(cname_key, set()).update(_key(b, lang) for b in bases)
+                for b in cls.get("inheritance", []) or []:
+                    for outer, inner in _qualified_parent_pairs(b):
+                        if _key(inner, lang) == cname_key:
+                            super_stems.setdefault(cname_key, set()).add(_key(outer, lang))
+        caller.super_stems = super_stems
         # A module's own receiver types (`app = FastAPI()` at top level) hold in
         # every function of the file that does not bind that name itself.
         module_types: dict[str, str] = {}
@@ -2691,6 +2940,12 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            if lang == "cpp" and cpp_class_fields and lineage:
+                # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.
+                for cls_key in lineage:
+                    for fname, ftype in (cpp_class_fields.get(cls_key) or {}).items():
+                        if fname not in receiver_types:
+                            receiver_types[fname] = ftype
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
             typed = {
@@ -2703,6 +2958,28 @@ def resolve_calls(
                     else _is_class(index, group, str(c), lang)
                 )
             }
+            if lang == "cpp" and cpp_class_fields:
+                # 1-hop C++ struct field chains (`pipe.read_end.descriptor()`, `pipe.read_end.fdopen().get()`).
+                dotted_quals = {q for qs in qualifier_map.values() for q in qs if q and "." in q and q not in typed}
+                for chs in (func.get("calls_out_expr_chains") or {}).values():
+                    for ch in chs:
+                        parts_ch = ch.split(".")
+                        if len(parts_ch) >= 3 and not parts_ch[0].endswith("()") and not parts_ch[1].endswith("()"):
+                            dotted_quals.add(f"{parts_ch[0]}.{parts_ch[1]}")
+                for dq in dotted_quals:
+                    base_q, _, fld_q = dq.partition(".")
+                    if "." in fld_q:
+                        continue
+                    base_lin = typed.get(base_q)
+                    if not base_lin:
+                        continue
+                    for cls_key in base_lin:
+                        ft = (cpp_class_fields.get(cls_key) or {}).get(fld_q)
+                        if ft and _is_class(index, group, ft, lang):
+                            typed[dq] = _lineage(ft, group, lang, parents)
+                            break
+            if lang == "kotlin" and "this" in typed:
+                lineage = list(dict.fromkeys((*lineage, *typed["this"])))
             typed_scope: dict[str, set[str]] = {}
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
@@ -2714,10 +2991,28 @@ def resolve_calls(
                     if files and _is_class(index, group, leaf, lang):
                         typed[q] = _lineage(leaf, group, lang, parents)
                         typed_scope[q] = files
+                elif lang in ("kotlin", "java", "csharp", "cpp") and c and "." in str(c):
+                    # Qualified nested class (`builder: TypeSpec.Builder`): scope `Inner` to `Outer`'s file(s).
+                    outer, _, inner = str(c).rpartition(".")
+                    outer_files = caller.class_files.get(_key(outer, lang))
+                    if outer_files and _is_class(index, group, inner, lang):
+                        typed[q] = _lineage(inner, group, lang, parents)
+                        typed_scope[q] = outer_files
                 elif c and q not in typed and not _is_class(index, group, str(c), lang):
                     # Cross-function return type: `x = get_store()` where `get_store` has `return_type = "Store"`
                     ret_hit = _resolve_call_return_type(
-                        str(c), index, group, lang, caller, lineage, cache, parents, typed, typed_scope, static_memo
+                        str(c),
+                        index,
+                        group,
+                        lang,
+                        caller,
+                        lineage,
+                        cache,
+                        parents,
+                        typed,
+                        typed_scope,
+                        static_memo,
+                        class_alias_targets,
                     )
                     if ret_hit is not None:
                         typed[q], ret_scope = ret_hit
@@ -2737,6 +3032,7 @@ def resolve_calls(
                         typed,
                         typed_scope,
                         static_memo,
+                        class_alias_targets,
                     )
                     if ret_hit is not None:
                         typed[q], ret_scope = ret_hit
@@ -2749,6 +3045,15 @@ def resolve_calls(
                 # #8161 (X5): `plus2()` after `import { add as plus2 }` is looked up as `add`
                 looked_up = renames.get(callee, callee) if kind == "call" else callee
                 bucket = _visible_statics(index.get((group, _key(str(looked_up), lang))), caller, static_memo)
+                if (
+                    lang == "cpp"
+                    and kind in ("call", "ctor")
+                    and class_alias_targets
+                    and (bucket is None or (kind == "ctor" and not any(d.kind == "class" for d in bucket.defs)))
+                ):
+                    alias_target = class_alias_targets.get(str(looked_up))
+                    if alias_target:
+                        bucket = _visible_statics(index.get((group, _key(alias_target, lang))), caller, static_memo)
                 quals = {
                     "call": qualifier_map,
                     "decorator": decorator_map,
@@ -2774,6 +3079,7 @@ def resolve_calls(
                     _kind: str = kind,
                     _group: str = group,
                     _lang: str = lang,
+                    _receiver_types: dict[str, str] = receiver_types,
                 ) -> tuple[str, _Definition | None, str | None]:
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
@@ -2790,6 +3096,7 @@ def resolve_calls(
                                 _typed,
                                 _typed_scope,
                                 static_memo,
+                                class_alias_targets,
                             )
                             if ch_hit is not None:
                                 ch_lineage, ch_scope = ch_hit
@@ -2809,6 +3116,31 @@ def resolve_calls(
                                     best = (st, d, "<expr>")
                         if best[1] is not None:
                             return best[0], best[1], best[2]
+                    if (
+                        _lang == "kotlin"
+                        and _kind == "call"
+                        and q
+                        and q != "<expr>"
+                        and q not in _typed
+                        and _bucket is not None
+                    ):
+                        ext_recv_t = str(_receiver_types.get(q) or "").rsplit(".", 1)[-1]
+                        if ext_recv_t:
+                            ext_defs = [
+                                d
+                                for d in _bucket.all.defs
+                                if d.shape == EXTENSION_SHAPE
+                                and d.ext_receiver == ext_recv_t
+                                and (d.path == _caller.path or d.path in _caller.imported or d.pkg == _caller.pkg)
+                            ]
+                            if ext_defs:
+                                same_f = [d for d in ext_defs if d.path == _caller.path]
+                                pick_ext = (
+                                    same_f[0]
+                                    if same_f
+                                    else (_nearest_of(ext_defs, _caller.parts) or min(ext_defs, key=lambda d: d.path))
+                                )
+                                return "typed", pick_ext, q
                     st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope)
                     return st, d, q
 
@@ -2817,25 +3149,30 @@ def resolve_calls(
                     alt_step, alt_dst, alt_used = _resolve_option(q)
                     if _RANK[alt_step] < _RANK[step]:
                         step, dst, used = alt_step, alt_dst, alt_used
-                if (
-                    lang in ("csharp", "kotlin")
-                    and kind == "call"
-                    and dst is not None
-                    and dst.shape != EXTENSION_SHAPE
-                    and used
-                    and (
-                        used in _CS_KEYWORD_TYPES
-                        or (
-                            used not in typed
-                            and receiver_types.get(used)
-                            and not _is_class(index, group, str(receiver_types[used]), lang)
+                if kind == "call" and dst is not None and dst.shape != EXTENSION_SHAPE and used and used not in typed:
+                    recv_t = str(receiver_types.get(used) or "")
+                    external_recv = False
+                    if lang in ("csharp", "kotlin"):
+                        # #8161 (PR 5): a receiver declared with a type the repo does not define (`BinaryReader _reader`,
+                        # `PropertyInfo p`) or a keyword type (`char.IsWhiteSpace`) is a library object: only an
+                        # extension method of the repo can answer it, never a repo method that shares the name.
+                        external_recv = used in _CS_KEYWORD_TYPES or (
+                            bool(recv_t) and not _is_class(index, group, recv_t, lang)
                         )
-                    )
-                ):
-                    # #8161 (PR 5): a receiver declared with a type the repo does not define (`BinaryReader _reader`,
-                    # `PropertyInfo p`) or a keyword type (`char.IsWhiteSpace`) is a library object: only an extension
-                    # method of the repo can answer it, never a repo method that shares the name
-                    step, dst = "none", None
+                    elif lang == "rust":
+                        external_recv = bool(recv_t) and len(recv_t) > 1 and not _is_class(index, group, recv_t, lang)
+                    elif lang == "java":
+                        external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                    elif lang == "cpp":
+                        external_recv = recv_t.startswith("std::")
+                    elif lang == "go":
+                        external_recv = (
+                            used not in caller.aliases
+                            and "." in recv_t
+                            and recv_t.partition(".")[0] not in caller.aliases
+                        )
+                    if external_recv:
+                        step, dst = "none", None
                 if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
                     continue  # a variable, a class, or a name the scope cannot see: no row
                 if kind in ("property", "reference") and dst is not None and dst.kind == "function":
@@ -2929,7 +3266,7 @@ def resolve_calls(
                 cls = None
                 if dst is not None and dst.kind == "class":
                     # A constructor call reaches the class's constructor method.
-                    ctor = _constructor_of(index, dst, lang)
+                    ctor = _constructor_of(index, dst, lang, imports=imports)
                     if ctor is not None:
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):
@@ -2952,16 +3289,162 @@ def resolve_calls(
                         else None
                     )
                     overloads = _overloads(index, dst, group, lang, visible_paths=vis, src_path=src_path)
+                    if (
+                        len(overloads) > 1
+                        and lang == "cpp"
+                        and kind == "call"
+                        and dst.owner_key
+                        and any(d.is_const for d in overloads)
+                        and any(not d.is_const for d in overloads)
+                    ):
+                        const_recvs = set(func.get("const_receivers") or ())
+                        recv_key = used or "this"
+                        const_match: list[_Definition] = []
+                        if recv_key in const_recvs:
+                            const_match = [d for d in overloads if d.is_const]
+                        elif recv_key in typed or (recv_key == "this" and not func.get("is_const_method")):
+                            const_match = [d for d in overloads if not d.is_const]
+                        if const_match:
+                            overloads = const_match
+                            if len(overloads) == 1:
+                                targets = [(step, overloads[0])]
+                    if len(overloads) > 1 and lang == "cpp" and kind == "call":
+                        cpp_arities = [int(a) for a in (func.get("calls_out_arities") or {}).get(callee) or []]
+                        if cpp_arities and all(any(d.fits(a) for d in overloads) for a in cpp_arities):
+                            arity_fits = [d for d in overloads if any(map(d.fits, cpp_arities))]
+                            if arity_fits:
+                                overloads = arity_fits
+                                if len(overloads) == 1:
+                                    targets = [
+                                        (
+                                            ("file" if overloads[0].path == src_path else "import")
+                                            if vis is not None
+                                            else step,
+                                            overloads[0],
+                                        )
+                                    ]
+                    if len(overloads) > 1 and lang == "cpp" and kind == "call":
+                        a0s = (func.get("calls_out_arg0_kinds") or {}).get(callee)
+                        if a0s and len(a0s) == 1:
+                            ak = a0s[0]
+                            if ak == "compiled_str" and any(d.arg0_kind == "compiled_str" for d in overloads):
+                                overloads = [d for d in overloads if d.arg0_kind == "compiled_str"]
+                                if len(overloads) == 1:
+                                    targets = [
+                                        (
+                                            ("file" if overloads[0].path == src_path else "import")
+                                            if vis is not None
+                                            else step,
+                                            overloads[0],
+                                        )
+                                    ]
+                            elif (
+                                ak == "str"
+                                and any(d.arg0_kind == "str" for d in overloads)
+                                and any(d.arg0_kind in ("non_str", "compiled_str", "compiled_fmt") for d in overloads)
+                            ):
+                                overloads = [d for d in overloads if d.arg0_kind == "str"]
+                                if len(overloads) == 1:
+                                    targets = [
+                                        (
+                                            ("file" if overloads[0].path == src_path else "import")
+                                            if vis is not None
+                                            else step,
+                                            overloads[0],
+                                        )
+                                    ]
+                    if len(overloads) > 1 and lang == "cpp" and kind == "call":
+                        cws = (func.get("calls_out_char_widths") or {}).get(callee)
+                        if cws and len(cws) == 1:
+                            cw = cws[0]
+                            excluded: tuple[str, ...] = ()
+                            if cw == "wchar" and any(d.char_width == "wchar" for d in overloads):
+                                excluded = ("narrow", "utf_wide")
+                            elif cw == "utf_wide" and any(d.char_width == "utf_wide" for d in overloads):
+                                excluded = ("narrow", "wchar")
+                            elif cw == "narrow" and any(d.char_width == "narrow" for d in overloads):
+                                excluded = ("wchar", "utf_wide")
+                            if excluded and any(d.char_width in excluded for d in overloads):
+                                narrowed = [d for d in overloads if d.char_width not in excluded]
+                                if narrowed:
+                                    overloads = narrowed
+                                    if len(overloads) == 1:
+                                        targets = [
+                                            (
+                                                ("file" if overloads[0].path == src_path else "import")
+                                                if vis is not None
+                                                else step,
+                                                overloads[0],
+                                            )
+                                        ]
+                    if (
+                        len(overloads) > 1
+                        and lang == "kotlin"
+                        and kind == "call"
+                        and len(options) == 1
+                        and all(d.ext_receiver for d in overloads)
+                    ):
+                        recv_key = used or "this"
+                        recv_t = str(receiver_types.get(recv_key) or "").rsplit(".", 1)[-1]
+                        if recv_t:
+                            ext_match = [d for d in overloads if d.ext_receiver == recv_t]
+                            if ext_match:
+                                overloads = ext_match
+                                if len(overloads) == 1:
+                                    targets = [(step, overloads[0])]
                     if len(overloads) > 1:
                         arities = (
                             list(dict.fromkeys(int(n) for _, n in ctor_forms.get(callee) or []))
                             if kind == "ctor"
                             else [int(a) for a in (func.get("calls_out_arities") or {}).get(callee) or []]
                         )
+                        raw_arg_types = (func.get("calls_out_arg_types") or {}).get(callee)
+                        if raw_arg_types and any(
+                            a.startswith("@") or "=@" in a for site_t in raw_arg_types for a in site_t
+                        ):
+                            resolved_arg_types: list[list[str]] = []
+                            for site_t in raw_arg_types:
+                                row_t: list[str] = []
+                                for a in site_t:
+                                    if a.startswith("@"):
+                                        rn = _resolve_call_return_name(
+                                            a[1:],
+                                            index,
+                                            group,
+                                            lang,
+                                            caller,
+                                            lineage,
+                                            cache,
+                                            parents,
+                                            typed,
+                                            typed_scope,
+                                            static_memo,
+                                        )
+                                        row_t.append(rn or "")
+                                    elif "=@" in a:
+                                        lbl, _, expr = a.partition("=@")
+                                        rn = _resolve_call_return_name(
+                                            expr,
+                                            index,
+                                            group,
+                                            lang,
+                                            caller,
+                                            lineage,
+                                            cache,
+                                            parents,
+                                            typed,
+                                            typed_scope,
+                                            static_memo,
+                                        )
+                                        row_t.append(f"{lbl}={rn or ''}")
+                                    else:
+                                        row_t.append(a)
+                                resolved_arg_types.append(row_t)
+                            raw_arg_types = resolved_arg_types
                         picked, ambiguous = _choose_overloads(
                             overloads,
                             arities,
-                            (func.get("calls_out_arg_types") or {}).get(callee),
+                            raw_arg_types,
                             _java_subtype(index, parents, group, lang),
                             lang,
                         )
@@ -2972,10 +3455,18 @@ def resolve_calls(
                         if ambiguous:
                             # #8161 (J2): the guess is an overload the call's argument count fits, when one does
                             fits = [d for d in [dst, *overloads] if d not in picked and any(map(d.fits, arities))]
-                            guess = fits[0] if fits else (dst if dst not in picked else overloads[0])
+                            non_self = [d for d in fits if not (d.path == src_path and d.line == caller_line)]
+                            pool = non_self or fits
+                            guess = pool[0] if pool else (dst if dst not in picked else overloads[0])
                             targets.append(("overload", guess))
                 for step, dst in targets:
-                    if dst is not None and dst.path == src_path and dst.line == caller_line and dst.name == caller_name:
+                    if (
+                        step != "overload"
+                        and dst is not None
+                        and dst.path == src_path
+                        and dst.line == caller_line
+                        and dst.name == caller_name
+                    ):
                         # recursion through a qualified name (`Foo::bar` calling `bar`); a bare call
                         # that reaches only the unit itself is not a call (#3327, #5628); only where the
                         # detector recorded the bare qualifier (a shell `md5` is a binary, not recursion);

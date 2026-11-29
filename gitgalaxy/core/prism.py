@@ -13,56 +13,66 @@ from typing import Any, TypedDict
 
 from gitgalaxy.core.cobol_source_format import blank_identification_area, blank_sequence_area, line_formats
 from gitgalaxy.standards.language_standards import COMPILED_HANDSHAKE_REGISTRY, LENS_CONFIG, PRISM_CONFIG
+from gitgalaxy.standards.language_standards._prism_c_family import (
+    C_FAMILY_QUIRKS,
+    REGEX_LITERAL_PATTERN,
+    CFamilyComments,
+)
+from gitgalaxy.standards.language_standards._prism_c_family import (
+    CPP_CHAR_LITERAL_PATTERN as CPP_CHAR_LITERAL_PATTERN,
+)
+from gitgalaxy.standards.language_standards._prism_c_family import (
+    CPP_DIGIT_SEPARATED_NUMBER_PATTERN as CPP_DIGIT_SEPARATED_NUMBER_PATTERN,
+)
+from gitgalaxy.standards.language_standards._prism_c_family import CPP_LANG_IDS as CPP_LANG_IDS
+from gitgalaxy.standards.language_standards._prism_c_family import (
+    CPP_LITERAL_MASK_PATTERN as CPP_LITERAL_MASK_PATTERN,
+)
+from gitgalaxy.standards.language_standards._prism_nested import NESTED_FAMILIES, NestedComments
+from gitgalaxy.standards.language_standards._prism_scripting import SCRIPTING_QUIRKS, ScriptingComments
 
 # ==============================================================================
 # GitGalaxy Phase 2: Payload & Surface Splitter (The Prism)
 # Strategy Protocol: Safe Delimiter Extraction & Format Bypasses
 # ==============================================================================
 
-# #1718: C++14 digit separators (`512'000`, `0xDE'AD'BE'EF`, `1'000.5`) put a
-# bare `'` inside a numeric literal. The shared SHIELD_PATTERN's unbounded
-# `'(?:\\.|[^'\\])*'` char branch read that separator as a char-literal opener
-# and ran to the next unrelated `'` anywhere later in the file, hiding every
-# real comment (prism) or every real brace (detector) in between. These
-# fragments are shared by prism's C++ comment matrix and detector.py's C++
-# brace-safe stream.
-#
-# CPP_LANG_IDS: the language ids whose code gets the C++-aware literal shield.
-CPP_LANG_IDS: frozenset[str] = frozenset({"cpp"})
-
-# A pp-number that contains at least one digit separator. Only numbers that
-# actually carry a separator are claimed (plain numbers need no shielding).
-# The lookbehind keeps an encoding prefix's digit (`u8'a'`) or an identifier's
-# trailing digit (`x1'...`) from starting a number. Every repetition is
-# bounded and each position has exactly one way to match (`'` is excluded from
-# the pre-separator class; `[eEpP][+-]` only wins when a sign follows), so it
-# cannot backtrack catastrophically. A separator must be followed by a digit
-# or letter -- a trailing `'` is never swallowed.
-CPP_DIGIT_SEPARATED_NUMBER_PATTERN = (
-    r"(?<![0-9A-Za-z_])\.?[0-9]"
-    r"(?:[eEpP][+-]|[0-9A-Za-z_.]){0,63}"
-    r"'[0-9A-Za-z_]"
-    r"(?:[eEpP][+-]|'(?=[0-9A-Za-z_])|[0-9A-Za-z_.]){0,255}"
+# #7444: the per-language comment quirks live in family modules beside the language profiles
+# (`language_standards/_prism_c_family.py`, `_prism_scripting.py`, `_prism_nested.py`). Each family
+# answers through a table of hook names per language id, merged here; the Prism resolves a hook by
+# name on itself (so a test's monkeypatch of the method still applies). The hooks:
+#   file_prepass    content -> content, before the metadata guard (both streams)
+#   header_comment  a `#!` header -> its comment text; the header becomes a blank line
+#   pre_strip       ordered tuple of text -> (text, literals) passes, before the family routing
+#   segment_strip   text -> (code, literals): the language's whole code-stream stripper
+#   positional      text -> positional comment stream for the language's segments
+#   pattern         (lang_id, family) -> the generic comment pattern
+QUIRK_HOOKS: frozenset[str] = frozenset(
+    {"file_prepass", "header_comment", "pre_strip", "segment_strip", "positional", "pattern"}
 )
 
-# A real C++ char literal: one line, short, escape-aware (`'a'`, `'\n'`,
-# `'\''`, `'\x41'`, `'\U0001F600'`, multi-char `'abcd'`). Bounded to 16
-# units so a stray `'` (e.g. `#error don't`) can no longer pair with a quote
-# far away.
-CPP_CHAR_LITERAL_PATTERN = r"'(?:\\.|[^'\\\n]){1,16}'"
+# JCL is nominally line_exclusive with an (intentionally) empty delimiter list: its `//*` comment
+# statements are stripped and positioned by the host's own JCL methods (#2610).
+_MAINFRAME_QUIRKS: dict[str, dict[str, Any]] = {
+    "jcl": {"segment_strip": "_strip_jcl_comments", "positional": "_positional_jcl_comments"},
+}
 
-# The C++ literal shield for prism's comment matrix: identical to the shared
-# SHIELD_PATTERN's `"` and backtick branches, with the separator-bearing
-# number tried BEFORE the (now bounded) char branch. Exactly one capturing
-# group, so the literal shield stays group 1 in `<shield>|<comment>`.
-CPP_LITERAL_MASK_PATTERN = (
-    r'((?<!\\)"(?:\\.|[^"\\])*"|'
-    + CPP_DIGIT_SEPARATED_NUMBER_PATTERN
-    + r"|(?<!\\)"
-    + CPP_CHAR_LITERAL_PATTERN
-    + r"|(?<!\\)`(?:\\.|[^`\\])*`)"
-)
 
+def _merge_quirks(*tables: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """One table per language id; a language answers to exactly one family, and only named hooks."""
+    merged: dict[str, dict[str, Any]] = {}
+    for table in tables:
+        for lang_id, hooks in table.items():
+            if lang_id in merged:
+                raise ValueError(f"prism quirks: {lang_id!r} is claimed by two families")
+            unknown = set(hooks) - QUIRK_HOOKS
+            if unknown:
+                raise ValueError(f"prism quirks: {lang_id!r} names unknown hooks {sorted(unknown)}")
+            merged[lang_id] = hooks
+    return merged
+
+
+LANGUAGE_QUIRKS: dict[str, dict[str, Any]] = _merge_quirks(C_FAMILY_QUIRKS, SCRIPTING_QUIRKS, _MAINFRAME_QUIRKS)
+_NO_QUIRKS: dict[str, Any] = {}
 
 # #4392: `SOURCE-COMPUTER. ... WITH DEBUGGING MODE` turns column-7 `D` lines into code.
 _DEBUGGING_MODE = re.compile(r"(?<![\w-])DEBUGGING[ \t\n]+MODE(?![\w-])", re.I)
@@ -99,7 +109,7 @@ class PrismError(Exception):
     pass
 
 
-class Prism:
+class Prism(CFamilyComments, ScriptingComments, NestedComments):
     """
     GitGalaxy Phase 2: The Prism (Payload & Surface Splitter)
 
@@ -212,14 +222,9 @@ class Prism:
 
         # --- TIER 2: REGEX PRE-COMPILATION ---
         self.REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix()
-        # #1718: C++ gets its own matrix whose literal shield understands digit
-        # separators (see CPP_LITERAL_MASK_PATTERN). Selected only for a C++
-        # segment in the generic `standard_block` family -- see
-        # _generic_family_pattern. Every other language keeps REGEX_MATRIX.
-        self.CPP_LITERAL_MASK_PATTERN = CPP_LITERAL_MASK_PATTERN
-        self.CPP_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
-            literal_pattern=self.CPP_LITERAL_MASK_PATTERN
-        )
+        # #7444: each family compiles its own matrices (C++ / splice / Annex B / regex-literal; PHP, Lua).
+        self._compile_c_family_matrices()
+        self._compile_scripting_patterns()
 
         # #697: _strip_single_line_comments() used to hardcode `#|--|;|//`
         # regardless of what a given family's real delimiters are. #1193:
@@ -312,12 +317,24 @@ class Prism:
                 "mitigations": mitigations,
             }
 
+        quirks = LANGUAGE_QUIRKS.get(primary_lang, _NO_QUIRKS)
+        if "file_prepass" in quirks:
+            content = getattr(self, quirks["file_prepass"])(content)  # PHP inline HTML, #9444
+
         # 1. METADATA GUARD
-        header, body = self._guard_metadata_signal(content)
+        header, body = self._guard_metadata_signal(content, primary_lang)
 
         # 2. STATE INITIALIZATION
         code_parts: list[str] = []
         comment_parts: list[str] = []
+
+        # #9451 (javascript / typescript) / #9462 (shell): a first-line `#!` is a comment, so it
+        # belongs to the comment surface (see each family's `header_comment` hook).
+        if "header_comment" in quirks and header.startswith("#!"):
+            hashbang_comment = getattr(self, quirks["header_comment"])(header)
+            if hashbang_comment:
+                comment_parts.append(hashbang_comment)
+            header = "\n"  # a blank line keeps every later line number aligned with the file
 
         try:
             # 3. THE SLIDING LOOP (Phase 6)
@@ -422,7 +439,10 @@ class Prism:
             return ""
 
         try:
-            header, body = self._guard_metadata_signal(content)
+            prepass = LANGUAGE_QUIRKS.get(primary_lang, _NO_QUIRKS).get("file_prepass")
+            if prepass:
+                content = getattr(self, prepass)(content)  # PHP inline HTML, #9444
+            header, body = self._guard_metadata_signal(content, primary_lang)
             out_parts = [self._blank_preserve_newlines(header)]
 
             segments = self._partition_embedded_languages(body, primary_lang)
@@ -460,32 +480,22 @@ class Prism:
                 # #2503: hlasm is the same syntax bms's mode was built for
                 # (bms IS HLASM macro source) -- '*'/'.*' column-1 comments,
                 # no column-7 check, no inline split.
-                bms_mode=(lang_id in ("bms", "hlasm")),
+                bms_mode=(lang_id in ("bms", "hlasm", "easytrieve")),  # #9304
             )
             return positional_comments
 
-        if family in ("recursive_block", "recursive_block_haskell", "recursive_block_lisp", "recursive_block_rexx"):
+        if family in NESTED_FAMILIES:
             # #2908 Phase 2 follow-up: rust/scala/swift (recursive_block),
             # haskell (recursive_block_haskell), scheme
             # (recursive_block_lisp) and rexx (recursive_block_rexx, #2504)
             # -- see _positional_nested_comments.
             return self._positional_nested_comments(text, family)
 
-        if lang_id == "perl":
-            # perl is nominally "line_exclusive" (`#` line comments), but its
-            # own doc convention is POD (`=pod`/`=head1`/... to `=cut`), which
-            # line_exclusive's stripper has never covered at all (see
-            # perl.py's own "Known remaining gap, not fixed here" note) --
-            # see _positional_perl_comments.
-            return self._positional_perl_comments(text)
-
-        if lang_id == "jcl":
-            # jcl has no `doc` rule, but the stream also feeds the function-grain
-            # comment rules (ownership/debt/dead_code) and header-comment
-            # detection, so its `//*` comment statements must be positioned.
-            # Same partition as _strip_jcl_comments: a whole physical line,
-            # JES3 control verbs excluded.
-            return self._positional_jcl_comments(text)
+        # ruby (`=begin` / `__END__`), perl (POD) and jcl (`//*` statements, which also feed the
+        # function-grain comment rules and header-comment detection): the language's own stream.
+        positional = LANGUAGE_QUIRKS.get(lang_id, _NO_QUIRKS).get("positional")
+        if positional:
+            return getattr(self, positional)(text)
 
         if family == "line_exclusive":
             return self._strip_single_line_comments_positional(text, lang_id)
@@ -686,166 +696,17 @@ class Prism:
 
         return "\n".join(out)
 
-    # #2908 Phase 2 follow-up: perl's `doc` rule (language_standards/
-    # languages/perl.py) matches a POD block -- `^=pod`/`=head1..6`/`=item`/
-    # `=over`/`=back`/`=begin`/`=end`/`=encoding`/`=for`, paired to its
-    # closing `^=cut`, or the bare opener alone if unpaired. Mirrored here
-    # verbatim (not imported -- prism.py doesn't otherwise depend on any
-    # per-language rules dict) so _positional_perl_comments makes exactly the
-    # text the doc rule will itself re-match visible, at the right lines.
-    _PERL_POD_SPAN = re.compile(
-        r"^=(?:pod|head[1-6]|item|over|back|begin|end|encoding|for)\b(?:(?!(?<![^\n])=cut\b)[\s\S])*(?:(?<![^\n])=cut\b|\Z)",
-        re.M,
-    )
-
-    def _positional_perl_comments(self, text: str) -> str:
-        """Positional comment surface for perl: POD blocks (kept verbatim at
-        their real lines) plus ordinary `#` comments elsewhere (via
-        `_strip_single_line_comments_positional`, perl's masked variant).
-
-        POD is perl's real doc convention and, per perl.py's own "Known
-        remaining gap, not fixed here" note, was NEVER stripped into
-        `comment_stream` by the production pipeline -- `comment_analysis`'s
-        `doc` count has always read 0 for a POD-documented perl file. That
-        gap is untouched here (comment_stream, comment_analysis and every
-        existing count stay exactly as they are); this only makes POD text
-        visible to the NEW positional pass, so #2908's `is_documented` can
-        see what the counting pass structurally cannot.
-
-        POD-span lines are blanked (not run through the `#`-scan) before
-        that scan runs, so `#`/quote characters inside POD prose can't
-        perturb its per-line masking or carry-quote state; the real POD text
-        is spliced back in afterward, line-for-line.
-        """
-        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-        lines = normalized.split("\n")
-
-        pod_line_set: set[int] = set()
-        for m in self._PERL_POD_SPAN.finditer(normalized):
-            start_line = normalized.count("\n", 0, m.start())
-            end_line = normalized.count("\n", 0, m.end())
-            pod_line_set.update(range(start_line, end_line + 1))
-
-        working_lines = ["" if i in pod_line_set else ln for i, ln in enumerate(lines)]
-        hash_positional = self._strip_single_line_comments_positional("\n".join(working_lines), "perl")
-        hash_lines = hash_positional.split("\n")
-
-        out_lines = [lines[i] if i in pod_line_set else hash_lines[i] for i in range(len(lines))]
-        return "\n".join(out_lines)
-
-    def _positional_nested_comments(self, text: str, family: str) -> str:
-        """Positional sibling of `_strip_nested_comments`: rust/scala/swift
-        (recursive_block), haskell (recursive_block_haskell) and scheme
-        (recursive_block_lisp) all nest block comments, so finding their real
-        boundaries needs the same "peel the innermost pair, repeat" approach
-        `_strip_nested_comments` uses -- reimplemented here rather than
-        reused because that method's own string/char-literal masking
-        replaces a matched literal with a variable-length `__GALAXY_STR_
-        MASK_N__` placeholder token (fine for its own purpose -- only LINE
-        correspondence, not byte offset, matters to its caller) and this
-        method needs the search view to stay byte-for-byte aligned with
-        `text` throughout, so a found delimiter's offset can be sliced
-        directly out of the pristine original.
-
-        Same discipline as `_strip_nested_comments`: string/char/backtick
-        literals AND single-line comments are masked/found in one atomic
-        combined-pattern pass first (so a delimiter-shaped character inside
-        a string, or a `;`/`--`/`//` that starts a real line comment, can't
-        be mistaken for a block-comment marker), then block comments are
-        peeled from the innermost pair outward. Literal spans are neutralized
-        (same length, newlines kept) rather than deleted; line-comment and
-        block-comment spans are recorded and spliced back in verbatim from
-        `text` at the end, everything else blanked.
-        """
-        delims = self.lexical_families.get(family, {}).get("delimiters", ["//", "/*", "*/"])
-        if len(delims) < 3:
-            return self._blank_preserve_newlines(text)
-        s_line, b_start, b_end = delims[0], delims[1], delims[2]
-
-        # Same construction as _strip_nested_comments -- see that method's
-        # own comment for why each alternative exists, why lisp's char
-        # literal must be tried first, and why rexx swaps the quote branches.
-        lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
-        if family == "recursive_block_rexx":
-            combined_pattern = re.compile(
-                r'"(?:""|[^"\n]){0,500}"'
-                r"|'(?:''|[^'\n]){0,500}'" + rf"|{re.escape(s_line)}[^\n]*",
-                re.S | re.M,
-            )
-        else:
-            combined_pattern = re.compile(
-                lisp_char_literal
-                + r'(?<!\\)"(?:\\.|[^"\\])*"'
-                + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
-                + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
-                + rf"|{re.escape(s_line)}[^\n]*",
-                re.S | re.M,
-            )
-
-        def _neutralize(s: str) -> str:
-            return "".join(ch if ch == "\n" else "\x00" for ch in s)
-
-        keep_spans: list[tuple[int, int]] = []
-
-        def _combined_replacer(m: "re.Match[str]") -> str:
-            if m.group(0).startswith(s_line):
-                keep_spans.append((m.start(), m.end()))
-            return _neutralize(m.group(0))
-
-        search_view = combined_pattern.sub(_combined_replacer, text)
-
-        safety = 0
-        while b_start in search_view and safety < self.NESTED_PEEL_LIMIT:
-            end_match = re.search(re.escape(b_end), search_view)
-            if not end_match:
-                break
-            start_idx = search_view.rfind(b_start, 0, end_match.start())
-            if start_idx == -1:
-                break
-            keep_spans.append((start_idx, end_match.end()))
-            search_view = (
-                search_view[:start_idx]
-                + _neutralize(search_view[start_idx : end_match.end()])
-                + search_view[end_match.end() :]
-            )
-            safety += 1
-
-        keep_spans.sort()
-        out = []
-        pos = 0
-        for a, b in keep_spans:
-            if a < pos:
-                # An inner span the first pass already recorded (e.g. a
-                # line-comment-shaped token that turned out to sit inside a
-                # block comment later peeled around it) -- already covered
-                # by the enclosing span just emitted.
-                continue
-            out.append(self._blank_preserve_newlines(text[pos:a]))
-            out.append(text[a:b])
-            pos = b
-        out.append(self._blank_preserve_newlines(text[pos:]))
-        return "".join(out)
-
     def _strip_segment_comments(self, text: str, lang_id: str, family: str) -> tuple[str, str]:
         """Surgically strips documentation using an ordered, additive pipeline."""
         lits = []
 
         # 1. PRE-PROCESSING: Extract documentation surface BEFORE any early returns
-        if lang_id in ("python", "micropython", "embedded_python", "ruby"):
-            text, python_lits = self._strip_python_docstrings(text)
-            lits.extend(python_lits)
-        elif lang_id == "php":
-            text, php_lits = self._strip_php_string_mass(text)
-            lits.extend(php_lits)
-        elif lang_id == "powershell":
-            text, ps_lits = self._strip_powershell_herestrings(text)
-            lits.extend(ps_lits)
-        elif lang_id == "groovy":
-            text, groovy_lits = self._strip_groovy_triple_quoted_strings(text)
-            lits.extend(groovy_lits)
-        elif lang_id == "assembly":
-            text, asm_lits = self._strip_asm_block_comments(text)
-            lits.extend(asm_lits)
+        # (docstrings, Ruby block spans, PHP string mass, here-strings, triple-quoted strings, `/* */`
+        # blocks: each family's `pre_strip` hooks, in order).
+        quirks = LANGUAGE_QUIRKS.get(lang_id, _NO_QUIRKS)
+        for pre_strip in quirks.get("pre_strip", ()):
+            text, pre_lits = getattr(self, pre_strip)(text)
+            lits.extend(pre_lits)
 
         # 2. SPECIALIZED LEXICAL FAMILY ROUTING
         # #386: these three used to check "recursive_c_style"/"column_sensitive"/
@@ -854,7 +715,7 @@ class Prism:
         # line_exclusive/recursive_block/positional_anchored/block_exclusive/
         # non_lexical), so none of these branches, nor the generic REGEX_MATRIX
         # stripper below, ever actually ran for any language.
-        if family in ("recursive_block", "recursive_block_haskell", "recursive_block_lisp", "recursive_block_rexx"):
+        if family in NESTED_FAMILIES:
             # #621: recursive_block_haskell added because Haskell's {- -}
             # blocks genuinely nest (unlike the standard_block family's flat
             # delimiters) but use -- for line comments and {- -} rather than
@@ -878,7 +739,7 @@ class Prism:
                 # #2503: hlasm shares bms's mode -- bms IS HLASM macro
                 # source, and full HLASM has the identical comment syntax
                 # ('*'/'.*' in column 1, no inline marker).
-                bms_mode=(lang_id in ("bms", "hlasm")),
+                bms_mode=(lang_id in ("bms", "hlasm", "easytrieve")),  # #9304
             )
             if lang_id == "cobol":
                 # #4264: columns 73-80 of a fixed-format line are the identification area, which
@@ -894,14 +755,14 @@ class Prism:
                 lits.extend(pos_lits.splitlines())
             return code, "\n".join(lits)
 
-        if lang_id == "jcl":
+        if "segment_strip" in quirks:
             # #2610: jcl is nominally line_exclusive but its delimiter list is
             # (correctly) empty -- see JCL_COMMENT_LINE_PATTERN's construction
             # note. Without this branch, every `//*` comment line stayed in the
             # code stream, so jcl's comment surface (doc/ownership/debt rules,
             # doc_loc) was structurally dead engine-wide.
-            code, jcl_lits = self._strip_jcl_comments(text)
-            lits.extend(jcl_lits)
+            code, seg_lits = getattr(self, quirks["segment_strip"])(text)
+            lits.extend(seg_lits)
             return code, "\n".join(lits)
 
         if family == "line_exclusive":
@@ -938,14 +799,22 @@ class Prism:
         both `_strip_segment_comments` and `_positional_comment_segment` so
         the code stream and the positional comment stream always agree.
         """
-        if lang_id in CPP_LANG_IDS and family == "standard_block":
-            cpp_pattern = self.CPP_REGEX_MATRIX.get(family)
-            if cpp_pattern is not None:
-                return cpp_pattern
+        hook = LANGUAGE_QUIRKS.get(lang_id, _NO_QUIRKS).get("pattern")
+        if hook:
+            return getattr(self, hook)(lang_id, family)
         return self.REGEX_MATRIX.get(family)
 
-    def _compile_regex_matrix(self, literal_pattern: str | None = None) -> dict[str, re.Pattern]:
-        """Safely pre-compiles the standard regex matrix based on dynamic config lengths."""
+    def _compile_regex_matrix(
+        self,
+        literal_pattern: str | None = None,
+        splice: bool = False,
+        html_like: bool = False,
+        regex_literal: bool = False,
+    ) -> dict[str, re.Pattern]:
+        """Safely pre-compiles the standard regex matrix based on dynamic config lengths.
+
+        `splice` (standard_block only): the `//` comment continues over a backslash-newline (each character matches one
+        way, so the pattern stays linear)."""
         matrix = {}
 
         # #386: fam_key now matches the real per-language "lexical_family"
@@ -967,6 +836,7 @@ class Prism:
                 "recursive_block",
                 "recursive_block_haskell",
                 "recursive_block_lisp",
+                "recursive_block_ml",
                 "positional_anchored",
                 "positional_abap",
             ):
@@ -982,7 +852,11 @@ class Prism:
 
             # Dynamically build regex based on family type and safe bounds checks
             if fam_key == "standard_block" and len(d) >= 3:
-                p = rf"({d[0]}[^\n]*|{d[1]}.*?{d[2]})"
+                line_body = r"(?:[^\n\\]|\\(?:\r?\n)?)*" if splice else r"[^\n]*"
+                p = rf"({d[0]}{line_body}|{d[1]}.*?{d[2]})"
+                if html_like:
+                    # Annex B: `<!--` to end of line anywhere, `-->` only as the first token of a line.
+                    p = p[:-1] + r"|<!--[^\n]*|^[ \t]*-->[^\n]*)"
             elif fam_key == "line_exclusive" and len(d) >= 1:
                 p = rf"({d[0]}[^\n]*)"
             elif fam_key == "line_exclusive_dash" and len(d) >= 1:
@@ -1053,6 +927,9 @@ class Prism:
                     # MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN's own comment.
                     if fam_key == "multi_style_live" and literal_pattern is None:
                         literal_mask = self.MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN
+                    if regex_literal:
+                        # #9452: the regex literal joins the shield inside the one capturing group.
+                        literal_mask = "(" + literal_mask[1:-1] + "|" + REGEX_LITERAL_PATTERN + ")"
                     # Literal shield first (group 1), then the comment (group 2):
                     # whichever starts first claims its whole span.
                     full_pattern = rf"{literal_mask}|{p}"
@@ -1144,233 +1021,6 @@ class Prism:
             return re.compile(r"(?!)")
 
         return re.compile("(" + "|".join(alternatives) + ")", re.IGNORECASE)
-
-    def _strip_python_docstrings(self, text: str) -> tuple[str, list[str]]:
-        """Extracts triple-quoted strings as documentation."""
-        docs = []
-
-        def callback(m: re.Match) -> str:
-            if m.group("triple") is None:
-                # Either an ordinary single/double-quoted string literal
-                # (e.g. the `'"""'` inside `nxt.endswith('"""')`) or a `#`
-                # comment -- pass it through untouched. They're only in
-                # this alternation so their contents can atomically claim
-                # their own span and never get reconsidered by the triple-
-                # quote branch below. Without the plain-string branch, a
-                # `'"""'`-shaped literal could false-open a "docstring"
-                # that only closed at the next real `"""` many lines later,
-                # silently swallowing every real line (including a `def`)
-                # in between. Without the `#`-comment branch, an English
-                # contraction apostrophe inside a comment (isn't, doesn't)
-                # would false-open the single-quote branch instead and pair
-                # with whatever `'` came next anywhere later in the file --
-                # both are the same bug class #1184 already fixed in
-                # `_apply_literal_shield` (#1198).
-                return m.group(0)
-            docs.append(m.group(0).strip())
-            # Replace with exactly as many newlines as the match itself
-            # spans -- a fixed single "\n" (the previous behavior) only
-            # preserved line count by coincidence for a 2-line docstring;
-            # every other length desynced every line number downstream of
-            # it (off by +1 for a 1-line docstring, -1 for 3 lines, -2 for
-            # 4, ...), which accumulates across a whole file and can shift
-            # `def` lines out of any per-line boundary tracking entirely
-            # (#1198).
-            return "\n" * m.group(0).count("\n")
-
-        # Using re.DOTALL ensures [\s\S] matches newlines correctly. The
-        # plain-string and comment alternatives are ordered alongside the
-        # triple-quote ones (not stripped separately beforehand, and not
-        # deferred to the later per-family comment stripper) so whichever
-        # construct actually starts first at a given position atomically
-        # wins the match -- mirrors _apply_literal_shield's single-pass
-        # design. Only "#" is needed here (not "--"/"//") since python,
-        # micropython, and ruby -- the only lang_ids routed to this
-        # function -- all use "#" for line comments.
-        #
-        # #1271: the plain-string alternatives' escape handling is `\\[\s\S]`
-        # (was `\\.`, which cannot match a literal newline without re.DOTALL
-        # on the whole pattern). A backslash-newline line continuation --
-        # legal inside a plain double/single-quoted string in both Ruby and
-        # Python -- previously broke the plain-string alternative's ability
-        # to consume the whole string as one atomic span: the `\\.` branch
-        # couldn't cross the newline, and `[^"\\]`/[^'\\]` explicitly exclude
-        # the backslash itself, so the match stalled right at the `\`. The
-        # regex then fell through to the bare-comment alternative for the
-        # continuation line(s), which -- for Ruby specifically -- can
-        # false-match a `#{...}` string-interpolation opener as if it were a
-        # `#` comment (confirmed via the language-crucible corpus: a
-        # `system "... \` continuation in `rails/generator.rb` blanked out
-        # several real `def` lines further down the file). `\\[\s\S]`
-        # consumes the backslash-newline pair as part of the escaped-char
-        # alternative instead, closing the gap for both quote styles.
-        pattern = re.compile(
-            r'(?P<triple>"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\')|'
-            r'"(?:\\[\s\S]|[^"\\])*"|'
-            r"'(?:\\[\s\S]|[^'\\])*'|"
-            r"(?:^|(?<=[ \t]))#[^\n]*",
-            re.MULTILINE,
-        )
-        clean = pattern.sub(callback, text)
-        return clean, docs
-
-    def _strip_php_string_mass(self, text: str) -> tuple[str, list[str]]:
-        """Surgically extracts PHP Heredoc and multi-line strings to prevent structural hallucinations."""
-        lits = []
-
-        def capture_lit(m: re.Match) -> str:
-            # Save the literal into the Documentation stream
-            lits.append(m.group(0).strip())
-            # Replace with a safe, empty string literal to preserve PHP array syntax.
-            # #3555: keep the statement's `;` (the pattern consumes it with the
-            # closing label) and every newline the heredoc spanned. Collapsing the
-            # body to a bare `""` dropped them, so every line after a heredoc was
-            # numbered early -- wordpress/functions.php lost 10 lines, and each
-            # later function's start_line with them.
-            body = m.group(0)
-            terminator = ";" if body.rstrip().endswith(";") else ""
-            return '""' + terminator + "\n" * body.count("\n")
-
-        # 1. Extract Heredoc/Nowdoc
-        text = self.PHP_HEREDOC_PATTERN.sub(capture_lit, text)
-
-        return text, lits
-
-    # #2450: PowerShell here-strings -- `@"` (only whitespace after, then a newline)
-    # ... `"@` at the start of a line, and the literal `@'` ... `'@` form. Their
-    # bodies routinely carry code-shaped text (this file generates a C#/IDL
-    # interface from a `Write-Output @"namespace ... enum ProviderType { ... }"@`
-    # here-string), and PowerShell's `embedded_syntax` lexical family strips only
-    # `#` / `<# #>` comments -- nothing shields string mass -- so `class_start` /
-    # `func_start` matched `enum ProviderType` inside the here-string as a real
-    # declaration. Blanked to same-length filler (newlines kept) so byte offsets
-    # and line numbers are unchanged, same idiom as `_mask_lua_long_brackets`.
-    _PS_HERESTRING_RE = re.compile(r"@\"[^\n]*\n.*?\n\"@|@'[^\n]*\n.*?\n'@", re.DOTALL)
-
-    def _strip_powershell_herestrings(self, text: str) -> tuple[str, list[str]]:
-        """Blanks PowerShell here-string bodies (`@\" ... \"@` / `@' ... '@`) so their
-        code-shaped contents can't be mis-read as real declarations, capturing each
-        to the documentation stream. Newline-count preserving."""
-        lits: list[str] = []
-
-        def _repl(m: "re.Match[str]") -> str:
-            lits.append(m.group(0).strip())
-            return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
-
-        return self._PS_HERESTRING_RE.sub(_repl, text), lits
-
-    # Tri-comparison manual verification (2026-08-31): Groovy triple-quoted strings
-    # (`"""..."""` / `'''...'''`) routinely carry code-shaped fixture text -- Gradle
-    # integration-test build-script snippets (`buildFile '''class Circular { ... }'''`),
-    # Spock's own compiler-smoke-test source samples (`compiler.compileSpecBody("""def
-    # m1() { ... }""")`) -- and groovy's `standard_block` lexical family only strips
-    # `//`/`/* */` comments, nothing shields multi-line string mass. The shared
-    # SHIELD_PATTERN's single/double-quote branches can't help either: matched against
-    # a `"""`  open, the double-quote branch's `(?:\\.|[^"\\])*"` immediately hits the
-    # second `"` (excluded from its own negated class) and closes on it, consuming just
-    # `""` as one empty string and leaving the third quote as a stray unshielded
-    # character -- the real triple-quoted span is never treated as one unit, so
-    # `class_start`/`func_start` matched real-looking text inside it directly, and a
-    # stray/mismatched leftover quote could desync brace-counting for the rest of the
-    # file. Non-greedy so back-to-back triple-quoted strings don't merge into one span.
-    # Blanked to same-length filler (newlines kept) so byte offsets and line numbers
-    # are unchanged, same idiom as `_strip_powershell_herestrings`/
-    # `_mask_lua_long_brackets`.
-    _GROOVY_TRIPLE_QUOTED_RE = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'')
-
-    def _strip_groovy_triple_quoted_strings(self, text: str) -> tuple[str, list[str]]:
-        """Blanks Groovy triple-quoted string bodies (`\"\"\"...\"\"\"` / `'''...'''`)
-        so their code-shaped contents can't be mis-read as real declarations, capturing
-        each to the documentation stream. Newline-count preserving."""
-        lits: list[str] = []
-
-        def _repl(m: "re.Match[str]") -> str:
-            lits.append(m.group(0).strip())
-            return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
-
-        return self._GROOVY_TRIPLE_QUOTED_RE.sub(_repl, text), lits
-
-    def _strip_asm_block_comments(self, text: str) -> tuple[str, list[str]]:
-        """Strips C-style `/* ... */` block comments before assembly's own `line_exclusive`
-        family (`;`/`#` line comments only, per its own docstring: "The language possesses no
-        native multi-line block syntax") ever runs. Real gap, not theoretical: `.S` files are
-        routed through the C preprocessor before assembling, so both GAS and NASM `.S`/`.asm`
-        sources routinely carry genuine `/* */` blocks (BSD/FreeBSD kernel license headers, Emacs
-        modelines, register-usage doc comments) that `line_exclusive` never recognized at all --
-        confirmed real corpus false positives (`func_start` matching label-shaped text INSIDE an
-        unstripped block comment): `Result:` (linux_1_0_kernel/drivers_FPU-emu_reg_u_div.S, a
-        stack-layout doc comment) and `r9:`/`r10:`/`r11:` (freebsd_kernel_arch/amd64_amd64_
-        kexec_tramp.S, a register-usage doc comment), 5 occurrences total across the corpus.
-
-        Runs BEFORE `;`/`#` line-stripping, not after -- deliberately, confirmed by direct corpus
-        measurement rather than assumed either way. 121 real `/* ... */` blocks in this same
-        corpus contain a bare `;` or `#` (copyright-header prose, URLs, Emacs modelines like
-        `/*-*- mode:unix-assembly; indent-tabs-mode:t; ... -*-*/`, and `/* #define ... */`-style
-        commented-out-code notes) -- stripping line comments FIRST would truncate every one of
-        those blocks at its first internal `;`/`#`, corrupting the search for the block's real
-        closing `*/` (silently swallowing everything up to the next UNRELATED `*/` later in the
-        file, or the whole rest of the file if none exists). The reverse direction was also
-        checked and found clean: zero lines in this corpus have a `;`/`#` line comment containing
-        an unclosed `/*` that could similarly mis-pair with a later real `*/`. Same shielded-
-        alternation idiom as the generic REGEX_MATRIX stripper (LITERAL_MASK_PATTERN tried first
-        so a `/*`-shaped byte sequence inside a real string literal, e.g. `.ascii "a /* b"`,
-        passes through unharmed), same non-greedy-bounded-by-two-fixed-delimiters shape already
-        accepted as ReDoS-safe for every "standard_block" C-family language's own `/\\*.*?\\*/`.
-        """
-        lits: list[str] = []
-        pattern = re.compile(rf"{self.LITERAL_MASK_PATTERN}|(/\*.*?\*/)", re.DOTALL)
-
-        def _repl(m: "re.Match[str]") -> str:
-            if m.group(1) is not None:
-                return m.group(0)
-            comment = m.group(2)
-            lits.append(comment.strip())
-            return "\n" * comment.count("\n")
-
-        return pattern.sub(_repl, text), lits
-
-        return self._PS_HERESTRING_RE.sub(_repl, text), lits
-
-    _LUA_LONG_BRACKET_RE = re.compile(r"(?:--)?\[(=*)\[.*?\]\1\]", re.DOTALL)
-
-    @staticmethod
-    def _lua_lb_opener_in_string(text: str, opener_start: int) -> bool:
-        """#2437: a `[[` / `[=[` inside a single-line `"..."` / `'...'` string
-        literal (`t("[=[alo]]")`, `"[[\\n...]]"` escape-test data) is string
-        content, not a real long-bracket opener -- blanking it would corrupt the
-        enclosing real string. Detected via an unclosed quote in the line
-        prefix."""
-        seg = text[text.rfind("\n", 0, opener_start) + 1 : opener_start]
-        in_q: str | None = None
-        i = 0
-        while i < len(seg):
-            c = seg[i]
-            if c == "\\":
-                i += 2
-                continue
-            if in_q is not None:
-                if c == in_q:
-                    in_q = None
-            elif c in ('"', "'"):
-                in_q = c
-            i += 1
-        return in_q is not None
-
-    def _mask_lua_long_brackets(self, text: str) -> str:
-        """Blanks Lua long-bracket literals -- strings `[[ ... ]]` / `[=[ ... ]=]`
-        and long comments `--[[ ... ]]` -- to same-length filler, preserving every
-        newline so byte offsets and line numbers are unchanged. Used only to build
-        the embedded-language TRIGGER scan view: `<script>` / `<style>` sitting
-        inside a `Write([[<!doctype html> ... ]])` heredoc is string data, not a
-        real embedded segment, and must not split the enclosing Lua function
-        (#2440)."""
-
-        def _repl(m: "re.Match[str]") -> str:
-            if self._lua_lb_opener_in_string(m.string, m.start()):
-                return m.group(0)
-            return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
-
-        return self._LUA_LONG_BRACKET_RE.sub(_repl, text)
 
     def _embedded_payload_start(self, content: str, trigger: dict[str, Any], end_idx: int) -> int:
         """#2549: where the embedded language's own text begins.
@@ -1515,161 +1165,6 @@ class Prism:
 
         self.logger.warning(f"Scanner Scope Guard: Failed to find balanced '{opener}{closer}'. Forcing closure.")
         return limit
-
-    def _strip_nested_comments(
-        self, text: str, family: str = "recursive_block", keep_pragmas: bool = False
-    ) -> tuple[str, list[str]]:
-        """
-        Iterative Peel loop for recursively nested block comments (e.g. Rust/Swift/Scala,
-        or Haskell via the "recursive_block_haskell" family -- #621).
-        Hardened with active string-masking to prevent logic erosion.
-        """
-        # #386 follow-up: was "recursive_c_style" -- missed in the original
-        # rename pass. Currently harmless by coincidence (the fallback default
-        # below matches "recursive_block"'s real delimiters exactly today),
-        # but was silently ignoring the real config, not reading it.
-        delims = self.lexical_families.get(family, {}).get("delimiters", ["//", "/*", "*/"])
-        if len(delims) < 3:
-            return text, []
-
-        s_line, b_start, b_end = delims[0], delims[1], delims[2]
-        lits = []
-
-        # 1. Protect Strings AND single-line comments via ONE atomic pass.
-        # Masking prevents the `.rfind` mathematical loop from tearing apart string literals.
-        #
-        # BUG FIX (#1302, found while investigating #1266): this used to be the shared
-        # `LITERAL_MASK_PATTERN`'s single-quote branch, unbounded (`'(?:\\.|[^'\\])*'`),
-        # matching from ANY unpaired `'` to the NEXT unrelated `'` anywhere later in the
-        # file -- run as its own pass, BEFORE single-line comments were stripped. Every
-        # language routed through this function has a common source of unpaired single
-        # quotes that are NOT real char literals: an English contraction inside a
-        # `//`/`--`/`;` comment ("it's", "don't"), Scala's Symbol literals (`'foo`, no
-        # closing quote), Haskell's idiomatic trailing-apostrophe identifiers (`x'`,
-        # `map'`), and Scheme's pervasive quote syntax (`'expr`) -- and the identical shape
-        # recurred for the backtick branch too (Scala/Kotlin-style backtick-quoted
-        # identifiers are always short, but a single stray, unpaired backtick inside an
-        # ordinary comment -- a real upstream typo, confirmed on a live Kafka corpus file:
-        # `// 'protected` to allow override for testing` -- paired with the next unrelated
-        # backtick anywhere later, e.g. a completely separate `` `counts` `` reference).
-        # Either could mask out real characters (confirmed on real corpus files: one Scala
-        # file's code_stream dropped to 13.75% of its original size, one Swift file to
-        # 11.06%) -- silently misclassifying real functions as "string content" before
-        # `func_start` ever sees them.
-        #
-        # Bounding each quote branch's width (single-quote to 10 chars, matching char
-        # literals; backtick to 200, matching `func_start`'s own established identifier
-        # bound) closes the WORST (multi-thousand-character) cascades, but doesn't fully
-        # close the gap on its own: two unrelated backtick-marked references inside
-        # nearby comments (a realistic, even common, distance in real files) can still
-        # fall within that same bound and falsely pair with each other. The real fix,
-        # matching the same atomic-pass idiom already proven for detector.py's Mode
-        # C/D/E shields and prism.py's own generic REGEX_MATRIX stripper (#1184/#1192/
-        # #1222) and Mode B's `_build_brace_safe_stream` (which already includes `//`/`/*`
-        # as alternatives IN the same combined pattern): fold single-line-comment
-        # recognition into this SAME pass as the quote alternatives, so whichever
-        # construct starts first at a given position atomically claims its whole span.
-        # Since a `//` marker always appears at or before any quote character later on
-        # the same physical line, the comment alternative -- being the leftmost possible
-        # match start -- claims the entire line before the scanner ever reaches an
-        # apostrophe/backtick inside it, regardless of how far away an unrelated
-        # real quote/backtick happens to sit.
-        # #2674: Scheme's char literals are `#\x` -- and `#\;` / `#\"` / `#\(` are
-        # all legal (cpnanopass.ss: `(write-char #\; p)`). With `;` as the family's
-        # line-comment token, the comment branch below claimed `#\;` and ate the rest
-        # of the line INCLUDING its closing parens, so every paren-balanced scan
-        # downstream (the Mode-B function slicer, the #2674 scope filter) was one
-        # level deep for the rest of the file. Claim the literal atomically first;
-        # it goes through the same mask/unmask path as a string so the code stream
-        # keeps it verbatim. Bounded exactly like detector.py's _LISP_SCOPE_TOKEN.
-        lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
-        # #2504: REXX strings double their quote to escape (`'don''t'`), never
-        # backslash, and cannot span lines -- the default single-quote branch
-        # here is char-literal-shaped (its lookahead guard rejects any real
-        # REXX string like 'ISPEXEC ...'), which would leave a `/*` inside a
-        # string un-masked and let the peel loop tear the line apart. Both
-        # quote branches are swapped for REXX's own morphology, line-bounded
-        # so an English apostrophe inside a comment can cascade at most to its
-        # own line's end (the #1302 discipline); the backtick branch is
-        # dropped (no backtick syntax in REXX).
-        if family == "recursive_block_rexx":
-            combined_pattern = re.compile(
-                r'"(?:""|[^"\n]){0,500}"'
-                r"|'(?:''|[^'\n]){0,500}'" + rf"|{re.escape(s_line)}[^\n]*",
-                re.S | re.M,
-            )
-        else:
-            # #8904: a GHC `{-# ... #-}` pragma is an annotation (the decorators contract), not prose: claim
-            # it atomically, ahead of the block-comment peel, so it stays in the code stream. A `--` line
-            # comment starting earlier on the line still claims it first.
-            pragma = r"\{-#(?:(?!-\})[\s\S]){0,500}?#-\}|" if keep_pragmas else ""
-            combined_pattern = re.compile(
-                pragma
-                + lisp_char_literal
-                + r'(?<!\\)"(?:\\.|[^"\\])*"'
-                + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
-                + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
-                + rf"|{re.escape(s_line)}[^\n]*",
-                re.S | re.M,
-            )
-        string_cache: dict[str, str] = {}
-
-        def _combined_replacer(m: re.Match) -> str:
-            matched = m.group(0)
-            if matched.startswith(s_line):
-                lits.append(matched.strip())
-                return ""
-            key = f"__GALAXY_STR_MASK_{len(string_cache)}__"
-            string_cache[key] = matched
-            return key
-
-        protected_code = combined_pattern.sub(_combined_replacer, text)
-
-        # --- FAST O(1) UNMASKING ROUTINE ---
-        def unmask(chunk: str) -> str:
-            if "__GALAXY_STR_MASK_" not in chunk:
-                return chunk
-            # Instantly find masks via regex and retrieve the original string via O(1) dictionary lookup
-            return re.sub(
-                r"__GALAXY_STR_MASK_\d+__",
-                lambda match: string_cache.get(match.group(0), match.group(0)),
-                chunk,
-            )
-
-        # 2. Iteratively peel nested blocks from the inside out
-        safety = 0
-        while b_start in protected_code and safety < self.NESTED_PEEL_LIMIT:
-            end_match = re.search(re.escape(b_end), protected_code)
-            if not end_match:
-                break
-
-            start_idx = protected_code.rfind(b_start, 0, end_match.start())
-            if start_idx == -1:
-                break
-
-            block_content = protected_code[start_idx : end_match.end()]
-
-            # Unmask any strings safely captured within the comment block using O(1) lookup
-            lits.append(unmask(block_content).strip())
-
-            # #1532: replace with an equal count of newlines rather than deleting the
-            # span outright -- this used to drop every line the comment itself spanned,
-            # so every function AFTER even one multi-line block comment anywhere in the
-            # file got attributed to the wrong (too-early) start_line, cumulative for
-            # each such comment. Mirrors the generic REGEX_MATRIX stripper's own
-            # `strip_callback` (`"\n" * m.group(0).count("\n")`, this same file) and
-            # detector.py's index-aligned shields, which already preserve line counts
-            # the same way.
-            protected_code = (
-                protected_code[:start_idx] + ("\n" * block_content.count("\n")) + protected_code[end_match.end() :]
-            )
-            safety += 1
-
-        if safety >= self.NESTED_PEEL_LIMIT:
-            self.logger.warning(f"Nested Peel Guard triggered: Reached max iteration limit ({self.NESTED_PEEL_LIMIT}).")
-
-        # 3. Final Logic Unmasking
-        return unmask(protected_code), lits
 
     def _positional_jcl_comments(self, text: str) -> str:
         """Line-aligned jcl comment surface: each `//*` comment statement kept
@@ -1837,13 +1332,16 @@ class Prism:
 
         return "\n".join(code), "\n".join(lits)
 
-    def _guard_metadata_signal(self, content: str) -> tuple[str, str]:
+    def _guard_metadata_signal(self, content: str, lang_id: str = "") -> tuple[str, str]:
         """Protects shebangs and preprocessor headers from the stripping engine."""
         lines = content.split("\n", 1)
         if not lines:
             return "", ""
 
         first = lines[0]
+        # #9445: in PHP only the `<?php` tag is guarded; a comment after it on line 1 is stripped like any other.
+        if lang_id == "php" and first.startswith("<?php") and not first[5:6].isalnum() and first[5:6] != "_":
+            return "<?php", content[5:]
         # Explicit guard for #! and early PHP/XML execution tags
         if first.startswith(("#!", "<?php", "<?xml")):
             return first + "\n", lines[1] if len(lines) > 1 else ""

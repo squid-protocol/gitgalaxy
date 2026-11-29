@@ -72,99 +72,18 @@
    ]
   },
   {
-   "id": "529b31406d",
-   "op": "CON",
-   "line": 53,
-   "before": "private final Field f4_WS_LLOG = Field.group(s_WS_LLOG, 0, 13);",
-   "after": "private final Field f4_WS_LLOG = Field.group(s_WS_LLOG, 1, 13);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses WS-LLOG (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
-   ]
-  },
-  {
    "id": "fba8e07c08",
    "op": "CON",
    "line": 53,
    "before": "private final Field f4_WS_LLOG = Field.group(s_WS_LLOG, 0, 13);",
    "after": "private final Field f4_WS_LLOG = Field.group(s_WS_LLOG, 0, 14);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses WS-LLOG (WS-LLOG) (solver-unread)",
+   "reason": "WS-LLOG's group length (13 -> 14) is read only by the WRITEQ TS LENGTH(13) through DetCics.padded(f, 13): it copies min(13, field length) bytes from the same offset, so 13 and 14 both give the same 13 bytes with no padding. The statement runs: RETURN fault inputs (INVREQ 1, INVREQ 2 then a failing log write, LENGERR 11, INVREQ 4 with a NOSPACE log write) reached it with the port equal to the COBOL and the mutant surviving.",
    "tried": [
-    "solver-unread"
-   ]
-  },
-  {
-   "id": "ae2290b08c",
-   "op": "CON",
-   "line": 54,
-   "before": "private final Field f7_LLOG_RESP = Field.zoned(s_WS_LLOG, 6, 2, 0, false, false, false);",
-   "after": "private final Field f7_LLOG_RESP = Field.zoned(s_WS_LLOG, 6, 3, 0, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses LLOG-RESP (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
-   ]
-  },
-  {
-   "id": "b0596a820d",
-   "op": "CON",
-   "line": 54,
-   "before": "private final Field f7_LLOG_RESP = Field.zoned(s_WS_LLOG, 6, 2, 0, false, false, false);",
-   "after": "private final Field f7_LLOG_RESP = Field.zoned(s_WS_LLOG, 6, 2, 1, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses LLOG-RESP (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
-   ]
-  },
-  {
-   "id": "d0f499ea07",
-   "op": "CON",
-   "line": 54,
-   "before": "private final Field f7_LLOG_RESP = Field.zoned(s_WS_LLOG, 6, 2, 0, false, false, false);",
-   "after": "private final Field f7_LLOG_RESP = Field.zoned(s_WS_LLOG, 7, 2, 0, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses LLOG-RESP (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
-   ]
-  },
-  {
-   "id": "3ec39b2961",
-   "op": "CON",
-   "line": 55,
-   "before": "private final Field f9_LLOG_RESP2 = Field.zoned(s_WS_LLOG, 11, 2, 0, false, false, false);",
-   "after": "private final Field f9_LLOG_RESP2 = Field.zoned(s_WS_LLOG, 11, 3, 0, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses LLOG-RESP2 (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
-   ]
-  },
-  {
-   "id": "5e09a94d3a",
-   "op": "CON",
-   "line": 55,
-   "before": "private final Field f9_LLOG_RESP2 = Field.zoned(s_WS_LLOG, 11, 2, 0, false, false, false);",
-   "after": "private final Field f9_LLOG_RESP2 = Field.zoned(s_WS_LLOG, 11, 2, 1, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses LLOG-RESP2 (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
-   ]
-  },
-  {
-   "id": "ce028725d2",
-   "op": "CON",
-   "line": 55,
-   "before": "private final Field f9_LLOG_RESP2 = Field.zoned(s_WS_LLOG, 11, 2, 0, false, false, false);",
-   "after": "private final Field f9_LLOG_RESP2 = Field.zoned(s_WS_LLOG, 12, 2, 0, false, false, false);",
-   "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses LLOG-RESP2 (WS-LLOG) (solver-unread)",
-   "tried": [
-    "solver-unread"
+    "x-ret-invreq",
+    "x-ret-invreq-wq-fail",
+    "x-ret-invreq4-wq-nospace",
+    "x-ret-lengerr"
    ]
   },
   {
@@ -528,6 +447,227 @@
    ]
   },
   {
+   "id": "4bcef40590",
+   "op": "ROR",
+   "line": 97,
+   "before": "if (d == null) {",
+   "after": "if (d != null) {",
+   "verdict": "harness-gap",
+   "reason": "ROR at line 97: `d != null` flips the same DTO null guard as bd223f5b23; same entry (handleLink with a DTO) no harness input calls. Behaviour differs for a REST caller (live DTO skipped, null DTO dereferenced); not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "bd223f5b23",
+   "op": "NEG",
+   "line": 97,
+   "before": "if (d == null) {",
+   "after": "if (!(d == null)) {",
+   "verdict": "harness-gap",
+   "reason": "NEG at line 97: inverts the null guard of in_PcimmlDfhcommarea, the copy of a typed PcimmlDfhcommarea DTO into the COMMAREA storage. That method runs only when task.commarea(Object.class) is a DTO, i.e. through the public handleLink(PcimmlDfhcommarea) REST entry (line 166). The equivalence harness enters runTask with COMMAREA bytes only (ca is a byte[]), so the guard is never evaluated. Real behaviour (a null DTO would be dereferenced, a live one skipped) is not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "0bcea7480f",
+   "op": "DEL",
+   "line": 98,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 98: removes the early return for a null DTO in in_PcimmlDfhcommarea. A null DTO then throws NullPointerException at the getCaStage call; only handleLink(null) gets there and the harness passes bytes or null COMMAREA through the byte[] path.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "86dfc2609e",
+   "op": "CON",
+   "line": 100,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 1, 1, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 100: moves CA-STAGE one byte right (offset base+1) when a DTO is loaded. Only the DTO entry runs this; the harness never passes a DTO, so the shifted copy is not observed.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "8ba17132d9",
+   "op": "AOR",
+   "line": 100,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base - 0, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "AOR at line 100: `base - 0` equals `base + 0`; base is the constant 0 at every call site (lines 166-167, 111), so the mutant is textually different but the storage offset is identical. Same offset on every input.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "b3eeceeca9",
+   "op": "ROR",
+   "line": 100,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() != null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "ROR at line 100: the CA-STAGE null test is flipped, so a non-null DTO stage is replaced by \"\" (or a null one dereferenced) when the DTO is loaded. DTO-only path (handleLink with a PcimmlDfhcommarea); the harness feeds bytes.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "ed1c638c63",
+   "op": "CON",
+   "line": 100,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 2, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 100: widens the CA-STAGE move to 2 bytes when a DTO is loaded, overwriting the first byte of CA-TEXT. DTO entry only; entered by no harness input (bytes only).",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "1af526f89c",
+   "op": "CON",
+   "line": 101,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 8, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 101: CA-TEXT copy widened to 8 bytes, running one past the 8-byte COMMAREA, when a DTO is loaded. DTO entry only; not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "2022a0ae26",
+   "op": "ROR",
+   "line": 101,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() != null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "ROR at line 101: the CA-TEXT null test is flipped when a DTO is loaded (non-null text replaced by \"\"). DTO entry only; harness never calls handleLink(PcimmlDfhcommarea).",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "61920f7f99",
+   "op": "CON",
+   "line": 101,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 2, 7, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 101: CA-TEXT copied to offset base+2 instead of +1 when a DTO is loaded. DTO entry only; not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "440f58a512",
+   "op": "CON",
+   "line": 105,
+   "before": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 1, 1, false), CS));",
+   "verdict": "harness-gap",
+   "reason": "CON at line 105: CA-STAGE is read back from byte 1 instead of 0 into the returned DTO. DTO return value only; the harness does not compare it.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "44e74f87d4",
+   "op": "CON",
+   "line": 105,
+   "before": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 2, false), CS));",
+   "verdict": "harness-gap",
+   "reason": "CON at line 105: CA-STAGE read back over 2 bytes into the returned DTO. DTO return value only; not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "aa4762f6ae",
+   "op": "AOR",
+   "line": 105,
+   "before": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base - 0, 1, false), CS));",
+   "verdict": "equivalent",
+   "reason": "AOR at line 105: `base - 0` equals `base + 0` (base is the constant 0 at each call site): identical offset, so no input changes the result on any entry.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "bfcd2e026e",
+   "op": "DEL",
+   "line": 105,
+   "before": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "/* d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS)); */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 105: fill_PcimmlDfhcommarea no longer writes CA-STAGE back to the DTO. fill_ runs from caBack (line 167) and out_ (line 111) on the DTO entry, which returns the DTO to a REST caller; the harness compares bytes, never the returned DTO.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "0422940f12",
+   "op": "CON",
+   "line": 106,
+   "before": "d.setCaText(Cobol.text(Field.alphanumeric(s, base + 1, 7, false), CS));",
+   "after": "d.setCaText(Cobol.text(Field.alphanumeric(s, base + 1, 8, false), CS));",
+   "verdict": "harness-gap",
+   "reason": "CON at line 106: CA-TEXT read back over 8 bytes into the DTO. DTO return value only; not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "8830195830",
+   "op": "CON",
+   "line": 106,
+   "before": "d.setCaText(Cobol.text(Field.alphanumeric(s, base + 1, 7, false), CS));",
+   "after": "d.setCaText(Cobol.text(Field.alphanumeric(s, base + 2, 7, false), CS));",
+   "verdict": "harness-gap",
+   "reason": "CON at line 106: CA-TEXT read back from byte 2 of the COMMAREA into the DTO. DTO return value only; not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "bb6b5f5e9f",
+   "op": "DEL",
+   "line": 106,
+   "before": "d.setCaText(Cobol.text(Field.alphanumeric(s, base + 1, 7, false), CS));",
+   "after": "/* d.setCaText(Cobol.text(Field.alphanumeric(s, base + 1, 7, false), CS)); */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 106: CA-TEXT is not written back to the returned DTO. DTO return value only; the harness compares bytes.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
    "id": "55215c0929",
    "op": "DEL",
    "line": 126,
@@ -537,6 +677,50 @@
    "reason": "out_PcimmlDfhcommarea() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "5c71d03a70",
+   "op": "DEL",
+   "line": 126,
+   "before": "f1_WS_RESP = 0L;",
+   "after": "/* f1_WS_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "initialState zeroes WS-RESP, but every read of WS-RESP (MOVE WS-RESP TO LLOG-RESP) follows the RETURN ... RESP(WS-RESP) that stores it, on the only path that reads it (EIBCALEN 0); the other path never reads it; RETURN RESP stores on success and on each faulted condition tried",
+   "tried": [
+    "ca-12",
+    "ca-8-low",
+    "ca-8-sp",
+    "ca8-dfhenter",
+    "ca8-dfhpa1",
+    "ca8-dfhpf1",
+    "ca8-dfhpf12",
+    "ca8-dfhpf9",
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "022a0c60cd",
+   "op": "DEL",
+   "line": 127,
+   "before": "f2_WS_RESP2 = 0L;",
+   "after": "/* f2_WS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "initialState zeroes WS-RESP2, but WS-RESP2 is read only by MOVE WS-RESP2 TO LLOG-RESP2 right after the RETURN ... RESP2(WS-RESP2) that stores it; no path reads it before that store",
+   "tried": [
+    "ca-12",
+    "ca-8-low",
+    "ca-8-sp",
+    "ca8-dfhenter",
+    "ca8-dfhpa1",
+    "ca8-dfhpf1",
+    "ca8-dfhpf12",
+    "ca8-dfhpf9",
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
    ]
   },
   {
@@ -552,6 +736,229 @@
    ]
   },
   {
+   "id": "6bb8bde951",
+   "op": "DEL",
+   "line": 154,
+   "before": "Cobol.move(task.transid(), f16_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f16_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTRNID is stored from the task's transid at entry; PCIMML (MAIN-PARA only: EIBCALEN test, RETURN TRANSID('PC52') IMMEDIATE, WRITEQ TS, RETURN) never names EIBTRNID and no command it issues takes the transaction id from the EIB, so a deleted store changes nothing the program or the proof can see",
+   "tried": [
+    "ca-12",
+    "ca-8-low",
+    "ca-8-sp",
+    "ca8-dfhenter",
+    "ca8-dfhpa1",
+    "ca8-dfhpf1",
+    "ca8-dfhpf12",
+    "ca8-dfhpf9",
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "d7e33bf1f4",
+   "op": "DEL",
+   "line": 156,
+   "before": "Cobol.store(f17_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f17_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN is stored from the task number at entry; PCIMML never reads EIBTASKN and none of RETURN, WRITEQ TS or the implicit RETURN uses it, so the deleted store is never read",
+   "tried": [
+    "ca-12",
+    "ca-8-low",
+    "ca-8-sp",
+    "ca8-dfhenter",
+    "ca8-dfhpa1",
+    "ca8-dfhpf1",
+    "ca8-dfhpf12",
+    "ca8-dfhpf9",
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "0297802139",
+   "op": "AOR",
+   "line": 158,
+   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the year/day multiplication became another operator in the EIBDATE store: PCIMML never reads EIBDATE (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "14e75206a1",
+   "op": "DEL",
+   "line": 158,
+   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "/* Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "deleting the EIBDATE store: PCIMML never reads EIBDATE (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "1b8efc64e7",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the 1900 year offset changed in the EIBDATE store: PCIMML never reads EIBDATE (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "aeb5a2bd2d",
+   "op": "AOR",
+   "line": 158,
+   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "year - 1900 became year + 1900 in the EIBDATE store: PCIMML never reads EIBDATE (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "f8931e1c6f",
+   "op": "AOR",
+   "line": 158,
+   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the day-of-year addition became another operator in the EIBDATE store: PCIMML never reads EIBDATE (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "1c7b4f9c40",
+   "op": "AOR",
+   "line": 159,
+   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the minute term of the EIBTIME store: PCIMML never reads EIBTIME (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "20e3596201",
+   "op": "AOR",
+   "line": 159,
+   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the hour-times-10000 term of the EIBTIME store: PCIMML never reads EIBTIME (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "435892fa38",
+   "op": "DEL",
+   "line": 159,
+   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "/* Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "deleting the EIBTIME store: PCIMML never reads EIBTIME (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "7fdecf480f",
+   "op": "AOR",
+   "line": 159,
+   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the hour term of the EIBTIME store: PCIMML never reads EIBTIME (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "f523ad7ad2",
+   "op": "AOR",
+   "line": 159,
+   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the second term of the EIBTIME store: PCIMML never reads EIBTIME (no ASKTIME, FORMATTIME or EIB reference in its source), so the value stored there is never read",
+   "tried": [
+    "nc-clear-ret-lengerr",
+    "nc-pa2-ret-invreq2",
+    "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "8e7c08f67e",
+   "op": "DEL",
+   "line": 166,
+   "before": "in_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 0);",
+   "after": "/* in_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 0); */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 166: the DTO is not loaded into COMMAREA storage on the DTO entry, so the program would run on initial storage. Reached only via handleLink(PcimmlDfhcommarea); not by harness bytes.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "f3d2761833",
+   "op": "CON",
+   "line": 166,
+   "before": "in_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 0);",
+   "after": "in_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 1);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 166: DTO loaded at base 1 instead of 0 on the DTO entry (shifted by a byte). DTO entry only; not compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "0a26ede235",
+   "op": "DEL",
+   "line": 167,
+   "before": "caBack = () -> fill_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 0);",
+   "after": "/* caBack = () -> fill_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 0); */",
+   "verdict": "harness-gap",
+   "reason": "DEL at line 167: the DTO is not refreshed from COMMAREA storage at the end of the task, so the REST caller would see the unchanged request. The returned DTO is never compared.",
+   "tried": [
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
+   ]
+  },
+  {
    "id": "494d7ec675",
    "op": "DEL",
    "line": 167,
@@ -564,123 +971,29 @@
    ]
   },
   {
-   "id": "0297802139",
-   "op": "AOR",
-   "line": 173,
-   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f15_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "14e75206a1",
-   "op": "DEL",
-   "line": 173,
-   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "/* Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f15_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "1b8efc64e7",
+   "id": "70ac3e690c",
    "op": "CON",
-   "line": 173,
-   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f15_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "line": 167,
+   "before": "caBack = () -> fill_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 0);",
+   "after": "caBack = () -> fill_PcimmlDfhcommarea(x, s_DFHCOMMAREA, 1);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 167: the end-of-task refresh of the DTO reads from base 1. Returned DTO only; not compared.",
    "tried": [
-    "eib-resp-unread"
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
    ]
   },
   {
-   "id": "aeb5a2bd2d",
-   "op": "AOR",
-   "line": 173,
-   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f15_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "id": "1253aaf9e3",
+   "op": "CON",
+   "line": 168,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "harness-gap",
+   "reason": "CON at line 168: EIBCALEN for a DTO entry is 9 instead of the layout length 8, so a REST-entered program sees a one-byte longer COMMAREA. DTO entry only; the harness sets EIBCALEN from byte lengths (line 174), which this line does not touch.",
    "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "f8931e1c6f",
-   "op": "AOR",
-   "line": 173,
-   "before": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f15_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f15_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "1c7b4f9c40",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f14_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "20e3596201",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f14_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "435892fa38",
-   "op": "DEL",
-   "line": 174,
-   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "/* Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f14_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "7fdecf480f",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f14_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "f523ad7ad2",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f14_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f14_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
+    "dto-ca-8-ff",
+    "dto-ca-9-text"
    ]
   },
   {
@@ -708,6 +1021,30 @@
    ]
   },
   {
+   "id": "f7f6175612",
+   "op": "CON",
+   "line": 252,
+   "before": "private int[] performThru = new int[64];",
+   "after": "private int[] performThru = new int[65];",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack never holds more than 2 entries, so a capacity of 65 is never filled (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "5748b2e76a",
+   "op": "DEL",
+   "line": 261,
+   "before": "super(null, null, false, false);",
+   "after": "/* super(null, null, false, false); */",
+   "verdict": "equivalent",
+   "reason": "PerformExit is never thrown (perform()'s tail is dead), so how it is built is never seen (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "d26b56f116",
    "op": "DEL",
    "line": 264,
@@ -717,6 +1054,330 @@
    "reason": "Goback carries nothing a handler reads (empty catch bodies, no message / cause / trace call anywhere): the stack-trace and suppression flags are never seen (exception-ctor)",
    "tried": [
     "exception-ctor"
+   ]
+  },
+  {
+   "id": "6d6f2ac619",
+   "op": "CON",
+   "line": 272,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c685344536",
+   "op": "AOR",
+   "line": 272,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "fcf8adbd3c",
+   "op": "DEL",
+   "line": 272,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "049e1123dd",
+   "op": "AOR",
+   "line": 274,
+   "before": "performThru[performDepth++] = thru;",
+   "after": "performThru[performDepth--] = thru;",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "81734bf7ee",
+   "op": "ROR",
+   "line": 279,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) == 0;",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e1bae876b9",
+   "op": "CON",
+   "line": 279,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) != 1;",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "aa08b58ec0",
+   "op": "NEG",
+   "line": 281,
+   "before": "if (!jumped) {",
+   "after": "if (!(!jumped)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8a090ee769",
+   "op": "ROR",
+   "line": 282,
+   "before": "if (i == thru) {",
+   "after": "if (i != thru) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a0569912a3",
+   "op": "NEG",
+   "line": 282,
+   "before": "if (i == thru) {",
+   "after": "if (!(i == thru)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "01210ed10a",
+   "op": "AOR",
+   "line": 285,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine + 1; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "055cfd72fe",
+   "op": "ROR",
+   "line": 285,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d < 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4a84cbaae8",
+   "op": "CON",
+   "line": 285,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 2; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4ad4064f0a",
+   "op": "AOR",
+   "line": 285,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 0; d++) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "759660942f",
+   "op": "ROR",
+   "line": 285,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d > 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "9f8f676a2c",
+   "op": "CON",
+   "line": 285,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 1; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "99786ba0de",
+   "op": "NEG",
+   "line": 286,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (!(performThru[d] == i)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "f413a3ded5",
+   "op": "ROR",
+   "line": 286,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (performThru[d] != i) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "34721298bf",
+   "op": "ROR",
+   "line": 291,
+   "before": "if (next >= 1) {",
+   "after": "if (next < 1) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "6d4b31398d",
+   "op": "ROR",
+   "line": 291,
+   "before": "if (next >= 1) {",
+   "after": "if (next > 1) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b553f4cdf3",
+   "op": "NEG",
+   "line": 291,
+   "before": "if (next >= 1) {",
+   "after": "if (!(next >= 1)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ed14e0cf53",
+   "op": "CON",
+   "line": 291,
+   "before": "if (next >= 1) {",
+   "after": "if (next >= 2) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e12809d8d5",
+   "op": "DEL",
+   "line": 294,
+   "before": "i = next;",
+   "after": "/* i = next; */",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "009dc84eec",
+   "op": "ROR",
+   "line": 297,
+   "before": "if (e.depth != mine) {",
+   "after": "if (e.depth == mine) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a9fd7f4c37",
+   "op": "NEG",
+   "line": 297,
+   "before": "if (e.depth != mine) {",
+   "after": "if (!(e.depth != mine)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "311a097183",
+   "op": "LIT",
+   "line": 308,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "equivalent",
+   "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4d10a8e54f",
+   "op": "CON",
+   "line": 333,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e921581507",
+   "op": "ROR",
+   "line": 333,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -739,18 +1400,6 @@
    "after": "/* Cobol.store(f42_EIBRESP, BigDecimal.valueOf(rr1[0]), false, CS); */",
    "verdict": "equivalent",
    "reason": "f42_EIBRESP at line 336 is unconditionally overwritten by f42_EIBRESP at line 346 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
-   "id": "48b295c1e2",
-   "op": "CON",
-   "line": 337,
-   "before": "Cobol.store(f43_EIBRESP2, BigDecimal.valueOf(rr1[1]), false, CS);",
-   "after": "Cobol.store(f43_EIBRESP2, BigDecimal.valueOf(rr1[2]), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f43_EIBRESP2 at line 337 is unconditionally overwritten by f43_EIBRESP2 at line 347 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
    ]

@@ -124,12 +124,55 @@ The full record is in [the validation program](docs/validation.md) (continued �
 [language detection accuracy](docs/wiki/03-11-claim-11-multi-signal-detection.md) ·
 [known blind spots](docs/known_blind_spots.md)).
 
+**Per language.** Each language has its own sheet of seven stats that do not depend on each other: detection, functions, call links,
+imports, keywords, Rosetta and, where one exists, an answer key. Each stat carries its value, its sample size, and the method and
+reference it was measured against, so a language with no parser or compiler to check against is not scored against one that has them.
+There is no overall score. Modern languages are grouped by how many of the seven are measured, which says how much evidence exists,
+not how good the engine is.
+
+<details open>
+<summary><strong>Measured on four or more of the seven stats</strong> (A to Z)</summary>
+
+<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_sheets/matrix.svg" width="100%" alt="Per-language evidence for the modern languages measured on four or more of seven stats: detection, functions, call links, imports, keyword families, Rosetta and answer key"></p>
+
+Colour is the keyword chart's scale (blue is better, red is under 50%). `p` is precision and `r` is recall. Keyword bars count families by score,
+high to low.
+
+</details>
+
+<details open>
+<summary><strong>Legacy and mainframe languages</strong> (A to Z)</summary>
+
+Few of these have a parser or compiler to compare against, so most of their evidence is the **answer key**: hand-built truth for real mainframe
+source, drafted by a separately written reader and re-read by blind LLM reviewers, then compared with the engine fact by fact. The bar under each
+answer-key cell shows how much of that evidence is cross-verified and how much is still a draft. **The reviewers are LLMs, not people, and no field
+has a human sign-off.** Where blind reviewers re-read a sample of a key, the line under the bar gives the upper bound on the key's error rate (counted against the key as first drafted). A language with no answer key shows "not measured", which means nothing has been checked, not that it is wrong.
+
+<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_sheets/matrix_legacy.svg" width="100%" alt="Per-language evidence for the legacy and mainframe languages, with the answer-key column and its verification tiers"></p>
+
+</details>
+
+<details>
+<summary><strong>Sparsely measured languages</strong> (A to Z)</summary>
+
+<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_sheets/matrix_sparse.svg" width="100%" alt="Per-language evidence for the modern languages measured on fewer than four of seven stats"></p>
+
+</details>
+
+Every language has a sheet with the method, the reference tool and a note on what was possible for it: [all language sheets](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_sheets/README.md).
+
+<details>
+<summary><strong>Function extraction: the numbers</strong></summary>
+
 **Functions.** On the pinned Language Crucible, GitGalaxy is benchmarked against Tree-sitter and Universal Ctags.
 - Validated function precision is 100% across the 31 languages Tree-sitter can compare (audit of 2026-08-30).
 - Every disagreement is checked against the real source, with a verdict: 200 of 201 logged shapes are validated
   ([ledger](docs/self_scan/tri_comparison_ledger.json)).
 
-![Function, class and argument agreement: GitGalaxy vs Tree-sitter vs Ctags](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tri_comparison_chart.svg)
+</details>
+
+<details>
+<summary><strong>Call graph and import graph: the numbers</strong></summary>
 
 **The graphs.** Blast radius and the "structural pillars" come from the import graph. The function rankings come from
 the call graph.
@@ -141,27 +184,44 @@ the call graph.
 - **Recall:** from 41.5% (C++) and 42.5% (Kotlin) to 87.9% (JavaScript) and 97.9% (PHP) of calls are linked, so
   function fan-in and PageRank are a lower bound ([graph accuracy](docs/graph_accuracy.md),
   [epic #8161](https://github.com/squid-protocol/gitgalaxy/issues/8161)).
-- **Import graph:** measured in 34 of 73 languages (49 repos). The chart names every language not yet measured
+- **Import graph:** measured in 34 of 73 languages (49 repos). The [language sheets](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_sheets/README.md) name every language not yet measured
   ([epic #3772](https://github.com/squid-protocol/gitgalaxy/issues/3772)).
 
-![Graph accuracy coverage by language](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg)
+</details>
 
 **Keyword families.** Every per-function signal (I/O, regex, time, decorators, bitwise, ...) is a keyword family with a
-written contract ([`signal_contracts.py`](gitgalaxy/standards/signal_contracts.py): 71 families, 73 code languages).
+written contract ([`signal_contracts.py`](gitgalaxy/standards/signal_contracts.py): 72 families, 73 code languages).
 A parser (Python `ast`, tree-sitter) says what each function does, and each family is scored against that on recall and
 precision (the family-validity tool, [PR #8864](https://github.com/squid-protocol/gitgalaxy/pull/8864)). Each cell shows the weaker of the two, so a family that
 finds every construct but also fires on strings does not look good.
-- Tested so far (2026-11-21): 2,894 language-by-family rules are defined; 181 are measured against a parser (15 languages),
-  677 more only by a parserless decoy test, and 2,036 are not tested yet. The measured cells range from 0% to 100%
-  (lower of recall and precision), so the figure prints every score. The decoy test plants each family's keyword in a
-  comment and in a string literal: comments are ignored in all 756 cells, while a keyword in a string literal counts in
-  93% of them (known behaviour, [#2535](https://github.com/squid-protocol/gitgalaxy/issues/2535)).
+
+<details>
+<summary><strong>How the keyword numbers are built</strong></summary>
+
+- Tested so far (2026-11-28): 2,936 language-by-family rules are defined; 217 are measured against a parser (19 languages),
+  153 more only by a spec-grade parserless decoy test (SOP-002, grey cells with the share of checks passed), and 2,566 are
+  not tested yet or have only a first-pass decoy test (SOP-001), which is too light to quote. The measured cells range from
+  4% to 100% (lower of recall and precision), so the figure prints every score. The decoy tests plant each family's keyword
+  in a comment and in a string literal: comments are ignored in all 2,093 decoy-tested cells (65 languages). Since 2026-11-29 a
+  keyword in a string literal is not a hit in the 19 string-masked languages (python and the brace-sliced languages: it still
+  counts in 16 of their 764 string-tested cells, where the string is the evidence), while in the other 46 languages it still
+  counts in 1,025 of 1,203 string-tested cells (the old behaviour,
+  [#2535](https://github.com/squid-protocol/gitgalaxy/issues/2535)). A decoy test does not measure a family, so those cells
+  stay one grey.
+- Light green cells are the next rung up, a planted-construct test (SOP-004,
+  [`planted-test-protocol.md`](docs/agents/planted-test-protocol.md)): known constructs of the family are planted in several
+  forms among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline, and scored as the lower
+  of recall and precision like a parser cell. It is more rigorous than a decoy test and less than a parser, so it sits
+  between the grey and the blue, and the figure prints its score. Where a parser cell also has a planted score, the cell shows
+  both: the parser number on top and the planted number, starred, in a green strip underneath.
 - Limit: one corpus per language, and the parser's reading is our interpretation of each contract, not ground truth.
   Cells marked † come from repositories that are not pinned, so they are exploratory
-  ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 71 matrix, with hover numbers, is
-  [`family_validity_matrix.svg`](docs/self_scan/family_validity_matrix.svg).
+  ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is
+  [`family_validity_matrix.svg`](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg) (open the raw file: each cell shows a hover card with every measurement behind it).
 
-![Keyword families: how much is checked, and how well](docs/self_scan/family_validity_chart.svg)
+![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
+
+</details>
 
 **Same intent, same measurement.** The [Keyword Rosetta](https://github.com/squid-protocol/keyword-rosetta) corpus
 plants the same 12-probe program in every language. Any difference in what the engine measures is therefore language

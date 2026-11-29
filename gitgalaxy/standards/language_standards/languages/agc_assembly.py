@@ -60,7 +60,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(BZF|BZMF|BZE|BMN|BPL|BMI|CCS|OVSK|BVBZ)\b",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Safely captures hardware registers (A, Q, L, Z) ONLY when they are
         # explicitly coupled to an AGC mathematical/memory opcode.
         # Also captures the Bank assignment declarations.
@@ -242,7 +242,7 @@ DEFINITION: dict[str, Any] = {
         # 29. spec_exposure (Spec / Audit Traceability)
         # Linkage to MIT GSOP or mission versions.
         "spec_exposure": re.compile(
-            r"\b(GSOP|LUMINARY|COMANCHE|COLOSSUS|SUNDISK|SUNBURST|PCR\s*\d+|PCN\s*\d+|SPEC\s*-\s*\d+|#\s*REF:)\b",
+            r"(?:\b(GSOP|LUMINARY|COMANCHE|COLOSSUS|SUNDISK|SUNBURST|PCR\s*\d+|PCN\s*\d+|SPEC\s*-\s*\d+)\b|(?<![\w-])(#\s*REF:))",  # #7863: `#` is non-word, so the REF member takes a lookbehind, not \b
             re.I,
         ),
         # 31. ssr_boundaries
@@ -275,7 +275,7 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": None,
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(POODOO|BAILOUT|TC\s+ALARM|ABORT)\b", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(TC\s+JOBSLEEP|VARDELAY)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(MASK|AD|SU|MULT|DV)\b", re.I),

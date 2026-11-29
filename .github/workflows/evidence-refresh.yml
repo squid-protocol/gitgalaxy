@@ -213,7 +213,7 @@ jobs:
       - name: Mint the squid-shepherd App token
         id: app-token
         continue-on-error: true
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.SHEPHERD_APP_ID }}
           private-key: ${{ secrets.SHEPHERD_APP_KEY }}
@@ -478,6 +478,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: db2-part-${{ strategy.job-index }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/db2-out
           if-no-files-found: ignore
           retention-days: 3
@@ -757,6 +758,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: refresh-sweep-shard-${{ strategy.job-index }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/sweep/sweep.json
           if-no-files-found: ignore
           retention-days: 3
@@ -950,6 +952,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: refresh-records-${{ strategy.job-index }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/records-out
           if-no-files-found: ignore
           retention-days: 3
@@ -1112,8 +1115,9 @@ jobs:
           cd gitgalaxy
           set +e
           # this shard's stale ledgers; no case starts that cannot finish within 130 of the job's 150 minutes (counted from
-          # the start); a moved port is run again (oldest ledger first) in what is left; the rest wait for the next night
-          python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 \
+          # the start); a moved port is run again (oldest ledger first) in what is left; the rest wait for the next night.
+          # --skip-db2 (#9209): this job has no Db2 container, so a Db2 case's baseline proof is refuted (exit 1)
+          python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
             --work "$RUNNER_TEMP/detmut" | tee "$RUNNER_TEMP/detmut.txt"
           rc=${PIPESTATUS[0]}
           if [ "$rc" -eq 2 ]; then
@@ -1151,6 +1155,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: refresh-detmut-${{ matrix.shard }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/detmut-out
           if-no-files-found: ignore
           retention-days: 3
@@ -1597,7 +1602,7 @@ jobs:
       - name: Mint the squid-shepherd App token
         id: app-token
         continue-on-error: true
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.SHEPHERD_APP_ID }}
           private-key: ${{ secrets.SHEPHERD_APP_KEY }}

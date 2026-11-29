@@ -362,6 +362,46 @@ def test_clang_callgraph_resolves_c_calls_across_translation_units(tmp_path):
     assert g["files"] == 3
 
 
+def test_clang_callgraph_macro_named_def_is_not_a_by_name_call_target(tmp_path):
+    """#9327: `TEST_IMPL(clock_gettime) {` defines `run_test_clock_gettime` (the engine names it `clock_gettime`), so a
+    call to libc's `clock_gettime` is external, not a link to the test unit; a macro-named def with a non-libc name
+    and a plain def keep their names."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "t.c").write_text(
+        "#include <time.h>\n"
+        "#define TEST_IMPL(name) void run_test_##name(void)\n"
+        "int plain(void) { return 1; }\n"  # 3
+        "TEST_IMPL(clock_gettime) {\n"  # 4
+        "  struct timespec t;\n"
+        "  clock_gettime(CLOCK_MONOTONIC, &t);\n"
+        "  plain();\n"
+        "}\n"
+        "TEST_IMPL(other) {\n"  # 9
+        "  plain();\n"
+        "}\n"
+    )
+    (tmp_path / "m.c").write_text(
+        "#include <time.h>\n"
+        "int via_libc(void) {\n"  # 2
+        "  struct timespec t;\n"
+        "  return clock_gettime(CLOCK_MONOTONIC, &t);\n"
+        "}\n"
+    )
+    g = clang_callgraph.build(tmp_path)
+    unit, other, plain, libc = (
+        ["t.c", "clock_gettime", 4],
+        ["t.c", "other", 9],
+        ["t.c", "plain", 3],
+        ["m.c", "via_libc", 2],
+    )
+    assert sorted(g["defs"]) == sorted([plain, unit, other, libc])
+    assert sorted(g["edges"]) == sorted([[unit, plain, 7], [other, plain, 10]])
+    assert [libc, "clock_gettime"] in g["external"]
+
+
 def test_clang_callgraph_links_windows_sources_as_their_own_group(tmp_path):
     import clang_callgraph
 
@@ -487,6 +527,44 @@ def test_clang_callgraph_parses_freebsd_qnx_and_mvs_branches_as_platform_groups(
     # a Linux caller links the Linux def and never another platform's
     assert (("user.c", "user", 3), (plat, "linux_only", 9)) in edges
     assert not any(b[1] == "bsd_only" for _, b in edges if _[0] == "user.c")
+
+
+def test_clang_callgraph_keys_a_def_by_one_start_line_across_platform_parses(tmp_path):
+    """#9327: a leading attribute under `#if` starts the extent early in one parse only; one function is one def."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "lib.c").write_text(
+        "#if defined(__GNUC__) && !defined(_WIN32)\n"  # 1
+        "__attribute__((destructor))\n"  # 2: the Linux parse starts the extent here, the _WIN32 parse at 4
+        "#endif\n"
+        "void shutdown_it(void) {}\n"  # 4
+        "void second(void) {}\n"  # 5: an unrelated def keeps its own line
+    )
+    (tmp_path / "user.c").write_text("void shutdown_it(void);\nvoid user(void) { shutdown_it(); }\n")
+    g = clang_callgraph.build(tmp_path)
+    assert [d for d in g["defs"] if d[1] == "shutdown_it"] == [["lib.c", "shutdown_it", 2]]
+    assert ["lib.c", "second", 5] in g["defs"]
+    targets = [b for a, b, _ in g["edges"] if a[1] == "user"]
+    assert targets == [["lib.c", "shutdown_it", 2]]
+
+
+def test_clang_callgraph_links_a_call_to_its_own_translation_units_external_def(tmp_path):
+    """#9327: `uv_get_free_memory` in every platform file; a caller beside one of them links that one only."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "a.c").write_text("int mem(void) { return 1; }\nint a_user(void) { return mem(); }\n")
+    (tmp_path / "b.c").write_text("int mem(void) { return 2; }\nint b_user(void) { return mem(); }\n")
+    (tmp_path / "c.c").write_text("int mem(void);\nint c_user(void) { return mem(); }\n")  # no def of its own
+    g = clang_callgraph.build(tmp_path)
+    edges = {(a[1], tuple(b[:2])) for a, b, _ in g["edges"]}
+    assert ("a_user", ("a.c", "mem")) in edges and ("a_user", ("b.c", "mem")) not in edges
+    assert ("b_user", ("b.c", "mem")) in edges and ("b_user", ("a.c", "mem")) not in edges
+    # a caller with no def of its own still reaches every platform's copy
+    assert ("c_user", ("a.c", "mem")) in edges and ("c_user", ("b.c", "mem")) in edges
 
 
 def test_clang_callgraph_names_a_one_argument_macro_def_as_the_engine_does(tmp_path):

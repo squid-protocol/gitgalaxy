@@ -393,7 +393,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl": {
       "program_id": "HCAPDB02",
@@ -772,7 +780,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl": {
       "program_id": "HCATDB01",
@@ -1151,7 +1167,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl": {
       "program_id": "HCAVDB01",
@@ -1566,7 +1590,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl": {
       "program_id": "HCAZERRS",
@@ -2086,7 +2118,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl": {
       "program_id": "HCAZMENU",
@@ -2254,7 +2294,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl": {
       "program_id": "HCIMDB01",
@@ -2819,7 +2867,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl": {
       "program_id": "HCIPDB01",
@@ -3187,7 +3243,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl": {
       "program_id": "HCITDB01",
@@ -3555,7 +3619,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl": {
       "program_id": "HCIVDB01",
@@ -3959,7 +4031,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl": {
       "program_id": "HCM1BI01",
@@ -4348,7 +4428,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl": {
       "program_id": "HCM1PL01",
@@ -4917,7 +5005,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl": {
       "program_id": "HCMABA01",
@@ -5315,7 +5411,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl": {
       "program_id": "HCMADB01",
@@ -5742,7 +5846,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl": {
       "program_id": "HCMADB02",
@@ -6650,7 +6762,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl": {
       "program_id": "HCMAPL01",
@@ -6957,7 +7077,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl": {
       "program_id": "HCMRESTW",
@@ -7739,7 +7867,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl": {
       "program_id": "HCP1BA01",
@@ -8130,7 +8266,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl": {
       "program_id": "HCP1BI01",
@@ -8501,7 +8645,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl": {
       "program_id": "LGUCUS01",
@@ -9471,7 +9623,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl": {
       "program_id": "HCP1PL01",
@@ -9826,7 +9986,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": {
       "program_id": "HCPRESTW",
@@ -10518,7 +10686,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl": {
       "program_id": "HCT1BA01",
@@ -10864,7 +11040,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl": {
       "program_id": "HCT1BI01",
@@ -11235,7 +11419,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl": {
       "program_id": "HCT1PL01",
@@ -11618,7 +11810,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl": {
       "program_id": "HCTRESTW",
@@ -12310,7 +12510,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl": {
       "program_id": "HCV1BA01",
@@ -12656,7 +12864,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl": {
       "program_id": "HCV1BI01",
@@ -13027,7 +13243,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl": {
       "program_id": "HCV1PL01",
@@ -13426,7 +13650,15 @@
         }
       },
       "extents_validated": true,
-      "commareas_validated": false
+      "commareas_validated": false,
+      "records_validated": true,
+      "records_validated_tier": "sample_verified",
+      "transactions_validated": true,
+      "transactions_census": {
+        "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "at": "2026-11-24",
+        "derived": "censused CSD TRANSACTION -> PROGRAM rows joined to the cross-verified PROGRAM-ID (#3575)"
+      }
     }
   },
   "pli_programs": {},
@@ -16585,10 +16817,16 @@
           "parent_ordinal": 191
         }
       ],
-      "fields_validated": false,
+      "fields_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": false
+        }
       }
     }
   },
@@ -16684,10 +16922,16 @@
           "status": "resolved"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl": {
@@ -16709,10 +16953,16 @@
           "status": "literal"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl": {
@@ -16734,10 +16984,16 @@
           "status": "literal"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl": {
@@ -16887,10 +17143,16 @@
           "status": "resolved"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2BIND.jcl": {
@@ -16912,10 +17174,16 @@
           "status": "resolved"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl": {
@@ -16929,10 +17197,16 @@
           "status": "literal"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2DEL.jcl": {
@@ -16946,10 +17220,16 @@
           "status": "literal"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl": {
@@ -16963,10 +17243,16 @@
           "status": "literal"
         }
       ],
-      "dsns_validated": false,
+      "dsns_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     }
   },
@@ -17646,10 +17932,16 @@
           "program": null
         }
       ],
-      "resources_validated": false,
+      "resources_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl": {
@@ -17687,10 +17979,16 @@
           "program": null
         }
       ],
-      "resources_validated": false,
+      "resources_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     }
   },
@@ -17724,10 +18022,16 @@
           "line": 120
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl": {
@@ -17785,10 +18089,16 @@
           "line": 157
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl": {
@@ -17859,10 +18169,16 @@
           "line": 242
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl": {
@@ -17933,10 +18249,16 @@
           "line": 205
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl": {
@@ -18059,10 +18381,16 @@
           "line": 406
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl": {
@@ -18146,10 +18474,16 @@
           "line": 252
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": {
@@ -18272,10 +18606,16 @@
           "line": 383
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl": {
@@ -18359,10 +18699,16 @@
           "line": 239
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl": {
@@ -18485,10 +18831,16 @@
           "line": 363
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl": {
@@ -18559,10 +18911,16 @@
           "line": 294
         }
       ],
-      "cics_validated": false,
+      "cics_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     }
   },
@@ -18571,30 +18929,48 @@
       "accesses": [
         "insert PATIENT"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl": {
       "accesses": [
         "insert USER"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl": {
       "accesses": [
         "insert THRESHOLD"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl": {
@@ -18602,40 +18978,64 @@
         "insert BLOODPRESSURE",
         "insert HEARTRATE"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl": {
       "accesses": [
         "read MEDICATION"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl": {
       "accesses": [
         "read PATIENT"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl": {
       "accesses": [
         "read THRESHOLD"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl": {
@@ -18643,30 +19043,48 @@
         "read BLOODPRESSURE",
         "read HEARTRATE"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl": {
       "accesses": [
         "insert MEDICATION"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl": {
       "accesses": [
         "insert PRESCRIPTION"
       ],
-      "sql_access_validated": false,
+      "sql_access_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     }
   },
@@ -18688,10 +19106,16 @@
           "line": 123
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl": {
@@ -18708,10 +19132,16 @@
           "line": 123
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl": {
@@ -18728,10 +19158,16 @@
           "line": 117
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl": {
@@ -18748,10 +19184,16 @@
           "line": 122
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl": {
@@ -18834,10 +19276,16 @@
           "line": 120
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl": {
@@ -18887,10 +19335,16 @@
           "line": 58
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl": {
@@ -18907,10 +19361,16 @@
           "line": 115
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl": {
@@ -18927,10 +19387,16 @@
           "line": 112
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl": {
@@ -18947,10 +19413,16 @@
           "line": 111
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl": {
@@ -18967,10 +19439,16 @@
           "line": 115
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl": {
@@ -18987,10 +19465,16 @@
           "line": 86
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl": {
@@ -19062,10 +19546,16 @@
           "line": 92
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl": {
@@ -19082,10 +19572,16 @@
           "line": 93
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl": {
@@ -19102,10 +19598,16 @@
           "line": 123
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl": {
@@ -19122,10 +19624,16 @@
           "line": 145
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl": {
@@ -19186,10 +19694,16 @@
           "line": 104
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl": {
@@ -19393,10 +19907,16 @@
           "line": 406
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl": {
@@ -19413,10 +19933,16 @@
           "line": 89
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl": {
@@ -19433,10 +19959,16 @@
           "line": 83
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl": {
@@ -19453,10 +19985,16 @@
           "line": 134
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl": {
@@ -19528,10 +20066,16 @@
           "line": 151
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": {
@@ -19735,10 +20279,16 @@
           "line": 383
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl": {
@@ -19755,10 +20305,16 @@
           "line": 93
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl": {
@@ -19775,10 +20331,16 @@
           "line": 82
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl": {
@@ -19850,10 +20412,16 @@
           "line": 132
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl": {
@@ -20057,10 +20625,16 @@
           "line": 363
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl": {
@@ -20077,10 +20651,16 @@
           "line": 92
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl": {
@@ -20097,10 +20677,16 @@
           "line": 87
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl": {
@@ -20172,10 +20758,16 @@
           "line": 131
         }
       ],
-      "uow_validated": false,
+      "uow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     }
   },
@@ -20396,10 +20988,16 @@
           "line": 78
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl": {
@@ -20442,10 +21040,16 @@
           "line": 23
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl": {
@@ -20488,10 +21092,16 @@
           "line": 23
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl": {
@@ -21064,10 +21674,16 @@
           "line": 128
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2BIND.jcl": {
@@ -21110,10 +21726,16 @@
           "line": 23
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl": {
@@ -21256,10 +21878,16 @@
           "line": 416
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2DEL.jcl": {
@@ -21292,10 +21920,16 @@
           "line": 22
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl": {
@@ -21438,10 +22072,16 @@
           "line": 416
         }
       ],
-      "jobflow_validated": false,
+      "jobflow_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     }
   },
@@ -21467,10 +22107,16 @@
         "L199 MOVE DB2-PATIENT-ID -> CA-PATIENT-ID"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl": {
@@ -21490,10 +22136,16 @@
         "L170 MOVE '90' -> CA-RETURN-CODE"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl": {
@@ -21516,10 +22168,16 @@
       "truncations": [
         "L150 ' INSERT THRESHOLD' -> EM-SQLREQ"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl": {
@@ -21549,10 +22207,16 @@
         "L161 ' INSERT BLOODPRESSURE' -> EM-SQLREQ",
         "L187 ' INSERT HEARTRATE' -> EM-SQLREQ"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl": {
@@ -21569,10 +22233,16 @@
         "L97 MOVE 'HCAZERRS' -> STSQ-NAME"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl": {
@@ -21585,10 +22255,16 @@
         "L44 INITIALIZE - -> COMM-AREA"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl": {
@@ -21625,10 +22301,16 @@
         "L259 MOVE WS-COUNTER -> CA-NUM-MEDICATIONS"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl": {
@@ -21650,10 +22332,16 @@
         "L98 INITIALIZE - -> WS-HEADER"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl": {
@@ -21676,10 +22364,16 @@
         "L99 MOVE EIBTRNID -> WS-TRANSID"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl": {
@@ -21710,10 +22404,16 @@
         "L209 MOVE '90' -> CA-RETURN-CODE"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl": {
@@ -21736,10 +22436,16 @@
         "L98 ADD WS-CA-HEADERTRAILER-LEN -> WS-REQUIRED-CA-LEN"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl": {
@@ -21795,10 +22501,16 @@
         "L126 CA-DRUG-NAME OF CA-MEDICATIONS -> HCM1DNA2O",
         "L139 CA-DRUG-NAME OF CA-MEDICATIONS -> HCM1DNA3O"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl": {
@@ -21814,10 +22526,16 @@
         "L98 MOVE EIBCALEN -> WS-CALEN"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl": {
@@ -21842,10 +22560,16 @@
       "truncations": [
         "L163 ' INSERT MEDICATION' -> EM-SQLREQ"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl": {
@@ -21903,10 +22627,16 @@
       "truncations": [
         "L265 ' INSERT PRESCRIPTION' -> EM-SQLREQ"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl": {
@@ -21948,10 +22678,16 @@
         "L96 MOVE HCMAEDTAI -> CA-END-DATE"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl": {
@@ -22022,10 +22758,16 @@
         "L387 UNSTRING WS-RESID -> WS-FIELD3"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl": {
@@ -22041,10 +22783,16 @@
         "L98 ADD WS-CA-HEADER-LEN -> WS-REQUIRED-CA-LEN"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl": {
@@ -22061,10 +22809,16 @@
         "L97 MOVE '98' -> CA-RETURN-CODE"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl": {
@@ -22088,10 +22842,16 @@
         "L184 WS-DATE -> EM-DATE",
         "L185 WS-TIME -> EM-TIME"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl": {
@@ -22160,10 +22920,16 @@
       "truncations": [
         "L112 CA-EMAIL-ADDRESS -> HCP1HMOO"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": {
@@ -22232,10 +22998,16 @@
         "L204 STREET-ADDRESS -> CA-ADDRESS",
         "L251 FIRST-NAME -> CA-FIRST-NAME"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl": {
@@ -22251,10 +23023,16 @@
         "L98 MOVE EIBCALEN -> WS-CALEN"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl": {
@@ -22271,10 +23049,16 @@
         "L96 MOVE '98' -> CA-RETURN-CODE"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl": {
@@ -22317,10 +23101,16 @@
         "L90 MOVE HCT1PNOI -> CA-PATIENT-ID"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl": {
@@ -22366,10 +23156,16 @@
         "L344 UNSTRING WS-RESID -> WS-FIELD3"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl": {
@@ -22385,10 +23181,16 @@
         "L97 MOVE EIBCALEN -> WS-CALEN"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl": {
@@ -22405,10 +23207,16 @@
         "L99 ADD WS-CA-HEADERTRAILER-LEN -> WS-REQUIRED-CA-LEN"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl": {
@@ -22458,10 +23266,16 @@
         "L122 HCV1HRATEI -> CA-HEART-RATE",
         "L123 HCV1BLPRI -> CA-BLOOD-PRESSURE"
       ],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCERRSPD.cpy": {
@@ -22472,10 +23286,16 @@
         "L45 MOVE DFHCOMMAREA(:) -> CA-DATA"
       ],
       "truncations": [],
-      "data_moves_validated": false,
+      "data_moves_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "sample_verified",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "sampled": true
+        }
       }
     }
   },
@@ -22851,10 +23671,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl": {
@@ -22863,10 +23689,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl": {
@@ -22875,10 +23707,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl": {
@@ -22887,10 +23725,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl": {
@@ -22899,10 +23743,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl": {
@@ -22911,10 +23761,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl": {
@@ -22923,10 +23779,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl": {
@@ -22935,10 +23797,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl": {
@@ -22948,10 +23816,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl": {
@@ -22962,10 +23836,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl": {
@@ -22974,10 +23854,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl": {
@@ -22986,10 +23872,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl": {
@@ -23000,10 +23892,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl": {
@@ -23013,20 +23911,32 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl": {
       "targets": [
         "L163 LINK LGUCDB01 -> LGUCDB01"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl": {
@@ -23036,10 +23946,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl": {
@@ -23049,10 +23965,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl": {
@@ -23062,10 +23984,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     },
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl": {
@@ -23075,10 +24003,16 @@
         "L40 LINK HCAZERRS -> HCAZERRS",
         "L46 LINK HCAZERRS -> HCAZERRS"
       ],
-      "dynamic_validated": false,
+      "dynamic_validated": true,
       "verification": {
-        "status": "draft",
-        "notes": []
+        "status": "validated",
+        "notes": [],
+        "tier": "cross_verified",
+        "cross_by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+        "census": {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24"
+        }
       }
     }
   },
@@ -23256,6 +24190,1712 @@
         "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
         "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl"
       ]
+    }
+  ],
+  "sample_census": {
+    "data_moves": {
+      "plan": {
+        "seed": 3452,
+        "budget": 400,
+        "window": 12,
+        "windows": [
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+            "from": 92,
+            "to": 103
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+            "from": 115,
+            "to": 126
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+            "from": 148,
+            "to": 159
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+            "from": 195,
+            "to": 204
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+            "from": 130,
+            "to": 141
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+            "from": 146,
+            "to": 157
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+            "from": 165,
+            "to": 172
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+            "from": 125,
+            "to": 136
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+            "from": 138,
+            "to": 149
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+            "from": 183,
+            "to": 194
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+            "from": 201,
+            "to": 209
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+            "from": 58,
+            "to": 69
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+            "from": 76,
+            "to": 87
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+            "from": 101,
+            "to": 112
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+            "from": 126,
+            "to": 137
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+            "from": 32,
+            "to": 43
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+            "from": 124,
+            "to": 135
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+            "from": 157,
+            "to": 165
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+            "from": 127,
+            "to": 138
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+            "from": 179,
+            "to": 190
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+            "from": 238,
+            "to": 249
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+            "from": 252,
+            "to": 263
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+            "from": 87,
+            "to": 98
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+            "from": 132,
+            "to": 143
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+            "from": 158,
+            "to": 169
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+            "from": 183,
+            "to": 194
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl",
+            "from": 149,
+            "to": 160
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+            "from": 126,
+            "to": 137
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+            "from": 159,
+            "to": 170
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+            "from": 172,
+            "to": 183
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+            "from": 207,
+            "to": 216
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+            "from": 78,
+            "to": 89
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+            "from": 90,
+            "to": 101
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 62,
+            "to": 73
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 94,
+            "to": 105
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 109,
+            "to": 120
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 122,
+            "to": 133
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 135,
+            "to": 146
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 199,
+            "to": 210
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 217,
+            "to": 228
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+            "from": 232,
+            "to": 243
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+            "from": 103,
+            "to": 114
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+            "from": 159,
+            "to": 170
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 131,
+            "to": 142
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 166,
+            "to": 177
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 182,
+            "to": 193
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 195,
+            "to": 206
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 212,
+            "to": 223
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 244,
+            "to": 255
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+            "from": 287,
+            "to": 292
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+            "from": 46,
+            "to": 57
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+            "from": 69,
+            "to": 80
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+            "from": 94,
+            "to": 105
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+            "from": 159,
+            "to": 170
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+            "from": 211,
+            "to": 215
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 111,
+            "to": 122
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 136,
+            "to": 147
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 149,
+            "to": 160
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 235,
+            "to": 246
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 285,
+            "to": 296
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 302,
+            "to": 313
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 349,
+            "to": 360
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "from": 383,
+            "to": 394
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+            "from": 94,
+            "to": 105
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+            "from": 130,
+            "to": 141
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+            "from": 90,
+            "to": 101
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+            "from": 117,
+            "to": 128
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+            "from": 155,
+            "to": 166
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+            "from": 181,
+            "to": 192
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 42,
+            "to": 53
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 56,
+            "to": 67
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 108,
+            "to": 119
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 120,
+            "to": 131
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 132,
+            "to": 143
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 181,
+            "to": 192
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 230,
+            "to": 241
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+            "from": 253,
+            "to": 262
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 172,
+            "to": 183
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 200,
+            "to": 211
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 214,
+            "to": 225
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 229,
+            "to": 240
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 247,
+            "to": 258
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 300,
+            "to": 311
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 316,
+            "to": 327
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 360,
+            "to": 371
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+            "from": 374,
+            "to": 385
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
+            "from": 74,
+            "to": 85
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+            "from": 159,
+            "to": 170
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+            "from": 173,
+            "to": 184
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+            "from": 231,
+            "to": 242
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 81,
+            "to": 92
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 125,
+            "to": 136
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 234,
+            "to": 245
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 264,
+            "to": 275
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 278,
+            "to": 289
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 306,
+            "to": 317
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+            "from": 323,
+            "to": 334
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+            "from": 78,
+            "to": 89
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+            "from": 120,
+            "to": 131
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl",
+            "from": 52,
+            "to": 63
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl",
+            "from": 119,
+            "to": 130
+          },
+          {
+            "file": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl",
+            "from": 240,
+            "to": 251
+          }
+        ]
+      },
+      "batches": [
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 1,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl@92-103",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl@115-126",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl@148-159",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl@195-204",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl@130-141",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl@146-157",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl@165-172",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl@125-136",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl@138-149",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl@183-194",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl@201-209",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl@58-69",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl@76-87",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl@101-112",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl@126-137",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl@32-43",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl@124-135",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl@157-165",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl@127-138",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl@179-190",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl@238-249",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl@252-263",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl@87-98",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl@132-143",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl@158-169",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl@183-194"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 2,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl@149-160",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl@126-137",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl@159-170",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl@172-183",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl@207-216",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl@78-89",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl@90-101",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@62-73",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@94-105",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@109-120",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@122-133",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@135-146",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@199-210",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@217-228",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl@232-243",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl@103-114",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl@159-170",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@131-142"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 3,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@166-177",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@182-193",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@195-206",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@212-223",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@244-255",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl@287-292",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@46-57",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@69-80",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@94-105",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@159-170",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@211-215",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@111-122",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@136-147",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@149-160",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@235-246"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 4,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@285-296",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@302-313",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@349-360",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl@383-394",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl@94-105",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl@130-141",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl@90-101",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl@117-128",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl@155-166",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl@181-192",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@42-53",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@56-67",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@108-119",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@120-131"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 5,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@132-143",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@181-192",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@230-241",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl@253-262",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@172-183",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@200-211",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@214-225",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@229-240"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 6,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@247-258",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@300-311",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@316-327",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@360-371",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl@374-385",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl@74-85",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl@159-170",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl@173-184",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl@231-242",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@81-92",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@125-136",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@234-245",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@264-275",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@278-289",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@306-317",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl@323-334",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl@78-89",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl@120-131",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl@52-63",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl@119-130"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 7,
+          "windows": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl@240-251"
+          ]
+        }
+      ],
+      "asked": 300,
+      "key_errors": 0,
+      "upper_bound_95": 0.00994
+    },
+    "records": {
+      "plan": {
+        "seed": 3452,
+        "budget": 150,
+        "files": [
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
+        ]
+      },
+      "batches": [
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 1,
+          "files": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 2,
+          "files": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl"
+          ]
+        },
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 3,
+          "files": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
+          ]
+        }
+      ],
+      "asked": 150,
+      "key_errors": 0,
+      "upper_bound_95": 0.01977
+    },
+    "bms": {
+      "plan": {
+        "seed": 3452,
+        "budget": 300,
+        "files": [
+          "HCAZ_Source/IBMUSER.ZMOBILE.BMS/HCMAPS.bms"
+        ]
+      },
+      "batches": [
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 1,
+          "files": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.BMS/HCMAPS.bms"
+          ]
+        }
+      ],
+      "asked": 210,
+      "key_errors": 0,
+      "upper_bound_95": 0.01416
+    },
+    "dsns": {
+      "plan": {
+        "seed": 3452,
+        "budget": 150,
+        "files": [
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@ASMMAP.jcl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2BIND.jcl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl",
+          "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl"
+        ]
+      },
+      "batches": [
+        {
+          "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+          "at": "2026-11-24",
+          "batch": 1,
+          "files": [
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@ASMMAP.jcl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2BIND.jcl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl",
+            "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl"
+          ]
+        }
+      ],
+      "asked": 37,
+      "key_errors": 0,
+      "upper_bound_95": 0.07777
+    }
+  },
+  "section_census": [
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 42,
+          "asked": 42
+        },
+        "trunc": {
+          "agree": 2,
+          "asked": 2
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 2,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 47,
+          "asked": 47
+        },
+        "trunc": {
+          "agree": 4,
+          "asked": 4
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 3,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 51,
+          "asked": 53
+        },
+        "trunc": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {
+        "moves:HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@159-170::L162 MOVE CA-FIRST-NAME -> HCMAFNAI": {
+          "verdict": "key_correct",
+          "why": "A plain MOVE statement that starts in the window (checked in the source); the reviewer left it out."
+        },
+        "moves:HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl@159-170::L163 MOVE CA-LAST-NAME -> HCMALNAI": {
+          "verdict": "key_correct",
+          "why": "A plain MOVE statement that starts in the window (checked in the source); the reviewer left it out."
+        }
+      }
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 4,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 42,
+          "asked": 42
+        },
+        "trunc": {
+          "agree": 3,
+          "asked": 3
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 5,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 49,
+          "asked": 49
+        },
+        "trunc": {
+          "agree": 4,
+          "asked": 4
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 6,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 47,
+          "asked": 47
+        },
+        "trunc": {
+          "agree": 3,
+          "asked": 3
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 7,
+      "files": [],
+      "wide": false,
+      "suite": "lineage",
+      "tasks": {
+        "imsdef": {
+          "agree": 0,
+          "asked": 0
+        },
+        "imscheck": {
+          "agree": 0,
+          "asked": 0
+        },
+        "moves": {
+          "agree": 4,
+          "asked": 4
+        },
+        "trunc": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl"
+      ],
+      "wide": false,
+      "suite": "records",
+      "tasks": {
+        "records": {
+          "agree": 66,
+          "asked": 66
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 2,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl"
+      ],
+      "wide": false,
+      "suite": "records",
+      "tasks": {
+        "records": {
+          "agree": 65,
+          "asked": 65
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 3,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
+      ],
+      "wide": false,
+      "suite": "records",
+      "tasks": {
+        "records": {
+          "agree": 19,
+          "asked": 19
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.BMS/HCMAPS.bms"
+      ],
+      "wide": false,
+      "suite": "bms",
+      "tasks": {
+        "bms": {
+          "agree": 210,
+          "asked": 210
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCCMARE2.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCCMAREA.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCERRSPD.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCERRSWS.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCMAPS.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCMRST01.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCPRST01.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCTRST01.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/SQLCA.cpy"
+      ],
+      "wide": false,
+      "suite": "calls",
+      "tasks": {
+        "using": {
+          "agree": 0,
+          "asked": 0
+        },
+        "dli": {
+          "agree": 0,
+          "asked": 0
+        },
+        "ims": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl"
+      ],
+      "wide": true,
+      "suite": "channels",
+      "tasks": {
+        "sql": {
+          "agree": 0,
+          "asked": 0
+        },
+        "tasks": {
+          "agree": 0,
+          "asked": 0
+        },
+        "children": {
+          "agree": 0,
+          "asked": 0
+        },
+        "mq": {
+          "agree": 0,
+          "asked": 0
+        },
+        "uow": {
+          "agree": 65,
+          "asked": 65
+        },
+        "jobs": {
+          "agree": 0,
+          "asked": 0
+        },
+        "triggers": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 2,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
+      ],
+      "wide": false,
+      "suite": "channels",
+      "tasks": {
+        "sql": {
+          "agree": 12,
+          "asked": 12
+        },
+        "tasks": {
+          "agree": 0,
+          "asked": 0
+        },
+        "children": {
+          "agree": 0,
+          "asked": 0
+        },
+        "mq": {
+          "agree": 0,
+          "asked": 0
+        },
+        "uow": {
+          "agree": 41,
+          "asked": 41
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 3,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCCMARE2.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCCMAREA.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCERRSPD.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCERRSWS.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCMAPS.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCMRST01.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCPRST01.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCTRST01.cpy",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/SQLCA.cpy"
+      ],
+      "wide": false,
+      "suite": "channels",
+      "tasks": {
+        "sql": {
+          "agree": 0,
+          "asked": 0
+        },
+        "tasks": {
+          "agree": 0,
+          "asked": 0
+        },
+        "children": {
+          "agree": 0,
+          "asked": 0
+        },
+        "mq": {
+          "agree": 0,
+          "asked": 0
+        },
+        "uow": {
+          "agree": 7,
+          "asked": 7
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@ASMMAP.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2BIND.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl"
+      ],
+      "wide": false,
+      "suite": "dsns",
+      "tasks": {
+        "dsns": {
+          "agree": 37,
+          "asked": 37
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl"
+      ],
+      "wide": false,
+      "suite": "dynamic",
+      "tasks": {
+        "dynamic": {
+          "agree": 55,
+          "asked": 55
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 2,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
+      ],
+      "wide": false,
+      "suite": "dynamic",
+      "tasks": {
+        "dynamic": {
+          "agree": 10,
+          "asked": 10
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
+      ],
+      "wide": false,
+      "suite": "resources",
+      "tasks": {
+        "resources": {
+          "agree": 60,
+          "asked": 60
+        },
+        "tasks": {
+          "agree": 0,
+          "asked": 0
+        },
+        "uow": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 2,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COPYLIB/HCERRSPD.cpy"
+      ],
+      "wide": false,
+      "suite": "resources",
+      "tasks": {
+        "resources": {
+          "agree": 0,
+          "asked": 0
+        },
+        "tasks": {
+          "agree": 0,
+          "asked": 0
+        },
+        "uow": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl"
+      ],
+      "wide": false,
+      "suite": "csd",
+      "tasks": {
+        "csd": {
+          "agree": 44,
+          "asked": 44
+        }
+      },
+      "rulings": {}
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 1,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl"
+      ],
+      "wide": false,
+      "suite": "files",
+      "tasks": {
+        "selects": {
+          "agree": 0,
+          "asked": 0
+        },
+        "vsam": {
+          "agree": 0,
+          "asked": 0
+        },
+        "flow": {
+          "agree": 58,
+          "asked": 76
+        }
+      },
+      "rulings": {
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L109 STEP 2 CRTABS1 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L109 STEP 2 CRTABS1 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L160 STEP 3 CRTABS2 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L160 STEP 3 CRTABS2 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L199 STEP 4 CRTABS3 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L199 STEP 4 CRTABS3 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L236 STEP 5 CRTABS4 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L236 STEP 5 CRTABS4 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L265 STEP 6 CRTABS5 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L265 STEP 6 CRTABS5 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L292 STEP 7 CRTABS6 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L292 STEP 7 CRTABS6 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L319 STEP 8 CRTABS7 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L319 STEP 8 CRTABS7 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L346 STEP 9 CRTABS8 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L346 STEP 9 CRTABS8 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L386 STEP 10 CRGRACC PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl::L386 STEP 10 CRGRACC PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        }
+      }
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 2,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@ASMMAP.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEF121.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@CDEFDB2.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2BIND.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2DEL.jcl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl"
+      ],
+      "wide": false,
+      "suite": "files",
+      "tasks": {
+        "selects": {
+          "agree": 0,
+          "asked": 0
+        },
+        "vsam": {
+          "agree": 0,
+          "asked": 0
+        },
+        "flow": {
+          "agree": 40,
+          "asked": 58
+        }
+      },
+      "rulings": {
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L109 STEP 2 CRTABS1 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L109 STEP 2 CRTABS1 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L160 STEP 3 CRTABS2 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L160 STEP 3 CRTABS2 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L199 STEP 4 CRTABS3 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L199 STEP 4 CRTABS3 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L236 STEP 5 CRTABS4 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L236 STEP 5 CRTABS4 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L265 STEP 6 CRTABS5 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L265 STEP 6 CRTABS5 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L292 STEP 7 CRTABS6 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L292 STEP 7 CRTABS6 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L319 STEP 8 CRTABS7 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L319 STEP 8 CRTABS7 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L346 STEP 9 CRTABS8 PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L346 STEP 9 CRTABS8 PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L386 STEP 10 CRGRACC PGM=IKJEFT01 PROC=- COND=(4,LT) IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        },
+        "flow:HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl::L386 STEP 10 CRGRACC PGM=IKJEFT01 PROC=- COND=- IF=- IN=-": {
+          "verdict": "key_correct",
+          "why": "JCL ends the operand field at the first blank: in `EXEC PGM=IKJEFT01,DYNAMNBR=20 ,COND=(4,LT)` the `,COND=(4,LT)` after the blank is a comment, so the step has no COND. The key follows that rule; the reviewer read the comment as a parameter."
+        }
+      }
+    },
+    {
+      "by": "Claude Sonnet 5.5 blind readers (independent subagents), owner-approved 2026-11-24",
+      "at": "2026-11-24",
+      "batch": 3,
+      "files": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl"
+      ],
+      "wide": false,
+      "suite": "files",
+      "tasks": {
+        "selects": {
+          "agree": 0,
+          "asked": 0
+        },
+        "vsam": {
+          "agree": 0,
+          "asked": 0
+        },
+        "flow": {
+          "agree": 0,
+          "asked": 0
+        }
+      },
+      "rulings": {}
     }
   ]
 }

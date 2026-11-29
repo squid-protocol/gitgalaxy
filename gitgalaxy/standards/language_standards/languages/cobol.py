@@ -108,7 +108,7 @@ DEFINITION: dict[str, Any] = {
             r"\b((?<!END-)IF|ELSE|(?<!END-)EVALUATE|WHEN|UNTIL|VARYING|TIMES|DEPENDING\s+ON|ON\s+EXCEPTION|AT\s+END|INVALID\s+KEY|ON\s+SIZE\s+ERROR|ON\s+OVERFLOW)\b",
             re.I,
         ),
-        # 2. args: Parameters / Coupling. Captures USING and RETURNING signatures in PROCEDURE division or CALLs.
+        # 2. args (Calls & Signatures With Arguments). Captures USING and RETURNING signatures in PROCEDURE division or CALLs.
         # BUG FIX (epic #813/#854): the parameter-name repetition had no
         # exclusion for the literal word "RETURNING" -- so
         # `PROCEDURE DIVISION USING WS-A RETURNING WS-B.` (declaring both
@@ -828,7 +828,7 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\b(?:STOP\s+RUN|EXIT\s+PROGRAM|GOBACK|EXEC\s+CICS\s+ABEND)\b|CALL\s+'CEE3ABD'", re.I
         ),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) (Forced waits).
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay).
         # #2990: SUSPEND yields the task to CICS (a forced pause); also concurrency's.
         "thread_sleeps": re.compile(r"\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations) (Modern intrinsic bitwise).

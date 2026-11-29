@@ -51,7 +51,7 @@ _TYPESCRIPT_SIMPLE_CASES = [
     ("test", "it('works', () => {})", "myRegex.test('x')"),
     ("concurrency", "await foo();", "const x = 1;"),
     ("ui_framework", "className='foo'", "const x = 1;"),
-    ("closures", "() => {", "const x = 1;"),
+    ("closures", "run(() => {", "const x = 1;"),
     ("globals", "window.location", "const x = 1;"),
     ("decorators", "@Component", "const x = 1;"),
     ("generics", "Array<Foo>", "const x = 1;"),
@@ -404,10 +404,10 @@ def test_typescript_intentional_double_classification_sweep():
     Ambiguity sweep finding: several typescript constructs legitimately
     fire two signatures representing different perspectives on the same
     underlying action -- intentional, not false collisions:
-    - `clearTimeout(id)` -> cleanup (resource release) + time_date_logic
-      (timer/clock API)
+    - `clearTimeout(id)` -> cleanup (resource release) alone: a timer is a timed
+      wait, not a clock value, so it is not time_date_logic (#8868)
     - `setTimeout(fn, ms)` -> concurrency (async scheduling) + thread_sleeps
-      (a delayed/blocking-shaped primitive) + time_date_logic
+      (a delayed/blocking-shaped primitive); not time_date_logic (#8868)
     - `fetch(url, {telemetry: data})` -> io (network call) + exfiltration_
       camouflage (disguised traffic) -- the whole point of the sensor
     - `Object.freeze(x)` -> immutability_locks + safety (defensive freezing)
@@ -420,12 +420,12 @@ def test_typescript_intentional_double_classification_sweep():
       encapsulation (private modifier)
     """
     assert TYPESCRIPT_RULES["cleanup"].search("clearTimeout(id);")
-    assert TYPESCRIPT_RULES["time_date_logic"].search("clearTimeout(id);")
+    assert not TYPESCRIPT_RULES["time_date_logic"].search("clearTimeout(id);")
 
     set_timeout = "setTimeout(fn, 100);"
     assert TYPESCRIPT_RULES["concurrency"].search(set_timeout)
     assert TYPESCRIPT_RULES["thread_sleeps"].search(set_timeout)
-    assert TYPESCRIPT_RULES["time_date_logic"].search(set_timeout)
+    assert not TYPESCRIPT_RULES["time_date_logic"].search(set_timeout)
 
     fetch_camo = "fetch(url, {telemetry: data})"
     assert TYPESCRIPT_RULES["io"].search(fetch_camo)
@@ -541,3 +541,36 @@ def test_typescript_api_contract_2730():
 
     # ReDoS detonation on a modifier run that never reaches a declaration.
     assert_redos_immune(api, "public " + "static " * 20000 + "@", timeout_sec=3.0)
+
+
+_REGEX_POSITIVES_8868 = [
+    "const ok = /^a+$/.test(s);",
+    "if (re.test(s)) {}",
+    "const m = re.exec(s);",
+    "for (const x of s.matchAll(/a/g)) {}",
+    "s.replaceAll('a', 'b');",
+    "const re = /ab[/]c\\/d/gi;",
+    "return /x/.source;",
+    "const parts = [/a/, /b/];",
+    "f(/x+/g, y);",
+]
+_REGEX_NEGATIVES_8868 = [
+    "const q = a / b / c;",
+    "const q = (a + b) / c / d;",
+    "// see /not/a/regex here",
+    "const u = 'http://x/y/z';",
+    "return <div>x</div>;",
+    "child_process.exec('ls');",
+    "test('x', () => {});",
+]
+
+
+def test_regex_execution_covers_regex_methods_and_literals_8868():
+    """#8868: `.test(`, `.exec(`, matchAll/replaceAll and operand-position regex literals count; division,
+    comments, strings, JSX closers and child_process.exec do not."""
+    rule = TYPESCRIPT_RULES["regex_execution"]
+    for line in _REGEX_POSITIVES_8868:
+        assert rule.search(line), line
+    for line in _REGEX_NEGATIVES_8868:
+        assert not rule.search(line), line
+    assert not TYPESCRIPT_RULES["test"].search("re.test(s)")

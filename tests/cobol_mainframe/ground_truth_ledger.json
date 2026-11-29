@@ -24,7 +24,7 @@
     "engine_unit_end_counts_noncode_lines": {
       "issue": 4300,
       "kind": "defect",
-      "summary": "A unit that ends at the next header runs over the trailing lines that hold no code: a sequence number alone (CardDemo cols 1-6, 91 units; DSF PL/I cols 73-80, 8 outer procedures) or a col-7 D debugging line while WITH DEBUGGING MODE is commented out (CBSA BANKDATA CDW010). Same root as #4300 (the sequence area is not blanked in the stream the slicer reads); the key ends a unit at its last code line."
+      "summary": "A unit that ends at the next header still runs over the comment block written above that header (DSF R001NN11 P105_BEHANDLE_A1); the key ends a unit at its last code line. The sequence-number-only tails are fixed (#4300); whether header comments belong to the unit above or the one below is a design question."
     },
     "forge_reads_first_program_data_division": {
       "issue": 4244,
@@ -587,7 +587,7 @@
             "truth": 37
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CICS task control": {
           "engine": {
@@ -596,7 +596,7 @@
             "truth": 17
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CSD resources": {
           "engine": null,
@@ -673,7 +673,7 @@
             "truth": 0
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "MQ calls": {
           "engine": null,
@@ -717,7 +717,7 @@
             "truth": 0
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "call targets": {
           "engine": {
@@ -762,7 +762,7 @@
             "truth": 42
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "dead": {
           "engine": {
@@ -810,7 +810,7 @@
             "truth": 7
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "entry transactions": {
           "engine": {
@@ -899,7 +899,7 @@
             "tp": 158,
             "truth": 158
           },
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "refmod spans": {
           "engine": null,
@@ -941,7 +941,7 @@
             "truth": 34
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "web services": {
           "engine": null,
@@ -2656,16 +2656,16 @@
             "truth": 70
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CALL USING": {
           "engine": {
-            "got": 53,
-            "tp": 53,
-            "truth": 53
+            "got": 50,
+            "tp": 50,
+            "truth": 50
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CICS RIDFLD": {
           "engine": null,
@@ -2679,7 +2679,7 @@
             "truth": 14
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CICS task control": {
           "engine": null,
@@ -2698,7 +2698,7 @@
             "truth": 1
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "DB2 table columns": {
           "engine": {
@@ -2707,7 +2707,7 @@
             "truth": 1
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "DD names": {
           "engine": {
@@ -2754,7 +2754,7 @@
             "truth": 50
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "JCL resolved DSNs": {
           "engine": {
@@ -2763,7 +2763,7 @@
             "truth": 40
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "JCL runner programs": {
           "engine": null,
@@ -2777,7 +2777,7 @@
             "truth": 4
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "MQ calls": {
           "engine": null,
@@ -2862,7 +2862,7 @@
             "truth": 578
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "dead": {
           "engine": {
@@ -2910,7 +2910,7 @@
             "truth": 2
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "entry transactions": {
           "engine": {
@@ -2999,7 +2999,7 @@
             "tp": 94,
             "truth": 287
           },
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "refmod spans": {
           "engine": null,
@@ -3045,7 +3045,7 @@
             "truth": 4
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "web services": {
           "engine": null,
@@ -3079,22 +3079,8 @@
         "engine | intra-program edges | src/GML/FO04F1X1.cobol | LES-KORT -> GO TO LES-KORT | fn": "engine_drops_self_transfer",
         "engine | intra-program edges | src/GML/FO04F1X1.cobol | LES-PARAM -> GO TO LES-PARAM | fn": "engine_drops_self_transfer",
         "engine | intra-program edges | src/GML/R001BYDL.cobol | 1000 -> GO TO 1000 | fn": "engine_drops_self_transfer",
-        "engine | unit extents | src/GML/R0010422.pli | R001B1 L23-177 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010422.pli | R001B1 L23-181 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010423.pli | R001B1 L22-253 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010423.pli | R001B1 L22-255 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010424.pli | R001B1 L22-254 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010424.pli | R001B1 L22-256 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010425.pli | R001B1 L22-266 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R0010425.pli | R001B1 L22-268 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R00104BP.pli | R001041 L43-92 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R00104BP.pli | R001041 L43-93 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R00104U3.pli | R001041 L44-138 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/GML/R00104U3.pli | R001041 L44-139 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/R0010422.pli | R001B1 L21-175 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/R0010422.pli | R001B1 L21-179 | fp": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/R0010424.pli | R001B1 L21-253 | fn": "engine_unit_end_counts_noncode_lines",
-        "engine | unit extents | src/R0010424.pli | R001B1 L21-255 | fp": "engine_unit_end_counts_noncode_lines"
+        "engine | unit extents | src/GML/R001NN11.pli | P105_BEHANDLE_A1 L43-69 | fn": "engine_unit_end_counts_noncode_lines",
+        "engine | unit extents | src/GML/R001NN11.pli | P105_BEHANDLE_A1 L43-77 | fp": "engine_unit_end_counts_noncode_lines"
       },
       "scoreboard": {
         "BMS screen fields": {
@@ -3243,9 +3229,9 @@
         },
         "PL/I data moves": {
           "engine": {
-            "got": 1560,
-            "tp": 1560,
-            "truth": 1560
+            "got": 9127,
+            "tp": 9127,
+            "truth": 9127
           },
           "forge": null,
           "truth": "sample_verified"
@@ -3418,12 +3404,12 @@
         },
         "intra-program edges": {
           "engine": {
-            "got": 116,
-            "tp": 116,
-            "truth": 123
+            "got": 225,
+            "tp": 225,
+            "truth": 232
           },
           "forge": null,
-          "truth": "llm_verified"
+          "truth": "draft"
         },
         "job submissions": {
           "engine": null,
@@ -3481,13 +3467,13 @@
         },
         "unit extents": {
           "engine": {
-            "got": 166,
+            "got": 423,
             "outside": 0,
-            "tp": 158,
-            "truth": 166
+            "tp": 422,
+            "truth": 423
           },
           "forge": null,
-          "truth": "llm_verified"
+          "truth": "draft"
         },
         "units": {
           "engine": {
@@ -3589,7 +3575,7 @@
             "truth": 210
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CALL USING": {
           "engine": null,
@@ -3608,7 +3594,7 @@
             "truth": 60
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "CICS task control": {
           "engine": null,
@@ -3622,7 +3608,7 @@
             "truth": 44
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "DB2 table access": {
           "engine": {
@@ -3631,7 +3617,7 @@
             "truth": 12
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "DB2 table columns": {
           "engine": null,
@@ -3683,7 +3669,7 @@
             "truth": 116
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "JCL resolved DSNs": {
           "engine": {
@@ -3692,7 +3678,7 @@
             "truth": 38
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "JCL runner programs": {
           "engine": null,
@@ -3706,7 +3692,7 @@
             "truth": 18
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "MQ calls": {
           "engine": null,
@@ -3791,7 +3777,7 @@
             "truth": 702
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "dead": {
           "engine": {
@@ -3839,7 +3825,7 @@
             "truth": 65
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "entry transactions": {
           "engine": {
@@ -3852,7 +3838,7 @@
             "tp": 9,
             "truth": 9
           },
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "file I/O moves": {
           "engine": null,
@@ -3928,7 +3914,7 @@
             "tp": 350,
             "truth": 350
           },
-          "truth": "draft"
+          "truth": "sample_verified"
         },
         "refmod spans": {
           "engine": null,
@@ -3974,7 +3960,7 @@
             "truth": 113
           },
           "forge": null,
-          "truth": "draft"
+          "truth": "cross_verified"
         },
         "web services": {
           "engine": null,

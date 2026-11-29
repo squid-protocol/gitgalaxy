@@ -4,29 +4,29 @@
     "summary"
   ],
   "value": {
-    "Percent_Visible": 90.0,
+    "Percent_Visible": 90.7,
     "dominant_language": "typescript",
     "file_composition_distribution": {
-      "Callbacks & Closures Files": 48,
-      "Compute Cores Files": 76,
-      "Data / Markup / Trivial": 691,
-      "Declarative / Non-Code": 727,
-      "Encapsulated Accessors Files": 52,
-      "Generic / Templated Code Files": 75,
-      "Interface Declarations Files": 424,
-      "Large Core Modules": 364,
-      "Large Core Modules (2)": 284,
-      "Large Core Modules (3)": 302,
-      "Many-Argument Workhorses Files": 76,
-      "Parameter Forwarders Files": 152,
-      "State Mutators Files": 77,
-      "Type Conversions Files": 16
+      "Callbacks & Closures Files": 45,
+      "Compute Cores Files": 105,
+      "Data / Markup / Trivial": 817,
+      "Declarative / Non-Code": 829,
+      "Encapsulated Accessors Files": 97,
+      "Generic / Templated Code Files": 106,
+      "Interface Declarations Files": 462,
+      "Large Core Modules": 470,
+      "Large Core Modules (2)": 373,
+      "Large Core Modules (3)": 412,
+      "Many-Argument Workhorses Files": 121,
+      "Parameter Forwarders Files": 210,
+      "State Mutators Files": 130,
+      "Type Conversions Files": 39
     },
     "repo_composition_archetype": "Unvalidated",
     "repo_composition_z": 0.0,
-    "total_files": 3737,
-    "total_loc": 1047273,
-    "verified_files": 3364,
+    "total_files": 4650,
+    "total_loc": 1192478,
+    "verified_files": 4216,
     "volatility_index": 0.0
   }
 }

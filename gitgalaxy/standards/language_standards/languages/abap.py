@@ -48,7 +48,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(IF|ELSE|ELSEIF|CASE|WHEN|WHILE|DO|LOOP\s+AT|CHECK|EXIT|CONTINUE|COND|SWITCH)\b",
             re.I | re.M,
         ),
-        # 2. args: Parameters / Coupling. Captures explicit parameter binding keywords.
+        # 2. args (Calls & Signatures With Arguments). Captures explicit parameter binding keywords.
         # BUG FIX (#1917, args regex correctness): two independent issues found while
         # investigating the tri-comparison chart's per-function args count.
         #   1. The trailing identifier had no `!?` -- ABAP's classic parameter-name
@@ -293,7 +293,7 @@ DEFINITION: dict[str, Any] = {
             r'\b(RAISE\s+EXCEPTION|MESSAGE\s+[^\n;]+\s+TYPE\s+[\'"][EX][\'"]|LEAVE\s+PROGRAM)\b',
             re.I,
         ),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) Thread sleep.
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Thread sleep.
         "thread_sleeps": re.compile(r"\bWAIT\s+UP\s+TO\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b", re.I),

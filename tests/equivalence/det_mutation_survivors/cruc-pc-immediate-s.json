@@ -94,9 +94,11 @@
    "before": "private final Field f3_WS_SLOG = Field.group(s_WS_SLOG, 0, 13);",
    "after": "private final Field f3_WS_SLOG = Field.group(s_WS_SLOG, 0, 14);",
    "verdict": "equivalent",
-   "reason": "branch_solver: no reachable statement uses WS-SLOG (WS-SLOG) (solver-unread)",
+   "reason": "WS-SLOG's group length (13 -> 14) is read only by the WRITEQ TS LENGTH(13) through DetCics.padded(f, 13): it copies min(13, field length) bytes from the same offset, so 13 and 14 both give the same 13 bytes with no padding. The statement runs: RETURN fault inputs (INVREQ 1, INVREQ 4 with a NOSPACE log write, LENGERR 11) reached it with the port equal to the COBOL and the mutant surviving.",
    "tried": [
-    "solver-unread"
+    "ret-invreq1",
+    "ret-invreq4-wq-nospace",
+    "ret-lengerr"
    ]
   },
   {

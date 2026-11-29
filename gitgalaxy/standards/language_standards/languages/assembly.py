@@ -112,7 +112,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(je|jne|jz|jnz|ja|jb|jl|jg|jge|jle|jae|jbe|cbz|cbnz|tbz|tbnz|beq|bne|loop)\b",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Assembly uses ABI registers for parameter coupling. Also covers the
         # legacy 8/16-bit x86 register forms (al/ah/ax, etc.) and the r8/r9
         # sub-register suffixes (r8d/r8w/r8b), since this language's own
@@ -369,7 +369,7 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard execution destruction and unrecoverable hardware exceptions. [cite: 780]
         "panics_and_aborts": re.compile(r"(?i)\b(?:hlt|ud2|brk|svc|int[ \t]+3)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Forcing hardware threads to sleep or pause execution. [cite: 781]
         "thread_sleeps": re.compile(r"(?i)\b(?:pause|hlt|wfi|wfe)\b"),
         # 43. bitwise_ops (Bitwise Operations)

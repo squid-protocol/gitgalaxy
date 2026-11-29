@@ -296,11 +296,17 @@ def reviewer_facts(answers: dict[str, Any], repo: Path) -> dict[str, dict[str, s
     return out
 
 
+def _generated(p: Path, repo: Path) -> bool:
+    """A path inside a dot-directory: `.git`, or `.expanded/` (the copybook-expanded copies a scan writes). It is not
+    a source the answer key keys, so no census asks about it."""
+    return any(part.startswith(".") for part in p.relative_to(repo).parts)
+
+
 def corpus_files(repo: Path) -> list[str]:
     return sorted(
         p.relative_to(repo).as_posix()
         for p in repo.rglob("*")
-        if p.is_file() and p.suffix.lower() in COBOL_EXTS and ".git" not in p.parts
+        if p.is_file() and p.suffix.lower() in COBOL_EXTS and not _generated(p, repo)
     )
 
 
@@ -577,7 +583,7 @@ def corpus_files_files(repo: Path) -> list[str]:
     return sorted(
         p.relative_to(repo).as_posix()
         for p in repo.rglob("*")
-        if p.is_file() and p.suffix.lower() in PROGRAM_EXTS + JCL_EXTS and ".git" not in p.parts
+        if p.is_file() and p.suffix.lower() in PROGRAM_EXTS + JCL_EXTS and not _generated(p, repo)
     )
 
 
@@ -1313,7 +1319,7 @@ def corpus_files_web(key: dict[str, Any], repo: Path) -> list[str]:
         | {
             p.relative_to(repo).as_posix()
             for p in repo.rglob("*")
-            if p.is_file() and p.suffix.lower() in (".jcl", ".prc", ".proc") and ".git" not in p.parts
+            if p.is_file() and p.suffix.lower() in (".jcl", ".prc", ".proc") and not _generated(p, repo)
         }
     )
 
@@ -1378,7 +1384,7 @@ def corpus_files_jcics(key: dict[str, Any], repo: Path) -> list[str]:
         | {
             p.relative_to(repo).as_posix()
             for p in repo.rglob("*.java")
-            if ".git" not in p.parts and "com.ibm.cics.server" in read_key_text(p)
+            if not _generated(p, repo) and "com.ibm.cics.server" in read_key_text(p)
         }
     )
 
@@ -1464,7 +1470,7 @@ def corpus_files_resources(key: dict[str, Any], repo: Path) -> list[str]:
     """Every COBOL / HLASM source that issues EXEC CICS (and any keyed file)."""
     found = set(key.get("cics_resources", {}))
     for p in repo.rglob("*"):
-        if p.is_file() and ".git" not in p.parts and p.suffix.lower() in COBOL_EXTS + HLASM_EXTS:
+        if p.is_file() and not _generated(p, repo) and p.suffix.lower() in COBOL_EXTS + HLASM_EXTS:
             if re.search(r"EXEC\s+CICS", read_key_text(p), re.I):
                 found.add(p.relative_to(repo).as_posix())
     return sorted(found)
@@ -1844,7 +1850,7 @@ def corpus_files_csd(key: dict[str, Any], repo: Path) -> list[str]:
 
     found = set(key.get("csd_decks", {}))
     for p in repo.rglob("*"):
-        if p.is_file() and ".git" not in p.parts and p.suffix.lower() in (".csd", ".rdo", ".jcl", ".prc"):
+        if p.is_file() and not _generated(p, repo) and p.suffix.lower() in (".csd", ".rdo", ".jcl", ".prc"):
             if is_csd_deck(p, read_key_text(p)):
                 found.add(p.relative_to(repo).as_posix())
     return sorted(found)
@@ -2541,9 +2547,13 @@ def _pli_move_kind(fact: str) -> str:
     return "literal" if body[:1] in "'-+0123456789" else "item"
 
 
-def pli_moves_plan(key: dict[str, Any], repo: Path, seed: int) -> list[dict[str, Any]]:
+def pli_moves_plan(
+    key: dict[str, Any], repo: Path, seed: int, skip_files: frozenset[str] = frozenset()
+) -> list[dict[str, Any]]:
+    """The window sample. `skip_files` (an extension round, #9216) are files an earlier plan already drew windows
+    from: the new windows come only from the keyed files it never looked at."""
     rng = random.Random(seed)
-    pm = key.get("pli_moves", {})
+    pm = {rel: e for rel, e in key.get("pli_moves", {}).items() if rel not in skip_files}
     by_kind: dict[str, list[tuple[str, int]]] = {k: [] for k in PLI_MOVE_WINDOWS}
     for rel, entry in sorted(pm.items()):
         for fact in entry.get("moves", []):
@@ -2693,7 +2703,7 @@ def _layout_candidates(repo: Path, task: str) -> set[str]:
     a CICS source coding RIDFLD; a COBOL source with a `(...:...)` span."""
     out = set()
     for p in sorted(repo.rglob("*")):
-        if not p.is_file() or ".git" in p.parts:
+        if not p.is_file() or _generated(p, repo):
             continue
         rel, low = p.relative_to(repo).as_posix(), p.name.lower()
         text = read_key_text(p)
@@ -2985,7 +2995,7 @@ def _pli_layout_candidates(repo: Path) -> set[str]:
     """PL/I sources declaring a structure (a level-2 item in a DCL): the recall pool."""
     out = set()
     for p in sorted(repo.rglob("*")):
-        if p.is_file() and p.suffix.lower() in PLI_EXTS and ".git" not in p.parts:
+        if p.is_file() and p.suffix.lower() in PLI_EXTS and not _generated(p, repo):
             text = read_key_text(p)
             if re.search(r"\b(?:DCL|DECLARE)[ \t\r\n]+1[ \t\r\n]", text, re.I):
                 out.add(p.relative_to(repo).as_posix())
@@ -3169,7 +3179,7 @@ _RUNNER_STEP = re.compile(r"\bPGM=(?:IKJEFT0?1|IKJEFT1[AB]|DFSRRC00)\b", re.I)
 def runners_plan(key: dict[str, Any], repo: Path) -> dict[str, Any]:
     cands = set()
     for p in sorted(repo.rglob("*")):
-        if p.is_file() and ".git" not in p.parts and p.suffix.lower() in (".jcl", ".prc"):
+        if p.is_file() and not _generated(p, repo) and p.suffix.lower() in (".jcl", ".prc"):
             if _RUNNER_STEP.search(read_key_text(p)):
                 cands.add(p.relative_to(repo).as_posix())
     return {"mode": "full", "files": sorted(set(key.get("runner_steps", {})) | cands)}
@@ -3628,7 +3638,7 @@ def main() -> int:
         staged = args.stage.resolve() / corpus["name"]
         if staged.exists():
             shutil.rmtree(staged)
-        shutil.copytree(repo, staged, ignore=shutil.ignore_patterns(".git"))
+        shutil.copytree(repo, staged, ignore=shutil.ignore_patterns(".git", ".expanded"))
         if suite == "plicalls":
             # #3491: fix the file sample (and the include-internal name set) in the key.
             pc = key.setdefault("sample_census", {}).setdefault("pli_calls", {})
@@ -3643,6 +3653,17 @@ def main() -> int:
                 sm["plan"] = {"seed": args.seed, "strata": PLI_MOVE_WINDOWS, "window": WINDOW,
                               "windows": pli_moves_plan(key, repo, args.seed)}  # fmt: skip
                 (REPO_ROOT / corpus["answer_key"]).write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
+            else:
+                # An extension round: the plan is fully signed but the key has since grown (a wider file sample).
+                # Draw a further window sample from the keyed files no earlier window looked at.
+                planned = sm["plan"]["windows"]
+                done_all = {w for b in sm["batches"] for w in b["windows"]}
+                seen = frozenset(w["file"] for w in planned)
+                if all(_wid(w) in done_all for w in planned) and set(key.get("pli_moves", {})) - seen:
+                    new_w = pli_moves_plan(key, repo, args.seed, seen)
+                    sm["plan"]["windows"] = sorted(planned + new_w, key=lambda w: (w["file"], w["from"]))
+                    sm.setdefault("extensions", []).append({"seed": args.seed, "windows": len(new_w)})
+                    (REPO_ROOT / corpus["answer_key"]).write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
             done_w = {w for b in sm.get("batches", []) for w in b["windows"]}
             todo = [w for w in sm["plan"]["windows"] if _wid(w) not in done_w]
             groups = batches_plimoves(key, todo, args.max_items)

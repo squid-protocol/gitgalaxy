@@ -21,6 +21,12 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+
+def _not_after_keywords(*keywords: str) -> str:
+    """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
+    return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -108,7 +114,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(if|else|switch|case|default|for|while|do|yield|when)\b|\?(?![ \t]*(?:[>,]|extends\b|super\b))"
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Captures method/constructor params and lambdas. Bounded to prevent ReDoS.
         "args": re.compile(
             # =====================================================================
@@ -176,7 +182,7 @@ DEFINITION: dict[str, Any] = {
             r")",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and final (freeze_hits).
         "structural_boundaries": re.compile(
             r"\b(void|return|break|continue|import|package|class|interface|enum|record|extends|implements|var|sealed|non-sealed|permits|new|throws|module|requires|exports|opens|provides|uses)\b"
@@ -261,7 +267,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|catch|finally|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         "safety_bypasses": re.compile(
             r"\b(null)\b|return\s+null|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
         ),
@@ -282,7 +288,16 @@ DEFINITION: dict[str, Any] = {
         # `.readNext()`, `.readKey(`, `.write(350)`: a COBOL open mode or a record length, so a serializer's
         # `SCHEMA.write(buf)` does not count; close is cleanup).
         "io": re.compile(
-            r"\b(File|InputStream|OutputStream|Reader|Writer|Scanner|Files\.|Path|Socket|RestTemplate|WebClient|RestClient|HttpClient|Connection|ResultSet|Statement|EntityManager|DataSource|Repository)\b"
+            # #8868: one hit is an operation, not a mention. The type names this rule once counted bare
+            # (File, Path, Reader, Writer, Connection, Statement, Repository ...) fired on every field, parameter
+            # and return type; the forms below are the calls that move the data (contract: io_rule_contract C1).
+            r"\bFiles\.(?:read\w{0,24}|write\w{0,24}|copy|move|delete\w{0,12}|list|walk|lines|new[A-Z]\w{0,24}|create\w{0,24})[ \t]{0,4}\("
+            r"|\bnew[ \t]{1,4}(?:Socket|ServerSocket|DatagramSocket|Scanner)[ \t]{0,4}\("
+            r"|\.(?:openConnection|openStream|getInputStream|getOutputStream|sendAsync|readLine|readAllBytes|readAllLines)[ \t]{0,4}\("
+            r"|\.(?:executeQuery|executeUpdate|executeBatch|executeLargeUpdate|createNativeQuery|getResultList)[ \t]{0,4}\("
+            r"|\b(?:DriverManager|dataSource)\.getConnection[ \t]{0,4}\("
+            r"|\.(?:getForObject|getForEntity|postForObject|postForEntity|postForLocation|exchangeToMono|exchangeToFlux)[ \t]{0,4}\("
+            r"|\bSystem\.in\.read[ \t]{0,4}\("
             r"|\btask\.(?:read|readForUpdate|rewrite|delete|deleteHeld|startbr|readnext|readprev|endbr"
             r"|readqTs|readqTsNext|writeqTs|rewriteqTs|writeqTd|getCounter)\("
             r"|\btask\.write\((?!\"[^\"\n]{0,64}\",[ \t]{0,4}\(\)[ \t]{0,4}->)"
@@ -416,7 +431,15 @@ DEFINITION: dict[str, Any] = {
             r"|@ModelAttribute"
         ),
         # 17. closures (Closures / Anonymous Functions)
-        "closures": re.compile(r"->|::"),
+        # #8863: an anonymous callable only -- a lambda `x ->` / `(a, b) ->` / `() ->`. A method reference (`Foo::bar`) names an
+        # existing callable, a switch arm (`case A ->`, `default ->`) is a branch, and an annotation string (`@Contract("_ -> !null")`)
+        # is text, so none counts. The arrow must follow `(`, `,`, `=`, `?`, `:`, `&&`, `||`, `->`, `return` or a line start, on a
+        # line that is not a `case` / `default` label or an annotation. One count per line: the line prefix is consumed.
+        "closures": re.compile(
+            r"^(?![ \t]*(?:case\b|default\b|@))[^\n]{0,300}?"
+            r"(?:[(,=?:]|\breturn\b|&&|\|\||->|^)[ \t]*(?:[" + ID_CONTINUE + r"]+|\([^()\n]{0,200}\))[ \t]*->",
+            re.M,
+        ),
         # 18. globals (Global / Shared State)
         # BUG FIX: the `public static final ... =` alternative ends on
         # `=` (non-word), so the shared trailing \b could never fire --
@@ -446,9 +469,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(Math\.|BigDecimal|BigInteger|Random|SecureRandom|StrictMath|VectorSpecies|FloatVector|IntVector)\b"
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
-        # Reflection and dynamic proxies.
+        # Reflection and dynamic proxies. A bare `ClassLoader` type name is not a call (#8862).
         "reflection_metaprogramming": re.compile(
-            r"\b(reflect\.|native|Class\.forName|Method\.invoke|Field\.setAccessible|Proxy\.newProxyInstance|ClassLoader|MethodHandles|VarHandle|Linker\.nativeLinker)\b|@SneakyThrows"
+            r"\b(reflect\.|native|Class\.forName|Method\.invoke|Field\.setAccessible|Proxy\.newProxyInstance|ClassLoader\.|MethodHandles|VarHandle|Linker\.nativeLinker)\b|\.(?:getClassLoader|loadClass|defineClass)\(|@SneakyThrows"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;", re.M),
@@ -521,15 +544,23 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\(\s*(?:int|long|short|byte|char|float|double|boolean|[A-Z][A-Za-z0-9_]*)\s*\)\s*[a-zA-Z_$]"
+            _not_after_keywords("if", "while", "for", "switch", "catch", "synchronized", "try")
+            + r"\(\s*(?:int|long|short|byte|char|float|double|boolean|[A-Z][A-Za-z0-9_]*)\s*\)\s*[a-zA-Z_$]"
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         "panics_and_aborts": re.compile(r"\b(throw|abort|System\.exit|halt)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay|CountDownLatch\.await)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # #8866: a ">>" closing a generic list is not a shift
-        "bitwise_ops": re.compile(r"<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~"),
+        # #8863: `&` / `|` (and `&=` / `|=`) between value operands. `&&` / `||`, a multi-catch (`catch (A | B e)`) and a generic
+        # bound (`<T extends A & B>`) are not bitwise: the right operand must not be followed by `|`, `>` or `{`, or be a catch parameter.
+        "bitwise_ops": re.compile(
+            r"<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~"
+            r"|(?:[" + ID_CONTINUE + r".]|[)\]])[ \t]+[&|]=?(?![&|=])(?=\s)"
+            r"(?![ \t]*[" + ID_CONTINUE + r".$]+(?:<[^>\n]*>)?[ \t]*[|>{])"
+            r"(?![ \t]*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\))"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mutex|lock|synchronized|Semaphore|ReentrantLock|ReadWriteLock|Condition)\b",
@@ -567,9 +598,18 @@ DEFINITION: dict[str, Any] = {
         "serialization_parsing": re.compile(
             r"\b(ObjectMapper|readValue|readTree|fromJson|ObjectInputStream|DocumentBuilder|SAXParser)\b"
         ),
-        "regex_execution": re.compile(r"\b(?:Pattern\.compile|Matcher\.find)\b|\.matches\("),
+        # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,
+        # `matcher.matches()`, `"a".matches(re)`, `  .matches(re)`). A `.matches(` on a constant or type member (`ClassNameFilter.MISSING.matches(...)`) is a
+        # predicate, not a regex site; `Pattern.quote` only escapes text, and `Matcher.find` never named a matcher variable.
+        "regex_execution": re.compile(
+            r"\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
+        ),
         "time_date_logic": re.compile(
-            r"\b(LocalDate(?:Time)?|ZonedDateTime|Instant|Duration|System\.currentTimeMillis|Calendar\.getInstance)\b"
+            # #8863: a static clock / duration / formatter member, `new Date(` / `new SimpleDateFormat(`, and the tick counters, not a bare
+            # `Duration` in a signature or a local declaration (`Duration timeout = cfg.getTimeout();` computes nothing).
+            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock|ChronoUnit|DateTimeFormatter"
+            r"|Calendar|Date|TimeUnit)\.[A-Za-z]"
+            r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:Date|SimpleDateFormat|GregorianCalendar)\b"
         ),
         # The det port's CICS program control (cobol.py's EXEC CICS LINK / XCTL / RETURN). Not `task.start(`:
         # Kafka and Elasticsearch name their worker tasks `task` and start them.

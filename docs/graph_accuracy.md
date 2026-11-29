@@ -277,6 +277,75 @@ the recall gap has engine-side causes the reference is right about: libuv's `TES
 Headers libclang cannot find (the bundled build has no compiler headers) leave some types unknown, but a
 call to a declared function still resolves.
 
+**Miss triage on hiredis + libuv (#9327, libclang 18.1.1).** Recall 53.0% -> 56.1% (resolution recall 55.2% ->
+58.5%), 13,286 -> 12,544 reference edges, confident links unchanged (7,040 -> 7,041 judged, precision and strict
+precision 100.0% / 100.0%). The gain is reference-side: two adapter defects scored one engine link as several misses.
+The engine did not change.
+
+- A def's key is its start line, and a leading `__attribute__((destructor))` under `#if defined(__GNUC__) && !defined(_WIN32)`
+  moved libuv's `uv_library_shutdown` from line 1131 (Linux parse) to 1133 (Windows parse): two def keys, every edge scored
+  twice (465 `confident_other_target`). The adapter now keys a def by its name's own line.
+- A caller in a translation unit that defines the callee externally (`linux.c` calling `uv_get_free_memory`) was also linked to
+  every other platform's copy (132 edges). The unit's own def now wins; a caller with no def of its own still links every variant.
+
+| bucket (missed edges) | before | after | status |
+|---|---|---|---|
+| `ambiguous/tie` | 4,724 | 4,729 | per-platform definitions, kept as `variant` edges by design (#8161) |
+| `confident_other_target` | 836 | 103 | residual: hiredis `hi_malloc` / `hi_free` (`static inline` in `alloc.h` against `alloc.c` under `#if`; both defensible), `uv_barrier_wait` |
+| `caller_unmapped` | 375 | 363 | open: functions a multi-function macro defines (`TEST_FS_IMPL`, `UV_LOOP_WATCHER_DEFINE`, X-macros) |
+| `resolved_outside` | 129 | 129 | open: the callees of the same macro-defined functions (`uv_idle_init`, `uv__run_check`) |
+| `not_extracted/other` | 137 | 137 | open: macro aliases (`uv__stream_fd` -> `uv___stream_fd`) and `RB_GENERATE` tree functions |
+
+The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
+(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042).
+
+**Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
+takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch
+accepts plain identifiers only) and libuv's `heap-inl.h` lost the unit. The detector now blanks the wrapper's `HEAP_EXPORT(` and
+closing `)` (same length) when the file defines it as `[attrs] [static] <param>` in every variant, so the inner declarator names
+the unit. C recall 57.6% -> 57.8%, resolution recall 58.5% -> 58.7%, strict precision 100.0% -> 100.0% (7,227 -> 7,248 judged).
+The next buckets, with counts from the same run: the standalone function generators (`UV_LOOP_WATCHER_DEFINE`, `RB_GENERATE`:
+about 129 `resolved_outside` and 78 `caller_unmapped` edges) stay out on purpose, since #9293 weighed them as `extra_functions`
+in the tree-sitter and DOOM-rosetta audits; the 4,854 `ambiguous/tie` rows are the by-design variant edges; `hi_malloc` (103)
+and the `#if`-variant aliases such as `uv__stream_fd` (99) are configuration choices of the reference parse.
+
+**Macro-named defs are not by-name call targets (#9327, third slice, reference side).** The adapter names `TEST_IMPL(kill) {`
+(which defines `run_test_kill`) `kill`, as the engine does, and then linked every libc `kill` / `uname` / `dlerror` /
+`clock_gettime` / `getaddrinfo` / `gettimeofday` call to that test unit by name: 22 false reference edges (14 of them the
+`ambiguous/unseen` bucket, 8 of them also linked by the engine). A def whose compiler symbol differs from its engine name no
+longer takes calls by name. The engine did not change: 12,544 -> 12,522 reference edges, recall 57.8% -> 57.8% (7,242 -> 7,234
+linked, `ambiguous/unseen` 14 -> 0), judged confident links 7,248 -> 7,234, strict precision 100.0% -> 99.9% (the 8 `external`
+are real: the resolver's `unique` step links a bare `kill(...)` to the only repo def of that name, a macro-named test unit;
+the old reference made the same false link, so it scored `agree`). Open, engine side: those 8 edges (a unit named by a macro
+argument is not callable under that name) and 13 `not_extracted/same_name` (`TEST_FS_IMPL(fs_file_sync)` calling the static
+helper `fs_file_sync`: two units, one name, one file, a tie after #9574).
+
+**Macro-named units are not by-name call targets (#9327, fourth slice, engine side).** The detector tags a unit written
+`MACRO(arg) {` whose repo `#define` pastes `arg` into the symbol (`run_test_##name`, found through the same sig-template and
+body-function tables as slice 2) with `def_shape` `macro`. The resolver's index skips that shape as a target (the unit stays
+a caller), and the detector keeps the unit's own-name calls: `TEST_FS_IMPL(fs_file_sync) { fs_file_sync(); }` calls the
+static helper, it is not recursion. Both slice-3 leftovers close: `external` 8 -> 0 and `not_extracted/same_name` 13 -> 0;
+recall 57.8% -> 57.9%, judged confident links 7,234 -> 7,249, strict precision 99.9% -> 100.0%.
+
+**Remaining C buckets, counted, and one rejected fix (#9327, fifth slice, no engine change).** Run on hiredis + libuv at
+libclang 18.1.1, 12,522 reference edges, recall 57.9%. Every remaining bucket is by design, a reference configuration
+choice, or a known-open class:
+
+| bucket | edges | what it is |
+|---|---|---|
+| `ambiguous/tie` | 4,876 | per-platform definitions kept as `variant` edges (#8161) |
+| `resolved_outside` | 111 | callees of macro-generated functions (`UV_LOOP_WATCHER_DEFINE`: `uv_idle_*`, `uv_prepare_*`, `uv_check_*`), kept out by #9293 |
+| `not_extracted/other` | 99 | `uv__stream_fd` `#if` alias (20), `RB_GENERATE` tree functions (about 40), `RETURN_SKIP_IN_APPCONTAINER` (5) |
+| `confident_other_target` | 94 | hiredis `hi_free` / `hi_malloc` / `hi_calloc` / `hi_strdup` (32, `alloc.h` static inline against `alloc.c`), libuv `uv_barrier_*` (31), `uv_sem_*`, os390 (the rest): one name defined under `#if` / `#else` |
+| `caller_unmapped` | 78 | callers a macro generates (`X(n)` in benchmark-udp-pummel, `DEFINE_GLOBALS_AND_CBS`, `SOCKOPT_SETTER`, `UV_LOOP_WATCHER_DEFINE`) |
+
+**Rejected: a tie for a name one file defines twice, on the `unique` / `import` / `proximate` rungs** (#9574 did it for the
+caller's own file). It removed the 31 `uv_barrier_*` confident wrong picks, but the same 41 edges were `agree` rows
+(`agree` 7,249 -> 7,208, recall 57.9% -> 57.6%, `ambiguous/tie` +83): the first arm is the one the reference scores in
+about as many edges as it does not, so a tie only trades links for links. It also contradicts the pinned behaviour of
+`test_c_variants_in_another_file_do_not_tie_the_caller_elsewhere`. Not shipped; choosing the arm needs the `#if`
+condition, which the engine does not evaluate.
+
 
 ## Call resolution in C++ (#3784)
 

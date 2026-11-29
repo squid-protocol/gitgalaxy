@@ -12,16 +12,38 @@
     "TRANIDX": "TRANIDX.jcl"
   },
   "forge_utility_jobs": ["TRANBKP", "COMBTRAN", "TRANIDX"],
+  "catalog_seeds": {"TRANIDX": {"jcl": "TRANBKP.jcl", "step": "STEP10"}},
+  "control_members": {"&CNTLLIB(REPROCT)": "app/ctl/REPROCT.ctl"},
   "datasets": {
     "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
       "job": "CREASTMT", "lrecl": 350, "recfm": "FB",
+      "chain_feed": {"case": "carddemo-posttran", "dd": "TRANFILE"},
       "seed": "tests/equivalence/carddemo-sort-creastmt/sortin.txt",
       "source": "RECORDSIZE(350 350) in app/jcl/TRANFILE.jcl; the seed is the job case's 100 SORTIN records (newline-delimited, 350 bytes each)"
+    },
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "job": "COMBTRAN", "lrecl": 350, "recfm": "FB", "gdg": true,
+      "seed": "tests/equivalence/carddemo-sort-combtran/sortin1.txt",
+      "source": "DCB=(LRECL=350,RECFM=FB) on PRC001.FILEOUT BKUP(+1) in app/jcl/TRANBKP.jcl; the fact is attached to COMBTRAN, which reads the generation (0); the seed is the combtran job case's SORTIN1 (28 records of 350 bytes)"
+    },
+    "AWS.M2.CARDDEMO.SYSTRAN": {
+      "job": "COMBTRAN", "lrecl": 350, "recfm": "F", "gdg": true,
+      "seed": "tests/equivalence/carddemo-sort-combtran/sortin2.txt",
+      "source": "DCB=(RECFM=F,LRECL=350) on SYSTRAN(+1) in app/jcl/INTCALC.jcl; the fact is attached to COMBTRAN, which reads the generation (0); the seed is the combtran job case's SORTIN2 (22 records of 350 bytes)"
     }
   },
   "unmodelled": {
     "CREASTMT": ["DELDEF01", "STEP030"]
   },
+  "final_outputs": [
+    {"case": "combtran-step10-idcams", "dd": "TRANVSAM", "job": "COMBTRAN", "dataset": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"}
+  ],
+  "program_outputs": [
+    {"case": "carddemo-posttran", "dd": "DALYREJS", "job": "POSTTRAN", "dataset": "AWS.M2.CARDDEMO.DALYREJS"},
+    {"case": "carddemo-posttran", "dd": "ACCTFILE", "job": "POSTTRAN", "dataset": "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"},
+    {"case": "carddemo-posttran", "dd": "TCATBALF", "job": "POSTTRAN", "dataset": "AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS"},
+    {"case": "carddemo-intcalc", "dd": "ACCTFILE", "job": "INTCALC", "dataset": "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"}
+  ],
   "steps": [
     {"case": "carddemo-posttran", "job": "POSTTRAN", "jcl_steps": ["STEP15"]},
     {"case": "carddemo-intcalc", "job": "INTCALC", "jcl_steps": ["STEP15"]},

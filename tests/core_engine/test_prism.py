@@ -116,6 +116,17 @@ def test_prism_metadata_guard(prism_engine):
     assert "This is a comment" in result["comment_stream"]
 
 
+def test_prism_shell_shebang_is_a_comment(prism_engine):
+    """#9462: a shell `#!` line is a comment, so its text is not in the code stream."""
+    result = prism_engine.split_streams("#!/bin/sh set -euo pipefail\nrun\n", primary_lang="shell")
+
+    assert "pipefail" not in result["code_stream"]
+    assert "pipefail" in result["comment_stream"]
+    assert "run" in result["code_stream"]
+    assert result["coding_loc"] == 1
+    assert result["code_stream"].split("\n")[1] == "run"  # line numbers stay aligned
+
+
 # ==============================================================================
 # TEST 2: STRING MASKING
 # ==============================================================================
@@ -739,6 +750,45 @@ def test_prism_dash_comment_string_literal_shielding():
     real_prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
     result = real_prism.split_streams('x = "this -- is not a comment"\n', "lua")
     assert "this -- is not a comment" in result["code_stream"]
+
+
+@pytest.mark.parametrize("level", [0, 1, 2, 3])
+def test_prism_lua_leveled_long_comment_is_stripped_9449(level):
+    """#9449: a multi-line `--[=*[ ... ]=*]` comment is comment text; only a same-level closer ends it."""
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    real_prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    eq = "=" * level
+    src = f"local a = 1\n--[{eq}[\nSECRET_BODY ]] \n]{eq}]\nlocal b = 2\n"
+    if level == 0:
+        src = "local a = 1\n--[[\nSECRET_BODY\n]]\nlocal b = 2\n"
+    result = real_prism.split_streams(src, "lua")
+    assert "SECRET_BODY" not in result["code_stream"]
+    assert "SECRET_BODY" in result["comment_stream"]
+    assert result["code_stream"].count("\n") == src.count("\n")
+    assert "local b = 2" in result["code_stream"]
+
+
+def test_prism_lua_leveled_comment_edges_9449():
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    real_prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    # after code on the same line, and a shorter closer inside a deeper comment
+    after = real_prism.split_streams("local a = 1 --[=[\nBODY\n]=]\nlocal b = 2\n", "lua")
+    assert "BODY" not in after["code_stream"] and "local a = 1" in after["code_stream"]
+    short = real_prism.split_streams("--[==[\n]=] BODY\n]==]\nx = 1\n", "lua")
+    assert "BODY" not in short["code_stream"]
+    # an opener inside a string is not a comment
+    quoted = real_prism.split_streams("local s = '--[==[ '\nCODE_LINE()\n", "lua")
+    assert "CODE_LINE" in quoted["code_stream"]
+    # an unclosed opener falls back to a line comment; the next line stays code
+    unclosed = real_prism.split_streams("--[=[ never closed\nCODE_LINE()\n", "lua")
+    assert "CODE_LINE" in unclosed["code_stream"]
+    # long comments do not nest: text after the first same-level closer is code again
+    nested = real_prism.split_streams("--[=[ a --[=[ b ]=] CODE_LINE() ]=]\n", "lua")
+    assert "CODE_LINE" in nested["code_stream"]
 
 
 def test_prism_haskell_and_powershell_string_literal_shielding():

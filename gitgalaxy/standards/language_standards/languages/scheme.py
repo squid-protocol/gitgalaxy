@@ -197,7 +197,7 @@ DEFINITION: dict[str, Any] = {
             + r"))*)\)"
         ),
         "short_circuit": re.compile(r"(?<![^ \t\n\r(\[])(?:and|or)(?![^ \t)\]\n\r])"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Captures the parameter list inside a standard function definition: (define (func arg1 arg2) ...)
         "args": re.compile(
             # =====================================================================
@@ -232,7 +232,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t\n]*\([ \t\n]*define[ \t\n]+\([ \t\n]*([^ \t\n()]{1,100})([^)]*)\)",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries defining scope and sequential execution.
         "structural_boundaries": re.compile(r"(?<![^ \t\n\r(\[])(let|let\*|letrec|letrec\*|begin|do)(?![^ \t)\]\n\r])"),
         # 4. func_start (Executable Logic Anchors)
@@ -460,7 +460,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<![^ \t\n\r(\[])(error|abort|exit|emergency-exit|raise|raise-exception|throw"
             r"|raise-(?:user|argument|arguments|result|range|type|syntax)-error)(?![^ \t)\]\n\r])"
         ),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"(?<![^ \t\n\r(\[])(sleep|usleep|thread-sleep!)(?![^ \t)\]\n\r])"),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(

@@ -297,3 +297,33 @@ def test_php_telemetry_error_log_is_a_log_call():
 )
 def test_php_cross_family_negative_controls(family: str, negative_src: str):
     assert _hits(family, _php(negative_src)) == 0
+
+
+# #9468: a namespace-qualified attribute counts by its last segment; a name that only contains a word does not.
+@pytest.mark.parametrize("src", ['#[\\App\\Route("/x")]', '#[\\A\\B\\Get("/")]', "#[Sym\\Attr\\ApiResource]"])
+def test_php_namespaced_attribute_counts_as_api(src: str):
+    assert _hits("api", _php(src + "\nfunction f() {}\n")) >= 1
+
+
+@pytest.mark.parametrize("src", ["#[App\\RouteHelper]", "#[Foo\\Getter]", "#[\\App\\Routes]", "#[Foo\\Bar\\Route2]"])
+def test_php_namespaced_attribute_with_other_last_segment_is_not_api(src: str):
+    assert _hits("api", _php(src + "\nfunction f() {}\n")) == 0
+
+
+@pytest.mark.parametrize("src", ["$e->subscribe($x);", "subscribe($x);", 'addEventListener("x");'])
+def test_php_listeners_real_registration_counts(src: str):
+    assert _hits("listeners", _php(src + "\n")) >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "$e->unsubscribe($x);",
+        "$e->resubscribe($x);",
+        "$a->subscribers();",
+        'myaddEventListener("x");',
+        "$subscribe = 1;",
+    ],
+)
+def test_php_listeners_name_containing_the_word_does_not_count(src: str):
+    assert _hits("listeners", _php(src + "\n")) == 0

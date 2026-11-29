@@ -1,5 +1,5 @@
 {
- "commit": "47acb3270",
+ "commit": "100ec4870",
  "components": {
   "capabilities": {
    "groups": [
@@ -1070,7 +1070,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-29T11:42:33Z",
+  "as_of": "2026-11-29T12:22:38Z",
   "core": {
    "closed": 264,
    "open": 13,
@@ -1192,9 +1192,9 @@
     "total": 57
    },
    {
-    "closed": 101,
+    "closed": 102,
     "number": 14,
-    "open": 7,
+    "open": 6,
     "title": "Compiler call-graph comparison",
     "total": 108
    },
@@ -1374,9 +1374,9 @@
     "total": 5
    },
    {
-    "closed": 67,
+    "closed": 72,
     "number": 40,
-    "open": 14,
+    "open": 9,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
     "total": 81
    },

@@ -22,7 +22,7 @@
 <defs><rect id="c" width="11" height="11"/><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#0f1117" stroke-width="1.4"/></pattern><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#aab2bd"/></pattern></defs>
 <rect class="surface" x="0" y="0" width="1084" height="1292"/>
 <text class="title" x="16" y="24">Keyword-family matrix (maintainers): every language against every family</text>
-<text class="subtitle" x="16" y="42">2,936 cells have a rule: 217 measured against a parser, 1,912 decoy test only, 807 not tested; 2,320 cells are N/A. Hover a cell for numbers. The README figure is the summary of this.</text>
+<text class="subtitle" x="16" y="42">2,936 cells have a rule: 217 measured against a parser, 1,914 decoy test only, 805 not tested; 2,320 cells are N/A. Hover a cell for numbers. The README figure is the summary of this.</text>
 <rect x="16" y="56" width="12" height="10" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.2"/>
 <text class="legend" x="32" y="65">under 50%</text>
 <rect x="86" y="56" width="12" height="10" fill="#1f3b5c"/>
@@ -1334,7 +1334,7 @@
 <rect x="324" y="512" width="11" height="11" fill="#3b3f4a"><title>c / decorators: scored, but the oracle sees no instance in language-crucible v1.9.0</title></rect>
 <rect x="324" y="512" width="11" height="11" fill="url(#dots)"/>
 <rect x="336" y="512" width="11" height="11" fill="#4f9be8"><title>java / decorators: recall 0.96, precision 0.98 (474 oracle, 464 family functions; language-crucible v1.9.0)</title></rect>
-<use href="#c" x="348" y="512" class="u"/>
+<rect x="348" y="512" width="11" height="11" fill="#8b949e"><title>lua / decorators: decoy test (spec-grade) with &#x27;---@class Account&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="372" y="512" width="11" height="11" fill="#a9d1ff" opacity="0.5"><title>cpp / decorators: recall 1.00, precision 1.00 (2 oracle, 2 family functions; language-crucible v1.9.0)</title></rect>
 <rect x="396" y="512" width="11" height="11" fill="#8b949e"><title>hlasm / decorators: decoy test (first-pass) with &#x27;AMODE&#x27;: in a comment ignored (pass); in a string literal not tested; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <rect x="408" y="512" width="11" height="11" fill="#8b949e"><title>cobol / decorators: decoy test (spec-grade) with &#x27;&gt;&gt;IF DEBUG-MODE = 1&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
@@ -1379,7 +1379,7 @@
 <rect x="312" y="524" width="11" height="11" fill="#8b949e"><title>rust / generics: decoy test (first-pass) with &#x27;where&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="324" y="524" width="11" height="11" fill="#8b949e"><title>c / generics: decoy test (first-pass) with &#x27;_Generic()&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="336" y="524" width="11" height="11" fill="#8b949e"><title>java / generics: decoy test (first-pass) with &#x27;Vec&lt;T&gt;&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>
-<use href="#c" x="348" y="524" class="u"/>
+<rect x="348" y="524" width="11" height="11" fill="#8b949e"><title>lua / generics: decoy test (spec-grade) with &#x27;---@generic T&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="372" y="524" width="11" height="11" fill="#8b949e"><title>cpp / generics: decoy test (first-pass) with &#x27;concept&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <rect x="408" y="524" width="11" height="11" fill="#8b949e"><title>cobol / generics: decoy test (spec-grade) with &#x27;CLASS-ID. MY-LIST USING T.&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <rect x="420" y="524" width="11" height="11" fill="#8b949e"><title>abap / generics: decoy test (first-pass) with &#x27;TYPE ANY&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>

@@ -21,16 +21,16 @@
 </style>
 <rect class="surface" x="0" y="0" width="1258" height="1531"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,936 rules defined: 217 measured against a parser (19 languages), 425 by a spec-grade decoy test only (SOP-002), 2,294 not tested or first-pass only.</text>
+<text class="subtitle" x="16" y="43">2,936 rules defined: 217 measured against a parser (19 languages), 427 by a spec-grade decoy test only (SOP-002), 2,292 not tested or first-pass only.</text>
 <rect x="16.0" y="56" width="90.6" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">217 measured against a parser</text>
-<rect x="106.6" y="56" width="177.5" height="16" fill="#8b949e"/>
+<rect x="106.6" y="56" width="178.3" height="16" fill="#8b949e"/>
 <rect x="200" y="80" width="9" height="9" fill="#8b949e"/>
-<text class="legend" x="214" y="88">425 spec-grade decoy test only (SOP-002)</text>
-<rect x="284.1" y="56" width="957.9" height="16" fill="#30363d"/>
+<text class="legend" x="214" y="88">427 spec-grade decoy test only (SOP-002)</text>
+<rect x="284.9" y="56" width="957.1" height="16" fill="#30363d"/>
 <rect x="446" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="460" y="88">2,294 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="460" y="88">2,292 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Measured against a parser (left): the lower of recall and precision, in %. Decoy test only (right, grey): no score</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
@@ -925,7 +925,8 @@
 <rect x="708" y="500" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="728.0" y="513">96</text>
 <text class="side" x="711" y="508">R</text>
-<text class="dim" x="770.0" y="513">·</text>
+<rect x="750" y="500" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / decorators: decoy test (spec-grade) with &#x27;---@class Account&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="513">100</text>
 <rect x="834" y="500" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="854.0" y="513">100</text>
 <text class="dim" x="938.0" y="513">·</text>
@@ -1514,7 +1515,8 @@
 <text class="dim" x="644.0" y="873">·</text>
 <text class="dim" x="686.0" y="873">·</text>
 <text class="dim" x="728.0" y="873">·</text>
-<text class="dim" x="770.0" y="873">·</text>
+<rect x="750" y="860" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / generics: decoy test (spec-grade) with &#x27;---@generic T&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="770.0" y="873">100</text>
 <text class="dim" x="854.0" y="873">·</text>
 <rect x="960" y="860" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cobol / generics: decoy test (spec-grade) with &#x27;CLASS-ID. MY-LIST USING T.&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; word boundary pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="980.0" y="873">100</text>

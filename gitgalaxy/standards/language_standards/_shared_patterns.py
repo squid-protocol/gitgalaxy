@@ -24,7 +24,8 @@ from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_S
 # --- 1. PLANNED DEBT (TODOs, WIPs, Promises) ---
 _SPACED_PLANNED = (
     r"\b("
-    r"TODO|WIP|STUB|IMPLEMENT|@todo|"  # English
+    # #7863: no `@todo` member: `\b` before `@` can't match after whitespace, and `TODO` (re.I) already counts `@todo`.
+    r"TODO|WIP|STUB|IMPLEMENT|"  # English
     r"POR HACER|A IMPLEMENTAR|PENDIENTE|"  # Spanish
     r"A FAZER|PENDENTE|TAREFA|"  # Portuguese
     r"A FAIRE|A IMPLEMENTER|EN ATTENTE|"  # French

@@ -425,8 +425,10 @@ DEFINITION: dict[str, Any] = {
             r"^#\s*define\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*\([^)]*\)|\bgoto\b", re.M
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r'^[ \t]*#[ \t]*(?:include|embed)\s*[<"][^>"]+[>"]', re.M),
-        "_dependency_capture": re.compile(r'^[ \t]*#[ \t\n]*(?:include|embed)[ \t\n]*[<"]([^>"]+)[>"]', re.M),
+        "import": re.compile(r'^[ \t]*#[ \t]*(?:include_next|include|embed)\s*[<"][^>"]+[>"]', re.M),
+        "_dependency_capture": re.compile(
+            r'^[ \t]*#[ \t\n]*(?:include_next|include|embed)[ \t\n]*[<"]([^>"]+)[>"]', re.M
+        ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 the copyright notice and the license's own prose out (51 -> 0 on the crucible); \author, keyed lines, Xcode's dated `Created by` in
         "ownership": re.compile(
@@ -508,9 +510,11 @@ DEFINITION: dict[str, Any] = {
             # #9433: a parameter list `f(void) __THROW` / `f (int) __attribute__((x))` is a declarator, not a cast: the `(`
             # may not follow an identifier (none or one space), except after the keywords that take an expression.
             r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
-            r"\(\s*(?:int|float|double|char|bool|long|short|unsigned|signed|void)[ \t\n]*(?:\*[ \t\n]*)*\)\s*["
-            + ID_START
-            + r"]"
+            # #9469: a multi-word type (`unsigned char`, `long long`), a standard typedef (`size_t`, `uint8_t`) and an
+            # operand that starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
+            r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
+            r"|(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
+            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);

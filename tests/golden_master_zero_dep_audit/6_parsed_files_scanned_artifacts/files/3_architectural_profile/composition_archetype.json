@@ -543,7 +543,7 @@
       "c/doom/d_main.c": "Large Core Modules",
       "c/doom/doomdef.h": "Declarative / Non-Code",
       "c/doom/i_system.c": "Large Core Modules (3)",
-      "c/doom/m_fixed.c": "Large Core Modules (3)",
+      "c/doom/m_fixed.c": "Type Conversions Files",
       "c/doom/m_fixed.h": "Declarative / Non-Code",
       "c/doom/p_mobj.c": "Compute Cores Files",
       "c/doom/p_mobj.h": "Declarative / Non-Code",

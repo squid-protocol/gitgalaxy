@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.15,
       "assembly/cosmopolitan/ape.S": 5.55,
-      "assembly/cosmopolitan/loader.c": 5.803,
+      "assembly/cosmopolitan/loader.c": 5.917,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 5.522
     },
@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 8.515,
-      "c/cpython/ceval.c": 5.67,
+      "c/cpython/ceval.c": 5.683,
       "c/cpython/compile.c": 4.207,
-      "c/cpython/dictobject.c": 10.014,
-      "c/cpython/frameobject.c": 6.096,
-      "c/cpython/gc.c": 6.413,
+      "c/cpython/dictobject.c": 9.986,
+      "c/cpython/frameobject.c": 6.094,
+      "c/cpython/gc.c": 6.465,
       "c/cpython/object.c": 6.387,
-      "c/cpython/typeobject.c": 8.162
+      "c/cpython/typeobject.c": 8.159
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -543,27 +543,27 @@
       "c/doom/d_main.c": 10.052,
       "c/doom/doomdef.h": 3.171,
       "c/doom/i_system.c": 6.467,
-      "c/doom/m_fixed.c": 5.411,
+      "c/doom/m_fixed.c": 6.584,
       "c/doom/m_fixed.h": 3.263,
-      "c/doom/p_mobj.c": 6.931,
+      "c/doom/p_mobj.c": 6.922,
       "c/doom/p_mobj.h": 2.98,
       "c/doom/r_bsp.c": 7.621,
       "c/doom/r_defs.h": 3.243,
       "c/doom/w_wad.c": 6.22,
-      "c/doom/z_zone.c": 9.085
+      "c/doom/z_zone.c": 9.133
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 6.237
     },
     "c/micropython": {
-      "c/micropython/compile.c": 7.563,
+      "c/micropython/compile.c": 7.558,
       "c/micropython/compile.h": 3.839,
-      "c/micropython/emitnative.c": 6.843,
-      "c/micropython/gc.c": 7.099,
+      "c/micropython/emitnative.c": 6.846,
+      "c/micropython/gc.c": 7.293,
       "c/micropython/gc.h": 4.105,
       "c/micropython/modmachine.c": 6.178,
       "c/micropython/modmachine.h": 4.68,
-      "c/micropython/objtype.c": 6.033,
+      "c/micropython/objtype.c": 6.03,
       "c/micropython/objtype.h": 4.321,
       "c/micropython/vfs.c": 6.338,
       "c/micropython/vfs.h": 3.561,
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 6.273,
+      "c/sqlite/lemon.c": 6.28,
       "c/sqlite/parse.y": 8.938
     },
     "cobol": {
@@ -1172,8 +1172,8 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
       "cobol/gnucobol_internals/codegen.c": 9.549,
-      "cobol/gnucobol_internals/fileio.c": 7.74,
-      "cobol/gnucobol_internals/numeric.c": 6.356,
+      "cobol/gnucobol_internals/fileio.c": 7.902,
+      "cobol/gnucobol_internals/numeric.c": 6.365,
       "cobol/gnucobol_internals/parser.y": 9.636,
       "cobol/gnucobol_internals/scanner.l": 8.411,
       "cobol/gnucobol_internals/syn_misc.at": 4.14
@@ -1225,7 +1225,7 @@
       "cpp/godot/node.cpp": 8.238,
       "cpp/godot/node.h": 7.875,
       "cpp/godot/object.cpp": 6.257,
-      "cpp/godot/object.h": 7.375,
+      "cpp/godot/object.h": 7.412,
       "cpp/godot/rendering_server_default.cpp": 6.859,
       "cpp/godot/rendering_server_default.h": 7.586,
       "cpp/godot/variant.cpp": 7.305,
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_ufunc_api.py": 6.737,
       "python/numpy/generate_umath.py": 6.046,
       "python/numpy/generate_umath_doc.py": 5.783,
-      "python/numpy/lapack_litemodule.c": 7.027,
+      "python/numpy/lapack_litemodule.c": 7.031,
       "python/numpy/numpy_api.py": 5.386,
       "python/numpy/symbolic.py": 6.031,
       "python/numpy/testutils.py": 6.423,
@@ -4179,8 +4179,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 9.991,
-      "scheme/racket/eval.c": 8.811,
-      "scheme/racket/fun.c": 8.051,
+      "scheme/racket/eval.c": 8.821,
+      "scheme/racket/fun.c": 8.032,
       "scheme/racket/io.ss": 9.0,
       "scheme/racket/schemify.rkt": 6.856,
       "scheme/racket/thread.rkt": 7.769

@@ -958,7 +958,7 @@ class _Definition:
 class _Set:
     """One filtered candidate list with the lookups the ladder needs, built once."""
 
-    __slots__ = ("_prefix", "by_dir", "by_path", "defs", "n_paths", "owners")
+    __slots__ = ("_prefix", "by_dir", "by_path", "defs", "dup_paths", "n_paths", "owners")
 
     def __init__(self, defs: list[_Definition], signatures: tuple[_Definition, ...] = ()) -> None:
         self.defs = defs
@@ -969,6 +969,8 @@ class _Set:
         # counts too: a receiver may be that type, so it is one more candidate
         # class, though never a target itself.
         self.owners: dict[str, set[str | None]] = {}
+        # paths holding the name more than once (C `#if` / `#else` variants of one function)
+        self.dup_paths: set[str] = set()
         for d in signatures:
             self.owners.setdefault(d.path, set()).add(d.owner_key)
         for d in defs:
@@ -976,6 +978,8 @@ class _Set:
             if d.path not in self.by_path:
                 self.by_path[d.path] = d
                 self.by_dir.setdefault(d.pkg, []).append(d)
+            elif d.kind == "function":
+                self.dup_paths.add(d.path)
         self.n_paths = len(self.by_path)
         self._prefix: dict[tuple[str, ...], list[_Definition]] | None = None
 
@@ -1738,6 +1742,11 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
         return _visible_receiver(cset, caller, cache)
     own = cset.by_path.get(caller.path)
     if own is not None:
+        # a C file defining one name twice does it under `#if` / `#else`; which body a build links is the
+        # preprocessor's call (libuv thread.c keeps the real one first, uv-common.c the fallback last), so a
+        # name with no way to pick is a tie, not a confident edge
+        if caller.lang in VARIANT_LANGS and caller.path in cset.dup_paths:
+            return "tie", None
         return "file", own
     if caller.imported:
         hit = _nearest_imported(cset, caller, cache)

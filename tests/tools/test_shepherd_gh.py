@@ -2025,3 +2025,30 @@ def test_open_prs_lists_unlabelled_prs_too():
     gh = Gh()
     gh.pr["labels"] = []
     assert sg.open_labelled(gh.api) == [] and sg.open_prs(gh.api) == [7] and sg.open_prs(gh.api, gh.graphql) == [7]
+
+
+def test_removing_a_label_the_pr_does_not_carry_is_logged_as_skipped():
+    """A DELETE of an absent label answers HTTP 404 'Label does not exist'; the state asked for holds, so no red check."""
+    s = snap()
+
+    def run_absent(argv):
+        return subprocess.CompletedProcess(argv, 1, "", "gh: Label does not exist (HTTP 404)")
+
+    lines = sg.apply(
+        9,
+        s,
+        [{"op": "unlabel", "label": "shepherd:merge"}, {"op": "labels", "add": [], "remove": ["shepherd:retrying"]}],
+        run=run_absent,
+    )
+    assert lines == [
+        "#9 unlabel shepherd:merge: skipped (label already absent)",
+        "#9 remove shepherd:retrying: skipped (label already absent)",
+    ]
+    assert sg.main_exit_code(lines) == 0 if hasattr(sg, "main_exit_code") else not any("FAILED" in x for x in lines)
+    other = sg.apply(
+        9,
+        s,
+        [{"op": "unlabel", "label": "shepherd:merge"}],
+        run=lambda argv: subprocess.CompletedProcess(argv, 1, "", "HTTP 502"),
+    )
+    assert other == ["#9 unlabel shepherd:merge: FAILED: HTTP 502"]  # any other failure is still reported

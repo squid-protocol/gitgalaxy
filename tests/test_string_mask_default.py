@@ -64,9 +64,9 @@ def test_an_entry_naming_a_family_that_does_not_exist_fails():
 
 
 def test_an_entry_for_a_family_the_default_never_reaches_fails():
-    problems = se.allowlist_problems({"doc": "x"}, {("ruby", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
+    problems = se.allowlist_problems({"doc": "x"}, {("tcl", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
     assert "family 'doc' is already exempt from the default" in problems
-    assert "rule ruby::branch: ruby is not a string-masked language" in problems
+    assert "rule tcl::branch: tcl is not a string-masked language" in problems
 
 
 def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
@@ -110,6 +110,17 @@ _NEEDS_ENTRY: dict[tuple[str, str], str] = {
     ("scala", "macros"): 'val s = s"a ${x}"\n',
     ("scala", "regex_execution"): 'val r = "a+".r\n',
     ("typescript", "ui_framework"): '"use client";\n',
+    # batch 1 (2026-11-29): a backtick command literal, `%x{}`, `qx()`, `%r()`, `qr//` and `~r//` are the evidence themselves
+    ("crystal", "high_risk_execution"): "x = `ls`\n",
+    ("crystal", "ipc_rpc_bridges"): "x = %x{ls}\n",
+    ("elixir", "regex_execution"): "r = ~r/a+/\n",
+    ("julia", "high_risk_execution"): "x = `ls`\n",
+    ("perl", "high_risk_execution"): "my $x = qx(ls);\n",
+    ("perl", "ipc_rpc_bridges"): "my $x = qx(ls);\n",
+    ("perl", "regex_execution"): "my $r = qr/a+/;\n",
+    ("ruby", "high_risk_execution"): "x = `ls`\n",
+    ("ruby", "ipc_rpc_bridges"): "x = %x{ls}\n",
+    ("ruby", "regex_execution"): "r = %r(a+)\n",
 }
 
 
@@ -136,8 +147,8 @@ def test_an_explicit_scope_filter_wins_over_the_default(monkeypatch):
 
 
 def test_a_language_without_a_verified_shield_keeps_no_default():
-    ex = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS)
-    assert ex._effective_scope_filters("ruby", ex._rules_of(LANGUAGE_DEFINITIONS["ruby"])) == {}
+    ex = StructuralExtractor("tcl", LANGUAGE_DEFINITIONS)
+    assert ex._effective_scope_filters("tcl", ex._rules_of(LANGUAGE_DEFINITIONS["tcl"])) == {}
 
 
 # --- the per-shield traps: the keyword is in a literal, so it does not count -------------------

@@ -49,18 +49,31 @@ STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
 # reads the unmasked stream (the base-schema `hardcoded_secrets` family is exempt above for the same reason).
 STRING_MASK_EXEMPT_PREFIXES: tuple[str, ...] = ("sec_",)
 
+# Languages with their OWN verified literal spec in `core/literal_shields.py` (batch 1, 2026-11-29): each one
+# passed the bar in `docs/agents/literal-shield-validation.md` (shield traps from the language's own spec,
+# >= 99.5% byte agreement with tree-sitter on the pinned corpus, no cascade, blank-nothing mutant, decoy G6a
+# flip, one build per file segment). A language is added here only with that evidence.
+LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
+    {
+        "crystal", "elixir", "erlang", "fsharp", "haskell", "julia", "lua", "matlab", "nim", "ocaml",
+        "perl", "powershell", "r", "ruby", "scheme", "shell",
+    }
+)  # fmt: skip
+# Not in the set: tcl (a braced word is code or data and a lexer can not tell which; docs/agents/literal-shield-validation.md)
+
 # The languages whose literal shield is verified for a family-wide default: the brace-sliced
-# languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax) and
-# python (`_build_indentation_safe_stream` is python-shaped). Any other language keeps its own
-# `_scope_filters` (or none): the python-shaped shield reads a lisp `'x`, a lua `#t`, an Ada
+# languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax), python
+# (`_build_indentation_safe_stream` is python-shaped) and `LITERAL_SHIELD_LANGS`. Any other language keeps
+# its own `_scope_filters` (or none): the python-shaped shield reads a lisp `'x`, a lua `#t`, an Ada
 # `'Length` or a shell `#` as a literal, so it cannot be a default there.
-STRING_MASKED_LANGS: frozenset[str] = frozenset(
+_BRACE_AND_PYTHON_LANGS: frozenset[str] = frozenset(
     {
         "python",
         "apex", "c", "cpp", "csharp", "dart", "go", "groovy", "java", "javascript", "kotlin",
         "objective-c", "php", "rust", "scala", "solidity", "swift", "typescript", "zig",
     }
 )  # fmt: skip
+STRING_MASKED_LANGS: frozenset[str] = _BRACE_AND_PYTHON_LANGS | LITERAL_SHIELD_LANGS
 
 # family -> reason (the string evidence the count needs). Empty on purpose: the filter drops a match
 # only when its FIRST non-blank character is inside a literal, so a rule that reads a string
@@ -90,6 +103,37 @@ READS_STRINGS_RULES: dict[tuple[str, str], str] = {
         "regex_execution",
     ): 'a `"..."\\.r` regex is a string literal followed by `.r`; the match begins at the quote',
     ("typescript", "ui_framework"): "the `'use client'` / `'use server'` directive is a string literal",
+    (
+        "crystal",
+        "high_risk_execution",
+    ): "a backtick command literal `cmd` and `%x[...]` ARE the process execution; the match begins at the literal",
+    (
+        "crystal",
+        "ipc_rpc_bridges",
+    ): "the `%x{...}` command literal is the process call; the match begins at the literal",
+    ("elixir", "regex_execution"): "the `~r/.../` sigil is the regex literal; the match begins at the `~r`",
+    (
+        "julia",
+        "high_risk_execution",
+    ): "a backtick command literal `cmd` IS the process execution; the match begins at the backtick",
+    (
+        "perl",
+        "high_risk_execution",
+    ): "`qx(...)` and a backtick command literal ARE the process execution; the match begins at the literal",
+    (
+        "perl",
+        "ipc_rpc_bridges",
+    ): "`qx(...)` and a backtick command literal are the process call; the match begins at the literal",
+    (
+        "perl",
+        "regex_execution",
+    ): "`qr//`, `m//`, `s///`, `tr///` are regex literals; the match begins at the operator word",
+    (
+        "ruby",
+        "high_risk_execution",
+    ): "a backtick command literal `cmd` and `%x[...]` ARE the process execution; the match begins at the literal",
+    ("ruby", "ipc_rpc_bridges"): "the `%x{...}` command literal is the process call; the match begins at the literal",
+    ("ruby", "regex_execution"): "a `%r(...)` regex literal is the evidence; the match begins at the `%r`",
 }
 
 

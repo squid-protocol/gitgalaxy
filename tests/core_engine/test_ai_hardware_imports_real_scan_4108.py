@@ -22,7 +22,7 @@ import sys
 import pytest
 
 pytestmark = pytest.mark.slow(
-    reason="three real scans of planted files; the fixture's cost lands on whichever test runs first in a CI split part"
+    reason="two real scans of planted files; the fixture's cost lands on whichever test runs first in a CI split part"
 )
 
 COLUMNS = ("llm_api", "llm_orchestrator", "llm_vector_store", "ml_traditional", "dl_frameworks", "arch_hardware")
@@ -56,17 +56,9 @@ QUIET = {
     "py_comment": ("py", "# import torch\n# import serial\n"),
     "py_docstring": ("py", '"""\nimport openai\nfrom sklearn import svm\n"""\n'),
     "py_string": ("py", "s = 'import openai'\n"),
-}
-# Sibling gap (different mechanism): a js/ts string or template literal that holds a whole import statement is read as
-# an import (the rules need the quoted path, so the Prism cannot shield string bodies for them). Strict xfail: the day
-# a rule gains a statement-position guard, move these into QUIET.
-STRING_GAPS = {
-    "ts_string_literal": ("ts", "const s = \"import OpenAI from 'openai'\";\n", "llm_api"),
-    "ts_template_literal": (
-        "ts",
-        "const s = `import { Pinecone } from '@pinecone-database/pinecone'`;\n",
-        "llm_vector_store",
-    ),
+    # string bodies are masked by default since #9628
+    "ts_string_literal": ("ts", "const s = \"import OpenAI from 'openai'\";\n"),
+    "ts_template_literal": ("ts", "const s = `import { Pinecone } from '@pinecone-database/pinecone'`;\n"),
 }
 _PAD = {"py": "#"}
 
@@ -97,9 +89,7 @@ def _scan(tmp_path, table) -> dict:
 
 @pytest.fixture(scope="module")
 def scans(tmp_path_factory):
-    return tuple(
-        _scan(tmp_path_factory.mktemp(k), t) for k, t in (("fire", FIRE), ("quiet", QUIET), ("gaps", STRING_GAPS))
-    )
+    return tuple(_scan(tmp_path_factory.mktemp(k), t) for k, t in (("fire", FIRE), ("quiet", QUIET)))
 
 
 @pytest.mark.parametrize("name", sorted(FIRE))
@@ -112,12 +102,3 @@ def test_listed_import_fires_through_a_real_scan(scans, name):
 def test_comment_string_and_lookalike_stay_zero(scans, name):
     ext = QUIET[name][0]
     assert {k: v for k, v in scans[1][f"{name}.{ext}"].items() if v} == {}
-
-
-@pytest.mark.xfail(
-    strict=True, reason="sibling gap: an import statement inside a js/ts string literal reads as an import"
-)
-@pytest.mark.parametrize("name", sorted(STRING_GAPS))
-def test_import_text_inside_a_string_stays_zero(scans, name):
-    ext = STRING_GAPS[name][0]
-    assert {k: v for k, v in scans[2][f"{name}.{ext}"].items() if v} == {}

@@ -818,11 +818,11 @@
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
     "functions": 628,
-    "n_family": 42,
+    "n_family": 44,
     "n_oracle": 36,
     "pinned": true,
-    "precision": 0.81,
-    "recall": 0.944,
+    "precision": 0.818,
+    "recall": 1.0,
     "status": "ok"
    },
    "short_circuit": {
@@ -871,11 +871,11 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 345,
     "n_family": 50,
-    "n_oracle": 28,
+    "n_oracle": 50,
     "pinned": true,
-    "precision": 0.56,
+    "precision": 1.0,
     "recall": 1.0,
-    "status": "over-counts"
+    "status": "ok"
    },
    "cleanup": {
     "corpus": "language-crucible v1.9.0",
@@ -1226,11 +1226,11 @@
    "debug_prints": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1721,
-    "n_family": 19,
+    "n_family": 20,
     "n_oracle": 18,
     "pinned": true,
-    "precision": 0.895,
-    "recall": 0.944,
+    "precision": 0.9,
+    "recall": 1.0,
     "status": "ok"
    },
    "decorators": {

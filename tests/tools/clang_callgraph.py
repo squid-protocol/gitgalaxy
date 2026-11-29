@@ -275,6 +275,7 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
         hit = IMPL_MACRO.match(lines[loc.line - 1]) if 0 < loc.line <= len(lines) else None
         return hit.group(1) if hit and cursor.spelling.endswith(hit.group(1)) else cursor.spelling
 
+    symbol: dict[tuple[str, str, int], str] = {}  # def key -> the symbol the compiler names it (not the macro's arg)
     first_start: dict[tuple[str, str, int], int] = {}  # (file, name, the name's line) -> the start line first seen
 
     def key_of(cursor) -> tuple[str, str, int] | None:
@@ -312,6 +313,7 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
                 if caller is None:
                     continue
                 defs[caller].add(group)
+                symbol[caller] = top.spelling
                 linkage[caller] = top.storage_class != cindex.StorageClass.STATIC
                 # a header function met again through another .c file is walked again: its macros and types
                 # can differ per includer, so its calls are the union over every parse
@@ -341,6 +343,11 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
     shared_by_name: dict[str, list[tuple[str, str, int]]] = defaultdict(list)  # a Windows build links these too
     for k, groups in defs.items():
         if not linkage[k]:
+            continue
+        # a def the engine names for its macro (`TEST_IMPL(clock_gettime) {` defines `run_test_clock_gettime`) is no
+        # by-name call target: libc's `clock_gettime` is not a call to it, and the macro's own `run_test_*` wrappers
+        # are expansion, not source calls (#9327)
+        if symbol[k] != k[1]:
             continue
         for g in (BASE,) if BASE in groups else groups:
             by_group[g][k[1]].append(k)

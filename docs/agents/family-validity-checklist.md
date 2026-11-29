@@ -28,6 +28,8 @@ Shell (#9338, re-measured 2026-11-26 on the pinned crucible, language-crucible v
 
 Kotlin (#9330, re-measured 2026-11-26 on the pinned crucible, language-crucible v1.9.0, 246 functions): the seven cells the issue listed were already at or above 0.8 (`closures` and `doc` after #9358, `io`, `panics_and_aborts`, `bitwise_ops`, `regex_execution` and `time_date_logic` after #9409); `family_oracle_sweep.py --write` reproduced the committed baseline byte for byte and `family_red_cells.py --lang kotlin` lists 0 red cells, so no rule or oracle changed. Only `closures` (1.00 / 0.971) and `doc` (1.00 / 1.00) have pinned instances; the other five are scored on okhttp (hatched, not quotable: `io` 0.948, `regex_execution` 0.912, `panics_and_aborts` 0.98 / 0.993, `bitwise_ops` and `time_date_logic` 1.00). Lowest Kotlin cell: `thread_sleeps` on okhttp, precision 0.80 (above the bar, not in the issue's list).
 
+JCL `branch` (re-measured 2026-11-29 on the pinned crucible, language-crucible v1.9.0, 345 steps): precision 0.56 / recall 1.00 (50 fire vs 28) was the oracle reading the contract too narrowly: it counted `IF` only, while corollary 2 of `docs/branch_rule_contract.md` counts each arm-opener (`ELSE`) and not the closing word (`ENDIF`), which is what the rule and `test_jcl_strict.py` already do. The oracle now counts `ELSE`: 50 vs 50, precision 1.00 / recall 1.00; no rule changed. The same sweep moved two other baseline rows with the engine already on main (JavaScript `regex_execution` 0.81 / 0.944 -> 0.818 / 1.00, PHP `debug_prints` 0.895 / 0.944 -> 0.90 / 1.00), both above the bar.
+
 ## What a red cell usually is (check in this order)
 | Symptom | Usual cause | Real examples |
 |---|---|---|

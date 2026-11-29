@@ -31,7 +31,6 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 _EXTRACTOR = StructuralExtractor("hlasm", LANGUAGE_DEFINITIONS)
 _BASELINE = Path(__file__).resolve().parents[1] / "family_validity_baseline.json"
-_REMARKS_ISSUE = "https://github.com/squid-protocol/gitgalaxy/issues/9422"
 
 
 def _hits(family: str, src: str) -> int:
@@ -88,8 +87,8 @@ def test_hlasm_full_line_comment_forms(family: str, stmt: str):
     "family",
     [
         "bitwise_ops",
-        pytest.param("pointers", marks=pytest.mark.xfail(strict=True, reason=_REMARKS_ISSUE)),
-        pytest.param("ssr_boundaries", marks=pytest.mark.xfail(strict=True, reason=_REMARKS_ISSUE)),
+        "pointers",
+        "ssr_boundaries",
     ],
 )
 def test_hlasm_trailing_remarks_field(family: str):

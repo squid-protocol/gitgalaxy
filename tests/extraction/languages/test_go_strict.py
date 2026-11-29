@@ -516,3 +516,31 @@ def test_go_doc_directive_without_space_is_not_doc_9345():
         "equations"
     ]
     assert eqs["doc"] == 0
+
+
+def test_go_identifier_boundaries_9430_9431_9432():
+    """#9430/#9431/#9432: qualified names and the blank identifier need an identifier boundary."""
+    api, bypass, sci = GO_RULES["api"], GO_RULES["safety_bypasses"], GO_RULES["scientific"]
+
+    for real in (
+        "func h(w http.ResponseWriter, r *http.Request) {",
+        "func h(c *gin.Context) {",
+        "func h(c echo.Context) {",
+    ):
+        assert api.search(real), real
+    for fake in (
+        "func h(w myhttp.ResponseWriter) {",
+        "func h(w http.ResponseWriterFoo) {",
+        "func h(c x.gin.Context) {",
+    ):
+        assert not api.search(fake), fake
+
+    for real in ("_ = x", "_, err = f()", "\t_ = v", "if _, err = f(); err != nil {"):
+        assert bypass.search(real), real
+    for fake in ("my_ = x", "result_, err = f()", "a_b = x", "x__ = y"):
+        assert not bypass.search(fake), fake
+
+    for real in ("math.Sqrt(x)", "cmplx.Abs(z)", "rand.Intn(10)", "v := math.Pi"):
+        assert sci.search(real), real
+    for fake in ("mymath.X", "mymath/cmplx.X", "mycrypto/rand.X", "cfg.rand.X", "operand.X"):
+        assert not sci.search(fake), fake

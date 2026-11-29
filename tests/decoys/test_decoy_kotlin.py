@@ -181,9 +181,12 @@ NEGATIVES: list = [
     # a declaration named like a listener registration is not a registration call
     ("listeners", "fun subscribe(x: Int) {}\n"),
     # #9425: an import alias is not a cast
-    pytest.param("explicit_casts", "import a.b.Bar as Baz\n", marks=_xfail(9425)),
+    ("explicit_casts", "import a.b.Bar as Baz\n"),
+    ("explicit_casts", "    import a.b.Bar as Baz\n"),
     # #9426: Result.onSuccess runs at once, it registers nothing
-    pytest.param("listeners", "result.onSuccess { }\n", marks=_xfail(9426)),
+    ("listeners", "result.onSuccess { }\n"),
+    ("listeners", "result.onFailure { }\n"),
+    ("listeners", "result.onSuccess(::handle)\n"),
 ]
 
 
@@ -217,6 +220,9 @@ NEGATIVES: list = [
         ("immutability_locks", "const val MAX = 10"),
         ("immutability_locks", "private const val MAX = 10"),
         ("listeners", "flow.collect { }"),
+        ("listeners", "flow.onEach { }"),
+        ("explicit_casts", "import a.b.Bar\nval c = obj as Customer"),
+        ("explicit_casts", "val c = (a as Foo).run(b as Bar)"),
         ("listeners", "data.observe(owner) { }"),
         ("listeners", "bus.subscribe { }"),
         ("listeners", "button.onClick { }"),

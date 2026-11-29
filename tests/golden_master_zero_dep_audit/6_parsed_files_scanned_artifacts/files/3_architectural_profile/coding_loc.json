@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 4171,
       "javascript/react/ReactFlightServer.js": 5155,
       "javascript/react/ReactSymbols.js": 50,
-      "javascript/react/build.js": 754
+      "javascript/react/build.js": 753
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 63
@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": 147,
       "php/wordpress/class-wp-query.php": 2653,
       "php/wordpress/formatting.php": 3048,
-      "php/wordpress/functions.php": 4278,
+      "php/wordpress/functions.php": 4156,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 295,
-      "php/wordpress/wp-login.php": 983,
+      "php/wordpress/wp-login.php": 878,
       "php/wordpress/wp-settings.php": 464
     },
     "plaintext": {
@@ -3955,26 +3955,26 @@
       "rexx/SOURCES.md": 0
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 6,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 115,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 308,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 441,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 34,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 128,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 99,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 30,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 523,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 108,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 74,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 27,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 53,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 93,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 121,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 52,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 21,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 520,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 48,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 775
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 5,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 114,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 306,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 424,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 33,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 127,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 98,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 29,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 520,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 107,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 73,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 26,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 46,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 86,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 120,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 51,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 20,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 517,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 47,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 773
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": 117,
@@ -3986,7 +3986,7 @@
     },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/COPYRIGHT": 0,
-      "rexx/hercules_hyperion/cmpsc.rexx": 418,
+      "rexx/hercules_hyperion/cmpsc.rexx": 417,
       "rexx/hercules_hyperion/hbasic1.rexx": 27,
       "rexx/hercules_hyperion/hcommand.rexx": 123,
       "rexx/hercules_hyperion/hexecio.rexx": 29,
@@ -3999,8 +3999,8 @@
       "rexx/ibm_z_zos/bpxput.rexx": 112,
       "rexx/ibm_z_zos/bpxwtabs.rexx": 71,
       "rexx/ibm_z_zos/colonies.rexx": 61,
-      "rexx/ibm_z_zos/devinfo.rexx": 622,
-      "rexx/ibm_z_zos/domchk.rexx": 227,
+      "rexx/ibm_z_zos/devinfo.rexx": 615,
+      "rexx/ibm_z_zos/domchk.rexx": 201,
       "rexx/ibm_z_zos/ftpget.rexx": 110,
       "rexx/ibm_z_zos/i.rexx": 56,
       "rexx/ibm_z_zos/jobwait.rexx": 50,

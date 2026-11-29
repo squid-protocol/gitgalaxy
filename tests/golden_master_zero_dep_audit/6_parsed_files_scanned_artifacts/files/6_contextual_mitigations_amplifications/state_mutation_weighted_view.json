@@ -887,7 +887,7 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": 5
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": 338,
+      "javascript/jquery/ajax.js": 337,
       "javascript/jquery/buildFragment.js": 69,
       "javascript/jquery/core.js": 127,
       "javascript/jquery/css.js": 150,
@@ -1253,9 +1253,9 @@
       "php/wordpress/admin-ajax.php": 9,
       "php/wordpress/class-wp-query.php": 2525,
       "php/wordpress/formatting.php": 2311,
-      "php/wordpress/functions.php": 2854,
+      "php/wordpress/functions.php": 2848,
       "php/wordpress/plugin.php": 207,
-      "php/wordpress/wp-login.php": 450,
+      "php/wordpress/wp-login.php": 447,
       "php/wordpress/wp-settings.php": 55
     },
     "pli/dsf_cics_admin": {
@@ -1522,7 +1522,7 @@
     "rexx/dbb_mortgage_rexx": {
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 109,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 297,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 466,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 472,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 18,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 126,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 91,

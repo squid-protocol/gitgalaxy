@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": 8,
       "php/wordpress/class-wp-query.php": 681,
       "php/wordpress/formatting.php": 518,
-      "php/wordpress/functions.php": 837,
+      "php/wordpress/functions.php": 836,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 54,
-      "php/wordpress/wp-login.php": 179,
+      "php/wordpress/wp-login.php": 163,
       "php/wordpress/wp-settings.php": 25
     },
     "plaintext": {
@@ -3958,7 +3958,7 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 0,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 22,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 55,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 101,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 100,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 1,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 23,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 29,
@@ -4853,7 +4853,7 @@
       "typescript/excalibur_math/math_ray.ts": 5
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 28
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 27
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 54,

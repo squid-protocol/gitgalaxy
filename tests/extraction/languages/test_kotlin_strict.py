@@ -456,3 +456,29 @@ def test_kotlin_unterminated_nest_matches_the_rust_family_behaviour_9423():
 def test_kotlin_block_opener_inside_strings_is_not_a_comment_9423():
     code = _kotlin_code_stream('val a = "/*"\nval b = """/* raw"""\npublic class Real\n')
     assert "public class Real" in code
+
+
+def test_kotlin_block_comment_with_multiline_backtick_span_keeps_every_line_9423():
+    """A ``` fence inside a KDoc is a multi-line masked span: the stripped comment must still leave its newlines,
+    or every later function anchors too early (span_anchor_audit)."""
+    src = "/**\n * ```java\n * x()\n * ```\n */\nfun a()\nfun b()\n"
+    code = _kotlin_code_stream(src)
+    assert code.count("\n") == src.count("\n")
+    assert code.split("\n")[5] == "fun a()"
+
+
+@pytest.mark.parametrize("lang", ["kotlin", "rust"])
+def test_closer_after_a_line_comment_marker_inside_a_block_still_closes_it_9423(lang):
+    """Commented-out code often ends `return true; // back side*/`: the `//` is inside the block comment, so its
+    `*/` closes the block. Deleting that line as a line comment left the block open and leaked the code."""
+    src = "fun a()\n/*\nint x = 1; // note*/\nfun b()\n"
+    code = _kotlin_code_stream(src, lang)
+    assert "int x" not in code
+    assert "fun b()" in code
+    assert code.count("\n") == src.count("\n")
+
+
+def test_line_comment_with_a_closer_outside_any_block_is_still_a_line_comment_9423():
+    code = _kotlin_code_stream("fun a() // see */ here\nfun b()\n")
+    assert "see" not in code
+    assert "fun b()" in code

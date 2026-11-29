@@ -211,8 +211,8 @@
     "lua/redis": {
       "lua/redis/printf.lua": [
         {
-          "Call Sites": 138,
-          "Calling Files": 16,
+          "Call Sites": 139,
+          "Calling Files": 17,
           "Kind": "function",
           "Name": "printf",
           "Rule": "debug_prints",

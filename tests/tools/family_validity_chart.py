@@ -103,6 +103,17 @@ def decoy_tier(dec: dict) -> tuple[str, float]:
     return DECOY_TIERS.get(dec.get("protocol", ""), ("untiered", 0.0))
 
 
+def decoy_gate_pct(dec: dict) -> int | None:
+    """Percent of the decoy test's gates that passed (comment forms, word boundary, string then comment); None when no gate ran."""
+    run = [dec[key] for key, _ in _GATES if dec.get(key) is not None]
+    return round(100 * sum(g == "pass" for g in run) / len(run)) if run else None
+
+
+def _quotable(dec: dict) -> bool:
+    """A decoy cell the README figure draws: only the spec-grade tier (SOP-002) and up; the first-pass tier is too light to quote."""
+    return decoy_tier(dec)[0] not in ("first-pass", "untiered") and decoy_gate_pct(dec) is not None
+
+
 def decoy_fill(dec: dict) -> str:
     """The cell colour of a decoy-only cell: the grey for grade 0, tinting toward the parser blue as the tier's grade rises."""
     return _blend(DECOY_GREY, PARSER_BLUE, decoy_tier(dec)[1])
@@ -273,38 +284,60 @@ def render_summary_svg(
     """The README figure: coverage bar, the table of parser-measured cells with scores printed in them, and the decoy ladder key."""
     decoys = decoys or {}
     s = summary(families, languages, defined, cells, decoys)
+    # this figure draws only the spec-grade decoy cells; a first-pass (SOP-001) cell is counted with "not tested yet"
+    deep = sum(
+        1
+        for lang in languages
+        for fam in families
+        if (d := decoys.get(lang, {}).get(fam.key)) is not None
+        and _quotable(d)
+        and cell_state(lang, fam.key, defined, cells, decoys)[0] in ("decoy", "empty")
+    )
+    s["decoy_only"], s["untested_any"] = deep, s["untested_any"] + s["decoy_only"] - deep
     langs = [
         lang
         for lang in _order(languages, families, defined, cells)
         if any(cell_state(lang, f.key, defined, cells)[0] == "scored" for f in families)
     ]
+    # the languages with only decoy tests follow the parser languages, as narrow columns (most decoy cells first)
+    decoy_langs = sorted(
+        (lang for lang in languages if lang not in langs and any(map(_quotable, decoys.get(lang, {}).values()))),
+        key=lambda lang: (-sum(map(_quotable, decoys[lang].values())), lang),
+    )
+    n_parser = len(langs)
+    langs = langs + decoy_langs
     rows = []
     for fam in families:
         got = {lang: cell_state(lang, fam.key, defined, cells, decoys) for lang in langs}
         scored = {lang: c for lang, (st, c) in got.items() if st == "scored" and c is not None}
-        if scored:
-            med = statistics.median(cell_score(c) or 0.0 for c in scored.values())
+        if scored or any(st == "decoy" and _quotable(decoys[lang][fam.key]) for lang, (st, _) in got.items()):
+            med = (
+                statistics.median(cell_score(c) or 0.0 for c in scored.values()) if scored else -1.0
+            )  # decoy-only rows sink below the scored ones
             rows.append((med, fam, got))
     rows.sort(key=lambda r: (-r[0], r[1].key))  # best first: what holds up at the top, the problems at the bottom
 
     left, label_w, cw, ch, cgap = 16, 188, 40, 18, 2
     gx = left + label_w
-    table_w = len(langs) * (cw + cgap)
+    narrow = 22
+    colw = [cw if i < n_parser else narrow for i in range(len(langs))]
+    colx = [gx + sum(w + cgap for w in colw[:i]) for i in range(len(langs))]
+    table_w = sum(w + cgap for w in colw)
     width = max(gx + table_w + 16, 880)  # about the width GitHub shows a README image at: the text must stay readable
     top_a = 200
-    height = top_a + (ch + cgap) * len(rows) + 150
+    height = top_a + (ch + cgap) * len(rows) + 191
     p = _svg_open(width, height)
     p.append(f'<text class="title" x="{left}" y="24">Keyword families: how much is checked, and how well</text>')
     p.append(
-        f'<text class="subtitle" x="{left}" y="43">{_fmt_int(s["defined"])} language-by-family rules are defined. {s["scored"]} are measured against a parser '
-        f"({s['scored_languages']} languages), {_fmt_int(s['decoy_only'])} more only by a decoy test, {_fmt_int(s['untested_any'])} not tested yet.</text>"
+        f'<text class="subtitle" x="{left}" y="43">{_fmt_int(s["defined"])} rules defined: {s["scored"]} measured against a parser '
+        f"({s['scored_languages']} languages), {_fmt_int(s['decoy_only'])} by a spec-grade decoy test only (SOP-002), {_fmt_int(s['untested_any'])} not tested or first-pass only.</text>"
     )
     # coverage bar
     bar_x, bar_y, bar_w, bar_h = left, 56, width - left * 2, 16
     parts = (
         (s["scored"], PARSER_BLUE, "measured against a parser"),
-        (s["decoy_only"], NEUTRAL, "decoy test only"),
-        (s["untested_any"], TRACK, "not tested yet"),
+        (s["decoy_only"], NEUTRAL, "spec-grade decoy test only (SOP-002)"),
+        (s["untested_any"], TRACK, "not tested yet, or first-pass decoy only"),
     )
     total = max(sum(n for n, _, _ in parts), 1)
     x = float(bar_x)
@@ -319,17 +352,19 @@ def render_summary_svg(
         lx += 22 + int(len(text) * 5.6)
     # panel A: parser table, language names rotated so 15+ columns stay narrow
     p.append(
-        f'<text class="h" x="{left}" y="{top_a - 80}">Measured against a parser: the lower of recall and precision, in %</text>'
+        f'<text class="h" x="{left}" y="{top_a - 80}">Measured against a parser (left): the lower of recall and precision, in %. Decoy test only (right, grey): no score</text>'
     )
     for i, lang in enumerate(langs):
-        cx = gx + i * (cw + cgap) + cw / 2 + 4
-        p.append(f'<text class="lang" transform="translate({cx:.0f},{top_a - 8}) rotate(-90)">{escape(lang)}</text>')
+        cx = colx[i] + colw[i] / 2 + 4
+        p.append(
+            f'<text class="{"lang" if i < n_parser else "lang9"}" transform="translate({cx:.0f},{top_a - 8}) rotate(-90)">{escape(lang)}</text>'
+        )
     y = top_a
     for _med, fam, got in rows:
         label = fam.key + (" (draft)" if fam.status == "draft" else "")
         p.append(f'<text class="fam" x="{left}" y="{y + 13}">{escape(label)}</text>')
         for i, lang in enumerate(langs):
-            x0 = gx + i * (cw + cgap)
+            x0, cw = colx[i], colw[i]
             state, cell = got[lang]
             if state == "scored" and cell is not None:
                 sc_ = cell_score(cell) or 0.0
@@ -353,13 +388,25 @@ def render_summary_svg(
                 )
             elif state == "empty":
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{EN DASH}</text>')
-            elif state in ("untested", "decoy"):
+            elif state == "decoy" and _quotable(decoys[lang][fam.key]):
+                dec = decoys[lang][fam.key]
+                p.append(
+                    f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{decoy_fill(dec)}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>'
+                )
+                p.append(
+                    f'<text class="{"numd" if cw >= 22 else "sided"}" x="{x0 + cw / 2}" y="{y + 13}">{decoy_gate_pct(dec)}</text>'
+                )
+            elif (
+                state in ("untested", "decoy") and i < n_parser
+            ):  # a tier-1 decoy cell is drawn like not tested: too light to quote
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{MIDDLE DOT}</text>')
         y += ch + cgap
     ya = y + 12
     key_lines = (
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
+        "Grey cell = a spec-grade decoy test (SOP-002) only; the number is the % of its checks passed. Narrow columns at the right: languages with a SOP-002 decoy test only.",
+        "Dark = not tested, or only a first-pass decoy test (SOP-001), which is too light to quote.",
         "Draft = the family's contract is a draft.",
     )
     for k, line in enumerate(key_lines):
@@ -367,19 +414,19 @@ def render_summary_svg(
     kx = float(left)
     for i, label in enumerate(BIN_LABELS):
         stroke = f' stroke="{FAIL}" stroke-width="1.4"' if i == 0 else ""
-        p.append(f'<rect x="{kx:.0f}" y="{ya + 44}" width="12" height="9" fill="{BIN_FILLS[i]}"{stroke}/>')
-        p.append(f'<text class="legend" x="{kx + 16:.0f}" y="{ya + 52}">{label}</text>')
+        p.append(f'<rect x="{kx:.0f}" y="{ya + 57}" width="12" height="9" fill="{BIN_FILLS[i]}"{stroke}/>')
+        p.append(f'<text class="legend" x="{kx + 16:.0f}" y="{ya + 65}">{label}</text>')
         kx += 28 + len(label) * 5.6
     # the decoy ladder, then the footnotes: only the parser cells above carry score colours (owner ruling 2026-11-27)
-    ladder_y = ya + 66
-    _ladder_legend(p, left, ladder_y)
+    ladder_y = ya + 79
+    _ladder_legend(p, left, ladder_y, LADDER_KEY_README)
     p.append(
         f'<text class="note" x="{left}" y="{ladder_y + 24}">Grey = a decoy test only: a keyword planted in a comment and a string is handled; it does not show the family finds the construct.</text>'
     )
     for i, line in enumerate(
         (
             "One repository per language; the parser's reading is our interpretation of each family's contract, not ground truth.",
-            "Cells are measurements on one corpus, not proof a family is right everywhere. Full 73 x 71 matrix: docs/self_scan/family_validity_matrix.svg",
+            f"Cells are measurements on one corpus, not proof a family is right everywhere. Full {len(languages)} x {len(families)} matrix: docs/self_scan/family_validity_matrix.svg",
         )
     ):
         p.append(f'<text class="note" x="{left}" y="{ladder_y + 42 + i * 13}">{escape(line)}</text>')
@@ -387,7 +434,11 @@ def render_summary_svg(
     return "\n".join(p) + "\n"
 
 
-def _ladder_legend(p: list[str], x0: int, y: int) -> None:
+LADDER_KEY = "Decoy tiers: grey now (SOP-001, SOP-002). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser."
+LADDER_KEY_README = "Decoy tiers: grey now from SOP-002 (SOP-001 first-pass is not drawn). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser."
+
+
+def _ladder_legend(p: list[str], x0: int, y: int, text: str = LADDER_KEY) -> None:
     """The decoy ladder as a strip: grey (a keyword in a comment) tinting to the parser blue (as thorough as a parser)."""
     steps = 6
     for i in range(steps):
@@ -395,9 +446,7 @@ def _ladder_legend(p: list[str], x0: int, y: int) -> None:
         p.append(
             f'<rect x="{x0 + i * 14}" y="{y}" width="14" height="{CELL}" fill="{fill}" stroke="#4a4f5c" stroke-width="0.4"/>'
         )
-    p.append(
-        f'<text class="legend" x="{x0 + steps * 14 + 8}" y="{y + 9}">Decoy tiers: grey now (SOP-001, SOP-002). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser.</text>'
-    )
+    p.append(f'<text class="legend" x="{x0 + steps * 14 + 8}" y="{y + 9}">{escape(text)}</text>')
 
 
 def _legend_row(p: list[str], x0: int, y: int, items: tuple) -> None:
@@ -428,7 +477,7 @@ def _decoy_tip(lang: str, rule: str, dec: dict) -> str:
     gates = "; ".join(f"{name} {dec[key]}" for key, name in _GATES if dec.get(key) is not None)
     return (
         f"{lang} / {rule}: decoy test ({label}) with '{dec['keyword']}': in a comment {comment}; in a string literal {strings}; "
-        f"gates run: {gates}; no parser result yet"
+        f"gates run: {gates} ({decoy_gate_pct(dec)}% passed); no parser result yet"
     )
 
 

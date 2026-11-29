@@ -155,7 +155,15 @@ DEFINITION: dict[str, Any] = {
         # single-line form either way: grouped imports (`import (\n...\n)`)
         # have a `(` between `import` and the quoted path, which the
         # pattern never crossed before and still doesn't.
-        "safety_bypasses": re.compile(r"_\s*,\s*err[ \t]*=|_[ \t]*=\s*[" + ID_CONTINUE + r']+|\bimport\s+\.[ \t]+"'),
+        "safety_bypasses": re.compile(
+            r"(?<!["
+            + ID_CONTINUE
+            + r"])_\s*,\s*err[ \t]*=|(?<!["
+            + ID_CONTINUE
+            + r"])_[ \t]*=\s*["
+            + ID_CONTINUE
+            + r']+|\bimport\s+\.[ \t]+"'
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process-killing commands and direct syscalls. EXCLUDES TODO (debt) and fmt.Print (print_hits).
         # #2878 contract C1: `panic(` is go's abort (rust's panic!, zig's @panic), exec.Command
@@ -218,7 +226,7 @@ DEFINITION: dict[str, Any] = {
         # ambiguously.
         "api": re.compile(
             # #4108 probe: an unexported func whose signature takes an HTTP request/response is a registered handler.
-            r"^func\s+(?:\([^)]*\)[ \t]+)?\w+[ \t]*\([^)\n]*(?:http\.ResponseWriter|gin\.Context|echo\.Context)"
+            r"^func\s+(?:\([^)]*\)[ \t]+)?\w+[ \t]*\([^)\n]*(?<![\w.])(?:http\.ResponseWriter|gin\.Context|echo\.Context)(?!\w)"
             r"|^func\s+(?:\([^)]*\)[ \t]+)?[A-Z]["
             + ID_CONTINUE
             + r"]+|^(?:type|var|const)\s+[A-Z]["
@@ -393,7 +401,7 @@ DEFINITION: dict[str, Any] = {
         # Functional iteration helpers from the slices/maps packages.
         "comprehensions": re.compile(r"\b(slices\.(?:Delete|Filter|Sort|Compact)|maps\.(?:Keys|Values))\b"),
         # 22. scientific (Numerical / Compute Libraries)
-        "scientific": re.compile(r"\b(math\.|math/cmplx\.|math/rand\.|crypto/rand\.|gonum\.)\b"),
+        "scientific": re.compile(r"(?<![\w/.])(math\.|cmplx\.|rand\.|gonum\.)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection, CGO, and Unsafe triggers.
         "reflection_metaprogramming": re.compile(r'import\s+"C"|\b(reflect\.|unsafe\.|cgo|go:linkname)\b'),

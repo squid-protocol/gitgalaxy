@@ -211,3 +211,13 @@ def test_a_change_already_on_main_applies_to_nothing(tmp_path):
     assert not ok or not git(repo, "diff", "--cached", "--name-only"), (
         why
     )  # applies to nothing, or is refused: never a stray commit
+
+
+def test_porcelain_status_keeps_the_first_lines_leading_space(tmp_path):
+    """`run()` strips; the stray-file check slices `line[3:]`, so it must read status raw or the first path loses a letter."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "a.txt").write_text("x")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-N", "tests/a.txt"], check=True)
+    out = rb.run("git", "status", "--porcelain", cwd=tmp_path, raw=True)
+    assert [line[3:] for line in out.splitlines()] == ["tests/a.txt"]

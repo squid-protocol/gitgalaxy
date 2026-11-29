@@ -32,6 +32,20 @@ CPP_LANG_IDS: frozenset[str] = frozenset({"cpp"})
 # SPLICE_LANG_IDS: the language ids whose `//` comment continues over a backslash-newline (C11 5.1.1.2 phase 2,
 # C++ [lex.phases]); in Java / JS / Go a trailing backslash ends the comment as usual (#9434, #9439).
 SPLICE_LANG_IDS: frozenset[str] = frozenset({"c", "cpp", "objectivec"})
+# HASHBANG_COMMENT_LANG_IDS: a first-line `#!` is a comment (ES2023 HashbangComment; TypeScript accepts it) and
+# leaves the code stream. HTML_LIKE_COMMENT_LANG_IDS: ECMA-262 Annex B.1.1 `<!--` and line-leading `-->` comments
+# (script goal; TypeScript has none) (#9451).
+HASHBANG_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
+HTML_LIKE_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript"})
+# REGEX_LITERAL_LANG_IDS: a regex literal (`/^https?:\/\//`) is a shield, so the `//` inside it is not a comment (#9452).
+REGEX_LITERAL_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
+# A regex literal only where an operand is expected: after `( , = : [ ! & | ? { ;`, `return`, or at line start (a `/`
+# after an identifier or `)` is division). The body starts with neither `/` nor `*` (that is a comment) and every
+# alternative is disjoint, so the pattern is linear. Not capturing: it joins the shared shield inside group 1.
+_REGEX_LITERAL_OPERAND_BEFORE = (
+    "(?:(?<=[" + "(,=:\\[!&|?{;" + "])|(?<=[" + "(,=:\\[!&|?{;" + "][ \t])|(?<=\\breturn[ \t])|(?<![^\n]))"
+)
+REGEX_LITERAL_PATTERN = _REGEX_LITERAL_OPERAND_BEFORE + r"/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/[a-z]*"
 
 # A pp-number that contains at least one digit separator. Only numbers that
 # actually carry a separator are claimed (plain numbers need no shielding).
@@ -236,6 +250,12 @@ class Prism:
         self.CPP_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
             literal_pattern=self.CPP_LITERAL_MASK_PATTERN
         )
+        # #9451: javascript's matrix with the Annex B HTML-like comments.
+        self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
+            html_like=True, regex_literal=True
+        )
+        # #9452: typescript's matrix (no Annex B comments) with the regex-literal shield.
+        self.REGEX_LITERAL_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(regex_literal=True)
         # #9449: Lua's leveled long comments (`--[=[ ... ]=]`, any level) close only on the
         # same level, which the shared `multi_style_dash` fixed delimiters cannot express.
         # Same group contract as REGEX_MATRIX (group 1 shield, group 2 comment); selected in
@@ -338,12 +358,24 @@ class Prism:
                 "mitigations": mitigations,
             }
 
+        if primary_lang == "php":
+            content = self._blank_php_inline_html(content)  # #9444
+
         # 1. METADATA GUARD
-        header, body = self._guard_metadata_signal(content)
+        header, body = self._guard_metadata_signal(content, primary_lang)
+        hashbang_comment = ""
+        if header.startswith("#!") and primary_lang in HASHBANG_COMMENT_LANG_IDS:
+            hashbang_comment, header = header.strip(), "\n"
 
         # 2. STATE INITIALIZATION
         code_parts: list[str] = []
-        comment_parts: list[str] = []
+        comment_parts: list[str] = [hashbang_comment] if hashbang_comment else []
+
+        # #9462: a shell `#!` line is a `#` comment (POSIX 2.3), so it belongs to the comment
+        # surface; kept in the code stream, a keyword on it (`#!/bin/sh set -e`) counted.
+        if primary_lang == "shell" and header.startswith("#!"):
+            comment_parts.append(header.rstrip("\n"))
+            header = "\n"  # a blank line keeps every later line number aligned with the file
 
         # #9462: a shell `#!` line is a `#` comment (POSIX 2.3), so it belongs to the comment
         # surface; kept in the code stream, a keyword on it (`#!/bin/sh set -e`) counted.
@@ -454,7 +486,9 @@ class Prism:
             return ""
 
         try:
-            header, body = self._guard_metadata_signal(content)
+            if primary_lang == "php":
+                content = self._blank_php_inline_html(content)  # #9444
+            header, body = self._guard_metadata_signal(content, primary_lang)
             out_parts = [self._blank_preserve_newlines(header)]
 
             segments = self._partition_embedded_languages(body, primary_lang)
@@ -831,7 +865,9 @@ class Prism:
 
         safety = 0
         while b_start in search_view and safety < self.NESTED_PEEL_LIMIT:
-            end_match = re.search(re.escape(b_end), search_view)
+            # The closer is searched past the first opener: in `/*/ x */` the `*/` inside `/*/` overlaps the opener
+            # (the `/` is ordinary text), and pairing it left the whole comment body in the code stream (#9461).
+            end_match = re.compile(re.escape(b_end)).search(search_view, search_view.find(b_start) + len(b_start))
             if not end_match:
                 break
             start_idx = search_view.rfind(b_start, 0, end_match.start())
@@ -973,6 +1009,14 @@ class Prism:
         both `_strip_segment_comments` and `_positional_comment_segment` so
         the code stream and the positional comment stream always agree.
         """
+        if lang_id in HTML_LIKE_COMMENT_LANG_IDS and family == "standard_block":
+            html_pattern = self.HTML_LIKE_REGEX_MATRIX.get(family)
+            if html_pattern is not None:
+                return html_pattern
+        if lang_id in REGEX_LITERAL_LANG_IDS and family == "standard_block":
+            regex_pattern = self.REGEX_LITERAL_MATRIX.get(family)
+            if regex_pattern is not None:
+                return regex_pattern
         splice = lang_id in SPLICE_LANG_IDS and family == "standard_block"
         if lang_id in CPP_LANG_IDS and family == "standard_block":
             cpp_pattern = (self.CPP_SPLICE_REGEX_MATRIX if splice else self.CPP_REGEX_MATRIX).get(family)
@@ -1002,7 +1046,13 @@ class Prism:
             return {}
         return {"multi_style_dash": pattern}
 
-    def _compile_regex_matrix(self, literal_pattern: str | None = None, splice: bool = False) -> dict[str, re.Pattern]:
+    def _compile_regex_matrix(
+        self,
+        literal_pattern: str | None = None,
+        splice: bool = False,
+        html_like: bool = False,
+        regex_literal: bool = False,
+    ) -> dict[str, re.Pattern]:
         """Safely pre-compiles the standard regex matrix based on dynamic config lengths.
 
         `splice` (standard_block only): the `//` comment continues over a backslash-newline (each character matches one
@@ -1046,6 +1096,9 @@ class Prism:
             if fam_key == "standard_block" and len(d) >= 3:
                 line_body = r"(?:[^\n\\]|\\(?:\r?\n)?)*" if splice else r"[^\n]*"
                 p = rf"({d[0]}{line_body}|{d[1]}.*?{d[2]})"
+                if html_like:
+                    # Annex B: `<!--` to end of line anywhere, `-->` only as the first token of a line.
+                    p = p[:-1] + r"|<!--[^\n]*|^[ \t]*-->[^\n]*)"
             elif fam_key == "line_exclusive" and len(d) >= 1:
                 p = rf"({d[0]}[^\n]*)"
             elif fam_key == "line_exclusive_dash" and len(d) >= 1:
@@ -1116,6 +1169,9 @@ class Prism:
                     # MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN's own comment.
                     if fam_key == "multi_style_live" and literal_pattern is None:
                         literal_mask = self.MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN
+                    if regex_literal:
+                        # #9452: the regex literal joins the shield inside the one capturing group.
+                        literal_mask = "(" + literal_mask[1:-1] + "|" + REGEX_LITERAL_PATTERN + ")"
                     # Literal shield first (group 1), then the comment (group 2):
                     # whichever starts first claims its whole span.
                     full_pattern = rf"{literal_mask}|{p}"
@@ -1702,7 +1758,34 @@ class Prism:
             string_cache[key] = matched
             return key
 
-        protected_code = combined_pattern.sub(_combined_replacer, text)
+        # #9423: a `//` that sits INSIDE an open block comment is not a line comment, so a closer on that
+        # line (`return true; // back side*/`, common when code is commented out) must still close the block.
+        # Deleting the whole line left the block unterminated and leaked the commented code. Track the block
+        # depth across the gaps between atomic matches, and keep (not delete) a `//` line holding `*/` while
+        # the depth is open. Only a line containing the closer pays for this.
+        if s_line:
+            delim_re = re.compile(re.escape(b_start) + "|" + re.escape(b_end))
+            pieces: list[str] = []
+            depth = 0
+            pos = 0
+            for m in combined_pattern.finditer(text):
+                gap = text[pos : m.start()]
+                for d in delim_re.finditer(gap):
+                    depth = depth + 1 if d.group(0) == b_start else max(0, depth - 1)
+                pieces.append(gap)
+                matched = m.group(0)
+                if depth > 0 and matched.startswith(s_line) and b_end in matched:
+                    # Not a comment: the closer must stay visible to the peel loop.
+                    for d in delim_re.finditer(matched):
+                        depth = depth + 1 if d.group(0) == b_start else max(0, depth - 1)
+                    pieces.append(matched)
+                else:
+                    pieces.append(_combined_replacer(m))
+                pos = m.end()
+            pieces.append(text[pos:])
+            protected_code = "".join(pieces)
+        else:
+            protected_code = combined_pattern.sub(_combined_replacer, text)
 
         # --- FAST O(1) UNMASKING ROUTINE ---
         def unmask(chunk: str) -> str:
@@ -1718,7 +1801,9 @@ class Prism:
         # 2. Iteratively peel nested blocks from the inside out
         safety = 0
         while b_start in protected_code and safety < self.NESTED_PEEL_LIMIT:
-            end_match = re.search(re.escape(b_end), protected_code)
+            # The closer is searched past the first opener: in `/*/ x */` the `*/` inside `/*/` overlaps the opener
+            # (the `/` is ordinary text), and pairing it left the whole comment body in the code stream (#9461).
+            end_match = re.compile(re.escape(b_end)).search(protected_code, protected_code.find(b_start) + len(b_start))
             if not end_match:
                 break
 
@@ -1729,7 +1814,8 @@ class Prism:
             block_content = protected_code[start_idx : end_match.end()]
 
             # Unmask any strings safely captured within the comment block using O(1) lookup
-            lits.append(unmask(block_content).strip())
+            unmasked_block = unmask(block_content)
+            lits.append(unmasked_block.strip())
 
             # #1532: replace with an equal count of newlines rather than deleting the
             # span outright -- this used to drop every line the comment itself spanned,
@@ -1738,9 +1824,11 @@ class Prism:
             # each such comment. Mirrors the generic REGEX_MATRIX stripper's own
             # `strip_callback` (`"\n" * m.group(0).count("\n")`, this same file) and
             # detector.py's index-aligned shields, which already preserve line counts
-            # the same way.
+            # the same way. Count on the UNMASKED block: a multi-line string / backtick span
+            # inside the comment (a ``` fence in a KDoc) is hidden behind one mask key, and
+            # counting the masked text lost its newlines (every later function anchored early).
             protected_code = (
-                protected_code[:start_idx] + ("\n" * block_content.count("\n")) + protected_code[end_match.end() :]
+                protected_code[:start_idx] + ("\n" * unmasked_block.count("\n")) + protected_code[end_match.end() :]
             )
             safety += 1
 
@@ -1916,13 +2004,51 @@ class Prism:
 
         return "\n".join(code), "\n".join(lits)
 
-    def _guard_metadata_signal(self, content: str) -> tuple[str, str]:
+    # #9444: PHP tags. An open tag starts PHP mode (`<? ` short tag only before whitespace, never `<?xml`).
+    _PHP_OPEN_TAG = re.compile(r"<\?(?:php(?![A-Za-z0-9_])|=|(?=[ \t\r\n]))")
+    # PHP-mode tokens that can hide a `?>`: heredoc, strings, block comment, then a line comment that stops BEFORE `?>`
+    # (a `?>` ends a `//` or `#` comment), then the close tag itself (group 1).
+    _PHP_MODE_SCAN = re.compile(
+        r"<<<[ \t]*(?:'[A-Za-z_]\w*'|\"?[A-Za-z_]\w*\"?)[ \t]*\n.*?\n[ \t]*[A-Za-z_]\w*\b"
+        r"|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`\\]|\\.)*`|/\*.*?\*/"
+        r"|(?://|#(?!\[))[^\n]*?(?=\?>|\n|$)|(\?>)",
+        re.S,
+    )
+
+    def _blank_php_inline_html(self, text: str) -> str:
+        """#9444: text outside `<?php ... ?>` is output, not code. Blank it to spaces (newlines kept, so every
+        line number and offset is unchanged). A file with no open tag is a bare PHP fragment: left as is."""
+        m = self._PHP_OPEN_TAG.search(text)
+        if m is None:
+            return text
+        out: list[str] = []
+        pos = 0
+        while m is not None:
+            out.append(re.sub(r"[^\n]", " ", text[pos : m.start()]))
+            close = None
+            for tok in self._PHP_MODE_SCAN.finditer(text, m.end()):
+                if tok.group(1):
+                    close = tok
+                    break
+            if close is None:
+                out.append(text[m.start() :])
+                return "".join(out)
+            out.append(text[m.start() : close.end()])
+            pos = close.end()
+            m = self._PHP_OPEN_TAG.search(text, pos)
+        out.append(re.sub(r"[^\n]", " ", text[pos:]))
+        return "".join(out)
+
+    def _guard_metadata_signal(self, content: str, lang_id: str = "") -> tuple[str, str]:
         """Protects shebangs and preprocessor headers from the stripping engine."""
         lines = content.split("\n", 1)
         if not lines:
             return "", ""
 
         first = lines[0]
+        # #9445: in PHP only the `<?php` tag is guarded; a comment after it on line 1 is stripped like any other.
+        if lang_id == "php" and first.startswith("<?php") and not first[5:6].isalnum() and first[5:6] != "_":
+            return "<?php", content[5:]
         # Explicit guard for #! and early PHP/XML execution tags
         if first.startswith(("#!", "<?php", "<?xml")):
             return first + "\n", lines[1] if len(lines) > 1 else ""

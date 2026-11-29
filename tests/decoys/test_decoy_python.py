@@ -275,9 +275,11 @@ def test_python_encapsulation_negative_controls(src: str):
     assert _hits("encapsulation", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9454")
 def test_python_encapsulation_self_has_left_boundary():
     assert _hits("encapsulation", "myself._x = 1\n") == 0
+    assert _hits("encapsulation", "obj.self._x = 1\n") == 0
+    assert _hits("encapsulation", "self._x = 1\n") >= 1
+    assert _hits("encapsulation", "    self._x = 1\n") >= 1
 
 
 # --- exfiltration_camouflage ---
@@ -314,21 +316,21 @@ def test_python_exfiltration_boundaries(src: str):
     assert _hits("exfiltration_camouflage", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9455")
 @pytest.mark.parametrize(
     "src",
     [
         'requests.post("https://x.io/blog")\n',
         'requests.post("https://x.io/changelog")\n',
         "requests.post(url_catalog)\n",
+        'urllib.request.urlopen("https://x.io/blog")\n',
     ],
 )
 def test_python_exfiltration_keyword_left_boundary(src: str):
     assert _hits("exfiltration_camouflage", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9456")
 def test_python_exfiltration_urllib_request_branch_reachable():
+    assert _hits("exfiltration_camouflage", 'requests.post("https://x.io/send_telemetry")\n') >= 1
     assert _hits("exfiltration_camouflage", 'urllib.request.urlopen("https://x.io/telemetry", data=body)\n') >= 1
 
 
@@ -359,10 +361,11 @@ def test_python_memory_scraping_negative_controls(src: str):
     assert _hits("memory_scraping", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9460")
 @pytest.mark.parametrize("src", ['p = "/proc/" + str(pid) + "/cmdline"\n', 'p = "/proc/" + str(pid) + "/status"\n'])
 def test_python_memory_scraping_concat_needs_mem(src: str):
     assert _hits("memory_scraping", src) == 0
+    assert _hits("memory_scraping", 'f = open("/proc/self/mem", "rb")\n') >= 1
+    assert _hits("memory_scraping", 'f = open("/proc/1/memory")\n') == 0
 
 
 # --- scientific ---
@@ -396,7 +399,17 @@ def test_python_scientific_boundaries(src: str):
     assert _hits("scientific", src) == 0
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9453")
-@pytest.mark.parametrize("src", ["import my_numpy\n", "from mypandas import x\n", "import my_cv2\n"])
+@pytest.mark.parametrize(
+    "src",
+    ["import my_numpy\n", "from mypandas import x\n", "import my_cv2\n", "import a.my_numpy\n", "from x import y\n"],
+)
 def test_python_scientific_library_left_boundary(src: str):
     assert _hits("scientific", src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["import a.numpy\n", "from scipy.linalg import x\n", "import x; import numpy\n", "import os\nimport pandas\n"],
+)
+def test_python_scientific_left_boundary_keeps_real_imports(src: str):
+    assert _hits("scientific", src) >= 1

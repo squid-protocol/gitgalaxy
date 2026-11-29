@@ -411,7 +411,11 @@ DEFINITION: dict[str, Any] = {
             # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).
             r"|(?<![.\w])(?:map|filter|reduce|starmap)[ \t]*\(|\b(?:functools\.reduce|itertools\.starmap)[ \t]*\("
         ),
-        "scientific": re.compile(r"\b(?:import|require|from)\b.*?(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"),
+        # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
+        # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
+        "scientific": re.compile(
+            r"\b(?:import|require|from)\b[^;\n]*?(?<![\w-])" + r"(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"
+        ),
         # hardware_bridge / cryptography (#4238): anchored on the top-level package, see
         # _shared_patterns.py. #2898 added hashlib/hmac to the cryptography names.
         "hardware_bridge": PY_HARDWARE_BRIDGE,
@@ -546,7 +550,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(?:async[ \t]+)?def[ \t]+(?!__\w+__[ \t]*\()_\w+"
             r"|^[ \t]*class[ \t]+(?!__\w+__\b)_\w+"
             r"|^(?!__\w+__[ \t]*=)_[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*=(?!=)"
-            r"|self\.(?!__\w+__[ \t]*=)_\w+[ \t]*=(?!=)",
+            r"|(?<![" + ID_CONTINUE + r".])self\.(?!__\w+__[ \t]*=)_\w+[ \t]*=(?!=)",
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
@@ -627,9 +631,12 @@ DEFINITION: dict[str, Any] = {
         # or subprocess (their owners').
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
-        "memory_scraping": re.compile(r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|f?['\"]\{[^}]*\})|/proc/\w+/mem"),
+        "memory_scraping": re.compile(
+            r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
+            r"|/proc/\w+/mem\b"
+        ),
         "exfiltration_camouflage": re.compile(
-            r"\b(requests\.post|urllib\.request|httpx\.post)\s*\([^)]*(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"\b(requests\.post|urllib\.request\.(?:urlopen|Request)|httpx\.post)\s*\([^)]*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

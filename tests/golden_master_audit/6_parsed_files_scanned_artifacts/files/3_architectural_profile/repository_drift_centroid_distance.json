@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.68,
+      "javascript/jquery/ajax.js": 6.689,
       "javascript/jquery/buildFragment.js": 4.379,
       "javascript/jquery/core.js": 7.352,
       "javascript/jquery/css.js": 7.426,
@@ -2406,12 +2406,12 @@
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 6.17
     },
     "javascript/react": {
-      "javascript/react/BabelPlugin.ts": 7.224,
+      "javascript/react/BabelPlugin.ts": 7.196,
       "javascript/react/ReactFiberBeginWork.js": 5.599,
       "javascript/react/ReactFiberWorkLoop.js": 7.105,
       "javascript/react/ReactFlightServer.js": 8.886,
       "javascript/react/ReactSymbols.js": 6.811,
-      "javascript/react/build.js": 5.946
+      "javascript/react/build.js": 5.962
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 7.537
@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": 1.867,
       "php/wordpress/class-wp-query.php": 6.751,
       "php/wordpress/formatting.php": 6.509,
-      "php/wordpress/functions.php": 5.212,
+      "php/wordpress/functions.php": 5.247,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 5.616,
-      "php/wordpress/wp-login.php": 7.596,
+      "php/wordpress/wp-login.php": 8.687,
       "php/wordpress/wp-settings.php": 4.537
     },
     "plaintext": {
@@ -3955,25 +3955,25 @@
       "rexx/SOURCES.md": 0.0
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 6.087,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 2.622,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 6.423,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 2.634,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 5.563,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 6.593,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 2.996,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 2.675,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 3.035,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 3.819,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 6.598,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 3.036,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 2.684,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 3.053,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 3.867,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 6.574,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 3.327,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 4.157,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 4.103,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 4.24,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 2.893,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 3.611,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 3.383,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 3.412,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 3.346,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 4.196,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 4.189,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 4.564,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 3.018,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 3.625,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 3.419,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 3.501,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 5.359,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 3.043,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 3.075,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9.657
     },
     "rexx/genapp_rexx": {
@@ -3986,7 +3986,7 @@
     },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/COPYRIGHT": 0.0,
-      "rexx/hercules_hyperion/cmpsc.rexx": 7.148,
+      "rexx/hercules_hyperion/cmpsc.rexx": 7.15,
       "rexx/hercules_hyperion/hbasic1.rexx": 5.185,
       "rexx/hercules_hyperion/hcommand.rexx": 7.72,
       "rexx/hercules_hyperion/hexecio.rexx": 5.885,
@@ -4000,7 +4000,7 @@
       "rexx/ibm_z_zos/bpxwtabs.rexx": 6.346,
       "rexx/ibm_z_zos/colonies.rexx": 6.64,
       "rexx/ibm_z_zos/devinfo.rexx": 9.855,
-      "rexx/ibm_z_zos/domchk.rexx": 6.577,
+      "rexx/ibm_z_zos/domchk.rexx": 6.639,
       "rexx/ibm_z_zos/ftpget.rexx": 7.059,
       "rexx/ibm_z_zos/i.rexx": 7.203,
       "rexx/ibm_z_zos/jobwait.rexx": 5.479,
@@ -4845,7 +4845,7 @@
       "typescript/assemblyscript/parser.ts": 5.633
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 7.238
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 6.762
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0.0,
@@ -4853,14 +4853,14 @@
       "typescript/excalibur_math/math_ray.ts": 4.863
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.295
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.304
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 9.663,
+      "typescript/fp-ts/Either.ts": 9.665,
       "typescript/fp-ts/HKT.ts": 12.422,
-      "typescript/fp-ts/TaskEither.ts": 9.631,
+      "typescript/fp-ts/TaskEither.ts": 9.644,
       "typescript/fp-ts/package.json": 0.0,
-      "typescript/fp-ts/pipeable.ts": 11.822
+      "typescript/fp-ts/pipeable.ts": 11.825
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 6.511,
@@ -4893,16 +4893,16 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": 8.758,
-      "typescript/vscode/codeEditorWidget.ts": 8.014,
+      "typescript/vscode/async.ts": 8.756,
+      "typescript/vscode/codeEditorWidget.ts": 8.015,
       "typescript/vscode/eslint.config.js": 6.097,
       "typescript/vscode/extHost.api.impl.ts": 11.377,
       "typescript/vscode/gulpfile.vscode.ts": 7.911,
       "typescript/vscode/instantiationService.ts": 7.515,
-      "typescript/vscode/ipc.ts": 6.628,
-      "typescript/vscode/lifecycle.ts": 7.892,
+      "typescript/vscode/ipc.ts": 6.626,
+      "typescript/vscode/lifecycle.ts": 7.893,
       "typescript/vscode/package.json": 0.0,
-      "typescript/vscode/vscode.d.ts": 9.231
+      "typescript/vscode/vscode.d.ts": 9.234
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0.0,

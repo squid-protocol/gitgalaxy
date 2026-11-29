@@ -6876,7 +6876,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "15.18%",
         "Documentation Exposure": "87.5%",
-        "Error & Exception Exposure": "60.82%",
+        "Error & Exception Exposure": "60.81%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -6885,7 +6885,7 @@
         "Testing Exposure": "50.65%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2899.02,
+      "Directory Group Magnitude": 2898.02,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_1": "25.0%",
@@ -6942,20 +6942,20 @@
     "javascript/react": {
       "Average Risk Exposures": {
         "API Exposure": "18.04%",
-        "Cognitive Load Exposure": "36.28%",
+        "Cognitive Load Exposure": "36.29%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "18.54%",
+        "Concurrency Exposure": "18.55%",
         "Documentation Exposure": "91.41%",
         "Error & Exception Exposure": "43.44%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "68.54%",
+        "State Flux Exposure": "68.55%",
         "Tech Debt Exposure": "31.62%",
         "Testing Exposure": "54.15%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 10448.94,
+      "Directory Group Magnitude": 10449.02,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_4": "33.3%",
         "file_cluster_6": "33.3%",
@@ -7590,7 +7590,7 @@
         "Cognitive Load Exposure": "8.42%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "19.68%",
+        "Documentation Exposure": "8.13%",
         "Error & Exception Exposure": "23.8%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "42.86%",
@@ -9647,26 +9647,26 @@
     "php/wordpress": {
       "Average Risk Exposures": {
         "API Exposure": "1.16%",
-        "Cognitive Load Exposure": "26.63%",
+        "Cognitive Load Exposure": "26.7%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "3.99%",
+        "Concurrency Exposure": "2.42%",
         "Documentation Exposure": "0.0%",
-        "Error & Exception Exposure": "60.31%",
+        "Error & Exception Exposure": "60.65%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "80.31%",
-        "Tech Debt Exposure": "33.41%",
-        "Testing Exposure": "40.86%",
+        "Tech Debt Exposure": "33.93%",
+        "Testing Exposure": "50.57%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 14070.16,
+      "Directory Group Magnitude": 14112.32,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_15": "12.5%",
         "file_cluster_2": "25.0%",
         "file_cluster_4": "37.5%",
-        "file_cluster_9": "12.5%"
+        "file_cluster_8": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -11494,20 +11494,20 @@
     "rexx/dbb_mortgage_rexx": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "50.61%",
+        "Cognitive Load Exposure": "50.82%",
         "Commented Logic Exposure": "2.4%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "25.0%",
-        "Error & Exception Exposure": "76.55%",
+        "Error & Exception Exposure": "76.78%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "94.64%",
-        "Tech Debt Exposure": "13.53%",
+        "State Flux Exposure": "94.71%",
+        "Tech Debt Exposure": "13.65%",
         "Testing Exposure": "10.08%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3994.62,
+      "Directory Group Magnitude": 3998.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_1": "5.0%",
         "file_cluster_15": "5.0%",
@@ -11609,7 +11609,7 @@
         "Testing Exposure": "13.08%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 614.06,
+      "Directory Group Magnitude": 614.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "14.3%",
         "file_cluster_11": "14.3%",
@@ -11630,11 +11630,11 @@
     "rexx/ibm_z_zos": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "63.29%",
+        "Cognitive Load Exposure": "63.25%",
         "Commented Logic Exposure": "1.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "39.91%",
-        "Error & Exception Exposure": "76.05%",
+        "Error & Exception Exposure": "76.17%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "47.37%",
         "Specification Exposure": "0.0%",
@@ -11643,7 +11643,7 @@
         "Testing Exposure": "30.86%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 4199.38,
+      "Directory Group Magnitude": 4198.72,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "5.3%",
         "file_cluster_11": "10.5%",
@@ -14634,7 +14634,7 @@
     "typescript/excalidraw_text_wrapping": {
       "Average Risk Exposures": {
         "API Exposure": "5.42%",
-        "Cognitive Load Exposure": "29.21%",
+        "Cognitive Load Exposure": "29.05%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "8.11%",

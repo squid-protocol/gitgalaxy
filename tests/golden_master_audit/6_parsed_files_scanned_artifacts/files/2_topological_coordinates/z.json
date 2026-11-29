@@ -160,7 +160,7 @@
       "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": -9364.14
     },
     "apex": {
-      "apex/SOURCES.md": -11893.25
+      "apex/SOURCES.md": -11893.24
     },
     "apex/apex-recipes": {
       "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": -8389.37,
@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 9684.95,
       "cpp/NVDA/__init__.py": 10529.91,
-      "cpp/NVDA/braille.py": 10147.97,
+      "cpp/NVDA/braille.py": 10147.96,
       "cpp/NVDA/contributors.txt": 10260.27,
       "cpp/NVDA/copying.txt": 10297.6,
       "cpp/NVDA/core.py": 10554.28,
@@ -1409,9 +1409,9 @@
       "css/tailwindcss_atrules/utilities.css": 832.64
     },
     "css/threejs_app_ui": {
-      "css/threejs_app_ui/editor_main.css": 6083.24,
-      "css/threejs_app_ui/examples_main.css": 5808.77,
-      "css/threejs_app_ui/threejs-lessons.css": 6336.53
+      "css/threejs_app_ui/editor_main.css": 6083.22,
+      "css/threejs_app_ui/examples_main.css": 5808.76,
+      "css/threejs_app_ui/threejs-lessons.css": 6336.51
     },
     "css/wordpress": {
       "css/wordpress/LICENSE.txt": 8476.27
@@ -1480,7 +1480,7 @@
       "db2_sql/db2unit/PROVENANCE.md": 4920.24
     },
     "dockerfile": {
-      "dockerfile/SOURCES.md": 6549.53
+      "dockerfile/SOURCES.md": 6549.52
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 3913.35,
@@ -1576,10 +1576,10 @@
       "elixir/elixir_stdlib/code_fragment.ex": 2744.24
     },
     "elixir/elixir_tests": {
-      "elixir/elixir_tests/access_test.exs": 5802.39,
+      "elixir/elixir_tests/access_test.exs": 5802.38,
       "elixir/elixir_tests/agent_test.exs": 6237.74,
       "elixir/elixir_tests/application_test.exs": 6603.21,
-      "elixir/elixir_tests/atom_test.exs": 6684.13
+      "elixir/elixir_tests/atom_test.exs": 6684.12
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 3158.96,
@@ -2259,15 +2259,15 @@
       "html/SOURCES.md": -7185.55
     },
     "html/angular_adev_templates": {
-      "html/angular_adev_templates/api-reference-list.component.html": 5314.66,
-      "html/angular_adev_templates/app.component.html": 4828.37,
-      "html/angular_adev_templates/navigation.component.html": 5060.1,
-      "html/angular_adev_templates/playground.component.html": 5460.18,
-      "html/angular_adev_templates/update.component.html": 5152.88
+      "html/angular_adev_templates/api-reference-list.component.html": 5314.64,
+      "html/angular_adev_templates/app.component.html": 4828.35,
+      "html/angular_adev_templates/navigation.component.html": 5060.08,
+      "html/angular_adev_templates/playground.component.html": 5460.16,
+      "html/angular_adev_templates/update.component.html": 5152.86
     },
     "html/baseline": {
-      "html/baseline/control_polyglot.html": -11168.08,
-      "html/baseline/control_standard.html": -11070.73
+      "html/baseline/control_polyglot.html": -11168.1,
+      "html/baseline/control_standard.html": -11070.75
     },
     "html/cesium_sandcastle": {
       "html/cesium_sandcastle/CesiumViewer_index.html": -1747.22,
@@ -2326,7 +2326,7 @@
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 12554.61,
-      "html/revealjs_decks/auto-animate.html": 12525.61,
+      "html/revealjs_decks/auto-animate.html": 12525.6,
       "html/revealjs_decks/barebones.html": 11992.2,
       "html/revealjs_decks/demo.html": 12127.01,
       "html/revealjs_decks/math.html": 11730.7
@@ -2369,9 +2369,9 @@
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 11706.58,
       "java/springboot/Binder.java": 11549.08,
-      "java/springboot/JarLauncher.java": 11763.76,
+      "java/springboot/JarLauncher.java": 11763.75,
       "java/springboot/LICENSE.txt": 10765.8,
-      "java/springboot/OnClassCondition.java": 11257.57,
+      "java/springboot/OnClassCondition.java": 11257.56,
       "java/springboot/ServletWebServerApplicationContext.java": 10950.26,
       "java/springboot/SpringApplication.java": 11299.45,
       "java/springboot/WebMvcAutoConfiguration.java": 10934.89
@@ -2387,14 +2387,14 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": -11481.57
     },
     "javascript/jquery": {
-      "javascript/jquery/LICENSE.txt": 4825.68,
-      "javascript/jquery/ajax.js": 5531.85,
+      "javascript/jquery/LICENSE.txt": 4825.69,
+      "javascript/jquery/ajax.js": 5531.84,
       "javascript/jquery/buildFragment.js": 5223.93,
       "javascript/jquery/core.js": 5304.43,
       "javascript/jquery/css.js": 4821.93,
-      "javascript/jquery/deferred.js": 5800.28,
-      "javascript/jquery/event.js": 5819.47,
-      "javascript/jquery/tokenize.js": 5969.96
+      "javascript/jquery/deferred.js": 5800.26,
+      "javascript/jquery/event.js": 5819.45,
+      "javascript/jquery/tokenize.js": 5969.93
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": -10821.03,
@@ -2417,7 +2417,7 @@
       "javascript/react_error_codes/extract-errors.js": -11752.06
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 6241.04,
+      "javascript/threejs/BufferGeometry.js": 6241.03,
       "javascript/threejs/Editor.js": 6064.21,
       "javascript/threejs/GLTFLoader.js": 6641.06,
       "javascript/threejs/Matrix4.js": 5687.97,
@@ -2426,7 +2426,7 @@
       "javascript/threejs/WebGLRenderer.js": 6154.74
     },
     "jcl": {
-      "jcl/SOURCES.md": -10932.88
+      "jcl/SOURCES.md": -10932.89
     },
     "jcl/cash-account-cobol": {
       "jcl/cash-account-cobol/DB2BIND.jcl": -11399.19,
@@ -3016,7 +3016,7 @@
       "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 9215.74
     },
     "makefile/freebsd": {
-      "makefile/freebsd/COPYRIGHT": 12051.15,
+      "makefile/freebsd/COPYRIGHT": 12051.14,
       "makefile/freebsd/Makefile": 11960.4
     },
     "makefile/micropython_make": {
@@ -3321,12 +3321,12 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": -9452.62,
       "php/wordpress/class-wp-query.php": -9444.34,
-      "php/wordpress/formatting.php": -10454.34,
-      "php/wordpress/functions.php": -10032.55,
-      "php/wordpress/license.txt": -10596.6,
-      "php/wordpress/plugin.php": -10039.34,
-      "php/wordpress/wp-login.php": -9673.79,
-      "php/wordpress/wp-settings.php": -10064.83
+      "php/wordpress/formatting.php": -10454.36,
+      "php/wordpress/functions.php": -10032.56,
+      "php/wordpress/license.txt": -10596.61,
+      "php/wordpress/plugin.php": -10039.35,
+      "php/wordpress/wp-login.php": -9673.06,
+      "php/wordpress/wp-settings.php": -10064.84
     },
     "plaintext": {
       "plaintext/SOURCES.md": 2757.24
@@ -3572,11 +3572,11 @@
       "python/airflow/scheduler_job_runner.py": 10491.54
     },
     "python/airflow_ai_providers": {
-      "python/airflow_ai_providers/NOTICE": -10415.73,
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -10492.01,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -10357.8,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -10874.49,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -10283.96
+      "python/airflow_ai_providers/NOTICE": -10415.75,
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -10492.03,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -10357.82,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -10874.51,
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -10283.98
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 8626.78,
@@ -3591,8 +3591,8 @@
       "python/cython/Nodes.py": -5502.31
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": -10201.49,
-      "python/django_db_tests/test_utils.py": -10534.51
+      "python/django_db_tests/test_iterator.py": -10201.5,
+      "python/django_db_tests/test_utils.py": -10534.52
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 12861.32,
@@ -3842,9 +3842,9 @@
       "python/homeassistant_ble_integrations/utils.py": 12247.92
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -10537.27,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -10887.47,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -11319.34
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -10537.29,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -10887.49,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -11319.36
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": -3192.86,
@@ -3873,7 +3873,7 @@
       "python/numpy/verify_c_api_version.py": 10118.5
     },
     "python/opencv_dnn_conversion": {
-      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5709.69
+      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5709.67
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/LICENSE.txt": 10840.18,
@@ -3955,11 +3955,11 @@
       "rexx/SOURCES.md": 9851.89
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 10250.81,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 10250.46,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 8717.15,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 9041.24,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 9384.13,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 8555.65,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 9384.19,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 8555.66,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 9113.35,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 9403.01,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 9047.39,
@@ -3967,14 +3967,14 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 8614.98,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 10023.82,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 9752.43,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 8651.38,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 8802.13,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 8651.42,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 8802.14,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 9526.43,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 9708.33,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 9708.32,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 9285.23,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 8710.71,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 8710.72,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 9879.36,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9118.29
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9118.28
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": -7442.87,
@@ -3991,20 +3991,20 @@
       "rexx/hercules_hyperion/hcommand.rexx": -10507.63,
       "rexx/hercules_hyperion/hexecio.rexx": -10946.98,
       "rexx/hercules_hyperion/hlinein.rexx": -10791.64,
-      "rexx/hercules_hyperion/hrecurs.rexx": -11155.49
+      "rexx/hercules_hyperion/hrecurs.rexx": -11155.48
     },
     "rexx/ibm_z_zos": {
       "rexx/ibm_z_zos/LICENSE.md": 4010.87,
-      "rexx/ibm_z_zos/bpxget.rexx": 4061.64,
+      "rexx/ibm_z_zos/bpxget.rexx": 4061.65,
       "rexx/ibm_z_zos/bpxput.rexx": 4936.07,
       "rexx/ibm_z_zos/bpxwtabs.rexx": 4525.18,
       "rexx/ibm_z_zos/colonies.rexx": 5306.08,
       "rexx/ibm_z_zos/devinfo.rexx": 4639.8,
-      "rexx/ibm_z_zos/domchk.rexx": 4228.42,
+      "rexx/ibm_z_zos/domchk.rexx": 4228.45,
       "rexx/ibm_z_zos/ftpget.rexx": 4732.49,
       "rexx/ibm_z_zos/i.rexx": 5281.75,
       "rexx/ibm_z_zos/jobwait.rexx": 4085.55,
-      "rexx/ibm_z_zos/rangelks.rexx": 5245.59,
+      "rexx/ibm_z_zos/rangelks.rexx": 5245.58,
       "rexx/ibm_z_zos/rangelks2.rexx": 4288.59,
       "rexx/ibm_z_zos/which.rexx": 5013.21,
       "rexx/ibm_z_zos/wjsacl.rexx": 4666.31,
@@ -4485,22 +4485,22 @@
     },
     "shell/sqlite": {
       "shell/sqlite/LICENSE.md": 5478.74,
-      "shell/sqlite/build-shell.sh": 5852.21,
-      "shell/sqlite/cktclsh.sh": 6240.78,
-      "shell/sqlite/fts3cov.sh": 6651.16,
+      "shell/sqlite/build-shell.sh": 5852.2,
+      "shell/sqlite/cktclsh.sh": 6240.77,
+      "shell/sqlite/fts3cov.sh": 6651.15,
       "shell/sqlite/json-speed-check.sh": 6146.67,
-      "shell/sqlite/mkautoconfamal.sh": 5669.45,
+      "shell/sqlite/mkautoconfamal.sh": 5669.44,
       "shell/sqlite/mkdist.sh": 6069.91,
       "shell/sqlite/run-wordcount.sh": 6154.59,
-      "shell/sqlite/split-speedtest1-script.sh": 5527.11,
+      "shell/sqlite/split-speedtest1-script.sh": 5527.1,
       "shell/sqlite/symbols-mingw.sh": 6123.92,
       "shell/sqlite/symbols.sh": 5469.65,
-      "shell/sqlite/tclConfigShToMake.sh": 5719.43,
+      "shell/sqlite/tclConfigShToMake.sh": 5719.42,
       "shell/sqlite/time-wordcount.sh": 5608.83,
       "shell/sqlite/warnings-clang.sh": 6684.33
     },
     "solidity": {
-      "solidity/SOURCES.md": 8489.44
+      "solidity/SOURCES.md": 8489.43
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 11232.23,
@@ -4552,7 +4552,7 @@
       "sql/mediawiki_postgresql/tables.sql": -3955.56
     },
     "sql/spamassassin_mysql": {
-      "sql/spamassassin_mysql/NOTICE": 8285.17,
+      "sql/spamassassin_mysql/NOTICE": 8285.16,
       "sql/spamassassin_mysql/neural_mysql.sql": 8024.03
     },
     "sql/sqlite": {
@@ -4601,7 +4601,7 @@
       "sqlite/mediawiki_sqlite_tables/COPYING": 7076.44,
       "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 6541.77,
       "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 7350.27,
-      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 7307.34,
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 7307.33,
       "sqlite/mediawiki_sqlite_tables/patch-file.sql": 7380.1,
       "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 6630.3,
       "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 6787.94,
@@ -4677,13 +4677,13 @@
       "swift/alamofire/Session.swift": 10299.67
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 5723.11,
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 5723.1,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 5413.48,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 5241.25,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 5528.74,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 4884.16,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5306.83,
-      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 4981.17,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5306.82,
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 4981.16,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 5432.27,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 4662.9,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": 4612.73,
@@ -4747,7 +4747,7 @@
       "tabular/csv_erp/test.translation.import.model1-translated.csv": 11907.18
     },
     "tabular/devsecops_payloads": {
-      "tabular/devsecops_payloads/weaponized_export.csv": 12617.83
+      "tabular/devsecops_payloads/weaponized_export.csv": 12617.82
     },
     "tabular/tsv_genomics": {
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -4260.34
@@ -4805,7 +4805,7 @@
       "tcl/sqlite_fts5/LICENSE.md": 5112.15
     },
     "tcl/sqlite_json_triggers": {
-      "tcl/sqlite_json_triggers/LICENSE.md": -11613.21
+      "tcl/sqlite_json_triggers/LICENSE.md": -11613.23
     },
     "tcl/sqlite_query_planner": {
       "tcl/sqlite_query_planner/LICENSE.md": -4682.86
@@ -4945,13 +4945,13 @@
       "xml/springboot/build-info/pom.xml": 6773.45
     },
     "xml/springboot/getting-started": {
-      "xml/springboot/getting-started/pom.xml": 11447.11
+      "xml/springboot/getting-started/pom.xml": 11447.1
     },
     "xml/springboot/resources": {
       "xml/springboot/resources/pom.xml": -8161.48
     },
     "yacc": {
-      "yacc/SOURCES.md": -11590.29
+      "yacc/SOURCES.md": -11590.3
     },
     "yacc/freebsd": {
       "yacc/freebsd/COPYRIGHT": -10324.21,

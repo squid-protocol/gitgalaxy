@@ -1019,11 +1019,11 @@
 <text class="n" x="1240" y="1005">repos=1</text>
 </g>
 <text class="lang" x="22" y="1045.0">ruby</text>
-<g><title>ruby imports: precision 99.6% of 239, recall 99.6% of 239 (raw 99.6% / 99.6%; 2 shapes without a verdict); corpus rack/rack</title>
+<g><title>ruby imports: precision 99.6% of 239, recall 99.6% of 239 (raw 99.6% / 99.6%; 1 shapes without a verdict); corpus rack/rack</title>
 <text class="pr" x="120" y="1038.5">Precision</text>
 <rect class="track" x="166" y="1031" width="110" height="8" rx="2"/>
 <rect x="166" y="1031" width="109.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1039">99.6%*</text>
+<text class="val" x="281" y="1039">99.6%</text>
 <text class="pr" x="120" y="1050.5">Recall</text>
 <rect class="track" x="166" y="1043" width="110" height="8" rx="2"/>
 <rect x="166" y="1043" width="109.6" height="8" rx="2" fill="#eda100"/>

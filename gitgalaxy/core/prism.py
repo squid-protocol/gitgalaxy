@@ -825,7 +825,9 @@ class Prism:
 
         safety = 0
         while b_start in search_view and safety < self.NESTED_PEEL_LIMIT:
-            end_match = re.search(re.escape(b_end), search_view)
+            # The closer is searched past the first opener: in `/*/ x */` the `*/` inside `/*/` overlaps the opener
+            # (the `/` is ordinary text), and pairing it left the whole comment body in the code stream (#9461).
+            end_match = re.compile(re.escape(b_end)).search(search_view, search_view.find(b_start) + len(b_start))
             if not end_match:
                 break
             start_idx = search_view.rfind(b_start, 0, end_match.start())
@@ -1712,7 +1714,9 @@ class Prism:
         # 2. Iteratively peel nested blocks from the inside out
         safety = 0
         while b_start in protected_code and safety < self.NESTED_PEEL_LIMIT:
-            end_match = re.search(re.escape(b_end), protected_code)
+            # The closer is searched past the first opener: in `/*/ x */` the `*/` inside `/*/` overlaps the opener
+            # (the `/` is ordinary text), and pairing it left the whole comment body in the code stream (#9461).
+            end_match = re.compile(re.escape(b_end)).search(protected_code, protected_code.find(b_start) + len(b_start))
             if not end_match:
                 break
 

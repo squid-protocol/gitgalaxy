@@ -20258,7 +20258,7 @@
     "string_counts": true
    },
    "encapsulation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20335,7 +20335,7 @@
     "string_counts": true
    },
    "import": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20346,7 +20346,7 @@
     "string_counts": true
    },
    "inline_asm": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",

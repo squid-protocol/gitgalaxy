@@ -1253,9 +1253,9 @@
       "php/wordpress/admin-ajax.php": "2 instances",
       "php/wordpress/class-wp-query.php": "786 instances",
       "php/wordpress/formatting.php": "707 instances",
-      "php/wordpress/functions.php": "906 instances",
+      "php/wordpress/functions.php": "904 instances",
       "php/wordpress/plugin.php": "64 instances",
-      "php/wordpress/wp-login.php": "145 instances",
+      "php/wordpress/wp-login.php": "144 instances",
       "php/wordpress/wp-settings.php": "15 instances"
     },
     "pli/dsf_cics_admin": {

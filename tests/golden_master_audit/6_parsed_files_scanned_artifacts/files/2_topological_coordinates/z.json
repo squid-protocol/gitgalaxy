@@ -2266,8 +2266,8 @@
       "html/angular_adev_templates/update.component.html": 5152.88
     },
     "html/baseline": {
-      "html/baseline/control_polyglot.html": -11168.08,
-      "html/baseline/control_standard.html": -11070.73
+      "html/baseline/control_polyglot.html": -11168.1,
+      "html/baseline/control_standard.html": -11070.75
     },
     "html/cesium_sandcastle": {
       "html/cesium_sandcastle/CesiumViewer_index.html": -1747.22,
@@ -2426,7 +2426,7 @@
       "javascript/threejs/WebGLRenderer.js": 6154.74
     },
     "jcl": {
-      "jcl/SOURCES.md": -10932.88
+      "jcl/SOURCES.md": -10932.89
     },
     "jcl/cash-account-cobol": {
       "jcl/cash-account-cobol/DB2BIND.jcl": -11399.19,
@@ -3321,12 +3321,12 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": -9452.62,
       "php/wordpress/class-wp-query.php": -9444.34,
-      "php/wordpress/formatting.php": -10454.34,
-      "php/wordpress/functions.php": -10032.55,
-      "php/wordpress/license.txt": -10596.6,
-      "php/wordpress/plugin.php": -10039.34,
-      "php/wordpress/wp-login.php": -9673.79,
-      "php/wordpress/wp-settings.php": -10064.83
+      "php/wordpress/formatting.php": -10454.36,
+      "php/wordpress/functions.php": -10032.56,
+      "php/wordpress/license.txt": -10596.61,
+      "php/wordpress/plugin.php": -10039.35,
+      "php/wordpress/wp-login.php": -9673.06,
+      "php/wordpress/wp-settings.php": -10064.84
     },
     "plaintext": {
       "plaintext/SOURCES.md": 2757.24
@@ -3572,11 +3572,11 @@
       "python/airflow/scheduler_job_runner.py": 10491.54
     },
     "python/airflow_ai_providers": {
-      "python/airflow_ai_providers/NOTICE": -10415.73,
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -10492.01,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -10357.8,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -10874.49,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -10283.96
+      "python/airflow_ai_providers/NOTICE": -10415.75,
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -10492.03,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -10357.82,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -10874.51,
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -10283.98
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 8626.78,
@@ -3591,8 +3591,8 @@
       "python/cython/Nodes.py": -5502.31
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": -10201.49,
-      "python/django_db_tests/test_utils.py": -10534.51
+      "python/django_db_tests/test_iterator.py": -10201.5,
+      "python/django_db_tests/test_utils.py": -10534.52
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 12861.32,
@@ -3842,9 +3842,9 @@
       "python/homeassistant_ble_integrations/utils.py": 12247.92
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -10537.27,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -10887.47,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -11319.34
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -10537.29,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -10887.49,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -11319.36
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": -3192.86,
@@ -4805,7 +4805,7 @@
       "tcl/sqlite_fts5/LICENSE.md": 5112.15
     },
     "tcl/sqlite_json_triggers": {
-      "tcl/sqlite_json_triggers/LICENSE.md": -11613.21
+      "tcl/sqlite_json_triggers/LICENSE.md": -11613.23
     },
     "tcl/sqlite_query_planner": {
       "tcl/sqlite_query_planner/LICENSE.md": -4682.86
@@ -4951,7 +4951,7 @@
       "xml/springboot/resources/pom.xml": -8161.48
     },
     "yacc": {
-      "yacc/SOURCES.md": -11590.29
+      "yacc/SOURCES.md": -11590.3
     },
     "yacc/freebsd": {
       "yacc/freebsd/COPYRIGHT": -10324.21,

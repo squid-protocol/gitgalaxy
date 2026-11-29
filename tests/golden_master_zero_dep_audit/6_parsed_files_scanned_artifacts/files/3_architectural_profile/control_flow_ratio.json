@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": "7.5%",
       "php/wordpress/class-wp-query.php": "31.7%",
       "php/wordpress/formatting.php": "19.9%",
-      "php/wordpress/functions.php": "24.2%",
+      "php/wordpress/functions.php": "24.9%",
       "php/wordpress/license.txt": "0.0%",
       "php/wordpress/plugin.php": "20.3%",
-      "php/wordpress/wp-login.php": "23.2%",
+      "php/wordpress/wp-login.php": "24.1%",
       "php/wordpress/wp-settings.php": "6.5%"
     },
     "plaintext": {

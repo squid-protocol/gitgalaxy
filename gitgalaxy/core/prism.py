@@ -345,8 +345,11 @@ class Prism:
                 "mitigations": mitigations,
             }
 
+        if primary_lang == "php":
+            content = self._blank_php_inline_html(content)  # #9444
+
         # 1. METADATA GUARD
-        header, body = self._guard_metadata_signal(content)
+        header, body = self._guard_metadata_signal(content, primary_lang)
         hashbang_comment = ""
         if header.startswith("#!") and primary_lang in HASHBANG_COMMENT_LANG_IDS:
             hashbang_comment, header = header.strip(), "\n"
@@ -464,7 +467,9 @@ class Prism:
             return ""
 
         try:
-            header, body = self._guard_metadata_signal(content)
+            if primary_lang == "php":
+                content = self._blank_php_inline_html(content)  # #9444
+            header, body = self._guard_metadata_signal(content, primary_lang)
             out_parts = [self._blank_preserve_newlines(header)]
 
             segments = self._partition_embedded_languages(body, primary_lang)
@@ -1969,13 +1974,51 @@ class Prism:
 
         return "\n".join(code), "\n".join(lits)
 
-    def _guard_metadata_signal(self, content: str) -> tuple[str, str]:
+    # #9444: PHP tags. An open tag starts PHP mode (`<? ` short tag only before whitespace, never `<?xml`).
+    _PHP_OPEN_TAG = re.compile(r"<\?(?:php(?![A-Za-z0-9_])|=|(?=[ \t\r\n]))")
+    # PHP-mode tokens that can hide a `?>`: heredoc, strings, block comment, then a line comment that stops BEFORE `?>`
+    # (a `?>` ends a `//` or `#` comment), then the close tag itself (group 1).
+    _PHP_MODE_SCAN = re.compile(
+        r"<<<[ \t]*(?:'[A-Za-z_]\w*'|\"?[A-Za-z_]\w*\"?)[ \t]*\n.*?\n[ \t]*[A-Za-z_]\w*\b"
+        r"|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`\\]|\\.)*`|/\*.*?\*/"
+        r"|(?://|#(?!\[))[^\n]*?(?=\?>|\n|$)|(\?>)",
+        re.S,
+    )
+
+    def _blank_php_inline_html(self, text: str) -> str:
+        """#9444: text outside `<?php ... ?>` is output, not code. Blank it to spaces (newlines kept, so every
+        line number and offset is unchanged). A file with no open tag is a bare PHP fragment: left as is."""
+        m = self._PHP_OPEN_TAG.search(text)
+        if m is None:
+            return text
+        out: list[str] = []
+        pos = 0
+        while m is not None:
+            out.append(re.sub(r"[^\n]", " ", text[pos : m.start()]))
+            close = None
+            for tok in self._PHP_MODE_SCAN.finditer(text, m.end()):
+                if tok.group(1):
+                    close = tok
+                    break
+            if close is None:
+                out.append(text[m.start() :])
+                return "".join(out)
+            out.append(text[m.start() : close.end()])
+            pos = close.end()
+            m = self._PHP_OPEN_TAG.search(text, pos)
+        out.append(re.sub(r"[^\n]", " ", text[pos:]))
+        return "".join(out)
+
+    def _guard_metadata_signal(self, content: str, lang_id: str = "") -> tuple[str, str]:
         """Protects shebangs and preprocessor headers from the stripping engine."""
         lines = content.split("\n", 1)
         if not lines:
             return "", ""
 
         first = lines[0]
+        # #9445: in PHP only the `<?php` tag is guarded; a comment after it on line 1 is stripped like any other.
+        if lang_id == "php" and first.startswith("<?php") and not first[5:6].isalnum() and first[5:6] != "_":
+            return "<?php", content[5:]
         # Explicit guard for #! and early PHP/XML execution tags
         if first.startswith(("#!", "<?php", "<?xml")):
             return first + "\n", lines[1] if len(lines) > 1 else ""

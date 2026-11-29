@@ -9647,26 +9647,26 @@
     "php/wordpress": {
       "Average Risk Exposures": {
         "API Exposure": "1.16%",
-        "Cognitive Load Exposure": "26.63%",
+        "Cognitive Load Exposure": "26.7%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "3.99%",
+        "Concurrency Exposure": "2.42%",
         "Documentation Exposure": "0.0%",
-        "Error & Exception Exposure": "60.31%",
+        "Error & Exception Exposure": "60.65%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "80.31%",
-        "Tech Debt Exposure": "33.41%",
-        "Testing Exposure": "40.86%",
+        "Tech Debt Exposure": "33.93%",
+        "Testing Exposure": "50.57%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 14070.16,
+      "Directory Group Magnitude": 14112.32,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_15": "12.5%",
         "file_cluster_2": "25.0%",
         "file_cluster_4": "37.5%",
-        "file_cluster_9": "12.5%"
+        "file_cluster_8": "12.5%"
       },
       "File Count": 8,
       "Files": [

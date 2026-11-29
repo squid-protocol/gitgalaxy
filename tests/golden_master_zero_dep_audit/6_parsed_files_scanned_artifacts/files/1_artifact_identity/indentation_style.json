@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": "Tabs",
       "php/wordpress/class-wp-query.php": "Tabs",
       "php/wordpress/formatting.php": "Tabs",
-      "php/wordpress/functions.php": "Tabs",
+      "php/wordpress/functions.php": "Mixed (0.4% Spaces / 99.6% Tabs)",
       "php/wordpress/license.txt": "Neutral / No Indentation",
       "php/wordpress/plugin.php": "Tabs",
-      "php/wordpress/wp-login.php": "Tabs",
+      "php/wordpress/wp-login.php": "Mixed (12.2% Spaces / 87.8% Tabs)",
       "php/wordpress/wp-settings.php": "Tabs"
     },
     "plaintext": {

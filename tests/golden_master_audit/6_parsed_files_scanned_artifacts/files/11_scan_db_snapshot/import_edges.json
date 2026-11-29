@@ -3325,6 +3325,7 @@
       ],
       "php/wordpress/wp-login.php": [
         "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
         "fcall:php/wordpress/plugin.php"
       ]
     },

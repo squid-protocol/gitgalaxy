@@ -2266,8 +2266,8 @@
       "html/angular_adev_templates/update.component.html": 12591.31
     },
     "html/baseline": {
-      "html/baseline/control_polyglot.html": -5845.3,
-      "html/baseline/control_standard.html": -6102.55
+      "html/baseline/control_polyglot.html": -5845.31,
+      "html/baseline/control_standard.html": -6102.56
     },
     "html/cesium_sandcastle": {
       "html/cesium_sandcastle/CesiumViewer_index.html": 11827.87,
@@ -3320,12 +3320,12 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": -5048.71,
-      "php/wordpress/class-wp-query.php": -5252.18,
-      "php/wordpress/formatting.php": -4864.11,
-      "php/wordpress/functions.php": -4942.62,
-      "php/wordpress/license.txt": -5172.64,
-      "php/wordpress/plugin.php": -5463.09,
-      "php/wordpress/wp-login.php": -4612.62,
+      "php/wordpress/class-wp-query.php": -5252.19,
+      "php/wordpress/formatting.php": -4864.12,
+      "php/wordpress/functions.php": -4942.63,
+      "php/wordpress/license.txt": -5172.65,
+      "php/wordpress/plugin.php": -5463.1,
+      "php/wordpress/wp-login.php": -4612.07,
       "php/wordpress/wp-settings.php": -4472.49
     },
     "plaintext": {
@@ -3572,11 +3572,11 @@
       "python/airflow/scheduler_job_runner.py": 4702.83
     },
     "python/airflow_ai_providers": {
-      "python/airflow_ai_providers/NOTICE": -6165.51,
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -5721.07,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -5985.92,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -5760.64,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -5487.12
+      "python/airflow_ai_providers/NOTICE": -6165.52,
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -5721.09,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -5985.93,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -5760.65,
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -5487.13
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": -9010.05,
@@ -3591,7 +3591,7 @@
       "python/cython/Nodes.py": 9481.42
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": -6609.6,
+      "python/django_db_tests/test_iterator.py": -6609.61,
       "python/django_db_tests/test_utils.py": -6319.54
     },
     "python/fastapi": {
@@ -3843,8 +3843,8 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -5377.16,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -5147.05,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -5091.04
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -5147.06,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -5091.05
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 11580.52,
@@ -4805,7 +4805,7 @@
       "tcl/sqlite_fts5/LICENSE.md": -10611.84
     },
     "tcl/sqlite_json_triggers": {
-      "tcl/sqlite_json_triggers/LICENSE.md": -5127.93
+      "tcl/sqlite_json_triggers/LICENSE.md": -5127.94
     },
     "tcl/sqlite_query_planner": {
       "tcl/sqlite_query_planner/LICENSE.md": 11440.06
@@ -4951,7 +4951,7 @@
       "xml/springboot/resources/pom.xml": -10775.52
     },
     "yacc": {
-      "yacc/SOURCES.md": -5786.9
+      "yacc/SOURCES.md": -5786.91
     },
     "yacc/freebsd": {
       "yacc/freebsd/COPYRIGHT": -6825.42,

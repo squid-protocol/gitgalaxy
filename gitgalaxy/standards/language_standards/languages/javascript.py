@@ -506,7 +506,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\bObject\.(?:freeze|seal)\b"
         ),  # #2772 C1: `const` is the ordinary binding declaration; the runtime lock calls are the sites

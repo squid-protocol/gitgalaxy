@@ -455,11 +455,13 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            r"\bas\??\s+["
+            # #9425: `import a.b.Bar as Baz` is an import alias, not a cast: the `as` alternative
+            # starts at a line start that is not an import (re has no variable-width lookbehind).
+            r"(?m:^(?![ \t]*import\b)[^\n]*?\bas\??\s+["
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
+            + r"]*)|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9330: `return` is an error return at most, not an abort (#8868); a bare `error(` /
@@ -494,7 +496,7 @@ DEFINITION: dict[str, Any] = {
         # real-world style for Android/Compose listeners. Widened to
         # accept either `(` or `{`.
         "listeners": re.compile(
-            r"\.(?:collect|observe|subscribe|on["
+            r"\.(?:collect|observe|subscribe|on(?!(?:Success|Failure)\b)["
             + CAPITAL
             + r"]["
             + ID_CONTINUE

@@ -9,6 +9,7 @@ engine misses (strict, with an issue URL) and owner questions.
 from __future__ import annotations
 
 import ast
+import sys
 import textwrap
 
 import pytest
@@ -1907,8 +1908,14 @@ def test_case_set_shape(fam):
     assert len({c[0] for c in cases + ADDED.get(fam, [])}) == len(cases) + len(ADDED.get(fam, []))
 
 
+# Snippets that use PEP 695 `def f[T]` syntax: a SyntaxError for `ast.parse` on the 3.11 floor (CI matrix).
+PEP695_SNIPPETS = {("generics", "p3")}
+
+
 @pytest.mark.parametrize("fam,cid,k,code", _params(False))
 def test_snippet_parses(fam, cid, k, code):
+    if sys.version_info < (3, 12) and (fam, cid) in PEP695_SNIPPETS:
+        pytest.skip("PEP 695 type-parameter syntax needs Python 3.12; the engine counts it as text on every version")
     ast.parse(code)
 
 

@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 0,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 1,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 0
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 0,
+      "go/core/server.go": 1,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 2
     },

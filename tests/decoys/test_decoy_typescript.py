@@ -165,7 +165,6 @@ def test_typescript_block_comments_do_not_nest(family: str, snippet: str):
     assert _hits(family, f"/* outer /* inner */ {snippet}\n") >= 1
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9451")
 @pytest.mark.parametrize(("family", "snippet"), sorted(TS_FAMILIES.items()))
 def test_typescript_hashbang_comment(family: str, snippet: str):
     """The first-line hashbang comment (TypeScript accepts it, as ES2023 does)."""

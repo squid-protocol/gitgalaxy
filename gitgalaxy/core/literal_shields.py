@@ -597,8 +597,9 @@ class _Scanner:
 
     def regex_flags(self, r: int) -> int:
         m = re.compile(r"[a-z]*").match(self.s, r)
-        self.mark(r, m.end(), MASK_DELIM)
-        return m.end()
+        end = m.end() if m else r  # `[a-z]*` always matches (possibly empty); the guard is for the type checker
+        self.mark(r, end, MASK_DELIM)
+        return end
 
     def f_ruby_regex(self, i: int) -> int | None:
         s = self.s
@@ -773,8 +774,9 @@ class _Scanner:
                     return None
                 flags_at = r2
         m2 = _FLAG_RE.match(s, flags_at)
-        self.mark(flags_at, m2.end(), MASK_DELIM)
-        return m2.end()
+        end2 = m2.end() if m2 else flags_at  # the flag pattern always matches (possibly empty)
+        self.mark(flags_at, end2, MASK_DELIM)
+        return end2
 
     def f_perl_regex(self, i: int) -> int | None:
         s = self.s
@@ -887,8 +889,9 @@ class _Scanner:
             return None
         self.mark(i, i + 1 + len(name), MASK_DELIM)
         m2 = re.compile(r"[a-zA-Z]*").match(s, r)
-        self.mark(r, m2.end(), MASK_DELIM)
-        return m2.end()
+        end2 = m2.end() if m2 else r  # always matches (possibly empty)
+        self.mark(r, end2, MASK_DELIM)
+        return end2
 
     def _ex_heredoc(self, i: int, d: str, after: int, interp: bool) -> int | None:
         r = self.read_quote(i, Q(d, hole="#{" if interp else None), after - i)

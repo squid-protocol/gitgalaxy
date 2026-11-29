@@ -253,7 +253,7 @@ class ScriptingComments:
 
     def _strip_php_string_mass(self, text: str) -> tuple[str, list[str]]:
         """Surgically extracts PHP Heredoc and multi-line strings to prevent structural hallucinations."""
-        lits = []
+        lits: list[str] = []  # empty since #9640: a heredoc is data, nothing goes to the comment stream
 
         def capture_lit(m: re.Match) -> str:
             # #9640: a heredoc is data, not a comment: it leaves the code stream and is NOT sent to the comment stream

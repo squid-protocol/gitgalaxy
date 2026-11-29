@@ -19,6 +19,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #9450: the skip arms of the raw-text EmmyLua scan (see `raw_directive_rules`): long comment, long string, quoted
+# strings. Built from parts, not one dense literal (X-Ray entropy).
+_RAW_SKIP = (
+    r"(?s:--\[(?P<lvl>=*)\[.*?(?:\](?P=lvl)\]|\Z))"
+    + r"|(?s:\[(?P<lvs>=*)\[.*?(?:\](?P=lvs)\]|\Z))"
+    + r"|\"(?:\\.|[^\"\\\n])*\""
+    + r"|'(?:\\.|[^'\\\n])*'"
+)
+_RAW_LINE_COMMENT = r"|--[^\n]*"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Lua 5.5 / Luau / LuaLS Annotations / LuaJIT",
@@ -29,6 +39,20 @@ DEFINITION: dict[str, Any] = {
     # COMPREHENSIVE SURFACE AREA: Standard scripts, Luau (Roblox), Nmap Scripting Engine (.nse), and LuaRocks package specs (.rockspec).
     "extensions": [".lua", ".luau", ".nse", ".pd_lua", ".wlua", ".rockspec"],
     # ABSOLUTE IDENTITY & EXACT FILENAMES: Tooling and documentation configurations that are secretly pure Lua code.
+    # #9450: an EmmyLua `---@` annotation is a `--` line comment, blanked before the code-stream rules run, so
+    # `decorators` / `generics` also read it from the raw text. The scan skips long comments (the closer must have
+    # the opening level, no nesting, unterminated runs to end of file), long strings, quoted strings and any other
+    # `--` comment; the annotation must start its line (after indentation).
+    "raw_directive_rules": {
+        "decorators": re.compile(
+            _RAW_SKIP + r"|(?P<hit>^[ \t]*---@[a-zA-Z_]\w*)" + _RAW_LINE_COMMENT,
+            re.M,
+        ),
+        "generics": re.compile(
+            _RAW_SKIP + r"|(?P<hit>^[ \t]*---@(?:generic|type)[ \t]+[a-zA-Z_]\w*(?:<[^>\n]*>)?)" + _RAW_LINE_COMMENT,
+            re.M,
+        ),
+    },
     "exact_matches": ["config.ld"],
     # ECOSYSTEM ANCHORS & DISAMBIGUATION: Primary sibling extensions, package manifests, and linting configs to resolve ambiguous files.
     "discriminators": [".lua", ".luacheckrc", "stylua.toml", ".rockspec"],
@@ -204,8 +228,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 19. decorators: Decorators / Annotations. EmmyLua annotations.
         "decorators": re.compile(r"^[ \t]*---@[a-zA-Z_]\w*", re.M),
-        # 20. generics: Generics / Type Parameters. EmmyLua generic type annotations.
-        "generics": re.compile(r"---@(?:generic|type)\s+[a-zA-Z_]\w*(?:<[^>]*>)?"),
+        # 20. generics: Generics / Type Parameters. EmmyLua generic type annotations (counted on the raw text, `raw_directive_rules`, #9450).
+        "generics": re.compile(r"^[ \t]*---@(?:generic|type)[ \t]+[a-zA-Z_]\w*(?:<[^>\n]*>)?", re.M),
         # 21. comprehensions: Iterators / Comprehensions. Functional iterator patterns.
         "comprehensions": re.compile(
             r"\b(?:pairs|ipairs|next|string\.gmatch)\b|\b(?:lume|moses|_\.)(?:map|filter|reduce|each|find|any|all)\b"

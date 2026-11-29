@@ -1194,7 +1194,8 @@ def step_reused(work: Path) -> bool:
     """Whether run_cobol_step(work) will take the earlier run's outputs (--reuse, and the same run.sh)."""
     earlier = reused(work)
     script = earlier / "run.sh" if earlier is not None else None
-    return script is not None and script.is_file() and script.read_bytes() == (work / "run.sh").read_bytes()
+    mine = work / "run.sh"  # equivalence.py asks before it writes this one (a fresh mutant dir has none yet)
+    return script is not None and script.is_file() and mine.is_file() and script.read_bytes() == mine.read_bytes()
 
 
 def _docker_run(work: Path, image: str, docker_args: tuple[str, ...]) -> subprocess.CompletedProcess[str]:

@@ -214,7 +214,12 @@ DEFINITION: dict[str, Any] = {
             + r"\\|]*[ \t\n]+\$["
             + ID_START
             + r"])"
-            r"|#\[(?:ApiResource|Route|Get|Post|Put|Delete|Patch)\b[^\]]*\]"
+            # #9468: an attribute may be namespace-qualified (`#[\App\Route]`); the last segment is the name.
+            r"|#\[(?:\\?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*\\)*(?:ApiResource|Route|Get|Post|Put|Delete|Patch)\b[^\]]*\]"
         ),
         # 11. flux (State Mutation)
         # Mutation of state. Variable reassignments and array mutators.
@@ -487,7 +492,9 @@ DEFINITION: dict[str, Any] = {
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.on\(|addEventListener|subscribe|@KafkaListener|@RabbitListener"),
+        # #9468: a name that merely contains the word (`unsubscribe`, `subscribers`, `myaddEventListener`,
+        # `$subscribe`) is not a listener registration.
+        "listeners": re.compile(r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `mock\(`/`fake\(` both end on `(` (non-word), so the
         # shared trailing \b only fired when a word char immediately

@@ -1,5 +1,5 @@
 {
- "commit": "aca8826c4",
+ "commit": "75ed2722d",
  "components": {
   "capabilities": {
    "groups": [
@@ -739,6 +739,25 @@
      "unreachable": 354
     }
    },
+   "test_estates": {
+    "cics-crucible": {
+     "caught": 6646,
+     "closed": 2,
+     "closed_caught": 378,
+     "closed_survived": 519,
+     "equivalent": 3990,
+     "l5": 2,
+     "measured": 69,
+     "mutants": 37975,
+     "programs": 139,
+     "raw_pct": 29.7,
+     "ready": 0,
+     "sampled": 23475,
+     "sampled_pct": 61.8,
+     "survived": 15726,
+     "unreachable": 324
+    }
+   },
    "total": {
     "caught": 19150,
     "closed": 6,
@@ -1070,15 +1089,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-29T18:16:30Z",
+  "as_of": "2026-11-29T18:29:48Z",
   "core": {
-   "closed": 266,
-   "open": 14,
+   "closed": 267,
+   "open": 13,
    "total": 280
   },
   "core_last_window": {
-   "closed": 10,
-   "net_closed": 5,
+   "closed": 11,
+   "net_closed": 6,
    "opened": 5
   },
   "core_milestone": {
@@ -1094,7 +1113,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "20 days",
+  "eta": "15 days",
   "frontier": {
    "closed": 136,
    "found_last_window": 0,
@@ -1339,9 +1358,9 @@
     "total": 35
    },
    {
-    "closed": 16,
+    "closed": 17,
     "number": 35,
-    "open": 4,
+    "open": 3,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
     "total": 20
    },
@@ -1409,7 +1428,7 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 134,
+    "closed": 135,
     "total": 149
    },
    "cobol": {

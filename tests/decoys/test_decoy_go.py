@@ -189,22 +189,12 @@ def test_go_all_branch_word_boundaries(family: str, src: str):
 @pytest.mark.parametrize(
     ("family", "src"),
     [
-        pytest.param(
-            "api", "func h(w myhttp.ResponseWriter) {\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9430")
-        ),
-        pytest.param(
-            "api", "func h(w mygin.Context) {\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9430")
-        ),
-        pytest.param(
-            "api", "func h(c myecho.Context) {\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9430")
-        ),
-        pytest.param(
-            "api", "func h(w http.ResponseWriterFoo) {\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9430")
-        ),
-        pytest.param("safety_bypasses", "my_ = x\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9431")),
-        pytest.param(
-            "safety_bypasses", "result_, err = f()\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9431")
-        ),
+        ("api", "func h(w myhttp.ResponseWriter) {\n"),
+        ("api", "func h(w mygin.Context) {\n"),
+        ("api", "func h(c myecho.Context) {\n"),
+        ("api", "func h(w http.ResponseWriterFoo) {\n"),
+        ("safety_bypasses", "my_ = x\n"),
+        ("safety_bypasses", "result_, err = f()\n"),
     ],
 )
 def test_go_boundary_leaks_known(family: str, src: str):
@@ -282,8 +272,8 @@ def test_go_macros_directive_after_block_comment_and_string_counts():
 @pytest.mark.parametrize(
     "src",
     [
-        pytest.param("y := cmplx.Abs(z)\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9432")),
-        pytest.param("n := rand.Intn(10)\n", marks=pytest.mark.xfail(strict=True, reason=_ISSUES + "9432")),
+        "y := cmplx.Abs(z)\n",
+        "n := rand.Intn(10)\n",
     ],
 )
 def test_go_scientific_math_cmplx_and_rand_calls(src: str):

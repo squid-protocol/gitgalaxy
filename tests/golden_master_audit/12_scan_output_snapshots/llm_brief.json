@@ -232,7 +232,7 @@
     "| dead_code | 17291 | 1882 | 9 | `rust/wasmtime/wasmtime_pulley_interp.rs` |",
     "| credential | 132 | 70 | 0 | `powershell/core/packaging.psm1` |",
     "| threat | 186 | 33 | 0 | `php/wordpress/functions.php` |",
-    "| ml_ai | 4173 | 380 | 0 | `lua/cosmopolitan/math.lua` |",
+    "| ml_ai | 4175 | 382 | 0 | `lua/cosmopolitan/math.lua` |",
     "| ui | 4238 | 231 | 0 | `css/bootstrap_dist/bootstrap.rtl.css` |",
     "",
     "**Relations (repo medians):**",

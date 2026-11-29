@@ -597,6 +597,7 @@ LEXICAL_FAMILY_HEURISTICS = {
                 "perl": ["#"],
                 "embedded_python": ["#"],
                 "zig": ["//"],
+                "hcl": ["#", "//"],  # #9553: `/* */` blocks go through the block pre-pass in prism.py
                 "dockerfile": ["#"],
                 "matlab": ["%"],
                 "erlang": ["%"],  # #9200: `#` is a record sigil (`#state{}`), not a comment

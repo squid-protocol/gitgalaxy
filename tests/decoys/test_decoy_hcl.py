@@ -4,10 +4,8 @@ Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 Covers all 35/35 code-stream keyword families defined in hcl.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
-Known engine leak locked with strict xfail:
-- https://github.com/squid-protocol/gitgalaxy/issues/9553: HCL `//` single-line
-  and `/* ... */` block comments (HCL 2.0 Native Syntax §Comments) leak into
-  `code_stream` in Prism.split_streams().
+HCL `//` and `/* ... */` comments (HCL 2.0 Native Syntax §Comments) are stripped
+from `code_stream` (#9553).
 """
 
 from __future__ import annotations
@@ -102,10 +100,6 @@ def test_hcl_positive_control_and_hash_comment_forms(family: str, stmt: str):
     assert _hits(family, f'x = "http://x" # {stmt}\n') <= base_sc, f"G6b string-comment leak for hcl.{family}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9553",
-)
 @pytest.mark.parametrize(
     "commented",
     [
@@ -118,6 +112,20 @@ def test_hcl_positive_control_and_hash_comment_forms(family: str, stmt: str):
 def test_hcl_slash_and_block_comments(commented: str):
     """Req A: HCL 2.0 spec supports `//` and `/* ... */` comments."""
     assert _hits("api", commented) == 0
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        'resource "aws_api_gateway_rest_api" "api" { url = "http://x" }\n',
+        'x = "a // b"\nresource "aws_api_gateway_rest_api" "api" {}\n',
+        '# note /* open\nresource "aws_api_gateway_rest_api" "api" {}\n',
+        '/* c */ resource "aws_api_gateway_rest_api" "api" {}\n',
+    ],
+)
+def test_hcl_comment_markers_in_strings_or_after_comments_keep_code(code: str):
+    """A `//` in a string, or a `/*` inside a `#` comment, must not hide real code."""
+    assert _hits("api", code) >= 1
 
 
 def test_hcl_all_branch_word_and_call_prefix_boundaries():

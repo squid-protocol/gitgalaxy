@@ -749,3 +749,11 @@ python tests/tools/family_string_mask_diff.py --rescore-python /tmp/work --json 
 ```
 
 Runtime on a loaded box (load ~8): the A/B measurement for all seven languages takes about 55 s (python 17 s, typescript 12 s, cpp 14 s, the rest under 6 s each); finding example hits dominates (20-50 minutes in total), the Python re-score 18 s.
+
+## Reproducing after #9628
+
+These tables were measured on the engine as it was BEFORE #9628 (string literals counted by every rule). #9628 now masks them
+by default for python and the 18 brace languages, so run A of the A/B would already equal run B. `family_string_mask_diff.py`
+therefore runs its engine inside `unmasked_engine()`, which empties `string_evidence.STRING_MASKED_LANGS` while the extractors are
+built, and A - B keeps its meaning (what masking removes) on any checkout. The Python oracle re-score (section 5) shells out to
+galaxyscope and cannot be flipped that way: reproduce it on a checkout before #9628 (commit `79f2727d29`).

@@ -24,6 +24,8 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
+import functools
 import json
 import re
 import sys
@@ -41,6 +43,7 @@ import family_oracle_ts  # noqa: E402
 from gitgalaxy.core.detector import StructuralExtractor  # noqa: E402
 from gitgalaxy.core.prism import Prism  # noqa: E402
 from gitgalaxy.core.source_text import read_source  # noqa: E402
+from gitgalaxy.standards import string_evidence  # noqa: E402
 from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS  # noqa: E402
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
@@ -180,6 +183,22 @@ def string_literals(parser: Any, lang: str, data: bytes) -> list[dict[str, Any]]
     return out
 
 
+@contextlib.contextmanager
+def unmasked_engine():
+    """The engine as it was before #9628: string literals are counted by every rule.
+
+    The default now masks them for python and the brace languages, so run A of the A/B would already equal run B and every
+    difference would read 0. Measuring what masking removes needs the default off: `string_evidence.default_scope_filter` reads
+    `STRING_MASKED_LANGS` when an extractor first asks for a language's filters (cached per extractor), so emptying the set while
+    extractors are built and used reproduces the old stream. Anything built inside the block keeps that behaviour."""
+    saved = string_evidence.STRING_MASKED_LANGS
+    string_evidence.STRING_MASKED_LANGS = frozenset()
+    try:
+        yield
+    finally:
+        string_evidence.STRING_MASKED_LANGS = saved
+
+
 def blank(data: bytes, spans: list[tuple[int, int]]) -> str:
     """`data` with each span replaced by spaces, newlines kept."""
     buf = bytearray(data)
@@ -210,11 +229,12 @@ def measure_text(
 ) -> tuple[dict[str, int], dict[str, int]]:
     """(A, B) family counts for one source text (used by the tests)."""
     parser = parser or family_oracle_ts.get_parser(LANGS[lang][0])
-    prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
-    ext = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
-    data = text.encode("utf-8")
-    spans = masker(string_literals(parser, lang, data))
-    return equations(prism, ext, lang, text), equations(prism, ext, lang, blank(data, spans))
+    with unmasked_engine():  # the extractor is built (and caches its filters) inside the block
+        prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+        ext = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
+        data = text.encode("utf-8")
+        spans = masker(string_literals(parser, lang, data))
+        return equations(prism, ext, lang, text), equations(prism, ext, lang, blank(data, spans))
 
 
 def _snippet(s: str, n: int = 70) -> str:
@@ -247,7 +267,7 @@ def probe_file(
     return found
 
 
-def diff_language(
+def _diff_language(
     lang: str, root: Path, limit: int | None = None, examples: int = 0, masker: Callable = mask_strings
 ) -> dict[str, Any]:
     t0 = time.time()
@@ -330,6 +350,13 @@ def diff_language(
         "cells": cells,
         "examples": ex,
     }
+
+
+@functools.wraps(_diff_language)
+def diff_language(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """`_diff_language` with the engine as it was before #9628 (strings counted), so run A really contains the in-string hits."""
+    with unmasked_engine():
+        return _diff_language(*args, **kwargs)
 
 
 def rescore_python(root: Path, work: Path) -> dict[str, Any]:

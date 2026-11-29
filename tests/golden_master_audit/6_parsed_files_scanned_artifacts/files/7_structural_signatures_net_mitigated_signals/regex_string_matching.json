@@ -2397,7 +2397,7 @@
       "javascript/jquery/tokenize.js": 4
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 127,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 122,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 3,
+      "typescript/vscode/eslint.config.js": 1,
       "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 8,
       "typescript/vscode/instantiationService.ts": 1,

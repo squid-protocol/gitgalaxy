@@ -69,12 +69,14 @@ STRING_LEADS = [
     'val u = "${x}http://x"',
 ]
 
-# G6: a keyword inside a string literal counts for every one of these families today (#2535).
+# G6: a keyword inside a string literal does not count (the `outside_literals` default, 2026-11-29); only
+# `explicit_casts` still counts one: its rule is anchored at the line start (`^[^\n]*?\bas`), so the match starts
+# in the code before the string and the filter keeps it (the known gap of a line-anchored, lazy-prefix rule).
 STRING_COUNTS: dict[str, bool] = {
-    "api": True,
+    "api": False,
     "explicit_casts": True,
-    "immutability_locks": True,
-    "listeners": True,
+    "immutability_locks": False,
+    "listeners": False,
 }
 
 BOUNDARY_DECOYS: list[tuple[str, str]] = (
@@ -290,7 +292,7 @@ def test_kotlin_positive_control_and_comment_forms(family: str, snippet: str):
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(FAMILIES.items()))
 def test_kotlin_string_literal_behaviour(family: str, snippet: str):
-    """G6: today a keyword inside a string literal counts for the families whose rule is not line-anchored (#2535)."""
+    """G6: a keyword inside a string literal does not count, except for the line-anchored `explicit_casts` rule."""
     counted = _hits(family, f'x = "{snippet}";\n') >= 1
     assert counted is STRING_COUNTS[family]
 

@@ -1224,7 +1224,7 @@
       "cpp/godot/main.h": 0,
       "cpp/godot/node.cpp": 0,
       "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 29,
+      "cpp/godot/object.cpp": 28,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 0,
@@ -1238,7 +1238,7 @@
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
       "cpp/mlir/stablehlo.cc": 0,
       "cpp/mlir/tf_mlir_opt_main.cc": 0,
-      "cpp/mlir/tf_tfl_translate.cc": 1
+      "cpp/mlir/tf_tfl_translate.cc": 0
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 0,
@@ -2388,11 +2388,11 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 1,
+      "javascript/jquery/ajax.js": 0,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
-      "javascript/jquery/deferred.js": 4,
+      "javascript/jquery/deferred.js": 0,
       "javascript/jquery/event.js": 9,
       "javascript/jquery/tokenize.js": 0
     },
@@ -2400,16 +2400,16 @@
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 10,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 9,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
       "javascript/node_tls_security_tests/test-tls-psk-server.js": 5,
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 2
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 7,
-      "javascript/react/ReactFiberWorkLoop.js": 6,
-      "javascript/react/ReactFlightServer.js": 4,
+      "javascript/react/ReactFiberBeginWork.js": 0,
+      "javascript/react/ReactFiberWorkLoop.js": 0,
+      "javascript/react/ReactFlightServer.js": 0,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 2
     },
@@ -3569,7 +3569,7 @@
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
       "python/airflow/s3.py": 0,
-      "python/airflow/scheduler_job_runner.py": 5
+      "python/airflow/scheduler_job_runner.py": 4
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3825,7 +3825,7 @@
       "python/fastapi/tests/test_validate_response_dataclass.py": 0,
       "python/fastapi/tests/test_validation_error_context.py": 0,
       "python/fastapi/tests/test_vibe.py": 0,
-      "python/fastapi/tests/test_webhooks_security.py": 1,
+      "python/fastapi/tests/test_webhooks_security.py": 0,
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 0,
       "python/fastapi/tests/test_ws_dependencies.py": 0,
       "python/fastapi/tests/test_ws_router.py": 5,
@@ -3901,7 +3901,7 @@
       "python/twisted/defer.py": 1,
       "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
-      "python/twisted/transport.py": 1
+      "python/twisted/transport.py": 0
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 0,
@@ -4121,7 +4121,7 @@
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
-      "rust/tokio/tokio_mpsc_bounded.rs": 26,
+      "rust/tokio/tokio_mpsc_bounded.rs": 24,
       "rust/tokio/tokio_named_pipe.rs": 0,
       "rust/tokio/tokio_udp.rs": 0
     },
@@ -4885,7 +4885,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 1,
+      "typescript/typescript_compiler/checker.ts": 0,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 1,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 16,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 1,
       "typescript/vscode/gulpfile.vscode.ts": 8,
       "typescript/vscode/instantiationService.ts": 0,

@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
       "html/vscode_webviews/github_auth_media_index.html": 1,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 4
     },
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 65,
       "javascript/react/ReactFlightServer.js": 29,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 30
+      "javascript/react/build.js": 29
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 3
@@ -2698,7 +2698,7 @@
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 10,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 9,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 13,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 6,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 4,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 24,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 7,
@@ -3274,7 +3274,7 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 11,
+      "php/guzzle/Client.php": 9,
       "php/guzzle/CurlFactory.php": 10,
       "php/guzzle/CurlMultiHandler.php": 6,
       "php/guzzle/Middleware.php": 7,
@@ -3289,7 +3289,7 @@
       "php/laravel_core/Container.php": 20,
       "php/laravel_core/Facade.php": 13,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 38,
+      "php/laravel_core/Model.php": 37,
       "php/laravel_core/Router.php": 31
     },
     "php/laravel_validation_rules": {
@@ -3308,7 +3308,7 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": 46,
-      "php/symfony/ContainerBuilder.php": 41,
+      "php/symfony/ContainerBuilder.php": 40,
       "php/symfony/EventDispatcher.php": 2,
       "php/symfony/HttpKernel.php": 23,
       "php/symfony/Parser.php": 0,
@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": 3,
       "php/wordpress/class-wp-query.php": 0,
       "php/wordpress/formatting.php": 0,
-      "php/wordpress/functions.php": 11,
+      "php/wordpress/functions.php": 7,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 1,
-      "php/wordpress/wp-login.php": 4,
+      "php/wordpress/wp-login.php": 2,
       "php/wordpress/wp-settings.php": 323
     },
     "plaintext": {
@@ -4069,7 +4069,7 @@
       "rust/bevy/bevy_ecs_macros.rs": 7,
       "rust/bevy/bevy_ecs_query.rs": 16,
       "rust/bevy/bevy_ecs_table.rs": 3,
-      "rust/bevy/bevy_ecs_world.rs": 32,
+      "rust/bevy/bevy_ecs_world.rs": 25,
       "rust/bevy/bevy_reflect_path.rs": 5,
       "rust/bevy/bevy_render_phase.rs": 3,
       "rust/bevy/bevy_schedule_graph.rs": 6
@@ -4086,7 +4086,7 @@
       "rust/holylang/error.rs": 1,
       "rust/holylang/main.rs": 1,
       "rust/holylang/parser.rs": 2,
-      "rust/holylang/semantic.rs": 6,
+      "rust/holylang/semantic.rs": 3,
       "rust/holylang/transpiler.rs": 1
     },
     "rust/serde": {
@@ -4114,7 +4114,7 @@
       "rust/tokio/addr_of.rs": 0,
       "rust/tokio/block_on.rs": 1,
       "rust/tokio/blocking.rs": 7,
-      "rust/tokio/builder.rs": 21,
+      "rust/tokio/builder.rs": 18,
       "rust/tokio/config.rs": 2,
       "rust/tokio/fuzz.rs": 1,
       "rust/tokio/interval.rs": 6,
@@ -4541,7 +4541,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 2
+      "sql/baseline/schema.php": 0
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4885,7 +4885,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 1,
-      "typescript/typescript_compiler/checker.ts": 3,
+      "typescript/typescript_compiler/checker.ts": 2,
       "typescript/typescript_compiler/emitter.ts": 2,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 1,
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 9,
       "typescript/vscode/codeEditorWidget.ts": 60,
-      "typescript/vscode/eslint.config.js": 11,
+      "typescript/vscode/eslint.config.js": 7,
       "typescript/vscode/extHost.api.impl.ts": 118,
       "typescript/vscode/gulpfile.vscode.ts": 35,
       "typescript/vscode/instantiationService.ts": 9,
@@ -5092,7 +5092,7 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 31,
       "zig/zig/InternPool.zig": 3,
-      "zig/zig/Sema.zig": 24,
+      "zig/zig/Sema.zig": 23,
       "zig/zig/Type.zig": 7,
       "zig/zig/Zcu.zig": 18,
       "zig/zig/main.zig": 31
@@ -5102,9 +5102,9 @@
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": 5,
-      "zig/zls/DocumentStore.zig": 16,
+      "zig/zls/DocumentStore.zig": 14,
       "zig/zls/Server.zig": 28,
-      "zig/zls/analysis.zig": 15,
+      "zig/zls/analysis.zig": 12,
       "zig/zls/ast.zig": 2,
       "zig/zls/config_gen.zig": 2,
       "zig/zls/langref.html.in": 0,

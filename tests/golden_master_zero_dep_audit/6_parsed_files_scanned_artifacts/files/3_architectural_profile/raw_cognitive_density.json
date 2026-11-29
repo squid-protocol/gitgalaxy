@@ -165,7 +165,7 @@
     "apex/apex-recipes": {
       "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 0.0,
       "apex/apex-recipes/LICENSE.md": 0.0,
-      "apex/apex-recipes/QueueableRecipes.cls": 0.68,
+      "apex/apex-recipes/QueueableRecipes.cls": 0.32,
       "apex/apex-recipes/SOQLRecipes.cls": 0.241,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0.0,
       "apex/apex-recipes/SOQLRecipes_Tests.cls": 0.356,
@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0.087,
-      "c/cpython/ceval.c": 1.106,
-      "c/cpython/compile.c": 0.891,
-      "c/cpython/dictobject.c": 1.091,
+      "c/cpython/ceval.c": 1.101,
+      "c/cpython/compile.c": 0.883,
+      "c/cpython/dictobject.c": 1.09,
       "c/cpython/frameobject.c": 0.655,
       "c/cpython/gc.c": 0.671,
       "c/cpython/object.c": 0.715,
-      "c/cpython/typeobject.c": 0.75
+      "c/cpython/typeobject.c": 0.739
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -558,7 +558,7 @@
     "c/micropython": {
       "c/micropython/compile.c": 0.899,
       "c/micropython/compile.h": 0.0,
-      "c/micropython/emitnative.c": 0.707,
+      "c/micropython/emitnative.c": 0.679,
       "c/micropython/gc.c": 1.095,
       "c/micropython/gc.h": 0.0,
       "c/micropython/modmachine.c": 0.016,
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 1.43,
+      "cobol/gnucobol_internals/codegen.c": 1.416,
       "cobol/gnucobol_internals/fileio.c": 1.049,
       "cobol/gnucobol_internals/numeric.c": 1.302,
       "cobol/gnucobol_internals/parser.y": 0.967,
@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 1.368,
-      "cpp/NVDA/braille.py": 1.051,
+      "cpp/NVDA/__init__.py": 1.359,
+      "cpp/NVDA/braille.py": 1.046,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 0.729,
+      "cpp/NVDA/core.py": 0.715,
       "cpp/NVDA/ensureuv.ps1": 0.743,
-      "cpp/NVDA/espeak.py": 1.331,
+      "cpp/NVDA/espeak.py": 1.325,
       "cpp/NVDA/inProcess.cpp": 0.706,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0.0,
       "cpp/NVDA/readme.md": 0.0,
@@ -1217,7 +1217,7 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 1.026,
+      "cpp/godot/editor_node.cpp": 1.022,
       "cpp/godot/editor_node.h": 0.033,
       "cpp/godot/gdscript_vm.cpp": 1.423,
       "cpp/godot/main.cpp": 1.477,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0.405
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0.716,
+      "cpp/mlir/flatbuffer_export.cc": 0.714,
       "cpp/mlir/glob_lit_test.bzl": 0.798,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0.08,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0.54,
@@ -1246,7 +1246,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": 0.476,
       "cpp/powertoys/centralized_kb_hook.cpp": 0.873,
       "cpp/powertoys/logger.cpp": 0.373,
-      "cpp/powertoys/main.cpp": 0.433,
+      "cpp/powertoys/main.cpp": 0.373,
       "cpp/powertoys/powertoy_module.h": 0.028
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1348,7 +1348,7 @@
       "csharp/roslyn/LanguageParser.cs": 0.763,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": 0.936,
-      "csharp/roslyn/Workspace.cs": 0.424
+      "csharp/roslyn/Workspace.cs": 0.397
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1423,12 +1423,12 @@
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": 0.0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": 0.0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": 0.04,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 2.344,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 2.303,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 1.015,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 0.466,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 0.078,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 0.387,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 0.549,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 0.242,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 0.516,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": 0.263,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": 0.724,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": 0.62
@@ -1448,12 +1448,12 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0.0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 0.52,
+      "dart/flutter/editable_text.dart": 0.519,
       "dart/flutter/events.dart": 0.288,
-      "dart/flutter/framework.dart": 0.683,
-      "dart/flutter/navigator.dart": 0.772,
-      "dart/flutter/object.dart": 1.074,
-      "dart/flutter/semantics.dart": 1.129,
+      "dart/flutter/framework.dart": 0.6,
+      "dart/flutter/navigator.dart": 0.769,
+      "dart/flutter/object.dart": 1.075,
+      "dart/flutter/semantics.dart": 1.131,
       "dart/flutter/theme_data.dart": 0.764
     },
     "db2_sql": {
@@ -1493,11 +1493,11 @@
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0.028,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0.839,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0.0,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 0.885,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0.39,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 0.852,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0.367,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0.44,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0.12,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0.653,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0.6,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0.12,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 0.774,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0.08,
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0.0,
       "fortran/wrf/cleanCMake.sh": 0.933,
-      "fortran/wrf/configure_reader.py": 1.062,
+      "fortran/wrf/configure_reader.py": 1.04,
       "fortran/wrf/gen_be_wrapper.ksh": 0.435,
       "fortran/wrf/module_configure.F": 1.616,
       "fortran/wrf/module_domain.F": 0.911,
@@ -1696,7 +1696,7 @@
       "fortran/wrf/regtest_hwrf.csh": 0.344,
       "fortran/wrf/regtest_nmmnest.csh": 0.338,
       "fortran/wrf/run_convert_e2c.ksh": 0.06,
-      "fortran/wrf/sourcetree.py": 0.999,
+      "fortran/wrf/sourcetree.py": 0.994,
       "fortran/wrf/wrf_timeseries.F": 0.909
     },
     "fortran/wrf_physics": {
@@ -1721,10 +1721,10 @@
       "fsharp/giraffe_web/Core.fs": 0.545,
       "fsharp/giraffe_web/Csrf.fs": 0.74,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0.0,
-      "fsharp/giraffe_web/EndpointRouting.fs": 0.19,
-      "fsharp/giraffe_web/FormatExpressions.fs": 0.588,
+      "fsharp/giraffe_web/EndpointRouting.fs": 0.213,
+      "fsharp/giraffe_web/FormatExpressions.fs": 0.598,
       "fsharp/giraffe_web/Helpers.fs": 0.115,
-      "fsharp/giraffe_web/HttpContextExtensions.fs": 0.361,
+      "fsharp/giraffe_web/HttpContextExtensions.fs": 0.379,
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 0.0,
       "fsharp/giraffe_web/Json.fs": 0.0,
       "fsharp/giraffe_web/Middleware.fs": 0.245,
@@ -1747,25 +1747,25 @@
       "go/core/main.go": 0.937,
       "go/core/mgc.go": 0.926,
       "go/core/mutex.go": 0.0,
-      "go/core/proc.go": 1.306,
-      "go/core/server.go": 1.158,
+      "go/core/proc.go": 1.282,
+      "go/core/server.go": 1.15,
       "go/core/syscall_linux.go": 1.841,
-      "go/core/value.go": 1.612
+      "go/core/value.go": 1.357
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1.124
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 0.508,
+      "go/kubernetes/csi_plugin.go": 0.476,
       "go/kubernetes/generic.go": 0.795,
       "go/kubernetes/kubelet.go": 0.433,
       "go/kubernetes/options.go": 0.0,
-      "go/kubernetes/proxier.go": 0.664,
+      "go/kubernetes/proxier.go": 0.658,
       "go/kubernetes/replica_set.go": 0.519,
       "go/kubernetes/scheduler.go": 0.813
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 0.172
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 0.103
     },
     "groovy": {
       "groovy/SOURCES.md": 0.0
@@ -1775,10 +1775,10 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": 0.0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": 0.034,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 0.823,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 0.361,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": 0.298,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 0.377,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": 0.343,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 0.28,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": 0.3,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": 0.491
     },
     "groovy/flutter_android_gradle": {
@@ -1810,10 +1810,10 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0.0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0.0,
-      "groovy/godot_android_gradle/java_app_build.gradle": 0.244,
+      "groovy/godot_android_gradle/java_app_build.gradle": 0.043,
       "groovy/godot_android_gradle/java_app_settings.gradle": 0.0,
       "groovy/godot_android_gradle/java_editor_build.gradle": 0.624,
-      "groovy/godot_android_gradle/java_lib_build.gradle": 0.629,
+      "groovy/godot_android_gradle/java_lib_build.gradle": 0.615,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 0.34,
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": 0.0,
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": 0.79,
@@ -1841,7 +1841,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 0.2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": 0.04,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 0.24,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 0.36,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": 0.38,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": 0.539,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": 0.2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 0.02,
@@ -1883,26 +1883,26 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": 0.0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": 0.432,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 0.22,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": 0.272,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": 0.119,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 0.14,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": 0.095,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": 0.08,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": 0.273,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": 0.195,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": 0.132,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": 0.074,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 0.0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": 0.28,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": 0.16,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": 0.06,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 0.25,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 0.179,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": 0.0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": 0.163,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": 0.116,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": 0.0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": 0.074,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": 0.304,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": 0.203,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": 0.009,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": 0.28,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicChangesIntegrationTest.groovy": 0.0,
@@ -1932,7 +1932,7 @@
       "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": 0.0
     },
     "groovy/jenkins_view_groovy": {
-      "groovy/jenkins_view_groovy/Jenkinsfile": 0.803,
+      "groovy/jenkins_view_groovy/Jenkinsfile": 0.312,
       "groovy/jenkins_view_groovy/LICENSE.txt": 0.0,
       "groovy/jenkins_view_groovy/hudson_PluginWrapper_uninstall.groovy": 0.0,
       "groovy/jenkins_view_groovy/hudson_model_AllView_noJob.groovy": 0.117,
@@ -1945,7 +1945,7 @@
       "groovy/jenkins_view_groovy/hudson_tasks_ArtifactArchiver_help-defaultExcludes.groovy": 0.0,
       "groovy/jenkins_view_groovy/hudson_tasks_Fingerprinter_help-defaultExcludes.groovy": 0.0,
       "groovy/jenkins_view_groovy/hudson_tasks_Shell_config.groovy": 0.08,
-      "groovy/jenkins_view_groovy/hudson_triggers_SlowTriggerAdminMonitor_message.groovy": 0.08,
+      "groovy/jenkins_view_groovy/hudson_triggers_SlowTriggerAdminMonitor_message.groovy": 0.04,
       "groovy/jenkins_view_groovy/hudson_util_JenkinsReloadFailed_index.groovy": 0.0,
       "groovy/jenkins_view_groovy/hudson_views_ViewsTabBar_GlobalConfigurationImpl_config.groovy": 0.02,
       "groovy/jenkins_view_groovy/jenkins_management_AdministrativeMonitorsConfiguration_config.groovy": 0.12,
@@ -2341,8 +2341,8 @@
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 0.0,
-      "html/vscode_webviews/github_auth_media_index.html": 1.15,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1.597,
+      "html/vscode_webviews/github_auth_media_index.html": 0.769,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1.403,
       "html/vscode_webviews/webview_pre_index.html": 0.0,
       "html/vscode_webviews/workbench.html": 0.0
     },
@@ -2390,31 +2390,31 @@
       "javascript/jquery/LICENSE.txt": 0.0,
       "javascript/jquery/ajax.js": 1.586,
       "javascript/jquery/buildFragment.js": 1.109,
-      "javascript/jquery/core.js": 1.288,
+      "javascript/jquery/core.js": 1.27,
       "javascript/jquery/css.js": 1.122,
       "javascript/jquery/deferred.js": 1.228,
       "javascript/jquery/event.js": 1.211,
       "javascript/jquery/tokenize.js": 1.013
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0.5,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0.064,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0.02,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0.49,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0.272,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0.394,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0.028,
       "javascript/node_tls_security_tests/test-tls-psk-server.js": 0.477,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0.56
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0.08
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0.341,
       "javascript/react/ReactFiberBeginWork.js": 0.618,
-      "javascript/react/ReactFiberWorkLoop.js": 0.709,
-      "javascript/react/ReactFlightServer.js": 1.118,
+      "javascript/react/ReactFiberWorkLoop.js": 0.708,
+      "javascript/react/ReactFlightServer.js": 1.111,
       "javascript/react/ReactSymbols.js": 0.5,
-      "javascript/react/build.js": 0.438
+      "javascript/react/build.js": 0.428
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 1.099
+      "javascript/react_error_codes/extract-errors.js": 1.048
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 1.28,
@@ -2422,7 +2422,7 @@
       "javascript/threejs/GLTFLoader.js": 1.501,
       "javascript/threejs/Matrix4.js": 1.158,
       "javascript/threejs/Nodes.js": 0.5,
-      "javascript/threejs/WebGLProgram.js": 1.06,
+      "javascript/threejs/WebGLProgram.js": 1.061,
       "javascript/threejs/WebGLRenderer.js": 1.576
     },
     "jcl": {
@@ -2683,7 +2683,7 @@
       "kotlin/okhttp/OkHttp.android.kt": 0.24,
       "kotlin/okhttp/OkHttp.jvm.kt": 0.0,
       "kotlin/okhttp/OkHttp.kt": 0.0,
-      "kotlin/okhttp/build.gradle.kts": 0.417
+      "kotlin/okhttp/build.gradle.kts": 0.402
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0.0,
@@ -3153,7 +3153,7 @@
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0.735,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 1.039,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 0.886,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 1.157,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 1.133,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 1.08,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 1.038,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 1.467,
@@ -3210,7 +3210,7 @@
       "ocaml/janestreet_base/array_intf.ml": 0.0,
       "ocaml/janestreet_base/array_permute.ml": 0.08,
       "ocaml/janestreet_base/array_permute.mli": 0.0,
-      "ocaml/janestreet_base/avltree.ml": 0.577,
+      "ocaml/janestreet_base/avltree.ml": 0.588,
       "ocaml/janestreet_base/avltree.mli": 0.0,
       "ocaml/janestreet_base/backtrace.ml": 0.9,
       "ocaml/janestreet_base/backtrace.mli": 0.0,
@@ -3223,7 +3223,7 @@
       "ocaml/janestreet_base/blit.ml": 0.113,
       "ocaml/janestreet_base/blit.mli": 0.0,
       "ocaml/janestreet_base/blit_intf.ml": 0.0,
-      "ocaml/janestreet_base/bool.ml": 0.136,
+      "ocaml/janestreet_base/bool.ml": 0.191,
       "ocaml/janestreet_base/bool.mli": 0.0,
       "ocaml/janestreet_base/bool0.ml": 0.0,
       "ocaml/janestreet_base/bool0.mli": 0.0,
@@ -3308,8 +3308,8 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": 1.415,
-      "php/symfony/ContainerBuilder.php": 1.552,
-      "php/symfony/EventDispatcher.php": 1.398,
+      "php/symfony/ContainerBuilder.php": 1.546,
+      "php/symfony/EventDispatcher.php": 1.234,
       "php/symfony/HttpKernel.php": 0.951,
       "php/symfony/Parser.php": 0.986,
       "php/symfony/Request.php": 1.406,
@@ -3567,32 +3567,32 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 1.158,
-      "python/airflow/s3.py": 1.257,
-      "python/airflow/scheduler_job_runner.py": 0.822
+      "python/airflow/dag.py": 1.131,
+      "python/airflow/s3.py": 1.23,
+      "python/airflow/scheduler_job_runner.py": 0.787
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 0.879,
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 0.872,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 0.794,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": 0.608,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 0.627
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 0.61
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0.0,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 0.418
+      "python/airflow_opsgenie_tests/test_opsgenie.py": 0.0
     },
     "python/cython": {
       "python/cython/COPYING.txt": 0.0,
       "python/cython/CodeGeneration.py": 0.0,
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": 0.0,
-      "python/cython/MemoryView.pyx": 0.992,
-      "python/cython/Nodes.py": 1.52
+      "python/cython/MemoryView.pyx": 0.98,
+      "python/cython/Nodes.py": 1.476
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0.476,
-      "python/django_db_tests/test_utils.py": 0.14
+      "python/django_db_tests/test_utils.py": 0.085
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0.0,
@@ -3602,26 +3602,26 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0.0,
       "python/fastapi/fastapi/__main__.py": 0.0,
-      "python/fastapi/fastapi/applications.py": 0.222,
+      "python/fastapi/fastapi/applications.py": 0.22,
       "python/fastapi/fastapi/background.py": 0.0,
       "python/fastapi/fastapi/cli.py": 0.26,
       "python/fastapi/fastapi/concurrency.py": 1.3,
-      "python/fastapi/fastapi/datastructures.py": 0.587,
+      "python/fastapi/fastapi/datastructures.py": 0.537,
       "python/fastapi/fastapi/encoders.py": 0.467,
       "python/fastapi/fastapi/exception_handlers.py": 0.78,
       "python/fastapi/fastapi/exceptions.py": 0.486,
       "python/fastapi/fastapi/logger.py": 0.0,
-      "python/fastapi/fastapi/param_functions.py": 0.005,
-      "python/fastapi/fastapi/params.py": 0.24,
+      "python/fastapi/fastapi/param_functions.py": 0.0,
+      "python/fastapi/fastapi/params.py": 0.32,
       "python/fastapi/fastapi/requests.py": 0.0,
-      "python/fastapi/fastapi/responses.py": 0.24,
-      "python/fastapi/fastapi/routing.py": 1.006,
-      "python/fastapi/fastapi/sse.py": 0.607,
+      "python/fastapi/fastapi/responses.py": 0.0,
+      "python/fastapi/fastapi/routing.py": 1.007,
+      "python/fastapi/fastapi/sse.py": 0.57,
       "python/fastapi/fastapi/staticfiles.py": 0.0,
       "python/fastapi/fastapi/templating.py": 0.0,
       "python/fastapi/fastapi/testclient.py": 0.0,
       "python/fastapi/fastapi/types.py": 0.0,
-      "python/fastapi/fastapi/utils.py": 0.569,
+      "python/fastapi/fastapi/utils.py": 0.514,
       "python/fastapi/fastapi/websockets.py": 0.0
     },
     "python/fastapi/tests": {
@@ -3638,7 +3638,7 @@
       "python/fastapi/tests/test_additional_responses_router.py": 0.0,
       "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": 0.0,
       "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": 0.0,
-      "python/fastapi/tests/test_ambiguous_params.py": 0.818,
+      "python/fastapi/tests/test_ambiguous_params.py": 0.0,
       "python/fastapi/tests/test_annotated.py": 0.0,
       "python/fastapi/tests/test_application.py": 0.0,
       "python/fastapi/tests/test_arbitrary_types.py": 0.0,
@@ -3649,7 +3649,7 @@
       "python/fastapi/tests/test_custom_route_class.py": 0.708,
       "python/fastapi/tests/test_custom_schema_fields.py": 0.0,
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": 0.0,
-      "python/fastapi/tests/test_datastructures.py": 2.55,
+      "python/fastapi/tests/test_datastructures.py": 0.0,
       "python/fastapi/tests/test_datetime_custom_encoder.py": 0.0,
       "python/fastapi/tests/test_default_response_class.py": 0.0,
       "python/fastapi/tests/test_default_response_class_router.py": 0.0,
@@ -3663,11 +3663,11 @@
       "python/fastapi/tests/test_dependency_contextvars.py": 0.0,
       "python/fastapi/tests/test_dependency_duplicates.py": 0.0,
       "python/fastapi/tests/test_dependency_overrides.py": 0.0,
-      "python/fastapi/tests/test_dependency_paramless.py": 0.433,
+      "python/fastapi/tests/test_dependency_paramless.py": 0.387,
       "python/fastapi/tests/test_dependency_partial.py": 0.0,
       "python/fastapi/tests/test_dependency_pep695.py": 0.0,
       "python/fastapi/tests/test_dependency_security_overrides.py": 0.0,
-      "python/fastapi/tests/test_dependency_wrapped.py": 2.866,
+      "python/fastapi/tests/test_dependency_wrapped.py": 1.632,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 0.0,
       "python/fastapi/tests/test_dependency_yield_scope.py": 0.0,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 0.0,
@@ -3712,7 +3712,7 @@
       "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py": 0.0,
       "python/fastapi/tests/test_openapi_query_parameter_extension.py": 0.0,
       "python/fastapi/tests/test_openapi_route_extensions.py": 0.0,
-      "python/fastapi/tests/test_openapi_schema_type.py": 0.06,
+      "python/fastapi/tests/test_openapi_schema_type.py": 0.0,
       "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": 0.0,
       "python/fastapi/tests/test_openapi_servers.py": 0.0,
       "python/fastapi/tests/test_operations_signatures.py": 1.48,
@@ -3722,10 +3722,10 @@
       "python/fastapi/tests/test_param_in_path_and_dependency.py": 0.0,
       "python/fastapi/tests/test_param_include_in_schema.py": 0.0,
       "python/fastapi/tests/test_params_repr.py": 0.0,
-      "python/fastapi/tests/test_path.py": 0.367,
+      "python/fastapi/tests/test_path.py": 0.0,
       "python/fastapi/tests/test_put_no_body.py": 0.0,
       "python/fastapi/tests/test_pydantic_v1_error.py": 0.213,
-      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 0.22,
+      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 0.0,
       "python/fastapi/tests/test_query.py": 0.0,
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": 0.0,
       "python/fastapi/tests/test_read_with_orm_mode.py": 0.0,
@@ -3799,10 +3799,10 @@
       "python/fastapi/tests/test_serialize_response_dataclass.py": 0.0,
       "python/fastapi/tests/test_serialize_response_model.py": 0.0,
       "python/fastapi/tests/test_skip_defaults.py": 0.0,
-      "python/fastapi/tests/test_sse.py": 1.098,
+      "python/fastapi/tests/test_sse.py": 0.93,
       "python/fastapi/tests/test_starlette_exception.py": 0.354,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 0.0,
-      "python/fastapi/tests/test_stream_bare_type.py": 1.22,
+      "python/fastapi/tests/test_stream_bare_type.py": 0.5,
       "python/fastapi/tests/test_stream_cancellation.py": 3.56,
       "python/fastapi/tests/test_stream_json_validation_error.py": 0.0,
       "python/fastapi/tests/test_strict_content_type_app_level.py": 0.0,
@@ -3825,7 +3825,7 @@
       "python/fastapi/tests/test_validate_response_dataclass.py": 0.0,
       "python/fastapi/tests/test_validation_error_context.py": 0.0,
       "python/fastapi/tests/test_vibe.py": 0.0,
-      "python/fastapi/tests/test_webhooks_security.py": 0.078,
+      "python/fastapi/tests/test_webhooks_security.py": 0.0,
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 0.0,
       "python/fastapi/tests/test_ws_dependencies.py": 0.0,
       "python/fastapi/tests/test_ws_router.py": 2.112,
@@ -3843,7 +3843,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 1.254,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 1.44,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 1.394,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 1.785
     },
     "python/micropython_usb_tls": {
@@ -3854,22 +3854,22 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 1.4,
-      "python/numpy/cfuncs.py": 0.927,
-      "python/numpy/core.py": 1.141,
-      "python/numpy/crackfortran.py": 1.529,
+      "python/numpy/_linalg.py": 1.384,
+      "python/numpy/cfuncs.py": 0.923,
+      "python/numpy/core.py": 1.127,
+      "python/numpy/crackfortran.py": 1.517,
       "python/numpy/cversions.txt": 0.0,
-      "python/numpy/func2subr.py": 1.125,
-      "python/numpy/genapi.py": 1.274,
+      "python/numpy/func2subr.py": 1.111,
+      "python/numpy/genapi.py": 1.266,
       "python/numpy/generate_numpy_api.py": 0.865,
       "python/numpy/generate_ufunc_api.py": 0.831,
-      "python/numpy/generate_umath.py": 0.592,
+      "python/numpy/generate_umath.py": 0.588,
       "python/numpy/generate_umath_doc.py": 0.68,
       "python/numpy/lapack_litemodule.c": 0.283,
       "python/numpy/numpy_api.py": 0.0,
-      "python/numpy/symbolic.py": 1.578,
-      "python/numpy/testutils.py": 1.015,
-      "python/numpy/ufunc_docstrings.py": 0.136,
+      "python/numpy/symbolic.py": 1.563,
+      "python/numpy/testutils.py": 1.358,
+      "python/numpy/ufunc_docstrings.py": 0.125,
       "python/numpy/verify_c_api_version.py": 0.64
     },
     "python/opencv_dnn_conversion": {
@@ -3898,10 +3898,10 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0.85
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1.251,
-      "python/twisted/http.py": 1.299,
-      "python/twisted/reflect.py": 1.622,
-      "python/twisted/transport.py": 0.894
+      "python/twisted/defer.py": 1.246,
+      "python/twisted/http.py": 1.294,
+      "python/twisted/reflect.py": 1.598,
+      "python/twisted/transport.py": 0.887
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 0.0,
@@ -4082,7 +4082,7 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0.0,
-      "rust/holylang/compile.rs": 0.5,
+      "rust/holylang/compile.rs": 0.38,
       "rust/holylang/error.rs": 0.06,
       "rust/holylang/main.rs": 0.0,
       "rust/holylang/parser.rs": 0.596,
@@ -4114,7 +4114,7 @@
       "rust/tokio/addr_of.rs": 0.0,
       "rust/tokio/block_on.rs": 0.0,
       "rust/tokio/blocking.rs": 0.769,
-      "rust/tokio/builder.rs": 1.145,
+      "rust/tokio/builder.rs": 1.129,
       "rust/tokio/config.rs": 0.0,
       "rust/tokio/fuzz.rs": 0.0,
       "rust/tokio/interval.rs": 0.273,
@@ -4130,7 +4130,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0.0,
-      "rust/wasmtime/wasmtime_instance.rs": 0.149,
+      "rust/wasmtime/wasmtime_instance.rs": 0.145,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 0.241,
       "rust/wasmtime/wasmtime_isle_parser.rs": 0.546,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 0.355
@@ -4167,11 +4167,11 @@
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0.147,
       "scala/kafka/KafkaApis.scala": 0.39,
-      "scala/kafka/KafkaRaftManager.scala": 0.076,
-      "scala/kafka/LogManager.scala": 0.351,
-      "scala/kafka/Partition.scala": 0.344,
+      "scala/kafka/KafkaRaftManager.scala": 0.041,
+      "scala/kafka/LogManager.scala": 0.469,
+      "scala/kafka/Partition.scala": 0.345,
       "scala/kafka/ReplicaManager.scala": 0.447,
-      "scala/kafka/SocketServer.scala": 0.331
+      "scala/kafka/SocketServer.scala": 0.328
     },
     "scheme": {
       "scheme/SOURCES.md": 0.0
@@ -4671,10 +4671,10 @@
       "swift/alamofire/AFError.swift": 0.26,
       "swift/alamofire/Alamofire.podspec": 0.77,
       "swift/alamofire/Package.swift": 0.0,
-      "swift/alamofire/ParameterEncoder.swift": 0.673,
+      "swift/alamofire/ParameterEncoder.swift": 0.614,
       "swift/alamofire/Request.swift": 1.773,
       "swift/alamofire/Response.swift": 0.358,
-      "swift/alamofire/Session.swift": 0.674
+      "swift/alamofire/Session.swift": 0.641
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 0.06,
@@ -4692,8 +4692,8 @@
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/LICENSE.txt": 0.0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 0.511,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 0.476,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 0.292,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 0.399,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 0.556,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0.551,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0.729,
@@ -4721,13 +4721,13 @@
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0.121
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 0.996,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 0.932,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0.0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0.91,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 1.334,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 0.86,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 1.78,
-      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0.244,
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0.19,
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": 0.0,
       "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": 0.0,
       "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": 0.24,
@@ -4876,30 +4876,30 @@
       "typescript/playwright/SUPPORT.md": 0.0,
       "typescript/playwright/api.ts": 0.0,
       "typescript/playwright/bidiConnection.ts": 1.731,
-      "typescript/playwright/connection.ts": 1.908,
+      "typescript/playwright/connection.ts": 1.825,
       "typescript/playwright/crConnection.ts": 1.344,
       "typescript/playwright/dispatcher.ts": 2.095,
-      "typescript/playwright/frames.ts": 1.738,
+      "typescript/playwright/frames.ts": 1.724,
       "typescript/playwright/protocol.ts": 0.08
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": 0.786,
-      "typescript/typescript_compiler/checker.ts": 1.043,
-      "typescript/typescript_compiler/emitter.ts": 0.662,
+      "typescript/typescript_compiler/binder.ts": 0.783,
+      "typescript/typescript_compiler/checker.ts": 1.039,
+      "typescript/typescript_compiler/emitter.ts": 0.661,
       "typescript/typescript_compiler/package.json": 0.0,
       "typescript/typescript_compiler/parser.ts": 0.622,
       "typescript/typescript_compiler/types.ts": 0.234
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": 1.738,
-      "typescript/vscode/codeEditorWidget.ts": 0.461,
-      "typescript/vscode/eslint.config.js": 0.02,
+      "typescript/vscode/async.ts": 1.736,
+      "typescript/vscode/codeEditorWidget.ts": 0.451,
+      "typescript/vscode/eslint.config.js": 0.002,
       "typescript/vscode/extHost.api.impl.ts": 0.55,
-      "typescript/vscode/gulpfile.vscode.ts": 0.942,
-      "typescript/vscode/instantiationService.ts": 0.918,
-      "typescript/vscode/ipc.ts": 1.017,
+      "typescript/vscode/gulpfile.vscode.ts": 0.695,
+      "typescript/vscode/instantiationService.ts": 0.913,
+      "typescript/vscode/ipc.ts": 1.014,
       "typescript/vscode/lifecycle.ts": 0.931,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 0.401
@@ -5092,9 +5092,9 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 0.446,
       "zig/zig/InternPool.zig": 0.467,
-      "zig/zig/Sema.zig": 0.438,
-      "zig/zig/Type.zig": 0.227,
-      "zig/zig/Zcu.zig": 0.367,
+      "zig/zig/Sema.zig": 0.437,
+      "zig/zig/Type.zig": 0.22,
+      "zig/zig/Zcu.zig": 0.354,
       "zig/zig/main.zig": 1.197
     },
     "zig/zig_std_linux_mips": {
@@ -5104,7 +5104,7 @@
       "zig/zls/DocumentScope.zig": 0.158,
       "zig/zls/DocumentStore.zig": 0.331,
       "zig/zls/Server.zig": 0.431,
-      "zig/zls/analysis.zig": 0.53,
+      "zig/zls/analysis.zig": 0.528,
       "zig/zls/ast.zig": 0.666,
       "zig/zls/config_gen.zig": 0.528,
       "zig/zls/langref.html.in": 0.009,

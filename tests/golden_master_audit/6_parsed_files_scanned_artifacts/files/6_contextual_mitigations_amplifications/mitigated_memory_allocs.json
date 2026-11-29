@@ -109,7 +109,7 @@
       "nim/nim_stdlib/collections_sharedtables.nim": "1 instances"
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": "2 instances",
+      "objective-c/worldwideweb/Anchor.m": "1 instances",
       "objective-c/worldwideweb/HText.c": "3 instances",
       "objective-c/worldwideweb/HyperManager.m": "1 instances"
     },

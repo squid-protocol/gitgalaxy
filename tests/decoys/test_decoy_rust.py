@@ -50,7 +50,7 @@ RUST_FAMILIES: dict[str, str] = {
 }
 
 # G6: strings holding the keyword count today (#2535, by design).
-RUST_STRING_COUNTS: dict[str, bool] = {"encapsulation": True, "import": True, "inline_asm": True}
+RUST_STRING_COUNTS: dict[str, bool] = {"encapsulation": False, "import": False, "inline_asm": False}
 
 
 def test_rust_gap_cells_are_defined_code_stream_families():

@@ -11,7 +11,7 @@ Six-gate battery run through the real `Prism` + `StructuralExtractor` pipeline:
   G3  Block comment          multi-line / secondary block comment (when supported) -> 0 hits
   G4  Inline comment         trailing comment after code on the same line -> 0 hits
   G5  Identifier boundary    pure-word trigger embedded in `my_<kw>_val` -> 0 hits
-  G6a String literal         trigger inside a string literal -> recorded honestly (#2535)
+  G6a String literal         trigger inside a string literal -> `false` in a string-masked language (2026-11-29), recorded honestly elsewhere (#2535)
   G6b String-comment edge    `"http://x"` followed by a real comment -> 0 hits
 
 Usage:

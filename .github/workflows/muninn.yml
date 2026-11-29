@@ -83,7 +83,7 @@ jobs:
 
       - name: Run Muninn
         # zizmor: ignore[github_action_from_unverified_creator_used]
-        uses: skaldlab/muninn@291ee93ef7cebd14a8e22769ae868916602dd0ec # v0.5.0
+        uses: skaldlab/muninn@f794689f322478b3a8785a6fc576628281eebc1c # v0.5.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fail-on: info

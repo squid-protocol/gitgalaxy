@@ -166,7 +166,6 @@ def test_javascript_block_comments_do_not_nest(family: str, snippet: str):
     assert _hits(family, f"/* outer /* inner */ {snippet}\n") >= 1
 
 
-@pytest.mark.xfail(strict=True, reason=_ISSUE + "9451")
 @pytest.mark.parametrize(("family", "snippet"), sorted(JS_FAMILIES.items()))
 def test_javascript_hashbang_and_html_like_comments(family: str, snippet: str):
     """ES2023 hashbang (first line) and Annex B `<!--` / line-leading `-->` comments."""

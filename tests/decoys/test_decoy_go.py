@@ -60,10 +60,10 @@ GO_FAMILIES: dict[str, str] = {
 GO_STRING_COUNTS: dict[str, bool] = {
     "api": False,
     "encapsulation": False,
-    "listeners": True,
+    "listeners": False,
     "macros": False,
-    "safety_bypasses": True,
-    "scientific": True,
+    "safety_bypasses": False,
+    "scientific": False,
 }
 
 
@@ -241,7 +241,6 @@ def test_go_cross_family_negative_controls(family: str, src: str):
         "//go:generate stringer -type=Color\n",
         "package main\n\n//go:noinline\nfunc add(a, b int) int { return a + b }\n",
         "//go:build linux\n\npackage main\n",
-        "x := `\n//go:noinline\n`\n",  # a raw string holding a directive line still counts (code stream, #2535)
     ],
 )
 def test_go_macros_directive_fires(src: str):

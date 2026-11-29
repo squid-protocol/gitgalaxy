@@ -1201,7 +1201,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 54,
+      "cpp/NVDA/__init__.py": 50,
       "cpp/NVDA/braille.py": 102,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
@@ -1217,10 +1217,10 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 2,
+      "cpp/godot/editor_node.cpp": 0,
       "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 0,
-      "cpp/godot/main.cpp": 1,
+      "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 1,
       "cpp/godot/node.cpp": 1,
       "cpp/godot/node.h": 9,
@@ -1348,7 +1348,7 @@
       "csharp/roslyn/LanguageParser.cs": 248,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 82,
-      "csharp/roslyn/Workspace.cs": 45
+      "csharp/roslyn/Workspace.cs": 43
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1363,7 +1363,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 16,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 43,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 10,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 64
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 63
     },
     "css": {
       "css/SOURCES.md": 0
@@ -1450,8 +1450,8 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 114,
       "dart/flutter/events.dart": 8,
-      "dart/flutter/framework.dart": 209,
-      "dart/flutter/navigator.dart": 258,
+      "dart/flutter/framework.dart": 208,
+      "dart/flutter/navigator.dart": 257,
       "dart/flutter/object.dart": 118,
       "dart/flutter/semantics.dart": 144,
       "dart/flutter/theme_data.dart": 98
@@ -1492,12 +1492,12 @@
       "dockerfile/moby/builder/dockerfile/copy.go": 3,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": 3,
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 9,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 2,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0,
@@ -1837,7 +1837,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 9,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 8,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": 6,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": 1,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": 9,
@@ -2698,7 +2698,7 @@
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 2,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 5,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 3,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 11,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 1,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 11,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 23,
@@ -2718,7 +2718,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 2,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 3,
-      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 6,
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 3,
       "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 9
     },
     "livecode": {
@@ -3157,7 +3157,7 @@
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 9,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 3,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 4,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 3,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 0,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 2,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 0,
-      "python/cython/Nodes.py": 42
+      "python/cython/Nodes.py": 0
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3621,7 +3621,7 @@
       "python/fastapi/fastapi/templating.py": 0,
       "python/fastapi/fastapi/testclient.py": 0,
       "python/fastapi/fastapi/types.py": 5,
-      "python/fastapi/fastapi/utils.py": 11,
+      "python/fastapi/fastapi/utils.py": 10,
       "python/fastapi/fastapi/websockets.py": 0
     },
     "python/fastapi/tests": {
@@ -3743,7 +3743,7 @@
       "python/fastapi/tests/test_response_class_no_mediatype.py": 1,
       "python/fastapi/tests/test_response_code_no_body.py": 1,
       "python/fastapi/tests/test_response_dependency.py": 7,
-      "python/fastapi/tests/test_response_model_as_return_annotation.py": 29,
+      "python/fastapi/tests/test_response_model_as_return_annotation.py": 28,
       "python/fastapi/tests/test_response_model_data_filter.py": 1,
       "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": 1,
       "python/fastapi/tests/test_response_model_default_factory.py": 0,
@@ -3844,7 +3844,7 @@
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 6,
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 8,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 9
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 8
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 0,
@@ -3854,16 +3854,16 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
-      "python/numpy/_linalg.py": 30,
+      "python/numpy/_linalg.py": 0,
       "python/numpy/cfuncs.py": 1,
       "python/numpy/core.py": 3,
-      "python/numpy/crackfortran.py": 1,
+      "python/numpy/crackfortran.py": 0,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
-      "python/numpy/genapi.py": 1,
+      "python/numpy/genapi.py": 0,
       "python/numpy/generate_numpy_api.py": 0,
       "python/numpy/generate_ufunc_api.py": 0,
-      "python/numpy/generate_umath.py": 6,
+      "python/numpy/generate_umath.py": 0,
       "python/numpy/generate_umath_doc.py": 0,
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
@@ -3886,7 +3886,7 @@
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": 0,
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 21
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 0
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 0,
@@ -3898,7 +3898,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 220,
+      "python/twisted/defer.py": 215,
       "python/twisted/http.py": 44,
       "python/twisted/reflect.py": 7,
       "python/twisted/transport.py": 21
@@ -3908,7 +3908,7 @@
       "python/wtfpython/README.md": 0,
       "python/wtfpython/insert_ids.py": 0,
       "python/wtfpython/mixed_tabs_and_spaces.py": 0,
-      "python/wtfpython/notebook_generator.py": 1,
+      "python/wtfpython/notebook_generator.py": 0,
       "python/wtfpython/noxfile.py": 1
     },
     "r": {
@@ -4066,11 +4066,11 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 42,
+      "rust/bevy/bevy_ecs_macros.rs": 37,
       "rust/bevy/bevy_ecs_query.rs": 143,
       "rust/bevy/bevy_ecs_table.rs": 21,
-      "rust/bevy/bevy_ecs_world.rs": 357,
-      "rust/bevy/bevy_reflect_path.rs": 41,
+      "rust/bevy/bevy_ecs_world.rs": 356,
+      "rust/bevy/bevy_reflect_path.rs": 39,
       "rust/bevy/bevy_render_phase.rs": 1,
       "rust/bevy/bevy_schedule_graph.rs": 26
     },
@@ -4085,17 +4085,17 @@
       "rust/holylang/compile.rs": 0,
       "rust/holylang/error.rs": 1,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 13,
-      "rust/holylang/semantic.rs": 36,
+      "rust/holylang/parser.rs": 12,
+      "rust/holylang/semantic.rs": 28,
       "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
       "rust/serde/serde_core_de_impls.rs": 940,
-      "rust/serde/serde_core_de_mod.rs": 402,
+      "rust/serde/serde_core_de_mod.rs": 394,
       "rust/serde/serde_core_macros.rs": 12,
-      "rust/serde/serde_derive_de.rs": 52,
+      "rust/serde/serde_derive_de.rs": 44,
       "rust/serde/serde_internals_ast.rs": 32,
       "rust/serde/serde_internals_attr.rs": 65,
       "rust/serde/test_annotations.rs": 154
@@ -4114,7 +4114,7 @@
       "rust/tokio/addr_of.rs": 2,
       "rust/tokio/block_on.rs": 2,
       "rust/tokio/blocking.rs": 27,
-      "rust/tokio/builder.rs": 62,
+      "rust/tokio/builder.rs": 60,
       "rust/tokio/config.rs": 6,
       "rust/tokio/fuzz.rs": 0,
       "rust/tokio/interval.rs": 8,
@@ -4131,7 +4131,7 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
       "rust/wasmtime/wasmtime_instance.rs": 106,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 97,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 96,
       "rust/wasmtime/wasmtime_isle_parser.rs": 52,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 838
     },
@@ -4166,12 +4166,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 3,
-      "scala/kafka/KafkaApis.scala": 307,
-      "scala/kafka/KafkaRaftManager.scala": 13,
+      "scala/kafka/KafkaApis.scala": 306,
+      "scala/kafka/KafkaRaftManager.scala": 12,
       "scala/kafka/LogManager.scala": 98,
-      "scala/kafka/Partition.scala": 71,
-      "scala/kafka/ReplicaManager.scala": 176,
-      "scala/kafka/SocketServer.scala": 50
+      "scala/kafka/Partition.scala": 70,
+      "scala/kafka/ReplicaManager.scala": 175,
+      "scala/kafka/SocketServer.scala": 49
     },
     "scheme": {
       "scheme/SOURCES.md": 0
@@ -4876,7 +4876,7 @@
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 22,
-      "typescript/playwright/connection.ts": 3,
+      "typescript/playwright/connection.ts": 2,
       "typescript/playwright/crConnection.ts": 6,
       "typescript/playwright/dispatcher.ts": 9,
       "typescript/playwright/frames.ts": 39,
@@ -4885,8 +4885,8 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 12,
-      "typescript/typescript_compiler/checker.ts": 169,
-      "typescript/typescript_compiler/emitter.ts": 64,
+      "typescript/typescript_compiler/checker.ts": 165,
+      "typescript/typescript_compiler/emitter.ts": 63,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 490,
       "typescript/typescript_compiler/types.ts": 380
@@ -5062,18 +5062,18 @@
       "zig/bun/LICENSE.md": 0,
       "zig/bun/MimallocArena.zig": 0,
       "zig/bun/Parser.zig": 3,
-      "zig/bun/comptime_string_map.zig": 29,
+      "zig/bun/comptime_string_map.zig": 26,
       "zig/bun/napi.zig": 3
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 3,
+      "zig/mach/Core.zig": 2,
       "zig/mach/StringTable.zig": 0,
       "zig/mach/collision.zig": 0,
       "zig/mach/graph.zig": 0,
       "zig/mach/main.zig": 0,
-      "zig/mach/module.zig": 61,
+      "zig/mach/module.zig": 59,
       "zig/mach/testing.zig": 14,
-      "zig/mach/win32.zig": 39
+      "zig/mach/win32.zig": 35
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 2,
@@ -5090,12 +5090,12 @@
       "zig/tigerbeetle/state_machine.zig": 21
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 8,
-      "zig/zig/InternPool.zig": 52,
-      "zig/zig/Sema.zig": 341,
-      "zig/zig/Type.zig": 22,
-      "zig/zig/Zcu.zig": 25,
-      "zig/zig/main.zig": 7
+      "zig/zig/Compilation.zig": 7,
+      "zig/zig/InternPool.zig": 48,
+      "zig/zig/Sema.zig": 85,
+      "zig/zig/Type.zig": 18,
+      "zig/zig/Zcu.zig": 18,
+      "zig/zig/main.zig": 6
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0
@@ -5104,7 +5104,7 @@
       "zig/zls/DocumentScope.zig": 1,
       "zig/zls/DocumentStore.zig": 4,
       "zig/zls/Server.zig": 8,
-      "zig/zls/analysis.zig": 114,
+      "zig/zls/analysis.zig": 109,
       "zig/zls/ast.zig": 1,
       "zig/zls/config_gen.zig": 16,
       "zig/zls/langref.html.in": 0,

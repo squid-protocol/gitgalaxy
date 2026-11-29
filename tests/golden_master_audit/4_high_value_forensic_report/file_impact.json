@@ -8,12 +8,12 @@
       {
         "name": "checker.ts",
         "path": "typescript/typescript_compiler/checker.ts",
-        "value": 59250.24
+        "value": 59244.74
       },
       {
         "name": "Sema.zig",
         "path": "zig/zig/Sema.zig",
-        "value": 20285.38
+        "value": 20269.38
       },
       {
         "name": "module_physics_init.F",

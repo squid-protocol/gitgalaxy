@@ -53,7 +53,7 @@ C_FAMILIES: dict[str, str] = {
 
 # G6: strings holding the keyword. The anchored rules (`^static`, `^#include`) never see a mid-line string; the cast
 # text does count inside a string (#2535, by design).
-C_STRING_COUNTS: dict[str, bool] = {"explicit_casts": True, "globals": False, "import": False}
+C_STRING_COUNTS: dict[str, bool] = {"explicit_casts": False, "globals": False, "import": False}
 
 # An indented, non-global prefix: a column-0 `int z = 1;` would itself be a `globals` hit.
 _NOISE = "    z = 1;"

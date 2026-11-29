@@ -1450,8 +1450,8 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 0,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 1,
-      "dart/flutter/navigator.dart": 1,
+      "dart/flutter/framework.dart": 0,
+      "dart/flutter/navigator.dart": 0,
       "dart/flutter/object.dart": 0,
       "dart/flutter/semantics.dart": 13,
       "dart/flutter/theme_data.dart": 0
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
-      "php/laravel_core/Facade.php": 2,
+      "php/laravel_core/Facade.php": 1,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
       "php/laravel_core/Router.php": 9
@@ -3310,9 +3310,9 @@
       "php/symfony/Application.php": 0,
       "php/symfony/ContainerBuilder.php": 0,
       "php/symfony/EventDispatcher.php": 0,
-      "php/symfony/HttpKernel.php": 15,
+      "php/symfony/HttpKernel.php": 13,
       "php/symfony/Parser.php": 0,
-      "php/symfony/Request.php": 8,
+      "php/symfony/Request.php": 7,
       "php/symfony/Router.php": 1
     },
     "php/symfony_emoji_data": {

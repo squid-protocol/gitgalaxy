@@ -26,9 +26,6 @@
       "crystal/kemal_framework/kemal_cli.cr": "1 instances",
       "crystal/kemal_framework/kemal_file_upload.cr": "2 instances"
     },
-    "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": "1 instances"
-    },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/detect_test.go": "1 instances"
     },
@@ -220,7 +217,7 @@
     "rust/holylang": {
       "rust/holylang/parser.rs": "1 instances",
       "rust/holylang/semantic.rs": "11 instances",
-      "rust/holylang/transpiler.rs": "11 instances"
+      "rust/holylang/transpiler.rs": "2 instances"
     },
     "rust/serde": {
       "rust/serde/serde_derive_de.rs": "1 instances"
@@ -286,16 +283,13 @@
     "typescript/playwright": {
       "typescript/playwright/frames.ts": "2 instances"
     },
-    "typescript/vscode": {
-      "typescript/vscode/eslint.config.js": "1 instances"
-    },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": "1 instances",
       "zig/bun/Parser.zig": "1 instances",
       "zig/bun/napi.zig": "2 instances"
     },
     "zig/mach": {
-      "zig/mach/Core.zig": "7 instances",
+      "zig/mach/Core.zig": "6 instances",
       "zig/mach/module.zig": "1 instances"
     },
     "zig/tigerbeetle": {
@@ -307,7 +301,7 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": "8 instances",
       "zig/zig/InternPool.zig": "1 instances",
-      "zig/zig/Sema.zig": "17 instances",
+      "zig/zig/Sema.zig": "16 instances",
       "zig/zig/main.zig": "5 instances"
     }
   },

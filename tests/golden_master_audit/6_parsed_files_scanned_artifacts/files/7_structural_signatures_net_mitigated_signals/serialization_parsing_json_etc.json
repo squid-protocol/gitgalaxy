@@ -3322,7 +3322,7 @@
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 3,
       "php/wordpress/formatting.php": 0,
-      "php/wordpress/functions.php": 7,
+      "php/wordpress/functions.php": 6,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 0,
@@ -3674,7 +3674,7 @@
       "python/fastapi/tests/test_depends_hashable.py": 0,
       "python/fastapi/tests/test_deprecated_openapi_prefix.py": 0,
       "python/fastapi/tests/test_deprecated_responses.py": 0,
-      "python/fastapi/tests/test_dump_json_fast_path.py": 2,
+      "python/fastapi/tests/test_dump_json_fast_path.py": 0,
       "python/fastapi/tests/test_duplicate_models_openapi.py": 0,
       "python/fastapi/tests/test_empty_router.py": 0,
       "python/fastapi/tests/test_enforce_once_required_parameter.py": 0,
@@ -4879,7 +4879,7 @@
       "typescript/playwright/connection.ts": 3,
       "typescript/playwright/crConnection.ts": 0,
       "typescript/playwright/dispatcher.ts": 0,
-      "typescript/playwright/frames.ts": 2,
+      "typescript/playwright/frames.ts": 1,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {

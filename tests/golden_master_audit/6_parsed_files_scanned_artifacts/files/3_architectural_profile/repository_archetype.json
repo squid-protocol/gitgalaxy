@@ -1722,7 +1722,7 @@
       "fsharp/giraffe_web/Csrf.fs": "file_cluster_10",
       "fsharp/giraffe_web/DateTimeExtensions.fs": "file_cluster_13",
       "fsharp/giraffe_web/EndpointRouting.fs": "file_cluster_0",
-      "fsharp/giraffe_web/FormatExpressions.fs": "file_cluster_15",
+      "fsharp/giraffe_web/FormatExpressions.fs": "file_cluster_9",
       "fsharp/giraffe_web/Helpers.fs": "file_cluster_15",
       "fsharp/giraffe_web/HttpContextExtensions.fs": "file_cluster_0",
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "file_cluster_15",
@@ -1879,12 +1879,12 @@
     },
     "groovy/gradle_integtest_specs": {
       "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_plugins_HelpTasksPluginIntegrationTest.groovy": "file_cluster_13",
-      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": "file_cluster_7",
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": "file_cluster_11",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": "file_cluster_17",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": "file_cluster_2",
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": "file_cluster_10",
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": "file_cluster_12",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": "file_cluster_11",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": "file_cluster_2",
@@ -1900,8 +1900,8 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": "file_cluster_2",
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": "file_cluster_10",
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": "file_cluster_10",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": "file_cluster_2",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": "file_cluster_16",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": "file_cluster_13",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": "file_cluster_2",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": "file_cluster_2",
@@ -2033,7 +2033,7 @@
       "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": "file_cluster_13"
     },
     "groovy/spock_smoke_specs": {
-      "groovy/spock_smoke_specs/AccessingOldValues.groovy": "file_cluster_12",
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": "file_cluster_11",
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": "file_cluster_11",
       "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": "file_cluster_11",
       "groovy/spock_smoke_specs/Blocks.groovy": "file_cluster_11",
@@ -2274,7 +2274,7 @@
       "html/cesium_sandcastle/HelloWorld.html": "file_cluster_7",
       "html/cesium_sandcastle/LICENSE.md": "Static: Literature & Documentation",
       "html/cesium_sandcastle/bucket.html": "file_cluster_13",
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "file_cluster_12"
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "file_cluster_13"
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": "Static: Literature & Documentation",
@@ -2403,7 +2403,7 @@
       "javascript/node_tls_security_tests/test-https-host-headers.js": "file_cluster_2",
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "file_cluster_2",
       "javascript/node_tls_security_tests/test-tls-psk-server.js": "file_cluster_10",
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "file_cluster_7"
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "file_cluster_10"
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "file_cluster_8",
@@ -2700,7 +2700,7 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "file_cluster_5",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "file_cluster_13",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": "file_cluster_13",
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "file_cluster_5",
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "file_cluster_12",
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": "file_cluster_5",
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": "file_cluster_13"
     },
@@ -3616,7 +3616,7 @@
       "python/fastapi/fastapi/requests.py": "file_cluster_2",
       "python/fastapi/fastapi/responses.py": "file_cluster_5",
       "python/fastapi/fastapi/routing.py": "file_cluster_5",
-      "python/fastapi/fastapi/sse.py": "file_cluster_12",
+      "python/fastapi/fastapi/sse.py": "file_cluster_5",
       "python/fastapi/fastapi/staticfiles.py": "file_cluster_2",
       "python/fastapi/fastapi/templating.py": "file_cluster_2",
       "python/fastapi/fastapi/testclient.py": "file_cluster_2",
@@ -3722,11 +3722,11 @@
       "python/fastapi/tests/test_param_in_path_and_dependency.py": "file_cluster_15",
       "python/fastapi/tests/test_param_include_in_schema.py": "file_cluster_13",
       "python/fastapi/tests/test_params_repr.py": "file_cluster_12",
-      "python/fastapi/tests/test_path.py": "file_cluster_15",
+      "python/fastapi/tests/test_path.py": "file_cluster_2",
       "python/fastapi/tests/test_put_no_body.py": "file_cluster_13",
       "python/fastapi/tests/test_pydantic_v1_error.py": "file_cluster_0",
       "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": "file_cluster_13",
-      "python/fastapi/tests/test_query.py": "file_cluster_15",
+      "python/fastapi/tests/test_query.py": "file_cluster_2",
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": "file_cluster_13",
       "python/fastapi/tests/test_read_with_orm_mode.py": "file_cluster_5",
       "python/fastapi/tests/test_regex_deprecated_body.py": "file_cluster_13",
@@ -3843,7 +3843,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "file_cluster_5",
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "file_cluster_9",
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "file_cluster_5",
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "file_cluster_5"
     },
     "python/micropython_usb_tls": {
@@ -3886,7 +3886,7 @@
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": "file_cluster_15",
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": "file_cluster_0"
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": "file_cluster_15"
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": "file_cluster_2",
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": "Static: Literature & Documentation",
       "typescript/vscode/async.ts": "file_cluster_5",
       "typescript/vscode/codeEditorWidget.ts": "file_cluster_15",
-      "typescript/vscode/eslint.config.js": "file_cluster_7",
+      "typescript/vscode/eslint.config.js": "file_cluster_2",
       "typescript/vscode/extHost.api.impl.ts": "file_cluster_12",
       "typescript/vscode/gulpfile.vscode.ts": "file_cluster_6",
       "typescript/vscode/instantiationService.ts": "file_cluster_5",

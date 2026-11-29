@@ -1498,7 +1498,7 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "Type Conversions Files",
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "Compute Cores Files",
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "Large Core Modules (3)",
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Compute Cores Files",
       "dockerfile/moby/builder/dockerfile/evaluator.go": "Large Core Modules (3)",
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": "Parameter Forwarders Files",
       "dockerfile/moby/builder/dockerfile/imagecontext.go": "Large Core Modules (3)",
@@ -2698,7 +2698,7 @@
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": "Data / Markup / Trivial",
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": "Generic / Templated Code Files",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Interface Declarations Files",
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "Declarative / Non-Code",
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "Large Core Modules",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": "Declarative / Non-Code",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "Generic / Templated Code Files",
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": "Generic / Templated Code Files",
@@ -3886,7 +3886,7 @@
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": "Parameter Forwarders Files",
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": "Large Core Modules (3)"
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": "Compute Cores Files"
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": "Data / Markup / Trivial",
@@ -4087,7 +4087,7 @@
       "rust/holylang/main.rs": "Interface Declarations Files",
       "rust/holylang/parser.rs": "Compute Cores Files",
       "rust/holylang/semantic.rs": "Many-Argument Workhorses Files",
-      "rust/holylang/transpiler.rs": "Large Core Modules (3)"
+      "rust/holylang/transpiler.rs": "Compute Cores Files"
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": "Data / Markup / Trivial",
@@ -4114,7 +4114,7 @@
       "rust/tokio/addr_of.rs": "Declarative / Non-Code",
       "rust/tokio/block_on.rs": "Encapsulated Accessors Files",
       "rust/tokio/blocking.rs": "Generic / Templated Code Files",
-      "rust/tokio/builder.rs": "Generic / Templated Code Files",
+      "rust/tokio/builder.rs": "Large Core Modules (3)",
       "rust/tokio/config.rs": "Declarative / Non-Code",
       "rust/tokio/fuzz.rs": "Data / Markup / Trivial",
       "rust/tokio/interval.rs": "Large Core Modules (3)",

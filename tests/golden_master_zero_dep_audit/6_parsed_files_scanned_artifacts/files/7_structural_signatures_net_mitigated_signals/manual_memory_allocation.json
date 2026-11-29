@@ -163,7 +163,7 @@
       "apex/SOURCES.md": 0
     },
     "apex/apex-recipes": {
-      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 5,
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 3,
       "apex/apex-recipes/LICENSE.md": 0,
       "apex/apex-recipes/QueueableRecipes.cls": 0,
       "apex/apex-recipes/SOQLRecipes.cls": 2,
@@ -1211,18 +1211,18 @@
       "cpp/NVDA/inProcess.cpp": 0,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
-      "cpp/NVDA/storage.cpp": 5
+      "cpp/NVDA/storage.cpp": 3
     },
     "cpp/godot": {
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 3,
+      "cpp/godot/editor_node.cpp": 0,
       "cpp/godot/editor_node.h": 0,
-      "cpp/godot/gdscript_vm.cpp": 2,
-      "cpp/godot/main.cpp": 2,
+      "cpp/godot/gdscript_vm.cpp": 1,
+      "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 4,
+      "cpp/godot/node.cpp": 1,
       "cpp/godot/node.h": 0,
       "cpp/godot/object.cpp": 1,
       "cpp/godot/object.h": 0,
@@ -1241,7 +1241,7 @@
       "cpp/mlir/tf_tfl_translate.cc": 0
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 1,
+      "cpp/powertoys/FancyZones.cpp": 0,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 0,
@@ -3151,7 +3151,7 @@
     },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 2,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 6,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 5,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 8,
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 46,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 43,
@@ -3183,16 +3183,16 @@
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 6,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 0,
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 0,
-      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 10,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 8,
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": 2,
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 6
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 10,
+      "objective-c/worldwideweb/Anchor.m": 8,
       "objective-c/worldwideweb/HText.c": 9,
       "objective-c/worldwideweb/HyperManager.m": 6,
       "objective-c/worldwideweb/HyperText.h": 0,
-      "objective-c/worldwideweb/HyperText.m": 3,
+      "objective-c/worldwideweb/HyperText.m": 2,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {
@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 5,
       "php/wordpress/formatting.php": 4,
-      "php/wordpress/functions.php": 16,
+      "php/wordpress/functions.php": 13,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 1,
-      "php/wordpress/wp-login.php": 14,
+      "php/wordpress/wp-login.php": 9,
       "php/wordpress/wp-settings.php": 11
     },
     "plaintext": {
@@ -4541,7 +4541,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 5
+      "sql/baseline/schema.php": 3
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,

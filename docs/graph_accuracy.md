@@ -327,6 +327,25 @@ a caller), and the detector keeps the unit's own-name calls: `TEST_FS_IMPL(fs_fi
 static helper, it is not recursion. Both slice-3 leftovers close: `external` 8 -> 0 and `not_extracted/same_name` 13 -> 0;
 recall 57.8% -> 57.9%, judged confident links 7,234 -> 7,249, strict precision 99.9% -> 100.0%.
 
+**Remaining C buckets, counted, and one rejected fix (#9327, fifth slice, no engine change).** Run on hiredis + libuv at
+libclang 18.1.1, 12,522 reference edges, recall 57.9%. Every remaining bucket is by design, a reference configuration
+choice, or a known-open class:
+
+| bucket | edges | what it is |
+|---|---|---|
+| `ambiguous/tie` | 4,876 | per-platform definitions kept as `variant` edges (#8161) |
+| `resolved_outside` | 111 | callees of macro-generated functions (`UV_LOOP_WATCHER_DEFINE`: `uv_idle_*`, `uv_prepare_*`, `uv_check_*`), kept out by #9293 |
+| `not_extracted/other` | 99 | `uv__stream_fd` `#if` alias (20), `RB_GENERATE` tree functions (about 40), `RETURN_SKIP_IN_APPCONTAINER` (5) |
+| `confident_other_target` | 94 | hiredis `hi_free` / `hi_malloc` / `hi_calloc` / `hi_strdup` (32, `alloc.h` static inline against `alloc.c`), libuv `uv_barrier_*` (31), `uv_sem_*`, os390 (the rest): one name defined under `#if` / `#else` |
+| `caller_unmapped` | 78 | callers a macro generates (`X(n)` in benchmark-udp-pummel, `DEFINE_GLOBALS_AND_CBS`, `SOCKOPT_SETTER`, `UV_LOOP_WATCHER_DEFINE`) |
+
+**Rejected: a tie for a name one file defines twice, on the `unique` / `import` / `proximate` rungs** (#9574 did it for the
+caller's own file). It removed the 31 `uv_barrier_*` confident wrong picks, but the same 41 edges were `agree` rows
+(`agree` 7,249 -> 7,208, recall 57.9% -> 57.6%, `ambiguous/tie` +83): the first arm is the one the reference scores in
+about as many edges as it does not, so a tie only trades links for links. It also contradicts the pinned behaviour of
+`test_c_variants_in_another_file_do_not_tie_the_caller_elsewhere`. Not shipped; choosing the arm needs the `#if`
+condition, which the engine does not evaluate.
+
 
 ## Call resolution in C++ (#3784)
 

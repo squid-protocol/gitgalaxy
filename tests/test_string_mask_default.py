@@ -69,8 +69,36 @@ def test_an_entry_for_a_family_the_default_never_reaches_fails():
     assert "rule ruby::branch: ruby is not a string-masked language" in problems
 
 
-def test_the_exempt_families_are_the_decoy_runners_non_code_stream_families():
-    assert se.STRING_MASK_EXEMPT_FAMILIES == fdr.NON_DECOY_FAMILIES
+def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
+    assert se.STRING_MASK_EXEMPT_FAMILIES <= fdr.NON_DECOY_FAMILIES
+    # #9640: the debt and dead-code families are masked even though they read the comment surface
+    assert not {"dead_code", "planned_debt", "fragile_debt"} & se.STRING_MASK_EXEMPT_FAMILIES
+
+
+@pytest.mark.parametrize("family", ["planned_debt", "fragile_debt"])
+@pytest.mark.parametrize(
+    ("lang", "string_src", "comment_src"),
+    [
+        ("python", 'x = "TODO HACK FIXME"\n', "x = 1  # TODO HACK FIXME\n"),
+        ("javascript", 'const a = "TODO HACK FIXME";\n', "const a = 1; // TODO HACK FIXME\n"),
+        ("c", 'const char *s = "TODO HACK FIXME";\n', "int a; // TODO HACK FIXME\n"),
+    ],
+)
+def test_a_debt_marker_inside_a_string_is_not_a_hit_but_one_in_a_comment_is(lang, string_src, comment_src, family):
+    assert _hits(lang, family, string_src) == 0
+    assert _hits(lang, family, comment_src) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "string_src", "comment_src"),
+    [
+        ("python", 'x = "# if (a == b) { foo(); }"\n', "# if (a == b) { foo(); }\n"),
+        ("c", 'const char *s = "// int a = foo(b);";\n', "// int a = foo(b);\n"),
+    ],
+)
+def test_commented_out_code_inside_a_string_is_not_dead_code(lang, string_src, comment_src):
+    assert _hits(lang, "dead_code", string_src) == 0
+    assert _hits(lang, "dead_code", comment_src) >= 1
 
 
 # (language, rule) -> a snippet whose only evidence is a literal; removing the entry must zero it

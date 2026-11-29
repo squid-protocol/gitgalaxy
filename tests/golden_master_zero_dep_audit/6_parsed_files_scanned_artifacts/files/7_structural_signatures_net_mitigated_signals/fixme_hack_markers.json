@@ -1201,7 +1201,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 4,
+      "cpp/NVDA/__init__.py": 3,
       "cpp/NVDA/braille.py": 1,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
@@ -1217,12 +1217,12 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 7,
+      "cpp/godot/editor_node.cpp": 5,
       "cpp/godot/editor_node.h": 0,
-      "cpp/godot/gdscript_vm.cpp": 7,
+      "cpp/godot/gdscript_vm.cpp": 0,
       "cpp/godot/main.cpp": 11,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 5,
+      "cpp/godot/node.cpp": 3,
       "cpp/godot/node.h": 0,
       "cpp/godot/object.cpp": 1,
       "cpp/godot/object.h": 1,
@@ -1450,10 +1450,10 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 0,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 1,
+      "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 0,
       "dart/flutter/object.dart": 0,
-      "dart/flutter/semantics.dart": 1,
+      "dart/flutter/semantics.dart": 0,
       "dart/flutter/theme_data.dart": 0
     },
     "db2_sql": {
@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": 0,
       "groovy/spock/SpecParser.java": 0,
       "groovy/spock/SpecRewriter.java": 0,
-      "groovy/spock/SpockTransform.java": 1
+      "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 0,
@@ -2042,7 +2042,7 @@
       "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": 0,
       "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 0,
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 0,
-      "groovy/spock_smoke_specs/FeatureFiltering.groovy": 1,
+      "groovy/spock_smoke_specs/FeatureFiltering.groovy": 0,
       "groovy/spock_smoke_specs/FeatureMethods.groovy": 0,
       "groovy/spock_smoke_specs/FinalFields.groovy": 0,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 0,
@@ -2407,9 +2407,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 8,
-      "javascript/react/ReactFiberWorkLoop.js": 8,
-      "javascript/react/ReactFlightServer.js": 15,
+      "javascript/react/ReactFiberBeginWork.js": 2,
+      "javascript/react/ReactFiberWorkLoop.js": 1,
+      "javascript/react/ReactFlightServer.js": 1,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 0
     },
@@ -3275,7 +3275,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 0,
-      "php/guzzle/CurlFactory.php": 1,
+      "php/guzzle/CurlFactory.php": 0,
       "php/guzzle/CurlMultiHandler.php": 1,
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
@@ -3569,7 +3569,7 @@
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 2,
       "python/airflow/s3.py": 0,
-      "python/airflow/scheduler_job_runner.py": 1
+      "python/airflow/scheduler_job_runner.py": 0
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3713,7 +3713,7 @@
       "python/fastapi/tests/test_openapi_query_parameter_extension.py": 0,
       "python/fastapi/tests/test_openapi_route_extensions.py": 0,
       "python/fastapi/tests/test_openapi_schema_type.py": 0,
-      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": 2,
+      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": 0,
       "python/fastapi/tests/test_openapi_servers.py": 0,
       "python/fastapi/tests/test_operations_signatures.py": 0,
       "python/fastapi/tests/test_optional_file_list.py": 0,
@@ -3738,7 +3738,7 @@
       "python/fastapi/tests/test_request_body_parameters_media_type.py": 0,
       "python/fastapi/tests/test_request_param_model_by_alias.py": 0,
       "python/fastapi/tests/test_required_noneable.py": 0,
-      "python/fastapi/tests/test_response_by_alias.py": 2,
+      "python/fastapi/tests/test_response_by_alias.py": 0,
       "python/fastapi/tests/test_response_change_status_code.py": 0,
       "python/fastapi/tests/test_response_class_no_mediatype.py": 0,
       "python/fastapi/tests/test_response_code_no_body.py": 0,
@@ -3904,11 +3904,11 @@
       "python/twisted/transport.py": 1
     },
     "python/wtfpython": {
-      "python/wtfpython/2_tricky_strings.py": 8,
+      "python/wtfpython/2_tricky_strings.py": 0,
       "python/wtfpython/README.md": 0,
       "python/wtfpython/insert_ids.py": 0,
       "python/wtfpython/mixed_tabs_and_spaces.py": 0,
-      "python/wtfpython/notebook_generator.py": 1,
+      "python/wtfpython/notebook_generator.py": 0,
       "python/wtfpython/noxfile.py": 0
     },
     "r": {
@@ -4082,12 +4082,12 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 1,
+      "rust/holylang/compile.rs": 0,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 9,
-      "rust/holylang/semantic.rs": 14,
-      "rust/holylang/transpiler.rs": 8
+      "rust/holylang/parser.rs": 1,
+      "rust/holylang/semantic.rs": 0,
+      "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,

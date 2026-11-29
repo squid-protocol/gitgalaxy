@@ -282,8 +282,8 @@ def render_summary_svg(
     for fam in families:
         got = {lang: cell_state(lang, fam.key, defined, cells, decoys) for lang in langs}
         scored = {lang: c for lang, (st, c) in got.items() if st == "scored" and c is not None}
-        if scored:
-            med = statistics.median(cell_score(c) or 0.0 for c in scored.values())
+        if scored or any(st == "decoy" for st, _ in got.values()):
+            med = statistics.median(cell_score(c) or 0.0 for c in scored.values()) if scored else -1.0  # decoy-only rows sink below the scored ones
             rows.append((med, fam, got))
     rows.sort(key=lambda r: (-r[0], r[1].key))  # best first: what holds up at the top, the problems at the bottom
 
@@ -292,7 +292,7 @@ def render_summary_svg(
     table_w = len(langs) * (cw + cgap)
     width = max(gx + table_w + 16, 880)  # about the width GitHub shows a README image at: the text must stay readable
     top_a = 200
-    height = top_a + (ch + cgap) * len(rows) + 150
+    height = top_a + (ch + cgap) * len(rows) + 165
     p = _svg_open(width, height)
     p.append(f'<text class="title" x="{left}" y="24">Keyword families: how much is checked, and how well</text>')
     p.append(
@@ -353,13 +353,19 @@ def render_summary_svg(
                 )
             elif state == "empty":
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{EN DASH}</text>')
-            elif state in ("untested", "decoy"):
+            elif state == "decoy":
+                dec = decoys[lang][fam.key]
+                p.append(f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{decoy_fill(dec)}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>')
+                tier = dec.get("protocol", "")[-4:-3] if dec.get("protocol", "").startswith("SOP-") else ""
+                p.append(f'<text class="numd" x="{x0 + cw / 2}" y="{y + 13}">{tier or "D"}</text>')
+            elif state == "untested":
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{MIDDLE DOT}</text>')
         y += ch + cgap
     ya = y + 12
     key_lines = (
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
+        "Grey cell, 1 or 2 = a decoy test only, by tier (1 = SOP-001 first-pass, 2 = SOP-002 spec-grade); no score. Decoy-only languages: docs/self_scan/family_validity_matrix.svg.",
         "Draft = the family's contract is a draft.",
     )
     for k, line in enumerate(key_lines):
@@ -379,7 +385,7 @@ def render_summary_svg(
     for i, line in enumerate(
         (
             "One repository per language; the parser's reading is our interpretation of each family's contract, not ground truth.",
-            "Cells are measurements on one corpus, not proof a family is right everywhere. Full 73 x 71 matrix: docs/self_scan/family_validity_matrix.svg",
+            f"Cells are measurements on one corpus, not proof a family is right everywhere. Full {len(languages)} x {len(families)} matrix: docs/self_scan/family_validity_matrix.svg",
         )
     ):
         p.append(f'<text class="note" x="{left}" y="{ladder_y + 42 + i * 13}">{escape(line)}</text>')

@@ -51,8 +51,13 @@ def _leading_b_members(pattern):
                 members[-1] += pattern[i : i + 2]
                 i += 2
                 continue
-            if ch == "[":  # a character class holds `)` and `|` literally
+            if ch == "[":
+                # A character class is opaque: `(`, `)` and `|` inside it are literals, not groups.
                 j = i + 1
+                if pattern[j : j + 1] == "^":
+                    j += 1
+                if pattern[j : j + 1] == "]":
+                    j += 1
                 while j < len(pattern) and pattern[j] != "]":
                     j += 2 if pattern[j] == "\\" else 1
                 members[-1] += pattern[i : j + 1]
@@ -83,3 +88,9 @@ def test_no_non_word_leading_member_behind_leading_boundary(lang):
             if mem and not re.match(r"[\w(\[]|\\[wsdbWSD]|\?", mem) and (lang, rule, mem) not in ALLOWED:
                 bad.append((rule, mem))
     assert not bad
+
+
+def test_guard_treats_a_character_class_as_opaque():
+    # `(`, `)` and `|` inside `[...]` are literals: they must not open, close or split a group.
+    assert list(_leading_b_members(r"\b(?:foo[(|)]x|bar[^(]y)\b")) == ["foo[(|)]x", "bar[^(]y"]
+    assert list(_leading_b_members(r"\b(?:a[]|]b|c)\b")) == ["a[]|]b", "c"]

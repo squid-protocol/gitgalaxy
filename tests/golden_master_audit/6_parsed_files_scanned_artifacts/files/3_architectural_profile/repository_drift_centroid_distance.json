@@ -1229,7 +1229,7 @@
       "cpp/godot/rendering_server_default.cpp": 6.859,
       "cpp/godot/rendering_server_default.h": 7.586,
       "cpp/godot/variant.cpp": 7.305,
-      "cpp/godot/variant.h": 8.476
+      "cpp/godot/variant.h": 8.504
     },
     "cpp/mlir": {
       "cpp/mlir/flatbuffer_export.cc": 6.859,

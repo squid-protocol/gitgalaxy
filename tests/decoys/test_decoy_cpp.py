@@ -30,8 +30,6 @@ _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 _EXTRACTOR = StructuralExtractor("cpp", LANGUAGE_DEFINITIONS)
 _BASELINE = Path(__file__).resolve().parents[1] / "family_validity_baseline.json"
 
-_ISSUE_ARRAY_BRACE = "https://github.com/squid-protocol/gitgalaxy/issues/9441"
-
 
 def _hits(family: str, src: str) -> int:
     ref = _PRISM.split_streams(src, "cpp")
@@ -223,8 +221,23 @@ def test_cpp_cross_family_negative_controls(family: str, negative_src: str):
         "int a[] {1, 2, 3};\n",
         "auto* p = new int[3]{1, 2, 3};\n",
         "struct S { int m[2] {}; };\n",
+        "std::array<int, 3> a{1, 2, 3};\n",
+        "int g[2][2] {{1, 2}, {3, 4}};\n",
     ],
 )
-@pytest.mark.xfail(strict=True, reason=_ISSUE_ARRAY_BRACE)
 def test_cpp_closures_array_brace_initialiser_is_not_a_lambda(src: str):
     assert _hits("closures", src) == 0
+
+
+# Positive controls: a lambda after a non-identifier token is still a closure.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "auto f = [](int v) { return v; };\n",
+        "run([&] { go(); });\n",
+        "x = f(a, [=] { return 1; });\n",
+        "auto g = [base](int v) { return base + v; };\n",
+    ],
+)
+def test_cpp_closures_lambda_still_counted_after_array_fix(src: str):
+    assert _hits("closures", src) >= 1

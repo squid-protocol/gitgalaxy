@@ -283,7 +283,9 @@ def render_summary_svg(
         got = {lang: cell_state(lang, fam.key, defined, cells, decoys) for lang in langs}
         scored = {lang: c for lang, (st, c) in got.items() if st == "scored" and c is not None}
         if scored or any(st == "decoy" for st, _ in got.values()):
-            med = statistics.median(cell_score(c) or 0.0 for c in scored.values()) if scored else -1.0  # decoy-only rows sink below the scored ones
+            med = (
+                statistics.median(cell_score(c) or 0.0 for c in scored.values()) if scored else -1.0
+            )  # decoy-only rows sink below the scored ones
             rows.append((med, fam, got))
     rows.sort(key=lambda r: (-r[0], r[1].key))  # best first: what holds up at the top, the problems at the bottom
 
@@ -355,7 +357,9 @@ def render_summary_svg(
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{EN DASH}</text>')
             elif state == "decoy":
                 dec = decoys[lang][fam.key]
-                p.append(f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{decoy_fill(dec)}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>')
+                p.append(
+                    f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{decoy_fill(dec)}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>'
+                )
                 tier = dec.get("protocol", "")[-4:-3] if dec.get("protocol", "").startswith("SOP-") else ""
                 p.append(f'<text class="numd" x="{x0 + cw / 2}" y="{y + 13}">{tier or "D"}</text>')
             elif state == "untested":

@@ -38,6 +38,7 @@ from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
 from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions
 from gitgalaxy.core.mainframe_boundary import extract_boundary
+from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
@@ -483,6 +484,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     LOCAL module, recorded as `./name`: never an external package.
     """
     tokens: set[str] = set()
+    if lang_def.get("imports_follow_matlab_packages"):
+        content = blank_matlab_for_imports(content)
     # #3600: a language whose import path is never a string literal blanks the
     # literals it names here (Kotlin/Scala/Java `"""` blocks: test fixtures full
     # of example source), newlines kept.
@@ -530,7 +533,10 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             # Comma-separated lists (Python `a, b as c`) and brace selectors (Scala
             # `a.b.{C, D => E}`, Rust `a::{b, c::{d}}`, PHP `A\\{B, C}`), each
             # item with its `as` / `=>` alias dropped.
-            if _SELECTOR_GROUP.search(extracted_path):
+            if lang_def.get("import_whitespace_separated"):
+                cleaned = re.sub(r"\.\.\.[^\n]*\r?\n", " ", extracted_path)
+                items = [tok for tok in cleaned.split() if tok != "..."]
+            elif _SELECTOR_GROUP.search(extracted_path):
                 items = _expand_import_selectors(extracted_path)
             else:
                 items = [
@@ -1247,7 +1253,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             import_regex = lang_defs.get(lang_id, {}).get("rules", {}).get("_dependency_capture")
             if import_regex:
                 try:
-                    import_source = content_buffer if is_inert else refraction.get("code_stream", content_buffer)
+                    use_raw_imports = is_inert or bool(lang_defs.get(lang_id, {}).get("import_capture_raw"))
+                    import_source = content_buffer if use_raw_imports else refraction.get("code_stream", content_buffer)
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )

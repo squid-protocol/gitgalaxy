@@ -26,6 +26,7 @@ def _imports(lang: str, src: str) -> set[str]:
         ("go", "x := `a\nb\n"),
         ("go", 'x := "a\n'),
         ("perl", "print <<EOT;\nsome text line\n"),
+        ("matlab", "%{\nsome comment line\n"),
     ],
 )
 def test_unterminated_openers_scale_linearly(lang, unit):

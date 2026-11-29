@@ -342,3 +342,17 @@ def test_groovy_ada_fortran_matlab_and_scheme_callees():
 
 def test_groovy_ada_fortran_matlab_and_scheme_are_measured():
     assert {"groovy", "ada", "fortran", "matlab", "scheme"} <= set(cga.LANGS)
+
+
+def test_matlab_cell_indexing_dynamic_field_and_error_are_not_calls():
+    src = (
+        "function y = run(layout, g, varargin)\n"
+        "  if isempty(g), error('bad'); end\n"
+        "  a = varargin{:};\n"
+        "  b = g.params{1};\n"
+        "  c = layout.outline{1}(:, 1);\n"
+        "  d = g.(a)(1);\n"
+        "  y = real_callee(a, b, c, d);\n"
+        "end\n"
+    )
+    assert _calls("matlab", src) == {"run": {"isempty", "real_callee"}}

@@ -94,6 +94,12 @@
         "Wrapped Sites": 7
       }
     },
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": {
+        "Literal Sites": 105,
+        "Wrapped Sites": 17
+      }
+    },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": {
         "Literal Sites": 11,

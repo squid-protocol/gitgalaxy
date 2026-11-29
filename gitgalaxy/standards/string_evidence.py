@@ -19,17 +19,18 @@ fails an entry with no reason and an entry naming a family or rule that does not
 from __future__ import annotations
 
 # Families whose rules never see a code stream keyword equation: they read the comment surface
-# (doc, ownership, dead_code, planned_debt, fragile_debt, spec_exposure), a security string
+# (doc, ownership, spec_exposure), a security string
 # (hardcoded_secrets), a unit boundary rather than a count (calls_out, args, func_start,
 # class_start, structural_boundaries) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
-# tests/tools/family_decoy_runner.py, which the test pins equal.
+# tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `dead_code`,
+# `planned_debt` and `fragile_debt` are NOT here (#9640): they are comment-stream families, but
+# `coding_analysis` also runs their rules over the code stream, where a marker inside a string literal
+# (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc`, `ownership` and
+# `spec_exposure` stay exempt until measured (their comment surface also carries python docstrings).
 STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
     {
         "doc",
         "ownership",
-        "dead_code",
-        "planned_debt",
-        "fragile_debt",
         "spec_exposure",
         "calls_out",
         "args",

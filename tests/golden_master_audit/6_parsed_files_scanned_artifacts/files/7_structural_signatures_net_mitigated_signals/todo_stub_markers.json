@@ -529,7 +529,7 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 1,
-      "c/cpython/ceval.c": 3,
+      "c/cpython/ceval.c": 1,
       "c/cpython/compile.c": 0,
       "c/cpython/dictobject.c": 5,
       "c/cpython/frameobject.c": 5,
@@ -1220,7 +1220,7 @@
       "cpp/godot/editor_node.cpp": 8,
       "cpp/godot/editor_node.h": 0,
       "cpp/godot/gdscript_vm.cpp": 0,
-      "cpp/godot/main.cpp": 5,
+      "cpp/godot/main.cpp": 4,
       "cpp/godot/main.h": 0,
       "cpp/godot/node.cpp": 0,
       "cpp/godot/node.h": 0,
@@ -1232,7 +1232,7 @@
       "cpp/godot/variant.h": 0
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7,
+      "cpp/mlir/flatbuffer_export.cc": 6,
       "cpp/mlir/glob_lit_test.bzl": 2,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 0,
@@ -1450,9 +1450,9 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 4,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 14,
+      "dart/flutter/framework.dart": 13,
       "dart/flutter/navigator.dart": 7,
-      "dart/flutter/object.dart": 16,
+      "dart/flutter/object.dart": 13,
       "dart/flutter/semantics.dart": 6,
       "dart/flutter/theme_data.dart": 9
     },
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
-      "php/laravel_core/Facade.php": 1,
+      "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
       "php/laravel_core/Router.php": 0
@@ -3857,7 +3857,7 @@
       "python/numpy/_linalg.py": 0,
       "python/numpy/cfuncs.py": 4,
       "python/numpy/core.py": 6,
-      "python/numpy/crackfortran.py": 7,
+      "python/numpy/crackfortran.py": 5,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
       "python/numpy/genapi.py": 0,
@@ -4878,7 +4878,7 @@
       "typescript/playwright/bidiConnection.ts": 1,
       "typescript/playwright/connection.ts": 1,
       "typescript/playwright/crConnection.ts": 0,
-      "typescript/playwright/dispatcher.ts": 1,
+      "typescript/playwright/dispatcher.ts": 0,
       "typescript/playwright/frames.ts": 1,
       "typescript/playwright/protocol.ts": 0
     },
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 5,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 5,
+      "typescript/vscode/eslint.config.js": 3,
       "typescript/vscode/extHost.api.impl.ts": 4,
       "typescript/vscode/gulpfile.vscode.ts": 1,
       "typescript/vscode/instantiationService.ts": 0,
@@ -5066,7 +5066,7 @@
       "zig/bun/napi.zig": 9
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 9,
+      "zig/mach/Core.zig": 6,
       "zig/mach/StringTable.zig": 0,
       "zig/mach/collision.zig": 6,
       "zig/mach/graph.zig": 0,
@@ -5090,12 +5090,12 @@
       "zig/tigerbeetle/state_machine.zig": 16
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 35,
-      "zig/zig/InternPool.zig": 70,
-      "zig/zig/Sema.zig": 132,
+      "zig/zig/Compilation.zig": 33,
+      "zig/zig/InternPool.zig": 68,
+      "zig/zig/Sema.zig": 124,
       "zig/zig/Type.zig": 10,
-      "zig/zig/Zcu.zig": 9,
-      "zig/zig/main.zig": 11
+      "zig/zig/Zcu.zig": 7,
+      "zig/zig/main.zig": 8
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0

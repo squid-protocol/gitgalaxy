@@ -1,15 +1,15 @@
 {
-  "ambiguous_precision_pct": 52.9,
-  "confident_external": 143,
-  "confident_judged": 1700,
-  "confident_overload_blind_precision_pct": 99.5,
-  "confident_precision_pct": 99.0,
-  "confident_strict_precision_pct": 91.3,
-  "confident_unmapped": 480,
+  "ambiguous_precision_pct": 53.9,
+  "confident_external": 144,
+  "confident_judged": 1841,
+  "confident_overload_blind_precision_pct": 99.2,
+  "confident_precision_pct": 98.8,
+  "confident_strict_precision_pct": 91.6,
+  "confident_unmapped": 334,
   "confident_wrong_overload": 8,
-  "pyan_edges": 3301,
-  "recall_overload_blind_pct": 51.4,
-  "recall_pct": 51.0,
+  "pyan_edges": 3311,
+  "recall_overload_blind_pct": 55.4,
+  "recall_pct": 54.9,
   "reference_version": "18.1.1",
-  "resolution_recall_pct": 80.9
+  "resolution_recall_pct": 79.9
 }

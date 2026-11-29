@@ -1951,6 +1951,62 @@ def c_macro_name_args(code: str) -> dict[str, tuple[int, tuple[int, ...]] | None
     return out
 
 
+_C_WRAPPER_QUALIFIERS = frozenset({"static", "inline", "extern", "__inline", "__inline__", "__forceinline"})
+_C_ATTRIBUTE_SPEC = re.compile(r"__attribute__[ \t]*\(\([^;{}]{0,200}?\)\)|__declspec[ \t]*\([^()]{0,100}\)")
+
+
+def c_declaration_wrapper_macros(code: str) -> frozenset[str]:
+    """#9327: the `#define M(d) [attrs] [static] d` macros in `code`: a wrapper whose one parameter is a whole declaration.
+
+    `M(void f(int x)) {` is the function `f`; the macro only adds storage class or attributes. Every variant of the
+    define (an `#if __GNUC__` ladder) must have that shape, else the macro is not listed.
+    """
+    if "#" not in code or "define" not in code:
+        return frozenset()
+    global _C_DEFINE_WITH_PARAMS
+    if _C_DEFINE_WITH_PARAMS is None:
+        _c_function_like_defines("")
+    verdicts: dict[str, bool] = {}
+    for m in _C_DEFINE_WITH_PARAMS.finditer(code):
+        params = [p.strip() for p in m.group(2).split(",")]
+        body = _C_ATTRIBUTE_SPEC.sub(" ", re.sub(r"\\\r?\n", " ", m.group(3)))
+        words = body.split()
+        ok = (
+            len(params) == 1
+            and bool(params[0])
+            and bool(words)
+            and words[-1] == params[0]
+            and all(w in _C_WRAPPER_QUALIFIERS for w in words[:-1])
+        )
+        verdicts[m.group(1)] = verdicts.get(m.group(1), True) and ok
+    return frozenset(n for n, ok in verdicts.items() if ok)
+
+
+def c_unwrap_declaration_macros(safe_code: str, names: frozenset[str]) -> str:
+    """#9327: blank `M(` and its closing `)` where `M` is a declaration wrapper and `{` follows, same length.
+
+    The inner `ret name(args)` then reads as an ordinary definition head to `func_start`.
+    """
+    if not names:
+        return safe_code
+    pattern = re.compile(r"^[ \t]*(" + "|".join(re.escape(n) for n in sorted(names)) + r")[ \t]*\(", re.M)
+    chars: list[str] | None = None
+    for m in pattern.finditer(safe_code):
+        depth, i, limit = 1, m.end(), min(len(safe_code), m.end() + 600)
+        while i < limit and depth:
+            c = safe_code[i]
+            depth += (c == "(") - (c == ")")
+            i += 1
+        if depth or not re.match(r"\s*\{", safe_code[i:]):
+            continue
+        if chars is None:
+            chars = list(safe_code)
+        for k in range(m.start(1), m.end()):
+            chars[k] = " "
+        chars[i - 1] = " "
+    return "".join(chars) if chars is not None else safe_code
+
+
 def c_repo_macro_name_args(texts: Any) -> dict[str, tuple[int, tuple[int, ...]] | None]:
     """#5563: `c_macro_name_args` over many header texts; a macro two headers define differently records None."""
     table: dict[str, tuple[int, tuple[int, ...]] | None] = {}
@@ -8514,6 +8570,8 @@ class StructuralExtractor:
         # this gate to other Mode B languages is unblocked -- but still do
         # it as its own audited PR (confirm no other language has a similar
         # latent prism.py gap first), not as a drive-by expansion here.
+        if lang_id == "c":
+            safe_code = c_unwrap_declaration_macros(safe_code, c_declaration_wrapper_macros(code))
         try:
             matches = list(func_start.finditer(safe_code))
         except Exception:

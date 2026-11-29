@@ -142,6 +142,29 @@ total pilot budget is set from P1's measured cost and goes through the churn exp
 before that gate is passed. The rollout estimate is the per-cell cost times the 2,719 cells with no parser score, with the spread shown, not
 an average presented as a point.
 
+### Cost probe (2026-11-29, 20 python functions, one labeller, nothing scored)
+
+A throwaway probe, not frozen labels: 20 sampled functions (33,880 characters of prompt, ten family definitions quoted from `signal_contracts.py`), one
+Claude labeller run tool-less (`claude -p --tools ""`) from outside the repository. Measured: **$0.091, 16 s, about 15,600 input tokens, 2,899 output tokens
+(791 of them thinking)**, so about **$0.0046 and 145 output tokens per function** for all ten families at once.
+
+Rough extrapolation, with wide error (one 20-function sample of an average-length function, API-equivalent dollars, one labeller):
+
+| Work | Functions | One Claude labeller |
+|---|---|---|
+| python R1 (300) | 300 | about $1.4 |
+| R1 for all seven pilot languages | 2,100 | about $10 |
+| R1' larger pools (up to 2,000 per language; a census where the corpus is smaller) | up to about 13,000 | up to about $60 |
+| P samples (up to 40 fired + 40 blinding per scorable cell, about 35 cells) | about 3,000 | about $14 |
+
+So a single Claude labeller over the whole pilot is roughly **$25 (R1 and P only) to $85 (with the large pools)**; the second labeller (Gemini via `agy`,
+billed in quota rather than dollars), the blind third pass, and the mutant arm add to that, and the human audit is owner time, not dollars. These
+figures are what the churn experiment lane's cost-versus-reward gate needs; they are estimates, not a budget.
+
+One practical finding: the labeller added a "Correction" paragraph **after** its JSON, changing the meaning of two labels in prose. The labels parser
+takes only the first JSON array, logs any trailing text verbatim in the labels header, and the prompt forbids commentary; a trailing correction is
+never applied silently.
+
 ## 5. What the pilot does not cover
 
 - Semantic families (`telemetry`, `llm_api`, `rce_funnel`, `exfiltration_camouflage`, `auth_middleware`, `state_mutation`): all ten pilot

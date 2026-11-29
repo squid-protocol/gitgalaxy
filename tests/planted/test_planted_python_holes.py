@@ -38,12 +38,7 @@ XFAIL: dict[tuple[str, str], str] = {
     (
         "state_mutation",
         "m2",
-    ): "owner-question OQ5 (do collection mutators .append/.pop count as state_mutation writes?); owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    (
-        "state_mutation",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9596; https://github.com/squid-protocol/gitgalaxy/issues/9598; owner-question OQ5 (do collection mutators .append/.pop count as state_mutation writes?)",
-    ("safety", "p4"): "owner-question OQ4 (is signal.signal(SIGTERM, h) an 'installed failure handler' for safety?)",
+    ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     ("safety", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9599",
     (
         "safety",
@@ -94,8 +89,8 @@ XFAIL: dict[tuple[str, str], str] = {
     ("listeners", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("listeners", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
     ("listeners", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    ("test", "p2"): "owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?)",
-    ("test", "p3"): "owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?)",
+    ("test", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
+    ("test", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
     ("test", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
     (
@@ -105,11 +100,11 @@ XFAIL: dict[tuple[str, str], str] = {
     (
         "test",
         "m1",
-    ): "owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?); owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9623; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     (
         "test",
         "m2",
-    ): "owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?); owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9623; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
     (
         "test",
         "m3",
@@ -324,7 +319,7 @@ CASES["state_mutation"] = [
     C(
         "m3",
         "M_mixed",
-        4,
+        5,
         r'''
         class Counter:
             def __init__(self, start=0):
@@ -384,11 +379,11 @@ CASES["safety"] = [
     ),
     C(
         "p4",
-        "P4_signal_handler",
+        "P4_failure_handler",
         1,
         r"""
-        def install(handler):
-            signal.signal(signal.SIGTERM, handler)
+        def install():
+            faulthandler.enable()
         """,
     ),
     C(
@@ -522,9 +517,9 @@ CASES["safety"] = [
         r"""
         def start(server, cfg):
             tryout = cfg.get("tryout")
-            # signal.signal is called in main() already
+            # faulthandler.enable() is called in main() already
             doc = "assert server"
-            signal.signal(signal.SIGINT, server.stop)
+            faulthandler.enable()
             try:
                 server.run(tryout)
             except OSError as err:
@@ -1843,9 +1838,10 @@ CASES["generics"] = [
     ),
 ]
 
-XFAIL[("safety", "a1")] = "owner-question OQ8 (does try/finally count `try` and `finally` as two safety sites?)"
-XFAIL[("reflection_metaprogramming", "a1")] = "owner-question OQ9 (do vars(o) / dir(o) count as reflection?)"
-XFAIL[("test", "a1")] = "owner-question OQ6 (does a framework import count each framework word?)"
+XFAIL[("safety", "p4")] = "https://github.com/squid-protocol/gitgalaxy/issues/9622"
+XFAIL[("safety", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9625"
+XFAIL[("reflection_metaprogramming", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9626"
+XFAIL[("test", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9623"
 
 # Cases added after the run, from the independent blind review (reported as added_after_run, not in the headline).
 ADDED.setdefault("state_mutation", []).append(

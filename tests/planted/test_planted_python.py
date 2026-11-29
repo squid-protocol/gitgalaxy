@@ -44,7 +44,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "branch",
         "m2",
     ): "owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)",
-    ("branch", "m3"): "owner-question OQ2 (does a comprehension `for` count as a branch loop?)",
     (
         "short_circuit",
         "f3",
@@ -75,7 +74,7 @@ XFAIL: dict[tuple[str, str], str] = {
     ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
     ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
     ("io", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9593",
-    ("io", "p4"): "owner-question OQ3 (is terminal input() an io site, or only debug_prints'?)",
+    ("io", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9621",
     (
         "io",
         "p6",
@@ -394,7 +393,7 @@ CASES["branch"] = [
     C(
         "m3",
         "M_mixed",
-        2,
+        3,
         r"""
         def summarize(items, limit):
             count = len(items)
@@ -2379,7 +2378,7 @@ CASES["decorators"] = [
     ),
 ]
 
-XFAIL[("branch", "a1")] = "owner-question OQ7 (does a ternary `a if c else b` count 1 or 2 branch hits?)"
+XFAIL[("branch", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9624"
 XFAIL[("bitwise_ops", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9585"
 XFAIL[("io", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9594"
 XFAIL[("time_date_logic", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9611"

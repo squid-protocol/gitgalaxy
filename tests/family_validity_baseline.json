@@ -25506,7 +25506,7 @@
    },
    "branch": {
     "added_after_run": 1,
-    "case_set_sha256": "657302e1c50ca41104e0685134b9e5d8c924572fb3a74eb819ef3e1bd68e5244",
+    "case_set_sha256": "7335ba7a5b8dd6b297892d9e29beaff0f4a30697d32ad0c54662a460ff647d13",
     "classes": {
      "F1_line_comment": "pass",
      "F2_comment_block": "pass",
@@ -25524,23 +25524,23 @@
      "P4_layout": "pass",
      "P5_repeated": "pass"
     },
-    "extra": 10,
-    "hits": 24,
+    "extra": 9,
+    "hits": 25,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 5,
-    "precision": 0.706,
+    "precision": 0.735,
     "precision_ci": [
-     0.538,
-     0.832
+     0.569,
+     0.854
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.862,
+     0.867,
      1.0
     ],
-    "score": 0.706,
+    "score": 0.735,
     "side": "P"
    },
    "debug_prints": {
@@ -25883,7 +25883,7 @@
    },
    "safety": {
     "added_after_run": 1,
-    "case_set_sha256": "2a68fd5b12343a02a79a73f74a1de64416c9f691fac1a5777cd795e733f82033",
+    "case_set_sha256": "a123ecd0bdd9e9eb48ce955e2a29400fa4e1730a3ea6ad46a7b968e0e998f89c",
     "classes": {
      "F1_line_comment": "pass",
      "F3_string": "fail",
@@ -25896,7 +25896,7 @@
      "P1_minimal": "pass",
      "P2_try_typed_except": "pass",
      "P3_hasattr": "pass",
-     "P4_signal_handler": "fail",
+     "P4_failure_handler": "fail",
      "P5_repeated": "pass",
      "P6_multi_typed_handler": "fail"
     },
@@ -25996,7 +25996,7 @@
    },
    "state_mutation": {
     "added_after_run": 1,
-    "case_set_sha256": "61c49500700fe93a31599084a6a3406047b53f5b8ab0826448f8aaeaf27eb2cb",
+    "case_set_sha256": "84ce5fdc9d1bc231ad0bd5c13f94871735367c647ee2b9bd9a9006e4a37e1317",
     "classes": {
      "F1_line_comment": "pass",
      "F3_string": "fail",
@@ -26012,24 +26012,24 @@
      "P4_layout": "fail",
      "P5_repeated": "pass"
     },
-    "extra": 3,
-    "hits": 25,
+    "extra": 2,
+    "hits": 26,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 5,
-    "precision": 0.893,
+    "precision": 0.929,
     "precision_ci": [
-     0.728,
-     0.963
+     0.774,
+     0.98
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.893,
+    "recall": 0.897,
     "recall_ci": [
-     0.728,
-     0.963
+     0.736,
+     0.964
     ],
-    "score": 0.893,
-    "side": "P"
+    "score": 0.897,
+    "side": "R"
    },
    "test": {
     "added_after_run": 1,

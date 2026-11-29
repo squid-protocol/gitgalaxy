@@ -113,11 +113,11 @@ def test_scala_comment_lookalikes_do_not_hide_code(branch: str, form: str, templ
     assert _hits("explicit_casts", template.format(S=_SNIPPETS[branch])) >= 1, f"hidden by {form}"
 
 
-# --- G6: a cast written inside a string literal counts today (#2535); recorded, not endorsed -------------------
-def test_scala_string_literal_content_counts_by_design():
+# --- G6: a cast written inside a string literal does not count; an interpolation hole is code ----------------
+def test_scala_string_literal_content_does_not_count_but_an_interpolation_hole_does():
     for snippet in _SNIPPETS.values():
-        assert _hits("explicit_casts", f'val s = "{snippet}"\n') >= 1
-        assert _hits("explicit_casts", f'val s = """\n{snippet}\n"""\n') >= 1
+        assert _hits("explicit_casts", f'val s = "{snippet}"\n') == 0
+        assert _hits("explicit_casts", f'val s = """\n{snippet}\n"""\n') == 0
     assert _hits("explicit_casts", 'val s = s"${raw.toInt}"\n') >= 1
 
 

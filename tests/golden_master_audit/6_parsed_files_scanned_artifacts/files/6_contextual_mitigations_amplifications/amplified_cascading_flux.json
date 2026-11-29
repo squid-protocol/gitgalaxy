@@ -163,13 +163,13 @@
       "c/cosmopolitan_intrin/countbits.c": "19 instances"
     },
     "c/cpython": {
-      "c/cpython/ceval.c": "252 instances",
-      "c/cpython/compile.c": "159 instances",
+      "c/cpython/ceval.c": "250 instances",
+      "c/cpython/compile.c": "157 instances",
       "c/cpython/dictobject.c": "571 instances",
       "c/cpython/frameobject.c": "139 instances",
       "c/cpython/gc.c": "126 instances",
       "c/cpython/object.c": "144 instances",
-      "c/cpython/typeobject.c": "765 instances"
+      "c/cpython/typeobject.c": "764 instances"
     },
     "c/doom": {
       "c/doom/d_main.c": "145 instances",
@@ -182,14 +182,14 @@
     },
     "c/micropython": {
       "c/micropython/compile.c": "241 instances",
-      "c/micropython/emitnative.c": "100 instances",
+      "c/micropython/emitnative.c": "96 instances",
       "c/micropython/gc.c": "112 instances",
       "c/micropython/objtype.c": "88 instances",
       "c/micropython/vfs.c": "41 instances",
       "c/micropython/vm.c": "93 instances"
     },
     "c/sqlite": {
-      "c/sqlite/lemon.c": "1622 instances",
+      "c/sqlite/lemon.c": "1616 instances",
       "c/sqlite/parse.y": "215 instances"
     },
     "cobol/CICS-Cobol": {
@@ -467,7 +467,7 @@
       "cobol/gnucobol/tutorial.cob": "16 instances"
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/codegen.c": "1482 instances",
+      "cobol/gnucobol_internals/codegen.c": "1454 instances",
       "cobol/gnucobol_internals/fileio.c": "1528 instances",
       "cobol/gnucobol_internals/numeric.c": "322 instances",
       "cobol/gnucobol_internals/parser.y": "1820 instances",
@@ -485,21 +485,21 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/__init__.py": "433 instances",
-      "cpp/NVDA/braille.py": "539 instances",
-      "cpp/NVDA/core.py": "64 instances",
+      "cpp/NVDA/braille.py": "532 instances",
+      "cpp/NVDA/core.py": "63 instances",
       "cpp/NVDA/ensureuv.ps1": "8 instances",
       "cpp/NVDA/espeak.py": "54 instances",
       "cpp/NVDA/inProcess.cpp": "12 instances",
       "cpp/NVDA/storage.cpp": "197 instances"
     },
     "cpp/godot": {
-      "cpp/godot/editor_node.cpp": "564 instances",
+      "cpp/godot/editor_node.cpp": "560 instances",
       "cpp/godot/editor_node.h": "1 instances",
       "cpp/godot/gdscript_vm.cpp": "357 instances",
-      "cpp/godot/main.cpp": "711 instances",
+      "cpp/godot/main.cpp": "549 instances",
       "cpp/godot/node.cpp": "377 instances",
       "cpp/godot/node.h": "6 instances",
-      "cpp/godot/object.cpp": "247 instances",
+      "cpp/godot/object.cpp": "246 instances",
       "cpp/godot/object.h": "11 instances",
       "cpp/godot/rendering_server_default.cpp": "21 instances",
       "cpp/godot/rendering_server_default.h": "2 instances",
@@ -507,7 +507,7 @@
       "cpp/godot/variant.h": "12 instances"
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": "210 instances",
+      "cpp/mlir/flatbuffer_export.cc": "209 instances",
       "cpp/mlir/glob_lit_test.bzl": "7 instances",
       "cpp/mlir/mlir_graph_optimization_pass.cc": "15 instances",
       "cpp/mlir/tf_tfl_translate.cc": "15 instances"
@@ -517,7 +517,7 @@
       "cpp/powertoys/ImageResizerExt.cpp": "2 instances",
       "cpp/powertoys/centralized_kb_hook.cpp": "17 instances",
       "cpp/powertoys/logger.cpp": "5 instances",
-      "cpp/powertoys/main.cpp": "18 instances"
+      "cpp/powertoys/main.cpp": "15 instances"
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "3 instances",
@@ -602,10 +602,10 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": "147 instances",
       "dart/flutter/events.dart": "1 instances",
-      "dart/flutter/framework.dart": "150 instances",
+      "dart/flutter/framework.dart": "141 instances",
       "dart/flutter/navigator.dart": "166 instances",
       "dart/flutter/object.dart": "341 instances",
-      "dart/flutter/semantics.dart": "299 instances",
+      "dart/flutter/semantics.dart": "300 instances",
       "dart/flutter/theme_data.dart": "109 instances"
     },
     "db2_sql/db2unit": {
@@ -617,8 +617,8 @@
       "dockerfile/moby/builder/dockerfile/containerbackend.go": "8 instances",
       "dockerfile/moby/builder/dockerfile/copy.go": "19 instances",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "6 instances",
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": "59 instances",
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "19 instances",
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": "56 instances",
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "17 instances",
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "3 instances",
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "6 instances",
       "dockerfile/moby/builder/dockerfile/evaluator.go": "11 instances",
@@ -701,7 +701,7 @@
       "fortran/wrf/module_initialize_real.F": "1820 instances",
       "fortran/wrf/module_physics_init.F": "455 instances",
       "fortran/wrf/module_sf_noahdrv.F": "725 instances",
-      "fortran/wrf/sourcetree.py": "51 instances",
+      "fortran/wrf/sourcetree.py": "50 instances",
       "fortran/wrf/wrf_timeseries.F": "200 instances"
     },
     "fortran/wrf_physics": {
@@ -722,19 +722,19 @@
     "go/core": {
       "go/core/main.go": "30 instances",
       "go/core/mgc.go": "89 instances",
-      "go/core/proc.go": "485 instances",
-      "go/core/server.go": "202 instances",
+      "go/core/proc.go": "479 instances",
+      "go/core/server.go": "200 instances",
       "go/core/syscall_linux.go": "106 instances",
-      "go/core/value.go": "153 instances"
+      "go/core/value.go": "151 instances"
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": "16 instances"
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": "31 instances",
+      "go/kubernetes/csi_plugin.go": "28 instances",
       "go/kubernetes/generic.go": "33 instances",
       "go/kubernetes/kubelet.go": "8 instances",
-      "go/kubernetes/proxier.go": "60 instances",
+      "go/kubernetes/proxier.go": "59 instances",
       "go/kubernetes/replica_set.go": "26 instances",
       "go/kubernetes/scheduler.go": "27 instances"
     },
@@ -746,6 +746,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "1 instances",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "4 instances",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "7 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "1 instances",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": "3 instances"
     },
     "groovy/flutter_android_gradle": {
@@ -791,7 +792,7 @@
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": "3 instances"
     },
     "groovy/jenkins_view_groovy": {
-      "groovy/jenkins_view_groovy/Jenkinsfile": "21 instances",
+      "groovy/jenkins_view_groovy/Jenkinsfile": "6 instances",
       "groovy/jenkins_view_groovy/jenkins_model_ArtifactManagerConfiguration_config.groovy": "1 instances"
     },
     "groovy/kotlin_build_gradle": {
@@ -860,8 +861,8 @@
       "html/threejs_shader_examples/webgl_custom_attributes.html": "8 instances"
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": "7 instances",
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "10 instances"
+      "html/vscode_webviews/github_auth_media_index.html": "4 instances",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "9 instances"
     },
     "java/flutter_android_editing_tests": {
       "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "14 instances"
@@ -887,7 +888,7 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": "1 instances"
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": "108 instances",
+      "javascript/jquery/ajax.js": "107 instances",
       "javascript/jquery/buildFragment.js": "23 instances",
       "javascript/jquery/core.js": "41 instances",
       "javascript/jquery/css.js": "49 instances",
@@ -898,7 +899,6 @@
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": "1 instances",
       "javascript/node_tls_security_tests/test-https-host-headers.js": "1 instances",
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "2 instances",
       "javascript/node_tls_security_tests/test-tls-psk-server.js": "4 instances"
     },
     "javascript/react": {
@@ -906,10 +906,10 @@
       "javascript/react/ReactFiberBeginWork.js": "225 instances",
       "javascript/react/ReactFiberWorkLoop.js": "308 instances",
       "javascript/react/ReactFlightServer.js": "413 instances",
-      "javascript/react/build.js": "15 instances"
+      "javascript/react/build.js": "14 instances"
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": "11 instances"
+      "javascript/react_error_codes/extract-errors.js": "7 instances"
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": "71 instances",
@@ -1237,23 +1237,23 @@
       "php/magento2/Application.php": "4 instances",
       "php/magento2/Http.php": "9 instances",
       "php/magento2/Interceptor.php": "15 instances",
-      "php/magento2/Mysql.php": "502 instances",
+      "php/magento2/Mysql.php": "501 instances",
       "php/magento2/ObjectManager.php": "3 instances"
     },
     "php/symfony": {
-      "php/symfony/Application.php": "209 instances",
+      "php/symfony/Application.php": "207 instances",
       "php/symfony/ContainerBuilder.php": "187 instances",
       "php/symfony/EventDispatcher.php": "29 instances",
       "php/symfony/HttpKernel.php": "32 instances",
       "php/symfony/Parser.php": "50 instances",
-      "php/symfony/Request.php": "270 instances",
+      "php/symfony/Request.php": "268 instances",
       "php/symfony/Router.php": "27 instances"
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": "2 instances",
-      "php/wordpress/class-wp-query.php": "786 instances",
-      "php/wordpress/formatting.php": "707 instances",
-      "php/wordpress/functions.php": "904 instances",
+      "php/wordpress/class-wp-query.php": "779 instances",
+      "php/wordpress/formatting.php": "697 instances",
+      "php/wordpress/functions.php": "903 instances",
       "php/wordpress/plugin.php": "64 instances",
       "php/wordpress/wp-login.php": "144 instances",
       "php/wordpress/wp-settings.php": "15 instances"
@@ -1387,24 +1387,18 @@
       "powershell/runtime/processrc.ps1": "21 instances"
     },
     "python/airflow": {
-      "python/airflow/dag.py": "53 instances",
-      "python/airflow/s3.py": "168 instances",
-      "python/airflow/scheduler_job_runner.py": "208 instances"
+      "python/airflow/dag.py": "51 instances",
+      "python/airflow/s3.py": "167 instances",
+      "python/airflow/scheduler_job_runner.py": "200 instances"
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "2 instances",
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "14 instances",
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "4 instances"
     },
-    "python/airflow_opsgenie_tests": {
-      "python/airflow_opsgenie_tests/test_opsgenie.py": "1 instances"
-    },
     "python/cython": {
       "python/cython/MemoryView.pyx": "173 instances",
-      "python/cython/Nodes.py": "1474 instances"
-    },
-    "python/django_db_tests": {
-      "python/django_db_tests/test_utils.py": "1 instances"
+      "python/cython/Nodes.py": "1460 instances"
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": "17 instances",
@@ -1415,7 +1409,7 @@
       "python/fastapi/fastapi/params.py": "18 instances",
       "python/fastapi/fastapi/routing.py": "139 instances",
       "python/fastapi/fastapi/sse.py": "8 instances",
-      "python/fastapi/fastapi/utils.py": "5 instances"
+      "python/fastapi/fastapi/utils.py": "4 instances"
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/test_custom_middleware_exception.py": "5 instances",
@@ -1465,9 +1459,9 @@
     "python/numpy": {
       "python/numpy/_linalg.py": "201 instances",
       "python/numpy/cfuncs.py": "35 instances",
-      "python/numpy/core.py": "793 instances",
-      "python/numpy/crackfortran.py": "997 instances",
-      "python/numpy/func2subr.py": "84 instances",
+      "python/numpy/core.py": "790 instances",
+      "python/numpy/crackfortran.py": "993 instances",
+      "python/numpy/func2subr.py": "83 instances",
       "python/numpy/genapi.py": "103 instances",
       "python/numpy/generate_numpy_api.py": "22 instances",
       "python/numpy/generate_ufunc_api.py": "15 instances",
@@ -1488,9 +1482,9 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": "118 instances",
-      "python/twisted/http.py": "245 instances",
+      "python/twisted/http.py": "244 instances",
       "python/twisted/reflect.py": "35 instances",
-      "python/twisted/transport.py": "128 instances"
+      "python/twisted/transport.py": "127 instances"
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": "3 instances",
@@ -1860,7 +1854,7 @@
     },
     "swift/alamofire": {
       "swift/alamofire/Alamofire.podspec": "7 instances",
-      "swift/alamofire/ParameterEncoder.swift": "4 instances",
+      "swift/alamofire/ParameterEncoder.swift": "3 instances",
       "swift/alamofire/Request.swift": "37 instances",
       "swift/alamofire/Session.swift": "11 instances"
     },
@@ -1875,8 +1869,8 @@
       "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": "4 instances"
     },
     "swift/swift_argument_parser": {
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "10 instances",
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "9 instances",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "9 instances",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "8 instances",
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "13 instances",
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "2 instances",
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "6 instances",
@@ -1895,7 +1889,7 @@
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": "8 instances",
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "28 instances",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "25 instances",
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "2 instances",
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "9 instances",
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "1 instances",
@@ -1968,15 +1962,15 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/binder.ts": "202 instances",
-      "typescript/typescript_compiler/checker.ts": "2321 instances",
+      "typescript/typescript_compiler/checker.ts": "2322 instances",
       "typescript/typescript_compiler/emitter.ts": "156 instances",
       "typescript/typescript_compiler/parser.ts": "388 instances"
     },
     "typescript/vscode": {
       "typescript/vscode/async.ts": "115 instances",
-      "typescript/vscode/codeEditorWidget.ts": "60 instances",
+      "typescript/vscode/codeEditorWidget.ts": "58 instances",
       "typescript/vscode/extHost.api.impl.ts": "24 instances",
-      "typescript/vscode/gulpfile.vscode.ts": "40 instances",
+      "typescript/vscode/gulpfile.vscode.ts": "30 instances",
       "typescript/vscode/instantiationService.ts": "36 instances",
       "typescript/vscode/ipc.ts": "62 instances",
       "typescript/vscode/lifecycle.ts": "44 instances",
@@ -2059,7 +2053,7 @@
       "zig/zig/InternPool.zig": "178 instances",
       "zig/zig/Sema.zig": "630 instances",
       "zig/zig/Type.zig": "31 instances",
-      "zig/zig/Zcu.zig": "59 instances",
+      "zig/zig/Zcu.zig": "54 instances",
       "zig/zig/main.zig": "561 instances"
     },
     "zig/zls": {

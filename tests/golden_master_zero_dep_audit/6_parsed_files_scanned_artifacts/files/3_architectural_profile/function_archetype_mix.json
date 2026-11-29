@@ -3752,11 +3752,11 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": {},
       "cobol/gnucobol_internals/codegen.c": {
-        "C Struct Operations": 42,
-        "Compute Cores": 25,
+        "C Struct Operations": 41,
+        "Compute Cores": 26,
         "Encapsulated Accessors": 23,
-        "I/O & Config Routines": 9,
-        "Many-Argument Workhorses": 36,
+        "I/O & Config Routines": 10,
+        "Many-Argument Workhorses": 35,
         "Stateful Encapsulated Methods": 67
       },
       "cobol/gnucobol_internals/fileio.c": {
@@ -3847,15 +3847,15 @@
         "Type Conversions": 1
       },
       "cpp/NVDA/braille.py": {
-        "Compute Cores": 21,
+        "Compute Cores": 19,
         "Defensive Guards": 17,
-        "Encapsulated Accessors": 46,
+        "Encapsulated Accessors": 48,
         "Generic / Templated Code": 7,
         "I/O & Config Routines": 2,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 6,
-        "Parameter Forwarders": 21,
-        "Stateful Encapsulated Methods": 47,
+        "Parameter Forwarders": 23,
+        "Stateful Encapsulated Methods": 45,
         "Type Conversions": 1
       },
       "cpp/NVDA/contributors.txt": {},
@@ -4551,9 +4551,9 @@
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": {
         "Compute Cores": 5,
-        "Defensive Guards": 3,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 5,
-        "Generic / Templated Code": 8,
+        "Generic / Templated Code": 10,
         "I/O & Config Routines": 4,
         "Interface Declarations": 1,
         "State Mutators": 3,
@@ -4764,13 +4764,13 @@
         "Annotated & Test Methods": 29,
         "Callbacks & Closures": 2,
         "Compute Cores": 9,
-        "Defensive Guards": 57,
+        "Defensive Guards": 56,
         "Encapsulated Accessors": 46,
         "Generic / Templated Code": 2,
         "I/O & Config Routines": 18,
         "Interface Declarations": 12,
         "Many-Argument Workhorses": 8,
-        "State Mutators": 21,
+        "State Mutators": 22,
         "Stateful Encapsulated Methods": 40
       },
       "dart/flutter/events.dart": {
@@ -4788,21 +4788,21 @@
       "dart/flutter/framework.dart": {
         "Annotated & Test Methods": 51,
         "Callbacks & Closures": 3,
-        "Defensive Guards": 100,
+        "Defensive Guards": 98,
         "Encapsulated Accessors": 48,
         "Generic / Templated Code": 24,
-        "I/O & Config Routines": 5,
+        "I/O & Config Routines": 6,
         "Interface Declarations": 7,
-        "Many-Argument Workhorses": 3,
+        "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 2,
         "State Mutators": 46,
         "Stateful Encapsulated Methods": 34,
         "Type Conversions": 2
       },
       "dart/flutter/navigator.dart": {
-        "Annotated & Test Methods": 21,
+        "Annotated & Test Methods": 22,
         "Callbacks & Closures": 1,
-        "Defensive Guards": 91,
+        "Defensive Guards": 90,
         "Encapsulated Accessors": 31,
         "Generic / Templated Code": 38,
         "I/O & Config Routines": 6,
@@ -4817,25 +4817,25 @@
         "Annotated & Test Methods": 17,
         "Callbacks & Closures": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 96,
+        "Defensive Guards": 94,
         "Encapsulated Accessors": 56,
         "Generic / Templated Code": 7,
-        "I/O & Config Routines": 19,
+        "I/O & Config Routines": 20,
         "Interface Declarations": 21,
         "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 8,
         "State Mutators": 32,
-        "Stateful Encapsulated Methods": 29,
+        "Stateful Encapsulated Methods": 30,
         "Type Conversions": 1
       },
       "dart/flutter/semantics.dart": {
         "Annotated & Test Methods": 22,
         "Callbacks & Closures": 1,
         "Compute Cores": 8,
-        "Defensive Guards": 179,
+        "Defensive Guards": 178,
         "Encapsulated Accessors": 22,
         "Generic / Templated Code": 9,
-        "I/O & Config Routines": 8,
+        "I/O & Config Routines": 9,
         "Interface Declarations": 73,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 3,
@@ -4962,7 +4962,7 @@
         "Type Conversions": 1
       },
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": {
-        "I/O & Config Routines": 1
+        "Compute Cores": 1
       },
       "dockerfile/moby/builder/dockerfile/evaluator.go": {
         "Compute Cores": 3,
@@ -6029,9 +6029,9 @@
         "Generic / Templated Code": 9,
         "I/O & Config Routines": 14,
         "Interface Declarations": 31,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 24,
-        "State Mutators": 21,
+        "State Mutators": 22,
         "Type Conversions": 25
       }
     },
@@ -6389,8 +6389,7 @@
         "I/O & Config Routines": 1
       },
       "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": {
-        "Annotated & Test Methods": 1,
-        "Interface Declarations": 3
+        "Interface Declarations": 4
       },
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": {
         "State Mutators": 3
@@ -6718,19 +6717,19 @@
       },
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": {
         "Annotated & Test Methods": 1,
-        "Callbacks & Closures": 2,
         "Generic / Templated Code": 4,
         "Interface Declarations": 2,
-        "Parameter Forwarders": 1,
+        "Parameter Forwarders": 3,
         "State Mutators": 6,
         "Stateful Encapsulated Methods": 2
       },
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": {
         "Annotated & Test Methods": 17,
-        "Callbacks & Closures": 6,
+        "Callbacks & Closures": 4,
         "Encapsulated Accessors": 2,
         "Generic / Templated Code": 4,
-        "Interface Declarations": 5,
+        "Interface Declarations": 6,
+        "Parameter Forwarders": 1,
         "State Mutators": 13,
         "Stateful Encapsulated Methods": 1,
         "Type Conversions": 1
@@ -6804,8 +6803,7 @@
       },
       "groovy/spock_smoke_specs/FeatureMethods.groovy": {
         "Annotated & Test Methods": 1,
-        "I/O & Config Routines": 1,
-        "Interface Declarations": 4
+        "Interface Declarations": 5
       },
       "groovy/spock_smoke_specs/FinalFields.groovy": {
         "Annotated & Test Methods": 3,
@@ -7416,7 +7414,7 @@
       "html/cesium_sandcastle/LICENSE.md": {},
       "html/cesium_sandcastle/bucket.html": {},
       "html/cesium_sandcastle/gallery_cylinders_and_cones.html": {
-        "I/O & Config Routines": 1
+        "State Mutators": 1
       }
     },
     "html/cpython_jinja": {
@@ -8717,7 +8715,8 @@
         "Type Conversions": 1
       },
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": {
-        "Annotated & Test Methods": 3
+        "Annotated & Test Methods": 2,
+        "I/O & Config Routines": 1
       },
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": {
         "Annotated & Test Methods": 1
@@ -10308,11 +10307,11 @@
       "objective-c/worldwideweb/HyperText.m": {
         "Compute Cores": 9,
         "Generic / Templated Code": 1,
-        "I/O & Config Routines": 15,
+        "I/O & Config Routines": 14,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2,
-        "Type Conversions": 23
+        "Type Conversions": 24
       },
       "objective-c/worldwideweb/TcpAccess.m": {
         "Interface Declarations": 1,
@@ -10837,13 +10836,12 @@
       },
       "php/wordpress/functions.php": {
         "Annotated & Test Methods": 1,
-        "Compute Cores": 49,
-        "Defensive Guards": 27,
-        "I/O & Config Routines": 47,
+        "Compute Cores": 50,
+        "Defensive Guards": 26,
+        "I/O & Config Routines": 48,
         "Interface Declarations": 18,
         "Many-Argument Workhorses": 49,
         "Parameter Forwarders": 12,
-        "Stateful Encapsulated Methods": 1,
         "Type Conversions": 10
       },
       "php/wordpress/license.txt": {},
@@ -11431,13 +11429,12 @@
       },
       "python/cython/Nodes.py": {
         "Annotated & Test Methods": 6,
-        "Compute Cores": 154,
+        "Compute Cores": 152,
         "Defensive Guards": 28,
         "Encapsulated Accessors": 9,
-        "Generic / Templated Code": 4,
         "Interface Declarations": 3,
-        "Many-Argument Workhorses": 58,
-        "Parameter Forwarders": 206,
+        "Many-Argument Workhorses": 60,
+        "Parameter Forwarders": 210,
         "Stateful Encapsulated Methods": 7,
         "Type Conversions": 3
       }
@@ -11509,18 +11506,16 @@
         "Generic / Templated Code": 2
       },
       "python/fastapi/fastapi/routing.py": {
-        "Compute Cores": 1,
         "Defensive Guards": 2,
         "Encapsulated Accessors": 8,
-        "Generic / Templated Code": 25,
+        "Generic / Templated Code": 26,
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 17,
         "Stateful Encapsulated Methods": 11
       },
       "python/fastapi/fastapi/sse.py": {
-        "Encapsulated Accessors": 1,
-        "Many-Argument Workhorses": 1,
-        "Stateful Encapsulated Methods": 1
+        "Encapsulated Accessors": 2,
+        "Many-Argument Workhorses": 1
       },
       "python/fastapi/fastapi/staticfiles.py": {},
       "python/fastapi/fastapi/templating.py": {},
@@ -11644,8 +11639,8 @@
         "Defensive Guards": 3
       },
       "python/fastapi/tests/test_datastructures.py": {
-        "Annotated & Test Methods": 2,
-        "Defensive Guards": 4
+        "Annotated & Test Methods": 3,
+        "Defensive Guards": 3
       },
       "python/fastapi/tests/test_datetime_custom_encoder.py": {
         "Annotated & Test Methods": 3
@@ -12096,9 +12091,9 @@
         "Parameter Forwarders": 1
       },
       "python/fastapi/tests/test_response_model_as_return_annotation.py": {
-        "Annotated & Test Methods": 36,
+        "Annotated & Test Methods": 37,
         "Defensive Guards": 30,
-        "Generic / Templated Code": 2,
+        "Generic / Templated Code": 1,
         "I/O & Config Routines": 1,
         "Type Conversions": 6
       },
@@ -12587,13 +12582,13 @@
       },
       "python/numpy/core.py": {
         "Annotated & Test Methods": 9,
-        "Compute Cores": 29,
+        "Compute Cores": 25,
         "Defensive Guards": 14,
-        "Encapsulated Accessors": 13,
+        "Encapsulated Accessors": 14,
         "I/O & Config Routines": 15,
         "Many-Argument Workhorses": 84,
-        "Parameter Forwarders": 61,
-        "Stateful Encapsulated Methods": 36,
+        "Parameter Forwarders": 65,
+        "Stateful Encapsulated Methods": 35,
         "Type Conversions": 7
       },
       "python/numpy/crackfortran.py": {
@@ -12702,8 +12697,7 @@
         "Parameter Forwarders": 1
       },
       "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": {
-        "Compute Cores": 1,
-        "Generic / Templated Code": 1,
+        "Compute Cores": 2,
         "Parameter Forwarders": 1,
         "Type Conversions": 1
       }
@@ -13346,8 +13340,8 @@
         "Interface Declarations": 1
       },
       "rust/holylang/parser.rs": {
-        "Compute Cores": 9,
-        "Defensive Guards": 2,
+        "Compute Cores": 10,
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 3
       },
       "rust/holylang/semantic.rs": {
@@ -13356,8 +13350,7 @@
         "Many-Argument Workhorses": 4
       },
       "rust/holylang/transpiler.rs": {
-        "Compute Cores": 3,
-        "Defensive Guards": 1,
+        "Compute Cores": 4,
         "Parameter Forwarders": 1,
         "State Mutators": 2
       }
@@ -13379,15 +13372,14 @@
       },
       "rust/serde/serde_core_macros.rs": {},
       "rust/serde/serde_derive_de.rs": {
-        "Annotated & Test Methods": 1,
         "Callbacks & Closures": 2,
         "Compute Cores": 3,
-        "Defensive Guards": 7,
+        "Defensive Guards": 8,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 9,
+        "Generic / Templated Code": 7,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 4,
-        "State Mutators": 7
+        "State Mutators": 9
       },
       "rust/serde/serde_internals_ast.rs": {
         "Callbacks & Closures": 1,
@@ -13475,7 +13467,8 @@
         "Annotated & Test Methods": 11,
         "Callbacks & Closures": 2,
         "Compute Cores": 3,
-        "Generic / Templated Code": 17,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 16,
         "Parameter Forwarders": 10,
         "State Mutators": 2
       },
@@ -13558,11 +13551,11 @@
         "Annotated & Test Methods": 6,
         "Compute Cores": 6,
         "Defensive Guards": 1,
-        "Generic / Templated Code": 22,
+        "Generic / Templated Code": 21,
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 51,
-        "State Mutators": 16,
+        "State Mutators": 17,
         "Stateful Encapsulated Methods": 1,
         "Type Conversions": 5
       },
@@ -13653,10 +13646,10 @@
       },
       "scala/kafka/KafkaApis.scala": {
         "Callbacks & Closures": 32,
-        "Compute Cores": 21,
+        "Compute Cores": 22,
         "Encapsulated Accessors": 9,
         "Generic / Templated Code": 29,
-        "Many-Argument Workhorses": 15,
+        "Many-Argument Workhorses": 14,
         "Parameter Forwarders": 5,
         "State Mutators": 16,
         "Stateful Encapsulated Methods": 9
@@ -13703,13 +13696,13 @@
       },
       "scala/kafka/SocketServer.scala": {
         "Callbacks & Closures": 9,
-        "Compute Cores": 4,
+        "Compute Cores": 5,
         "Encapsulated Accessors": 33,
         "Generic / Templated Code": 11,
         "I/O & Config Routines": 5,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 2,
-        "State Mutators": 20,
+        "State Mutators": 19,
         "Stateful Encapsulated Methods": 19,
         "Type Conversions": 1
       }
@@ -15217,8 +15210,7 @@
       "typescript/assemblyscript/package.json": {},
       "typescript/assemblyscript/parser.ts": {
         "Compute Cores": 31,
-        "Defensive Guards": 1,
-        "Interface Declarations": 1,
+        "Interface Declarations": 2,
         "Many-Argument Workhorses": 19,
         "Parameter Forwarders": 4,
         "State Mutators": 2,
@@ -15329,8 +15321,9 @@
       "typescript/playwright/dispatcher.ts": {
         "Callbacks & Closures": 4,
         "Compute Cores": 2,
-        "Defensive Guards": 4,
+        "Defensive Guards": 3,
         "Encapsulated Accessors": 5,
+        "Generic / Templated Code": 1,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2,
@@ -15340,17 +15333,17 @@
       },
       "typescript/playwright/frames.ts": {
         "Callbacks & Closures": 41,
-        "Compute Cores": 20,
-        "Defensive Guards": 15,
+        "Compute Cores": 21,
+        "Defensive Guards": 12,
         "Encapsulated Accessors": 7,
-        "Generic / Templated Code": 6,
+        "Generic / Templated Code": 7,
         "I/O & Config Routines": 1,
         "Interface Declarations": 12,
         "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 16,
         "State Mutators": 20,
         "Stateful Encapsulated Methods": 12,
-        "Type Conversions": 2
+        "Type Conversions": 3
       },
       "typescript/playwright/protocol.ts": {}
     },
@@ -15370,40 +15363,39 @@
       },
       "typescript/typescript_compiler/checker.ts": {
         "Callbacks & Closures": 171,
-        "Compute Cores": 1023,
-        "Defensive Guards": 163,
-        "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 48,
+        "Compute Cores": 1030,
+        "Defensive Guards": 162,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 44,
         "I/O & Config Routines": 26,
         "Interface Declarations": 41,
         "Many-Argument Workhorses": 254,
         "Parameter Forwarders": 476,
         "State Mutators": 108,
-        "Stateful Encapsulated Methods": 1,
         "Type Conversions": 317
       },
       "typescript/typescript_compiler/emitter.ts": {
         "Callbacks & Closures": 7,
         "Compute Cores": 73,
-        "Defensive Guards": 15,
-        "Generic / Templated Code": 29,
+        "Defensive Guards": 14,
+        "Generic / Templated Code": 28,
         "I/O & Config Routines": 9,
         "Interface Declarations": 8,
         "Many-Argument Workhorses": 32,
-        "Parameter Forwarders": 66,
-        "State Mutators": 183,
+        "Parameter Forwarders": 67,
+        "State Mutators": 184,
         "Type Conversions": 7
       },
       "typescript/typescript_compiler/package.json": {},
       "typescript/typescript_compiler/parser.ts": {
         "Callbacks & Closures": 19,
-        "Compute Cores": 111,
+        "Compute Cores": 110,
         "Defensive Guards": 3,
         "Generic / Templated Code": 214,
         "I/O & Config Routines": 61,
         "Interface Declarations": 150,
         "Many-Argument Workhorses": 50,
-        "Parameter Forwarders": 55,
+        "Parameter Forwarders": 56,
         "State Mutators": 21,
         "Type Conversions": 31
       },
@@ -15423,13 +15415,13 @@
       "typescript/vscode/LICENSE.txt": {},
       "typescript/vscode/async.ts": {
         "Callbacks & Closures": 36,
-        "Compute Cores": 5,
-        "Defensive Guards": 31,
+        "Compute Cores": 6,
+        "Defensive Guards": 28,
         "Encapsulated Accessors": 24,
         "Generic / Templated Code": 66,
         "I/O & Config Routines": 8,
-        "Interface Declarations": 53,
-        "Parameter Forwarders": 17,
+        "Interface Declarations": 54,
+        "Parameter Forwarders": 18,
         "State Mutators": 9,
         "Stateful Encapsulated Methods": 7,
         "Type Conversions": 1
@@ -15451,13 +15443,13 @@
       "typescript/vscode/eslint.config.js": {},
       "typescript/vscode/extHost.api.impl.ts": {
         "Callbacks & Closures": 6,
-        "Compute Cores": 106,
-        "Defensive Guards": 15,
+        "Compute Cores": 107,
+        "Defensive Guards": 13,
         "Generic / Templated Code": 13,
         "I/O & Config Routines": 1,
         "Interface Declarations": 87,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 129,
+        "Parameter Forwarders": 130,
         "State Mutators": 7
       },
       "typescript/vscode/gulpfile.vscode.ts": {
@@ -15470,9 +15462,9 @@
       },
       "typescript/vscode/instantiationService.ts": {
         "Compute Cores": 4,
-        "Defensive Guards": 5,
+        "Defensive Guards": 4,
         "Encapsulated Accessors": 3,
-        "Generic / Templated Code": 2,
+        "Generic / Templated Code": 3,
         "I/O & Config Routines": 2,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 2,
@@ -15886,11 +15878,10 @@
       },
       "zig/mach/win32.zig": {
         "Compute Cores": 1,
-        "Generic / Templated Code": 2,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 35,
         "State Mutators": 49,
-        "Type Conversions": 93
+        "Type Conversions": 95
       }
     },
     "zig/tigerbeetle": {
@@ -15978,22 +15969,22 @@
       "zig/zig/InternPool.zig": {
         "Compute Cores": 39,
         "Defensive Guards": 55,
-        "Generic / Templated Code": 11,
+        "Generic / Templated Code": 9,
         "I/O & Config Routines": 2,
-        "Many-Argument Workhorses": 49,
+        "Many-Argument Workhorses": 50,
         "Parameter Forwarders": 177,
         "State Mutators": 22,
-        "Type Conversions": 82
+        "Type Conversions": 83
       },
       "zig/zig/Sema.zig": {
-        "Compute Cores": 15,
-        "Defensive Guards": 351,
-        "Generic / Templated Code": 15,
+        "Compute Cores": 17,
+        "Defensive Guards": 354,
+        "Generic / Templated Code": 7,
         "I/O & Config Routines": 2,
-        "Many-Argument Workhorses": 250,
-        "Parameter Forwarders": 48,
+        "Many-Argument Workhorses": 253,
+        "Parameter Forwarders": 50,
         "State Mutators": 7,
-        "Type Conversions": 11
+        "Type Conversions": 9
       },
       "zig/zig/Type.zig": {
         "Compute Cores": 31,
@@ -16059,9 +16050,9 @@
       "zig/zls/analysis.zig": {
         "Compute Cores": 7,
         "Defensive Guards": 127,
-        "Generic / Templated Code": 7,
+        "Generic / Templated Code": 6,
         "Many-Argument Workhorses": 16,
-        "Parameter Forwarders": 37,
+        "Parameter Forwarders": 38,
         "State Mutators": 3
       },
       "zig/zls/ast.zig": {

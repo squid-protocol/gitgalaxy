@@ -1810,7 +1810,7 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0,
-      "groovy/godot_android_gradle/java_app_build.gradle": 8,
+      "groovy/godot_android_gradle/java_app_build.gradle": 2,
       "groovy/godot_android_gradle/java_app_settings.gradle": 0,
       "groovy/godot_android_gradle/java_editor_build.gradle": 6,
       "groovy/godot_android_gradle/java_lib_build.gradle": 5,
@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 15,
-      "groovy/gradle/DefaultProject.java": 36,
+      "groovy/gradle/DefaultProject.java": 34,
       "groovy/gradle/DefaultTask.java": 1
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -1879,12 +1879,12 @@
     },
     "groovy/gradle_integtest_specs": {
       "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_plugins_HelpTasksPluginIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": 1,
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 1,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": 0,
@@ -1893,7 +1893,7 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": 2,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": 1,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": 0,
@@ -2033,7 +2033,7 @@
       "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": 0
     },
     "groovy/spock_smoke_specs": {
-      "groovy/spock_smoke_specs/AccessingOldValues.groovy": 2,
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": 0,
       "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": 0,
       "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": 0,
       "groovy/spock_smoke_specs/Blocks.groovy": 0,
@@ -2274,7 +2274,7 @@
       "html/cesium_sandcastle/HelloWorld.html": 1,
       "html/cesium_sandcastle/LICENSE.md": 0,
       "html/cesium_sandcastle/bucket.html": 0,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 1
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 0
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0,
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 1
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 26,
-      "java/springboot/Binder.java": 63,
+      "java/springboot/AutoConfigurationImportSelector.java": 24,
+      "java/springboot/Binder.java": 53,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 15,
       "java/springboot/ServletWebServerApplicationContext.java": 8,
-      "java/springboot/SpringApplication.java": 81,
-      "java/springboot/WebMvcAutoConfiguration.java": 34
+      "java/springboot/SpringApplication.java": 73,
+      "java/springboot/WebMvcAutoConfiguration.java": 29
     },
     "javascript": {
       "javascript/SOURCES.md": 0
@@ -2397,19 +2397,19 @@
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 2,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 1,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
       "javascript/node_tls_security_tests/test-tls-psk-server.js": 0,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 3
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 13,
-      "javascript/react/ReactFiberWorkLoop.js": 51,
-      "javascript/react/ReactFlightServer.js": 142,
+      "javascript/react/ReactFiberBeginWork.js": 10,
+      "javascript/react/ReactFiberWorkLoop.js": 48,
+      "javascript/react/ReactFlightServer.js": 133,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 4
     },
@@ -2423,7 +2423,7 @@
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,
-      "javascript/threejs/WebGLRenderer.js": 1
+      "javascript/threejs/WebGLRenderer.js": 0
     },
     "jcl": {
       "jcl/SOURCES.md": 0
@@ -2700,8 +2700,8 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 5,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 8,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 6,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 4,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 3,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 0
     },
     "kotlin/spring_boot_kotlin": {
@@ -2714,7 +2714,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 2,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 4,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 3,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 2,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 15,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 0,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 0,
@@ -3284,7 +3284,7 @@
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 2,
-      "php/laravel_core/BladeCompiler.php": 11,
+      "php/laravel_core/BladeCompiler.php": 4,
       "php/laravel_core/Collection.php": 4,
       "php/laravel_core/Container.php": 2,
       "php/laravel_core/Facade.php": 0,
@@ -3303,15 +3303,15 @@
       "php/magento2/Http.php": 1,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 59,
+      "php/magento2/Mysql.php": 45,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
-      "php/symfony/Application.php": 8,
-      "php/symfony/ContainerBuilder.php": 2,
+      "php/symfony/Application.php": 5,
+      "php/symfony/ContainerBuilder.php": 0,
       "php/symfony/EventDispatcher.php": 2,
       "php/symfony/HttpKernel.php": 0,
-      "php/symfony/Parser.php": 3,
+      "php/symfony/Parser.php": 1,
       "php/symfony/Request.php": 9,
       "php/symfony/Router.php": 0
     },
@@ -3320,9 +3320,9 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 21,
-      "php/wordpress/formatting.php": 3,
-      "php/wordpress/functions.php": 20,
+      "php/wordpress/class-wp-query.php": 19,
+      "php/wordpress/formatting.php": 1,
+      "php/wordpress/functions.php": 16,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 1,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 1,
       "python/cython/MemoryView.pyx": 7,
-      "python/cython/Nodes.py": 77
+      "python/cython/Nodes.py": 74
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3615,7 +3615,7 @@
       "python/fastapi/fastapi/params.py": 58,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 3,
-      "python/fastapi/fastapi/routing.py": 106,
+      "python/fastapi/fastapi/routing.py": 105,
       "python/fastapi/fastapi/sse.py": 4,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3898,8 +3898,8 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 2
     },
     "python/twisted": {
-      "python/twisted/defer.py": 74,
-      "python/twisted/http.py": 21,
+      "python/twisted/defer.py": 68,
+      "python/twisted/http.py": 18,
       "python/twisted/reflect.py": 10,
       "python/twisted/transport.py": 10
     },
@@ -4166,9 +4166,9 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0,
-      "scala/kafka/KafkaApis.scala": 89,
+      "scala/kafka/KafkaApis.scala": 87,
       "scala/kafka/KafkaRaftManager.scala": 5,
-      "scala/kafka/LogManager.scala": 46,
+      "scala/kafka/LogManager.scala": 45,
       "scala/kafka/Partition.scala": 15,
       "scala/kafka/ReplicaManager.scala": 32,
       "scala/kafka/SocketServer.scala": 43
@@ -4541,7 +4541,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 2
+      "sql/baseline/schema.php": 0
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4853,7 +4853,7 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 1
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 11,
@@ -4879,13 +4879,13 @@
       "typescript/playwright/connection.ts": 13,
       "typescript/playwright/crConnection.ts": 9,
       "typescript/playwright/dispatcher.ts": 25,
-      "typescript/playwright/frames.ts": 64,
+      "typescript/playwright/frames.ts": 63,
       "typescript/playwright/protocol.ts": 2
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 53,
-      "typescript/typescript_compiler/checker.ts": 399,
+      "typescript/typescript_compiler/checker.ts": 391,
       "typescript/typescript_compiler/emitter.ts": 26,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 29,
@@ -4895,9 +4895,9 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 36,
       "typescript/vscode/codeEditorWidget.ts": 2,
-      "typescript/vscode/eslint.config.js": 70,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 43,
-      "typescript/vscode/gulpfile.vscode.ts": 6,
+      "typescript/vscode/gulpfile.vscode.ts": 5,
       "typescript/vscode/instantiationService.ts": 27,
       "typescript/vscode/ipc.ts": 41,
       "typescript/vscode/lifecycle.ts": 15,
@@ -5090,12 +5090,12 @@
       "zig/tigerbeetle/state_machine.zig": 81
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 257,
+      "zig/zig/Compilation.zig": 255,
       "zig/zig/InternPool.zig": 547,
-      "zig/zig/Sema.zig": 829,
-      "zig/zig/Type.zig": 157,
+      "zig/zig/Sema.zig": 788,
+      "zig/zig/Type.zig": 156,
       "zig/zig/Zcu.zig": 149,
-      "zig/zig/main.zig": 110
+      "zig/zig/main.zig": 94
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0
@@ -5104,7 +5104,7 @@
       "zig/zls/DocumentScope.zig": 45,
       "zig/zls/DocumentStore.zig": 37,
       "zig/zls/Server.zig": 8,
-      "zig/zls/analysis.zig": 55,
+      "zig/zls/analysis.zig": 54,
       "zig/zls/ast.zig": 37,
       "zig/zls/config_gen.zig": 18,
       "zig/zls/langref.html.in": 4,

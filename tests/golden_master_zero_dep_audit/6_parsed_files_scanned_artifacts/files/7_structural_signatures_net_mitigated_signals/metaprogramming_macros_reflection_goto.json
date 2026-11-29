@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 28,
+      "cobol/gnucobol_internals/codegen.c": 5,
       "cobol/gnucobol_internals/fileio.c": 12,
       "cobol/gnucobol_internals/numeric.c": 7,
       "cobol/gnucobol_internals/parser.y": 4,
@@ -1747,10 +1747,10 @@
       "go/core/main.go": 0,
       "go/core/mgc.go": 11,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 61,
+      "go/core/proc.go": 57,
       "go/core/server.go": 0,
       "go/core/syscall_linux.go": 68,
-      "go/core/value.go": 257
+      "go/core/value.go": 167
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1
@@ -2390,7 +2390,7 @@
       "javascript/jquery/LICENSE.txt": 0,
       "javascript/jquery/ajax.js": 1,
       "javascript/jquery/buildFragment.js": 0,
-      "javascript/jquery/core.js": 14,
+      "javascript/jquery/core.js": 13,
       "javascript/jquery/css.js": 1,
       "javascript/jquery/deferred.js": 12,
       "javascript/jquery/event.js": 18,
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 2,
       "javascript/react/ReactFiberWorkLoop.js": 10,
-      "javascript/react/ReactFlightServer.js": 29,
+      "javascript/react/ReactFlightServer.js": 26,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 0
     },
@@ -2711,7 +2711,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 6,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 8,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 20,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 10,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 8,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 41,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 2,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 22,
@@ -3308,8 +3308,8 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": 0,
-      "php/symfony/ContainerBuilder.php": 9,
-      "php/symfony/EventDispatcher.php": 6,
+      "php/symfony/ContainerBuilder.php": 8,
+      "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 0,
       "php/symfony/Parser.php": 0,
       "php/symfony/Request.php": 2,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 6,
-      "python/cython/Nodes.py": 29
+      "python/cython/Nodes.py": 21
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3667,7 +3667,7 @@
       "python/fastapi/tests/test_dependency_partial.py": 4,
       "python/fastapi/tests/test_dependency_pep695.py": 0,
       "python/fastapi/tests/test_dependency_security_overrides.py": 0,
-      "python/fastapi/tests/test_dependency_wrapped.py": 18,
+      "python/fastapi/tests/test_dependency_wrapped.py": 17,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 0,
       "python/fastapi/tests/test_dependency_yield_scope.py": 0,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 0,
@@ -3695,7 +3695,7 @@
       "python/fastapi/tests/test_include_route.py": 0,
       "python/fastapi/tests/test_include_router_defaults_overrides.py": 0,
       "python/fastapi/tests/test_infer_param_optionality.py": 0,
-      "python/fastapi/tests/test_inherited_custom_class.py": 2,
+      "python/fastapi/tests/test_inherited_custom_class.py": 1,
       "python/fastapi/tests/test_invalid_path_param.py": 0,
       "python/fastapi/tests/test_invalid_sequence_param.py": 0,
       "python/fastapi/tests/test_json_type.py": 0,
@@ -3856,7 +3856,7 @@
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 1,
       "python/numpy/cfuncs.py": 0,
-      "python/numpy/core.py": 73,
+      "python/numpy/core.py": 72,
       "python/numpy/crackfortran.py": 0,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
@@ -3900,7 +3900,7 @@
     "python/twisted": {
       "python/twisted/defer.py": 7,
       "python/twisted/http.py": 6,
-      "python/twisted/reflect.py": 13,
+      "python/twisted/reflect.py": 12,
       "python/twisted/transport.py": 2
     },
     "python/wtfpython": {
@@ -4167,11 +4167,11 @@
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0,
       "scala/kafka/KafkaApis.scala": 0,
-      "scala/kafka/KafkaRaftManager.scala": 1,
-      "scala/kafka/LogManager.scala": 1,
+      "scala/kafka/KafkaRaftManager.scala": 0,
+      "scala/kafka/LogManager.scala": 0,
       "scala/kafka/Partition.scala": 0,
       "scala/kafka/ReplicaManager.scala": 0,
-      "scala/kafka/SocketServer.scala": 1
+      "scala/kafka/SocketServer.scala": 0
     },
     "scheme": {
       "scheme/SOURCES.md": 0
@@ -4692,8 +4692,8 @@
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/LICENSE.txt": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 11,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 5,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 3,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 1,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0,
@@ -4884,8 +4884,8 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 2,
-      "typescript/typescript_compiler/checker.ts": 29,
+      "typescript/typescript_compiler/binder.ts": 0,
+      "typescript/typescript_compiler/checker.ts": 18,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 4,
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 4,
       "typescript/vscode/codeEditorWidget.ts": 1,
-      "typescript/vscode/eslint.config.js": 1,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 5,
       "typescript/vscode/gulpfile.vscode.ts": 0,
       "typescript/vscode/instantiationService.ts": 5,
@@ -5092,8 +5092,8 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 18,
       "zig/zig/InternPool.zig": 96,
-      "zig/zig/Sema.zig": 63,
-      "zig/zig/Type.zig": 5,
+      "zig/zig/Sema.zig": 59,
+      "zig/zig/Type.zig": 0,
       "zig/zig/Zcu.zig": 5,
       "zig/zig/main.zig": 0
     },
@@ -5104,7 +5104,7 @@
       "zig/zls/DocumentScope.zig": 0,
       "zig/zls/DocumentStore.zig": 0,
       "zig/zls/Server.zig": 10,
-      "zig/zls/analysis.zig": 2,
+      "zig/zls/analysis.zig": 0,
       "zig/zls/ast.zig": 2,
       "zig/zls/config_gen.zig": 0,
       "zig/zls/langref.html.in": 0,

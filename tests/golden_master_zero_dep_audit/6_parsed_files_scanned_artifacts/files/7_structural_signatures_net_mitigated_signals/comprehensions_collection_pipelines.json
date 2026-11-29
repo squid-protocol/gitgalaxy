@@ -1207,7 +1207,7 @@
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 0,
       "cpp/NVDA/ensureuv.ps1": 0,
-      "cpp/NVDA/espeak.py": 3,
+      "cpp/NVDA/espeak.py": 2,
       "cpp/NVDA/inProcess.cpp": 0,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
@@ -1810,7 +1810,7 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0,
-      "groovy/godot_android_gradle/java_app_build.gradle": 1,
+      "groovy/godot_android_gradle/java_app_build.gradle": 0,
       "groovy/godot_android_gradle/java_app_settings.gradle": 0,
       "groovy/godot_android_gradle/java_editor_build.gradle": 1,
       "groovy/godot_android_gradle/java_lib_build.gradle": 0,
@@ -1901,7 +1901,7 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": 0,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": 2,
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": 0,
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": 0,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 4,
-      "python/cython/Nodes.py": 52
+      "python/cython/Nodes.py": 43
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -4692,8 +4692,8 @@
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/LICENSE.txt": 0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 23,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 12,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 9,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 6,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 10,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 3,
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0,

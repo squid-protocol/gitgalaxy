@@ -973,6 +973,7 @@
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "None Detected",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "None Detected",
       "dockerfile/moby/builder/dockerfile/copy_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": "None Detected",
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "None Detected",
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "None Detected",
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "None Detected",
@@ -1149,8 +1150,7 @@
     "groovy/fineract_gradle_plugin": {
       "groovy/fineract_gradle_plugin/LICENSE_RELEASE": "None Detected",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": "None Detected",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": "None Detected",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "None Detected"
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": "None Detected"
     },
     "groovy/flutter_android_gradle": {
       "groovy/flutter_android_gradle/dev_a11y_assessments_android_build.gradle": "None Detected",
@@ -1174,6 +1174,7 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": "None Detected",
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": "None Detected",
+      "groovy/godot_android_gradle/java_app_build.gradle": "None Detected",
       "groovy/godot_android_gradle/java_app_settings.gradle": "None Detected",
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": "None Detected",
       "groovy/godot_android_gradle/java_settings.gradle": "None Detected"
@@ -1230,12 +1231,14 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": "None Detected",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": "None Detected",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": "None Detected",
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": "None Detected",
@@ -1670,6 +1673,7 @@
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "None Detected",
       "javascript/node_tls_security_tests/test-fs-lchown.js": "None Detected",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "None Detected",
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "None Detected"
     },
     "javascript/react": {
@@ -2426,7 +2430,8 @@
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": "None Detected"
     },
     "python/airflow_opsgenie_tests": {
-      "python/airflow_opsgenie_tests/NOTICE": "None Detected"
+      "python/airflow_opsgenie_tests/NOTICE": "None Detected",
+      "python/airflow_opsgenie_tests/test_opsgenie.py": "None Detected"
     },
     "python/cython": {
       "python/cython/COPYING.txt": "None Detected",
@@ -2487,6 +2492,7 @@
       "python/fastapi/tests/test_dependency_after_yield_raise.py": "None Detected",
       "python/fastapi/tests/test_dependency_after_yield_streaming.py": "None Detected",
       "python/fastapi/tests/test_dependency_cache.py": "None Detected",
+      "python/fastapi/tests/test_dependency_class.py": "None Detected",
       "python/fastapi/tests/test_dependency_duplicates.py": "None Detected",
       "python/fastapi/tests/test_dependency_overrides.py": "None Detected",
       "python/fastapi/tests/test_dependency_paramless.py": "None Detected",
@@ -3266,6 +3272,7 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": "None Detected",
+      "typescript/vscode/eslint.config.js": "None Detected",
       "typescript/vscode/package.json": "None Detected"
     },
     "typescript/zod": {

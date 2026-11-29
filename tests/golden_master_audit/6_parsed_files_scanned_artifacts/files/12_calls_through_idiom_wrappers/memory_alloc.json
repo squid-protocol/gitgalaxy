@@ -26,7 +26,7 @@
     },
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
-        "Literal Sites": 10,
+        "Literal Sites": 8,
         "Wrapped Sites": 1
       }
     }

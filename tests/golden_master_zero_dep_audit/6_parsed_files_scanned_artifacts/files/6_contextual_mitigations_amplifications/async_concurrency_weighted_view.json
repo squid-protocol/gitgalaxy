@@ -30,9 +30,6 @@
       "agc_assembly/apollo-11_luminary099_lm/P12.agc": 25,
       "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 69
     },
-    "apex/apex-recipes": {
-      "apex/apex-recipes/QueueableRecipes.cls": 7
-    },
     "cobol/cics-banking-sample-application-cbsa": {
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": 6,
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl": 6,
@@ -66,14 +63,13 @@
       "csharp/roslyn/MethodCompiler.cs": 35
     },
     "dart/dart_sdk_analyzer": {
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 48
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 47
     },
     "dart/dart_sdk_language_tests": {
       "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": 195
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 86,
-      "dart/flutter/framework.dart": 44
+      "dart/flutter/editable_text.dart": 85
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/builder.go": 7,
@@ -104,7 +100,7 @@
     },
     "go/core": {
       "go/core/mgc.go": 31,
-      "go/core/proc.go": 20,
+      "go/core/proc.go": 14,
       "go/core/server.go": 83
     },
     "go/kubernetes": {
@@ -114,16 +110,9 @@
       "go/kubernetes/replica_set.go": 20,
       "go/kubernetes/scheduler.go": 7
     },
-    "groovy/godot_android_gradle": {
-      "groovy/godot_android_gradle/java_app_build.gradle": 8
-    },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 34,
       "groovy/gradle/DefaultProject.java": 6
-    },
-    "groovy/gradle_integtest_specs": {
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": 8,
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": 12
     },
     "groovy/gradle_sample_task_classes": {
       "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": 6
@@ -139,7 +128,7 @@
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/github_auth_media_index.html": 6,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 35
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 29
     },
     "java/springboot": {
       "java/springboot/OnClassCondition.java": 8,
@@ -151,8 +140,8 @@
     },
     "javascript/react": {
       "javascript/react/ReactFiberWorkLoop.js": 7,
-      "javascript/react/ReactFlightServer.js": 107,
-      "javascript/react/build.js": 22
+      "javascript/react/ReactFlightServer.js": 103,
+      "javascript/react/build.js": 21
     },
     "javascript/threejs": {
       "javascript/threejs/Editor.js": 8,
@@ -233,11 +222,8 @@
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 6
     },
     "python/airflow": {
-      "python/airflow/s3.py": 115,
+      "python/airflow/s3.py": 109,
       "python/airflow/scheduler_job_runner.py": 14
-    },
-    "python/cython": {
-      "python/cython/Nodes.py": 12
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": 31,
@@ -248,10 +234,9 @@
     "python/fastapi/tests": {
       "python/fastapi/tests/test_custom_middleware_exception.py": 25,
       "python/fastapi/tests/test_datastructures.py": 22,
-      "python/fastapi/tests/test_dependency_class.py": 40,
-      "python/fastapi/tests/test_dependency_contextmanager.py": 113,
+      "python/fastapi/tests/test_dependency_contextmanager.py": 69,
       "python/fastapi/tests/test_dependency_contextvars.py": 18,
-      "python/fastapi/tests/test_dependency_wrapped.py": 143,
+      "python/fastapi/tests/test_dependency_wrapped.py": 61,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 6,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 25,
       "python/fastapi/tests/test_include_router_defaults_overrides.py": 52,
@@ -261,8 +246,6 @@
       "python/fastapi/tests/test_response_model_data_filter.py": 13,
       "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": 13,
       "python/fastapi/tests/test_router_events.py": 43,
-      "python/fastapi/tests/test_sse.py": 25,
-      "python/fastapi/tests/test_stream_bare_type.py": 13,
       "python/fastapi/tests/test_stream_cancellation.py": 46,
       "python/fastapi/tests/test_stringified_annotation_dependency.py": 16,
       "python/fastapi/tests/test_ws_router.py": 67
@@ -283,7 +266,7 @@
       "rust/bevy/bevy_ecs_world.rs": 29
     },
     "rust/tokio": {
-      "rust/tokio/builder.rs": 114
+      "rust/tokio/builder.rs": 112
     },
     "scala/kafka": {
       "scala/kafka/ReplicaManager.scala": 9
@@ -317,7 +300,7 @@
     },
     "swift/alamofire": {
       "swift/alamofire/Request.swift": 125,
-      "swift/alamofire/Session.swift": 80
+      "swift/alamofire/Session.swift": 74
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 20
@@ -327,7 +310,7 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 41
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 63,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 57,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 8,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 20
     },
@@ -343,20 +326,16 @@
     },
     "typescript/playwright": {
       "typescript/playwright/bidiConnection.ts": 10,
-      "typescript/playwright/connection.ts": 33,
+      "typescript/playwright/connection.ts": 27,
       "typescript/playwright/crConnection.ts": 31,
       "typescript/playwright/dispatcher.ts": 63,
-      "typescript/playwright/frames.ts": 552
-    },
-    "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/checker.ts": 35
+      "typescript/playwright/frames.ts": 547
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": 668,
+      "typescript/vscode/async.ts": 667,
       "typescript/vscode/codeEditorWidget.ts": 10,
       "typescript/vscode/extHost.api.impl.ts": 49,
-      "typescript/vscode/gulpfile.vscode.ts": 37,
-      "typescript/vscode/ipc.ts": 106,
+      "typescript/vscode/ipc.ts": 105,
       "typescript/vscode/lifecycle.ts": 13
     },
     "yaml/vscode_workflows": {

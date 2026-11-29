@@ -61,7 +61,7 @@ that carry a rule (the rest record `None`, a contract-level absence).
 | `debug_prints` | dockerfile | `echo` inside a `$(...)` command substitution that builds a value | no: not output to a console |
 | `debug_prints` | erlang | `io:format()` inside a `-spec` type annotation | no: a type reference |
 | `debug_prints` | assembly | `call printf` in a comment-trailing instruction | partly: a real call, but a C-library call from a listing |
-| `debug_prints` | go | `print("\n")` inside string content | no: stream contract, a keyword in a string literal counts (#2535) |
+| `debug_prints` | go | `print("\n")` inside string content | no: a string literal is masked for a go code-stream rule (the `outside_literals` default, 2026-11-29; it counted under #2535) |
 | `sync_locks` | dart | `Completer` (a future's completion handle) | no: not mutual exclusion |
 | `sync_locks` | rust | `semaphore` as a method or variable name (`semaphore.is_closed()`) | partly: a semaphore query is not an acquire or release |
 | `sync_locks` | php | `'wp-remove-post-lock'`: a string literal | no |

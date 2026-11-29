@@ -1205,7 +1205,7 @@
       "cpp/NVDA/braille.py": 0,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 3,
+      "cpp/NVDA/core.py": 1,
       "cpp/NVDA/ensureuv.ps1": 1,
       "cpp/NVDA/espeak.py": 0,
       "cpp/NVDA/inProcess.cpp": 0,
@@ -1810,7 +1810,7 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0,
-      "groovy/godot_android_gradle/java_app_build.gradle": 8,
+      "groovy/godot_android_gradle/java_app_build.gradle": 0,
       "groovy/godot_android_gradle/java_app_settings.gradle": 0,
       "groovy/godot_android_gradle/java_editor_build.gradle": 5,
       "groovy/godot_android_gradle/java_lib_build.gradle": 2,
@@ -1857,7 +1857,7 @@
       "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": 5,
       "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": 0,
-      "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": 1,
+      "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": 0,
@@ -2399,10 +2399,10 @@
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
-      "javascript/node_tls_security_tests/test-fs-lchown.js": 15,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 14,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 11,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 1,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 2,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 1,
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 3
     },
     "javascript/react": {
@@ -2411,10 +2411,10 @@
       "javascript/react/ReactFiberWorkLoop.js": 0,
       "javascript/react/ReactFlightServer.js": 0,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 10
+      "javascript/react/build.js": 8
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 8
+      "javascript/react_error_codes/extract-errors.js": 6
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
@@ -3188,11 +3188,11 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 2,
+      "objective-c/worldwideweb/Anchor.m": 1,
       "objective-c/worldwideweb/HText.c": 0,
-      "objective-c/worldwideweb/HyperManager.m": 8,
+      "objective-c/worldwideweb/HyperManager.m": 7,
       "objective-c/worldwideweb/HyperText.h": 7,
-      "objective-c/worldwideweb/HyperText.m": 14,
+      "objective-c/worldwideweb/HyperText.m": 7,
       "objective-c/worldwideweb/TcpAccess.m": 4
     },
     "ocaml": {
@@ -3568,8 +3568,8 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
-      "python/airflow/s3.py": 11,
-      "python/airflow/scheduler_job_runner.py": 2
+      "python/airflow/s3.py": 10,
+      "python/airflow/scheduler_job_runner.py": 0
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -4895,9 +4895,9 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 8,
+      "typescript/vscode/eslint.config.js": 3,
       "typescript/vscode/extHost.api.impl.ts": 0,
-      "typescript/vscode/gulpfile.vscode.ts": 7,
+      "typescript/vscode/gulpfile.vscode.ts": 6,
       "typescript/vscode/instantiationService.ts": 0,
       "typescript/vscode/ipc.ts": 0,
       "typescript/vscode/lifecycle.ts": 0,
@@ -5082,7 +5082,7 @@
       "zig/tigerbeetle/cluster.zig": 1,
       "zig/tigerbeetle/config.zig": 0,
       "zig/tigerbeetle/constants.zig": 1,
-      "zig/tigerbeetle/copyhound.zig": 6,
+      "zig/tigerbeetle/copyhound.zig": 5,
       "zig/tigerbeetle/counting_allocator.zig": 0,
       "zig/tigerbeetle/direction.zig": 0,
       "zig/tigerbeetle/download.sh": 9,

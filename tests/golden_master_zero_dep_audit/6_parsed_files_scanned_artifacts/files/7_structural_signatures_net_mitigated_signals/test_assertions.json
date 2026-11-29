@@ -1450,7 +1450,7 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 0,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 1,
+      "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 0,
       "dart/flutter/object.dart": 1,
       "dart/flutter/semantics.dart": 0,
@@ -1498,7 +1498,7 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 1,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 4,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 1,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 4,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 0,
@@ -1744,7 +1744,7 @@
     },
     "go/core": {
       "go/core/PATENTS": 0,
-      "go/core/main.go": 1,
+      "go/core/main.go": 0,
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
@@ -3679,7 +3679,7 @@
       "python/fastapi/tests/test_empty_router.py": 4,
       "python/fastapi/tests/test_enforce_once_required_parameter.py": 3,
       "python/fastapi/tests/test_exception_handlers.py": 8,
-      "python/fastapi/tests/test_extra_routes.py": 11,
+      "python/fastapi/tests/test_extra_routes.py": 10,
       "python/fastapi/tests/test_fastapi_cli.py": 7,
       "python/fastapi/tests/test_file_and_form_order_issue_9116.py": 9,
       "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py": 7,
@@ -3715,7 +3715,7 @@
       "python/fastapi/tests/test_openapi_schema_type.py": 5,
       "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": 7,
       "python/fastapi/tests/test_openapi_servers.py": 2,
-      "python/fastapi/tests/test_operations_signatures.py": 2,
+      "python/fastapi/tests/test_operations_signatures.py": 1,
       "python/fastapi/tests/test_optional_file_list.py": 2,
       "python/fastapi/tests/test_orjson_response_class.py": 1,
       "python/fastapi/tests/test_param_class.py": 2,
@@ -3803,7 +3803,7 @@
       "python/fastapi/tests/test_starlette_exception.py": 7,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 5,
       "python/fastapi/tests/test_stream_bare_type.py": 2,
-      "python/fastapi/tests/test_stream_cancellation.py": 6,
+      "python/fastapi/tests/test_stream_cancellation.py": 5,
       "python/fastapi/tests/test_stream_json_validation_error.py": 5,
       "python/fastapi/tests/test_strict_content_type_app_level.py": 4,
       "python/fastapi/tests/test_strict_content_type_nested.py": 8,
@@ -3868,7 +3868,7 @@
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
       "python/numpy/symbolic.py": 0,
-      "python/numpy/testutils.py": 3,
+      "python/numpy/testutils.py": 2,
       "python/numpy/ufunc_docstrings.py": 0,
       "python/numpy/verify_c_api_version.py": 0
     },
@@ -4086,7 +4086,7 @@
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 3,
-      "rust/holylang/semantic.rs": 5,
+      "rust/holylang/semantic.rs": 3,
       "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
@@ -5095,7 +5095,7 @@
       "zig/zig/Sema.zig": 0,
       "zig/zig/Type.zig": 0,
       "zig/zig/Zcu.zig": 0,
-      "zig/zig/main.zig": 10
+      "zig/zig/main.zig": 7
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0

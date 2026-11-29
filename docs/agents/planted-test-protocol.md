@@ -115,8 +115,11 @@ Use the language's **own** comment and string syntax. Never swap in a foreign co
 
 ## 7. Where the score goes
 
-A parser cell carries the score colour. A planted-test cell stays **grey** (the decoy tier, grade 0 in `DECOY_TIERS`) but prints its score,
-`n`, and the weaker side in the cell and the hover. Colour (a grade above 0) is a separate owner decision after the calibration below.
+The rigor ladder on the README chart, lowest to highest: **grey** = a SOP-002 decoy test (no score); **light green** = a SOP-004 planted-construct
+test (more rigorous: known constructs among fake-outs, scored like a parser); **blue** = a parser score. A cell with a baseline `planted` row is
+drawn light green with its score and weaker side printed (hover: recall, precision, `n_plants`, `n_fakeouts`), ranked ahead of the grey cells.
+Where a parser score also exists for the cell, the parser wins and the cell stays blue. Planted cells do not tint further toward blue; whether
+they ever should is a separate owner decision after the calibration below.
 
 ## 8. Calibration (optional, cheap, later)
 

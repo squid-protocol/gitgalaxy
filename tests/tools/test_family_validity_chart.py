@@ -112,13 +112,13 @@ def test_summary_figure_says_how_much_and_how_well_in_numbers():
     assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
     assert "Keyword families: how much is checked, and how well" in svg
     assert (
-        "6 rules defined: 3 measured against a parser (2 languages), 0 by a spec-grade decoy test only (SOP-002), 3 not tested or first-pass only."
+        "6 rules defined: 3 measured against a parser (2 languages), 0 planted test (SOP-004), 0 decoy test only (SOP-002), 3 untested or first-pass."
         in svg
     )
     assert (
-        "In a comment: ignored" not in svg and "Decoy tiers: grey now" in svg
+        "In a comment: ignored" not in svg and "Test rigor, lowest to highest:" in svg
     )  # decoy rates left the README figure (2026-11-27)
-    assert "In a string literal: counted" not in svg and "Grey = a decoy test only" in svg
+    assert "In a string literal: counted" not in svg and "Grey, SOP-002 decoy test" in svg
     assert "family_validity_matrix.svg" in svg  # points at the maintainer matrix
     assert "hover" not in svg.lower()  # a README figure cannot depend on tooltips
     assert "<title>" not in svg
@@ -156,7 +156,8 @@ def test_matrix_has_no_dots_no_rainbow_and_names_every_state():
         "decoy test only (SOP-001 first-pass, SOP-002 spec-grade): grey",
         "parser: construct never seen",
         "N/A: no rule",
-        "Decoy tiers: grey now (SOP-001, SOP-002). Stricter tiers (SOP-003 and later) take more colour",
+        "planted-construct test (SOP-004), more rigorous: light green",
+        "Light green, SOP-004 planted-construct test (more rigorous)",
     ):
         assert label in svg
     assert 'class="dg"' not in svg and "green dot" not in svg
@@ -281,8 +282,9 @@ def test_the_readme_figure_shows_no_decoy_rates_only_the_ladder_key():
     }
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, decoys)
     assert "In a comment: ignored" not in svg and "In a string literal: counted" not in svg
-    assert "Decoy tiers: grey now from SOP-002 (SOP-001 first-pass is not drawn)" in svg
-    assert "Grey = a decoy test only" in svg
+    assert "Grey, SOP-002 decoy test: a keyword planted in a comment, string or identifier is handled" in svg
+    assert "Light green, SOP-004 planted-construct test (more rigorous)" in svg
+    assert "Blue, parser: scored against a real parser" in svg
 
 
 def _gates(**over):
@@ -312,7 +314,7 @@ def test_the_readme_figure_draws_only_spec_grade_decoy_cells_with_their_gate_per
     assert ">80</text>" in svg  # the spec-grade cell prints its percent of gates passed
     assert svg.count("<title>") == 1 and "decoy test (spec-grade)" in svg  # the first-pass cells are not drawn at all
     assert "decoy test (first-pass)" not in svg
-    assert "1 by a spec-grade decoy test only (SOP-002)" in svg
+    assert "1 decoy test only (SOP-002)" in svg
 
 
 def test_a_decoy_only_language_gets_a_column_only_with_a_spec_grade_cell():
@@ -329,3 +331,69 @@ def test_a_decoy_only_language_gets_a_column_only_with_a_spec_grade_cell():
     with_spec = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, {"zig": {"branch": spec}})
     assert ">zig</text>" not in only_first
     assert ">zig</text>" in with_spec
+
+
+PLANTED = {
+    "c": {
+        "io": {
+            "protocol": "SOP-004-v1",
+            "recall": 1.0,
+            "precision": 0.8,
+            "score": 0.8,
+            "side": "P",
+            "n_plants": 6,
+            "n_fakeouts": 7,
+            "n_mixed": 3,
+            "hits": 6,
+            "extra": 1,
+        }
+    },
+    "go": {  # a parser cell: the parser wins, the planted row is not drawn over it
+        "branch": {"protocol": "SOP-004-v1", "recall": 1.0, "precision": 1.0, "score": 1.0, "side": "R", "n_plants": 5, "n_fakeouts": 5, "n_mixed": 3, "hits": 5, "extra": 0}
+    },
+}
+PLANTED_COLOR = "#8fd694"
+
+
+def test_a_planted_cell_ranks_between_the_parser_and_the_decoy():
+    assert fvc.cell_state("c", "io", DEFINED, CELLS, DECOYS, PLANTED)[0] == "planted"  # SOP-004 beats the SOP-002 decoy on the same cell
+    assert fvc.cell_state("c", "io", DEFINED, CELLS, DECOYS)[0] == "decoy"
+    assert fvc.cell_state("go", "branch", DEFINED, CELLS, DECOYS, PLANTED)[0] == "scored"  # a parser result wins
+
+
+def test_summary_counts_planted_cells_once_and_apart_from_the_decoys():
+    s = fvc.summary(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
+    assert s["planted"] == 1 and s["planted_only"] == 1 and s["decoy"] == 1  # c/io is planted, zig/branch is still decoy
+    assert s["decoy_only"] == 2  # zig/branch and go/telemetry
+    assert s["scored"] + s["decoy_only"] + s["planted_only"] + s["untested_any"] == s["defined"]
+    assert s["scored"] + s["empty"] + s["decoy"] + s["untested"] + s["na"] + s["planted"] == len(FAMILIES) * len(LANGUAGES)
+
+
+def test_the_readme_figure_draws_planted_cells_light_green_with_the_score_printed():
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
+    assert f'fill="{PLANTED_COLOR}"' in svg and fvc.PLANTED_GREEN == PLANTED_COLOR
+    assert ">80</text>" in svg  # the planted cell prints its score, like a parser cell
+    assert "planted-construct test (SOP-004)" in svg and "1 planted test (SOP-004)" in svg
+    assert "c / io: planted-construct test (SOP-004): recall 1.00, precision 0.80, score 80% (weaker side P); 6 planted constructs and 7 fake-outs" in svg
+    assert fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS) != svg  # without the section nothing is green
+
+
+def test_planted_only_rows_sit_below_parser_rows_and_above_decoy_only_rows():
+    first = {"comment": "pass", "string_counts": True, "keyword": "k", "corpus": "r", "protocol": "SOP-002-v1", **_gates()}
+    decoys = {"zig": {"telemetry": first}}  # a decoy-only row (zig has no parser result), beside the planted row c/io
+    defined = {**DEFINED, "zig": {"branch", "telemetry"}}
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, defined, CELLS, decoys, PLANTED)
+    order = [svg.index(f">{name}") for name in ("branch", "io", "telemetry")]
+    assert order == sorted(order)  # parser row, then the planted row, then the decoy-only row
+
+
+def test_load_planted_reads_the_baseline_section(tmp_path):
+    path = tmp_path / "b.json"
+    path.write_text(json.dumps({"cells": {}, "planted": PLANTED}), encoding="utf-8")
+    assert fvc.load_planted(path) == PLANTED
+    assert fvc.load_planted(tmp_path / "missing.json") == {}
+
+
+def test_the_matrix_draws_planted_cells_and_names_the_tier():
+    svg = fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
+    assert f'fill="{PLANTED_COLOR}"' in svg and "SOP-004" in svg and "1 planted-construct test (SOP-004)" in svg

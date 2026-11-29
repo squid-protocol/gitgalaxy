@@ -5,7 +5,7 @@
 Nothing is implemented in the engine, baseline or chart. Do not label at scale until the pilot's P0 is complete.  
 **Pilot plan:** `docs/agents/labelled-sample-pilot.md`  
 **Predecessors:** `SOP-001` (`docs/agents/decoy-testing-protocol.md`), `SOP-002` (`docs/agents/decoy-spec-protocol.md`)  
-**Proposed runner:** `tests/tools/family_labelled_runner.py` (not written)  
+**Runner:** `tests/tools/family_labelled_runner.py` (scoring core only: labels hash, confusion, Wilson and cluster-bootstrap intervals, unmatched cap; no model or engine calls yet)  
 **Baseline:** `tests/family_validity_baseline.json`, in a new top-level `labelled` section (section 8)
 
 ---

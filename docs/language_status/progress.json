@@ -1,5 +1,5 @@
 {
- "commit": "79f2727d2",
+ "commit": "8ed59764d",
  "components": {
   "capabilities": {
    "groups": [
@@ -1070,16 +1070,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-29T16:15:46Z",
+  "as_of": "2026-11-29T17:30:12Z",
   "core": {
-   "closed": 264,
+   "closed": 266,
    "open": 13,
-   "total": 277
+   "total": 279
   },
   "core_last_window": {
-   "closed": 8,
+   "closed": 10,
    "net_closed": 6,
-   "opened": 2
+   "opened": 4
   },
   "core_milestone": {
    "closed": 136,
@@ -1334,16 +1334,16 @@
    {
     "closed": 33,
     "number": 34,
-    "open": 1,
+    "open": 2,
     "title": "Blind Playthrough 1 \ud83d\ude48 \u2014 example-health-apis",
-    "total": 34
+    "total": 35
    },
    {
-    "closed": 14,
+    "closed": 16,
     "number": 35,
-    "open": 4,
+    "open": 3,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
-    "total": 18
+    "total": 19
    },
    {
     "closed": 66,
@@ -1409,8 +1409,8 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 132,
-    "total": 147
+    "closed": 134,
+    "total": 148
    },
    "cobol": {
     "closed": 148,

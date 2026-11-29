@@ -4039,12 +4039,12 @@
       "ruby/rails/blob.rb": 0,
       "ruby/rails/generator.rb": 3,
       "ruby/rails/inbound_emails_controller.rb": 0,
-      "ruby/rails/metal.rb": 0,
+      "ruby/rails/metal.rb": 1,
       "ruby/rails/routing.rb": 0
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 0
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 1
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0,
@@ -4058,7 +4058,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 1,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 1
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 2
     },
     "rust": {
       "rust/SOURCES.md": 0

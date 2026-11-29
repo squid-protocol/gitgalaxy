@@ -3,10 +3,9 @@
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 Covers the code-stream families that had no decoy row before this suite: immutability_locks,
 import, scientific (positive controls, comment forms, boundaries, negatives). `decorators` and
-`generics` also had none but their rules only read EmmyLua `---@` lines, which are comments, so
-they cannot fire on authentic code (#9450): they get no baseline row and a strict-xfail control.
+`generics` read EmmyLua `---@` lines, which are comments blanked before the code-stream rules run, so
+they are counted on the raw text (`raw_directive_rules`, #9450); they get their own tests below.
 Every check runs through the real Prism.split_streams() + StructuralExtractor.splice() pipeline.
-Measurement only: no rule or engine change.
 
 Lua comment forms (Lua 5.4 manual, 3.1): `--` line comment (own line, trailing, `---` doc form),
 `--[[ ... ]]` long comment, and leveled long comments `--[=[ ... ]=]`, `--[==[ ... ]==]`: a
@@ -54,8 +53,6 @@ def _xf(issue: int | None) -> list:
     return [pytest.mark.xfail(strict=True, reason=f"{_ISSUES}{issue}")]
 
 
-ISSUE_EMMY_DEAD = 9450  # decorators / generics only read ---@ lines, which are comments
-
 # Authentic positive control per family (Req C).
 LUA_FAMILIES: dict[str, str] = {
     "immutability_locks": "local max_retries <const> = 3",
@@ -63,8 +60,9 @@ LUA_FAMILIES: dict[str, str] = {
     "scientific": "local rounded = math.floor(value)",
 }
 
-# decorators / generics: no authentic snippet fires the rule (#9450), so no baseline row.
-DEAD_CELLS: dict[str, str] = {
+# decorators / generics: read from the raw text (#9450); not in LUA_FAMILIES because the generic comment-form and
+# string tests assume a code-stream hit, and an annotation counts only at the start of a line.
+EMMY_CELLS: dict[str, str] = {
     "decorators": "---@class Account",
     "generics": "---@generic T",
 }
@@ -88,17 +86,18 @@ BRANCH_POSITIVES: dict[str, dict[str, str]] = {
 def test_lua_covers_the_gap_families_and_they_are_defined():
     families, _, defined = fvc.engine_grid()
     code_stream = (defined["lua"] & {f.key for f in families}) - fdr.NON_DECOY_FAMILIES
-    assert set(LUA_FAMILIES) | set(DEAD_CELLS) <= code_stream
+    assert set(LUA_FAMILIES) | set(EMMY_CELLS) <= code_stream
     assert set(BRANCH_POSITIVES) == set(LUA_FAMILIES)
 
 
-def test_lua_baseline_has_a_sop002_row_for_every_covered_family_and_none_for_dead_cells():
+def test_lua_baseline_has_a_sop002_row_for_every_covered_family():
     rows = json.loads(_BASELINE.read_text())["decoys"]["lua"]
     for family in LUA_FAMILIES:
         assert rows[family]["protocol"] == "SOP-002-v1", family
         assert rows[family]["corpus"] == "decoy-spec", family
-    for family in DEAD_CELLS:
-        assert family not in rows
+    for family in EMMY_CELLS:
+        assert rows[family]["protocol"] == "SOP-002-v1", family
+        assert rows[family]["corpus"] == "decoy-spec", family
 
 
 @pytest.mark.parametrize(("family", "src"), sorted(LUA_FAMILIES.items()))
@@ -115,11 +114,86 @@ def test_lua_every_rule_branch_fires(family: str, branch: str, src: str):
     assert _hits(family, src + "\n") >= 1, f"lua.{family} branch {branch!r} is dead for {src!r}"
 
 
-@pytest.mark.xfail(strict=True, reason=f"{_ISSUES}{ISSUE_EMMY_DEAD}")
-@pytest.mark.parametrize(("family", "src"), sorted(DEAD_CELLS.items()))
-def test_lua_emmylua_annotation_positive_control_is_dead(family: str, src: str):
-    """Req C: an authentic EmmyLua annotation must fire decorators / generics; it cannot today (#9450)."""
-    assert _hits(family, src + "\n") >= 1
+@pytest.mark.parametrize(("family", "src"), sorted(EMMY_CELLS.items()))
+def test_lua_emmylua_annotation_positive_control_fires(family: str, src: str):
+    """Req C: an authentic EmmyLua annotation fires decorators / generics (#9450)."""
+    assert _hits(family, src + "\n") == 1
+
+
+@pytest.mark.parametrize(
+    ("family", "src"),
+    [
+        ("decorators", "---@class Account"),
+        ("decorators", "---@field name string"),
+        ("decorators", "---@param x number"),
+        ("decorators", "---@return string"),
+        ("decorators", "---@generic T"),
+        ("decorators", "    ---@type Foo<T>"),
+        ("generics", "---@generic T"),
+        ("generics", "---@generic T: Base"),
+        ("generics", "---@type Foo<T>"),
+        ("generics", "\t---@type Foo"),
+        ("decorators", "--[[ c ]]\nlocal s = 'a\\'b'\n---@class Account"),
+        ("generics", '--[==[ x ]==]\nlocal s = "a"\n---@generic T'),
+        ("decorators", "--[[ a --[[ b ]]\n---@class Account"),
+        ("decorators", "--[==[\n]] \n]==]\n---@class Account"),
+    ],
+)
+def test_lua_emmylua_annotation_forms_fire(family: str, src: str):
+    assert _hits(family, src + "\n") == 1
+
+
+@pytest.mark.parametrize("family", sorted(EMMY_CELLS))
+@pytest.mark.parametrize(
+    "template",
+    [
+        "-- {s}\n",
+        "local a = 1 ---@x\n",
+        "--[[ {s} ]]\n",
+        "--[[\n{s}\n]]\n",
+        "--[=[\n{s}\n]=]\n",
+        "--[==[\n{s}\n]==]\n",
+        "--[==[\n]] \n{s}\n]==]\n",
+        "--[===[\n{s}\n]===]\n",
+        "--[[\n{s}\n",  # unterminated long comment runs to the end of the file
+        'local s = "{s}"\n',
+        "local s = '{s}'\n",
+        "local s = 'x' -- {s}\n",
+        "  --@class Account\n",  # two dashes
+        "----@class Account\n",  # four dashes
+        "--- @class Account\n",
+        "---[[\n{s}\n",  # three dashes is a line comment, not a long comment opener
+    ],
+)
+def test_lua_emmylua_annotation_in_comment_or_string_does_not_fire(family: str, template: str):
+    s = EMMY_CELLS[family]
+    src = template.format(s=s)
+    if template.startswith("---[["):
+        assert _hits(family, src) == 1  # the annotation line after `---[[` is a real annotation
+    else:
+        assert _hits(family, src) == 0
+
+
+@pytest.mark.parametrize(
+    ("family", "src"),
+    [
+        ("decorators", "---@class"),
+        ("decorators", "---@ class Account"),
+        ("generics", "---@generic"),
+        ("generics", "---@generics T"),
+        ("generics", "---@typed Foo"),
+        ("generics", "---@class Account"),
+        ("generics", "---@param x number"),
+    ],
+)
+def test_lua_emmylua_annotation_boundaries(family: str, src: str):
+    assert _hits(family, src + "\n") == (1 if src == "---@class" else 0)
+
+
+def test_lua_emmylua_annotations_count_per_line():
+    src = "---@class A\n---@field x number\n---@generic T\nlocal function f() end\n"
+    assert _hits("decorators", src) == 3
+    assert _hits("generics", src) == 1
 
 
 # ---------------------------------------------------------------------------------------------

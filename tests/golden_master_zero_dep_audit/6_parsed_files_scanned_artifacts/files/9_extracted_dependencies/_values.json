@@ -16493,9 +16493,7 @@
         "rails_guides/markdown",
         "securerandom"
       ],
-      "ruby/rails/inbound_emails_controller.rb": [
-        "body-mime"
-      ],
+      "ruby/rails/inbound_emails_controller.rb": [],
       "ruby/rails/metal.rb": [
         "action_dispatch/middleware/stack",
         "active_support/core_ext/array/extract_options"

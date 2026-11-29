@@ -4038,7 +4038,7 @@
       "ruby/rails/base.rb": 7,
       "ruby/rails/blob.rb": 4,
       "ruby/rails/generator.rb": 12,
-      "ruby/rails/inbound_emails_controller.rb": 1,
+      "ruby/rails/inbound_emails_controller.rb": 0,
       "ruby/rails/metal.rb": 2,
       "ruby/rails/routing.rb": 1
     },

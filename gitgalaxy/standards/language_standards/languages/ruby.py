@@ -320,7 +320,9 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(r"\b(?:T::|::T::)?(?:Array|Hash|Set|Enumerable|Class)\[[^\]]*\]"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
-            r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b(?:[ \t]*\{|\s*do)"
+            r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
+            # an argument list may sit between the method and its block: `.inject(0) {`, `.each_with_object([]) {` (#9442)
+            r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         "scientific": re.compile(r"\b(Math|Complex|Rational|Matrix|Vector|Numo::NArray|BigDecimal)\b"),
@@ -333,7 +335,11 @@ DEFINITION: dict[str, Any] = {
             r"|respond_to_missing\?"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"\b(?:require|require_relative|load|autoload)\b[^'\"]*['\"]", re.M),
+        "import": re.compile(
+            # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
+            r"(?<!\.)\b(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (RUBY) ]
@@ -356,7 +362,7 @@ DEFINITION: dict[str, Any] = {
             # safely bridges across optional parentheses, whitespace, and `autoload` symbol arguments
             # to securely capture the target string.
             # =====================================================================
-            r"\b(?:require|require_relative|load|autoload)\b[ \t\n(]*(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|\b(?:include|extend)\b[ \t\n(]+([^\W\d]["
+            r"(?<!\.)\b(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[ \t\n(]*(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|\b(?:include|extend)\b[ \t\n(]+([^\W\d]["
             + ID_CONTINUE
             + r"]*(?:::[^\W\d]["
             + ID_CONTINUE
@@ -405,11 +411,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:Rails\.logger|Logger\.new|SemanticLogger|["
+            r"\b(?:Rails\.logger|Logger\.new|SemanticLogger|(?:["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
+            + r"]*)?logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9331 (family validity, cause: the rule counts another construct): bare `\bp\b` / `\bprint\b` / `\bwarn\b` matched a block
@@ -478,7 +484,7 @@ DEFINITION: dict[str, Any] = {
         # identifiers and definitions out.
         "auth_middleware": re.compile(
             r"\bbefore_action[ \t]+:authenticate_[" + ID_CONTINUE + r"]+!?"
-            r"|\bauthenticate_[" + ID_CONTINUE + r"]+!"
+            r"|(?<!def )(?<!def\t)(?<!self\.)\bauthenticate_[" + ID_CONTINUE + r"]+!"
             r"|\buser_signed_in\?"
             r"|\bcan\?[ \t]*\(?[ \t]*:"
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"

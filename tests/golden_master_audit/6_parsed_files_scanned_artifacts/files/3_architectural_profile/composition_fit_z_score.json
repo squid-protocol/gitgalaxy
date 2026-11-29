@@ -4038,8 +4038,8 @@
       "ruby/rails/base.rb": 1.048,
       "ruby/rails/blob.rb": 0.32,
       "ruby/rails/generator.rb": -0.383,
-      "ruby/rails/inbound_emails_controller.rb": 1.611,
-      "ruby/rails/metal.rb": 0.273,
+      "ruby/rails/inbound_emails_controller.rb": 1.663,
+      "ruby/rails/metal.rb": 0.379,
       "ruby/rails/routing.rb": 0.051
     },
     "ruby/rails_http_token_auth": {

@@ -56,10 +56,6 @@ def _xf(issue: int | None) -> list:
 # Issues filed by this suite (one per root cause).
 ISSUE_BEGIN_END = 9435  # =begin ... =end block comment leaks into the code stream
 ISSUE_DATA_SECTION = 9436  # everything after __END__ (the DATA section) counts as code
-ISSUE_BARE_LOGGER = 9437  # telemetry: a bare `logger.info` receiver never fires
-ISSUE_LOAD_RECEIVER = 9438  # import: `YAML.load("..")`, `load = 'x'` count as an import
-ISSUE_AUTH_DEF = 9440  # auth_middleware: `def authenticate_user!` (a definition) counts
-ISSUE_BLOCK_ARGS = 9442  # comprehensions: `.inject(0) { }` / `.each_with_object([]) { }` never fire
 
 # Authentic positive control per family (Req C).
 RUBY_FAMILIES: dict[str, str] = {
@@ -270,12 +266,13 @@ def test_ruby_cross_family_negative_controls(family: str, src: str):
 @pytest.mark.parametrize(
     ("family", "src"),
     [
-        pytest.param("import", 'data = YAML.load("a: 1")', marks=_xf(ISSUE_LOAD_RECEIVER), id="yaml_load_is_parsing"),
-        pytest.param("import", 'data = JSON.load("{}")', marks=_xf(ISSUE_LOAD_RECEIVER), id="json_load_is_parsing"),
-        pytest.param("import", "load = 'x'", marks=_xf(ISSUE_LOAD_RECEIVER), id="load_variable"),
-        pytest.param(
-            "auth_middleware", "def authenticate_user!", marks=_xf(ISSUE_AUTH_DEF), id="definition_is_not_invocation"
-        ),
+        pytest.param("import", 'data = YAML.load("a: 1")', id="yaml_load_is_parsing"),
+        pytest.param("import", 'data = JSON.load("{}")', id="json_load_is_parsing"),
+        pytest.param("import", "load = 'x'", id="load_variable"),
+        pytest.param("auth_middleware", "def authenticate_user!", id="definition_is_not_invocation"),
+        pytest.param("auth_middleware", "def self.authenticate_user!", id="singleton_definition"),
+        pytest.param("import", 'data = Marshal.load("x")', id="marshal_load_is_parsing"),
+        pytest.param("import", "load=1", id="load_assignment_tight"),
     ],
 )
 def test_ruby_precision_leaks_pinned(family: str, src: str):
@@ -285,18 +282,17 @@ def test_ruby_precision_leaks_pinned(family: str, src: str):
 @pytest.mark.parametrize(
     ("family", "src"),
     [
-        pytest.param("telemetry", "logger.info(message)", marks=_xf(ISSUE_BARE_LOGGER), id="bare_logger_info"),
-        pytest.param("telemetry", "@logger.warn(message)", marks=_xf(ISSUE_BARE_LOGGER), id="ivar_logger_warn"),
+        pytest.param("telemetry", "logger.info(message)", id="bare_logger_info"),
+        pytest.param("telemetry", "@logger.warn(message)", id="ivar_logger_warn"),
+        pytest.param("comprehensions", "t = items.inject(Foo.new(1)) { |a, i| a }", id="inject_nested_parens"),
         pytest.param(
             "comprehensions",
             "total = items.inject(0) { |sum, item| sum + item }",
-            marks=_xf(ISSUE_BLOCK_ARGS),
             id="inject_with_initial_value",
         ),
         pytest.param(
             "comprehensions",
             "groups = items.each_with_object([]) { |item, acc| acc << item }",
-            marks=_xf(ISSUE_BLOCK_ARGS),
             id="each_with_object_always_takes_a_memo",
         ),
     ],

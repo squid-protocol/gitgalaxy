@@ -49055,7 +49055,7 @@
       "ruby/rails/metal.rb": {
         "action@315": "Callbacks & Closures",
         "action_encoding_template@140": "Parameter Forwarders",
-        "build@31": "Compute Cores",
+        "build@31": "Callbacks & Closures",
         "build_middleware@44": "Type Conversions",
         "controller_name@130": "Compute Cores",
         "controller_name@156": "Interface Declarations",

@@ -1,5 +1,5 @@
 {
- "commit": "6e438e141",
+ "commit": "6bf950b46",
  "components": {
   "capabilities": {
    "groups": [
@@ -1070,7 +1070,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-29T15:18:01Z",
+  "as_of": "2026-11-29T15:57:30Z",
   "core": {
    "closed": 264,
    "open": 13,
@@ -1109,8 +1109,8 @@
   },
   "infra": {
    "closed": 273,
-   "open": 23,
-   "total": 296
+   "open": 25,
+   "total": 298
   },
   "measured": true,
   "milestones": [

@@ -540,7 +540,7 @@ DEFINITION: dict[str, Any] = {
             r"|sx_[xs]?(?:un)?lock|rw_(?:r|w)?(?:un)?lock|EnterCriticalSection|LeaveCriticalSection"
             r"|(?:Acquire|Release)SRWLock\w+|Interlocked\w+)\s*\("
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(const|constexpr|alignas|restrict)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

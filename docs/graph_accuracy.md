@@ -309,6 +309,17 @@ about 129 `resolved_outside` and 78 `caller_unmapped` edges) stay out on purpose
 in the tree-sitter and DOOM-rosetta audits; the 4,854 `ambiguous/tie` rows are the by-design variant edges; `hi_malloc` (103)
 and the `#if`-variant aliases such as `uv__stream_fd` (99) are configuration choices of the reference parse.
 
+**Macro-named defs are not by-name call targets (#9327, third slice, reference side).** The adapter names `TEST_IMPL(kill) {`
+(which defines `run_test_kill`) `kill`, as the engine does, and then linked every libc `kill` / `uname` / `dlerror` /
+`clock_gettime` / `getaddrinfo` / `gettimeofday` call to that test unit by name: 22 false reference edges (14 of them the
+`ambiguous/unseen` bucket, 8 of them also linked by the engine). A def whose compiler symbol differs from its engine name no
+longer takes calls by name. The engine did not change: 12,544 -> 12,522 reference edges, recall 57.8% -> 57.8% (7,242 -> 7,234
+linked, `ambiguous/unseen` 14 -> 0), judged confident links 7,248 -> 7,234, strict precision 100.0% -> 99.9% (the 8 `external`
+are real: the resolver's `unique` step links a bare `kill(...)` to the only repo def of that name, a macro-named test unit;
+the old reference made the same false link, so it scored `agree`). Open, engine side: those 8 edges (a unit named by a macro
+argument is not callable under that name) and 13 `not_extracted/same_name` (`TEST_FS_IMPL(fs_file_sync)` calling the static
+helper `fs_file_sync`: two units, one name, one file, a tie after #9574).
+
 
 ## Call resolution in C++ (#3784)
 

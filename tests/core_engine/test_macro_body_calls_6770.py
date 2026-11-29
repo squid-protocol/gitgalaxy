@@ -32,14 +32,17 @@ def _table(code):
         ("#define A 1\n#define B B_impl()\n", {}),  # an object-like macro is no use-site call
         # #7828: variants one file defines (an `#if` ladder) that disagree call the union; the engine does not evaluate `#if`
         ("#define A(x) B(x)\n#define A(x) C(x)\n", {"A": {"B", "C"}}),
-        # a variant that calls nothing (the `(x)` value form) keeps the macro ambiguous: libclang may build that one
-        ("#if X\n#define A(x) B(x)\n#else\n#define A(x) ((void)0)\n#endif\n", {}),
-        ("#if X\n#define SHORT(x) (x)\n#else\n#define SHORT(x) ((short)Swap(x))\n#endif\n", {}),
+        # #9328: a variant that calls nothing (the `(x)` value form) adds nothing: the union of the others is kept
+        ("#if X\n#define A(x) B(x)\n#else\n#define A(x) ((void)0)\n#endif\n", {"A": {"B"}}),
+        ("#if X\n#define SHORT(x) (x)\n#else\n#define SHORT(x) ((short)Swap(x))\n#endif\n", {"SHORT": {"Swap"}}),
         (
             "#if X\n#define A(x) D(x)\n#elif Y\n#define A(x) C(x)\n#else\n#define A(x) B(x)\n#endif\n",
             {"A": {"B", "C", "D"}},
         ),
-        ("#if X\n#define A(x) ((void)0)\n#elif Y\n#define A(x) C(x)\n#else\n#define A(x) B(x)\n#endif\n", {}),
+        (
+            "#if X\n#define A(x) ((void)0)\n#elif Y\n#define A(x) C(x)\n#else\n#define A(x) B(x)\n#endif\n",
+            {"A": {"B", "C"}},
+        ),
         # openssl's `OPENSSL_free` shape and a ladder over a call-list body
         ("#define OPENSSL_free(a) CRYPTO_free(a, OPENSSL_FILE, OPENSSL_LINE)\n", {"OPENSSL_free": {"CRYPTO_free"}}),
         (
@@ -70,10 +73,13 @@ def test_macro_body_call_table(code, expected):
     assert {k: set(v) for k, v in _table(code).items()} == expected
 
 
-def test_a_macro_two_files_define_differently_records_nothing():
-    assert det.c_repo_macro_body_calls(["#define A(x) B(x)\n", "#define A(x) C(x)\n"]) == {}
+def test_a_macro_two_files_define_differently_unions_the_bodies():
+    # #9328: fmt's FMT_ASSERT (core.h) and test-assert.h; a body that calls nothing adds nothing
+    assert det.c_repo_macro_body_calls(["#define A(x) B(x)\n", "#define A(x) C(x)\n"]) == {"A": frozenset({"B", "C"})}
+    assert det.c_repo_macro_body_calls(["#define A(x) B(x)\n", "#define A(x) ((void)0)\n"]) == {"A": frozenset({"B"})}
+    assert det.c_repo_macro_body_calls(["#define A(x) ((void)0)\n", "#define A(x) (x)\n"]) == {}
     table = det.c_repo_macro_body_calls(["#define A(x) B(x)\n#define D(x) A(x)\n", "#define D(x) E(x)\n"])
-    assert table == {"A": frozenset({"B"}), "D": frozenset()}  # D is still known as a macro
+    assert table == {"A": frozenset({"B"}), "D": frozenset({"A", "E"})}
     assert set(det.c_repo_macro_body_calls(["#define A(x) B(x)\n", "int z;\n"])["A"]) == {"B"}
 
 

@@ -181,9 +181,9 @@ def test_same_file_local_macro_calls_override_repo_collision():
     file_b = "#define INIT(x) do { helper_b(x); } while (0)\nvoid run_b(int n) {\n    INIT(n);\n}\n"
     saved = det._C_REPO_MACRO_CALLS
     try:
-        # Cross-file collision clears INIT in the repo-wide table, yet each file's own `#define` still expands.
+        # #9328: a cross-file collision unions INIT's bodies in the repo-wide table; each file's own `#define` still wins.
         det.set_c_repo_macro_calls(det.c_repo_macro_body_calls([shared, file_a, file_b]))
-        assert det._C_REPO_MACRO_CALLS.get("INIT", frozenset()) == frozenset()
+        assert det._C_REPO_MACRO_CALLS.get("INIT") == frozenset({"helper_a", "helper_b"})
         ext = det.StructuralExtractor(lang_id="c", language_definitions=LANGUAGE_DEFINITIONS)
         calls_a = {f["name"]: f["calls_out_to"] for f in ext.splice(file_a, "")["functions"]}
         calls_b = {f["name"]: f["calls_out_to"] for f in ext.splice(file_b, "")["functions"]}

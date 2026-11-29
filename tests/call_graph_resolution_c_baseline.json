@@ -1,12 +1,12 @@
 {
   "ambiguous_precision_pct": 100.0,
   "confident_external": 0,
-  "confident_judged": 7249,
+  "confident_judged": 7274,
   "confident_precision_pct": 100.0,
   "confident_strict_precision_pct": 100.0,
-  "confident_unmapped": 306,
+  "confident_unmapped": 307,
   "pyan_edges": 12522,
-  "recall_pct": 57.9,
+  "recall_pct": 58.1,
   "reference_version": "18.1.1",
-  "resolution_recall_pct": 58.7
+  "resolution_recall_pct": 58.8
 }

@@ -2098,8 +2098,10 @@ def c_macro_body_calls(code: str) -> dict[str, frozenset[str] | None]:
         # call the union: the engine does not evaluate `#if`, and whichever is built calls one of them. A variant that
         # calls nothing (linuxdoom's `#define SHORT(x) (x)` beside the big-endian `SwapSHORT` one) means the call exists
         # only under a configuration the compiler may not build: the macro stays ambiguous (None), as before.
+        # #9328: a variant that calls nothing (fmt's `FMT_THROW(x)` as `throw x` beside `::fmt::assert_fail(...)`) adds
+        # nothing: the union of the variants is kept. Only a signature-expanding variant (None) stays ambiguous.
         prior = out.get(name, calls)
-        out[name] = prior if prior == calls else (prior | calls if prior and calls else None)
+        out[name] = None if prior is None else prior | calls
         entries = _c_macro_init_entries(body) - params
         if entries:
             key = INIT_LIST_QUALIFIER + name
@@ -2225,7 +2227,10 @@ def c_repo_macro_body_calls(texts: Any) -> dict[str, frozenset[str]]:
         for name, targets in c_macro_alias_targets(text).items():
             aliases.setdefault(name, set()).update(targets)
         for name, calls in c_macro_body_calls(text).items():
-            table[name] = calls if table.get(name, calls) == calls else None
+            # #9328: two files defining one macro differently (fmt's `FMT_ASSERT` in core.h and test-assert.h) call the
+            # union of their bodies; the consumer links only names the scan declares or the table knows.
+            prior = table.get(name, calls)
+            table[name] = None if prior is None or calls is None else prior | calls
     # #7828: an object-like alias of a function the scan declares (or of a macro the table knows) calls it. A name a
     # function-like macro also defines (curl's `infof(...)  Curl_nop_stmt` beside `infof Curl_infof`) adds its targets
     # to that entry's calls; a target that is no function (`Curl_nop_stmt`) is dropped and the variants that name a

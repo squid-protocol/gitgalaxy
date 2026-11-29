@@ -1201,7 +1201,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.427,
+      "cpp/NVDA/__init__.py": 7.426,
       "cpp/NVDA/braille.py": 7.79,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
@@ -1450,10 +1450,10 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 8.216,
       "dart/flutter/events.dart": 7.954,
-      "dart/flutter/framework.dart": 9.1,
+      "dart/flutter/framework.dart": 9.099,
       "dart/flutter/navigator.dart": 7.896,
-      "dart/flutter/object.dart": 9.69,
-      "dart/flutter/semantics.dart": 7.799,
+      "dart/flutter/object.dart": 9.689,
+      "dart/flutter/semantics.dart": 7.8,
       "dart/flutter/theme_data.dart": 9.073
     },
     "db2_sql": {
@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": 7.721,
       "groovy/spock/SpecParser.java": 7.117,
       "groovy/spock/SpecRewriter.java": 6.89,
-      "groovy/spock/SpockTransform.java": 6.865
+      "groovy/spock/SpockTransform.java": 6.778
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 7.948,
@@ -2042,7 +2042,7 @@
       "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": 6.964,
       "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 7.113,
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 3.9,
-      "groovy/spock_smoke_specs/FeatureFiltering.groovy": 6.445,
+      "groovy/spock_smoke_specs/FeatureFiltering.groovy": 6.326,
       "groovy/spock_smoke_specs/FeatureMethods.groovy": 5.341,
       "groovy/spock_smoke_specs/FinalFields.groovy": 7.269,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 6.864,
@@ -2407,9 +2407,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 7.196,
-      "javascript/react/ReactFiberBeginWork.js": 5.636,
+      "javascript/react/ReactFiberBeginWork.js": 5.635,
       "javascript/react/ReactFiberWorkLoop.js": 7.049,
-      "javascript/react/ReactFlightServer.js": 8.737,
+      "javascript/react/ReactFlightServer.js": 8.736,
       "javascript/react/ReactSymbols.js": 6.745,
       "javascript/react/build.js": 5.762
     },
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 6.887,
       "php/laravel_core/Collection.php": 5.894,
       "php/laravel_core/Container.php": 6.34,
-      "php/laravel_core/Facade.php": 6.269,
+      "php/laravel_core/Facade.php": 6.259,
       "php/laravel_core/LICENSE.md": 0.0,
       "php/laravel_core/Model.php": 6.833,
       "php/laravel_core/Router.php": 6.58
@@ -3713,7 +3713,7 @@
       "python/fastapi/tests/test_openapi_query_parameter_extension.py": 6.84,
       "python/fastapi/tests/test_openapi_route_extensions.py": 7.124,
       "python/fastapi/tests/test_openapi_schema_type.py": 6.919,
-      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": 6.827,
+      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": 6.822,
       "python/fastapi/tests/test_openapi_servers.py": 6.199,
       "python/fastapi/tests/test_operations_signatures.py": 7.922,
       "python/fastapi/tests/test_optional_file_list.py": 7.456,
@@ -3738,7 +3738,7 @@
       "python/fastapi/tests/test_request_body_parameters_media_type.py": 6.601,
       "python/fastapi/tests/test_request_param_model_by_alias.py": 7.692,
       "python/fastapi/tests/test_required_noneable.py": 7.19,
-      "python/fastapi/tests/test_response_by_alias.py": 5.82,
+      "python/fastapi/tests/test_response_by_alias.py": 5.798,
       "python/fastapi/tests/test_response_change_status_code.py": 8.277,
       "python/fastapi/tests/test_response_class_no_mediatype.py": 5.567,
       "python/fastapi/tests/test_response_code_no_body.py": 6.085,
@@ -3904,11 +3904,11 @@
       "python/twisted/transport.py": 6.537
     },
     "python/wtfpython": {
-      "python/wtfpython/2_tricky_strings.py": 6.252,
+      "python/wtfpython/2_tricky_strings.py": 4.638,
       "python/wtfpython/README.md": 0.0,
       "python/wtfpython/insert_ids.py": 7.352,
       "python/wtfpython/mixed_tabs_and_spaces.py": 6.048,
-      "python/wtfpython/notebook_generator.py": 11.152,
+      "python/wtfpython/notebook_generator.py": 11.149,
       "python/wtfpython/noxfile.py": 5.811
     },
     "r": {
@@ -4082,12 +4082,12 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 5.99,
-      "rust/holylang/compile.rs": 6.735,
+      "rust/holylang/compile.rs": 6.647,
       "rust/holylang/error.rs": 4.465,
       "rust/holylang/main.rs": 6.613,
-      "rust/holylang/parser.rs": 5.693,
-      "rust/holylang/semantic.rs": 8.103,
-      "rust/holylang/transpiler.rs": 9.302
+      "rust/holylang/parser.rs": 5.633,
+      "rust/holylang/semantic.rs": 8.045,
+      "rust/holylang/transpiler.rs": 9.236
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0.0,
@@ -4878,7 +4878,7 @@
       "typescript/playwright/bidiConnection.ts": 9.239,
       "typescript/playwright/connection.ts": 9.22,
       "typescript/playwright/crConnection.ts": 7.317,
-      "typescript/playwright/dispatcher.ts": 8.083,
+      "typescript/playwright/dispatcher.ts": 8.082,
       "typescript/playwright/frames.ts": 8.504,
       "typescript/playwright/protocol.ts": 3.375
     },
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": 8.754,
       "typescript/vscode/codeEditorWidget.ts": 8.015,
-      "typescript/vscode/eslint.config.js": 2.578,
+      "typescript/vscode/eslint.config.js": 2.574,
       "typescript/vscode/extHost.api.impl.ts": 11.38,
       "typescript/vscode/gulpfile.vscode.ts": 7.853,
       "typescript/vscode/instantiationService.ts": 7.451,
@@ -5066,7 +5066,7 @@
       "zig/bun/napi.zig": 7.717
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 6.293,
+      "zig/mach/Core.zig": 6.267,
       "zig/mach/StringTable.zig": 8.51,
       "zig/mach/collision.zig": 6.885,
       "zig/mach/graph.zig": 8.418,
@@ -5090,12 +5090,12 @@
       "zig/tigerbeetle/state_machine.zig": 7.99
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 9.084,
+      "zig/zig/Compilation.zig": 9.083,
       "zig/zig/InternPool.zig": 10.636,
       "zig/zig/Sema.zig": 9.478,
       "zig/zig/Type.zig": 8.226,
-      "zig/zig/Zcu.zig": 8.699,
-      "zig/zig/main.zig": 7.789
+      "zig/zig/Zcu.zig": 8.698,
+      "zig/zig/main.zig": 7.788
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 5.896

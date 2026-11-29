@@ -14,6 +14,11 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
+# MATLAB separator between `import` and/or space-separated import arguments, with optional `...` line continuations.
+# Disjoint leading characters (`[ \t]` vs `.`) keep scaling strictly linear on long whitespace/token runs.
+_ML_IMPORT_SEP = r"(?:[ \t]+(?:\.\.\.[^\n]*\r?\n[ \t]*){0,10}|(?:\.\.\.[^\n]*\r?\n[ \t]*){1,10})"
+_ML_IMPORT_ARG = r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*){0,20}(?:\.\*)?"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "MATLAB R2024b",
@@ -43,6 +48,11 @@ DEFINITION: dict[str, Any] = {
     # Rationale: (CORRECTION) Uses '%' for lines and '%{ %}' for blocks. Mapping this to
     # hybrid_dash would cause the engine to look for '--', missing the math entirely.
     "lexical_family": "line_exclusive",
+    # Prism's `line_exclusive` `%` stripper erases `%{` and `%}` lines individually, leaving block-comment bodies behind.
+    # Read raw source for import extraction and mask `%{ ... %}`, `%` comments, and string literals in `extract_raw_imports`.
+    "import_capture_raw": True,
+    "import_whitespace_separated": True,
+    "imports_follow_matlab_packages": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
@@ -233,7 +243,17 @@ DEFINITION: dict[str, Any] = {
         ),
         # import: Namespace/Class loading.
         "import": re.compile(r"^[ \t]*import[ \t]+[a-zA-Z0-9_.*]+", re.M),
-        "_dependency_capture": re.compile(r"^[ \t]*import(?:[ \t]|\.\.\.[^\n]*\n)+([a-zA-Z0-9_.*]+)", re.M),
+        "_dependency_capture": re.compile(
+            r"^[ \t]*import"
+            + _ML_IMPORT_SEP
+            + r"("
+            + _ML_IMPORT_ARG
+            + r"(?:"
+            + _ML_IMPORT_SEP
+            + _ML_IMPORT_ARG
+            + r"){0,20})",
+            re.M,
+        ),
         # ownership: Standard MATLAB comment authorship signatures.
         # #2882 contract: C2 `Copyright` out; `Authors:` joins
         "ownership": re.compile(

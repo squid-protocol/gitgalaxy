@@ -25,6 +25,7 @@ from typing import Any, ClassVar, TypedDict, cast
 from gitgalaxy.core import csharp_interpolation, overload_types, template_holes
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
+    C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
     EXTENSION_SHAPE,
     INIT_LIST_QUALIFIER,
@@ -8523,8 +8524,13 @@ class StructuralExtractor:
         macro_expansions: dict[str, list[bool]] = {}
         macro_name_args: dict[str, tuple[int, tuple[int, ...]] | None] = {}
         macro_body_funcs: dict[str, _CMacroBodyFuncSpec | None] = {}
+        macro_sig_templates: dict[str, tuple[tuple[str, ...], str] | None] = {}
         if lang_id in ("c", "cpp"):
             macro_expansions = _c_function_like_defines(code)
+            local_sig = c_macro_sig_templates(code) if "##" in code else {}
+            macro_sig_templates = (
+                {**_C_REPO_MACRO_SIG_TEMPLATES, **local_sig} if local_sig else _C_REPO_MACRO_SIG_TEMPLATES
+            )
             # #5563: this file's defines win over the repo-wide (header) table.
             macro_name_args = {**_C_REPO_MACRO_ARGS, **c_macro_name_args(code)} if "#" in code else _C_REPO_MACRO_ARGS
             if lang_id == "c":
@@ -9870,6 +9876,7 @@ class StructuralExtractor:
             # when some variant of the define expands to a signature (odamex FUNC); a statement/expression define
             # (`do { } while (0)`) is not. No define in the file: the invocation form alone decides.
             branch_macro_name: str | None = None
+            macro_pasted = False
             if (macro_expansions or macro_name_args or macro_body_funcs) and match.group(0)[:1].isupper():
                 branch_macro_name = _c_macro_branch_match(safe_code, match)
                 if (
@@ -9882,6 +9889,12 @@ class StructuralExtractor:
                 entry = macro_name_args.get(branch_macro_name) if branch_macro_name is not None else None
                 if entry is not None:
                     name = _c_macro_definition_name(match.group(0), entry) or name
+                # #9327: a define that pastes the argument into the symbol (`run_test_##name`) makes a unit whose
+                # compiler name is not `name`
+                macro_pasted = branch_macro_name is not None and (
+                    macro_sig_templates.get(branch_macro_name) is not None
+                    or macro_body_funcs.get(branch_macro_name) is not None
+                )
 
             block_nl = block.count("\n")  # #3174: scan the (often large) body once, not twice
             sat, mag = self._calculate_block_metrics(
@@ -9896,6 +9909,7 @@ class StructuralExtractor:
                 spatial_map,
                 args_search_text,
                 args_count_override,
+                name_is_macro_argument=macro_pasted,
             )
             if lang_id == "c" and branch_macro_name is not None and macro_body_funcs:
                 bf_spec = macro_body_funcs.get(branch_macro_name)
@@ -9930,6 +9944,10 @@ class StructuralExtractor:
                                 sum_fxn_impact += g_mag
             if lang_id in ("typescript", "javascript"):
                 sat["def_shape"] = _ts_js_def_shape(code, match, ts_bodyless)
+            elif macro_pasted:
+                # #9327: `TEST_IMPL(kill) {` defines `run_test_kill`: the unit is named for the macro's argument, but
+                # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target
+                sat["def_shape"] = C_MACRO_NAMED_SHAPE
             elif java_bodyless or (kotlin_bodyless and name != "constructor"):
                 sat["def_shape"] = "signature"
             elif lang_id in ("c", "cpp") and _C_STATIC_WORD.search(_header_before_name(match.group(0), name)):
@@ -12815,6 +12833,7 @@ class StructuralExtractor:
         args_search_text: str | None = None,
         args_count_override: int | None = None,
         exclude_spans: list[tuple[int, int]] | None = None,
+        name_is_macro_argument: bool = False,
     ) -> tuple[FunctionNode, float]:
         """
         Calculates the structural weight, algorithmic complexity, and hit vector
@@ -13531,6 +13550,7 @@ class StructuralExtractor:
         self_name = (
             None
             if self.languages.get(self.primary_lang_id, {}).get("invocation_model") == INVOCATION_POSITIONAL
+            or name_is_macro_argument  # #9327: `TEST_IMPL(f) { f(); }` calls a `f` that is not the unit
             else name
         )
         # #8161 (X1): a same-name call through another receiver or scope is not recursion: it is

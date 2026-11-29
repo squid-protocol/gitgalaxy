@@ -30,7 +30,10 @@
     "deny": [
       "Bash(gh pr merge *)",
       "Bash(git reset --hard *)",
-      "Bash(git reset --hard)"
+      "Bash(git reset --hard)",
+      "Bash(git stash *)",
+      "Bash(git stash)",
+      "Bash(git clean *)"
     ]
   },
   "hooks": {

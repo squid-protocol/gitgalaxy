@@ -32,7 +32,7 @@ Any PR touching parsing logic (`detector.py`, `prism.py`, etc.) is checked again
 - **CRITICAL:** **Never hand-edit these fixtures.** If output intentionally changes, update them.
 - **The only way to regenerate them** (from the worktree root, with no `PYTHONPATH` set):
   ```bash
-  python tests/tools/crucible_check.py --update --yes   # bless both legs (full + zero-dependency)
+  tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes   # bless both legs (full + zero-dependency), under the golden lock
   python tests/tools/crucible_check.py                  # verify both legs pass
   python tests/tools/scope_check.py --expect cobol      # prove the diff is scoped (use your language(s))
   ```
@@ -51,7 +51,7 @@ These files are written by tools, and CI fails when they differ from a fresh reg
 
 | File(s) | Regenerate with |
 |---|---|
-| `tests/golden_master_audit/`, `tests/golden_master_zero_dep_audit/` | `python tests/tools/crucible_check.py --update --yes` |
+| `tests/golden_master_audit/`, `tests/golden_master_zero_dep_audit/` | `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes` |
 | `tests/cobol_mainframe/ground_truth_ledger.json` | `python tests/tools/ground_truth_ledger.py update` (after `python tests/tools/mainframe_corpus.py fetch`) |
 | `docs/language_status/evidence/*.md` | not committed (#4825): published to the `generated` branch by evidence-pages.yml |
 | `docs/language_status/cics_field_testing.md`, `gitgalaxy/standards/fact_channel_confidence.json` | `python tests/tools/field_testing.py report --write` |
@@ -92,9 +92,9 @@ GitGalaxy scans itself and outputs intelligence to `docs/gitgalaxy_architecture_
     sqlite3 docs/self_scan/gitgalaxy_master.db "SELECT risk_cognitive_load, risk_state_flux FROM file_data WHERE file_path LIKE '%galaxyscope.py%';"
     ```
 - Use this telemetry to act defensively when modifying high-risk or structurally massive code, maintaining the codebase's integrity without needlessly reading massive chunks of code into context.
-- **Freshness:** unlike the architecture brief (published to the `generated` branch on every merge to main, #4963/#5469), the self-scan DB is gitignored on purpose -- it's a cheap-to-regenerate (~6-8s), disposable index, not history. It may be missing or stale in your checkout.
+- **Freshness:** unlike the architecture brief (published to the `generated` branch daily, #4963/#5469), the self-scan DB is gitignored on purpose -- it's a cheap-to-regenerate (~6-8s), disposable index, not history. It may be missing or stale in your checkout.
   - Fastest path in an active session: `python tests/tools/self_scan.py` regenerates it in place.
-  - If you'd rather not run a local scan, the `gitgalaxy.yml` workflow's "Full Report" job now publishes a fresh copy as a `gitgalaxy-self-scan-db` build artifact on every merge to main -- pull the latest one from that workflow's most recent run instead.
+  - If you'd rather not run a local scan, the `gitgalaxy.yml` workflow's "Full Report" job now publishes a fresh copy as a `gitgalaxy-self-scan-db` build artifact daily (05:17 UTC schedule, or a manual dispatch) -- pull the latest one from that workflow's most recent run instead.
 
 ## 7. Tri-Comparison Chart & Ledger (GitGalaxy vs. tree-sitter vs. ctags)
 
@@ -164,9 +164,9 @@ To ensure rigorous, adversarial testing, structure your work into a strict **5-s
 
 - GitGalaxy is the hub of several sibling repos (language-crucible, keyword-rosetta,
   gitgalaxy-raw-output, squid-telemetry, gitgalaxy-population-analyses) and local-only
-  directories (the `gitgalaxy/data/` source pool; stale `v1`–`v5`/`temp/`/`threat_hunter/`
-  copies — **only `gitgalaxy/v6` is the live engine checkout**, verify paths before trusting a
-  grep hit). **`docs/ecosystem.md` is the canonical, agent-neutral map** — read it before any
+  directories (the `gitgalaxy/data/` source pool; `gitgalaxy/v6`, the primary checkout,
+  whose working tree lags `origin/main`: read committed files with `git show origin/main:<path>` and
+  branch worktrees off `origin/main`). **`docs/ecosystem.md` is the canonical, agent-neutral map** — read it before any
   cross-repo work (crucible pin bumps, keyword-rosetta sweeps). Note especially:
   keyword-rosetta's CI checks out gitgalaxy **main**, so a rosetta corpus PR depending on new
   engine rules stays **draft** until the engine PR merges.
@@ -182,9 +182,12 @@ To ensure rigorous, adversarial testing, structure your work into a strict **5-s
 When working in this repository, **you MUST ALWAYS work on a side branch and submit a PR to `main`. NEVER merge or push your changes directly to `main` without a PR.** This strict workflow ensures that tests and multi-agent pipelines are run in isolation.
 
 Before submitting a Pull Request, you must run the following deterministic tools in your belt to test out and fix your changes, acting as your local CI pipeline:
-1. **Unit Tests:** `venv/bin/python -m pytest tests/`
-2. **Lint & Types (Ruff, Mypy):** `PATH="$PWD/venv/bin:$PATH" python tests/tools/audit_check.py` (run with `--regenerate` or run `ruff format .` if auto-fixes are needed).
-3. **Golden Fixtures (Crucible):** `venv/bin/python tests/tools/crucible_check.py` (run with `--update --yes` if the output intentionally changed due to better parsing rules).
+1. **PR gates:** `python tests/tools/pr_gates.py --fast` (the checks a PR's required CI runs, in minutes; the full serial
+   `pytest tests/` takes ~20 min, `.claude/rules/python-test-traps.md`).
+2. **Lint & Types (Ruff, Mypy):** `python tests/tools/audit_check.py` (add `--regenerate` only for a deliberate baseline
+   change); format only the files you changed with `ruff format <files>`.
+3. **Golden Fixtures (Crucible):** `python tests/tools/crucible_check.py` to check; `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes` if the output
+   intentionally changed due to better parsing rules.
 
 When generating or submitting a Pull Request for this repository, it is critical to provide comprehensive context for reviewers. 
 - **Descriptive PR Title:** The title must be highly descriptive and directly summarize the core outcome of the PR (e.g., instead of "Fix extraction", use "Fix #855: Harden Fortran extraction rules against pathological syntax").

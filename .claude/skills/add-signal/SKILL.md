@@ -110,7 +110,7 @@ without `-x` and triage the tally instead.
    digits you changed. Dep-context mismatches
    (`Missing Dependencies/...`, `Zero-Dependency Mode Active`) are your local env, not drift.
 9. **CI formatting.** The zero-tolerance `ruff format --check` runs the ruff pinned in
-   `ci/requirements/lint.in` (`ruff==0.17.2` today) over `gitgalaxy/` ONLY
+   `ci/requirements/lint.in` (CI's pin) over `gitgalaxy/` ONLY
    (`tests/ruff_audit.py`'s `SCAN_ROOT`). A differently-versioned local ruff can format
    implicit string concats differently — check with the pinned version
    (`pip install --target <scratch> ruff==<lint.in pin>`) and ignore its complaints about `tests/`.

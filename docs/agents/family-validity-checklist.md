@@ -69,7 +69,7 @@ against both main and the branch; PASS on both is the same answer.
 
 **Golden masters** (never hand-edit): in the PR's own worktree, with `unset PYTHONPATH GALAXYSCOPE_BIN`,
 ```sh
-GITGALAXY_DISABLE_GIT_HISTORY=1 LANGUAGE_CRUCIBLE_PATH=<language-crucible> python tests/tools/crucible_check.py --update --yes
+GITGALAXY_DISABLE_GIT_HISTORY=1 LANGUAGE_CRUCIBLE_PATH=<language-crucible> tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes
 ```
 then **attribute the diff**: unmodified `origin/main` must bless to zero changed files (if not, the baseline is stale: stop); the file-level
 differences should be your language's files. Others are knock-ons: tiny coordinate and cluster-distance nudges, repository aggregates,

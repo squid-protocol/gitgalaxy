@@ -135,7 +135,7 @@ $PY tests/tools/cics_census.py check                          # your branch's HE
   A case branch runs with `--crucible-dir DIR --unpinned`.
 - **`gh issue view` / `gh pr edit` fail** on this repo (Projects-classic GraphQL): use `gh api` REST
   (`gh api repos/squid-protocol/gitgalaxy/issues/N`, `-X PATCH .../pulls/N -f body=...`).
-- **ruff is pinned in `ci/requirements/lint.in`** (0.17.2 as of 2026-11; CI's, used by `pr_gates --fast`): a different
+- **ruff is pinned in `ci/requirements/lint.in`** (CI's; used by `pr_gates --fast`): a different
   local ruff reformats unrelated lines.
   `ruff format` only the files you changed; never `ruff format tests/tools/estate4_draw.py` (its hand layout is load-bearing for the draw).
 - **GnuCOBOL source in tests stays within column 72**: fixed-form COBOL drops columns 73-80, so a long line in a

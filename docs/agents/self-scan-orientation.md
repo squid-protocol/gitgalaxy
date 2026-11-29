@@ -33,8 +33,8 @@ diff be" is answered from data instead of a guess informed only by the issue tex
   on purpose** (a full rescan is ~6-8s, cheaper than storing history) — it may be missing or
   stale in your checkout. Regenerate with `python tests/tools/self_scan.py` (needs `galaxyscope`
   on PATH, i.e. an activated venv with `pip install -e .`), or pull the latest
-  `gitgalaxy-self-scan-db` artifact from the most recent push-triggered "Full Report" run of
-  `gitgalaxy.yml` on main if you'd rather not run a local scan.
+  `gitgalaxy-self-scan-db` artifact from the most recent "Full Report" run of
+  `gitgalaxy.yml` on main (daily schedule) if you'd rather not run a local scan.
   - Always confirm column names with `.schema <table>` first rather than trusting any list here
     — the recorder schema evolves. Two concrete, verified examples as of this writing:
     ```bash

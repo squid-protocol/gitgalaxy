@@ -293,6 +293,28 @@ def test_c_explicit_casts_vs_pointers_no_false_collision():
     assert pointers.search(cast_and_ptr), "a real pointer declaration alongside a cast should still fire pointers"
 
 
+@pytest.mark.parametrize(
+    "declarator",
+    [
+        "void abort(void) __attribute__((noreturn));",
+        "extern int f(void) __THROW;",
+        "extern int f (int) __attribute__((x));",
+    ],
+)
+def test_c_function_declarator_before_attribute_is_not_a_cast(declarator):
+    """#9433: a parameter list `f(void) __attribute__(...)` is a declarator, not a cast."""
+    assert not C_RULES["explicit_casts"].search(declarator)
+
+
+@pytest.mark.parametrize(
+    "cast",
+    ["return (int) x;", "else (int) y;", "do (void) g();", "case (int) z:", "x = (int) y;"],
+)
+def test_c_cast_after_expression_keyword_still_counts(cast):
+    """#9433: the declarator guard keeps the keywords that take an expression, so a cast after them still fires."""
+    assert C_RULES["explicit_casts"].search(cast)
+
+
 def test_c_func_start_vs_macros_no_false_collision():
     """
     Known ambiguity pattern from the issue template (already found in C++:

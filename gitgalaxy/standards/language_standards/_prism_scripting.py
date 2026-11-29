@@ -162,6 +162,20 @@ class ScriptingComments:
             return {}
         return {"multi_style_dash": pattern}
 
+    @staticmethod
+    def _is_statement_string(m: "re.Match[str]") -> bool:
+        """#9640: True when the matched triple-quoted string is a whole statement: only blanks before it on its line and
+        only blanks (or a `#` comment) after it. Anything else (`x = \"\"\"..\"\"\"`, `f(\"\"\"..\"\"\")`, `\"\"\"..\"\"\".format()`)
+        is a string used as a value."""
+        s = m.string
+        a, b = m.start(), m.end()
+        ls = s.rfind("\n", 0, a) + 1
+        if s[ls:a].strip():
+            return False
+        le = s.find("\n", b)
+        tail = s[b : len(s) if le < 0 else le].strip()
+        return not tail or tail.startswith("#")
+
     def _strip_python_docstrings(self, text: str) -> tuple[str, list[str]]:
         """Extracts triple-quoted strings as documentation."""
         docs = []
@@ -184,7 +198,13 @@ class ScriptingComments:
                 # both are the same bug class #1184 already fixed in
                 # `_apply_literal_shield` (#1198).
                 return m.group(0)
-            docs.append(m.group(0).strip())
+            # #9640: only a string that stands alone as a statement is documentation (a docstring, an attribute
+            # docstring, a block-comment string). A triple-quoted string that is an assignment value, an argument,
+            # a `.format(...)` receiver or a return value is DATA (a numpy C template, a SQL text): it is still blanked
+            # from the code stream, but it is not the comment surface, so a `TODO`, a commented-out-code shape or an
+            # `__author__` line inside it is not a comment hit.
+            if self._is_statement_string(m):
+                docs.append(m.group(0).strip())
             # Replace with exactly as many newlines as the match itself
             # spans -- a fixed single "\n" (the previous behavior) only
             # preserved line count by coincidence for a 2-line docstring;
@@ -236,8 +256,8 @@ class ScriptingComments:
         lits = []
 
         def capture_lit(m: re.Match) -> str:
-            # Save the literal into the Documentation stream
-            lits.append(m.group(0).strip())
+            # #9640: a heredoc is data, not a comment: it leaves the code stream and is NOT sent to the comment stream
+            # (a `TODO` or `__author__`-shaped line in it is not a comment hit)
             # Replace with a safe, empty string literal to preserve PHP array syntax.
             # #3555: keep the statement's `;` (the pattern consumes it with the
             # closing label) and every newline the heredoc spanned. Collapsing the
@@ -271,7 +291,7 @@ class ScriptingComments:
         lits: list[str] = []
 
         def _repl(m: "re.Match[str]") -> str:
-            lits.append(m.group(0).strip())
+            # #9640: a here-string is data, not a comment: blanked from the code stream, not sent to the comment stream
             return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
 
         return self._PS_HERESTRING_RE.sub(_repl, text), lits
@@ -302,7 +322,7 @@ class ScriptingComments:
         lits: list[str] = []
 
         def _repl(m: "re.Match[str]") -> str:
-            lits.append(m.group(0).strip())
+            # #9640: a triple-quoted string is data, not a comment: blanked from the code stream, not sent to the comment stream
             return "".join("\n" if ch == "\n" else " " for ch in m.group(0))
 
         return self._GROOVY_TRIPLE_QUOTED_RE.sub(_repl, text), lits

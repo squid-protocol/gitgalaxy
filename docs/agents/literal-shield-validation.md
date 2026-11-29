@@ -1,5 +1,7 @@
 # Per-language string-literal shields: spec, validation bar and results (batch 1, 2026-11-29)
 
+**Shipped: 14 languages** (ruby, shell, perl, r, julia, lua, powershell, elixir, erlang, haskell, ocaml, fsharp, scheme, matlab). **Held back by the owner: nim, crystal, tcl** (specs and traps stay in `literal_shields.py`, not in `LITERAL_SHIELD_LANGS`): nim and crystal because tree-sitter fails on 25 of 30 and 18 of 30 corpus files, so the agreement figure rests on a handful of files; tcl because a braced word is code or data and a lexer cannot tell which.
+
 Owner decision 2026-11-29 (PR #9628): a keyword inside a string literal is not a code-structure hit. `detector.StructuralExtractor`
 applies the `outside_literals` scope filter to every code-stream family rule of a *string-masked* language
 (`gitgalaxy/standards/string_evidence.py`, `STRING_MASKED_LANGS`). The 19 languages of #9628 use the brace slicer's or python's shield.
@@ -42,8 +44,10 @@ A language is in `LITERAL_SHIELD_LANGS` only when it passes the bar below.
    written).
 5. Performance: one shield build per file segment (pinned by a test), timed on the largest corpus file of each language.
 
-The tree-sitter pack here is 1.21.0 and CI's is 1.24.0: this only changes what a grammar calls a string, so re-run the tool in the
-CI-matched venv before the re-bless.
+The table below is on tree-sitter-language-pack 1.21.0. It was re-run on 1.24.0 (CI's pin, `ci/requirements/treesitter.txt`; no CI-matched
+venv exists on the box, so the pack was installed with `pip install --target` and put first on `PYTHONPATH`): the numbers are identical for 12 of
+the 14 languages; powershell has 29 error files instead of 37 and 99.94% on the error-free ones (99.25% all files); every language still
+holds the bar.
 
 ## Results
 
@@ -66,8 +70,8 @@ disagreement in them was read, see below).
 | fsharp | 22 | 0 | 4001 | 100.0000% | 100.0000% | 100.0000% | 100.0000% |
 | scheme | 13 | 6 | 12129 | 99.9506% | 100.0000% | 99.9506% | 100.0000% |
 | matlab | 28 | 0 | 63429 | 100.0000% | 100.0000% | 100.0000% | 100.0000% |
-| nim | 30 | 25 | 13403 | 98.7766% | 100.0000% | 98.7766% | 100.0000% |
-| crystal | 30 | 18 | 8101 | 89.7121% | 100.0000% | 89.7121% | 100.0000% |
+| nim (held back) | 30 | 25 | 13403 | 98.7766% | 100.0000% | 98.7766% | 100.0000% |
+| crystal (held back) | 30 | 18 | 8101 | 89.7121% | 100.0000% | 89.7121% | 100.0000% |
 | tcl (left out) | 146 | 143 | 50591 | 50.9908% | n/a | n/a | n/a |
 
 Evidence is weak for ocaml (1641 literal characters), fsharp (4001), nim and crystal (tree-sitter errors in 25 of 30 and 18 of 30
@@ -93,7 +97,7 @@ all were right; the traps carry the rest.
 * crystal (18 parse-error files): `/.../` regex literals and strings after `%w` / macros that tree-sitter dropped; tcl: the grammar
   fails on 143 of 146 files.
 
-## Left out: tcl
+## Held back: tcl (and nim, crystal: see the top)
 
 A Tcl braced word is code (the body of `if`, `proc`) or data (a SQL text, a JSON value) depending on the command, and a lexer can not
 tell which. A `"` at a word start inside data braces pairs with a later one and blanks text that is not a string; in a 20-literal
@@ -129,3 +133,27 @@ segment (1 call per `splice`, pinned in `tests/test_literal_shields.py`).
     python tests/tools/literal_shield_oracle.py --ab OUT.json                               # engine A/B + blank-nothing mutant
     cp tests/family_validity_baseline.json /tmp/baseline_copy.json
     python tests/tools/literal_shield_oracle.py --decoy /tmp/baseline_copy.json             # G6a on a copy, writes nothing
+
+## #9640: the comment-stream families and strings
+
+Measured on the engine as it is (default mask on), strings blanked in the source by tree-sitter, hits before minus after
+(`tests/tools/family_string_mask_diff.py` measures the engine WITH the default switched off, so its #9640 numbers are the pre-#9628 ones).
+
+* After #9628 the 19 brace languages already read 0 string hits in `dead_code`, `planned_debt`, `fragile_debt`, `ownership`,
+  `spec_exposure`: those families are not on the exempt list and their rules also run over the code stream, where the filter drops them.
+* The leak that remained was Prism's routing: python/ruby triple-quoted strings, php heredocs, powershell here-strings and groovy
+  triple-quoted strings were sent to the COMMENT stream so their code-shaped text never reached the slicer. `comment_analysis` then read a
+  numpy C template (`#if defined(...)`), a SQL text or a `TODO` inside them as a comment. Python before the fix: `dead_code` 33 of 45
+  hits in strings, `planned_debt` 15 of 65, `fragile_debt` 5 of 27, `ownership` 5 of 7.
+* The fix is in Prism (`_prism_scripting.py`), not in the filter: the string is still blanked from the code stream, but it only reaches the
+  comment stream when it stands alone as a statement (a python docstring, an attribute docstring, a block-comment string). An assigned,
+  passed or returned string is data. php, powershell and groovy strings no longer go to the comment stream at all.
+* Python after the fix: `dead_code` 12 hits, 0 in strings; `planned_debt` 59 (9 in strings, all docstring-position strings); `fragile_debt`
+  27 (5, same); `ownership` 7 (5). A TODO in a docstring still counts: a docstring is documentation. `doc` falls 1929 -> 1713 (the assigned
+  triple-quoted strings were being counted as documentation).
+* The 14 new languages: 0 string hits in `dead_code`, `fragile_debt` except shell 3, perl 1; `planned_debt` except shell 2, ruby 1, elixir 1
+  (comment markers Prism routes from inside a quoted string). `doc` in julia and elixir is docstring text by design.
+* `doc` stays exempt. `structural_boundaries` and the other structural counts are out of scope (a `def` in a string needs its own look).
+* `unreferenced_by_name`: #9638 saw it go UP when strings are blanked (python +162 of 1821). The engine's census never goes through
+  `outside_literals`, so the default does not move it (pinned by a test): a name written in a string stays a reference. No exemption is
+  needed; blanking the census input would be a separate decision.

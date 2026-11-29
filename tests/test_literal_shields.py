@@ -286,7 +286,6 @@ _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 # lang -> (a `branch` keyword inside a string, the same keyword as code)
 _BRANCH: dict[str, tuple[str, str]] = {
     "ruby": ('s = "if x then y end"\n', "if x\n  y\nend\n"),
-    "crystal": ('s = "if x then y end"\n', "if x\n  y\nend\n"),
     "shell": ('echo "if x; then y; fi"\n', 'if [ -n "$x" ]; then\n  y\nfi\n'),
     "perl": ('my $s = "if (x) { y }";\n', "if ($x) {\n  y();\n}\n"),
     "r": ('s <- "if (x) y"\n', "if (x) {\n  y()\n}\n"),
@@ -300,7 +299,6 @@ _BRANCH: dict[str, tuple[str, str]] = {
     "fsharp": ('let s = "if x then y else z"\n', "let f x = if x then y else z\n"),
     "scheme": ('(define s "(if x y z)")\n', "(define (f x) (if x y z))\n"),
     "matlab": ("s = 'if x, y, end';\n", "if x\n  y\nend\n"),
-    "nim": ('let s = "if x: y"\n', "if x:\n  y()\n"),
 }
 
 
@@ -316,6 +314,14 @@ def test_the_batch_one_languages_are_the_ones_with_a_verified_shield() -> None:
     assert set(_BRANCH) == set(se.LITERAL_SHIELD_LANGS)
     assert se.LITERAL_SHIELD_LANGS <= se.STRING_MASKED_LANGS
     assert se.LITERAL_SHIELD_LANGS <= set(ls.SPECS)
+
+
+def test_nim_crystal_and_tcl_are_held_back() -> None:
+    """Specced and trapped, but not shipped: weak oracle (nim, crystal) / ambiguous braced words (tcl)."""
+    for lang in ("nim", "crystal", "tcl"):
+        assert lang in ls.SPECS
+        assert lang not in se.LITERAL_SHIELD_LANGS
+        assert lang not in se.STRING_MASKED_LANGS
 
 
 @pytest.mark.parametrize("lang", sorted(_BRANCH))

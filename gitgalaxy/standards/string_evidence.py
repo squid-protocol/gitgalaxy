@@ -55,11 +55,13 @@ STRING_MASK_EXEMPT_PREFIXES: tuple[str, ...] = ("sec_",)
 # flip, one build per file segment). A language is added here only with that evidence.
 LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
     {
-        "crystal", "elixir", "erlang", "fsharp", "haskell", "julia", "lua", "matlab", "nim", "ocaml",
+        "elixir", "erlang", "fsharp", "haskell", "julia", "lua", "matlab", "ocaml",
         "perl", "powershell", "r", "ruby", "scheme", "shell",
     }
 )  # fmt: skip
-# Not in the set: tcl (a braced word is code or data and a lexer can not tell which; docs/agents/literal-shield-validation.md)
+# HELD BACK (owner 2026-11-29; their specs and traps stay in `core/literal_shields.py`): nim and crystal, because
+# tree-sitter fails on 25 of 30 and 18 of 30 corpus files so the oracle is weak; tcl, because a braced word is code or
+# data and a lexer can not tell which. See docs/agents/literal-shield-validation.md.
 
 # The languages whose literal shield is verified for a family-wide default: the brace-sliced
 # languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax), python
@@ -103,14 +105,6 @@ READS_STRINGS_RULES: dict[tuple[str, str], str] = {
         "regex_execution",
     ): 'a `"..."\\.r` regex is a string literal followed by `.r`; the match begins at the quote',
     ("typescript", "ui_framework"): "the `'use client'` / `'use server'` directive is a string literal",
-    (
-        "crystal",
-        "high_risk_execution",
-    ): "a backtick command literal `cmd` and `%x[...]` ARE the process execution; the match begins at the literal",
-    (
-        "crystal",
-        "ipc_rpc_bridges",
-    ): "the `%x{...}` command literal is the process call; the match begins at the literal",
     ("elixir", "regex_execution"): "the `~r/.../` sigil is the regex literal; the match begins at the `~r`",
     (
         "julia",

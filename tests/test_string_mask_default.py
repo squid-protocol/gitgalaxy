@@ -111,8 +111,6 @@ _NEEDS_ENTRY: dict[tuple[str, str], str] = {
     ("scala", "regex_execution"): 'val r = "a+".r\n',
     ("typescript", "ui_framework"): '"use client";\n',
     # batch 1 (2026-11-29): a backtick command literal, `%x{}`, `qx()`, `%r()`, `qr//` and `~r//` are the evidence themselves
-    ("crystal", "high_risk_execution"): "x = `ls`\n",
-    ("crystal", "ipc_rpc_bridges"): "x = %x{ls}\n",
     ("elixir", "regex_execution"): "r = ~r/a+/\n",
     ("julia", "high_risk_execution"): "x = `ls`\n",
     ("perl", "high_risk_execution"): "my $x = qx(ls);\n",
@@ -245,3 +243,64 @@ def test_a_security_lens_key_reads_the_unmasked_stream():
     # a secret IS a string literal: `sec_*` keys never get the default filter
     assert se.default_scope_filter("python", "sec_hardcoded_secrets", "sec_hardcoded_secrets") is None
     assert se.default_scope_filter("python", "branch", "branch") == "outside_literals"
+
+
+# --- #9640: the comment-stream families do not read a string used as a value ------------------------------------------------
+#
+# Prism sends some string forms to the comment stream so their code-shaped text never reaches the slicer: python/ruby
+# triple-quoted strings, php heredocs, powershell here-strings, groovy triple-quoted strings. Only a python string that stands
+# alone as a statement (a docstring) is documentation; the rest is data and is now blanked from the code stream without being
+# sent to the comment stream.
+
+_DEBT = ("planned_debt", "fragile_debt")
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        's = """\nTODO HACK FIXME\n"""\n',  # an assigned template
+        'f("""TODO HACK""")\n',  # an argument
+        'u = """TODO HACK""".format(1)\n',  # a receiver
+    ],
+)
+@pytest.mark.parametrize("family", _DEBT)
+def test_a_python_triple_quoted_value_is_not_a_comment(src, family):
+    assert _hits("python", family, src) == 0
+
+
+def test_a_python_triple_quoted_value_holding_c_source_is_not_dead_code():
+    assert _hits("python", "dead_code", 's = """\n#if defined(X)\nint a = f(b);\n#endif\n"""\n') == 0
+    assert _hits("python", "dead_code", "# if (a == b) { foo(); }\n") >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    ['def f():\n    """TODO fix\n    """\n', '"""module docs\nTODO\n"""\n', 'x = 1\n"""TODO attribute docs"""\n'],
+)
+def test_a_python_docstring_is_still_documentation(src):
+    assert _hits("python", "planned_debt", src) >= 1
+    assert _hits("python", "doc", src) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "src"),
+    [
+        ("php", "<?php\n$s = <<<EOT\nTODO HACK\nEOT;\n"),
+        ("powershell", '$s = @"\nTODO HACK\n"@\n'),
+        ("groovy", 'def s = """\nTODO HACK\n"""\n'),
+    ],
+)
+@pytest.mark.parametrize("family", _DEBT)
+def test_a_heredoc_here_string_or_triple_quoted_string_is_not_a_comment(lang, src, family):
+    assert _hits(lang, family, src) == 0
+
+
+def test_unreferenced_by_name_is_not_masked():
+    """#9638 measured `unreferenced_by_name` going UP when strings are blanked (a name used only in a string stops being a
+    reference). The engine's census never goes through `outside_literals`, so the default does not move it: a name written in a
+    string (`getattr(o, "used")`) is still a reference."""
+    src = 'def used():\n    pass\n\n\ndef lonely():\n    pass\n\n\nx = getattr(m, "used")\n'
+    assert (
+        _hits("python", "unreferenced_by_name", src)
+        == _hits("python", "unreferenced_by_name", src.replace('"used"', '"zzz"')) - 1
+    )

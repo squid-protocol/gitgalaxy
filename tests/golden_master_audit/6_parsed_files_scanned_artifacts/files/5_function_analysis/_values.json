@@ -543865,6 +543865,20 @@
           "Structural Impact": 49.7
         },
         {
+          "Control Flow Branches": 18,
+          "Control Flow Ratio": "90.0%",
+          "End Line": 4056,
+          "Function Name": "_default_wp_die_handler",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 189,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3868,
+          "Structural Impact": 47.5
+        },
+        {
           "Control Flow Branches": 25,
           "Control Flow Ratio": "92.6%",
           "End Line": 2546,
@@ -543905,20 +543919,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 3782,
           "Structural Impact": 39.6
-        },
-        {
-          "Control Flow Branches": 16,
-          "Control Flow Ratio": "88.9%",
-          "End Line": 3937,
-          "Function Name": "_default_wp_die_handler",
-          "Has Header Comment": 1,
-          "Input Parameters": 3,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 70,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3868,
-          "Structural Impact": 37.5
         },
         {
           "Control Flow Branches": 19,
@@ -545084,7 +545084,7 @@
         },
         {
           "Control Flow Branches": 3,
-          "Control Flow Ratio": "25.0%",
+          "Control Flow Ratio": "50.0%",
           "End Line": 7555,
           "Function Name": "wp_auth_check_html",
           "Has Header Comment": 1,
@@ -545517,6 +545517,20 @@
           "Structural Impact": 4.5
         },
         {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 7850,
+          "Function Name": "wp_post_preview_js",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 29,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7822,
+          "Structural Impact": 4.5
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "33.3%",
           "End Line": 8138,
@@ -545682,20 +545696,6 @@
           "Lines of Code (LOC)": 16,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 7763,
-          "Structural Impact": 3.6
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "50.0%",
-          "End Line": 7834,
-          "Function Name": "wp_post_preview_js",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 13,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 7822,
           "Structural Impact": 3.6
         },
         {
@@ -547160,32 +547160,32 @@
       ],
       "php/wordpress/wp-login.php": [
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "64.7%",
-          "End Line": 435,
-          "Function Name": "login_footer",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 111,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 325,
-          "Structural Impact": 22.5
-        },
-        {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "77.8%",
-          "End Line": 110,
+          "Control Flow Branches": 25,
+          "Control Flow Ratio": "80.6%",
+          "End Line": 313,
           "Function Name": "login_header",
           "Has Header Comment": 1,
           "Input Parameters": 3,
           "Is Documented": 1,
           "Is Public": 0,
-          "Lines of Code (LOC)": 70,
+          "Lines of Code (LOC)": 273,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 41,
-          "Structural Impact": 19.5
+          "Structural Impact": 65.7
+        },
+        {
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "83.3%",
+          "End Line": 454,
+          "Function Name": "login_footer",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 130,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 325,
+          "Structural Impact": 22.1
         },
         {
           "Control Flow Branches": 0,

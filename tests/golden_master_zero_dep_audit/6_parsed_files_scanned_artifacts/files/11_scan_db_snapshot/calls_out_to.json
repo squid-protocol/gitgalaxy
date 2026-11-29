@@ -150067,7 +150067,8 @@
           "apply_filters",
           "_e",
           "add_query_arg",
-          "get_user_locale"
+          "get_user_locale",
+          "esc_url"
         ],
         "wp_auth_check_load@7468": [
           "is_admin",
@@ -150505,7 +150506,11 @@
         ],
         "wp_post_preview_js@7822": [
           "is_preview",
-          "ob_start"
+          "ob_start",
+          "rawurlencode",
+          "wp_print_inline_script_tag",
+          "wp_remove_surrounding_empty_script_tags",
+          "ob_get_clean"
         ],
         "wp_privacy_anonymize_data@8369": [
           "wp_privacy_anonymize_ip",
@@ -150915,7 +150920,14 @@
           "_e",
           "determine_locale",
           "wp_dropdown_languages",
-          "ob_start"
+          "sanitize_url",
+          "esc_attr",
+          "esc_attr_e",
+          "ob_start",
+          "wp_print_inline_script_tag",
+          "wp_remove_surrounding_empty_script_tags",
+          "ob_get_clean",
+          "do_action"
         ],
         "login_header@41": [
           "__",
@@ -150931,8 +150943,28 @@
           "sprintf",
           "wp_is_recovery_mode",
           "language_attributes",
+          "bloginfo",
           "wp_enqueue_style",
-          "ob_start"
+          "ob_start",
+          "wp_print_inline_script_tag",
+          "wp_remove_surrounding_empty_script_tags",
+          "ob_get_clean",
+          "do_action",
+          "apply_filters_deprecated",
+          "is_rtl",
+          "sanitize_html_class",
+          "strtolower",
+          "str_replace",
+          "get_locale",
+          "esc_attr",
+          "implode",
+          "esc_url",
+          "add",
+          "get_error_codes",
+          "get_error_data",
+          "get_error_messages",
+          "count",
+          "wp_admin_notice"
         ],
         "wp_login_viewport_meta@470": [],
         "wp_shake_js@461": [

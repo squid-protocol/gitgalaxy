@@ -122,6 +122,12 @@
         "Wrapped Sites": 1
       }
     },
+    "php/wordpress": {
+      "php/wordpress/functions.php": {
+        "Literal Sites": 25,
+        "Wrapped Sites": 1
+      }
+    },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": {
         "Literal Sites": 5,

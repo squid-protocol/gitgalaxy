@@ -5,7 +5,7 @@ Covers ONLY the two php code-stream families that had a rule but no decoy row: `
 through the real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 PHP comment forms exercised: `//`, `#`, `/* */`, `/** */` (and `?>` ending a `//` line comment).
 PHP block comments do NOT nest, so `/* a /* b */ S */` leaves S as code (asserted as a positive control).
-Text outside `<?php ... ?>` is HTML output, not code: the engine counts it today (xfail, filed).
+Text outside `<?php ... ?>` is HTML output, not code (#9444); a comment on the opener line is a comment (#9445).
 """
 
 from __future__ import annotations
@@ -28,10 +28,6 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
 _EXTRACTOR = StructuralExtractor("php", LANGUAGE_DEFINITIONS)
 _BASELINE = Path(__file__).resolve().parents[1] / "family_validity_baseline.json"
-
-_ISSUES = "https://github.com/squid-protocol/gitgalaxy/issues/"
-_INLINE_HTML = _ISSUES + "9444"
-_OPENER_LINE = _ISSUES + "9445"
 
 
 def _hits(family: str, src: str) -> int:
@@ -139,14 +135,12 @@ def test_php_commented_out_attribute_after_hash(key: str):
 # A comment on the opening-tag line of line 1.
 @pytest.mark.parametrize("key", sorted(_SNIPPETS))
 @pytest.mark.parametrize("template", ["<?php // {S}\n", "<?php /* {S} */\n"], ids=["line", "block"])
-@pytest.mark.xfail(strict=True, reason=_OPENER_LINE)
 def test_php_comment_on_the_opening_tag_line(key: str, template: str):
     assert _hits(_FAMILY_OF[key], template.format(S=_SNIPPETS[key])) == 0
 
 
 # Text outside the tags is output, not code.
 @pytest.mark.parametrize("key", sorted(_SNIPPETS))
-@pytest.mark.xfail(strict=True, reason=_INLINE_HTML)
 def test_php_inline_html_is_not_code(key: str):
     assert _hits(_FAMILY_OF[key], f"<p>{_SNIPPETS[key]}</p>\n<?php $x = 1; ?>\n") == 0
 

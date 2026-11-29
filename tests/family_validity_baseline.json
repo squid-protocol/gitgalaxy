@@ -16943,9 +16943,9 @@
   "php": {
    "api": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
-    "ident_boundary": "leak",
+    "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "public function run(): void {}",
     "protocol": "SOP-002-v1",
@@ -17339,9 +17339,9 @@
    },
    "telemetry": {
     "block_comment": "pass",
-    "comment": "leak",
+    "comment": "pass",
     "corpus": "decoy-spec",
-    "ident_boundary": "leak",
+    "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "Log::info(\"user created\");",
     "protocol": "SOP-002-v1",

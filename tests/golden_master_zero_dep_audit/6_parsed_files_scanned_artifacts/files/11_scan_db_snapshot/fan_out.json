@@ -42835,7 +42835,7 @@
         "wp_allowed_protocols@7244": 2,
         "wp_array_slice_assoc@5037": 0,
         "wp_auth_check@7570": 0,
-        "wp_auth_check_html@7506": 2,
+        "wp_auth_check_html@7506": 3,
         "wp_auth_check_load@7468": 2,
         "wp_cache_get_last_changed@8148": 1,
         "wp_cache_set_last_changed@8166": 1,
@@ -42972,8 +42972,8 @@
         "wp_register_plugin_realpath@812": 1
       },
       "php/wordpress/wp-login.php": {
-        "login_footer@325": 2,
-        "login_header@41": 3,
+        "login_footer@325": 5,
+        "login_header@41": 8,
         "wp_login_viewport_meta@470": 0,
         "wp_shake_js@461": 0
       }

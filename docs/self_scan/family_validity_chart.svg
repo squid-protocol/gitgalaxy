@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1258 1531" width="1258" height="1531" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1258 1576" width="1258" height="1576" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
 <style>
   .surface { fill: #0f1117; }  /* house style: dark, matching the other charts */
   .title { font-size: 16px; font-weight: 600; fill: #f0efec; }
@@ -11,6 +11,7 @@
   .numd { font-size: 11px; font-weight: 700; fill: #0f1117; text-anchor: middle; }
   .thin { font-size: 11px; font-style: italic; fill: #8b949e; text-anchor: middle; }
   .side { font-size: 7px; font-weight: 700; fill: #c9d1d9; opacity: 0.85; }
+  .plantd { font-size: 9px; font-weight: 700; fill: #0f1117; text-anchor: middle; }
   .sided { font-size: 7px; font-weight: 700; fill: #0f1117; opacity: 0.8; }
   .dim { font-size: 11px; fill: #56606f; text-anchor: middle; }
   .note { font-size: 10px; fill: #c3c2b7; }
@@ -19,19 +20,22 @@
   .lang9 { font-size: 9px; fill: #c3c2b7; }
   .u { fill: #3b3f4a; }
 </style>
-<rect class="surface" x="0" y="0" width="1258" height="1531"/>
+<rect class="surface" x="0" y="0" width="1258" height="1576"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,936 rules defined: 217 measured against a parser (19 languages), 427 by a spec-grade decoy test only (SOP-002), 2,292 not tested or first-pass only.</text>
+<text class="subtitle" x="16" y="43">2,936 rules defined: 217 measured against a parser (19 languages), 0 planted test (SOP-004), 427 decoy test only (SOP-002), 2,292 untested or first-pass.</text>
 <rect x="16.0" y="56" width="90.6" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">217 measured against a parser</text>
+<rect x="106.6" y="56" width="0.0" height="16" fill="#8fd694"/>
+<rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
+<text class="legend" x="214" y="88">0 planted-construct test (SOP-004)</text>
 <rect x="106.6" y="56" width="178.3" height="16" fill="#8b949e"/>
-<rect x="200" y="80" width="9" height="9" fill="#8b949e"/>
-<text class="legend" x="214" y="88">427 spec-grade decoy test only (SOP-002)</text>
+<rect x="412" y="80" width="9" height="9" fill="#8b949e"/>
+<text class="legend" x="426" y="88">427 spec-grade decoy test only (SOP-002)</text>
 <rect x="284.9" y="56" width="957.1" height="16" fill="#30363d"/>
-<rect x="446" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="460" y="88">2,292 not tested yet, or first-pass decoy only</text>
-<text class="h" x="16" y="120">Measured against a parser (left): the lower of recall and precision, in %. Decoy test only (right, grey): no score</text>
+<rect x="658" y="80" width="9" height="9" fill="#30363d"/>
+<text class="legend" x="672" y="88">2,292 not tested yet, or first-pass decoy only</text>
+<text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>
 <text class="lang" transform="translate(312,192) rotate(-90)">go</text>
@@ -2066,27 +2070,27 @@
 <text class="numd" x="1229.0" y="1333">100</text>
 <text class="note" x="16" y="1352">R = the family misses constructs the parser sees; P = it fires where the parser sees none. † corpus not pinned (exploratory).</text>
 <text class="note" x="16" y="1365">Dashed grey italic: under 10 functions. · not tested yet. – tested, construct never occurs. Rows best first.</text>
-<text class="note" x="16" y="1378">Grey cell = a spec-grade decoy test (SOP-002) only; the number is the % of its checks passed. Narrow columns at the right: languages with a SOP-002 decoy test only.</text>
-<text class="note" x="16" y="1391">Dark = not tested, or only a first-pass decoy test (SOP-001), which is too light to quote.</text>
-<text class="note" x="16" y="1404">Draft = the family&#x27;s contract is a draft.</text>
-<rect x="16" y="1409" width="12" height="9" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.4"/>
-<text class="legend" x="32" y="1417">under 50%</text>
-<rect x="94" y="1409" width="12" height="9" fill="#1f3b5c"/>
-<text class="legend" x="110" y="1417">50-79%</text>
-<rect x="156" y="1409" width="12" height="9" fill="#2f6aa8"/>
-<text class="legend" x="172" y="1417">80-89%</text>
-<rect x="218" y="1409" width="12" height="9" fill="#4f9be8"/>
-<text class="legend" x="234" y="1417">90-97%</text>
-<rect x="279" y="1409" width="12" height="9" fill="#a9d1ff"/>
-<text class="legend" x="295" y="1417">98-100%</text>
-<rect x="16" y="1431" width="14" height="11" fill="#8b949e" stroke="#4a4f5c" stroke-width="0.4"/>
-<rect x="30" y="1431" width="14" height="11" fill="#7f95ad" stroke="#4a4f5c" stroke-width="0.4"/>
-<rect x="44" y="1431" width="14" height="11" fill="#7397bc" stroke="#4a4f5c" stroke-width="0.4"/>
-<rect x="58" y="1431" width="14" height="11" fill="#6798ca" stroke="#4a4f5c" stroke-width="0.4"/>
-<rect x="72" y="1431" width="14" height="11" fill="#5b9ad9" stroke="#4a4f5c" stroke-width="0.4"/>
-<rect x="86" y="1431" width="14" height="11" fill="#4f9be8" stroke="#4a4f5c" stroke-width="0.4"/>
-<text class="legend" x="108" y="1440">Decoy tiers: grey now from SOP-002 (SOP-001 first-pass is not drawn). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser.</text>
-<text class="note" x="16" y="1455">Grey = a decoy test only: a keyword planted in a comment and a string is handled; it does not show the family finds the construct.</text>
-<text class="note" x="16" y="1473">One repository per language; the parser&#x27;s reading is our interpretation of each family&#x27;s contract, not ground truth.</text>
-<text class="note" x="16" y="1486">Cells are measurements on one corpus, not proof a family is right everywhere. Full 73 x 72 matrix: docs/self_scan/family_validity_matrix.svg</text>
+<text class="note" x="16" y="1378">Light green cell = a planted-construct test (SOP-004), no parser: R / P = the weaker side, the number is its score. Grey cell = a spec-grade decoy test (SOP-002) only; the number is the % of its checks passed.</text>
+<text class="note" x="16" y="1391">Green strip with * under a parser number = the SOP-004 planted-test score for the same cell. Narrow columns at the right: languages with only a SOP-004 or SOP-002 test.</text>
+<text class="note" x="16" y="1404">Dark = not tested, or only a first-pass decoy test (SOP-001), which is too light to quote.</text>
+<text class="note" x="16" y="1417">Draft = the family&#x27;s contract is a draft.</text>
+<rect x="16" y="1422" width="12" height="9" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.4"/>
+<text class="legend" x="32" y="1430">under 50%</text>
+<rect x="94" y="1422" width="12" height="9" fill="#1f3b5c"/>
+<text class="legend" x="110" y="1430">50-79%</text>
+<rect x="156" y="1422" width="12" height="9" fill="#2f6aa8"/>
+<text class="legend" x="172" y="1430">80-89%</text>
+<rect x="218" y="1422" width="12" height="9" fill="#4f9be8"/>
+<text class="legend" x="234" y="1430">90-97%</text>
+<rect x="279" y="1422" width="12" height="9" fill="#a9d1ff"/>
+<text class="legend" x="295" y="1430">98-100%</text>
+<text class="legend" x="16" y="1441">Test rigor, lowest to highest:</text>
+<rect x="16" y="1443" width="14" height="11" fill="#8b949e" stroke="#4a4f5c" stroke-width="0.4"/>
+<text class="legend" x="36" y="1451">Grey, SOP-002 decoy test: a keyword planted in a comment, string or identifier is handled. It gives no score.</text>
+<rect x="16" y="1457" width="14" height="11" fill="#8fd694" stroke="#4a4f5c" stroke-width="0.4"/>
+<text class="legend" x="36" y="1465">Light green, SOP-004 planted-construct test (more rigorous): known constructs in several forms among fake-outs; score = lower of recall and precision.</text>
+<rect x="16" y="1471" width="14" height="11" fill="#4f9be8" stroke="#4a4f5c" stroke-width="0.4"/>
+<text class="legend" x="36" y="1479">Blue, parser: scored against a real parser on a real corpus (the most rigorous).</text>
+<text class="note" x="16" y="1505">One repository per language; the parser&#x27;s reading is our interpretation of each family&#x27;s contract, not ground truth.</text>
+<text class="note" x="16" y="1518">Cells are measurements on one corpus, not proof a family is right everywhere. Full 73 x 72 matrix: docs/self_scan/family_validity_matrix.svg</text>
 </svg>

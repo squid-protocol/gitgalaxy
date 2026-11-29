@@ -41,10 +41,17 @@ def test_comment_lines_and_instream_data_count_nothing():
     assert _count(jcl) == {}
 
 
-def test_if_is_one_branch_and_else_is_not():
-    jcl = "//S1 EXEC PGM=A\n// IF RC=0 THEN\n//S2 EXEC PGM=B\n// ELSE\n//S3 EXEC PGM=C\n// ENDIF\n"
-    assert _count(jcl, "S1") == {"branch": 1}
-    assert _count(jcl, "S3") == {}
+def test_if_and_else_arm_each_count_and_endif_does_not():
+    # branch contract corollary 2 (#2822): the construct and its arm-openers count, the closing word does not
+    jcl = "//S1 EXEC PGM=A\n// IF RC=0 THEN\n// ELSE\n// ENDIF\n"
+    assert _count(jcl, "S1") == {"branch": 2}
+    assert _count("//S1 EXEC PGM=A\n// IF RC=0 THEN\n// ENDIF\n") == {"branch": 1}
+    assert _count("//S1 EXEC PGM=A\n// ENDIF\n") == {}
+
+
+def test_else_in_a_comment_or_as_an_operand_is_not_a_branch():
+    assert _count("//S1 EXEC PGM=A\n//* ELSE\n") == {}
+    assert _count("//S1 EXEC PGM=A\n//D DD DSN=ELSE.X,DISP=SHR\n") == {"io": 1}
 
 
 def test_io_skips_temporaries_and_counts_a_dd_once():

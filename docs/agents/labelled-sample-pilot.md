@@ -60,7 +60,7 @@ see the same engine. Nothing moves during the pilot.
 | **P1** | Python (10 cells): label R1 (and R2/P where needed) with two models, third blind pass, human audit; tune prompts on inter-labeller agreement only; measure cost | python results, cost per cell, variance estimates; **freeze** | the first cost numbers |
 | **P2** | Held-out (41 cells, six languages), frozen method, run once | out-of-sample results | the main spend |
 | **P3** | Compare with the parser (3.1 to 3.4); resolve each disagreement through the blind audit, not by editing labels | calibration table, baselines, audit, mutant arm | small |
-| **P3b** | Oracle-backed legacy arm: JCL / COBOL / HLASM cells where a parser oracle already exists (`tests/tools/family_oracle_jcl.py`, `_cobol.py`, `_hlasm.py`): does model labelling hold up in a language it knows less well? | agreement and calibration for those cells | small |
+| **P3b** | Oracle-backed legacy arm: JCL / COBOL / HLASM cells where a parser oracle already exists (`tests/tools/family_oracle_jcl.py`, `tests/tools/family_oracle_cobol.py`, `tests/tools/family_oracle_hlasm.py`): does model labelling hold up in a language it knows less well? | agreement and calibration for those cells | small |
 | **P4** | Decision (3.5) recorded on #8863 | pass, rework or stop | none |
 
 ## 3.1 The single pass criterion (proposed)

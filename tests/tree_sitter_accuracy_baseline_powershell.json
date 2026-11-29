@@ -4,7 +4,7 @@
   "corpus_path": "language-crucible/data/powershell",
   "extra_classes": 0,
   "extra_functions": 0,
-  "files_scanned": 124,
+  "files_scanned": 122,
   "found_classes": 33,
   "found_functions": 489,
   "real_classes": 33,

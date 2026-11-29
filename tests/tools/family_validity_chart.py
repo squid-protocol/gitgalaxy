@@ -53,6 +53,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # the shared hover-card module sits beside this file
+from svg_hover_cards import Card, HoverLayer  # noqa: E402
 
 BASELINE = REPO_ROOT / "tests" / "family_validity_baseline.json"
 CHART_PATH = REPO_ROOT / "docs" / "self_scan" / "family_validity_chart.svg"
@@ -619,12 +621,12 @@ def render_matrix_svg(
             rows.append(("phase", f0.phase))
             last = f0.phase
         rows.append(("fam", f0))
-    width = max(grid_x + PITCH * len(order) + 16, CARD_W + 16)  # a card must fit even in a tiny chart
-    height = top + PITCH * len(rows) + 84 + CARD_LINE * CARD_MAX_LINES + 40  # room for the card of the bottom row
+    width = max(grid_x + PITCH * len(order) + 16, 416)  # a card (400 wide) must fit even in a tiny chart
+    min_height = top + PITCH * len(rows) + 84
+    height = min_height  # `HoverLayer.finish` grows it if a card is taller than the picture
     p = _svg_open(width, height)
-    p.insert(2, _CARD_STYLE)
     p.insert(
-        3,
+        2,
         f'<defs><rect id="c" width="{CELL}" height="{CELL}"/><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         '<line x1="0" y1="0" x2="0" y2="4" stroke="#0f1117" stroke-width="1.4"/></pattern>'
         '<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#aab2bd"/></pattern></defs>',
@@ -665,9 +667,8 @@ def render_matrix_svg(
         f'<rect x="{grid_x - 1}" y="{top - 1}" width="{PITCH * len(order) + 1}" height="{PITCH * len(rows) + 1}" fill="{MATRIX_COLOR["na"]}" stroke="#2a2d36" stroke-width="1"/>'
     )
     y = top
-    cells_out: list[
-        tuple[int, int, str]
-    ] = []  # (row, column, svg): drawn last, bottom row first, right column first, so a card is never covered
+    layer = HoverLayer()
+    cells_out: list[str] = []
     for ri, (kind, item) in enumerate(rows):
         if kind == "phase":
             p.append(f'<text class="phase" x="{left}" y="{y + 9}">{escape(str(item)).upper()}</text>')
@@ -685,36 +686,31 @@ def render_matrix_svg(
             if state == "na":
                 continue
             if state == "untested":
-                cells_out.append((ri, i, f'<use href="#c" x="{x}" y="{y}" class="u"/>'))
+                cells_out.append(f'<use href="#c" x="{x}" y="{y}" class="u"/>')
                 continue
             dec = decoys.get(lang, {}).get(fam.key)
             plant = planted.get(lang, {}).get(fam.key)
             title, card = _cell_card(lang, fam, state, cell, dec, plant)
             g: list[str] = []
             if state == "planted":
-                g.append(f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{PLANTED_GREEN}"/>')
+                g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{PLANTED_GREEN}"/>')
             elif state == "decoy" and dec is not None:
-                g.append(f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{decoy_fill(dec)}"/>')
+                g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{decoy_fill(dec)}"/>')
             elif cell is not None and state == "empty":
-                g.append(
-                    f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{MATRIX_COLOR["empty"]}"/>'
-                )
+                g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{MATRIX_COLOR["empty"]}"/>')
                 g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#dots)"/>')
             elif cell is not None:
                 b = score_bin(cell_score(cell) or 0.0)
                 fade = ' opacity="0.5"' if cell["n_oracle"] < SMALL_N else ""
                 stroke = f' stroke="{FAIL}" stroke-width="1.2"' if b == 0 else ""
-                g.append(
-                    f'<rect class="hit" x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{BIN_FILLS[b]}"{fade}{stroke}/>'
-                )
+                g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{BIN_FILLS[b]}"{fade}{stroke}/>')
                 if plant is not None:  # a green corner says a planted-test score exists; the card has the numbers
                     g.append(
                         f'<rect x="{x + CELL - 4}" y="{y + CELL - 4}" width="4" height="4" fill="{PLANTED_GREEN}"/>'
                     )
                 if not cell["pinned"]:
                     g.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#hatch)"/>')
-            g.append(_hover_card(x, y, width, title, card))
-            cells_out.append((ri, i, f'<g class="cell" tabindex="0"><title>{escape(title)}</title>{"".join(g)}</g>'))
+            cells_out.append(layer.cell(f"{ri}_{i}", title, (float(x), float(y), float(CELL), float(CELL)), g, card))
         y += PITCH
     ny = y + 18
     p.append(
@@ -724,34 +720,26 @@ def render_matrix_svg(
     p.append(
         f'<text class="note" x="{left}" y="{ny + 14}">Languages without a tree-sitter grammar (COBOL, JCL, assembler, ...) need another oracle. (draft) = the family\'s contract is a draft.</text>'
     )
-    p.extend(svg for _r, _c, svg in sorted(cells_out, key=lambda t: (-t[0], -t[1])))
+    new_height, css, card_layer = layer.finish(width, min_height)
+    if (
+        new_height != height
+    ):  # a card taller than the picture: grow the picture (the svg header and the background rect)
+        p = [
+            part.replace(
+                f'viewBox="0 0 {width} {height}" width="{width}" height="{height}"',
+                f'viewBox="0 0 {width} {new_height}" width="{width}" height="{new_height}"',
+            ).replace(f'width="{width}" height="{height}"/>', f'width="{width}" height="{new_height}"/>')
+            for part in p
+        ]
+    p.insert(2, f"<style>{css}</style>")
+    p.extend(cells_out)
+    p.extend(card_layer)  # last layer: no cell paints over a shown card
     p.append("</svg>")
     return "\n".join(p) + "\n"
 
 
 # ----------------------------------------------------------------------------- hover cards
-_CARD_STYLE = "<style>\n"
-_CARD_STYLE += (
-    "  .cell .card { display: none; }\n"
-    "  .cell:hover .card, .cell:focus .card { display: block; }\n"
-    "  .cell { outline: none; cursor: default; }\n"
-    "  .cell:hover .hit, .cell:focus .hit { stroke: #ffffff; stroke-width: 1.6; }\n"
-    "  .cardbg { fill: #161b22; stroke: #4a4f5c; stroke-width: 1; }\n"
-    "  .cardt { font-size: 12px; font-weight: 700; fill: #f0efec; }\n"
-    "  .cardl { font-size: 9.5px; font-weight: 700; fill: #8b949e; }\n"
-    "  .cardv { font-size: 10px; fill: #e6edf3; }\n"
-)
-_CARD_STYLE += "</style>"
-# A card is a CSS-only panel (no script, which GitHub's raw-SVG policy would block): open the SVG directly, not through an <img> or the blob page.
-# It hangs below its cell, and cells are emitted bottom row first, right column first, so no later cell is drawn over it.
-CARD_W, CARD_LINE, CARD_MAX_LINES = 372, 12, 26
-CARD_WRAP = 52  # characters of value text per line at 10px in the value column
-
-
-def _wrap(text: str, n: int = CARD_WRAP) -> list[str]:
-    import textwrap
-
-    return textwrap.wrap(text, n, break_long_words=True) or [""]
+# ----------------------------------------------------------------------------- hover cards: the content (the layout and CSS are svg_hover_cards.py)
 
 
 def _contract_line(rule: str) -> str:
@@ -765,8 +753,8 @@ def _contract_line(rule: str) -> str:
 
 def _cell_card(
     lang: str, fam: Family, state: str, cell: dict | None, dec: dict | None, plant: dict | None
-) -> tuple[str, list[tuple[str, str]]]:
-    """(title, [(label, value)]) for one cell: every measurement we hold for it, each with its sample size and method."""
+) -> tuple[str, Card]:
+    """(title, card) for one cell: every measurement we hold for it, each with its sample size and method."""
     title = f"{lang} / {fam.key}"
     rows: list[tuple[str, str]] = [("Family", f"{fam.key} ({fam.phase}; contract {fam.status})")]
     if line := _contract_line(fam.key):
@@ -801,7 +789,7 @@ def _cell_card(
         rows.append(("In a string", f"the keyword {strings}"))
     if state == "scored" and plant is None and dec is None:
         rows.append(("Not yet", "no planted-construct (SOP-004) or decoy test on this cell"))
-    return title, rows
+    return title, Card(title, rows)
 
 
 def _planted_rows(plant: dict, cell: dict | None) -> list[tuple[str, str]]:
@@ -826,32 +814,8 @@ def _planted_rows(plant: dict, cell: dict | None) -> list[tuple[str, str]]:
     out.append(("Failing classes", ", ".join(failing) if failing else "none"))
     if cell is not None and cell.get("recall") is not None and cell.get("precision") is not None:
         gap = round(100 * (cell_score(cell) or 0.0)) - round(100 * plant["score"])
-        out.append(("Parser vs planted", f"{'+' if gap >= 0 else ''}{gap} points (parser minus planted)"))
+        out.append(("Gap", f"{'+' if gap >= 0 else ''}{gap} points: parser score minus planted score"))
     return out
-
-
-def _hover_card(x: int, y: int, width: int, title: str, rows: list[tuple[str, str]]) -> str:
-    """The hidden card hanging below a cell: a bold title, then label / value rows, wrapped. Shown by `.cell:hover .card` (see _STYLE)."""
-    lines: list[tuple[str, str, str]] = []  # (kind, label, text)
-    for label, value in rows:
-        wrapped = _wrap(value)
-        lines.append(("row", label, wrapped[0]))
-        lines.extend(("cont", "", w) for w in wrapped[1:])
-    lines = lines[:CARD_MAX_LINES]
-    h = 26 + CARD_LINE * len(lines)
-    cx = int(max(min(x - 8, width - CARD_W - 8), 8))
-    cy = y + CELL + 4
-    out = [
-        f'<g class="card" pointer-events="none"><rect x="{cx}" y="{cy}" width="{CARD_W}" height="{h}" rx="6" class="cardbg"/>'
-    ]
-    out.append(f'<text class="cardt" x="{cx + 10}" y="{cy + 16}">{escape(title)}</text>')
-    for k, (kind, label, text) in enumerate(lines):
-        ty = cy + 30 + k * CARD_LINE
-        if kind == "row":
-            out.append(f'<text class="cardl" x="{cx + 10}" y="{ty}">{escape(label)}</text>')
-        out.append(f'<text class="cardv" x="{cx + 108}" y="{ty}">{escape(text)}</text>')
-    out.append("</g>")
-    return "".join(out)
 
 
 def render_markdown(

@@ -2,6 +2,7 @@
 """#8863: the keyword-family validity charts are a pure function of the baseline and the engine's registry; every case here builds a small one."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -162,7 +163,7 @@ def test_matrix_has_no_dots_no_rainbow_and_names_every_state():
         assert label in svg
     assert 'class="dg"' not in svg and "green dot" not in svg
     assert "recall 33.0%, precision 62.0%" in svg and "prometheus (not pinned, exploratory)" in svg
-    assert "untiered with &#x27;fopen&#x27;: in a comment ignored (pass)" in svg and "the keyword counts" in svg
+    assert "untiered with" in svg and "in a comment ignored (pass)" in svg and "the keyword counts" in svg
     assert "in a comment LEAKS" in svg  # the detail is in the hover, not in the colour
     assert all(fill in svg for fill in fvc.BIN_FILLS[:2])
 
@@ -439,11 +440,11 @@ def test_a_parser_cell_with_a_planted_score_shows_both_numbers_the_planted_one_s
     )  # the parser still owns the cell
     matrix = fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, planted)
     assert "recall 98.0%" not in matrix and "recall 99.0%, precision 98.0%" in matrix
-    assert "PLANTED TEST" in matrix and "77% (weaker side R)" in matrix and "Parser vs planted" in matrix
-
-
-def _cards(svg):
-    return [m for m in __import__("re").findall(r'<g class="card".*?</g>', svg)]
+    assert (
+        "PLANTED TEST" in matrix
+        and "77% (weaker side R)" in matrix
+        and "points: parser score minus planted score" in matrix
+    )
 
 
 def test_hover_cards_are_css_only_and_inside_the_picture():
@@ -451,19 +452,27 @@ def test_hover_cards_are_css_only_and_inside_the_picture():
     assert svg == fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)  # deterministic
     for bad in ("<script", "foreignObject", "onmouseover", 'href="http'):
         assert bad not in svg  # GitHub's raw-SVG policy blocks scripts; a card must work from CSS alone
-    assert ".cell:hover .card" in svg and ".cell:focus .card" in svg and 'tabindex="0"' in svg
     assert (
-        "<style>" in svg and svg.count("<title>") >= 4
-    )  # every measured cell keeps a plain-text title as the fallback
+        'tabindex="0"' in svg and "<style>" in svg and svg.count("<title>") >= 4
+    )  # a plain-text title is the fallback
+    ids = re.findall(r'<g class="cell" id="c(\d+_\d+)"', svg)
+    assert ids and all(
+        f"#c{i}:hover~#k{i}" in svg and f"#c{i}:focus~#k{i}" in svg for i in ids
+    )  # one sibling rule per cell
     width = int(svg.split('width="')[1].split('"')[0])
     height = int(svg.split('height="')[1].split('"')[0])
-    import re
-
-    for m in re.finditer(r'<g class="card".*?<rect x="(-?\d+)" y="(\d+)" width="(\d+)" height="(\d+)"', svg):
+    for m in re.finditer(
+        r'<g class="card" id="k\d+_\d+" transform="translate\((\d+) (\d+)\)"><rect width="(\d+)" height="(\d+)"', svg
+    ):
         x0, y0, w, h = map(int, m.groups())
-        assert (
-            x0 >= 0 and x0 + w <= width and y0 + h <= height
-        )  # the card never leaves the picture, even at the right and bottom edges
+        assert x0 >= 0 and x0 + w <= width and y0 >= 0 and y0 + h <= height  # inside the picture, even at the edges
+
+
+def test_every_card_is_drawn_after_every_cell_so_none_is_covered():
+    svg = fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
+    last_cell = max(m.start() for m in re.finditer(r'<g class="cell" ', svg))
+    first_card = min(m.start() for m in re.finditer(r'<g class="card" ', svg))
+    assert first_card > last_cell  # SVG has no z-index: a card emitted before a later cell would be painted over
 
 
 def test_a_card_says_what_the_family_counts_and_every_measurement_on_the_cell():
@@ -471,15 +480,6 @@ def test_a_card_says_what_the_family_counts_and_every_measurement_on_the_cell():
     assert "PARSER SCORE" in svg and "functions the parser saw" in svg
     assert "PLANTED TEST" in svg and "Failing classes" in svg and "DECOY TEST" in svg
     assert fvc.cell_state("zig", "io", DEFINED, CELLS, DECOYS, PLANTED)[0] == "na"  # an N/A cell has no card
-
-
-def test_cards_are_drawn_after_every_cell_bottom_row_first_so_none_is_covered():
-    svg = fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
-    ys = [
-        int(m)
-        for m in __import__("re").findall(r'<g class="cell" tabindex="0">.*?<rect class="hit" x="-?\d+" y="(\d+)"', svg)
-    ]
-    assert ys == sorted(ys, reverse=True)  # lower rows first, so the cards of upper rows land on top of them
 
 
 def test_the_readme_figure_does_not_carry_hover_css():

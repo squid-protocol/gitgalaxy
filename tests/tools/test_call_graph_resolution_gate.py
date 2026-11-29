@@ -362,6 +362,46 @@ def test_clang_callgraph_resolves_c_calls_across_translation_units(tmp_path):
     assert g["files"] == 3
 
 
+def test_clang_callgraph_macro_named_def_is_not_a_by_name_call_target(tmp_path):
+    """#9327: `TEST_IMPL(clock_gettime) {` defines `run_test_clock_gettime` (the engine names it `clock_gettime`), so a
+    call to libc's `clock_gettime` is external, not a link to the test unit; a macro-named def with a non-libc name
+    and a plain def keep their names."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "t.c").write_text(
+        "#include <time.h>\n"
+        "#define TEST_IMPL(name) void run_test_##name(void)\n"
+        "int plain(void) { return 1; }\n"  # 3
+        "TEST_IMPL(clock_gettime) {\n"  # 4
+        "  struct timespec t;\n"
+        "  clock_gettime(CLOCK_MONOTONIC, &t);\n"
+        "  plain();\n"
+        "}\n"
+        "TEST_IMPL(other) {\n"  # 9
+        "  plain();\n"
+        "}\n"
+    )
+    (tmp_path / "m.c").write_text(
+        "#include <time.h>\n"
+        "int via_libc(void) {\n"  # 2
+        "  struct timespec t;\n"
+        "  return clock_gettime(CLOCK_MONOTONIC, &t);\n"
+        "}\n"
+    )
+    g = clang_callgraph.build(tmp_path)
+    unit, other, plain, libc = (
+        ["t.c", "clock_gettime", 4],
+        ["t.c", "other", 9],
+        ["t.c", "plain", 3],
+        ["m.c", "via_libc", 2],
+    )
+    assert sorted(g["defs"]) == sorted([plain, unit, other, libc])
+    assert sorted(g["edges"]) == sorted([[unit, plain, 7], [other, plain, 10]])
+    assert [libc, "clock_gettime"] in g["external"]
+
+
 def test_clang_callgraph_links_windows_sources_as_their_own_group(tmp_path):
     import clang_callgraph
 

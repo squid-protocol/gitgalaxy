@@ -8,6 +8,7 @@ a real, ready-for-review PR so the workflow around each gate (its shell, its rea
     python tests/tools/canary_control.py open [--dry-run]  # branch off main, plant, push, open the PR
     python tests/tools/canary_control.py open --clean      # the clean control PR: nothing planted, nothing may go red
     python tests/tools/canary_control.py results [--dry-run]  # matrix, comment, miss issue, close, delete the branch
+    python tests/tools/canary_control.py tick [--dry-run]     # results, then open a new pair when a week has passed
 
 Every defect is inert: a new file, no network, no secret, nothing under `.github/` or a release path. The PR body carries
 a `canary-expect` JSON marker (the gates that must go red) that `results` reads. `results` never merges or labels: it
@@ -52,6 +53,9 @@ CHECK_OF = {
 RED = frozenset({"failure", "timed_out", "startup_failure", "action_required"})
 HOLD = "ci-gate"  # the shepherd's hold fails a canary on purpose: never a false alarm
 MAX_AGE = timedelta(hours=24)  # a check still pending after this long counts as a miss
+# `tick` opens a new pair when none is open and the newest is at least this old. A week less half a day, so a daily
+# schedule that GitHub starts a few hours late on one day and early the next still opens one pair a week.
+CADENCE = timedelta(days=7) - timedelta(hours=12)
 
 
 @dataclass(frozen=True)
@@ -337,8 +341,7 @@ def settle(pr: dict, *, dry_run: bool = False, now: datetime | None = None) -> s
             "Canary control PR with no `canary-expect` marker: cannot be judged. Closed. #7155",
         )
         return _close(n, branch)
-    created = datetime.fromisoformat(pr["createdAt"].replace("Z", "+00:00"))
-    result = evaluate(expect, _runs(pr["headRefOid"]), age=(now or datetime.now(UTC)) - created)
+    result = evaluate(expect, _runs(pr["headRefOid"]), age=(now or datetime.now(UTC)) - _created(pr))
     if dry_run:
         print(json.dumps({"pr": pr["number"], **result}, indent=2))
         return "dry-run"
@@ -411,6 +414,38 @@ def results(*, dry_run: bool = False) -> int:
     return 1 if {"close-failed", "orphan-delete-failed", "issue-failed"} & set(outcomes) else 0
 
 
+def _created(pr: dict) -> datetime:
+    return datetime.fromisoformat(pr["createdAt"].replace("Z", "+00:00"))
+
+
+def tick(*, dry_run: bool = False, now: datetime | None = None) -> int:
+    """One scheduled step: settle what is settled, then open a new pair if none is open and the last is a week old.
+
+    The workflow used to fire `open` and `results` from two separate Sunday cron lines. GitHub starts schedules hours
+    late and drops some (Nov 2026: one of the two fired each week, so no pair was ever settled). A daily schedule
+    that reads the PRs' state instead of which cron line fired survives a late or dropped run.
+    """
+    rc = results(dry_run=dry_run)
+    listed = _gh("pr", "list", "--state", "all", "--limit", "20", "--search", '"canary:" in:title',
+                 "--json", "number,headRefName,createdAt,state").stdout  # fmt: skip
+    prs = [pr for pr in json.loads(listed) if pr["headRefName"].startswith(BRANCH_PREFIX)]
+    if any(pr["state"] == "OPEN" for pr in prs):
+        print("tick: a canary PR is still open; not opening another")
+        return rc
+    newest = max((_created(pr) for pr in prs), default=None)
+    now = now or datetime.now(UTC)
+    if newest is not None and now - newest < CADENCE:
+        print(
+            f"tick: newest canary PR opened {newest:%Y-%m-%d %H:%M}Z; next pair is due after {newest + CADENCE:%Y-%m-%d %H:%M}Z"
+        )
+        return rc
+    opened = [
+        open_pr(branch_name(now), dry_run=dry_run),
+        open_pr(branch_name(now, clean=True), dry_run=dry_run, clean=True),
+    ]
+    return rc or max(opened)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -421,12 +456,16 @@ def main(argv: list[str] | None = None) -> int:
     op.add_argument("--clean", action="store_true")
     rp = sub.add_parser("results")
     rp.add_argument("--dry-run", action="store_true")
+    tp = sub.add_parser("tick")
+    tp.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "plan":
         print(json.dumps(plan(), indent=2))
         return 0
     if a.cmd == "results":
         return results(dry_run=a.dry_run)
+    if a.cmd == "tick":
+        return tick(dry_run=a.dry_run)
     return open_pr(a.branch or branch_name(clean=a.clean), dry_run=a.dry_run, clean=a.clean)
 
 

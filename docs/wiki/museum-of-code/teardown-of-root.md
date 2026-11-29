@@ -73,7 +73,7 @@ In a repository of this size, siloed knowledge represents a critical "Bus Factor
 
 Applying modern zero-trust security lenses to a 30-year-old scientific framework reveals expected vulnerabilities tightly bound to its domain requirements.
 
-* **Autonomous AI Threats & Malware:** **0 detected**. The system is structurally secure against recognized autonomous payloads.
+* **Autonomous AI Threats & Malware:** not measured: the malware classifier never ran with a trained model and was removed (2026-11-19, #8430).
 * **Import Policy Gate:** **0 Blacklisted / 16 Unknown Dependencies**. Excellent perimeter defense, maintaining strict control over external libraries.
 * **Binary Anomalies (X-Ray):** **121 hits**. These anomalies (high entropy, magic byte mismatches) are expected, as ROOT heavily utilizes custom binary serialization formats (`.root` files) and compressed test data.
 * **Weaponizable Injection Vectors:** **`core/metacling/src/TCling.cxx`** hit **100.0% Exposure**. Because ROOT embeds a Just-In-Time (JIT) C++ compiler (Cling), untrusted input strings are literally compiled and executed at runtime. This is an architectural feature of the framework, but inherently creates an ultimate Remote Code Execution (RCE) surface if exposed to untrusted user data.

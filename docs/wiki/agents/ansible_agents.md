@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `lib/ansible/parsing/utils/yaml.py` (House of Cards - Embedded core utility with 78.3% Error Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH FIXTURE CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH FIXTURE CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Exploit Generation Surface:** `hacking/azp/incidental.py`, `lib/ansible/utils/display.py`, and `test/units/utils/collection_loader/test_collection_loader.py` possess a 100% Exposure score for Exploit Generation Surface. When modifying logging, display utilities, or collection loading, you MUST ensure strict input sanitization to prevent arbitrary code execution or template injection.
 2. **Hardcoded Payload Artifacts:** The `test/units/module_utils/urls/fixtures/cbt/` directory contains hardcoded `.pem` payload artifacts (e.g., `ecdsa_sha256.pem`, `rsa_md5.pem`). These are explicitly for testing SSL/TLS behaviors. DO NOT flag these as leaked secrets or attempt to remove/obfuscate them.

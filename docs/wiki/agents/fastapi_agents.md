@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `tests/test_response_model_as_return_annotation.py` (Key Person Silo - 100% isolated ownership. Critical regression testing for Pydantic integration).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files handling routing (`fastapi/routing.py`) and security extraction (`fastapi/security/http.py`) possess high exposure for Exploit Generation. Because FastAPI automatically parses and executes user-provided JSON/Form payloads, you MUST ensure strict adherence to Pydantic validation boundaries to prevent Deserialization Attacks or arbitrary execution.

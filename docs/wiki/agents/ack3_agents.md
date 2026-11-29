@@ -22,7 +22,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `dev/crank-mutex` (Key Person Silo)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNING:** `t/Util.pm` and `ack` possess a 100% Exposure score for **Weaponizable Injection Vectors** and **Exploit Generation Surface**. This is due to heavy reliance on system command execution (e.g., `run_cmd` and `run_piped`). When modifying these files, you MUST ensure strict input sanitization and avoid passing untrusted data directly into shell or execution contexts. 
 

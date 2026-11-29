@@ -14,7 +14,7 @@ You are operating within the `rust` repository (`https://github.com/rust-lang/ru
 Due to the scan resolving 0 active execution logic clusters and 0 dependencies, there is no mapping of structural load-bearers (highest inbound connections) or fragile orchestrators (highest outbound dependencies). The network topology is completely flat (Modularity: 0.0, Assortativity: 0.0).
 
 ## 3. Security & Vulnerabilities
-**Status: UNVERIFIED PERIMETER (SCAN FAILURE).** While the XGBoost Threat Intelligence audits flagged 0 malicious artifacts, this is a byproduct of zero files being analyzed. 
+**Status: UNVERIFIED PERIMETER (SCAN FAILURE).** Zero files were analyzed, so this page makes no security or malware claim (the malware classifier was removed, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Supply Chain & Binary Anomalies:** Despite the lack of source code visibility, the ecosystem audit detected **63 Binary Anomalies** (high entropy, packed payloads, or magic byte mismatches) and **101 Unknown Dependencies** bypassing the Zero-Trust whitelist. These must be manually vetted to ensure they are standard compiler bootstrapping artifacts or test fixtures, rather than supply chain compromises.

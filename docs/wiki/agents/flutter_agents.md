@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `engine/src/flutter/lib/web_ui/dev/felt` (Highest Cumulative Risk: 628.75. 100% Exploit Generation Surface due to raw shell execution).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY & SHELL CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY & SHELL CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the C++ and Objective-C engine components (`FlutterEmbedderKeyResponderTest.mm`, `image_filter_layer_unittests.cc`, `point.h`) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to vertex buffers, Skia/Impeller geometry, or platform channels must be rigorously bounded to prevent Use-After-Free (UAF), buffer overflows, or segmentation faults.

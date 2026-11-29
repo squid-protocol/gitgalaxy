@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/bog.zig` & `src/lib.zig` (Severe Blind Bottlenecks - Massive Blast Radius flying blind with 100% Documentation Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Exploit Generation Surface:** `src/parser.zig`, `src/tokenizer.zig`, and `tests/behavior.zig` possess a 20% Exposure score for Exploit Generation. Because this codebase parses, compiles, and executes arbitrary code, you MUST ensure strict input validation and boundary checking to prevent malicious Bog scripts from achieving VM escapes or buffer overflows.
 2. **Raw Memory Manipulation:** Files like `src/Map.zig` and `src/multi_array_list.zig` rely heavily on raw memory manipulation and pointer math (e.g., `shrinkAndFree`, `ensureTotalCapacity`). Any modifications to memory buffers, alignments, or Zig allocators must be rigorously scrutinized for out-of-bounds access, Use-After-Free (UAF), or memory leaks.

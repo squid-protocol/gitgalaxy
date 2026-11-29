@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/cargo/util/auth/mod.rs` (Key Person Silo - 100% isolated ownership by Sam Privett)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Weaponizable Injection Vectors:** The PubGrub resolver tests (`crates/resolver-tests/tests/pubgrub.rs`, `validated.rs`, `resolve.rs`) possess a 100% Exposure score for Injection Vectors. While these are tests, any modifications to the core resolver (`src/cargo/core/resolver/`) MUST ensure strict boundary checking to prevent maliciously crafted `Cargo.toml` files from causing denial-of-service via infinite resolution loops or memory exhaustion.

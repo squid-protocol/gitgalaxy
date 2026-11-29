@@ -22,7 +22,7 @@ The following files are load-bearing "God Nodes." They possess high cumulative r
 * `strings/reverse.asm` (High Cumulative Risk: 400.89, High Graveyard Exposure)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH LOW-LEVEL MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH LOW-LEVEL MEMORY CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Raw Memory Manipulation:** By definition, this repository directly manipulates the stack, heap, and registers. You must rigorously verify buffer boundaries, system call numbers (syscalls), and segment register states when modifying `stack/stack.asm` or `strings/reverse.asm` to prevent segmentation faults.
 2. **Obfuscation Surface:** `float/dot_product.asm` flagged minor exposure for obfuscation. Ensure any added floating-point math or vector parsing logic remains cleanly documented and explicitly comments its FPU/SSE register usage.

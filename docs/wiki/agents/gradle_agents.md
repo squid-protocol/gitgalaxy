@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `platforms/software/build-init/src/main/java/org/gradle/buildinit/tasks/InitBuild.java` (Extreme Volatility Hotspot: 72.4% Churn).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface & Injection Vectors:** Files related to the Tooling API cross-version tests (`FetchGradleBuildAction.java`, `FetchUnknownModelAction.java`) and file access tracking (`SingleDepthFileAccessTracker.java`) possess 100% Exposure for Injection Vectors. Ensure any modifications to file path resolution, custom model fetching, or build arguments strictly sanitize inputs to prevent Directory Traversal or Command Injection.

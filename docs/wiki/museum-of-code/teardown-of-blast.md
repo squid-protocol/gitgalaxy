@@ -70,7 +70,7 @@ GitGalaxy tracks isolated ownership to identify "Bus Factor" risks. In BLAST, do
 
 For a tool that downloads and processes massive datasets, validating the security perimeter is essential.
 
-* **Autonomous AI Threats & Malware:** **0 detected**. No malicious structural patterns were flagged (a clean scan, not a guarantee).
+* **Autonomous AI Threats & Malware:** not measured: the malware classifier never ran with a trained model and was removed (2026-11-19, #8430).
 * **Import Policy Gate:** **0 Blacklisted / 0 Unknown Dependencies**. Every dependency the scan found was a well-known C/C++ include.
 * **Weaponizable Surface Exposures:** `src/app/blast/update_blastdb.pl` triggered **100.0% Exploit Generation Surface** due to unrestricted dynamic execution paths inherent to legacy Perl scripts. Additionally, several C files (`magicblast.cpp`, `sls_alp.cpp`) exhibit **10.0% Raw Memory Manipulation**, which is completely expected for a system allocating massive memory chunks for sequence alignment matrices. 
 * **Secrets Risk:** The engine flagged `psg.crt`, `psg.key`, and `.env` in the `test/ssl` and `deployable_cgi` directories with **100.0% Hardcoded Payload Artifacts**. While these are test/sample artifacts, their presence highlights areas where credential hygiene must be monitored.

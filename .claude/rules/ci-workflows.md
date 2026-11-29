@@ -1,6 +1,7 @@
 ---
 description: "How to write or change a GitHub Actions workflow here: reach only the PRs it can affect, install only what runs, measure the cost"
-globs: ".github/workflows/**"
+paths:
+  - ".github/workflows/**"
 ---
 # Writing or changing a workflow (owner 2026-10-24)
 

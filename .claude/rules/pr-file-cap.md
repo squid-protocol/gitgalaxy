@@ -1,6 +1,5 @@
 ---
 description: "The 'at most 5 hand-written files per PR' cap applies to HEADLESS agents only (churn workers, unattended sessions). Headed agents, working with a person in the session, have NO file cap."
-globs: "*"
 ---
 
 # The PR file cap: headless agents follow it, headed agents do not

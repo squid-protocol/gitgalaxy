@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `frontend/appflowy_flutter/windows/runner/flutter_window.h` (Blind Bottleneck - High Blast Radius, missing documentation)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH LOCAL COMPUTE CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH LOCAL COMPUTE CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Local Sovereignty (Heavy Compute):** The `flowy-ai` Rust crate manages local LLM inference and embeddings (e.g., `Ollama`, `langchain_rust`). Treat all local tensor memory allocations and stream polling as highly sensitive. Do not modify chunking logic in `conversation_chain.rs` or `scheduler.rs` without understanding the async boundaries.
 2. **Raw Memory Manipulation:** `frontend/rust-lib/flowy-ai/src/local_ai/completion/writer.rs` contains low-level buffer manipulation. Any `unsafe` blocks or pointer arithmetic here must be heavily scrutinized for memory leaks or UAF (Use-After-Free) errors.

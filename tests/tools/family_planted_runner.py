@@ -152,7 +152,7 @@ def merge_planted(baseline_path: Path, new_rows: dict[str, dict[str, dict[str, A
         bucket.update(fams)
         planted[lang] = dict(sorted(bucket.items()))
     data["planted"] = dict(sorted(planted.items()))
-    return json.dumps(data, indent=2, sort_keys=True) + "\n"
+    return json.dumps(data, indent=1, sort_keys=True) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:

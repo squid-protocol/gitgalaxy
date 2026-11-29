@@ -26,7 +26,53 @@ LANGUAGE = "python"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    ('branch', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('branch', 'f9'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('branch', 'm1'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('branch', 'm2'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('branch', 'm3'): 'owner-question OQ2 (does a comprehension `for` count as a branch loop?)',
+    ('short_circuit', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('short_circuit', 'm1'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('short_circuit', 'm2'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('short_circuit', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('bitwise_ops', 'p2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9585',
+    ('bitwise_ops', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9585',
+    ('bitwise_ops', 'p5'): 'https://github.com/squid-protocol/gitgalaxy/issues/9585',
+    ('bitwise_ops', 'm1'): 'https://github.com/squid-protocol/gitgalaxy/issues/9585',
+    ('bitwise_ops', 'm3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9585',
+    ('debug_prints', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9586',
+    ('debug_prints', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('debug_prints', 'f5'): 'https://github.com/squid-protocol/gitgalaxy/issues/9587',
+    ('debug_prints', 'm2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9587',
+    ('debug_prints', 'm3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9586',
+    ('io', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9593',
+    ('io', 'p4'): "owner-question OQ3 (is terminal input() an io site, or only debug_prints'?)",
+    ('io', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9590; https://github.com/squid-protocol/gitgalaxy/issues/9593',
+    ('io', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('io', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('panics_and_aborts', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9588',
+    ('panics_and_aborts', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('panics_and_aborts', 'f8'): 'https://github.com/squid-protocol/gitgalaxy/issues/9589',
+    ('panics_and_aborts', 'm2'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('panics_and_aborts', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('regex_execution', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9590',
+    ('regex_execution', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('regex_execution', 'f8'): 'https://github.com/squid-protocol/gitgalaxy/issues/9591',
+    ('regex_execution', 'm1'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('regex_execution', 'm2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9591; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('thread_sleeps', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9592',
+    ('thread_sleeps', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9590',
+    ('thread_sleeps', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('thread_sleeps', 'f8'): 'https://github.com/squid-protocol/gitgalaxy/issues/9594',
+    ('thread_sleeps', 'm2'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('thread_sleeps', 'm3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9592; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('time_date_logic', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('time_date_logic', 'f5'): 'https://github.com/squid-protocol/gitgalaxy/issues/9595',
+    ('time_date_logic', 'm1'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('time_date_logic', 'm2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9595',
+    ('time_date_logic', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # branch: an if/elif/else arm, a match and its case arms. Not try/except/assert/raise, not boolean operators.
@@ -1479,6 +1525,83 @@ CASES["decorators"] = [
                 """Run. See @property for details."""
         '''),
 ]
+
+XFAIL[('branch', 'a1')] = 'owner-question OQ7 (does a ternary `a if c else b` count 1 or 2 branch hits?)'
+XFAIL[('bitwise_ops', 'a1')] = 'https://github.com/squid-protocol/gitgalaxy/issues/9585'
+XFAIL[('io', 'a1')] = 'https://github.com/squid-protocol/gitgalaxy/issues/9594'
+XFAIL[('time_date_logic', 'a1')] = 'https://github.com/squid-protocol/gitgalaxy/issues/9611'
+
+# Cases added after the run, from the independent blind review (reported as added_after_run, not in the headline).
+ADDED.setdefault('branch', []).append(C('a1', 'A_loops_ternary', 3, r'''
+        def pick(xs, n):
+            while n > 0:
+                n -= 1
+            for x in xs:
+                use(x)
+            return xs[0] if xs else None
+'''))
+ADDED.setdefault('short_circuit', []).append(C('a1', 'A_walrus_continuation', 4, r'''
+        def ready(a, b, c):
+            while a and b:
+                a = a.next
+            ok = a \
+                and c
+            assert ok or b, "no"
+            if (n := f(a)) and n > 1:
+                return n
+            return None
+'''))
+ADDED.setdefault('bitwise_ops', []).append(C('a1', 'A_bit_test', 5, r'''
+        def bit(x, n, m):
+            on = (x >> n) & 1
+            mask = ~(1 << n)
+            x ^= m
+            return on, mask, x
+'''))
+ADDED.setdefault('debug_prints', []).append(C('a1', 'A_reference_not_call', 0, r'''
+        def wire(xs):
+            cb = print
+            return cb
+'''))
+ADDED.setdefault('panics_and_aborts', []).append(C('a1', 'A_abort_quit', 3, r'''
+        def die(code):
+            if code == 1:
+                os.abort()
+            if code == 2:
+                quit()
+            raise NotImplementedError
+'''))
+ADDED.setdefault('regex_execution', []).append(C('a1', 'A_finditer_subn', 3, r'''
+        def scan(s):
+            for m in re.finditer(r"\d", s):
+                use(m)
+            ok = re.fullmatch(r"x+", s)
+            out, n = re.subn(r"a", "b", s)
+            return ok, out, n
+'''))
+ADDED.setdefault('thread_sleeps', []).append(C('a1', 'A_sleep_as_data', 0, r'''
+        def cfg():
+            return {"sleep": 5, "sleep_ms": 10, "timeout": 3}
+'''))
+ADDED.setdefault('time_date_logic', []).append(C('a1', 'A_constructors', 2, r'''
+        def c():
+            a = datetime(2024, 1, 1)
+            b = date(2020, 1, 2)
+            return a, b
+'''))
+ADDED.setdefault('decorators', []).append(C('a1', 'A_matmul_parens', 0, r'''
+        def mm(a, b, c):
+            y = (a
+                 @ b)
+            return y @ c
+'''))
+ADDED.setdefault('io', []).append(C('a1', 'A_method_named_open', 0, r'''
+        class Door:
+            def open(self):
+                self.state = "open"
+            def read_state(self):
+                return self.state
+'''))
 
 
 # ---------------------------------------------------------------------------------------------------------------------

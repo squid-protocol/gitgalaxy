@@ -23,7 +23,59 @@ LANGUAGE = "python"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    ('state_mutation', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9596',
+    ('state_mutation', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9597',
+    ('state_mutation', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('state_mutation', 'm1'): 'https://github.com/squid-protocol/gitgalaxy/issues/9596; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('state_mutation', 'm2'): 'owner-question OQ5 (do collection mutators .append/.pop count as state_mutation writes?); owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('state_mutation', 'm3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9596; https://github.com/squid-protocol/gitgalaxy/issues/9598; owner-question OQ5 (do collection mutators .append/.pop count as state_mutation writes?)',
+    ('safety', 'p4'): "owner-question OQ4 (is signal.signal(SIGTERM, h) an 'installed failure handler' for safety?)",
+    ('safety', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9599',
+    ('safety', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('safety', 'm1'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('reflection_metaprogramming', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9600',
+    ('reflection_metaprogramming', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('reflection_metaprogramming', 'm1'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('reflection_metaprogramming', 'm2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9600',
+    ('reflection_metaprogramming', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('events', 'p2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9601',
+    ('events', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9602',
+    ('events', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9601',
+    ('events', 'p5'): 'https://github.com/squid-protocol/gitgalaxy/issues/9601',
+    ('events', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9603',
+    ('events', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('events', 'f8'): 'https://github.com/squid-protocol/gitgalaxy/issues/9594',
+    ('events', 'm1'): 'https://github.com/squid-protocol/gitgalaxy/issues/9601',
+    ('events', 'm2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9602',
+    ('listeners', 'p1'): 'https://github.com/squid-protocol/gitgalaxy/issues/9604',
+    ('listeners', 'p2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9605',
+    ('listeners', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9605',
+    ('listeners', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9604; https://github.com/squid-protocol/gitgalaxy/issues/9605',
+    ('listeners', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9605',
+    ('listeners', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('listeners', 'f8'): 'https://github.com/squid-protocol/gitgalaxy/issues/9594',
+    ('listeners', 'm1'): 'https://github.com/squid-protocol/gitgalaxy/issues/9605',
+    ('listeners', 'm2'): 'https://github.com/squid-protocol/gitgalaxy/issues/9605',
+    ('test', 'p2'): 'owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?)',
+    ('test', 'p3'): 'owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?)',
+    ('test', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9606',
+    ('test', 'p5'): 'https://github.com/squid-protocol/gitgalaxy/issues/9606',
+    ('test', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('test', 'm1'): 'owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?); owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('test', 'm2'): 'owner-question OQ6 (is `unittest.TestCase` / `@pytest.fixture` one test site or two?); owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('test', 'm3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9606; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('safety_bypasses', 'p4'): 'https://github.com/squid-protocol/gitgalaxy/issues/9607',
+    ('safety_bypasses', 'p5'): 'https://github.com/squid-protocol/gitgalaxy/issues/9607',
+    ('safety_bypasses', 'p6'): 'https://github.com/squid-protocol/gitgalaxy/issues/9607',
+    ('safety_bypasses', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('safety_bypasses', 'f8'): 'https://github.com/squid-protocol/gitgalaxy/issues/9608',
+    ('safety_bypasses', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('generics', 'p3'): 'https://github.com/squid-protocol/gitgalaxy/issues/9609',
+    ('generics', 'f3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('generics', 'm1'): 'https://github.com/squid-protocol/gitgalaxy/issues/9610; owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+    ('generics', 'm3'): 'owner-question OQ1 (a keyword inside a string literal: STREAM_CONTRACT says it counts, a fake-out expects 0; no issue filed)',
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # state_mutation: an assignment statement (`x = v`, `obj.attr = v`, `d[k] = v`, augmented). Python contract (#2817):
@@ -1096,6 +1148,54 @@ CASES["generics"] = [
             return cell, tail, text, b, c
         '''),
 ]
+
+XFAIL[('safety', 'a1')] = 'owner-question OQ8 (does try/finally count `try` and `finally` as two safety sites?)'
+XFAIL[('reflection_metaprogramming', 'a1')] = 'owner-question OQ9 (do vars(o) / dir(o) count as reflection?)'
+XFAIL[('test', 'a1')] = 'owner-question OQ6 (does a framework import count each framework word?)'
+
+# Cases added after the run, from the independent blind review (reported as added_after_run, not in the headline).
+ADDED.setdefault('state_mutation', []).append(C('a1', 'A_annotated_with_value', 0, r'''
+        def f():
+            x: int = 1
+            return x
+'''))
+ADDED.setdefault('safety', []).append(C('a1', 'A_try_finally', 1, r'''
+        def g():
+            try:
+                work()
+            finally:
+                done()
+'''))
+ADDED.setdefault('reflection_metaprogramming', []).append(C('a1', 'A_vars_dir', 2, r'''
+        def inspect_obj(o):
+            a = vars(o)
+            b = dir(o)
+            return a, b
+'''))
+ADDED.setdefault('events', []).append(C('a1', 'A_qt_emit', 1, r'''
+        def done(self, v):
+            self.changed.emit(v)
+'''))
+ADDED.setdefault('listeners', []).append(C('a1', 'A_server_listen', 0, r'''
+        def serve(server):
+            server.listen(5)
+            return server.accept()
+'''))
+ADDED.setdefault('test', []).append(C('a1', 'A_framework_named', 2, r'''
+        import pytest
+        from unittest import TestCase
+'''))
+ADDED.setdefault('safety_bypasses', []).append(C('a1', 'A_bare_except_pass', 1, r'''
+        def f():
+            try:
+                b()
+            except:
+                pass
+'''))
+ADDED.setdefault('generics', []).append(C('a1', 'A_numpy_index', 0, r'''
+        def n(arr, i, j):
+            return arr[i, j], arr[np.newaxis, :], df[["a", "b"]]
+'''))
 
 
 # ---------------------------------------------------------------------------------------------------------------------

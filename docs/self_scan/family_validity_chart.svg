@@ -322,9 +322,9 @@
 <rect x="834" y="280" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="854.0" y="293">99</text>
 <text class="sided" x="837" y="288">P</text>
-<rect x="876" y="280" width="40" height="18" fill="#1f3b5c"/>
-<text class="num" x="896.0" y="293">56</text>
-<text class="side" x="879" y="288">P</text>
+<rect x="876" y="280" width="40" height="18" fill="#a9d1ff"/>
+<text class="numd" x="896.0" y="293">100</text>
+<text class="sided" x="879" y="288">P</text>
 <rect x="918" y="280" width="40" height="18" fill="none" stroke="#8b949e" stroke-width="1" stroke-dasharray="3 2"/>
 <text class="thin" x="938.0" y="293">100</text>
 <rect x="960" y="280" width="40" height="18" fill="#4f9be8"/>
@@ -362,7 +362,7 @@
 <rect x="330" y="300" width="40" height="18" fill="#a9d1ff"/>
 <text class="numd" x="350.0" y="313">99†</text>
 <text class="sided" x="333" y="308">P</text>
-<rect x="372" y="300" width="40" height="18" fill="#2f6aa8"/>
+<rect x="372" y="300" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="392.0" y="313">90</text>
 <text class="side" x="375" y="308">P</text>
 <rect x="414" y="300" width="40" height="18" fill="#a9d1ff"/>
@@ -819,7 +819,7 @@
 <text class="num" x="518.0" y="473">82</text>
 <text class="side" x="501" y="468">P</text>
 <rect x="540" y="460" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="560.0" y="473">81</text>
+<text class="num" x="560.0" y="473">82</text>
 <text class="side" x="543" y="468">P</text>
 <rect x="582" y="460" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="602.0" y="473">96</text>

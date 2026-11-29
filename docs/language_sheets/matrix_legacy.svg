@@ -179,10 +179,10 @@
 <text x="450" y="460" font-size="11" fill="#8b949e">not measured</text>
 <text x="610" y="460" font-size="11" fill="#8b949e">not measured</text>
 <rect x="770" y="449" width="150" height="9" fill="#30363d"/>
-<rect x="770.0" y="449" width="36.0" height="9" fill="#4f9be8"/>
-<rect x="806.0" y="449" width="6.0" height="9" fill="#1f3b5c"/>
+<rect x="770.0" y="449" width="42.0" height="9" fill="#4f9be8"/>
 <rect x="812.0" y="449" width="42.0" height="9" fill="#6e7681"/>
-<text x="788.0" y="468" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">6</text>
+<text x="791.0" y="468" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">7</text>
+<text x="791.0" y="478" font-size="9" fill="#8b949e" text-anchor="middle">&gt;90</text>
 <text x="833.0" y="468" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">7</text>
 <text x="833.0" y="478" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
 <text x="770" y="490" font-size="10" fill="#8b949e">7 parser + 7 decoy of 25 families</text>

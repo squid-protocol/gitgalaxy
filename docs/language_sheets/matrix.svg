@@ -454,10 +454,10 @@
 <rect x="667" y="942" width="46" height="18" rx="4" fill="#a9d1ff" stroke="#8b949e" stroke-width="1"/><text x="673" y="955" font-size="11" fill="#06121f">100% r</text>
 <text x="610" y="973" font-size="10" fill="#8b949e">390 imports</text>
 <rect x="770" y="945" width="150" height="9" fill="#30363d"/>
-<rect x="770.0" y="945" width="29.5" height="9" fill="#4f9be8"/>
-<rect x="799.5" y="945" width="5.4" height="9" fill="#2f6aa8"/>
+<rect x="770.0" y="945" width="32.1" height="9" fill="#4f9be8"/>
+<rect x="802.1" y="945" width="2.7" height="9" fill="#2f6aa8"/>
 <rect x="804.8" y="945" width="83.0" height="9" fill="#6e7681"/>
-<text x="784.7" y="964" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">11</text>
+<text x="786.1" y="964" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">12</text>
 <text x="846.3" y="964" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">31</text>
 <text x="846.3" y="974" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
 <text x="770" y="986" font-size="10" fill="#8b949e">13 parser + 31 decoy of 56 families</text>

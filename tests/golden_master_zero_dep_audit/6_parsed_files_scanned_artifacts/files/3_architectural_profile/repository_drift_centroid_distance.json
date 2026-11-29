@@ -3309,7 +3309,7 @@
     "php/symfony": {
       "php/symfony/Application.php": 6.965,
       "php/symfony/ContainerBuilder.php": 6.109,
-      "php/symfony/EventDispatcher.php": 7.616,
+      "php/symfony/EventDispatcher.php": 7.422,
       "php/symfony/HttpKernel.php": 7.738,
       "php/symfony/Parser.php": 6.175,
       "php/symfony/Request.php": 5.936,
@@ -3321,7 +3321,7 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 1.867,
       "php/wordpress/class-wp-query.php": 6.751,
-      "php/wordpress/formatting.php": 6.509,
+      "php/wordpress/formatting.php": 6.51,
       "php/wordpress/functions.php": 5.247,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 5.616,
@@ -4541,7 +4541,7 @@
       "sql/SOURCES.md": 0.0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 7.284
+      "sql/baseline/schema.php": 7.281
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0.0,

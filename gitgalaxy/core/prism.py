@@ -37,6 +37,15 @@ SPLICE_LANG_IDS: frozenset[str] = frozenset({"c", "cpp", "objectivec"})
 # (script goal; TypeScript has none) (#9451).
 HASHBANG_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
 HTML_LIKE_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript"})
+# REGEX_LITERAL_LANG_IDS: a regex literal (`/^https?:\/\//`) is a shield, so the `//` inside it is not a comment (#9452).
+REGEX_LITERAL_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
+# A regex literal only where an operand is expected: after `( , = : [ ! & | ? { ;`, `return`, or at line start (a `/`
+# after an identifier or `)` is division). The body starts with neither `/` nor `*` (that is a comment) and every
+# alternative is disjoint, so the pattern is linear. Not capturing: it joins the shared shield inside group 1.
+_REGEX_LITERAL_OPERAND_BEFORE = (
+    "(?:(?<=[" + "(,=:\\[!&|?{;" + "])|(?<=[" + "(,=:\\[!&|?{;" + "][ \t])|(?<=\\breturn[ \t])|(?<![^\n]))"
+)
+REGEX_LITERAL_PATTERN = _REGEX_LITERAL_OPERAND_BEFORE + r"/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/[a-z]*"
 
 # A pp-number that contains at least one digit separator. Only numbers that
 # actually carry a separator are claimed (plain numbers need no shielding).
@@ -242,7 +251,11 @@ class Prism:
             literal_pattern=self.CPP_LITERAL_MASK_PATTERN
         )
         # #9451: javascript's matrix with the Annex B HTML-like comments.
-        self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(html_like=True)
+        self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
+            html_like=True, regex_literal=True
+        )
+        # #9452: typescript's matrix (no Annex B comments) with the regex-literal shield.
+        self.REGEX_LITERAL_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(regex_literal=True)
         # #9449: Lua's leveled long comments (`--[=[ ... ]=]`, any level) close only on the
         # same level, which the shared `multi_style_dash` fixed delimiters cannot express.
         # Same group contract as REGEX_MATRIX (group 1 shield, group 2 comment); selected in
@@ -518,6 +531,9 @@ class Prism:
             # -- see _positional_nested_comments.
             return self._positional_nested_comments(text, family)
 
+        if lang_id == "ruby":
+            return self._positional_ruby_comments(text)
+
         if lang_id == "perl":
             # perl is nominally "line_exclusive" (`#` line comments), but its
             # own doc convention is POD (`=pod`/`=head1`/... to `=cut`), which
@@ -745,6 +761,42 @@ class Prism:
         re.M,
     )
 
+    # #9435/#9436: Ruby's `=begin` ... `=end` block comment (both markers at column 0) and the
+    # `__END__` DATA section are multi-line non-code regions the line_exclusive stripper never
+    # covered. One pattern for both streams so they agree. No nested quantifier over `[\s\S]`:
+    # the body is a lazy scan that stops at the first `=end` line or the end of the text.
+    _RUBY_BLOCK_SPAN = re.compile(
+        r"^=begin\b[^\n]*(?:\n|\Z)(?:.*?^=end\b[^\n]*(?:\n|\Z)|[\s\S]*\Z)"
+        r"|^__END__[ \t]*(?:\n[\s\S]*)?\Z",
+        re.M | re.S,
+    )
+
+    def _strip_ruby_block_spans(self, text: str) -> tuple[str, list[str]]:
+        """Blanks each Ruby `=begin`..`=end` block and the `__END__` DATA section out of the code
+        stream (newlines kept, so line numbers hold) and returns their text as comment lits."""
+        lits: list[str] = []
+
+        def _blank(m: re.Match) -> str:
+            lits.extend(m.group(0).splitlines())
+            return "\n" * m.group(0).count("\n")
+
+        return self._RUBY_BLOCK_SPAN.sub(_blank, text), lits
+
+    def _positional_ruby_comments(self, text: str) -> str:
+        """Positional comment surface for ruby: block spans kept verbatim at their real lines,
+        `#` comments elsewhere. Span lines are blanked before the `#` pass (as perl's POD is)."""
+        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+        lines = normalized.split("\n")
+        span_lines: set[int] = set()
+        for m in self._RUBY_BLOCK_SPAN.finditer(normalized):
+            end = m.end()
+            if end > m.start() and normalized[end - 1] == "\n":
+                end -= 1
+            span_lines.update(range(normalized.count("\n", 0, m.start()), normalized.count("\n", 0, end) + 1))
+        working = ["" if i in span_lines else ln for i, ln in enumerate(lines)]
+        hash_lines = self._strip_single_line_comments_positional("\n".join(working), "ruby").split("\n")
+        return "\n".join(lines[i] if i in span_lines else hash_lines[i] for i in range(len(lines)))
+
     def _positional_perl_comments(self, text: str) -> str:
         """Positional comment surface for perl: POD blocks (kept verbatim at
         their real lines) plus ordinary `#` comments elsewhere (via
@@ -883,6 +935,9 @@ class Prism:
         lits = []
 
         # 1. PRE-PROCESSING: Extract documentation surface BEFORE any early returns
+        if lang_id == "ruby":
+            text, ruby_lits = self._strip_ruby_block_spans(text)
+            lits.extend(ruby_lits)
         if lang_id in ("python", "micropython", "embedded_python", "ruby"):
             text, python_lits = self._strip_python_docstrings(text)
             lits.extend(python_lits)
@@ -994,6 +1049,10 @@ class Prism:
             html_pattern = self.HTML_LIKE_REGEX_MATRIX.get(family)
             if html_pattern is not None:
                 return html_pattern
+        if lang_id in REGEX_LITERAL_LANG_IDS and family == "standard_block":
+            regex_pattern = self.REGEX_LITERAL_MATRIX.get(family)
+            if regex_pattern is not None:
+                return regex_pattern
         splice = lang_id in SPLICE_LANG_IDS and family == "standard_block"
         if lang_id in CPP_LANG_IDS and family == "standard_block":
             cpp_pattern = (self.CPP_SPLICE_REGEX_MATRIX if splice else self.CPP_REGEX_MATRIX).get(family)
@@ -1024,7 +1083,11 @@ class Prism:
         return {"multi_style_dash": pattern}
 
     def _compile_regex_matrix(
-        self, literal_pattern: str | None = None, splice: bool = False, html_like: bool = False
+        self,
+        literal_pattern: str | None = None,
+        splice: bool = False,
+        html_like: bool = False,
+        regex_literal: bool = False,
     ) -> dict[str, re.Pattern]:
         """Safely pre-compiles the standard regex matrix based on dynamic config lengths.
 
@@ -1142,6 +1205,9 @@ class Prism:
                     # MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN's own comment.
                     if fam_key == "multi_style_live" and literal_pattern is None:
                         literal_mask = self.MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN
+                    if regex_literal:
+                        # #9452: the regex literal joins the shield inside the one capturing group.
+                        literal_mask = "(" + literal_mask[1:-1] + "|" + REGEX_LITERAL_PATTERN + ")"
                     # Literal shield first (group 1), then the comment (group 2):
                     # whichever starts first claims its whole span.
                     full_pattern = rf"{literal_mask}|{p}"

@@ -641,7 +641,11 @@ DEFINITION: dict[str, Any] = {
         "ui_framework": re.compile(r"\b(?:Q_OBJECT|QWidget|wxFrame|ImGui::|Fl_Window)\b|\bslots:|\bsignals:"),
         # 17. closures (Closures / Anonymous Functions)
         "closures": re.compile(
-            r"\[[^\]]*\]\s*(?:<[^>]*>\s*)?(?:\([^)]*\))?\s*(?:(?:mutable|constexpr|consteval|noexcept)\s+)*(?:mutable|constexpr|consteval|noexcept)?\s*(?:->\s*["
+            # #9441: a lambda introducer `[` never directly follows an identifier character or `]`; an array
+            # declarator / subscript (`a[] {..}`, `new int[3]{..}`, `m[2] {}`) always does.
+            r"(?<!["
+            + ID_CONTINUE
+            + r"\]])\[[^\]]*\]\s*(?:<[^>]*>\s*)?(?:\([^)]*\))?\s*(?:(?:mutable|constexpr|consteval|noexcept)\s+)*(?:mutable|constexpr|consteval|noexcept)?\s*(?:->\s*["
             + ID_CONTINUE
             + r":<>_]+)?[ \t]*\{"
         ),

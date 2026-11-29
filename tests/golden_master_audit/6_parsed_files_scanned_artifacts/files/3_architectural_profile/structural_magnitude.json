@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 1.0,
-      "javascript/jquery/ajax.js": 860.7,
+      "javascript/jquery/ajax.js": 859.7,
       "javascript/jquery/buildFragment.js": 134.28,
       "javascript/jquery/core.js": 313.26,
       "javascript/jquery/css.js": 382.76,
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 3049.62,
       "javascript/react/ReactFlightServer.js": 4457.8,
       "javascript/react/ReactSymbols.js": 37.4,
-      "javascript/react/build.js": 471.08
+      "javascript/react/build.js": 471.16
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 52.46

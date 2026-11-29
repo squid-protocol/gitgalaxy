@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 122,
+      "javascript/jquery/ajax.js": 121,
       "javascript/jquery/buildFragment.js": 23,
       "javascript/jquery/core.js": 45,
       "javascript/jquery/css.js": 52,

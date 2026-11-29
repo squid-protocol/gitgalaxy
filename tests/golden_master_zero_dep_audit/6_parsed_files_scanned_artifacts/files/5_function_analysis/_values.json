@@ -434490,16 +434490,16 @@
         {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "50.0%",
-          "End Line": 349,
+          "End Line": 350,
           "Function Name": "resolveId",
           "Has Header Comment": 0,
           "Input Parameters": 2,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 7,
+          "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 343,
-          "Structural Impact": 3.8
+          "Structural Impact": 3.9
         },
         {
           "Control Flow Branches": 1,
@@ -434546,13 +434546,13 @@
         {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "33.3%",
-          "End Line": 351,
+          "End Line": 352,
           "Function Name": "forbidFBJSImports",
           "Has Header Comment": 0,
           "Input Parameters": 0,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 12,
+          "Lines of Code (LOC)": 13,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 340,
           "Structural Impact": 2.6

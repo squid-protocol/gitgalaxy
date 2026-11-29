@@ -140,10 +140,10 @@ _LINE_FORMS: list[tuple[str, str]] = [
     ("comment_after_hash_in_string", 'value = "a # b" # {s}\n'),
 ]
 _BLOCK_FORMS: list[tuple[str, str, int | None]] = [
-    ("begin_end", "=begin\n{s}\n=end\n", ISSUE_BEGIN_END),
-    ("begin_end_rdoc_tag", "=begin rdoc\n{s}\n=end\n", ISSUE_BEGIN_END),
-    ("begin_end_then_code", "=begin\nnote\n{s}\nmore\n=end\nvalue = 1\n", ISSUE_BEGIN_END),
-    ("data_section", "value = 1\n__END__\n{s}\n", ISSUE_DATA_SECTION),
+    ("begin_end", "=begin\n{s}\n=end\n", None),
+    ("begin_end_rdoc_tag", "=begin rdoc\n{s}\n=end\n", None),
+    ("begin_end_then_code", "=begin\nnote\n{s}\nmore\n=end\nvalue = 1\n", None),
+    ("data_section", "value = 1\n__END__\n{s}\n", None),
 ]
 
 

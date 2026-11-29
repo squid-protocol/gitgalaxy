@@ -287,11 +287,27 @@
         "file": "UNVALIDATED",
         "function": "DEGRADED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": 0.9123,
+        "composition_repo": null,
+        "file": null,
+        "function": 0.9245
+      },
+      "date": "2026-11-29",
+      "engine_commit": "77e989ef",
+      "state": {
+        "composition_file": "DEGRADED",
+        "composition_repo": "INVALID",
+        "file": "UNVALIDATED",
+        "function": "DEGRADED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.916,
+      "agreement": 0.9123,
       "eroding": {
         "Callbacks & Closures Files": {
           "files": 43,
@@ -301,12 +317,12 @@
         "Compute Cores Files": {
           "files": 65,
           "mostly_to": "Large Core Modules (3)",
-          "retained": 0.9231
+          "retained": 0.9077
         },
         "Declarative / Non-Code": {
           "files": 618,
           "mostly_to": "Large Core Modules",
-          "retained": 0.9531
+          "retained": 0.9401
         },
         "Encapsulated Accessors Files": {
           "files": 53,
@@ -346,7 +362,7 @@
         "Parameter Forwarders Files": {
           "files": 145,
           "mostly_to": "Large Core Modules (2)",
-          "retained": 0.7793
+          "retained": 0.7724
         },
         "State Mutators Files": {
           "files": 46,
@@ -354,8 +370,8 @@
           "retained": 0.9348
         }
       },
-      "files_compared": 2725,
-      "fit_shift": -0.127
+      "files_compared": 2724,
+      "fit_shift": -0.128
     },
     "composition_repo": {
       "crucible_label": {
@@ -365,12 +381,12 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.8881,
+      "agreement": 0.8873,
       "eroding": {
         "file_cluster_0": {
           "files": 90,
           "mostly_to": "file_cluster_13",
-          "retained": 0.8889
+          "retained": 0.8778
         },
         "file_cluster_10": {
           "files": 117,
@@ -420,7 +436,7 @@
         "file_cluster_7": {
           "files": 208,
           "mostly_to": "file_cluster_12",
-          "retained": 0.9615
+          "retained": 0.9567
         },
         "file_cluster_8": {
           "files": 38,
@@ -433,10 +449,10 @@
           "retained": 0.7308
         }
       },
-      "files_compared": 2725
+      "files_compared": 2724
     },
     "function": {
-      "agreement": 0.9255,
+      "agreement": 0.9245,
       "eroding": {
         "C Struct Operations": {
           "functions": 82,
@@ -444,19 +460,19 @@
         },
         "Callbacks & Closures": {
           "functions": 1118,
-          "retained": 0.4436
+          "retained": 0.424
         },
         "Compute Cores": {
           "functions": 3763,
-          "retained": 0.9516
+          "retained": 0.9498
         },
         "Defensive Guards": {
           "functions": 3651,
-          "retained": 0.9425
+          "retained": 0.9422
         },
         "Encapsulated Accessors": {
           "functions": 2135,
-          "retained": 0.8529
+          "retained": 0.8511
         },
         "Generic / Templated Code": {
           "functions": 2507,
@@ -464,11 +480,11 @@
         },
         "I/O & Config Routines": {
           "functions": 7440,
-          "retained": 0.9237
+          "retained": 0.9231
         },
         "Interface Declarations": {
           "functions": 7837,
-          "retained": 0.9592
+          "retained": 0.9589
         },
         "Parameter Forwarders": {
           "functions": 5094,
@@ -476,11 +492,11 @@
         },
         "State Mutators": {
           "functions": 3313,
-          "retained": 0.9291
+          "retained": 0.9285
         },
         "Stateful Encapsulated Methods": {
           "functions": 2506,
-          "retained": 0.8504
+          "retained": 0.8508
         }
       },
       "functions_compared": 43654
@@ -488,9 +504,9 @@
   },
   "measured": {
     "corpus": "language-crucible@v1.9.0",
-    "coverage": 0.9873,
-    "engine_commit": "6de7e6ea",
-    "measured_at": "2026-11-26"
+    "coverage": 0.987,
+    "engine_commit": "77e989ef",
+    "measured_at": "2026-11-29"
   },
   "retrain_issue": 8012,
   "schema": 1,

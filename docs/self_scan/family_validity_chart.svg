@@ -1123,8 +1123,8 @@
 <text class="fam" x="16" y="713">api</text>
 <text class="dim" x="224.0" y="713">·</text>
 <text class="dim" x="266.0" y="713">·</text>
-<rect x="288" y="700" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>go / api: decoy test (spec-grade) with &#x27;func ServeHTTP(w http.ResponseWriter, r *http.Request) {&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary leak; string then comment pass (80% passed); no parser result yet</title></rect>
-<text class="numd" x="308.0" y="713">80</text>
+<rect x="288" y="700" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>go / api: decoy test (spec-grade) with &#x27;func ServeHTTP(w http.ResponseWriter, r *http.Request) {&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="308.0" y="713">100</text>
 <rect x="330" y="700" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>kotlin / api: decoy test (spec-grade) with &#x27;public class Foo&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="350.0" y="713">100</text>
 <rect x="372" y="700" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>php / api: decoy test (spec-grade) with &#x27;public function run(): void {}&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -1531,8 +1531,8 @@
 <text class="fam" x="16" y="1193">safety_bypasses</text>
 <text class="dim" x="224.0" y="1193">·</text>
 <text class="dim" x="266.0" y="1193">·</text>
-<rect x="288" y="1180" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>go / safety_bypasses: decoy test (spec-grade) with &#x27;_, err = os.Open(name)&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary leak; string then comment pass (80% passed); no parser result yet</title></rect>
-<text class="numd" x="308.0" y="1193">80</text>
+<rect x="288" y="1180" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>go / safety_bypasses: decoy test (spec-grade) with &#x27;_, err = os.Open(name)&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<text class="numd" x="308.0" y="1193">100</text>
 <text class="dim" x="350.0" y="1193">·</text>
 <text class="dim" x="392.0" y="1193">·</text>
 <text class="dim" x="434.0" y="1193">·</text>

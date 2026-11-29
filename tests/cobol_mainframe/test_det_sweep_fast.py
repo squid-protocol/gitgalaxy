@@ -293,6 +293,19 @@ def test_reuse_falls_back_to_a_fresh_step_when_the_earlier_run_sh_differs(monkey
     assert common.step_reused(work) and common.run_cobol_step(work).args[0] == "reuse" and len(runs) == 1
 
 
+def test_step_reused_is_false_when_this_work_dir_has_no_run_sh_yet(monkeypatch, tmp_path):
+    """#7954: a fresh mutant dir is asked before equivalence.py writes its run.sh; that raised FileNotFoundError."""
+    earlier = _work(tmp_path / "earlier")
+    (earlier / "report.json").write_text("{}", encoding="utf-8")
+    work = _work(tmp_path / "now")
+    monkeypatch.setattr(common, "_REUSE", (work.resolve(), earlier.resolve()))
+    assert common.step_reused(work)  # same run.sh: reused
+    (work / "run.sh").unlink()
+    assert not common.step_reused(work)  # none yet: not reused, no raise
+    monkeypatch.setattr(common, "_REUSE", None)
+    assert not common.step_reused(work)  # no --reuse at all
+
+
 # ---- #4901: the Db2 cases the PR moves are proven by the db2 job ---------------------------------------------
 
 

@@ -97,20 +97,20 @@ reference tool exists, or the public corpus is small.
 | [batch](batch.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
 | [blp](blp.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
 | [crystal](crystal.md) | 2 of 7 | unclassified | not measured | 98.2% recall / 90.1% precision | not measured | not measured | decoy test only (37) | 58 of 59 passed, 1 failed | not measured |
-| [css](css.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | not measured | not measured | decoy test only (13) | 51 of 51 passed, 0 failed | not measured |
-| [dockerfile](dockerfile.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (21) | 58 of 58 passed, 0 failed | not measured |
+| [css](css.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | not measured | not measured | decoy test only (19) | 51 of 51 passed, 0 failed | not measured |
+| [dockerfile](dockerfile.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (32) | 58 of 58 passed, 0 failed | not measured |
 | [elixir](elixir.md) | 1 of 7 | unclassified | not measured | not measured | not measured | 92.9% precision / 97.3% recall | decoy test only (32) | not measured | not measured |
 | [embedded_python](embedded_python.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | not measured | not measured | decoy test only (38) | 59 of 59 passed, 0 failed | not measured |
 | [erlang](erlang.md) | 2 of 7 | unclassified | not measured | 100% recall / 100% precision | not measured | 100% precision / 100% recall | decoy test only (21) | not measured | not measured |
 | [fsharp](fsharp.md) | 2 of 7 | unclassified | not measured | 74.3% recall / 97% precision | not measured | not measured | decoy test only (39) | 53 of 58 passed, 5 failed | not measured |
 | [glsl](glsl.md) | 0 of 7 | unclassified | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
-| [hcl](hcl.md) | 1 of 7 | DSL / config | not measured | not measured | not measured | 0% recall | decoy test only (22) | not measured | not measured |
+| [hcl](hcl.md) | 1 of 7 | DSL / config | not measured | not measured | not measured | 0% recall | decoy test only (35) | not measured | not measured |
 | [hlo](hlo.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
-| [html](html.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | not measured | not measured | decoy test only (11) | 53 of 53 passed, 0 failed | not measured |
+| [html](html.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 100% recall / 100% precision | not measured | not measured | decoy test only (28) | 53 of 53 passed, 0 failed | not measured |
 | [julia](julia.md) | 2 of 7 | unclassified | not measured | 88.4% recall / 99.4% precision | not measured | 97.2% precision / 93.2% recall | decoy test only (40) | not measured | not measured |
 | [livecode](livecode.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (34) | 59 of 59 passed, 0 failed | not measured |
 | [m4](m4.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (21) | 52 of 52 passed, 0 failed | not measured |
-| [makefile](makefile.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 42.9% recall / 100% precision | not measured | not measured | decoy test only (21) | 57 of 57 passed, 0 failed | not measured |
+| [makefile](makefile.md) | 3 of 7 | unclassified | 100% recall / 100% precision | 42.9% recall / 100% precision | not measured | not measured | decoy test only (30) | 57 of 57 passed, 0 failed | not measured |
 | [mlir](mlir.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
 | [nim](nim.md) | 2 of 7 | unclassified | not measured | 100% recall / 93.3% precision | not measured | 99.7% precision / 96.7% recall | decoy test only (39) | not measured | not measured |
 | [nix](nix.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
@@ -122,7 +122,7 @@ reference tool exists, or the public corpus is small.
 | [sqlite](sqlite.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (36) | 55 of 55 passed, 0 failed | not measured |
 | [td](td.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
 | [yacc](yacc.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (18) | 54 of 54 passed, 0 failed | not measured |
-| [yaml](yaml.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (12) | 57 of 57 passed, 0 failed | not measured |
+| [yaml](yaml.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (23) | 57 of 57 passed, 0 failed | not measured |
 | [zscript](zscript.md) | 1 of 7 | unclassified | not measured | not measured | not measured | not measured | decoy test only (26) | 52 of 52 passed, 0 failed | not measured |
 
 </details>

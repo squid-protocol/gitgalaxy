@@ -199,11 +199,13 @@ finds every construct but also fires on strings does not look good.
 <summary><strong>How the keyword numbers are built</strong></summary>
 
 - Tested so far (2026-11-28): 2,936 language-by-family rules are defined; 217 are measured against a parser (19 languages),
-  1,834 more only by a parserless decoy test (grey cells), and 885 are not tested yet. The measured cells range from 4% to
-  100% (lower of recall and precision), so the figure prints every score. The decoy test plants each family's keyword in a
-  comment and in a string literal: comments are ignored in all 2,013 decoy-tested cells (65 languages; SOP-001 and the
-  stricter SOP-002 tier), while a keyword in a string literal counts in 87% of them (1,658 of 1,904; known behaviour,
-  [#2535](https://github.com/squid-protocol/gitgalaxy/issues/2535)). A decoy test does not measure a family, so those cells stay one grey.
+  153 more only by a spec-grade parserless decoy test (SOP-002, grey cells with the share of checks passed), and 2,566 are
+  not tested yet or have only a first-pass decoy test (SOP-001), which is too light to quote. The measured cells range from
+  4% to 100% (lower of recall and precision), so the figure prints every score. The decoy tests plant each family's keyword
+  in a comment and in a string literal: comments are ignored in all 2,013 decoy-tested cells (65 languages), while a keyword
+  in a string literal counts in 87% of them (1,658 of 1,904; known behaviour,
+  [#2535](https://github.com/squid-protocol/gitgalaxy/issues/2535)). A decoy test does not measure a family, so those cells
+  stay one grey.
 - Limit: one corpus per language, and the parser's reading is our interpretation of each contract, not ground truth.
   Cells marked † come from repositories that are not pinned, so they are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is

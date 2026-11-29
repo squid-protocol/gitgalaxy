@@ -4,6 +4,7 @@
 **Current Version:** `SOP-002-v1`  
 **Skill:** `.claude/skills/family-decoy-spec/SKILL.md`  
 **Predecessor (Tier 1):** `SOP-001` (`docs/agents/decoy-testing-protocol.md`, `.claude/skills/family-decoy-rigor/SKILL.md`)  
+**Next tier (draft):** `SOP-003`, a labelled-sample quality score (`docs/agents/labelled-sample-protocol.md`); a decoy test does not measure whether a family finds its construct  
 **Runner:** `tests/tools/family_decoy_runner.py`  
 **Baseline:** `tests/family_validity_baseline.json`  
 **Per-Language Spec Suites:** `tests/decoys/test_decoy_<lang>.py`

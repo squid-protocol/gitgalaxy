@@ -9,6 +9,7 @@ engine misses (strict, with an issue URL) and owner questions.
 from __future__ import annotations
 
 import ast
+import sys
 import textwrap
 
 import pytest
@@ -24,6 +25,9 @@ LANGUAGE = "python"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
+# Snippets whose syntax needs a newer interpreter than the 3.11 floor: ast.parse is skipped below it (the engine
+# reads the text, so the planted-count test still runs).
+NEEDS_PY312: dict[tuple[str, str], str] = {("generics", "p3"): "PEP 695 type-parameter syntax"}
 XFAIL: dict[tuple[str, str], str] = {
     ("state_mutation", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
@@ -1909,7 +1913,14 @@ def test_case_set_shape(fam):
 
 @pytest.mark.parametrize("fam,cid,k,code", _params(False))
 def test_snippet_parses(fam, cid, k, code):
+    if (fam, cid) in NEEDS_PY312 and sys.version_info < (3, 12):
+        pytest.skip(NEEDS_PY312[(fam, cid)] + " needs Python 3.12")
     ast.parse(code)
+
+
+def test_needs_py312_names_real_cases():
+    ids = {(f, c[0]) for f, cs in list(CASES.items()) + list(ADDED.items()) for c in cs}
+    assert set(NEEDS_PY312) <= ids
 
 
 @pytest.mark.parametrize("fam,cid,k,code", _params())

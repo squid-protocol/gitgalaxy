@@ -45,6 +45,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_LINES = re.compile(r"\r\n|\n|\r")
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
@@ -117,7 +118,7 @@ class _Source:
     def line(self, path: str, line: int) -> str:
         if path not in self._cache:
             try:
-                self._cache[path] = read_source(self.root / path).text.splitlines()
+                self._cache[path] = _LINES.split(read_source(self.root / path).text)
             except OSError:
                 self._cache[path] = []
         lines = self._cache[path]

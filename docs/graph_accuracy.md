@@ -299,6 +299,16 @@ The engine did not change.
 The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
 (related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042).
 
+**Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
+takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch
+accepts plain identifiers only) and libuv's `heap-inl.h` lost the unit. The detector now blanks the wrapper's `HEAP_EXPORT(` and
+closing `)` (same length) when the file defines it as `[attrs] [static] <param>` in every variant, so the inner declarator names
+the unit. C recall 57.6% -> 57.8%, resolution recall 58.5% -> 58.7%, strict precision 100.0% -> 100.0% (7,227 -> 7,248 judged).
+The next buckets, with counts from the same run: the standalone function generators (`UV_LOOP_WATCHER_DEFINE`, `RB_GENERATE`:
+about 129 `resolved_outside` and 78 `caller_unmapped` edges) stay out on purpose, since #9293 weighed them as `extra_functions`
+in the tree-sitter and DOOM-rosetta audits; the 4,854 `ambiguous/tie` rows are the by-design variant edges; `hi_malloc` (103)
+and the `#if`-variant aliases such as `uv__stream_fd` (99) are configuration choices of the reference parse.
+
 
 ## Call resolution in C++ (#3784)
 

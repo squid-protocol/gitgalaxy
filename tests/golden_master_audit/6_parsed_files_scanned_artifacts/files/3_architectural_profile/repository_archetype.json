@@ -3325,7 +3325,7 @@
       "php/wordpress/functions.php": "file_cluster_4",
       "php/wordpress/license.txt": "Static: Literature & Documentation",
       "php/wordpress/plugin.php": "file_cluster_15",
-      "php/wordpress/wp-login.php": "file_cluster_9",
+      "php/wordpress/wp-login.php": "file_cluster_8",
       "php/wordpress/wp-settings.php": "file_cluster_2"
     },
     "plaintext": {

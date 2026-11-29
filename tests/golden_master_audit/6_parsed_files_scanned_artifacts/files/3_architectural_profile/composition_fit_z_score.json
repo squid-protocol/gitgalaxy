@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": -0.288,
       "php/wordpress/class-wp-query.php": 0.189,
       "php/wordpress/formatting.php": 0.794,
-      "php/wordpress/functions.php": 0.441,
+      "php/wordpress/functions.php": 0.474,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 1.74,
-      "php/wordpress/wp-login.php": 1.987,
+      "php/wordpress/wp-login.php": 2.122,
       "php/wordpress/wp-settings.php": 1.781
     },
     "plaintext": {

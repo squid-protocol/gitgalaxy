@@ -1253,9 +1253,9 @@
       "php/wordpress/admin-ajax.php": 9,
       "php/wordpress/class-wp-query.php": 2525,
       "php/wordpress/formatting.php": 2311,
-      "php/wordpress/functions.php": 2854,
+      "php/wordpress/functions.php": 2848,
       "php/wordpress/plugin.php": 207,
-      "php/wordpress/wp-login.php": 450,
+      "php/wordpress/wp-login.php": 447,
       "php/wordpress/wp-settings.php": 55
     },
     "pli/dsf_cics_admin": {

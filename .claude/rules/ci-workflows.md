@@ -5,9 +5,9 @@ paths:
 ---
 # Writing or changing a workflow (owner 2026-10-24)
 
-CI is the factory's bottleneck: every job runs on one pool of 20 GitHub-hosted `ubuntu-latest` runners, and on a busy
-day 40-70 jobs queue behind it (2026-10-24 sample: 18-22 running, queued jobs waiting up to 37 min). A job a PR did
-not need delays every other PR. Treat speed as part of the change, not a follow-up.
+CI is the factory's bottleneck: every job runs on one shared pool of GitHub-hosted runners for the whole squid-protocol
+account, 40 at once since 2026-11-22 (it was 20; on 2026-10-24 40-70 jobs queued behind it, waits up to 37 min). Queues
+are short since the raise, but a busy day still fills it, and a job a PR did not need delays every other PR. Treat speed as part of the change, not a follow-up.
 
 1. **Reach: run only where a change can affect the result.** A PR-triggered workflow decides in a plan job, from the
    changed files, what it runs. Use `tests/tools/change_classifier.py` (`area()`, the docs-read-by-tests list) and a

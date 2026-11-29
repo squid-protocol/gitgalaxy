@@ -69,7 +69,7 @@ DEFINITION: dict[str, Any] = {
         "args": re.compile(
             r"\bfunction(?:[ \t\n]|\.\.\.[^\n]*\n)+(?:\[[^\]]*\](?:[ \t\n]|\.\.\.[^\n]*\n)*=(?:[ \t\n]|\.\.\.[^\n]*\n)*|[a-zA-Z_]\w*(?:[ \t\n]|\.\.\.[^\n]*\n)*=(?:[ \t\n]|\.\.\.[^\n]*\n)*)?([a-zA-Z_]\w*)(?:[ \t\n]|\.\.\.[^\n]*\n)*(\([^)]*\))|@(?:[ \t\n]|\.\.\.[^\n]*\n)*(\([^)]*\))"
         ),
-        # linear: Structural boundaries defining straight-line execution.
+        # structural_boundaries (Structural Keywords): classdef/properties/methods/return/end and the like.
         # CRITICAL GUARDRAIL: Access modifiers (private, protected) explicitly omitted.
         "structural_boundaries": re.compile(
             r"\b(?:classdef|properties|methods|events|enumeration|return|global|persistent|continue|break|end)\b"

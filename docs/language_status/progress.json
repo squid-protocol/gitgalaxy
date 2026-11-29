@@ -1,5 +1,5 @@
 {
- "commit": "8ed59764d",
+ "commit": "aca8826c4",
  "components": {
   "capabilities": {
    "groups": [
@@ -1070,16 +1070,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-29T17:30:12Z",
+  "as_of": "2026-11-29T18:16:30Z",
   "core": {
    "closed": 266,
-   "open": 13,
-   "total": 279
+   "open": 14,
+   "total": 280
   },
   "core_last_window": {
    "closed": 10,
-   "net_closed": 6,
-   "opened": 4
+   "net_closed": 5,
+   "opened": 5
   },
   "core_milestone": {
    "closed": 136,
@@ -1094,7 +1094,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "15 days",
+  "eta": "20 days",
   "frontier": {
    "closed": 136,
    "found_last_window": 0,
@@ -1341,9 +1341,9 @@
    {
     "closed": 16,
     "number": 35,
-    "open": 3,
+    "open": 4,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
-    "total": 19
+    "total": 20
    },
    {
     "closed": 66,
@@ -1410,7 +1410,7 @@
   "title_counts": {
    "cics": {
     "closed": 134,
-    "total": 148
+    "total": 149
    },
    "cobol": {
     "closed": 148,

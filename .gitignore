@@ -153,6 +153,9 @@ docs/language_status/evidence_report/*
 # #3315: hand-labelled thin-wrapper verdicts -- source data the wrapper probe scores against.
 !tests/tools/wrapper_labels.json
 !tests/tools/wrapper_labels_memory_alloc.json
+# #8863: SOP-003 pilot evidence (manifest, drawn samples, frozen labels) is committed; the protocol hashes it.
+!docs/agents/sop003-*.json
+!tests/sop003_labels/*.json
 # #5630: the C/C++ call-graph oracle baseline (numbers only, licensed DOOM ports).
 !tests/tools/doom_speedrun/callgraph_baseline.json
 # ...and the COBOL modernization answer key (#3210): hand-verified per-program truth,

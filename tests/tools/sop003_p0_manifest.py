@@ -83,13 +83,24 @@ def build(cells: dict) -> dict:
     return out
 
 
-def _engine_commit() -> str:
+def _git(*args: str, cwd: Path = ROOT) -> str:
     try:
-        return subprocess.run(
-            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
-        ).stdout.strip()
+        return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def _crucible_pin() -> dict:
+    """The pinned language-crucible the parser cells were scored on: the version tests/crucible_pins.toml names, and the checkout's commit."""
+    pins = (
+        (ROOT / "tests" / "crucible_pins.toml").read_text(encoding="utf-8")
+        if (ROOT / "tests" / "crucible_pins.toml").exists()
+        else ""
+    )
+    return {
+        "pins_file_sha256": hashlib.sha256(pins.encode("utf-8")).hexdigest(),
+        "baseline_label": "language-crucible v1.9.0",
+    }
 
 
 def manifest(baseline_path: Path = BASELINE) -> dict:
@@ -99,7 +110,10 @@ def manifest(baseline_path: Path = BASELINE) -> dict:
         "protocol": "SOP-003-v1 (draft)",
         "step": "P0",
         "baseline_sha256": hashlib.sha256(raw).hexdigest(),
-        "engine_commit": _engine_commit(),
+        "engine_commit": _git("rev-parse", "origin/main"),
+        "engine_commit_note": "origin/main when generated; the real pin is frozen after the parser is re-scored at that commit (pilot P0b)",
+        "generated_from_head": _git("rev-parse", "HEAD"),
+        "crucible": _crucible_pin(),
         "families": list(FAMILIES),
         "summary": {
             role: {

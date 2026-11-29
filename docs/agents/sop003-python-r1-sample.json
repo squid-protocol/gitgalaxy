@@ -1,0 +1,2122 @@
+{
+ "protocol": "SOP-003-v1 (draft)",
+ "phase": "R1",
+ "language": "python",
+ "corpus_commit": "fd4fb0fa03bd440be4540b1086214b6d1dc24af2",
+ "corpus_tag": "v1.9.0",
+ "seed": 8863,
+ "m": 300,
+ "frame": {
+  "root": "data/ (all subdirectories, the oracle's file set)",
+  "files": 305,
+  "file_list_sha256": "6675a276a7df7b1dec7ef51c307916a8738096b43d239fbc8364a478ebb06fae",
+  "unparseable_files": 1,
+  "unparseable_list": [
+   "python/wtfpython/mixed_tabs_and_spaces.py"
+  ]
+ },
+ "population_functions": 4346,
+ "census": false,
+ "functions": [
+  {
+   "file": "cpp/NVDA/__init__.py",
+   "start": 289,
+   "alias_start": null,
+   "end": 293,
+   "name": "_getFormatFieldLinks"
+  },
+  {
+   "file": "cpp/NVDA/__init__.py",
+   "start": 1130,
+   "alias_start": null,
+   "end": 1133,
+   "name": "updateCaret"
+  },
+  {
+   "file": "cpp/NVDA/__init__.py",
+   "start": 1706,
+   "alias_start": null,
+   "end": 1712,
+   "name": "_get_UIATextPattern"
+  },
+  {
+   "file": "cpp/NVDA/__init__.py",
+   "start": 1829,
+   "alias_start": null,
+   "end": 1836,
+   "name": "_get_liveRegionPoliteness"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 864,
+   "alias_start": null,
+   "end": 873,
+   "name": "__init__"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 956,
+   "alias_start": null,
+   "end": 1065,
+   "name": "getControlFieldBraille"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 1337,
+   "alias_start": null,
+   "end": 1348,
+   "name": "_isMultiline"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 1724,
+   "alias_start": null,
+   "end": 1747,
+   "name": "previousLine"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 2058,
+   "alias_start": null,
+   "end": 2065,
+   "name": "scrollForward"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 2281,
+   "alias_start": null,
+   "end": 2321,
+   "name": "getFocusRegions"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 3189,
+   "alias_start": null,
+   "end": 3204,
+   "name": "_handleProgressBarUpdate"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 3439,
+   "alias_start": null,
+   "end": 3441,
+   "name": "pumpAll"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 3583,
+   "alias_start": null,
+   "end": 3588,
+   "name": "_set_numCells"
+  },
+  {
+   "file": "cpp/NVDA/braille.py",
+   "start": 3754,
+   "alias_start": 3753,
+   "end": 3764,
+   "name": "DotFirmnessSetting"
+  },
+  {
+   "file": "cpp/NVDA/core.py",
+   "start": 39,
+   "alias_start": null,
+   "end": 49,
+   "name": "__getattr__"
+  },
+  {
+   "file": "cpp/NVDA/core.py",
+   "start": 219,
+   "alias_start": null,
+   "end": 238,
+   "name": "computeRestartCLIArgs"
+  },
+  {
+   "file": "cpp/NVDA/core.py",
+   "start": 281,
+   "alias_start": null,
+   "end": 308,
+   "name": "restart"
+  },
+  {
+   "file": "cpp/NVDA/core.py",
+   "start": 463,
+   "alias_start": null,
+   "end": 467,
+   "name": "_doShutdown"
+  },
+  {
+   "file": "cpp/NVDA/core.py",
+   "start": 646,
+   "alias_start": null,
+   "end": 649,
+   "name": "onQueryEndSession"
+  },
+  {
+   "file": "cpp/NVDA/espeak.py",
+   "start": 401,
+   "alias_start": null,
+   "end": 406,
+   "name": "_set_rateBoost"
+  },
+  {
+   "file": "cpp/NVDA/espeak.py",
+   "start": 479,
+   "alias_start": null,
+   "end": 483,
+   "name": "_onIndexReached"
+  },
+  {
+   "file": "embedded_python/meow_turtle/app.py",
+   "start": 41,
+   "alias_start": null,
+   "end": 43,
+   "name": "warn"
+  },
+  {
+   "file": "embedded_python/meow_turtle/app.py",
+   "start": 398,
+   "alias_start": null,
+   "end": 426,
+   "name": "send_reliable"
+  },
+  {
+   "file": "embedded_python/meow_turtle/app.py",
+   "start": 429,
+   "alias_start": null,
+   "end": 648,
+   "name": "core1_task"
+  },
+  {
+   "file": "embedded_python/meow_turtle/boot.py",
+   "start": 426,
+   "alias_start": null,
+   "end": 436,
+   "name": "abort"
+  },
+  {
+   "file": "embedded_python/meow_turtle/meowprotocol.py",
+   "start": 86,
+   "alias_start": null,
+   "end": 93,
+   "name": "get_priority"
+  },
+  {
+   "file": "embedded_python/meow_turtle/tsl2591.py",
+   "start": 87,
+   "alias_start": null,
+   "end": 92,
+   "name": "close"
+  },
+  {
+   "file": "fortran/wrf/configure_reader.py",
+   "start": 26,
+   "alias_start": null,
+   "end": 38,
+   "name": "__init__"
+  },
+  {
+   "file": "fortran/wrf/configure_reader.py",
+   "start": 452,
+   "alias_start": null,
+   "end": 493,
+   "name": "getSubOptions"
+  },
+  {
+   "file": "fortran/wrf/configure_reader.py",
+   "start": 495,
+   "alias_start": null,
+   "end": 511,
+   "name": "main"
+  },
+  {
+   "file": "python/airflow/dag.py",
+   "start": 107,
+   "alias_start": null,
+   "end": 136,
+   "name": "infer_automated_data_interval"
+  },
+  {
+   "file": "python/airflow/s3.py",
+   "start": 328,
+   "alias_start": 327,
+   "end": 338,
+   "name": "get_bucket"
+  },
+  {
+   "file": "python/airflow/s3.py",
+   "start": 846,
+   "alias_start": 845,
+   "end": 933,
+   "name": "list_keys"
+  },
+  {
+   "file": "python/airflow/s3.py",
+   "start": 1487,
+   "alias_start": 1486,
+   "end": 1511,
+   "name": "delete_bucket"
+  },
+  {
+   "file": "python/airflow/s3.py",
+   "start": 1733,
+   "alias_start": 1732,
+   "end": 1744,
+   "name": "delete_bucket_tagging"
+  },
+  {
+   "file": "python/airflow/scheduler_job_runner.py",
+   "start": 388,
+   "alias_start": null,
+   "end": 419,
+   "name": "_get_workload_team_name"
+  },
+  {
+   "file": "python/airflow/scheduler_job_runner.py",
+   "start": 2680,
+   "alias_start": 2679,
+   "end": 2715,
+   "name": "_emit_pool_metrics"
+  },
+  {
+   "file": "python/airflow/scheduler_job_runner.py",
+   "start": 3134,
+   "alias_start": null,
+   "end": 3173,
+   "name": "_executor_to_workloads"
+  },
+  {
+   "file": "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py",
+   "start": 62,
+   "alias_start": null,
+   "end": 63,
+   "name": "__str__"
+  },
+  {
+   "file": "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py",
+   "start": 144,
+   "alias_start": null,
+   "end": 151,
+   "name": "create_assistant"
+  },
+  {
+   "file": "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py",
+   "start": 376,
+   "alias_start": null,
+   "end": 383,
+   "name": "delete_vector_store"
+  },
+  {
+   "file": "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py",
+   "start": 483,
+   "alias_start": null,
+   "end": 490,
+   "name": "cancel_batch"
+  },
+  {
+   "file": "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py",
+   "start": 142,
+   "alias_start": null,
+   "end": 147,
+   "name": "test_connection"
+  },
+  {
+   "file": "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py",
+   "start": 302,
+   "alias_start": null,
+   "end": 308,
+   "name": "describe_collection"
+  },
+  {
+   "file": "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py",
+   "start": 190,
+   "alias_start": null,
+   "end": 209,
+   "name": "__init__"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 297,
+   "alias_start": null,
+   "end": 325,
+   "name": "dump"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 361,
+   "alias_start": 360,
+   "end": 363,
+   "name": "for_internal"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 548,
+   "alias_start": null,
+   "end": 549,
+   "name": "declared_name"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 893,
+   "alias_start": null,
+   "end": 923,
+   "name": "declare_optional_arg_struct"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 1141,
+   "alias_start": null,
+   "end": 1142,
+   "name": "analyse"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 1162,
+   "alias_start": null,
+   "end": 1246,
+   "name": "analyse"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 1426,
+   "alias_start": null,
+   "end": 1437,
+   "name": "analyse_pytyping_modifiers"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 1657,
+   "alias_start": null,
+   "end": 1661,
+   "name": "declare"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 1771,
+   "alias_start": null,
+   "end": 1772,
+   "name": "generate_function_definitions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 1879,
+   "alias_start": null,
+   "end": 1912,
+   "name": "analyse_enum_declarations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 2014,
+   "alias_start": null,
+   "end": 2019,
+   "name": "analyse_annotations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 3033,
+   "alias_start": null,
+   "end": 3041,
+   "name": "generate_argument_declarations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 3096,
+   "alias_start": null,
+   "end": 3102,
+   "name": "generate_execution_code"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 3732,
+   "alias_start": null,
+   "end": 3733,
+   "name": "generate_keyword_list"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 3735,
+   "alias_start": null,
+   "end": 3764,
+   "name": "generate_argument_parsing_code"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 3766,
+   "alias_start": null,
+   "end": 3767,
+   "name": "generate_argument_type_tests"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 4474,
+   "alias_start": null,
+   "end": 4499,
+   "name": "generate_arg_assignment"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 5346,
+   "alias_start": null,
+   "end": 5348,
+   "name": "generate_function_definitions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 5350,
+   "alias_start": null,
+   "end": 5404,
+   "name": "generate_execution_code"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 6016,
+   "alias_start": null,
+   "end": 6020,
+   "name": "annotate"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 6073,
+   "alias_start": 6072,
+   "end": 6080,
+   "name": "setter_cfunc"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 6267,
+   "alias_start": null,
+   "end": 6359,
+   "name": "analyse_declarations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 6361,
+   "alias_start": null,
+   "end": 6426,
+   "name": "analyse_types"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 6730,
+   "alias_start": null,
+   "end": 6732,
+   "name": "generate_function_definitions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 7018,
+   "alias_start": null,
+   "end": 7019,
+   "name": "analyse_expressions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 7045,
+   "alias_start": null,
+   "end": 7067,
+   "name": "analyse_expressions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 7417,
+   "alias_start": null,
+   "end": 7430,
+   "name": "generate_execution_code"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 7688,
+   "alias_start": null,
+   "end": 7697,
+   "name": "__init__"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 7740,
+   "alias_start": null,
+   "end": 7747,
+   "name": "ForStatNode"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 8241,
+   "alias_start": null,
+   "end": 8245,
+   "name": "analyse_expressions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 8675,
+   "alias_start": null,
+   "end": 8679,
+   "name": "analyse_declarations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 8681,
+   "alias_start": null,
+   "end": 8687,
+   "name": "analyse_expressions"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 9049,
+   "alias_start": null,
+   "end": 9050,
+   "name": "generate_execution_code"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 9217,
+   "alias_start": null,
+   "end": 9219,
+   "name": "analyse_declarations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 9451,
+   "alias_start": null,
+   "end": 9467,
+   "name": "analyse_declarations"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 10163,
+   "alias_start": null,
+   "end": 10169,
+   "name": "restore_labels"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 10302,
+   "alias_start": null,
+   "end": 10354,
+   "name": "generate_execution_code"
+  },
+  {
+   "file": "python/cython/Nodes.py",
+   "start": 10779,
+   "alias_start": null,
+   "end": 10781,
+   "name": "analyse_expressions"
+  },
+  {
+   "file": "python/fastapi/fastapi/applications.py",
+   "start": 1123,
+   "alias_start": null,
+   "end": 1135,
+   "name": "swagger_ui_html"
+  },
+  {
+   "file": "python/fastapi/fastapi/applications.py",
+   "start": 1160,
+   "alias_start": null,
+   "end": 1163,
+   "name": "__call__"
+  },
+  {
+   "file": "python/fastapi/fastapi/exceptions.py",
+   "start": 190,
+   "alias_start": null,
+   "end": 191,
+   "name": "errors"
+  },
+  {
+   "file": "python/fastapi/fastapi/param_functions.py",
+   "start": 2283,
+   "alias_start": null,
+   "end": 2369,
+   "name": "Depends"
+  },
+  {
+   "file": "python/fastapi/fastapi/params.py",
+   "start": 582,
+   "alias_start": null,
+   "end": 660,
+   "name": "__init__"
+  },
+  {
+   "file": "python/fastapi/fastapi/params.py",
+   "start": 664,
+   "alias_start": null,
+   "end": 742,
+   "name": "__init__"
+  },
+  {
+   "file": "python/fastapi/fastapi/routing.py",
+   "start": 141,
+   "alias_start": null,
+   "end": 162,
+   "name": "websocket_session"
+  },
+  {
+   "file": "python/fastapi/fastapi/utils.py",
+   "start": 80,
+   "alias_start": null,
+   "end": 92,
+   "name": "generate_operation_id_for_path"
+  },
+  {
+   "file": "python/fastapi/tests/main.py",
+   "start": 141,
+   "alias_start": 140,
+   "end": 142,
+   "name": "get_path_param_le_ge_int"
+  },
+  {
+   "file": "python/fastapi/tests/main.py",
+   "start": 182,
+   "alias_start": 181,
+   "end": 183,
+   "name": "get_query_param_required"
+  },
+  {
+   "file": "python/fastapi/tests/test_additional_responses_router.py",
+   "start": 67,
+   "alias_start": null,
+   "end": 70,
+   "name": "test_b"
+  },
+  {
+   "file": "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py",
+   "start": 11,
+   "alias_start": 10,
+   "end": 17,
+   "name": "get"
+  },
+  {
+   "file": "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py",
+   "start": 34,
+   "alias_start": 23,
+   "end": 36,
+   "name": "test_allow_inf_nan_param_true"
+  },
+  {
+   "file": "python/fastapi/tests/test_annotated.py",
+   "start": 103,
+   "alias_start": null,
+   "end": 118,
+   "name": "test_nested_router"
+  },
+  {
+   "file": "python/fastapi/tests/test_application.py",
+   "start": 35,
+   "alias_start": null,
+   "end": 39,
+   "name": "test_swagger_ui_oauth2_redirect"
+  },
+  {
+   "file": "python/fastapi/tests/test_custom_schema_fields.py",
+   "start": 58,
+   "alias_start": null,
+   "end": 62,
+   "name": "test_response"
+  },
+  {
+   "file": "python/fastapi/tests/test_default_response_class_router.py",
+   "start": 85,
+   "alias_start": 84,
+   "end": 86,
+   "name": "get_b_a_c_path_override"
+  },
+  {
+   "file": "python/fastapi/tests/test_default_response_class_router.py",
+   "start": 146,
+   "alias_start": null,
+   "end": 150,
+   "name": "test_router_a_a_override"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_after_yield_streaming.py",
+   "start": 33,
+   "alias_start": null,
+   "end": 35,
+   "name": "dep_session"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_after_yield_websockets.py",
+   "start": 15,
+   "alias_start": null,
+   "end": 20,
+   "name": "__iter__"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_class.py",
+   "start": 34,
+   "alias_start": null,
+   "end": 35,
+   "name": "asynchronous"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_class.py",
+   "start": 37,
+   "alias_start": null,
+   "end": 38,
+   "name": "synchronous_gen"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_class.py",
+   "start": 80,
+   "alias_start": 79,
+   "end": 81,
+   "name": "get_callable_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_class.py",
+   "start": 90,
+   "alias_start": 89,
+   "end": 93,
+   "name": "get_async_callable_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_class.py",
+   "start": 104,
+   "alias_start": 103,
+   "end": 107,
+   "name": "get_synchronous_method_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_contextmanager.py",
+   "start": 106,
+   "alias_start": 105,
+   "end": 108,
+   "name": "get_sync_raise"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_contextmanager.py",
+   "start": 129,
+   "alias_start": 128,
+   "end": 132,
+   "name": "get_context_b_raise"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_contextmanager.py",
+   "start": 232,
+   "alias_start": null,
+   "end": 237,
+   "name": "test_async_raise_other"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_overrides.py",
+   "start": 25,
+   "alias_start": 24,
+   "end": 26,
+   "name": "router_depends"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_overrides.py",
+   "start": 75,
+   "alias_start": null,
+   "end": 81,
+   "name": "test_main_depends_q_foo_skip_100_limit_200"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_overrides.py",
+   "start": 216,
+   "alias_start": null,
+   "end": 231,
+   "name": "test_override_with_sub_main_depends"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_paramless.py",
+   "start": 76,
+   "alias_start": null,
+   "end": 77,
+   "name": "test_call_get_parameterless_without_scopes_for_coverage"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_partial.py",
+   "start": 34,
+   "alias_start": null,
+   "end": 35,
+   "name": "__call__"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_partial.py",
+   "start": 55,
+   "alias_start": null,
+   "end": 56,
+   "name": "synchronous_gen"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_partial.py",
+   "start": 98,
+   "alias_start": 97,
+   "end": 103,
+   "name": "get_partial_async_gen_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_pep695.py",
+   "start": 21,
+   "alias_start": 20,
+   "end": 22,
+   "name": "get_with_dep"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_security_overrides.py",
+   "start": 55,
+   "alias_start": null,
+   "end": 63,
+   "name": "test_override_security"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 25,
+   "alias_start": null,
+   "end": 55,
+   "name": "noop_wrap_async"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 172,
+   "alias_start": 171,
+   "end": 173,
+   "name": "__call__"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 199,
+   "alias_start": 198,
+   "end": 200,
+   "name": "async_wrapped_gen_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 204,
+   "alias_start": 203,
+   "end": 205,
+   "name": "get_wrapped_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 209,
+   "alias_start": 208,
+   "end": 210,
+   "name": "get_wrapped_gen_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 254,
+   "alias_start": 253,
+   "end": 257,
+   "name": "get_class_instance_wrapped_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 385,
+   "alias_start": 384,
+   "end": 388,
+   "name": "get_wrapped_class_instance_async_dependency_async_wrapper"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_wrapped.py",
+   "start": 400,
+   "alias_start": 398,
+   "end": 401,
+   "name": "get_wrapped_endpoint_async_wrapper"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_yield_except_httpexception.py",
+   "start": 43,
+   "alias_start": 42,
+   "end": 47,
+   "name": "reset_state_and_db"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_yield_scope.py",
+   "start": 182,
+   "alias_start": null,
+   "end": 190,
+   "name": "test_broken_scope"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_yield_scope.py",
+   "start": 215,
+   "alias_start": null,
+   "end": 219,
+   "name": "test_router_level_dep_scope_request"
+  },
+  {
+   "file": "python/fastapi/tests/test_dependency_yield_scope_websockets.py",
+   "start": 148,
+   "alias_start": null,
+   "end": 155,
+   "name": "test_two_scopes"
+  },
+  {
+   "file": "python/fastapi/tests/test_deprecated_responses.py",
+   "start": 41,
+   "alias_start": null,
+   "end": 43,
+   "name": "test_orjson_response_emits_deprecation_warning"
+  },
+  {
+   "file": "python/fastapi/tests/test_dump_json_fast_path.py",
+   "start": 23,
+   "alias_start": 22,
+   "end": 24,
+   "name": "get_explicit"
+  },
+  {
+   "file": "python/fastapi/tests/test_extra_routes.py",
+   "start": 33,
+   "alias_start": 32,
+   "end": 34,
+   "name": "head_item"
+  },
+  {
+   "file": "python/fastapi/tests/test_extra_routes.py",
+   "start": 73,
+   "alias_start": null,
+   "end": 76,
+   "name": "test_head"
+  },
+  {
+   "file": "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py",
+   "start": 10,
+   "alias_start": 9,
+   "end": 46,
+   "name": "get_client"
+  },
+  {
+   "file": "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py",
+   "start": 33,
+   "alias_start": null,
+   "end": 34,
+   "name": "get_model_c"
+  },
+  {
+   "file": "python/fastapi/tests/test_forms_single_model.py",
+   "start": 70,
+   "alias_start": null,
+   "end": 90,
+   "name": "test_invalid_data"
+  },
+  {
+   "file": "python/fastapi/tests/test_forms_single_param.py",
+   "start": 18,
+   "alias_start": null,
+   "end": 21,
+   "name": "test_single_form_field"
+  },
+  {
+   "file": "python/fastapi/tests/test_generate_unique_id_function.py",
+   "start": 43,
+   "alias_start": 40,
+   "end": 44,
+   "name": "post_router"
+  },
+  {
+   "file": "python/fastapi/tests/test_generate_unique_id_function.py",
+   "start": 1170,
+   "alias_start": 1164,
+   "end": 1171,
+   "name": "post_root"
+  },
+  {
+   "file": "python/fastapi/tests/test_include_route.py",
+   "start": 10,
+   "alias_start": 9,
+   "end": 11,
+   "name": "read_items"
+  },
+  {
+   "file": "python/fastapi/tests/test_include_router_defaults_overrides.py",
+   "start": 78,
+   "alias_start": 77,
+   "end": 79,
+   "name": "callback2"
+  },
+  {
+   "file": "python/fastapi/tests/test_include_router_defaults_overrides.py",
+   "start": 198,
+   "alias_start": 186,
+   "end": 199,
+   "name": "path3_override_router2_default"
+  },
+  {
+   "file": "python/fastapi/tests/test_infer_param_optionality.py",
+   "start": 13,
+   "alias_start": 12,
+   "end": 14,
+   "name": "get_users"
+  },
+  {
+   "file": "python/fastapi/tests/test_infer_param_optionality.py",
+   "start": 92,
+   "alias_start": null,
+   "end": 96,
+   "name": "test_get_users_items"
+  },
+  {
+   "file": "python/fastapi/tests/test_inherited_custom_class.py",
+   "start": 13,
+   "alias_start": null,
+   "end": 14,
+   "name": "__str__"
+  },
+  {
+   "file": "python/fastapi/tests/test_invalid_path_param.py",
+   "start": 60,
+   "alias_start": null,
+   "end": 66,
+   "name": "test_invalid_simple_set"
+  },
+  {
+   "file": "python/fastapi/tests/test_invalid_sequence_param.py",
+   "start": 6,
+   "alias_start": null,
+   "end": 18,
+   "name": "test_invalid_sequence"
+  },
+  {
+   "file": "python/fastapi/tests/test_jsonable_encoder.py",
+   "start": 50,
+   "alias_start": 49,
+   "end": 51,
+   "name": "__dict__"
+  },
+  {
+   "file": "python/fastapi/tests/test_jsonable_encoder.py",
+   "start": 99,
+   "alias_start": null,
+   "end": 109,
+   "name": "test_encode_class"
+  },
+  {
+   "file": "python/fastapi/tests/test_jsonable_encoder.py",
+   "start": 140,
+   "alias_start": null,
+   "end": 156,
+   "name": "test_encode_custom_json_encoders_model_pydanticv2"
+  },
+  {
+   "file": "python/fastapi/tests/test_jsonable_encoder.py",
+   "start": 295,
+   "alias_start": null,
+   "end": 299,
+   "name": "test_decimal_encoder_infinity"
+  },
+  {
+   "file": "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py",
+   "start": 16,
+   "alias_start": null,
+   "end": 46,
+   "name": "test_list_bytes_file_preserves_order"
+  },
+  {
+   "file": "python/fastapi/tests/test_multi_query_errors.py",
+   "start": 43,
+   "alias_start": null,
+   "end": 122,
+   "name": "test_openapi_schema"
+  },
+  {
+   "file": "python/fastapi/tests/test_multipart_installation.py",
+   "start": 59,
+   "alias_start": 58,
+   "end": 60,
+   "name": "root"
+  },
+  {
+   "file": "python/fastapi/tests/test_multipart_installation.py",
+   "start": 76,
+   "alias_start": null,
+   "end": 86,
+   "name": "test_no_multipart_installed"
+  },
+  {
+   "file": "python/fastapi/tests/test_no_schema_split.py",
+   "start": 47,
+   "alias_start": null,
+   "end": 53,
+   "name": "test_create_message"
+  },
+  {
+   "file": "python/fastapi/tests/test_no_swagger_ui_redirect.py",
+   "start": 8,
+   "alias_start": 7,
+   "end": 9,
+   "name": "read_items"
+  },
+  {
+   "file": "python/fastapi/tests/test_openapi_cache_root_path.py",
+   "start": 5,
+   "alias_start": null,
+   "end": 23,
+   "name": "test_root_path_does_not_persist_across_requests"
+  },
+  {
+   "file": "python/fastapi/tests/test_openapi_examples.py",
+   "start": 14,
+   "alias_start": 13,
+   "end": 31,
+   "name": "examples"
+  },
+  {
+   "file": "python/fastapi/tests/test_openapi_separate_input_output_schemas.py",
+   "start": 30,
+   "alias_start": null,
+   "end": 59,
+   "name": "get_app_client"
+  },
+  {
+   "file": "python/fastapi/tests/test_openapi_separate_input_output_schemas.py",
+   "start": 53,
+   "alias_start": 52,
+   "end": 56,
+   "name": "create_with_computed_field"
+  },
+  {
+   "file": "python/fastapi/tests/test_openapi_servers.py",
+   "start": 30,
+   "alias_start": null,
+   "end": 60,
+   "name": "test_openapi_schema"
+  },
+  {
+   "file": "python/fastapi/tests/test_param_in_path_and_dependency.py",
+   "start": 8,
+   "alias_start": null,
+   "end": 9,
+   "name": "user_exists"
+  },
+  {
+   "file": "python/fastapi/tests/test_param_in_path_and_dependency.py",
+   "start": 13,
+   "alias_start": 12,
+   "end": 14,
+   "name": "read_users"
+  },
+  {
+   "file": "python/fastapi/tests/test_param_include_in_schema.py",
+   "start": 24,
+   "alias_start": 23,
+   "end": 25,
+   "name": "hidden_path"
+  },
+  {
+   "file": "python/fastapi/tests/test_param_include_in_schema.py",
+   "start": 105,
+   "alias_start": 90,
+   "end": 109,
+   "name": "test_hidden_query"
+  },
+  {
+   "file": "python/fastapi/tests/test_params_repr.py",
+   "start": 24,
+   "alias_start": null,
+   "end": 25,
+   "name": "test_param_repr_number"
+  },
+  {
+   "file": "python/fastapi/tests/test_params_repr.py",
+   "start": 77,
+   "alias_start": null,
+   "end": 78,
+   "name": "test_cookie_repr_str"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 32,
+   "alias_start": null,
+   "end": 35,
+   "name": "test_path_str_42"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 218,
+   "alias_start": null,
+   "end": 221,
+   "name": "test_path_param_foo"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 224,
+   "alias_start": null,
+   "end": 227,
+   "name": "test_path_param_minlength_foo"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 328,
+   "alias_start": null,
+   "end": 331,
+   "name": "test_path_param_gt0_0_05"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 334,
+   "alias_start": null,
+   "end": 347,
+   "name": "test_path_param_gt0_0"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 356,
+   "alias_start": null,
+   "end": 359,
+   "name": "test_path_param_ge_3"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 472,
+   "alias_start": null,
+   "end": 485,
+   "name": "test_path_param_lt_gt_0"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 580,
+   "alias_start": null,
+   "end": 592,
+   "name": "test_path_param_gt_int_2_7"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 650,
+   "alias_start": null,
+   "end": 663,
+   "name": "test_path_param_ge_int_2"
+  },
+  {
+   "file": "python/fastapi/tests/test_path.py",
+   "start": 768,
+   "alias_start": null,
+   "end": 780,
+   "name": "test_path_param_le_ge_int_2_7"
+  },
+  {
+   "file": "python/fastapi/tests/test_pydantic_v1_error.py",
+   "start": 19,
+   "alias_start": null,
+   "end": 29,
+   "name": "test_raises_pydantic_v1_model_in_endpoint_param"
+  },
+  {
+   "file": "python/fastapi/tests/test_pydantic_v1_error.py",
+   "start": 32,
+   "alias_start": null,
+   "end": 42,
+   "name": "test_raises_pydantic_v1_model_in_return_type"
+  },
+  {
+   "file": "python/fastapi/tests/test_query.py",
+   "start": 182,
+   "alias_start": null,
+   "end": 185,
+   "name": "test_query_param"
+  },
+  {
+   "file": "python/fastapi/tests/test_query.py",
+   "start": 257,
+   "alias_start": null,
+   "end": 260,
+   "name": "test_query_list"
+  },
+  {
+   "file": "python/fastapi/tests/test_regex_deprecated_params.py",
+   "start": 30,
+   "alias_start": 29,
+   "end": 34,
+   "name": "test_query_params_str_validations_no_query"
+  },
+  {
+   "file": "python/fastapi/tests/test_regex_deprecated_params.py",
+   "start": 38,
+   "alias_start": 37,
+   "end": 42,
+   "name": "test_query_params_str_validations_q_fixedquery"
+  },
+  {
+   "file": "python/fastapi/tests/test_request_body_parameters_media_type.py",
+   "start": 23,
+   "alias_start": 22,
+   "end": 24,
+   "name": "create_product"
+  },
+  {
+   "file": "python/fastapi/tests/test_request_param_model_by_alias.py",
+   "start": 35,
+   "alias_start": null,
+   "end": 39,
+   "name": "test_header_model_with_alias"
+  },
+  {
+   "file": "python/fastapi/tests/test_required_noneable.py",
+   "start": 47,
+   "alias_start": null,
+   "end": 49,
+   "name": "test_required_nonable_body_embed_no_content"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_change_status_code.py",
+   "start": 11,
+   "alias_start": null,
+   "end": 12,
+   "name": "parent_dep"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_dependency.py",
+   "start": 75,
+   "alias_start": null,
+   "end": 77,
+   "name": "first_modifier"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_dependency.py",
+   "start": 129,
+   "alias_start": null,
+   "end": 133,
+   "name": "extract_request_info"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_dependency.py",
+   "start": 162,
+   "alias_start": 161,
+   "end": 166,
+   "name": "endpoint"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_model_as_return_annotation.py",
+   "start": 219,
+   "alias_start": 215,
+   "end": 220,
+   "name": "response_model_union_no_annotation_return_model1"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_model_as_return_annotation.py",
+   "start": 272,
+   "alias_start": null,
+   "end": 275,
+   "name": "test_response_model_no_annotation_return_exact_dict"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_model_as_return_annotation.py",
+   "start": 376,
+   "alias_start": null,
+   "end": 385,
+   "name": "test_response_model_none_annotation_return_submodel_with_extra_data"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_model_include_exclude.py",
+   "start": 42,
+   "alias_start": 37,
+   "end": 49,
+   "name": "simple_include_dict"
+  },
+  {
+   "file": "python/fastapi/tests/test_response_model_include_exclude.py",
+   "start": 85,
+   "alias_start": 79,
+   "end": 93,
+   "name": "mixed"
+  },
+  {
+   "file": "python/fastapi/tests/test_route_scope.py",
+   "start": 36,
+   "alias_start": null,
+   "end": 38,
+   "name": "test_invalid_path_doesnt_match"
+  },
+  {
+   "file": "python/fastapi/tests/test_router_events.py",
+   "start": 222,
+   "alias_start": null,
+   "end": 242,
+   "name": "test_merged_mixed_state_lifespans"
+  },
+  {
+   "file": "python/fastapi/tests/test_router_events.py",
+   "start": 228,
+   "alias_start": 227,
+   "end": 229,
+   "name": "router_lifespan"
+  },
+  {
+   "file": "python/fastapi/tests/test_schema_extra_examples.py",
+   "start": 9,
+   "alias_start": null,
+   "end": 213,
+   "name": "create_app"
+  },
+  {
+   "file": "python/fastapi/tests/test_schema_extra_examples.py",
+   "start": 20,
+   "alias_start": 19,
+   "end": 21,
+   "name": "schema_extra"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_api_key_query.py",
+   "start": 22,
+   "alias_start": 21,
+   "end": 23,
+   "name": "read_current_user"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_api_key_query_description.py",
+   "start": 29,
+   "alias_start": null,
+   "end": 32,
+   "name": "test_security_api_key"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_http_basic_optional.py",
+   "start": 23,
+   "alias_start": null,
+   "end": 26,
+   "name": "test_security_http_basic"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_http_basic_realm.py",
+   "start": 43,
+   "alias_start": null,
+   "end": 49,
+   "name": "test_security_http_basic_non_basic_credentials"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_http_basic_realm_description.py",
+   "start": 43,
+   "alias_start": null,
+   "end": 49,
+   "name": "test_security_http_basic_non_basic_credentials"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_oauth2_authorization_code_bearer.py",
+   "start": 14,
+   "alias_start": 13,
+   "end": 15,
+   "name": "read_items"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_oauth2_optional_description.py",
+   "start": 26,
+   "alias_start": null,
+   "end": 30,
+   "name": "get_current_user"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_openid_connect_optional.py",
+   "start": 33,
+   "alias_start": null,
+   "end": 36,
+   "name": "test_security_oauth2"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_scopes.py",
+   "start": 14,
+   "alias_start": 13,
+   "end": 31,
+   "name": "app_fixture"
+  },
+  {
+   "file": "python/fastapi/tests/test_security_scopes_sub_dependency.py",
+   "start": 39,
+   "alias_start": null,
+   "end": 46,
+   "name": "get_user_me"
+  },
+  {
+   "file": "python/fastapi/tests/test_serialize_response_dataclass.py",
+   "start": 31,
+   "alias_start": 30,
+   "end": 32,
+   "name": "get_coerce"
+  },
+  {
+   "file": "python/fastapi/tests/test_serialize_response_dataclass.py",
+   "start": 59,
+   "alias_start": 58,
+   "end": 62,
+   "name": "get_no_response_model_object"
+  },
+  {
+   "file": "python/fastapi/tests/test_serialize_response_model.py",
+   "start": 54,
+   "alias_start": 49,
+   "end": 55,
+   "name": "get_coerce_exclude_unset"
+  },
+  {
+   "file": "python/fastapi/tests/test_skip_defaults.py",
+   "start": 31,
+   "alias_start": 30,
+   "end": 32,
+   "name": "get_root"
+  },
+  {
+   "file": "python/fastapi/tests/test_sse.py",
+   "start": 162,
+   "alias_start": null,
+   "end": 169,
+   "name": "test_dict_items"
+  },
+  {
+   "file": "python/fastapi/tests/test_sse.py",
+   "start": 202,
+   "alias_start": null,
+   "end": 209,
+   "name": "test_mixed_plain_and_sse_events"
+  },
+  {
+   "file": "python/fastapi/tests/test_starlette_urlconvertors.py",
+   "start": 60,
+   "alias_start": null,
+   "end": 63,
+   "name": "test_url_path_for_path_convertor"
+  },
+  {
+   "file": "python/fastapi/tests/test_strict_content_type_nested.py",
+   "start": 84,
+   "alias_start": null,
+   "end": 86,
+   "name": "test_lax_outer_accepts_json_content_type"
+  },
+  {
+   "file": "python/fastapi/tests/test_stringified_annotation_dependency.py",
+   "start": 49,
+   "alias_start": null,
+   "end": 79,
+   "name": "test_openapi_schema"
+  },
+  {
+   "file": "python/fastapi/tests/test_sub_callbacks.py",
+   "start": 44,
+   "alias_start": 43,
+   "end": 45,
+   "name": "event_callback"
+  },
+  {
+   "file": "python/fastapi/tests/test_union_body_discriminator_annotated.py",
+   "start": 60,
+   "alias_start": null,
+   "end": 203,
+   "name": "test_openapi_schema"
+  },
+  {
+   "file": "python/fastapi/tests/test_validation_error_context.py",
+   "start": 127,
+   "alias_start": null,
+   "end": 137,
+   "name": "test_subapp_request_validation_error_includes_endpoint_context"
+  },
+  {
+   "file": "python/fastapi/tests/test_wrapped_method_forward_reference.py",
+   "start": 9,
+   "alias_start": null,
+   "end": 14,
+   "name": "passthrough"
+  },
+  {
+   "file": "python/fastapi/tests/test_ws_router.py",
+   "start": 58,
+   "alias_start": null,
+   "end": 59,
+   "name": "ws_dependency"
+  },
+  {
+   "file": "python/fastapi/tests/test_ws_router.py",
+   "start": 72,
+   "alias_start": 71,
+   "end": 75,
+   "name": "router_native_prefix_ws"
+  },
+  {
+   "file": "python/homeassistant_ble_integrations/aranet___init__.py",
+   "start": 27,
+   "alias_start": null,
+   "end": 30,
+   "name": "_service_info_to_adv"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 271,
+   "alias_start": null,
+   "end": 286,
+   "name": "transpose"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 295,
+   "alias_start": 294,
+   "end": 368,
+   "name": "tensorsolve"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 371,
+   "alias_start": null,
+   "end": 372,
+   "name": "_solve_dispatcher"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 474,
+   "alias_start": 473,
+   "end": 539,
+   "name": "tensorinv"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 664,
+   "alias_start": null,
+   "end": 665,
+   "name": "_matrix_power_dispatcher"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 2035,
+   "alias_start": 2034,
+   "end": 2144,
+   "name": "matrix_rank"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 3005,
+   "alias_start": null,
+   "end": 3043,
+   "name": "_multi_dot_matrix_chain_order"
+  },
+  {
+   "file": "python/numpy/_linalg.py",
+   "start": 3066,
+   "alias_start": 3065,
+   "end": 3152,
+   "name": "diagonal"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 307,
+   "alias_start": null,
+   "end": 311,
+   "name": "_scalar_fill_value"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 467,
+   "alias_start": null,
+   "end": 517,
+   "name": "_check_fill_value"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 1138,
+   "alias_start": null,
+   "end": 1161,
+   "name": "outer"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 2116,
+   "alias_start": null,
+   "end": 2140,
+   "name": "masked_not_equal"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 4761,
+   "alias_start": null,
+   "end": 4826,
+   "name": "reshape"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 4959,
+   "alias_start": null,
+   "end": 4985,
+   "name": "iscontiguous"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 5312,
+   "alias_start": null,
+   "end": 5351,
+   "name": "prod"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 5479,
+   "alias_start": null,
+   "end": 5552,
+   "name": "var"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 6401,
+   "alias_start": null,
+   "end": 6414,
+   "name": "tofile"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 6592,
+   "alias_start": null,
+   "end": 6597,
+   "name": "__setitem__"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 6651,
+   "alias_start": null,
+   "end": 6672,
+   "name": "tolist"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 6781,
+   "alias_start": null,
+   "end": 6782,
+   "name": "__str__"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 6834,
+   "alias_start": null,
+   "end": 6835,
+   "name": "__deepcopy__"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 7048,
+   "alias_start": null,
+   "end": 7087,
+   "name": "_frommethod"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 7269,
+   "alias_start": null,
+   "end": 7305,
+   "name": "compressed"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 7308,
+   "alias_start": null,
+   "end": 7366,
+   "name": "concatenate"
+  },
+  {
+   "file": "python/numpy/core.py",
+   "start": 8092,
+   "alias_start": null,
+   "end": 8145,
+   "name": "round"
+  },
+  {
+   "file": "python/numpy/crackfortran.py",
+   "start": 197,
+   "alias_start": null,
+   "end": 232,
+   "name": "reset_global_f2py_vars"
+  },
+  {
+   "file": "python/numpy/crackfortran.py",
+   "start": 1946,
+   "alias_start": null,
+   "end": 1949,
+   "name": "getblockname"
+  },
+  {
+   "file": "python/numpy/crackfortran.py",
+   "start": 2129,
+   "alias_start": null,
+   "end": 2160,
+   "name": "sortvarnames"
+  },
+  {
+   "file": "python/numpy/crackfortran.py",
+   "start": 3305,
+   "alias_start": null,
+   "end": 3312,
+   "name": "common2fortran"
+  },
+  {
+   "file": "python/numpy/crackfortran.py",
+   "start": 3516,
+   "alias_start": null,
+   "end": 3519,
+   "name": "_is_visit_pair"
+  },
+  {
+   "file": "python/numpy/genapi.py",
+   "start": 101,
+   "alias_start": null,
+   "end": 102,
+   "name": "remove_whitespace"
+  },
+  {
+   "file": "python/numpy/genapi.py",
+   "start": 192,
+   "alias_start": null,
+   "end": 221,
+   "name": "split_arguments"
+  },
+  {
+   "file": "python/numpy/genapi.py",
+   "start": 224,
+   "alias_start": null,
+   "end": 312,
+   "name": "find_functions"
+  },
+  {
+   "file": "python/numpy/genapi.py",
+   "start": 429,
+   "alias_start": null,
+   "end": 438,
+   "name": "define_from_array_api_string"
+  },
+  {
+   "file": "python/numpy/generate_umath.py",
+   "start": 150,
+   "alias_start": null,
+   "end": 152,
+   "name": "build_func_data"
+  },
+  {
+   "file": "python/numpy/generate_umath.py",
+   "start": 1540,
+   "alias_start": null,
+   "end": 1631,
+   "name": "make_ufuncs"
+  },
+  {
+   "file": "python/numpy/symbolic.py",
+   "start": 749,
+   "alias_start": null,
+   "end": 767,
+   "name": "visit"
+  },
+  {
+   "file": "python/numpy/symbolic.py",
+   "start": 943,
+   "alias_start": null,
+   "end": 946,
+   "name": "as_symbol"
+  },
+  {
+   "file": "python/numpy/testutils.py",
+   "start": 114,
+   "alias_start": null,
+   "end": 150,
+   "name": "assert_equal"
+  },
+  {
+   "file": "python/numpy/ufunc_docstrings.py",
+   "start": 42,
+   "alias_start": null,
+   "end": 62,
+   "name": "add_newdoc"
+  },
+  {
+   "file": "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py",
+   "start": 48,
+   "alias_start": 45,
+   "end": 51,
+   "name": "toy"
+  },
+  {
+   "file": "python/thealgorithms_machine_learning/logistic_regression.py",
+   "start": 31,
+   "alias_start": null,
+   "end": 63,
+   "name": "sigmoid_function"
+  },
+  {
+   "file": "python/twisted/defer.py",
+   "start": 126,
+   "alias_start": null,
+   "end": 139,
+   "name": "fail"
+  },
+  {
+   "file": "python/twisted/defer.py",
+   "start": 161,
+   "alias_start": 160,
+   "end": 164,
+   "name": "maybeDeferred"
+  },
+  {
+   "file": "python/twisted/defer.py",
+   "start": 1392,
+   "alias_start": null,
+   "end": 1398,
+   "name": "__str__"
+  },
+  {
+   "file": "python/twisted/defer.py",
+   "start": 2167,
+   "alias_start": null,
+   "end": 2195,
+   "name": "run"
+  },
+  {
+   "file": "python/twisted/defer.py",
+   "start": 2248,
+   "alias_start": null,
+   "end": 2263,
+   "name": "acquire"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 637,
+   "alias_start": null,
+   "end": 646,
+   "name": "__ne__"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 783,
+   "alias_start": null,
+   "end": 784,
+   "name": "handleResponsePart"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 1380,
+   "alias_start": null,
+   "end": 1396,
+   "name": "_ensureBytes"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 1677,
+   "alias_start": null,
+   "end": 1693,
+   "name": "_authorize"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 1767,
+   "alias_start": null,
+   "end": 1773,
+   "name": "__hash__"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 1831,
+   "alias_start": null,
+   "end": 1861,
+   "name": "dataReceived"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2072,
+   "alias_start": null,
+   "end": 2115,
+   "name": "_dataReceived_TRAILER"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2341,
+   "alias_start": null,
+   "end": 2346,
+   "name": "__init__"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2570,
+   "alias_start": null,
+   "end": 2609,
+   "name": "rawDataReceived"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2611,
+   "alias_start": null,
+   "end": 2624,
+   "name": "allHeadersReceived"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2669,
+   "alias_start": null,
+   "end": 2693,
+   "name": "requestDone"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2719,
+   "alias_start": null,
+   "end": 2727,
+   "name": "connectionLost"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2790,
+   "alias_start": null,
+   "end": 2799,
+   "name": "writeSequence"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2951,
+   "alias_start": null,
+   "end": 2956,
+   "name": "_send100Continue"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 2995,
+   "alias_start": 2994,
+   "end": 3025,
+   "name": "combinedLogFormatter"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 3179,
+   "alias_start": 3178,
+   "end": 3185,
+   "name": "site"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 3202,
+   "alias_start": 3201,
+   "end": 3206,
+   "name": "timeOut"
+  },
+  {
+   "file": "python/twisted/http.py",
+   "start": 3231,
+   "alias_start": 3230,
+   "end": 3240,
+   "name": "callLater"
+  },
+  {
+   "file": "python/twisted/transport.py",
+   "start": 1041,
+   "alias_start": null,
+   "end": 1058,
+   "name": "ssh_EXT_INFO"
+  },
+  {
+   "file": "python/twisted/transport.py",
+   "start": 1299,
+   "alias_start": null,
+   "end": 1315,
+   "name": "receiveError"
+  },
+  {
+   "file": "python/twisted/transport.py",
+   "start": 1555,
+   "alias_start": null,
+   "end": 1594,
+   "name": "_ssh_KEXDH_INIT"
+  },
+  {
+   "file": "python/twisted/transport.py",
+   "start": 2201,
+   "alias_start": null,
+   "end": 2207,
+   "name": "encryptor"
+  },
+  {
+   "file": "python/wtfpython/notebook_generator.py",
+   "start": 75,
+   "alias_start": null,
+   "end": 86,
+   "name": "generate_markdown_block"
+  }
+ ]
+}

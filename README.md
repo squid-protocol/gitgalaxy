@@ -210,7 +210,8 @@ finds every construct but also fires on strings does not look good.
   [`planted-test-protocol.md`](docs/agents/planted-test-protocol.md)): known constructs of the family are planted in several
   forms among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline, and scored as the lower
   of recall and precision like a parser cell. It is more rigorous than a decoy test and less than a parser, so it sits
-  between the grey and the blue, and the figure prints its score.
+  between the grey and the blue, and the figure prints its score. Where a parser cell also has a planted score, the cell shows
+  both: the parser number on top and the planted number, starred, in a green strip underneath.
 - Limit: one corpus per language, and the parser's reading is our interpretation of each contract, not ground truth.
   Cells marked † come from repositories that are not pinned, so they are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is

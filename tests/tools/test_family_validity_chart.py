@@ -426,3 +426,19 @@ def test_load_planted_reads_the_baseline_section(tmp_path):
 def test_the_matrix_draws_planted_cells_and_names_the_tier():
     svg = fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
     assert f'fill="{PLANTED_COLOR}"' in svg and "SOP-004" in svg and "1 planted-construct test (SOP-004)" in svg
+
+
+def test_a_parser_cell_with_a_planted_score_shows_both_numbers_the_planted_one_starred():
+    planted = {"go": {"branch": {**PLANTED["c"]["io"], "score": 0.77, "side": "R"}}}
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, planted)
+    assert ">98</text>" in svg and ">77*</text>" in svg  # the parser number, then the planted number with its asterisk
+    assert 'class="plantd"' in svg and "Green strip with * under a parser number" in svg
+    plain = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS)
+    assert (
+        "*</text>" not in plain and 'class="plantd"' not in plain.split("</style>")[1]
+    )  # no planted score, no strip, rows keep their height
+    assert (
+        fvc.cell_state("go", "branch", DEFINED, CELLS, DECOYS, planted)[0] == "scored"
+    )  # the parser still owns the cell
+    matrix = fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, planted)
+    assert "recall 0.99, precision 0.98" in matrix and "planted-construct test (SOP-004): recall 1.00" in matrix

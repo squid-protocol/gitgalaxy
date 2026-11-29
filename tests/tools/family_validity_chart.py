@@ -295,6 +295,7 @@ _STYLE = """<style>
   .numd { font-size: 11px; font-weight: 700; fill: #0f1117; text-anchor: middle; }
   .thin { font-size: 11px; font-style: italic; fill: #8b949e; text-anchor: middle; }
   .side { font-size: 7px; font-weight: 700; fill: #c9d1d9; opacity: 0.85; }
+  .plantd { font-size: 9px; font-weight: 700; fill: #0f1117; text-anchor: middle; }
   .sided { font-size: 7px; font-weight: 700; fill: #0f1117; opacity: 0.8; }
   .dim { font-size: 11px; fill: #56606f; text-anchor: middle; }
   .note { font-size: 10px; fill: #c3c2b7; }
@@ -384,6 +385,12 @@ def render_summary_svg(
     rows.sort(key=lambda r: (-r[0], r[1].key))  # best first: what holds up at the top, the problems at the bottom
 
     left, label_w, cw, ch, cgap = 16, 188, 40, 18, 2
+    # a parser cell that also has a planted-construct score (SOP-004) shows both: the parser number on top, a green strip along the bottom with the planted number
+    both = any(
+        st == "scored" and fam.key in planted.get(lang, {}) for _m, fam, got in rows for lang, (st, _c) in got.items()
+    )
+    if both:
+        ch = 28
     gx = left + label_w
     narrow = 22
     colw = [cw if i < n_parser else narrow for i in range(len(langs))]
@@ -391,7 +398,7 @@ def render_summary_svg(
     table_w = sum(w + cgap for w in colw)
     width = max(gx + table_w + 16, 880)  # about the width GitHub shows a README image at: the text must stay readable
     top_a = 200
-    height = top_a + (ch + cgap) * len(rows) + 223
+    height = top_a + (ch + cgap) * len(rows) + 236
     p = _svg_open(width, height)
     p.append(f'<text class="title" x="{left}" y="24">Keyword families: how much is checked, and how well</text>')
     p.append(
@@ -442,6 +449,16 @@ def render_summary_svg(
                         f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="none" stroke="{NEUTRAL}" stroke-width="1" stroke-dasharray="3 2"/>'
                     )
                     p.append(f'<text class="thin" x="{x0 + cw / 2}" y="{y + 13}">{pct}</text>')
+                    if fam.key in planted.get(lang, {}):
+                        _planted_strip(
+                            p,
+                            x0,
+                            y,
+                            cw,
+                            ch,
+                            planted[lang][fam.key],
+                            _planted_tip(lang, fam.key, planted[lang][fam.key]),
+                        )
                     continue
                 b = score_bin(sc_)
                 stroke = f' stroke="{FAIL}" stroke-width="1.6"' if b == 0 else ""
@@ -454,6 +471,10 @@ def render_summary_svg(
                 p.append(
                     f'<text class="{"sided" if bright else "side"}" x="{x0 + 3}" y="{y + 8}">{cell_side(cell)}</text>'
                 )
+                if fam.key in planted.get(lang, {}):
+                    _planted_strip(
+                        p, x0, y, cw, ch, planted[lang][fam.key], _planted_tip(lang, fam.key, planted[lang][fam.key])
+                    )
             elif state in ("planted", "empty") and fam.key in planted.get(lang, {}):
                 row = planted[lang][fam.key]
                 p.append(
@@ -482,7 +503,7 @@ def render_summary_svg(
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
         "Light green cell = a planted-construct test (SOP-004), no parser: R / P = the weaker side, the number is its score. Grey cell = a spec-grade decoy test (SOP-002) only; the number is the % of its checks passed.",
-        "Narrow columns at the right: languages with only a SOP-004 or SOP-002 test.",
+        "Green strip with * under a parser number = the SOP-004 planted-test score for the same cell. Narrow columns at the right: languages with only a SOP-004 or SOP-002 test.",
         "Dark = not tested, or only a first-pass decoy test (SOP-001), which is too light to quote.",
         "Draft = the family's contract is a draft.",
     )
@@ -491,11 +512,13 @@ def render_summary_svg(
     kx = float(left)
     for i, label in enumerate(BIN_LABELS):
         stroke = f' stroke="{FAIL}" stroke-width="1.4"' if i == 0 else ""
-        p.append(f'<rect x="{kx:.0f}" y="{ya + 70}" width="12" height="9" fill="{BIN_FILLS[i]}"{stroke}/>')
-        p.append(f'<text class="legend" x="{kx + 16:.0f}" y="{ya + 78}">{label}</text>')
+        p.append(
+            f'<rect x="{kx:.0f}" y="{ya + len(key_lines) * 13 - 8}" width="12" height="9" fill="{BIN_FILLS[i]}"{stroke}/>'
+        )
+        p.append(f'<text class="legend" x="{kx + 16:.0f}" y="{ya + len(key_lines) * 13}">{label}</text>')
         kx += 28 + len(label) * 5.6
     # the decoy ladder, then the footnotes: only the parser cells above carry score colours (owner ruling 2026-11-27)
-    ladder_y = ya + 14 + 79
+    ladder_y = ya + len(key_lines) * 13 + 15
     _ladder_legend(p, left, ladder_y)
     for i, line in enumerate(
         (
@@ -552,6 +575,15 @@ _GATES = (
     ("ident_boundary", "word boundary"),
     ("string_comment_boundary", "string then comment"),
 )
+
+
+def _planted_strip(p: list[str], x0: int, y: int, cw: int, ch: int, row: dict, tip: str) -> None:
+    """The planted-construct (SOP-004) score of a parser-measured cell: a light-green strip along the bottom, the number marked with an asterisk."""
+    h = 11
+    p.append(
+        f'<rect x="{x0}" y="{y + ch - h}" width="{cw}" height="{h}" fill="{PLANTED_GREEN}"><title>{escape(tip)}</title></rect>'
+    )
+    p.append(f'<text class="plantd" x="{x0 + cw / 2}" y="{y + ch - 2}">{round(row["score"] * 100)}*</text>')
 
 
 def _decoy_tip(lang: str, rule: str, dec: dict) -> str:
@@ -611,7 +643,11 @@ def render_matrix_svg(
     legend2 = (
         (MATRIX_COLOR["untested"], "not tested yet", False),
         (MATRIX_COLOR["decoy"], "decoy test only (SOP-001 first-pass, SOP-002 spec-grade): grey", False),
-        (PLANTED_GREEN, "planted-construct test (SOP-004), more rigorous: light green", False),
+        (
+            PLANTED_GREEN,
+            "planted-construct test (SOP-004), more rigorous: light green; a green corner on a parser cell = both",
+            False,
+        ),
         (MATRIX_COLOR["empty"], "parser: construct never seen", True),
         (MATRIX_COLOR["na"], "N/A: no rule", False),
     )
@@ -673,9 +709,16 @@ def render_matrix_svg(
                     r = "-" if cell["recall"] is None else f"{cell['recall']:.2f}"
                     pr = "-" if cell["precision"] is None else f"{cell['precision']:.2f}"
                     tip = f"{lang} / {fam.key}: recall {r}, precision {pr} ({cell['n_oracle']} oracle, {cell['n_family']} family functions; {where})"
+                    plant = planted.get(lang, {}).get(fam.key)
+                    if plant is not None:
+                        tip += f"; {_planted_tip(lang, fam.key, plant).split(': ', 1)[1]}"
                     p.append(
                         f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{BIN_FILLS[b]}"{fade}{stroke}><title>{escape(tip)}</title></rect>'
                     )
+                    if plant is not None:  # the planted-test score is in the hover; a green corner says it exists
+                        p.append(
+                            f'<rect x="{x + CELL - 4}" y="{y + CELL - 4}" width="4" height="4" fill="{PLANTED_GREEN}"/>'
+                        )
                     if not cell["pinned"]:
                         p.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#hatch)"/>')
         y += PITCH

@@ -320,6 +320,13 @@ the old reference made the same false link, so it scored `agree`). Open, engine 
 argument is not callable under that name) and 13 `not_extracted/same_name` (`TEST_FS_IMPL(fs_file_sync)` calling the static
 helper `fs_file_sync`: two units, one name, one file, a tie after #9574).
 
+**Macro-named units are not by-name call targets (#9327, fourth slice, engine side).** The detector tags a unit written
+`MACRO(arg) {` whose repo `#define` pastes `arg` into the symbol (`run_test_##name`, found through the same sig-template and
+body-function tables as slice 2) with `def_shape` `macro`. The resolver's index skips that shape as a target (the unit stays
+a caller), and the detector keeps the unit's own-name calls: `TEST_FS_IMPL(fs_file_sync) { fs_file_sync(); }` calls the
+static helper, it is not recursion. Both slice-3 leftovers close: `external` 8 -> 0 and `not_extracted/same_name` 13 -> 0;
+recall 57.8% -> 57.9%, judged confident links 7,234 -> 7,249, strict precision 99.9% -> 100.0%.
+
 
 ## Call resolution in C++ (#3784)
 

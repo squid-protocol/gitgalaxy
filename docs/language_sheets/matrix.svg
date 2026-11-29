@@ -107,7 +107,7 @@
 <rect x="340" y="214" width="46" height="18" rx="4" fill="#a9d1ff" stroke="#8b949e" stroke-width="1"/><text x="346" y="227" font-size="11" fill="#06121f">100% p</text>
 <text x="290" y="245" font-size="10" fill="#8b949e">1,381 functions</text>
 <rect x="450" y="214" width="53" height="18" rx="4" fill="#a9d1ff" stroke="#8b949e" stroke-width="1"/><text x="456" y="227" font-size="11" fill="#06121f">98.8% p</text>
-<rect x="507" y="214" width="53" height="18" rx="4" fill="#1f3b5c" stroke="#8b949e" stroke-width="1"/><text x="513" y="227" font-size="11" fill="#ffffff">54.9% r</text>
+<rect x="507" y="214" width="53" height="18" rx="4" fill="#1f3b5c" stroke="#8b949e" stroke-width="1"/><text x="513" y="227" font-size="11" fill="#ffffff">55.3% r</text>
 <text x="450" y="245" font-size="10" fill="#8b949e">3,311 reference edges</text>
 <rect x="610" y="214" width="53" height="18" rx="4" fill="#a9d1ff" stroke="#8b949e" stroke-width="1"/><text x="616" y="227" font-size="11" fill="#06121f">99.4% p</text>
 <rect x="667" y="214" width="46" height="18" rx="4" fill="#a9d1ff" stroke="#8b949e" stroke-width="1"/><text x="673" y="227" font-size="11" fill="#06121f">100% r</text>

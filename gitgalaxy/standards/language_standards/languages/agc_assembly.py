@@ -242,7 +242,7 @@ DEFINITION: dict[str, Any] = {
         # 29. spec_exposure (Spec / Audit Traceability)
         # Linkage to MIT GSOP or mission versions.
         "spec_exposure": re.compile(
-            r"\b(GSOP|LUMINARY|COMANCHE|COLOSSUS|SUNDISK|SUNBURST|PCR\s*\d+|PCN\s*\d+|SPEC\s*-\s*\d+|#\s*REF:)\b",
+            r"(?:\b(GSOP|LUMINARY|COMANCHE|COLOSSUS|SUNDISK|SUNBURST|PCR\s*\d+|PCN\s*\d+|SPEC\s*-\s*\d+)\b|(?<![\w-])(#\s*REF:))",  # #7863: `#` is non-word, so the REF member takes a lookbehind, not \b
             re.I,
         ),
         # 31. ssr_boundaries

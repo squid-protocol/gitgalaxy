@@ -529,7 +529,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

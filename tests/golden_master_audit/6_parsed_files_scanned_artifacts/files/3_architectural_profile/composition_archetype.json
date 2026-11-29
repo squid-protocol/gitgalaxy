@@ -1524,7 +1524,7 @@
       "dockerfile/moby/builder/remotecontext/mimetype.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": "State Mutators Files",
       "dockerfile/moby/builder/remotecontext/remote.go": "Large Core Modules (2)",
-      "dockerfile/moby/builder/remotecontext/remote_test.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/utils_test.go": "Large Core Modules (2)"
     },
@@ -1536,7 +1536,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "Compute Cores Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": "Large Core Modules (3)",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "Compute Cores Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "Interface Declarations Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Large Core Modules (3)",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Data / Markup / Trivial",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Large Core Modules (2)",
@@ -1774,7 +1774,7 @@
       "groovy/fineract_gradle_plugin/LICENSE_RELEASE": "Data / Markup / Trivial",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": "State Mutators Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": "State Mutators Files",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "Encapsulated Accessors Files",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "State Mutators Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "State Mutators Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "Compute Cores Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "Large Core Modules (3)",
@@ -3324,7 +3324,7 @@
       "php/wordpress/formatting.php": "Large Core Modules (3)",
       "php/wordpress/functions.php": "Large Core Modules (3)",
       "php/wordpress/license.txt": "Data / Markup / Trivial",
-      "php/wordpress/plugin.php": "Large Core Modules (2)",
+      "php/wordpress/plugin.php": "Large Core Modules (3)",
       "php/wordpress/wp-login.php": "Large Core Modules (3)",
       "php/wordpress/wp-settings.php": "Declarative / Non-Code"
     },
@@ -3641,7 +3641,7 @@
       "python/fastapi/tests/test_ambiguous_params.py": "Interface Declarations Files",
       "python/fastapi/tests/test_annotated.py": "Large Core Modules",
       "python/fastapi/tests/test_application.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_arbitrary_types.py": "Large Core Modules (2)",
+      "python/fastapi/tests/test_arbitrary_types.py": "Large Core Modules (3)",
       "python/fastapi/tests/test_callable_endpoint.py": "Parameter Forwarders Files",
       "python/fastapi/tests/test_compat.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_computed_fields.py": "Generic / Templated Code Files",
@@ -3703,7 +3703,7 @@
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_local_docs.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_multi_body_errors.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_multi_query_errors.py": "Declarative / Non-Code",
+      "python/fastapi/tests/test_multi_query_errors.py": "Large Core Modules",
       "python/fastapi/tests/test_multipart_installation.py": "Declarative / Non-Code",
       "python/fastapi/tests/test_no_schema_split.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_no_swagger_ui_redirect.py": "Large Core Modules (2)",
@@ -4863,7 +4863,7 @@
       "typescript/fp-ts/pipeable.ts": "Generic / Templated Code Files"
     },
     "typescript/nx_util_ai": {
-      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "Large Core Modules (2)",
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "Large Core Modules",
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "Large Core Modules (2)"
     },
     "typescript/pixijs_examples": {

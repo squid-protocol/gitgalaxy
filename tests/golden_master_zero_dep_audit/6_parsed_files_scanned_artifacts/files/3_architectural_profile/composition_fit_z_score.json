@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
       "cpp/NVDA/__init__.py": 0.228,
-      "cpp/NVDA/braille.py": 0.298,
+      "cpp/NVDA/braille.py": 0.284,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": -0.26,
@@ -1220,7 +1220,7 @@
       "cpp/godot/editor_node.cpp": 0.138,
       "cpp/godot/editor_node.h": 1.455,
       "cpp/godot/gdscript_vm.cpp": 1.343,
-      "cpp/godot/main.cpp": 0.161,
+      "cpp/godot/main.cpp": 0.333,
       "cpp/godot/main.h": 1.188,
       "cpp/godot/node.cpp": -0.005,
       "cpp/godot/node.h": 0.636,
@@ -1451,7 +1451,7 @@
       "dart/flutter/editable_text.dart": 0.414,
       "dart/flutter/events.dart": 0.418,
       "dart/flutter/framework.dart": 0.383,
-      "dart/flutter/navigator.dart": 0.024,
+      "dart/flutter/navigator.dart": 0.025,
       "dart/flutter/object.dart": -0.036,
       "dart/flutter/semantics.dart": -0.138,
       "dart/flutter/theme_data.dart": -0.429
@@ -1494,7 +1494,7 @@
       "dockerfile/moby/builder/dockerfile/copy_unix.go": -0.485,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 1.335,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0.172,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0.659,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0.846,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 1.307,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": -0.784,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0.144,
@@ -1524,7 +1524,7 @@
       "dockerfile/moby/builder/remotecontext/mimetype.go": 2.526,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0.079,
       "dockerfile/moby/builder/remotecontext/remote.go": -0.053,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 0.086,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 0.017,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": -0.043,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 2.053
     },
@@ -1536,7 +1536,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": -0.273,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 1.552,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 0.076,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 1.903,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 3.201,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.398,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 0.045,
@@ -1747,10 +1747,10 @@
       "go/core/main.go": -0.068,
       "go/core/mgc.go": 1.616,
       "go/core/mutex.go": 0.192,
-      "go/core/proc.go": 0.416,
+      "go/core/proc.go": 0.443,
       "go/core/server.go": -0.107,
       "go/core/syscall_linux.go": 0.585,
-      "go/core/value.go": -0.61
+      "go/core/value.go": -0.622
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1.815
@@ -1774,7 +1774,7 @@
       "groovy/fineract_gradle_plugin/LICENSE_RELEASE": 0.0,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": -0.309,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": -1.046,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 1.282,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": 1.202,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": -0.35,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": 1.22,
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": -0.53,
@@ -2024,8 +2024,8 @@
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": 2.999,
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": -0.489,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": 1.045,
-      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": 0.752,
-      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": 0.247,
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": -0.061,
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": -0.027,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": -0.83,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": 0.0,
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_IsCloseTo.groovy": 0.496,
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": -0.162,
       "javascript/react/ReactFlightServer.js": -0.402,
       "javascript/react/ReactSymbols.js": 1.943,
-      "javascript/react/build.js": -0.335
+      "javascript/react/build.js": -0.357
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 2.986
@@ -3307,7 +3307,7 @@
       "php/magento2/ObjectManager.php": 0.754
     },
     "php/symfony": {
-      "php/symfony/Application.php": 0.17,
+      "php/symfony/Application.php": 0.068,
       "php/symfony/ContainerBuilder.php": 0.087,
       "php/symfony/EventDispatcher.php": -0.524,
       "php/symfony/HttpKernel.php": -0.841,
@@ -3324,7 +3324,7 @@
       "php/wordpress/formatting.php": 0.794,
       "php/wordpress/functions.php": 0.485,
       "php/wordpress/license.txt": 0.0,
-      "php/wordpress/plugin.php": 1.74,
+      "php/wordpress/plugin.php": 1.472,
       "php/wordpress/wp-login.php": 2.122,
       "php/wordpress/wp-settings.php": 1.781
     },
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": -0.778,
       "python/cython/MemoryView.pyx": -0.396,
-      "python/cython/Nodes.py": 0.779
+      "python/cython/Nodes.py": 0.759
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": -0.805,
@@ -3641,7 +3641,7 @@
       "python/fastapi/tests/test_ambiguous_params.py": -0.371,
       "python/fastapi/tests/test_annotated.py": 2.889,
       "python/fastapi/tests/test_application.py": 0.666,
-      "python/fastapi/tests/test_arbitrary_types.py": 1.221,
+      "python/fastapi/tests/test_arbitrary_types.py": 1.902,
       "python/fastapi/tests/test_callable_endpoint.py": 2.403,
       "python/fastapi/tests/test_compat.py": 0.735,
       "python/fastapi/tests/test_computed_fields.py": 0.196,
@@ -3685,7 +3685,7 @@
       "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py": -0.057,
       "python/fastapi/tests/test_form_default.py": 1.977,
       "python/fastapi/tests/test_forms_from_non_typing_sequences.py": 0.959,
-      "python/fastapi/tests/test_forms_single_model.py": -0.078,
+      "python/fastapi/tests/test_forms_single_model.py": 1.588,
       "python/fastapi/tests/test_forms_single_param.py": 1.68,
       "python/fastapi/tests/test_generate_unique_id_function.py": 2.484,
       "python/fastapi/tests/test_generic_parameterless_depends.py": 1.639,
@@ -3703,7 +3703,7 @@
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": -1.016,
       "python/fastapi/tests/test_local_docs.py": 1.919,
       "python/fastapi/tests/test_multi_body_errors.py": 1.176,
-      "python/fastapi/tests/test_multi_query_errors.py": 2.379,
+      "python/fastapi/tests/test_multi_query_errors.py": 2.184,
       "python/fastapi/tests/test_multipart_installation.py": 0.743,
       "python/fastapi/tests/test_no_schema_split.py": 1.566,
       "python/fastapi/tests/test_no_swagger_ui_redirect.py": 2.16,
@@ -4085,7 +4085,7 @@
       "rust/holylang/compile.rs": -0.373,
       "rust/holylang/error.rs": -0.185,
       "rust/holylang/main.rs": 0.876,
-      "rust/holylang/parser.rs": -0.224,
+      "rust/holylang/parser.rs": 0.063,
       "rust/holylang/semantic.rs": 0.405,
       "rust/holylang/transpiler.rs": 0.813
     },
@@ -4093,7 +4093,7 @@
       "rust/serde/LICENSE-APACHE": 0.0,
       "rust/serde/LICENSE-MIT": 0.0,
       "rust/serde/serde_core_de_impls.rs": 0.906,
-      "rust/serde/serde_core_de_mod.rs": 0.29,
+      "rust/serde/serde_core_de_mod.rs": 0.298,
       "rust/serde/serde_core_macros.rs": -0.007,
       "rust/serde/serde_derive_de.rs": -0.456,
       "rust/serde/serde_internals_ast.rs": -0.325,
@@ -4166,10 +4166,10 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 0.903,
-      "scala/kafka/KafkaApis.scala": -0.283,
+      "scala/kafka/KafkaApis.scala": -0.257,
       "scala/kafka/KafkaRaftManager.scala": 0.843,
       "scala/kafka/LogManager.scala": 0.21,
-      "scala/kafka/Partition.scala": 0.205,
+      "scala/kafka/Partition.scala": 0.175,
       "scala/kafka/ReplicaManager.scala": 0.142,
       "scala/kafka/SocketServer.scala": 0.791
     },
@@ -4863,7 +4863,7 @@
       "typescript/fp-ts/pipeable.ts": 0.276
     },
     "typescript/nx_util_ai": {
-      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 1.825,
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 2.6,
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 2.186
     },
     "typescript/pixijs_examples": {
@@ -4885,8 +4885,8 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -0.386,
-      "typescript/typescript_compiler/checker.ts": -0.728,
-      "typescript/typescript_compiler/emitter.ts": 0.675,
+      "typescript/typescript_compiler/checker.ts": -0.73,
+      "typescript/typescript_compiler/emitter.ts": 0.527,
       "typescript/typescript_compiler/package.json": 0.0,
       "typescript/typescript_compiler/parser.ts": -0.585,
       "typescript/typescript_compiler/types.ts": -0.098

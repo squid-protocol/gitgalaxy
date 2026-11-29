@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 1,
       "html/vscode_webviews/github_auth_media_index.html": 14,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 9,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 6,
       "html/vscode_webviews/webview_pre_index.html": 1,
       "html/vscode_webviews/workbench.html": 2
     },
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 0,
       "javascript/react/ReactFlightServer.js": 0,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 6
+      "javascript/react/build.js": 5
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0
@@ -2711,7 +2711,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 1,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 1,
@@ -3900,7 +3900,7 @@
     "python/twisted": {
       "python/twisted/defer.py": 0,
       "python/twisted/http.py": 0,
-      "python/twisted/reflect.py": 2,
+      "python/twisted/reflect.py": 1,
       "python/twisted/transport.py": 1
     },
     "python/wtfpython": {
@@ -4895,8 +4895,8 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 29,
-      "typescript/vscode/extHost.api.impl.ts": 6,
+      "typescript/vscode/eslint.config.js": 0,
+      "typescript/vscode/extHost.api.impl.ts": 3,
       "typescript/vscode/gulpfile.vscode.ts": 3,
       "typescript/vscode/instantiationService.ts": 0,
       "typescript/vscode/ipc.ts": 0,

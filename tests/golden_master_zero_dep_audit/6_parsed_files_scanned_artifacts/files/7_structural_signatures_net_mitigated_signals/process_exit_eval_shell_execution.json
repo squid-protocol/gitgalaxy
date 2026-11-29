@@ -1224,7 +1224,7 @@
       "cpp/godot/main.h": 0,
       "cpp/godot/node.cpp": 0,
       "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 1,
+      "cpp/godot/object.cpp": 0,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 0,
@@ -1492,7 +1492,7 @@
       "dockerfile/moby/builder/dockerfile/copy.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": 1,
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
@@ -3303,7 +3303,7 @@
       "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 3,
+      "php/magento2/Mysql.php": 0,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
@@ -3321,7 +3321,7 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 1,
+      "php/wordpress/formatting.php": 0,
       "php/wordpress/functions.php": 12,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 0,
-      "python/cython/Nodes.py": 1
+      "python/cython/Nodes.py": 0
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -4087,7 +4087,7 @@
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 7,
       "rust/holylang/semantic.rs": 13,
-      "rust/holylang/transpiler.rs": 13
+      "rust/holylang/transpiler.rs": 4
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
@@ -4712,7 +4712,7 @@
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 2,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 5,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 4,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,
@@ -4884,8 +4884,8 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 1,
-      "typescript/typescript_compiler/checker.ts": 1,
+      "typescript/typescript_compiler/binder.ts": 0,
+      "typescript/typescript_compiler/checker.ts": 0,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 1,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 0,
       "typescript/vscode/instantiationService.ts": 0,
@@ -5092,7 +5092,7 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 8,
       "zig/zig/InternPool.zig": 3,
-      "zig/zig/Sema.zig": 17,
+      "zig/zig/Sema.zig": 16,
       "zig/zig/Type.zig": 0,
       "zig/zig/Zcu.zig": 2,
       "zig/zig/main.zig": 5

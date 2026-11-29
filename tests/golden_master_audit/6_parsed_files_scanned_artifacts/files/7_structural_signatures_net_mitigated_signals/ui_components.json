@@ -1450,7 +1450,7 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": 37,
       "dart/flutter/events.dart": 0,
-      "dart/flutter/framework.dart": 92,
+      "dart/flutter/framework.dart": 87,
       "dart/flutter/navigator.dart": 36,
       "dart/flutter/object.dart": 0,
       "dart/flutter/semantics.dart": 0,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 23,
+      "go/core/server.go": 21,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -3188,11 +3188,11 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 2,
+      "objective-c/worldwideweb/Anchor.m": 1,
       "objective-c/worldwideweb/HText.c": 0,
-      "objective-c/worldwideweb/HyperManager.m": 12,
+      "objective-c/worldwideweb/HyperManager.m": 11,
       "objective-c/worldwideweb/HyperText.h": 3,
-      "objective-c/worldwideweb/HyperText.m": 20,
+      "objective-c/worldwideweb/HyperText.m": 10,
       "objective-c/worldwideweb/TcpAccess.m": 3
     },
     "ocaml": {
@@ -3284,13 +3284,13 @@
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 0,
-      "php/laravel_core/BladeCompiler.php": 14,
+      "php/laravel_core/BladeCompiler.php": 5,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
       "php/laravel_core/Facade.php": 1,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
-      "php/laravel_core/Router.php": 2
+      "php/laravel_core/Router.php": 1
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
@@ -3303,7 +3303,7 @@
       "php/magento2/Http.php": 0,
       "php/magento2/Interceptor.php": 0,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 20,
+      "php/magento2/Mysql.php": 0,
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
@@ -4139,7 +4139,7 @@
       "scala/SOURCES.md": 0
     },
     "scala/cobrix_scala": {
-      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 1,
+      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": 0,
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": 0,
@@ -4673,7 +4673,7 @@
       "swift/alamofire/Package.swift": 0,
       "swift/alamofire/ParameterEncoder.swift": 0,
       "swift/alamofire/Request.swift": 0,
-      "swift/alamofire/Response.swift": 3,
+      "swift/alamofire/Response.swift": 0,
       "swift/alamofire/Session.swift": 0
     },
     "swift/ghostty_macos": {
@@ -5066,12 +5066,12 @@
       "zig/bun/napi.zig": 0
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 27,
+      "zig/mach/Core.zig": 24,
       "zig/mach/StringTable.zig": 0,
       "zig/mach/collision.zig": 0,
       "zig/mach/graph.zig": 0,
       "zig/mach/main.zig": 0,
-      "zig/mach/module.zig": 3,
+      "zig/mach/module.zig": 2,
       "zig/mach/testing.zig": 5,
       "zig/mach/win32.zig": 0
     },

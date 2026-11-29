@@ -79,6 +79,7 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, WIDE_HYPHENS
+from gitgalaxy.standards.string_evidence import default_scope_filter
 
 # #8624: `--offline` / GITGALAXY_OFFLINE=1 installs the network guard here, before tiktoken may download an encoding.
 from gitgalaxy.tools.readiness.offline import enable_if_requested, requested
@@ -1061,6 +1062,38 @@ _BRACE_LITERAL_SHIELD_LANGS = frozenset(
         "objective-c", "php", "rust", "scala", "solidity", "swift", "typescript", "zig",
     }
 )  # fmt: skip
+
+
+def _blank_keeping_holes(text: str, hole_open: str) -> str:
+    """Index-aligned blank of a string literal that KEEPS its interpolation holes' text: `${...}` in a JS/TS
+    template literal (`hole_open="${"`) or `{...}` in a python f-string (`hole_open="{"`, `{{` is a literal
+    brace). A hole is code, so a rule keyword inside it still counts; the literal text around it does not."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    width = len(hole_open)
+    while i < n:
+        if text.startswith(hole_open, i) and not (hole_open == "{" and text.startswith("{{", i)):
+            depth = 1
+            j = i + width
+            while j < n and depth:
+                depth += (text[j] == "{") - (text[j] == "}")
+                j += 1
+            end = j if depth == 0 else n
+            out.append(" " * width)
+            out.append(text[i + width : end - 1 if depth == 0 else end])
+            if depth == 0:
+                out.append(" ")
+            i = end
+            continue
+        if hole_open == "{" and text.startswith("{{", i):
+            out.append("  ")
+            i += 2
+            continue
+        out.append("\n" if text[i] == "\n" else " ")
+        i += 1
+    return "".join(out)
+
 
 # #8908: Perl's `perl_literals` scope filter. Strings and quote-like regex literals
 # (`m//`, `s///`, `qr//`, `tr`, `y`, `q`/`qq`/`qw`/`qx`, a bare `/.../` after an operator)
@@ -4550,6 +4583,23 @@ class StructuralExtractor:
             except ImportError:
                 pass
 
+    def _effective_scope_filters(self, seg_lang: str, rules: dict[str, Any]) -> dict[str, str]:
+        """A language's `_scope_filters` plus the stream default (2026-11-29): `outside_literals`
+        for every code-stream family rule that does not read strings (`standards/string_evidence.py`).
+        A rule the language already declares a filter for keeps it. Cached per language."""
+        cache = self.__dict__.setdefault("_effective_filters_cache", {})
+        cached = cache.get(seg_lang)
+        if cached is not None:
+            return cast(dict[str, str], cached)
+        filters: dict[str, str] = dict(rules.get("_scope_filters") or {})
+        for rule_name, _pattern, mapped_key, _gate, _line_gate in self._active_coding_rules(seg_lang):
+            if rule_name not in filters:
+                default = default_scope_filter(seg_lang, rule_name, mapped_key)
+                if default:
+                    filters[rule_name] = default
+        cache[seg_lang] = filters
+        return filters
+
     def _is_uncountable_slice(self, name: str) -> bool:
         """True when `name` is a slicer bucket label, never an author's identifier.
 
@@ -6441,8 +6491,8 @@ class StructuralExtractor:
             # ever REMOVES matches, so counts, spatial_map and threat_locations
             # stay mutually consistent. Scans are cached per segment because a
             # filter's structural pass is independent of which rule asks for it.
-            scope_filters: dict[str, str] = rules.get("_scope_filters") or {}
-            scope_cache: dict[str, set[int]] = {}
+            scope_filters: dict[str, str] = self._effective_scope_filters(seg_lang, rules)
+            scope_cache: dict[str, Any] = {}
             # A language whose words run through hyphens (COBOL: `WRITE-LINE`,
             # `END-IF`, `SQLCODE-DISPLAY`) opts in with `_hyphenated_words`: a
             # rule match glued to such a word on either side is part of a NAME,
@@ -7975,7 +8025,9 @@ class StructuralExtractor:
 
         return satellites, sum_fxn_impact
 
-    def _build_brace_safe_stream(self, code: str, lang_id: str) -> str:
+    def _build_brace_safe_stream(
+        self, code: str, lang_id: str, keep_interpolations: bool = False, blank_directives: bool = True
+    ) -> str:
         """
         Shields string/char literals and (for C-family languages) dead
         #if/#else macro branches so a brace-balance scan isn't fooled by a
@@ -7995,6 +8047,17 @@ class StructuralExtractor:
                 return pre + " " * (len(text) - len(pre))
             if lang_id == "zig" and text.startswith('@"'):
                 return text
+            # The `outside_literals` filter only: `${...}` in a JS/TS template literal, a kotlin/scala/dart/groovy
+            # string is code (slicing keeps the whole literal blank, its default).
+            if (
+                keep_interpolations
+                and "${" in text
+                and (
+                    (lang_id in ("javascript", "typescript") and text[0] == "`")
+                    or (lang_id in ("kotlin", "scala", "dart", "groovy") and text[0] in "\"'")
+                )
+            ):
+                return _blank_keeping_holes(text, "${")
             # Tri-comparison manual verification (2026-08-31): a Spock feature method's
             # own name is routinely a quoted description (`def "invalidates cache upon
             # change to X"() { ... }`) -- blanking it here (correct in general, since a
@@ -8344,13 +8407,21 @@ class StructuralExtractor:
         # `#else` of an `#ifdef` is still found. Every directive line (and each
         # `\`-continuation line of one, e.g. a multi-line `#define`) is blanked
         # too. Length-preserving: each blanked line keeps its length and newline.
+        if blank_directives:
+            safe_code = self._blank_preproc_directive_lines(safe_code, lang_id)
+
+        return safe_code
+
+    def _blank_preproc_directive_lines(self, safe_code: str, lang_id: str) -> str:
+        """The boundary shield's last step (#1720): blank every C-family directive line and every
+        statically-dead branch line of an already literal-shielded stream. Split out so the
+        `outside_literals` filter can take the literal-only stream and derive this one from it."""
         if lang_id in self._C_FAMILY_MACRO_LANGS and "#" in safe_code:
             lines = safe_code.split("\n")
             for i, (is_directive, is_live) in enumerate(_preproc_line_liveness(lines)):
                 if is_directive or not is_live:
                     lines[i] = _blank_line(lines[i])
             safe_code = "\n".join(lines)
-
         return safe_code
 
     def _blank_dead_preproc_branches(
@@ -9985,7 +10056,9 @@ class StructuralExtractor:
 
         return satellites, sum_fxn_impact
 
-    def _build_indentation_safe_stream(self, code: str, lang_id: str | None = None) -> str:
+    def _build_indentation_safe_stream(
+        self, code: str, lang_id: str | None = None, keep_interpolations: bool = False
+    ) -> str:
         """
         Index-aligned shield for indentation-depth scans: blanks out
         triple/single-quoted string and `#`-comment content so a dedented
@@ -10022,6 +10095,14 @@ class StructuralExtractor:
 
         def index_aligned_shield(m):
             text = m.group(0)
+            if (
+                keep_interpolations
+                and lang_id == "python"
+                and text[0] in "\"'"
+                and re.search(r"(?<![A-Za-z0-9_])[rR]?[fF][rR]?$", code[max(0, m.start() - 3) : m.start()])
+            ):
+                # The `outside_literals` filter only: `{...}` in an f-string is code (`{{` is a literal brace).
+                return _blank_keeping_holes(text, "{")
             return "".join("\n" if c == "\n" else " " for c in text)
 
         single_quote = r"'(?:\\.|[^'\\])*'"
@@ -11769,7 +11850,7 @@ class StructuralExtractor:
         rule_name: str,
         code: str,
         matches: list[re.Match[str]],
-        cache: dict[str, set[int]],
+        cache: dict[str, Any],
     ) -> list[re.Match[str]]:
         """
         Drop the matches of `rule_name` that the named structural filter
@@ -11916,15 +11997,57 @@ class StructuralExtractor:
             # would read a C `#if` or a rust `'a` as a literal. The C-family
             # `branch` rules opt in: their `?` counted every JDBC placeholder
             # in `"... values (?, ?, ?)"`.
-            if seg_lang in _BRACE_LITERAL_SHIELD_LANGS:
-                safe = self._build_brace_safe_stream(code, seg_lang)
-            else:
-                safe = self._build_indentation_safe_stream(code, seg_lang)
-            return [m for m in matches if safe[m.start() : m.end()] == code[m.start() : m.end()]]
+            # The shielded copy is built ONCE per file segment and reused by every rule (the default
+            # opts all of a language's code-stream rules in, so a per-rule build would be
+            # O(rules x size)); it lives in the per-segment `cache` under its own key.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            # A match is code iff its FIRST NON-BLANK character is identical in the shielded copy (a
+            # literal or comment character there was blanked). A match that merely STARTS in code and
+            # runs on into a string -- `open("f")`, `d["k"] = v`, `@Deprecated("x")`, `#include "x.h"`,
+            # `from 'openai'` -- is a code construct whose argument is a string, and is kept: requiring
+            # the whole span to be identical would drop every one of them.
+            return [m for m in matches if self._starts_in_code(m, safe, code)]
         self.logger.warning(
             f"[DIAGNOSTIC] Unknown scope filter '{filter_name}' declared for '{seg_lang}::{rule_name}'. Ignoring."
         )
         return matches
+
+    @staticmethod
+    def _starts_in_code(m: re.Match[str], safe: str, code: str) -> bool:
+        """True when the match's first non-blank character is code (see the `outside_literals` filter)."""
+        start, end = m.span()
+        while start < end and code[start] in " \t\r\n":
+            start += 1
+        return start >= end or safe[start] == code[start]
+
+    def _outside_literals_stream(self, seg_lang: str, rule_name: str, code: str, cache: dict[str, Any]) -> str:
+        """The shielded copy `outside_literals` compares against, built once per file segment per
+        variant and kept in the per-segment `cache` (the default opts every code-stream rule of a
+        language in, so a per-rule build would be O(rules x size)).
+
+        Two variants. A rule the language declares in its own `_scope_filters` keeps the stream it
+        always had: for the C family the boundary shield also blanks every `#` directive line, so
+        the branch/short_circuit rules never counted a `#define` body. A rule that gets the filter
+        by default sees the LITERAL-only stream (strings, chars, templates, regex literals, with
+        interpolation holes kept as code), because a `#define` body is code and a
+        `pointers`/`bitwise_ops` hit in it is a real hit. Other languages have one variant."""
+        literal = cache.get("outside_literals:literal")
+        if literal is None:
+            if seg_lang in _BRACE_LITERAL_SHIELD_LANGS:
+                literal = self._build_brace_safe_stream(
+                    code, seg_lang, keep_interpolations=True, blank_directives=False
+                )
+            else:
+                literal = self._build_indentation_safe_stream(code, seg_lang, keep_interpolations=True)
+            cache["outside_literals:literal"] = literal
+        explicit = rule_name in (self._rules_of(self.languages.get(seg_lang, {})).get("_scope_filters") or {})
+        if not explicit or seg_lang not in self._C_FAMILY_MACRO_LANGS:
+            return cast(str, literal)
+        strict = cache.get("outside_literals:strict")
+        if strict is None:
+            strict = self._blank_preproc_directive_lines(literal, seg_lang)
+            cache["outside_literals:strict"] = strict
+        return cast(str, strict)
 
     def _go_declaration_group_member_offsets(self, code: str) -> set[int]:
         """

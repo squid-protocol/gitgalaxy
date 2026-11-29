@@ -692,7 +692,7 @@ def render(prog: dict[str, Any]) -> str:
             f"run is measured once, rule 5); the scanner reads {lp} of their {lh} planted traps correctly.",
         )
         for key, e in tests.items():
-            ladder_row(TEST_ESTATE_NAMES.get(key, key), e, det["estates"].get(key))
+            ladder_row(TEST_ESTATE_NAMES.get(key, key), e, det.get("test_estates", {}).get(key))
         for lv in levels:
             s.text(PAD, y + 18, lv["name"], cls="t1", size=14.5, weight=500)
             s.text(PAD, y + 35, f"Level {lv['region']} · {lv['about']}", cls="t3", size=12.5)

@@ -1201,11 +1201,11 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 95,
-      "cpp/NVDA/braille.py": 142,
+      "cpp/NVDA/__init__.py": 93,
+      "cpp/NVDA/braille.py": 137,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 25,
+      "cpp/NVDA/core.py": 22,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 1,
       "cpp/NVDA/inProcess.cpp": 1,
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0,
       "fortran/wrf/cleanCMake.sh": 4,
-      "fortran/wrf/configure_reader.py": 25,
+      "fortran/wrf/configure_reader.py": 22,
       "fortran/wrf/gen_be_wrapper.ksh": 0,
       "fortran/wrf/module_configure.F": 2,
       "fortran/wrf/module_domain.F": 67,
@@ -3567,16 +3567,16 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 3,
-      "python/airflow/s3.py": 40,
-      "python/airflow/scheduler_job_runner.py": 59
+      "python/airflow/dag.py": 1,
+      "python/airflow/s3.py": 29,
+      "python/airflow/scheduler_job_runner.py": 44
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 3,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 3,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": 1,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 1
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 0
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0,
@@ -3587,8 +3587,8 @@
       "python/cython/CodeGeneration.py": 0,
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
-      "python/cython/MemoryView.pyx": 22,
-      "python/cython/Nodes.py": 525
+      "python/cython/MemoryView.pyx": 13,
+      "python/cython/Nodes.py": 506
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3602,7 +3602,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0,
       "python/fastapi/fastapi/__main__.py": 0,
-      "python/fastapi/fastapi/applications.py": 7,
+      "python/fastapi/fastapi/applications.py": 6,
       "python/fastapi/fastapi/background.py": 0,
       "python/fastapi/fastapi/cli.py": 0,
       "python/fastapi/fastapi/concurrency.py": 0,
@@ -3611,17 +3611,17 @@
       "python/fastapi/fastapi/exception_handlers.py": 0,
       "python/fastapi/fastapi/exceptions.py": 3,
       "python/fastapi/fastapi/logger.py": 0,
-      "python/fastapi/fastapi/param_functions.py": 7,
-      "python/fastapi/fastapi/params.py": 14,
+      "python/fastapi/fastapi/param_functions.py": 0,
+      "python/fastapi/fastapi/params.py": 6,
       "python/fastapi/fastapi/requests.py": 0,
-      "python/fastapi/fastapi/responses.py": 8,
-      "python/fastapi/fastapi/routing.py": 40,
-      "python/fastapi/fastapi/sse.py": 4,
+      "python/fastapi/fastapi/responses.py": 0,
+      "python/fastapi/fastapi/routing.py": 35,
+      "python/fastapi/fastapi/sse.py": 2,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
       "python/fastapi/fastapi/testclient.py": 0,
       "python/fastapi/fastapi/types.py": 0,
-      "python/fastapi/fastapi/utils.py": 7,
+      "python/fastapi/fastapi/utils.py": 6,
       "python/fastapi/fastapi/websockets.py": 0
     },
     "python/fastapi/tests": {
@@ -3638,7 +3638,7 @@
       "python/fastapi/tests/test_additional_responses_router.py": 0,
       "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": 0,
       "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": 0,
-      "python/fastapi/tests/test_ambiguous_params.py": 2,
+      "python/fastapi/tests/test_ambiguous_params.py": 0,
       "python/fastapi/tests/test_annotated.py": 0,
       "python/fastapi/tests/test_application.py": 0,
       "python/fastapi/tests/test_arbitrary_types.py": 0,
@@ -3649,7 +3649,7 @@
       "python/fastapi/tests/test_custom_route_class.py": 0,
       "python/fastapi/tests/test_custom_schema_fields.py": 0,
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": 0,
-      "python/fastapi/tests/test_datastructures.py": 2,
+      "python/fastapi/tests/test_datastructures.py": 0,
       "python/fastapi/tests/test_datetime_custom_encoder.py": 0,
       "python/fastapi/tests/test_default_response_class.py": 0,
       "python/fastapi/tests/test_default_response_class_router.py": 0,
@@ -3663,7 +3663,7 @@
       "python/fastapi/tests/test_dependency_contextvars.py": 0,
       "python/fastapi/tests/test_dependency_duplicates.py": 0,
       "python/fastapi/tests/test_dependency_overrides.py": 0,
-      "python/fastapi/tests/test_dependency_paramless.py": 3,
+      "python/fastapi/tests/test_dependency_paramless.py": 1,
       "python/fastapi/tests/test_dependency_partial.py": 0,
       "python/fastapi/tests/test_dependency_pep695.py": 0,
       "python/fastapi/tests/test_dependency_security_overrides.py": 0,
@@ -3722,10 +3722,10 @@
       "python/fastapi/tests/test_param_in_path_and_dependency.py": 0,
       "python/fastapi/tests/test_param_include_in_schema.py": 0,
       "python/fastapi/tests/test_params_repr.py": 0,
-      "python/fastapi/tests/test_path.py": 6,
+      "python/fastapi/tests/test_path.py": 0,
       "python/fastapi/tests/test_put_no_body.py": 0,
       "python/fastapi/tests/test_pydantic_v1_error.py": 0,
-      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 2,
+      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 0,
       "python/fastapi/tests/test_query.py": 0,
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": 0,
       "python/fastapi/tests/test_read_with_orm_mode.py": 0,
@@ -3843,7 +3843,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 0,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 5,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 3,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 0
     },
     "python/micropython_usb_tls": {
@@ -3854,22 +3854,22 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
-      "python/numpy/_linalg.py": 21,
-      "python/numpy/cfuncs.py": 3,
-      "python/numpy/core.py": 86,
-      "python/numpy/crackfortran.py": 132,
+      "python/numpy/_linalg.py": 14,
+      "python/numpy/cfuncs.py": 2,
+      "python/numpy/core.py": 64,
+      "python/numpy/crackfortran.py": 130,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 4,
       "python/numpy/genapi.py": 0,
       "python/numpy/generate_numpy_api.py": 0,
       "python/numpy/generate_ufunc_api.py": 0,
-      "python/numpy/generate_umath.py": 11,
+      "python/numpy/generate_umath.py": 6,
       "python/numpy/generate_umath_doc.py": 0,
       "python/numpy/lapack_litemodule.c": 0,
       "python/numpy/numpy_api.py": 0,
-      "python/numpy/symbolic.py": 56,
-      "python/numpy/testutils.py": 17,
-      "python/numpy/ufunc_docstrings.py": 3,
+      "python/numpy/symbolic.py": 51,
+      "python/numpy/testutils.py": 15,
+      "python/numpy/ufunc_docstrings.py": 2,
       "python/numpy/verify_c_api_version.py": 0
     },
     "python/opencv_dnn_conversion": {
@@ -3898,10 +3898,10 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 16,
-      "python/twisted/http.py": 36,
+      "python/twisted/defer.py": 14,
+      "python/twisted/http.py": 35,
       "python/twisted/reflect.py": 8,
-      "python/twisted/transport.py": 9
+      "python/twisted/transport.py": 7
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 0,
@@ -4885,7 +4885,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 242,
-      "typescript/typescript_compiler/checker.ts": 6165,
+      "typescript/typescript_compiler/checker.ts": 6166,
       "typescript/typescript_compiler/emitter.ts": 322,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 701,
@@ -4897,7 +4897,7 @@
       "typescript/vscode/codeEditorWidget.ts": 79,
       "typescript/vscode/eslint.config.js": 1,
       "typescript/vscode/extHost.api.impl.ts": 19,
-      "typescript/vscode/gulpfile.vscode.ts": 14,
+      "typescript/vscode/gulpfile.vscode.ts": 15,
       "typescript/vscode/instantiationService.ts": 7,
       "typescript/vscode/ipc.ts": 8,
       "typescript/vscode/lifecycle.ts": 12,

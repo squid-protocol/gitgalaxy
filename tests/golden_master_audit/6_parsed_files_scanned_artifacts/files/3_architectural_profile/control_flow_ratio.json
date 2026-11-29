@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": "0.0%",
-      "cpp/NVDA/__init__.py": "24.2%",
-      "cpp/NVDA/braille.py": "27.1%",
+      "cpp/NVDA/__init__.py": "23.7%",
+      "cpp/NVDA/braille.py": "26.6%",
       "cpp/NVDA/contributors.txt": "0.0%",
       "cpp/NVDA/copying.txt": "0.0%",
-      "cpp/NVDA/core.py": "14.2%",
+      "cpp/NVDA/core.py": "13.6%",
       "cpp/NVDA/ensureuv.ps1": "18.1%",
-      "cpp/NVDA/espeak.py": "17.8%",
+      "cpp/NVDA/espeak.py": "17.5%",
       "cpp/NVDA/inProcess.cpp": "17.6%",
       "cpp/NVDA/nvdaControllerInternal.cpp": "0.0%",
       "cpp/NVDA/readme.md": "0.0%",
@@ -1450,9 +1450,9 @@
     "dart/flutter": {
       "dart/flutter/editable_text.dart": "20.9%",
       "dart/flutter/events.dart": "16.4%",
-      "dart/flutter/framework.dart": "10.3%",
+      "dart/flutter/framework.dart": "10.4%",
       "dart/flutter/navigator.dart": "12.7%",
-      "dart/flutter/object.dart": "16.8%",
+      "dart/flutter/object.dart": "16.9%",
       "dart/flutter/semantics.dart": "17.1%",
       "dart/flutter/theme_data.dart": "16.5%"
     },
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": "0.0%",
       "fortran/wrf/cleanCMake.sh": "18.3%",
-      "fortran/wrf/configure_reader.py": "30.0%",
+      "fortran/wrf/configure_reader.py": "27.8%",
       "fortran/wrf/gen_be_wrapper.ksh": "14.5%",
       "fortran/wrf/module_configure.F": "24.0%",
       "fortran/wrf/module_domain.F": "15.4%",
@@ -1696,7 +1696,7 @@
       "fortran/wrf/regtest_hwrf.csh": "28.7%",
       "fortran/wrf/regtest_nmmnest.csh": "28.5%",
       "fortran/wrf/run_convert_e2c.ksh": "7.1%",
-      "fortran/wrf/sourcetree.py": "24.9%",
+      "fortran/wrf/sourcetree.py": "24.4%",
       "fortran/wrf/wrf_timeseries.F": "15.9%"
     },
     "fortran/wrf_physics": {
@@ -1721,10 +1721,10 @@
       "fsharp/giraffe_web/Core.fs": "17.6%",
       "fsharp/giraffe_web/Csrf.fs": "1.3%",
       "fsharp/giraffe_web/DateTimeExtensions.fs": "0.0%",
-      "fsharp/giraffe_web/EndpointRouting.fs": "11.5%",
-      "fsharp/giraffe_web/FormatExpressions.fs": "9.3%",
+      "fsharp/giraffe_web/EndpointRouting.fs": "13.8%",
+      "fsharp/giraffe_web/FormatExpressions.fs": "10.3%",
       "fsharp/giraffe_web/Helpers.fs": "5.0%",
-      "fsharp/giraffe_web/HttpContextExtensions.fs": "8.6%",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "9.7%",
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "0.0%",
       "fsharp/giraffe_web/Json.fs": "0.0%",
       "fsharp/giraffe_web/Middleware.fs": "6.2%",
@@ -1778,7 +1778,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "1.1%",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "15.1%",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "2.3%",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "4.8%",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "7.1%",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": "12.7%"
     },
     "groovy/flutter_android_gradle": {
@@ -1841,7 +1841,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": "20.5%",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": "11.1%",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": "12.0%",
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": "14.3%",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": "16.7%",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": "14.5%",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": "9.8%",
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": "3.7%",
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": "19.8%",
       "javascript/react/ReactFlightServer.js": "21.1%",
       "javascript/react/ReactSymbols.js": "56.0%",
-      "javascript/react/build.js": "22.8%"
+      "javascript/react/build.js": "23.0%"
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": "17.5%"
@@ -2422,7 +2422,7 @@
       "javascript/threejs/GLTFLoader.js": "23.7%",
       "javascript/threejs/Matrix4.js": "6.7%",
       "javascript/threejs/Nodes.js": "97.9%",
-      "javascript/threejs/WebGLProgram.js": "36.1%",
+      "javascript/threejs/WebGLProgram.js": "36.2%",
       "javascript/threejs/WebGLRenderer.js": "31.2%"
     },
     "jcl": {
@@ -3210,7 +3210,7 @@
       "ocaml/janestreet_base/array_intf.ml": "0.0%",
       "ocaml/janestreet_base/array_permute.ml": "22.2%",
       "ocaml/janestreet_base/array_permute.mli": "0.0%",
-      "ocaml/janestreet_base/avltree.ml": "22.6%",
+      "ocaml/janestreet_base/avltree.ml": "23.7%",
       "ocaml/janestreet_base/avltree.mli": "0.0%",
       "ocaml/janestreet_base/backtrace.ml": "10.7%",
       "ocaml/janestreet_base/backtrace.mli": "0.0%",
@@ -3223,7 +3223,7 @@
       "ocaml/janestreet_base/blit.ml": "6.3%",
       "ocaml/janestreet_base/blit.mli": "0.0%",
       "ocaml/janestreet_base/blit_intf.ml": "0.0%",
-      "ocaml/janestreet_base/bool.ml": "10.0%",
+      "ocaml/janestreet_base/bool.ml": "14.0%",
       "ocaml/janestreet_base/bool.mli": "0.0%",
       "ocaml/janestreet_base/bool0.ml": "0.0%",
       "ocaml/janestreet_base/bool0.mli": "0.0%",
@@ -3567,32 +3567,32 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": "0.0%",
-      "python/airflow/dag.py": "10.7%",
-      "python/airflow/s3.py": "18.4%",
-      "python/airflow/scheduler_job_runner.py": "17.2%"
+      "python/airflow/dag.py": "10.0%",
+      "python/airflow/s3.py": "17.3%",
+      "python/airflow/scheduler_job_runner.py": "15.0%"
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": "0.0%",
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "5.1%",
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "4.7%",
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "7.9%",
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": "1.5%",
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "5.1%"
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "3.4%"
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": "0.0%",
-      "python/airflow_opsgenie_tests/test_opsgenie.py": "0.8%"
+      "python/airflow_opsgenie_tests/test_opsgenie.py": "0.0%"
     },
     "python/cython": {
       "python/cython/COPYING.txt": "0.0%",
       "python/cython/CodeGeneration.py": "0.0%",
       "python/cython/LICENSE.txt": "0.0%",
       "python/cython/MemoryView.pxd": "0.0%",
-      "python/cython/MemoryView.pyx": "21.3%",
-      "python/cython/Nodes.py": "33.2%"
+      "python/cython/MemoryView.pyx": "20.2%",
+      "python/cython/Nodes.py": "30.9%"
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": "2.2%",
-      "python/django_db_tests/test_utils.py": "1.7%"
+      "python/django_db_tests/test_utils.py": "0.8%"
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": "0.0%",
@@ -3602,7 +3602,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": "0.0%",
       "python/fastapi/fastapi/__main__.py": "0.0%",
-      "python/fastapi/fastapi/applications.py": "1.6%",
+      "python/fastapi/fastapi/applications.py": "1.4%",
       "python/fastapi/fastapi/background.py": "0.0%",
       "python/fastapi/fastapi/cli.py": "10.0%",
       "python/fastapi/fastapi/concurrency.py": "6.5%",
@@ -3611,17 +3611,17 @@
       "python/fastapi/fastapi/exception_handlers.py": "3.6%",
       "python/fastapi/fastapi/exceptions.py": "8.1%",
       "python/fastapi/fastapi/logger.py": "0.0%",
-      "python/fastapi/fastapi/param_functions.py": "0.5%",
-      "python/fastapi/fastapi/params.py": "3.9%",
+      "python/fastapi/fastapi/param_functions.py": "0.0%",
+      "python/fastapi/fastapi/params.py": "2.8%",
       "python/fastapi/fastapi/requests.py": "0.0%",
-      "python/fastapi/fastapi/responses.py": "17.0%",
-      "python/fastapi/fastapi/routing.py": "7.5%",
-      "python/fastapi/fastapi/sse.py": "14.0%",
+      "python/fastapi/fastapi/responses.py": "0.0%",
+      "python/fastapi/fastapi/routing.py": "7.2%",
+      "python/fastapi/fastapi/sse.py": "10.3%",
       "python/fastapi/fastapi/staticfiles.py": "0.0%",
       "python/fastapi/fastapi/templating.py": "0.0%",
       "python/fastapi/fastapi/testclient.py": "0.0%",
       "python/fastapi/fastapi/types.py": "0.0%",
-      "python/fastapi/fastapi/utils.py": "16.5%",
+      "python/fastapi/fastapi/utils.py": "14.7%",
       "python/fastapi/fastapi/websockets.py": "0.0%"
     },
     "python/fastapi/tests": {
@@ -3638,7 +3638,7 @@
       "python/fastapi/tests/test_additional_responses_router.py": "0.0%",
       "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": "0.0%",
       "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": "0.0%",
-      "python/fastapi/tests/test_ambiguous_params.py": "8.8%",
+      "python/fastapi/tests/test_ambiguous_params.py": "0.0%",
       "python/fastapi/tests/test_annotated.py": "0.0%",
       "python/fastapi/tests/test_application.py": "0.0%",
       "python/fastapi/tests/test_arbitrary_types.py": "0.0%",
@@ -3649,7 +3649,7 @@
       "python/fastapi/tests/test_custom_route_class.py": "1.0%",
       "python/fastapi/tests/test_custom_schema_fields.py": "0.0%",
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": "0.0%",
-      "python/fastapi/tests/test_datastructures.py": "4.3%",
+      "python/fastapi/tests/test_datastructures.py": "0.0%",
       "python/fastapi/tests/test_datetime_custom_encoder.py": "0.0%",
       "python/fastapi/tests/test_default_response_class.py": "0.0%",
       "python/fastapi/tests/test_default_response_class_router.py": "0.0%",
@@ -3663,7 +3663,7 @@
       "python/fastapi/tests/test_dependency_contextvars.py": "0.0%",
       "python/fastapi/tests/test_dependency_duplicates.py": "0.0%",
       "python/fastapi/tests/test_dependency_overrides.py": "0.0%",
-      "python/fastapi/tests/test_dependency_paramless.py": "7.7%",
+      "python/fastapi/tests/test_dependency_paramless.py": "3.8%",
       "python/fastapi/tests/test_dependency_partial.py": "0.0%",
       "python/fastapi/tests/test_dependency_pep695.py": "0.0%",
       "python/fastapi/tests/test_dependency_security_overrides.py": "0.0%",
@@ -3712,7 +3712,7 @@
       "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py": "0.0%",
       "python/fastapi/tests/test_openapi_query_parameter_extension.py": "0.0%",
       "python/fastapi/tests/test_openapi_route_extensions.py": "0.0%",
-      "python/fastapi/tests/test_openapi_schema_type.py": "5.6%",
+      "python/fastapi/tests/test_openapi_schema_type.py": "0.0%",
       "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": "0.0%",
       "python/fastapi/tests/test_openapi_servers.py": "0.0%",
       "python/fastapi/tests/test_operations_signatures.py": "11.1%",
@@ -3722,10 +3722,10 @@
       "python/fastapi/tests/test_param_in_path_and_dependency.py": "0.0%",
       "python/fastapi/tests/test_param_include_in_schema.py": "0.0%",
       "python/fastapi/tests/test_params_repr.py": "0.0%",
-      "python/fastapi/tests/test_path.py": "1.0%",
+      "python/fastapi/tests/test_path.py": "0.0%",
       "python/fastapi/tests/test_put_no_body.py": "0.0%",
       "python/fastapi/tests/test_pydantic_v1_error.py": "1.6%",
-      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": "5.1%",
+      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": "0.0%",
       "python/fastapi/tests/test_query.py": "0.0%",
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": "0.0%",
       "python/fastapi/tests/test_read_with_orm_mode.py": "0.0%",
@@ -3825,7 +3825,7 @@
       "python/fastapi/tests/test_validate_response_dataclass.py": "0.0%",
       "python/fastapi/tests/test_validation_error_context.py": "0.0%",
       "python/fastapi/tests/test_vibe.py": "0.0%",
-      "python/fastapi/tests/test_webhooks_security.py": "0.9%",
+      "python/fastapi/tests/test_webhooks_security.py": "0.0%",
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": "0.0%",
       "python/fastapi/tests/test_ws_dependencies.py": "0.0%",
       "python/fastapi/tests/test_ws_router.py": "1.1%",
@@ -3843,7 +3843,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "9.5%",
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "24.1%",
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "19.5%",
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "2.4%"
     },
     "python/micropython_usb_tls": {
@@ -3854,22 +3854,22 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": "0.0%",
       "python/numpy/__init__.py": "0.0%",
-      "python/numpy/_linalg.py": "25.3%",
-      "python/numpy/cfuncs.py": "17.7%",
-      "python/numpy/core.py": "26.8%",
-      "python/numpy/crackfortran.py": "37.9%",
+      "python/numpy/_linalg.py": "24.0%",
+      "python/numpy/cfuncs.py": "17.3%",
+      "python/numpy/core.py": "25.5%",
+      "python/numpy/crackfortran.py": "37.0%",
       "python/numpy/cversions.txt": "0.0%",
-      "python/numpy/func2subr.py": "37.5%",
-      "python/numpy/genapi.py": "16.9%",
+      "python/numpy/func2subr.py": "36.1%",
+      "python/numpy/genapi.py": "16.4%",
       "python/numpy/generate_numpy_api.py": "11.5%",
       "python/numpy/generate_ufunc_api.py": "8.1%",
-      "python/numpy/generate_umath.py": "5.8%",
+      "python/numpy/generate_umath.py": "5.5%",
       "python/numpy/generate_umath_doc.py": "5.3%",
       "python/numpy/lapack_litemodule.c": "4.7%",
       "python/numpy/numpy_api.py": "0.0%",
-      "python/numpy/symbolic.py": "37.2%",
-      "python/numpy/testutils.py": "26.5%",
-      "python/numpy/ufunc_docstrings.py": "3.6%",
+      "python/numpy/symbolic.py": "36.2%",
+      "python/numpy/testutils.py": "25.3%",
+      "python/numpy/ufunc_docstrings.py": "2.5%",
       "python/numpy/verify_c_api_version.py": "5.3%"
     },
     "python/opencv_dnn_conversion": {
@@ -3898,10 +3898,10 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "13.2%"
     },
     "python/twisted": {
-      "python/twisted/defer.py": "12.6%",
-      "python/twisted/http.py": "18.0%",
+      "python/twisted/defer.py": "12.3%",
+      "python/twisted/http.py": "17.8%",
       "python/twisted/reflect.py": "19.3%",
-      "python/twisted/transport.py": "13.4%"
+      "python/twisted/transport.py": "12.7%"
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": "0.0%",
@@ -4168,10 +4168,10 @@
       "scala/kafka/Kafka.scala": "14.7%",
       "scala/kafka/KafkaApis.scala": "21.5%",
       "scala/kafka/KafkaRaftManager.scala": "1.9%",
-      "scala/kafka/LogManager.scala": "16.6%",
-      "scala/kafka/Partition.scala": "18.6%",
+      "scala/kafka/LogManager.scala": "16.7%",
+      "scala/kafka/Partition.scala": "19.0%",
       "scala/kafka/ReplicaManager.scala": "17.8%",
-      "scala/kafka/SocketServer.scala": "13.6%"
+      "scala/kafka/SocketServer.scala": "13.7%"
     },
     "scheme": {
       "scheme/SOURCES.md": "0.0%"
@@ -4879,7 +4879,7 @@
       "typescript/playwright/connection.ts": "27.0%",
       "typescript/playwright/crConnection.ts": "19.9%",
       "typescript/playwright/dispatcher.ts": "20.4%",
-      "typescript/playwright/frames.ts": "25.6%",
+      "typescript/playwright/frames.ts": "25.8%",
       "typescript/playwright/protocol.ts": "18.2%"
     },
     "typescript/typescript_compiler": {
@@ -4897,8 +4897,8 @@
       "typescript/vscode/codeEditorWidget.ts": "16.2%",
       "typescript/vscode/eslint.config.js": "0.1%",
       "typescript/vscode/extHost.api.impl.ts": "15.4%",
-      "typescript/vscode/gulpfile.vscode.ts": "10.7%",
-      "typescript/vscode/instantiationService.ts": "21.7%",
+      "typescript/vscode/gulpfile.vscode.ts": "10.9%",
+      "typescript/vscode/instantiationService.ts": "22.0%",
       "typescript/vscode/ipc.ts": "19.8%",
       "typescript/vscode/lifecycle.ts": "14.6%",
       "typescript/vscode/package.json": "0.0%",

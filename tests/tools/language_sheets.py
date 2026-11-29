@@ -22,6 +22,13 @@ THE SIX STATS (each a pure function of a committed file; nothing is measured her
     Every number here is as the baseline holds it. The functions and imports figures are raw (before the
     disagreement ledgers are applied); graph_coverage_chart.py shows the ledger-validated ones.
 
+HOVER CARDS
+    In the matrix SVGs every cell (and the language name) opens a card on hover or keyboard focus: what the stat
+    measures, each number with its sample and unit, the method, the reference, the source file, the hand-written
+    note, and extra rows from the baselines (call-link levels, disagreement shapes, weakest keyword families,
+    failed Rosetta cells, answer-key fields). It is inline CSS, no script, so it works in a raw SVG on GitHub;
+    in an <img> or a blob page nothing hovers and the matrix reads from the drawing and each cell's <title>.
+
 HAND-WRITTEN PART
     docs/language_sheets/notes/<lang>.toml : context group, the "what was possible" block, per-stat notes.
     The generator refuses a method outside METHODS, and an `ensemble` or `llm-read` stat with no note.
@@ -39,6 +46,7 @@ import json
 import sys
 import tomllib
 from dataclasses import dataclass, field
+from functools import cache
 from html import escape
 from pathlib import Path
 
@@ -49,10 +57,18 @@ if str(TOOLS) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from svg_hover_cards import (  # noqa: E402,F401  (CARD_W and place_card are re-exported for the tests)
+    CARD_W,
+    Card,
+    HoverLayer,
+    place_card,
+)
+
 TESTS = REPO_ROOT / "tests"
 OUT_DIR = REPO_ROOT / "docs" / "language_sheets"
 NOTES_DIR = OUT_DIR / "notes"
 ROSETTA_SNAPSHOT = OUT_DIR / "rosetta_snapshot.json"
+COMPARISON_LEDGER = REPO_ROOT / "docs" / "self_scan" / "graph_comparison_ledger.json"
 
 STATS = ("detection", "functions", "calls", "imports", "keywords", "rosetta", "answer_key")
 STAT_TITLE = {
@@ -112,7 +128,9 @@ class Stat:
     reference: str = ""
     source: str = ""
     text: str = ""
-    extra: dict = field(default_factory=dict)  # keywords bins / rosetta counts
+    extra: dict = field(
+        default_factory=dict
+    )  # keywords bins / rosetta counts; `detail` = [(label, text)] rows for the hover card
 
 
 def chip_bin(pct: float) -> int:
@@ -126,6 +144,36 @@ def _read(path: Path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def _n(d: dict, key: str) -> int:
+    return int(d.get(key) or 0)
+
+
+@cache
+def _ledger_entries() -> tuple[dict, ...]:
+    """The live disagreement shapes between the engine and its references (docs/self_scan/graph_comparison_ledger.json)."""
+    data = _read(COMPARISON_LEDGER) or {}
+    return tuple(e for _k, e in sorted(data.get("entries", {}).items()) if e.get("still_reproduces"))
+
+
+def ledger_rows(lang: str, symbol_type: str, top: int = 5) -> list[tuple[str, str]]:
+    """The `top` biggest live disagreement shapes for one language and kind (call / import), as card rows.
+    Each says which side is off (the engine alone reports it, or only the reference does), how often, and whether a verdict is in."""
+    live = [e for e in _ledger_entries() if e.get("language") == lang and e.get("symbol_type") == symbol_type]
+    live.sort(key=lambda e: (-_n(e, "last_seen_count"), e.get("metric", "")))
+    rows = []
+    for i, e in enumerate(live[:top]):
+        side = "engine only" if e.get("agreeing_tools") == ["gitgalaxy"] else "reference only"
+        rows.append(
+            (
+                "Disagreements" if i == 0 else "",
+                f"{side}: {e['metric']} x{_n(e, 'last_seen_count'):,} ({e.get('status', '?')})",
+            )
+        )
+    if len(live) > top:
+        rows.append(("", f"+{len(live) - top} more shapes"))
+    return rows
+
+
 def detection_stats() -> dict[str, Stat]:
     data = _read(TESTS / "detection_accuracy_baseline.json") or {}
     out = {}
@@ -137,12 +185,44 @@ def detection_stats() -> dict[str, Stat]:
             method="corpus-label",
             reference="labelled language-crucible files",
             source="tests/detection_accuracy_baseline.json",
+            extra={
+                "detail": [
+                    (
+                        "Files",
+                        f"{_n(r, 'support'):,} labelled; {_n(r, 'predicted'):,} predicted as this language; {_n(r, 'correct'):,} of those right",
+                    ),
+                    (
+                        "Errors",
+                        f"{_n(r, 'support') - _n(r, 'correct'):,} files of this language missed; {_n(r, 'predicted') - _n(r, 'correct'):,} files wrongly claimed for it",
+                    ),
+                    (
+                        "Whole corpus",
+                        f"{_n(data, 'correct'):,} of {_n(data, 'scored'):,} scored files right across {len(data.get('languages', {}))} languages; {_n(data, 'refusals')} refusals",
+                    ),
+                ]
+            },
         )
     return out
 
 
 def _ratio(num: float, den: float) -> float | None:
     return round(100.0 * num / den, 1) if den > 0 else None
+
+
+def _function_detail(b: dict, corpus: str) -> list[tuple[str, str]]:
+    real, found = _n(b, "real_functions"), _n(b, "found_functions")
+    return [
+        (
+            "Functions",
+            f"{found:,} of {real:,} reference functions found; {real - found:,} missed; {_n(b, 'extra_functions'):,} found that the reference did not",
+        ),
+        ("Classes", f"{_n(b, 'found_classes'):,} of {_n(b, 'real_classes'):,} found; {_n(b, 'extra_classes'):,} extra"),
+        (
+            "Arguments",
+            f"{_n(b, 'args_exact_match'):,} of {_n(b, 'args_comparable'):,} comparable argument lists match exactly",
+        ),
+        ("Corpus", f"{_n(b, 'files_scanned'):,} files scanned; {corpus}"),
+    ]
 
 
 def functions_stats() -> dict[str, Stat]:
@@ -161,6 +241,7 @@ def functions_stats() -> dict[str, Stat]:
                 method="tree-sitter",
                 reference="tree-sitter functions on language-crucible",
                 source=f"tests/{path.name}",
+                extra={"detail": _function_detail(b, f"corpus {b.get('corpus_path', 'language-crucible')}")},
             )
     ast = _read(TESTS / "ast_accuracy_baseline.json")
     if ast:
@@ -179,13 +260,80 @@ def functions_stats() -> dict[str, Stat]:
             method="exact-parser",
             reference="Python ast on the stdlib corpus",
             source="tests/ast_accuracy_baseline.json",
+            extra={"detail": _function_detail(ast, f"stdlib corpus {ast.get('corpus_ref', '')}".strip())},
         )
     return out
+
+
+def _pct(v) -> str:
+    return "n/a" if v is None else f"{v:g}%"
+
+
+def _name_level_detail(raw: dict, c) -> list[tuple[str, str]]:
+    """Level 1: callee names against tree-sitter call nodes, from the raw baseline row and the validated cell."""
+    rows = [
+        (
+            "Callee names",
+            f"{_n(raw, 'tp'):,} calls matched; {_n(raw, 'fn'):,} missed; {_n(raw, 'fp'):,} extra; "
+            + f"{_n(raw, 'matched_functions'):,} functions compared; {_n(raw, 'parse_failures')} parse failures",
+        )
+    ]
+    if (c.raw_precision, c.raw_recall) != (c.precision, c.recall):
+        rows.append(
+            (
+                "Validated",
+                f"{_pct(c.precision)} precision / {_pct(c.recall)} recall after disagreement verdicts "
+                + f"(raw {_pct(c.raw_precision)} / {_pct(c.raw_recall)}); {c.open_shapes} shapes still without a verdict",
+            )
+        )
+    return rows
+
+
+def _resolution_detail(b: dict, c) -> list[tuple[str, str]]:
+    rows = [
+        (
+            "Resolution",
+            f"{_n(b, 'confident_judged'):,} confident links judged: {_pct(b.get('confident_precision_pct'))} land on the "
+            + f"reference's target; links the engine marks ambiguous: {_pct(b.get('ambiguous_precision_pct'))}",
+        ),
+        (
+            "Reference",
+            f"{c.reference}; {_n(b, 'pyan_edges'):,} edges. Recall {_pct(b.get('recall_pct'))} of all its edges, "
+            + f"{_pct(b.get('resolution_recall_pct'))} counting named calls only",
+        ),
+    ]
+    if b.get("confident_strict_precision_pct") is not None:
+        rows.append(
+            (
+                "Strict",
+                f"{_pct(b['confident_strict_precision_pct'])} precision counting links the reference resolves outside the repo "
+                + f"({_n(b, 'confident_external'):,}) as wrong; {_n(b, 'confident_unmapped'):,} links end where the reference has no function",
+            )
+        )
+    if b.get("confident_wrong_overload") is not None:
+        rows.append(
+            (
+                "Overloads",
+                f"{_n(b, 'confident_wrong_overload'):,} wrong-overload links; ignoring overloads precision "
+                + f"{_pct(b.get('confident_overload_blind_precision_pct'))}, recall {_pct(b.get('recall_overload_blind_pct'))}",
+            )
+        )
+    if b.get("recall_with_decorators_pct") is not None:
+        rows.append(
+            (
+                "More edge kinds",
+                f"recall {_pct(b['recall_with_decorators_pct'])} with decorator edges, {_pct(b.get('recall_all_kinds_pct'))} "
+                + f"with function-as-value edges too; {_n(b, 'decorator_judged'):,} decorator links judged "
+                + f"({_pct(b.get('decorator_precision_pct'))})",
+            )
+        )
+    return rows
 
 
 def calls_stats() -> dict[str, Stat]:
     import graph_coverage_chart as gcc
 
+    raw_calls = _read(TESTS / "call_graph_accuracy_baseline.json") or {}
     out = {}
     for lang, c in gcc.call_cells().items():  # level 1: callee names vs tree-sitter call nodes
         metrics = [(k, v) for k, v in (("precision", c.precision), ("recall", c.recall)) if v is not None]
@@ -197,6 +345,7 @@ def calls_stats() -> dict[str, Stat]:
                 method="tree-sitter",
                 reference="tree-sitter call nodes (which names a function calls)",
                 source="tests/call_graph_accuracy_baseline.json",
+                extra={"detail": [*_name_level_detail(raw_calls.get(lang, {}), c), *ledger_rows(lang, "call")]},
             )
     for lang, c in gcc.resolution_cells().items():  # level 2 wins: which definition a call reaches
         metrics = [(k, v) for k, v in (("precision", c.precision), ("recall", c.recall)) if v is not None]
@@ -206,6 +355,14 @@ def calls_stats() -> dict[str, Stat]:
                 if lang == "python"
                 else f"call_graph_resolution_{lang}_baseline.json"
             )
+            b = _read(TESTS / file) or {}
+            level1 = out.get(lang)
+            detail = _resolution_detail(b, c)
+            if level1 is not None:  # keep the name-level result beside it: both are measured
+                detail += [
+                    ("Also measured", "callee names vs tree-sitter call nodes, shown below"),
+                    *level1.extra["detail"],
+                ]
             out[lang] = Stat(
                 metrics=metrics,
                 n=c.n_recall,
@@ -213,8 +370,29 @@ def calls_stats() -> dict[str, Stat]:
                 method="analyser",
                 reference=c.reference,
                 source=f"tests/{file}",
+                extra={"detail": detail},
             )
     return out
+
+
+def _import_detail(r: dict, lang: str) -> list[tuple[str, str]]:
+    edges, fp, imports, fn = _n(r, "engine_edges"), _n(r, "fp"), _n(r, "imports"), _n(r, "fn")
+    rows = [
+        ("Import stmts", f"{imports - fn:,} of {imports:,} found by the engine; {fn:,} missed"),
+        ("Engine edges", f"{edges - fp:,} of {edges:,} real; {fp:,} not backed by an import statement"),
+        ("Corpus", f"{_n(r, 'files'):,} files in {r.get('repos', 'pinned repos')}"),
+    ]
+    if r.get("hub_overlap_at_10") is not None:
+        rho = r.get("hub_spearman")
+        rows.append(
+            (
+                "Hub files",
+                f"top-10 hubs overlap {100 * r['hub_overlap_at_10']:.0f}% with the parser graph"
+                + (f", rank correlation {rho:g}" if rho is not None else "")
+                + f", over {_n(r, 'hub_repos')} repos",
+            )
+        )
+    return [*rows, *ledger_rows(lang, "import")]
 
 
 def imports_stats() -> dict[str, Stat]:
@@ -230,6 +408,7 @@ def imports_stats() -> dict[str, Stat]:
                 method="tree-sitter",
                 reference=f"import statements in {r.get('repos', 'pinned repos')}",
                 source="tests/import_graph_accuracy_baseline.json",
+                extra={"detail": _import_detail(r, lang)},
             )
     return out
 
@@ -239,21 +418,57 @@ def kw_bin(score: float) -> int:
     return sum(score < edge for edge in KW_EDGES)
 
 
+def _planted_score(v) -> float | None:
+    """One planted-construct (SOP-004) result as a percent. Tolerant of the shape: a bare number (a fraction), a
+    {score} / {recall, precision} / {passed, total} object. Anything else is None (recorded but not quotable)."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return round(100 * v, 1) if v <= 1 else round(float(v), 1)
+    if isinstance(v, dict):
+        if isinstance(v.get("score"), (int, float)):
+            return _planted_score(v["score"])
+        if v.get("total"):
+            return round(100 * (v.get("passed") or 0) / v["total"], 1)
+        r, p = v.get("recall"), v.get("precision")
+        if isinstance(r, (int, float)) and isinstance(p, (int, float)):
+            return _planted_score(min(r, p))
+    return None
+
+
+def planted_scores(path: Path | None = None) -> dict[str, dict[str, float]]:
+    """{language: {family: percent}} from the baseline's top-level `planted` section (SOP-004 planted-construct tests).
+    The section only exists once those tests land, so its absence is an empty result, not an error."""
+    data = _read(path or TESTS / "family_validity_baseline.json") or {}
+    out: dict[str, dict[str, float]] = {}
+    section = data.get("planted")
+    for lang, fams in section.items() if isinstance(section, dict) else ():
+        for fam, v in fams.items() if isinstance(fams, dict) else ():
+            score = _planted_score(v)
+            if score is not None:
+                out.setdefault(lang, {})[fam] = score
+    return out
+
+
 def keywords_stats() -> dict[str, Stat]:
     import family_validity_chart as fvc
 
     families, languages, defined = fvc.engine_grid()
     cells, decoys = fvc.load_baseline(), fvc.load_decoys()
+    planted = planted_scores()
     out = {}
     for lang in languages:
         bins = [0, 0, 0, 0]
         scored = 0
+        weak = []
         for fam in families:
             cell = cells.get(lang, {}).get(fam.key)
             score = fvc.cell_score(cell) if cell else None
             if score is not None:
                 bins[kw_bin(score)] += 1
                 scored += 1
+                weak.append((score, fam.key, fvc.cell_side(cell), int(cell.get("n_oracle") or 0)))
+        weak.sort()
         n_defined = len(defined.get(lang, set()))
         gap_rows = [
             row
@@ -277,6 +492,17 @@ def keywords_stats() -> dict[str, Stat]:
                 "decoy_only": decoy_only,
                 "decoy_spec": decoy_spec,
                 "defined": n_defined,
+                "weakest": [
+                    {
+                        "family": key,
+                        "score": round(100 * score, 1),
+                        "side": side,
+                        "n": n,
+                        "planted": planted.get(lang, {}).get(key),
+                    }
+                    for score, key, side, n in weak[:5]
+                ],
+                "planted_families": len(planted.get(lang, {})),
             },
         )
     return out
@@ -294,7 +520,12 @@ def rosetta_stats() -> dict[str, Stat]:
             method="keyword-rosetta",
             reference=f"the 12-probe program, engine {snap['engine_commit'][:10]}",
             source="docs/language_sheets/rosetta_snapshot.json",
-            extra={"comparable": r["comparable"], "open": r["open"], "variation": r["variation"]},
+            extra={
+                "comparable": r["comparable"],
+                "open": r["open"],
+                "variation": r["variation"],
+                "open_cells": r.get("open_cells"),  # failed probe cells by name; None when the snapshot predates them
+            },
         )
     return out
 
@@ -310,6 +541,7 @@ def refresh_rosetta(bias_data: Path, out: Path = ROSETTA_SNAPSHOT) -> None:
     langs = {}
     for lang in d["languages"]:
         comparable = open_n = variation = 0
+        open_cells: list[str] = []
         for metric, values in d["metrics"].items():
             if metric in ungated or not isinstance(values.get(lang), (int, float)):
                 continue
@@ -317,10 +549,13 @@ def refresh_rosetta(bias_data: Path, out: Path = ROSETTA_SNAPSHOT) -> None:
             cat = cats.get(f"{metric}/{lang}")
             if cat in open_cats:
                 open_n += 1
+                open_cells.append(f"{metric} ({cat})")
             elif cat:
                 variation += 1
         if comparable:
             langs[lang] = {"comparable": comparable, "open": open_n, "variation": variation}
+            if open_cells:
+                langs[lang]["open_cells"] = sorted(open_cells)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         json.dumps(
@@ -383,6 +618,7 @@ def ground_truth_stats(ledger: Path = GROUND_TRUTH) -> dict[str, dict[str, Stat]
                 method="answer-key",
                 reference=f"answer key over {n_corpora} corpora, {programs} programs ({what}); weakest tier {weakest}",
                 source="tests/cobol_mainframe/ground_truth_ledger.json",
+                extra={"detail": [("Answer key", f"{tp:,} of {truth:,} {unit} matched; {got:,} reported ({what})")]},
             )
         }
     return out
@@ -760,7 +996,9 @@ def render_index(langs: list[str], stats: dict[str, dict[str, Stat]], notes: dic
         "a language's number says how it did against the best reference that exists for it, and the sheet says what that",
         "reference is. Modern languages are grouped by how many of the stats are measured, which says how much evidence",
         "exists and not how good the engine is; legacy and mainframe languages are kept together because most of their",
-        "evidence is a hand-built answer key. Generated by `tests/tools/language_sheets.py` from the committed baselines.",
+        "evidence is a hand-built answer key. Open a matrix image on its own (the raw SVG) and hover over or tab to a cell",
+        "for its card: what it measures, every number with its sample, the method, the reference and the source.",
+        "Generated by `tests/tools/language_sheets.py` from the committed baselines.",
         "",
         f"## Measured on {COVERAGE_MIN} or more of the {len(STATS)} stats ({len(well)} languages)",
         "",
@@ -806,6 +1044,180 @@ def render_index(langs: list[str], stats: dict[str, dict[str, Stat]], notes: dic
         "",
     ]
     return "\n".join(lines)
+
+
+# ----------------------------------------------------------------------------- hover cards
+#
+# Every matrix cell is a <g class="cell" tabindex="0"> holding a transparent hit rect, the cell's drawing and a plain
+# <title> (the fallback for a viewer that cannot hover). The rich card is a separate <g class="card"> emitted after all
+# the cells, so no later cell can paint over it (SVG has no z-index), and a CSS general-sibling rule per cell
+# (#cN:hover ~ #kN) shows it. No script, no :has(), nothing external: GitHub serves a raw SVG with a CSP that allows
+# inline style and no script. Shown inside <img> or a blob page nothing hovers, so the cell drawings carry the matrix.
+
+MEASURES = {
+    "detection": "How often the language detector gives a file of this language the right label (recall) and how often a file it labels this language really is (precision).",
+    "functions": "How many of the functions the reference parser finds the engine also finds (recall), and how many functions the engine reports are real (precision).",
+    "calls": "Whether the call links the engine draws agree with a reference: callee names against tree-sitter call nodes, or, where a compiler or analyser exists, the definition each call reaches.",
+    "imports": "Whether the engine's import graph matches the import statements a parser reads: how many statements it links (recall) and how many of its edges are real (precision).",
+    "keywords": "For each keyword family (branches, I/O, panics and so on), how well the language's rules find the constructs a parser labels, scored as the lower of recall and precision; families without a parser get decoy tests (comments, strings, word boundaries).",
+    "rosetta": "Whether the engine's metrics for the same 12-probe program written in this language land inside the expected band against the other languages.",
+    "answer_key": "How the engine's facts compare with a hand-built answer key drafted by a separately written reader and re-read by blind LLM reviewers (no human sign-off).",
+}
+NOT_MEASURED_WHY = {
+    "detection": "this language has no labelled files in the detection corpus (tests/detection_accuracy_baseline.json).",
+    "functions": "there is no tree-sitter accuracy baseline for this language (tests/tree_sitter_accuracy_baseline_<language>.json).",
+    "calls": "neither tree-sitter call nodes nor a compiler or analyser are registered as a reference for this language.",
+    "imports": "the import-graph baseline has no row for this language.",
+    "keywords": "no keyword family has a parser score or a decoy test for this language yet.",
+    "rosetta": "this language is not in the keyword-rosetta snapshot.",
+    "answer_key": "no hand-built answer key covers this language.",
+}
+
+
+def _result_rows(name: str, s: Stat) -> list[tuple[str, str]]:
+    return [
+        ("Result", cell_text(name, s)),
+        ("Sample", fmt_n(s) or "not recorded"),
+        ("Method", s.method),
+        ("Against", s.reference or "decoy tests only (no parser reference)"),
+        ("Source", s.source),
+    ]
+
+
+def _keyword_rows(s: Stat) -> list[tuple[str, str]]:
+    e = s.extra
+    bins = ", ".join(f"{lbl}: {c}" for lbl, c in zip(KW_LABELS, e["bins"], strict=True))
+    rows = [
+        ("Bins", f"{bins} ({e['scored']} families scored by a parser)"),
+        (
+            "Decoy only",
+            f"{e['decoy_only']} families checked only by decoy tests ({e['decoy_spec']} at the SOP-002 spec grade)",
+        ),
+        (
+            "Untested",
+            f"{max(e['defined'] - e['scored'] - e['decoy_only'], 0)} of {e['defined']} families with a rule have no test yet",
+        ),
+    ]
+    for i, w in enumerate(e.get("weakest", [])):
+        side = {"R": "recall, it misses constructs", "P": "precision, it fires where there is none"}[w["side"]]
+        text = f"{w['family']} {w['score']:g}% (weaker side {w['side']}: {side}; {w['n']:,} oracle functions)"
+        if w.get("planted") is not None:
+            text += f"; planted test {w['planted']:g}%"
+        rows.append(("Weakest 5" if i == 0 else "", text))
+    if e.get("planted_families"):
+        rows.append(("Planted tests", f"{e['planted_families']} families have a planted-construct (SOP-004) result"))
+    return rows
+
+
+def _rosetta_rows(s: Stat) -> list[tuple[str, str]]:
+    e = s.extra
+    passed = e["comparable"] - e["open"]
+    rows = [
+        (
+            "Cells",
+            f"{passed} of {e['comparable']} probe cells passed (in band, or out of band for an explained reason: {e['variation']}); {e['open']} failed",
+        )
+    ]
+    names = e.get("open_cells")
+    if e["open"] and names is None:
+        rows.append(
+            ("Failed", "names are not recorded in this snapshot; `language_sheets.py --refresh-rosetta` records them")
+        )
+    elif names:
+        rows.extend(("Failed" if i == 0 else "", n) for i, n in enumerate(names[:5]))
+        if len(names) > 5:
+            rows.append(("", f"+{len(names) - 5} more"))
+    return rows
+
+
+def _answer_key_rows(s: Stat) -> list[tuple[str, str]]:
+    e = s.extra
+    tiers = ", ".join(
+        f"{n:,} {t}" for t, n in sorted(e["tiers"].items(), key=lambda kv: TIER_ORDER.index(kv[0]), reverse=True) if n
+    )
+    rows = [("Tiers", f"{tiers} facts (weakest review behind each field, per corpus; {e['corpora']} corpora)")]
+    for i, r in enumerate(e["fields"][:5]):
+        by = "; differs by design, not counted" if r["by_design"] else ""
+        rows.append(
+            (
+                "Fields" if i == 0 else "",
+                f"{r['field']}: {r['tp']:,} of {r['truth']:,} matched, {r['got']:,} reported{by}",
+            )
+        )
+    if len(e["fields"]) > 5:
+        rows.append(("", f"+{len(e['fields']) - 5} more fields"))
+    sm = e.get("sample")
+    if sm:
+        rows.append(
+            (
+                "Re-read sample",
+                f"{sm['asked']:,} items asked, {sm['key_errors']} key errors as first drafted; key error at most "
+                + f"{100 * sm['upper_bound_95']:.1f}% at 95% (a sample bounds the error; it does not prove the rest)",
+            )
+        )
+    return rows
+
+
+def _detail_rows(s: Stat) -> list[tuple[str, str]]:
+    return s.extra.get("detail", [])
+
+
+_EXTRA_ROWS = {"keywords": _keyword_rows, "rosetta": _rosetta_rows, "answer_key": _answer_key_rows}
+
+
+def stat_card(name: str, lang: str, s: Stat | None, note: dict) -> Card:
+    """What one matrix cell says on hover: what the stat measures, every number with its sample, the method, the
+    reference, the source file and the hand-written note. A stat with no data says 'not measured' and why."""
+    title = f"{STAT_TITLE[name]} for {lang}"
+    rows = [("Measures", MEASURES[name])]
+    note_text = note.get("stat_notes", {}).get(name)
+    if s is None:
+        why = NOT_MEASURED_WHY[name]
+        rows += [("Result", "not measured"), ("Why", note_text or why[0].upper() + why[1:])]
+        best = note.get("ceiling", {}).get("best_method")
+        if best:
+            rows.append(("Best method", best))
+        return Card(title, rows)
+    rows += _result_rows(name, s) + _EXTRA_ROWS.get(name, _detail_rows)(s)
+    if note_text:
+        rows.append(("Note", note_text))
+    return Card(title, rows)
+
+
+CEILING_LABELS = (
+    ("parsers", "Parsers found"),
+    ("corpus", "Public corpus"),
+    ("reference_analyser", "Reference"),
+    ("best_method", "Best method"),
+    ("why", "Why"),
+    ("searched_on", "Searched on"),
+)
+
+
+def language_card(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> Card:
+    rows = [
+        ("Context", note.get("context", "unclassified")),
+        ("Measured", f"{coverage(lang, stats)} of {len(STATS)} stats (a count of what exists, not a grade)"),
+    ]
+    ceil = note.get("ceiling")
+    if ceil:
+        if ceil.get("status", "unconfirmed") == "unconfirmed":
+            rows.append(("Status", "unconfirmed: a draft until the search log is signed off"))
+        rows += [(label, ceil[key]) for key, label in CEILING_LABELS if ceil.get(key)]
+    else:
+        rows.append(("Possible", "no 'what was possible' note has been written for this language yet"))
+    return Card(lang, rows)
+
+
+def cell_title(name: str, lang: str, s: Stat | None, note: dict) -> str:
+    """The plain-text fallback: one line, no markup."""
+    if s is None:
+        why = note.get("stat_notes", {}).get(name) or NOT_MEASURED_WHY[name]
+        return f"{STAT_TITLE[name]}, {lang}: not measured. {why}"
+    bits = [f"{STAT_TITLE[name]}, {lang}: {cell_text(name, s)}", fmt_n(s), f"method {s.method}"]
+    if s.reference:
+        bits.append(f"against {s.reference}")
+    return "; ".join(b for b in bits if b) + f". Source {s.source}"
 
 
 # ----------------------------------------------------------------------------- matrix svg
@@ -860,11 +1272,101 @@ def _row_height(lang: str, stats: dict[str, dict[str, Stat]]) -> int:
     return ROW_KW if k and (k.extra["scored"] or k.extra["decoy_only"]) else ROW_PLAIN
 
 
-def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]]) -> str:
+HIT_COLS = ("lang", *STATS)
+
+
+def _not_measured(x: int, y: int) -> list[str]:
+    return [f'<text x="{x}" y="{y + 14}" font-size="11" fill="{GREY}">not measured</text>']
+
+
+def _cell_art(name: str, y: int, s: Stat | None) -> list[str]:
+    """The drawing of one stat cell: what the matrix shows with no hover at all."""
+    x = COLS[name]
+    if s is None or (name == "keywords" and not (s.extra["scored"] or s.extra["decoy_only"])):
+        return _not_measured(x, y)
+    if name in ("detection", "functions", "calls", "imports"):
+        return [*_chips(x, y, s), f'<text x="{x}" y="{y + 31}" font-size="10" fill="{GREY}">{escape(fmt_n(s))}</text>']
+    e = s.extra
+    if name == "keywords":
+        # One bar over every family the language has a rule for: the parser bins in colour, then the families only a
+        # decoy test has checked in the one grey (SOP-001 and SOP-002 alike), the rest empty. The gaps are what is untested.
+        total = max(e["defined"], e["scored"] + e["decoy_only"], 1)
+        out = [f'<rect x="{x}" y="{y + 3}" width="{COL_W}" height="9" fill="{TRACK}"/>']
+        out += _bar(x, y + 3, [*zip(e["bins"], KW_FILL, strict=True), (e["decoy_only"], DECOY_GREY)], total)
+        cx = float(x)  # each count sits under its own segment; a wide segment also names its range
+        for count, label in [*zip(e["bins"], KW_LABELS, strict=True), (e["decoy_only"], "decoy")]:
+            if not count:
+                continue
+            w = COL_W * count / total
+            if w >= 9:
+                out.append(
+                    f'<text x="{cx + w / 2:.1f}" y="{y + 22}" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">{count}</text>'
+                )
+            if w >= 40:
+                out.append(
+                    f'<text x="{cx + w / 2:.1f}" y="{y + 32}" font-size="9" fill="{GREY}" text-anchor="middle">{escape(label)}</text>'
+                )
+            cx += w
+        caption = f"{e['scored']} parser + {e['decoy_only']} decoy of {e['defined']} families"
+        out.append(f'<text x="{x}" y="{y + 44}" font-size="10" fill="{GREY}">{caption}</text>')
+        return out
+    if name == "rosetta":
+        passed = e["comparable"] - e["open"]
+        text = f"{passed} passed, {e['open']} failed" if e["open"] else f"{passed} of {e['comparable']} passed"
+        return [
+            *_bar(x, y + 3, [(passed, "#4f9be8"), (e["open"], FAIL)], e["comparable"]),
+            f'<text x="{x}" y="{y + 24}" font-size="10" fill="#c9d1d9">{text}</text>',
+        ]
+    tiers = e["tiers"]  # answer key
+    out = _chips(x, y, s)
+    out += _bar(
+        x,
+        y + 23,
+        [(tiers.get(t, 0), TIER_FILL[t]) for t in ("cross_verified", "llm_verified", "sample_verified", "draft")],
+        sum(tiers.values()),
+    )
+    out.append(
+        f'<text x="{x}" y="{y + 44}" font-size="10" fill="{GREY}">{s.n:,} facts, {len(e["fields"])} field{"" if len(e["fields"]) == 1 else "s"}</text>'
+    )
+    if e.get("sample"):
+        out.append(
+            f'<text x="{x}" y="{y + 56}" font-size="10" fill="{GREY}">sample: key error &lt;= {100 * e["sample"]["upper_bound_95"]:.1f}% (95%)</text>'
+        )
+    return out
+
+
+def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes: dict[str, dict] | None = None) -> str:
+    notes = notes or {}
     heights = [_row_height(lang, stats) for lang in rows]
-    height = TOP + sum(heights) + 8
+    edges = [COLS[c] - 4 for c in HIT_COLS] + [WIDTH - 4]  # each hit rect runs from its column's edge to the next one's
+    cells: list[str] = []
+    layer = HoverLayer()
+    y = TOP
+    for r, (lang, rh) in enumerate(zip(rows, heights, strict=True)):
+        note = notes.get(lang, {})
+        cells.append(f'<line x1="8" y1="{y - 4}" x2="{WIDTH - 8}" y2="{y - 4}" stroke="{TRACK}"/>')
+        for c, col in enumerate(HIT_COLS):
+            cid = f"{r}_{c}"
+            gap = 4 if c < len(HIT_COLS) - 1 else 0
+            hit = (float(edges[c]), float(y - 4), float(edges[c + 1] - edges[c] - gap), float(rh))
+            if col == "lang":
+                art = [
+                    f'<text x="{COLS["lang"]}" y="{y + 14}" font-size="13" fill="#f0efec" font-weight="600">{escape(lang)}</text>',
+                    f'<text x="{COLS["lang"]}" y="{y + 28}" font-size="10" fill="{GREY}">{coverage(lang, stats)} of {len(STATS)} stats</text>',
+                ]
+                card = language_card(lang, stats, note)
+                title = f"{lang}: {note.get('context', 'unclassified')}, {coverage(lang, stats)} of {len(STATS)} stats measured"
+            else:
+                s = stats[col].get(lang)
+                art, card, title = _cell_art(col, y, s), stat_card(col, lang, s, note), cell_title(col, lang, s, note)
+            cells.append(layer.cell(cid, title, hit, art, card))
+        y += rh
+    height, css, card_layer = layer.finish(
+        WIDTH, TOP + sum(heights) + 8
+    )  # a short matrix grows until its tallest card fits
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" font-family="Inter,system-ui,sans-serif" role="img" aria-label="Per-language evidence matrix">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" font-family="Inter,system-ui,sans-serif" role="group" aria-label="Per-language evidence matrix">',
+        f"<style>{css}</style>",
         f'<rect width="{WIDTH}" height="{height}" fill="#0f1117"/>',
     ]
     out.extend(
@@ -889,86 +1391,8 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]]) -> str
         out.append(f'<rect x="{tx}" y="31" width="10" height="10" rx="2" fill="{TIER_FILL[tier]}"/>')
         out.append(f'<text x="{tx + 14}" y="40" font-size="10.5" fill="#c9d1d9">{TIER_SHORT[tier]}</text>')
         tx += 58
-    y = TOP
-    for lang, rh in zip(rows, heights, strict=True):
-        out.append(f'<line x1="8" y1="{y - 4}" x2="{WIDTH - 8}" y2="{y - 4}" stroke="{TRACK}"/>')
-        out.append(
-            f'<text x="{COLS["lang"]}" y="{y + 14}" font-size="13" fill="#f0efec" font-weight="600">{escape(lang)}</text>'
-        )
-        out.append(
-            f'<text x="{COLS["lang"]}" y="{y + 28}" font-size="10" fill="{GREY}">{coverage(lang, stats)} of {len(STATS)} stats</text>'
-        )
-        for name in ("detection", "functions", "calls", "imports"):
-            s = stats[name].get(lang)
-            x = COLS[name]
-            if s is None:
-                out.append(f'<text x="{x}" y="{y + 14}" font-size="11" fill="{GREY}">not measured</text>')
-                continue
-            out += _chips(x, y, s)
-            out.append(f'<text x="{x}" y="{y + 31}" font-size="10" fill="{GREY}">{escape(fmt_n(s))}</text>')
-        s = stats["keywords"].get(lang)
-        x = COLS["keywords"]
-        if s is None or not (s.extra["scored"] or s.extra["decoy_only"]):
-            out.append(f'<text x="{x}" y="{y + 14}" font-size="11" fill="{GREY}">not measured</text>')
-        else:
-            # One bar over every family the language has a rule for: the parser bins in colour, then the families only a
-            # decoy test has checked in the one grey (SOP-001 and SOP-002 alike), the rest empty. The gaps are what is untested.
-            e = s.extra
-            total = max(e["defined"], e["scored"] + e["decoy_only"], 1)
-            out.append(f'<rect x="{x}" y="{y + 3}" width="{COL_W}" height="9" fill="{TRACK}"/>')
-            out += _bar(x, y + 3, [*zip(e["bins"], KW_FILL, strict=True), (e["decoy_only"], DECOY_GREY)], total)
-            cx = float(x)  # each count sits under its own segment; a wide segment also names its range
-            for count, label in [*zip(e["bins"], KW_LABELS, strict=True), (e["decoy_only"], "decoy")]:
-                if not count:
-                    continue
-                w = COL_W * count / total
-                if w >= 9:
-                    out.append(
-                        f'<text x="{cx + w / 2:.1f}" y="{y + 22}" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">{count}</text>'
-                    )
-                if w >= 40:
-                    out.append(
-                        f'<text x="{cx + w / 2:.1f}" y="{y + 32}" font-size="9" fill="{GREY}" text-anchor="middle">{escape(label)}</text>'
-                    )
-                cx += w
-            caption = f"{e['scored']} parser + {e['decoy_only']} decoy of {e['defined']} families"
-            out.append(f'<text x="{x}" y="{y + 44}" font-size="10" fill="{GREY}">{caption}</text>')
-        s = stats["rosetta"].get(lang)
-        x = COLS["rosetta"]
-        if s is None:
-            out.append(f'<text x="{x}" y="{y + 14}" font-size="11" fill="{GREY}">not measured</text>')
-        else:
-            e = s.extra
-            passed = e["comparable"] - e["open"]
-            out += _bar(x, y + 3, [(passed, "#4f9be8"), (e["open"], FAIL)], e["comparable"])
-            text = f"{passed} passed, {e['open']} failed" if e["open"] else f"{passed} of {e['comparable']} passed"
-            out.append(f'<text x="{x}" y="{y + 24}" font-size="10" fill="#c9d1d9">{text}</text>')
-        s = stats["answer_key"].get(lang)
-        x = COLS["answer_key"]
-        if s is None:
-            out.append(f'<text x="{x}" y="{y + 14}" font-size="11" fill="{GREY}">not measured</text>')
-        else:
-            e = s.extra
-            out += _chips(x, y, s)
-            tiers = e["tiers"]
-            total = sum(tiers.values())
-            out += _bar(
-                x,
-                y + 23,
-                [
-                    (tiers.get(t, 0), TIER_FILL[t])
-                    for t in ("cross_verified", "llm_verified", "sample_verified", "draft")
-                ],
-                total,
-            )
-            out.append(
-                f'<text x="{x}" y="{y + 44}" font-size="10" fill="{GREY}">{s.n:,} facts, {len(e["fields"])} field{"" if len(e["fields"]) == 1 else "s"}</text>'
-            )
-            if e.get("sample"):
-                out.append(
-                    f'<text x="{x}" y="{y + 56}" font-size="10" fill="{GREY}">sample: key error &lt;= {100 * e["sample"]["upper_bound_95"]:.1f}% (95%)</text>'
-                )
-        y += rh
+    out.extend(cells)
+    out.extend(card_layer)  # last layer: no cell paints over a shown card
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -984,9 +1408,9 @@ def build() -> tuple[dict[str, str], list[str]]:
     well, legacy, sparse = split_groups(langs, stats, notes)
     files = {
         "README.md": render_index(langs, stats, notes),
-        "matrix.svg": render_matrix_svg(well, stats),
-        "matrix_legacy.svg": render_matrix_svg(legacy, stats),
-        "matrix_sparse.svg": render_matrix_svg(sparse, stats),
+        "matrix.svg": render_matrix_svg(well, stats, notes),
+        "matrix_legacy.svg": render_matrix_svg(legacy, stats, notes),
+        "matrix_sparse.svg": render_matrix_svg(sparse, stats, notes),
     }
     for lang in langs:
         files[f"{lang}.md"] = render_sheet(lang, stats, notes.get(lang, {}))

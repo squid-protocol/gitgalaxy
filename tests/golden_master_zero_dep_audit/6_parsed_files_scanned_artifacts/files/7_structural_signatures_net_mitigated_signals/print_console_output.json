@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 0,
       "assembly/cosmopolitan/ape.S": 0,
-      "assembly/cosmopolitan/loader.c": 1,
+      "assembly/cosmopolitan/loader.c": 0,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
     },
@@ -3284,7 +3284,7 @@
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 0,
-      "php/laravel_core/BladeCompiler.php": 2,
+      "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
       "php/laravel_core/Facade.php": 0,
@@ -3908,7 +3908,7 @@
       "python/wtfpython/README.md": 0,
       "python/wtfpython/insert_ids.py": 0,
       "python/wtfpython/mixed_tabs_and_spaces.py": 1,
-      "python/wtfpython/notebook_generator.py": 1,
+      "python/wtfpython/notebook_generator.py": 0,
       "python/wtfpython/noxfile.py": 0
     },
     "r": {

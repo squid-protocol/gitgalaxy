@@ -33,7 +33,7 @@
         "btw": 0.0,
         "path": "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "score": 0.001,
-        "state_mutation": 99.986
+        "state_mutation": 99.9803
       }
     ],
     "fragile_dependency_chain": [

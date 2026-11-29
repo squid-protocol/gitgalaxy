@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 2,
+      "c/sqlite/lemon.c": 0,
       "c/sqlite/parse.y": 0
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 2,
-      "cobol/gnucobol_internals/fileio.c": 4,
-      "cobol/gnucobol_internals/numeric.c": 2,
+      "cobol/gnucobol_internals/codegen.c": 0,
+      "cobol/gnucobol_internals/fileio.c": 0,
+      "cobol/gnucobol_internals/numeric.c": 1,
       "cobol/gnucobol_internals/parser.y": 0,
       "cobol/gnucobol_internals/scanner.l": 0,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1448,12 +1448,12 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 3,
+      "dart/flutter/editable_text.dart": 2,
       "dart/flutter/events.dart": 55,
       "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 0,
       "dart/flutter/object.dart": 16,
-      "dart/flutter/semantics.dart": 36,
+      "dart/flutter/semantics.dart": 35,
       "dart/flutter/theme_data.dart": 0
     },
     "db2_sql": {
@@ -3277,13 +3277,13 @@
       "php/guzzle/Client.php": 0,
       "php/guzzle/CurlFactory.php": 0,
       "php/guzzle/CurlMultiHandler.php": 0,
-      "php/guzzle/Middleware.php": 3,
+      "php/guzzle/Middleware.php": 2,
       "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
       "php/guzzle/StreamHandler.php": 0
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 1,
+      "php/laravel_core/Application.php": 0,
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 1,
       "php/laravel_core/Container.php": 0,
@@ -3322,10 +3322,10 @@
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 3,
       "php/wordpress/formatting.php": 2,
-      "php/wordpress/functions.php": 7,
+      "php/wordpress/functions.php": 3,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
-      "php/wordpress/wp-login.php": 10,
+      "php/wordpress/wp-login.php": 0,
       "php/wordpress/wp-settings.php": 0
     },
     "plaintext": {
@@ -4087,7 +4087,7 @@
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 0,
       "rust/holylang/semantic.rs": 0,
-      "rust/holylang/transpiler.rs": 2
+      "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
@@ -4131,7 +4131,7 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
       "rust/wasmtime/wasmtime_instance.rs": 0,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 1,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
       "rust/wasmtime/wasmtime_isle_parser.rs": 0,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 57
     },
@@ -4541,7 +4541,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 1
+      "sql/baseline/schema.php": 0
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,
@@ -4840,7 +4840,7 @@
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
       "typescript/assemblyscript/builtins.ts": 0,
-      "typescript/assemblyscript/compiler.ts": 2,
+      "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 0
     },
@@ -5092,8 +5092,8 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 9,
       "zig/zig/InternPool.zig": 131,
-      "zig/zig/Sema.zig": 91,
-      "zig/zig/Type.zig": 60,
+      "zig/zig/Sema.zig": 86,
+      "zig/zig/Type.zig": 59,
       "zig/zig/Zcu.zig": 18,
       "zig/zig/main.zig": 4
     },
@@ -5104,7 +5104,7 @@
       "zig/zls/DocumentScope.zig": 4,
       "zig/zls/DocumentStore.zig": 3,
       "zig/zls/Server.zig": 0,
-      "zig/zls/analysis.zig": 10,
+      "zig/zls/analysis.zig": 5,
       "zig/zls/ast.zig": 3,
       "zig/zls/config_gen.zig": 0,
       "zig/zls/langref.html.in": 0,

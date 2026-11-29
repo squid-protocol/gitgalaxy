@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 107,
+      "c/sqlite/lemon.c": 102,
       "c/sqlite/parse.y": 1
     },
     "cobol": {
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 186,
+      "cobol/gnucobol_internals/codegen.c": 162,
       "cobol/gnucobol_internals/fileio.c": 121,
       "cobol/gnucobol_internals/numeric.c": 57,
       "cobol/gnucobol_internals/parser.y": 115,
@@ -1219,7 +1219,7 @@
       "cpp/godot/LICENSE.txt": 0,
       "cpp/godot/editor_node.cpp": 322,
       "cpp/godot/editor_node.h": 158,
-      "cpp/godot/gdscript_vm.cpp": 117,
+      "cpp/godot/gdscript_vm.cpp": 116,
       "cpp/godot/main.cpp": 46,
       "cpp/godot/main.h": 8,
       "cpp/godot/node.cpp": 260,
@@ -1228,7 +1228,7 @@
       "cpp/godot/object.h": 293,
       "cpp/godot/rendering_server_default.cpp": 14,
       "cpp/godot/rendering_server_default.h": 196,
-      "cpp/godot/variant.cpp": 520,
+      "cpp/godot/variant.cpp": 518,
       "cpp/godot/variant.h": 321
     },
     "cpp/mlir": {
@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 1,
       "groovy/spock/SpecParser.java": 2,
-      "groovy/spock/SpecRewriter.java": 6,
+      "groovy/spock/SpecRewriter.java": 5,
       "groovy/spock/SpockTransform.java": 1
     },
     "groovy/spock_core_groovy": {
@@ -2044,7 +2044,7 @@
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 0,
       "groovy/spock_smoke_specs/FeatureFiltering.groovy": 0,
       "groovy/spock_smoke_specs/FeatureMethods.groovy": 0,
-      "groovy/spock_smoke_specs/FinalFields.groovy": 13,
+      "groovy/spock_smoke_specs/FinalFields.groovy": 6,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 0,
       "groovy/spock_smoke_specs/GroovyCallChain.groovy": 0,
       "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": 0,
@@ -3626,7 +3626,7 @@
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/__init__.py": 0,
-      "python/fastapi/tests/main.py": 2,
+      "python/fastapi/tests/main.py": 1,
       "python/fastapi/tests/test_additional_properties.py": 0,
       "python/fastapi/tests/test_additional_properties_bool.py": 0,
       "python/fastapi/tests/test_additional_response_extra.py": 0,
@@ -3640,7 +3640,7 @@
       "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": 0,
       "python/fastapi/tests/test_ambiguous_params.py": 0,
       "python/fastapi/tests/test_annotated.py": 0,
-      "python/fastapi/tests/test_application.py": 1,
+      "python/fastapi/tests/test_application.py": 0,
       "python/fastapi/tests/test_arbitrary_types.py": 0,
       "python/fastapi/tests/test_callable_endpoint.py": 0,
       "python/fastapi/tests/test_compat.py": 0,
@@ -3726,7 +3726,7 @@
       "python/fastapi/tests/test_put_no_body.py": 0,
       "python/fastapi/tests/test_pydantic_v1_error.py": 0,
       "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": 0,
-      "python/fastapi/tests/test_query.py": 1,
+      "python/fastapi/tests/test_query.py": 0,
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": 0,
       "python/fastapi/tests/test_read_with_orm_mode.py": 0,
       "python/fastapi/tests/test_regex_deprecated_body.py": 0,
@@ -4085,9 +4085,9 @@
       "rust/holylang/compile.rs": 0,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 3,
-      "rust/holylang/semantic.rs": 1,
-      "rust/holylang/transpiler.rs": 1
+      "rust/holylang/parser.rs": 0,
+      "rust/holylang/semantic.rs": 0,
+      "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
@@ -4132,7 +4132,7 @@
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
       "rust/wasmtime/wasmtime_instance.rs": 1,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 2,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 0,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 4
     },
     "scala": {
@@ -4842,7 +4842,7 @@
       "typescript/assemblyscript/builtins.ts": 0,
       "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
-      "typescript/assemblyscript/parser.ts": 4
+      "typescript/assemblyscript/parser.ts": 0
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0
@@ -4885,10 +4885,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 331,
-      "typescript/typescript_compiler/emitter.ts": 15,
+      "typescript/typescript_compiler/checker.ts": 325,
+      "typescript/typescript_compiler/emitter.ts": 14,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 4,
+      "typescript/typescript_compiler/parser.ts": 3,
       "typescript/typescript_compiler/types.ts": 1262
     },
     "typescript/vscode": {

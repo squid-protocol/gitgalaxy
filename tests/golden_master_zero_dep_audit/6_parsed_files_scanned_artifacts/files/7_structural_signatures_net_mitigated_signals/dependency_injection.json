@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 1,
-      "java/springboot/SpringApplication.java": 6,
+      "java/springboot/SpringApplication.java": 5,
       "java/springboot/WebMvcAutoConfiguration.java": 27
     },
     "javascript": {
@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
-      "javascript/jquery/deferred.js": 16,
+      "javascript/jquery/deferred.js": 15,
       "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
     },
@@ -2407,11 +2407,11 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 1,
+      "javascript/react/ReactFiberBeginWork.js": 0,
       "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 4,
+      "javascript/react/ReactFlightServer.js": 2,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 4
+      "javascript/react/build.js": 3
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 2
@@ -2422,7 +2422,7 @@
       "javascript/threejs/GLTFLoader.js": 49,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 1,
+      "javascript/threejs/WebGLProgram.js": 0,
       "javascript/threejs/WebGLRenderer.js": 2
     },
     "jcl": {
@@ -2698,7 +2698,7 @@
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 2,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 0,
@@ -3284,9 +3284,9 @@
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 24,
-      "php/laravel_core/BladeCompiler.php": 14,
+      "php/laravel_core/BladeCompiler.php": 13,
       "php/laravel_core/Collection.php": 0,
-      "php/laravel_core/Container.php": 34,
+      "php/laravel_core/Container.php": 31,
       "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
@@ -3308,7 +3308,7 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": 6,
-      "php/symfony/ContainerBuilder.php": 14,
+      "php/symfony/ContainerBuilder.php": 13,
       "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 0,
       "php/symfony/Parser.php": 0,
@@ -3567,7 +3567,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 1,
+      "python/airflow/dag.py": 0,
       "python/airflow/s3.py": 0,
       "python/airflow/scheduler_job_runner.py": 0
     },
@@ -3638,7 +3638,7 @@
       "python/fastapi/tests/test_additional_responses_router.py": 0,
       "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": 0,
       "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": 0,
-      "python/fastapi/tests/test_ambiguous_params.py": 6,
+      "python/fastapi/tests/test_ambiguous_params.py": 4,
       "python/fastapi/tests/test_annotated.py": 0,
       "python/fastapi/tests/test_application.py": 0,
       "python/fastapi/tests/test_arbitrary_types.py": 0,
@@ -4879,7 +4879,7 @@
       "typescript/playwright/connection.ts": 4,
       "typescript/playwright/crConnection.ts": 6,
       "typescript/playwright/dispatcher.ts": 0,
-      "typescript/playwright/frames.ts": 7,
+      "typescript/playwright/frames.ts": 6,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
@@ -4895,12 +4895,12 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 61,
       "typescript/vscode/codeEditorWidget.ts": 4,
-      "typescript/vscode/eslint.config.js": 1,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 5,
       "typescript/vscode/gulpfile.vscode.ts": 7,
       "typescript/vscode/instantiationService.ts": 0,
       "typescript/vscode/ipc.ts": 5,
-      "typescript/vscode/lifecycle.ts": 3,
+      "typescript/vscode/lifecycle.ts": 1,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 0
     },

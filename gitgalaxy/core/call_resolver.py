@@ -67,6 +67,9 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 INIT_LIST_QUALIFIER = "<init>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
 C_STATIC_SHAPE = "static"
+# #9327: the `def_shape` of a C/C++ unit written `MACRO(arg) {` where the repo `#define` pastes `arg` into the symbol
+# (`TEST_IMPL(kill)` -> `run_test_kill`): named for `arg`, but no call of that name reaches it
+C_MACRO_NAMED_SHAPE = "macro"
 # #8161 (PR 5): the `def_shape` of a Kotlin extension function (`fun T.f()`: free, yet reached through a receiver) and a C# extension method
 EXTENSION_SHAPE = "extension"
 
@@ -1085,6 +1088,10 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
             if shape == "main_line":
                 # #7170: a COBOL main line is named after its program but entered at the
                 # program's start, never PERFORMed or called by that name: a caller, not a target.
+                continue
+            if shape == C_MACRO_NAMED_SHAPE:
+                # #9327: `TEST_IMPL(kill) {` is `run_test_kill`: libc's `kill(...)` is not a call of it, and a
+                # `kill` helper in the same file is not a recursion through it. A caller, never a target.
                 continue
             name = str(func.get("name") or "")
             leaf, prefix = _leaf(name)

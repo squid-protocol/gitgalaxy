@@ -534,13 +534,13 @@
       "c/cpython/dictobject.c": 87,
       "c/cpython/frameobject.c": 41,
       "c/cpython/gc.c": 60,
-      "c/cpython/object.c": 26,
-      "c/cpython/typeobject.c": 227
+      "c/cpython/object.c": 25,
+      "c/cpython/typeobject.c": 213
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
       "c/doom/README.TXT": 0,
-      "c/doom/d_main.c": 3,
+      "c/doom/d_main.c": 0,
       "c/doom/doomdef.h": 0,
       "c/doom/i_system.c": 0,
       "c/doom/m_fixed.c": 3,
@@ -549,7 +549,7 @@
       "c/doom/p_mobj.h": 0,
       "c/doom/r_bsp.c": 10,
       "c/doom/r_defs.h": 0,
-      "c/doom/w_wad.c": 4,
+      "c/doom/w_wad.c": 3,
       "c/doom/z_zone.c": 2
     },
     "c/freebsd_openpam": {
@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 19,
+      "c/sqlite/lemon.c": 17,
       "c/sqlite/parse.y": 209
     },
     "cobol": {
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 154,
+      "cobol/gnucobol_internals/codegen.c": 138,
       "cobol/gnucobol_internals/fileio.c": 233,
       "cobol/gnucobol_internals/numeric.c": 109,
       "cobol/gnucobol_internals/parser.y": 2279,
@@ -1228,7 +1228,7 @@
       "cpp/godot/object.h": 198,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 1,
-      "cpp/godot/variant.cpp": 4,
+      "cpp/godot/variant.cpp": 3,
       "cpp/godot/variant.h": 2
     },
     "cpp/mlir": {
@@ -1452,7 +1452,7 @@
       "dart/flutter/events.dart": 5,
       "dart/flutter/framework.dart": 0,
       "dart/flutter/navigator.dart": 0,
-      "dart/flutter/object.dart": 4,
+      "dart/flutter/object.dart": 1,
       "dart/flutter/semantics.dart": 78,
       "dart/flutter/theme_data.dart": 1
     },
@@ -1492,12 +1492,12 @@
       "dockerfile/moby/builder/dockerfile/copy.go": 2,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": 1,
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 1,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0,
@@ -1523,7 +1523,7 @@
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/remote.go": 4,
+      "dockerfile/moby/builder/remotecontext/remote.go": 0,
       "dockerfile/moby/builder/remotecontext/remote_test.go": 0,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 0,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 0
@@ -1756,7 +1756,7 @@
       "go/go_runtime_rand/rand.go": 31
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 1,
+      "go/kubernetes/csi_plugin.go": 0,
       "go/kubernetes/generic.go": 0,
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 0,
@@ -1812,7 +1812,7 @@
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0,
       "groovy/godot_android_gradle/java_app_build.gradle": 2,
       "groovy/godot_android_gradle/java_app_settings.gradle": 0,
-      "groovy/godot_android_gradle/java_editor_build.gradle": 1,
+      "groovy/godot_android_gradle/java_editor_build.gradle": 0,
       "groovy/godot_android_gradle/java_lib_build.gradle": 0,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 0,
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": 0,
@@ -1847,7 +1847,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 0,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 0,
-      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 1,
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 0,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": 0
     },
     "groovy/gradle_dsl_snippets": {
@@ -2043,7 +2043,7 @@
       "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": 0,
       "groovy/spock_smoke_specs/ExpectBlocks.groovy": 0,
       "groovy/spock_smoke_specs/FeatureFiltering.groovy": 0,
-      "groovy/spock_smoke_specs/FeatureMethods.groovy": 3,
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": 1,
       "groovy/spock_smoke_specs/FinalFields.groovy": 0,
       "groovy/spock_smoke_specs/FixtureMethods.groovy": 0,
       "groovy/spock_smoke_specs/GroovyCallChain.groovy": 0,
@@ -2397,7 +2397,7 @@
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 17,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
@@ -3321,11 +3321,11 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 13,
+      "php/wordpress/formatting.php": 10,
       "php/wordpress/functions.php": 9,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
-      "php/wordpress/wp-login.php": 1,
+      "php/wordpress/wp-login.php": 0,
       "php/wordpress/wp-settings.php": 0
     },
     "plaintext": {
@@ -4839,8 +4839,8 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 7,
-      "typescript/assemblyscript/builtins.ts": 674,
-      "typescript/assemblyscript/compiler.ts": 132,
+      "typescript/assemblyscript/builtins.ts": 61,
+      "typescript/assemblyscript/compiler.ts": 125,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 78
     },
@@ -4853,7 +4853,7 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 1
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 0
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 23,
@@ -4879,16 +4879,16 @@
       "typescript/playwright/connection.ts": 0,
       "typescript/playwright/crConnection.ts": 1,
       "typescript/playwright/dispatcher.ts": 1,
-      "typescript/playwright/frames.ts": 6,
+      "typescript/playwright/frames.ts": 4,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 163,
-      "typescript/typescript_compiler/checker.ts": 3623,
+      "typescript/typescript_compiler/checker.ts": 3618,
       "typescript/typescript_compiler/emitter.ts": 119,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 116,
+      "typescript/typescript_compiler/parser.ts": 110,
       "typescript/typescript_compiler/types.ts": 665
     },
     "typescript/vscode": {
@@ -4897,10 +4897,10 @@
       "typescript/vscode/codeEditorWidget.ts": 8,
       "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 26,
-      "typescript/vscode/gulpfile.vscode.ts": 1,
+      "typescript/vscode/gulpfile.vscode.ts": 0,
       "typescript/vscode/instantiationService.ts": 1,
-      "typescript/vscode/ipc.ts": 11,
-      "typescript/vscode/lifecycle.ts": 3,
+      "typescript/vscode/ipc.ts": 10,
+      "typescript/vscode/lifecycle.ts": 1,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 125
     },
@@ -5079,7 +5079,7 @@
       "zig/tigerbeetle/aof.zig": 1,
       "zig/tigerbeetle/build.zig": 0,
       "zig/tigerbeetle/build_multiversion.zig": 2,
-      "zig/tigerbeetle/cluster.zig": 3,
+      "zig/tigerbeetle/cluster.zig": 1,
       "zig/tigerbeetle/config.zig": 0,
       "zig/tigerbeetle/constants.zig": 0,
       "zig/tigerbeetle/copyhound.zig": 0,
@@ -5090,9 +5090,9 @@
       "zig/tigerbeetle/state_machine.zig": 0
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 2,
+      "zig/zig/Compilation.zig": 1,
       "zig/zig/InternPool.zig": 122,
-      "zig/zig/Sema.zig": 35,
+      "zig/zig/Sema.zig": 33,
       "zig/zig/Type.zig": 3,
       "zig/zig/Zcu.zig": 0,
       "zig/zig/main.zig": 1

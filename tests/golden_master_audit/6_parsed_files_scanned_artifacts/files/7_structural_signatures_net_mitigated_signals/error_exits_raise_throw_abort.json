@@ -1205,7 +1205,7 @@
       "cpp/NVDA/braille.py": 21,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 11,
+      "cpp/NVDA/core.py": 2,
       "cpp/NVDA/ensureuv.ps1": 5,
       "cpp/NVDA/espeak.py": 1,
       "cpp/NVDA/inProcess.cpp": 0,
@@ -1492,7 +1492,7 @@
       "dockerfile/moby/builder/dockerfile/copy.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy_windows.go": 1,
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0,
       "fortran/wrf/cleanCMake.sh": 4,
-      "fortran/wrf/configure_reader.py": 7,
+      "fortran/wrf/configure_reader.py": 6,
       "fortran/wrf/gen_be_wrapper.ksh": 0,
       "fortran/wrf/module_configure.F": 0,
       "fortran/wrf/module_domain.F": 0,
@@ -1744,11 +1744,11 @@
     },
     "go/core": {
       "go/core/PATENTS": 0,
-      "go/core/main.go": 3,
+      "go/core/main.go": 2,
       "go/core/mgc.go": 2,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 3,
-      "go/core/server.go": 16,
+      "go/core/server.go": 15,
       "go/core/syscall_linux.go": 1,
       "go/core/value.go": 145
     },
@@ -1810,7 +1810,7 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0,
-      "groovy/godot_android_gradle/java_app_build.gradle": 4,
+      "groovy/godot_android_gradle/java_app_build.gradle": 0,
       "groovy/godot_android_gradle/java_app_settings.gradle": 0,
       "groovy/godot_android_gradle/java_editor_build.gradle": 0,
       "groovy/godot_android_gradle/java_lib_build.gradle": 8,
@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 6,
+      "javascript/jquery/ajax.js": 5,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 1,
       "javascript/jquery/css.js": 0,
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 2,
       "javascript/react/ReactFiberBeginWork.js": 13,
       "javascript/react/ReactFiberWorkLoop.js": 12,
-      "javascript/react/ReactFlightServer.js": 52,
+      "javascript/react/ReactFlightServer.js": 40,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 11
     },
@@ -2715,7 +2715,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 4,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 0,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 0,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 0,
@@ -3321,8 +3321,8 @@
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 1,
-      "php/wordpress/functions.php": 23,
+      "php/wordpress/formatting.php": 0,
+      "php/wordpress/functions.php": 14,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 22,
@@ -3588,7 +3588,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 8,
-      "python/cython/Nodes.py": 15
+      "python/cython/Nodes.py": 8
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3659,7 +3659,7 @@
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": 1,
       "python/fastapi/tests/test_dependency_cache.py": 0,
       "python/fastapi/tests/test_dependency_class.py": 0,
-      "python/fastapi/tests/test_dependency_contextmanager.py": 40,
+      "python/fastapi/tests/test_dependency_contextmanager.py": 12,
       "python/fastapi/tests/test_dependency_contextvars.py": 0,
       "python/fastapi/tests/test_dependency_duplicates.py": 0,
       "python/fastapi/tests/test_dependency_overrides.py": 0,
@@ -3856,7 +3856,7 @@
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 30,
       "python/numpy/cfuncs.py": 0,
-      "python/numpy/core.py": 35,
+      "python/numpy/core.py": 30,
       "python/numpy/crackfortran.py": 11,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
@@ -3898,7 +3898,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 13,
+      "python/twisted/defer.py": 11,
       "python/twisted/http.py": 33,
       "python/twisted/reflect.py": 7,
       "python/twisted/transport.py": 10
@@ -4087,7 +4087,7 @@
       "rust/holylang/main.rs": 0,
       "rust/holylang/parser.rs": 7,
       "rust/holylang/semantic.rs": 13,
-      "rust/holylang/transpiler.rs": 12
+      "rust/holylang/transpiler.rs": 3
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
@@ -4165,7 +4165,7 @@
       "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": 0
     },
     "scala/kafka": {
-      "scala/kafka/Kafka.scala": 4,
+      "scala/kafka/Kafka.scala": 3,
       "scala/kafka/KafkaApis.scala": 7,
       "scala/kafka/KafkaRaftManager.scala": 1,
       "scala/kafka/LogManager.scala": 17,
@@ -4712,7 +4712,7 @@
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 1,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 2,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
-      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 5,
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 4,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 1,
@@ -4839,7 +4839,7 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
-      "typescript/assemblyscript/builtins.ts": 16,
+      "typescript/assemblyscript/builtins.ts": 15,
       "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 1
@@ -4885,7 +4885,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 4,
+      "typescript/typescript_compiler/checker.ts": 0,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,
@@ -4895,7 +4895,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 18,
       "typescript/vscode/codeEditorWidget.ts": 11,
-      "typescript/vscode/eslint.config.js": 1,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 8,
       "typescript/vscode/gulpfile.vscode.ts": 0,
       "typescript/vscode/instantiationService.ts": 8,
@@ -5092,7 +5092,7 @@
     "zig/zig": {
       "zig/zig/Compilation.zig": 51,
       "zig/zig/InternPool.zig": 131,
-      "zig/zig/Sema.zig": 258,
+      "zig/zig/Sema.zig": 249,
       "zig/zig/Type.zig": 129,
       "zig/zig/Zcu.zig": 49,
       "zig/zig/main.zig": 14

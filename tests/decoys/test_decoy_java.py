@@ -60,7 +60,7 @@ COMMENT_FORMS: dict[str, str] = {
 STRING_LEADS = ['String u = "http://x";', 'String u = "a \\" b";', 'String u = """\n http://x\n """;']
 
 # G6: the string-literal keyword counts for every family whose rule is not line-anchored (`import` is).
-STRING_COUNTS: dict[str, bool] = {"api": True, "explicit_casts": True, "import": False}
+STRING_COUNTS: dict[str, bool] = {"api": False, "explicit_casts": False, "import": False}
 
 BOUNDARY_DECOYS: list[tuple[str, str]] = (
     [
@@ -185,7 +185,7 @@ def test_java_positive_control_and_comment_forms(family: str, snippet: str):
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(FAMILIES.items()))
 def test_java_string_literal_behaviour(family: str, snippet: str):
-    """G6: today a keyword inside a string literal counts for the families whose rule is not line-anchored (#2535)."""
+    """G6: a keyword inside a string literal does not count for any family (the `outside_literals` default)."""
     counted = _hits(family, f'x = "{snippet}";\n') >= 1
     assert counted is STRING_COUNTS[family]
 

@@ -143,13 +143,14 @@ def test_detector_silencer_region():
     opt_detector = StructuralExtractor("c", MOCK_LANG_DEFS)
     code = (
         "void safe_wrapper() {\n"
-        "    // Using strncpy for safety instead of strcpy\n"
+        "    strcpy(dest, src);\n"
         "    strncpy(dest, src, sizeof(dest));\n"
         "}\n"
     )
 
     result = opt_detector.splice(code, "")
-    # The raw string "strcpy" is inside "strncpy", so both trigger in a naive regex.
+    # The danger (strcpy) and the silencer (strncpy) sit in code: a name in a comment is not a hit
+    # (the `outside_literals` default masks comments and strings; this test hands splice raw code).
     # The spatial math tallies the mitigation; the recorded count stays the raw hit
     # (#2813) and the score layer nets it out through weighted_count().
     assert result["equations"]["high_risk_execution"] == 1, "Recorded count must stay the raw hit (#2813)"

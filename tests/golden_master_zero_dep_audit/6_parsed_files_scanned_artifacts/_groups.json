@@ -1590,7 +1590,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "87.23%",
-        "Tech Debt Exposure": "37.05%",
+        "Tech Debt Exposure": "37.02%",
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
@@ -2852,7 +2852,7 @@
         "Instability Exposure": "33.33%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "58.32%",
-        "Tech Debt Exposure": "27.88%",
+        "Tech Debt Exposure": "27.86%",
         "Testing Exposure": "40.41%",
         "Volatility Exposure": "0.0%"
       },
@@ -2891,7 +2891,7 @@
         "Instability Exposure": "40.62%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "43.67%",
-        "Tech Debt Exposure": "32.49%",
+        "Tech Debt Exposure": "32.04%",
         "Testing Exposure": "55.29%",
         "Volatility Exposure": "0.0%"
       },
@@ -2938,7 +2938,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "55.49%",
-        "Tech Debt Exposure": "48.86%",
+        "Tech Debt Exposure": "48.79%",
         "Testing Exposure": "35.3%",
         "Volatility Exposure": "0.0%"
       },
@@ -3830,7 +3830,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "85.52%",
-        "Tech Debt Exposure": "37.45%",
+        "Tech Debt Exposure": "36.99%",
         "Testing Exposure": "13.53%",
         "Volatility Exposure": "0.0%"
       },
@@ -5480,7 +5480,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "74.9%",
-        "Tech Debt Exposure": "58.11%",
+        "Tech Debt Exposure": "42.55%",
         "Testing Exposure": "60.61%",
         "Volatility Exposure": "0.0%"
       },
@@ -5555,7 +5555,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "14.05%",
-        "Tech Debt Exposure": "88.95%",
+        "Tech Debt Exposure": "88.82%",
         "Testing Exposure": "2.32%",
         "Volatility Exposure": "0.0%"
       },
@@ -6949,7 +6949,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "67.89%",
-        "Tech Debt Exposure": "31.62%",
+        "Tech Debt Exposure": "28.84%",
         "Testing Exposure": "54.15%",
         "Volatility Exposure": "0.0%"
       },
@@ -9461,7 +9461,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "99.97%",
-        "Tech Debt Exposure": "67.16%",
+        "Tech Debt Exposure": "65.42%",
         "Testing Exposure": "35.35%",
         "Volatility Exposure": "0.0%"
       },
@@ -9496,7 +9496,7 @@
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "87.48%",
-        "Tech Debt Exposure": "82.43%",
+        "Tech Debt Exposure": "82.12%",
         "Testing Exposure": "70.0%",
         "Volatility Exposure": "0.0%"
       },
@@ -10504,7 +10504,7 @@
         "Instability Exposure": "37.5%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "75.0%",
-        "Tech Debt Exposure": "36.29%",
+        "Tech Debt Exposure": "36.05%",
         "Testing Exposure": "60.0%",
         "Volatility Exposure": "0.0%"
       },
@@ -11081,7 +11081,7 @@
         "Instability Exposure": "44.74%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "73.51%",
-        "Tech Debt Exposure": "14.42%",
+        "Tech Debt Exposure": "14.38%",
         "Testing Exposure": "42.97%",
         "Volatility Exposure": "0.0%"
       },
@@ -11326,7 +11326,7 @@
         "Instability Exposure": "41.67%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "68.44%",
-        "Tech Debt Exposure": "26.6%",
+        "Tech Debt Exposure": "8.48%",
         "Testing Exposure": "14.88%",
         "Volatility Exposure": "0.0%"
       },
@@ -11944,7 +11944,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "52.51%",
-        "Tech Debt Exposure": "52.23%",
+        "Tech Debt Exposure": "15.41%",
         "Testing Exposure": "35.62%",
         "Volatility Exposure": "0.0%"
       },
@@ -14749,7 +14749,7 @@
         "Instability Exposure": "31.82%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "45.41%",
-        "Tech Debt Exposure": "41.92%",
+        "Tech Debt Exposure": "39.63%",
         "Testing Exposure": "36.78%",
         "Volatility Exposure": "0.0%"
       },
@@ -14823,7 +14823,7 @@
         "Instability Exposure": "40.91%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "58.91%",
-        "Tech Debt Exposure": "49.78%",
+        "Tech Debt Exposure": "49.75%",
         "Testing Exposure": "58.39%",
         "Volatility Exposure": "0.0%"
       },
@@ -15736,7 +15736,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "41.04%",
-        "Tech Debt Exposure": "45.63%",
+        "Tech Debt Exposure": "44.92%",
         "Testing Exposure": "41.23%",
         "Volatility Exposure": "0.0%"
       },
@@ -15816,7 +15816,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "54.72%",
-        "Tech Debt Exposure": "11.8%",
+        "Tech Debt Exposure": "11.59%",
         "Testing Exposure": "15.45%",
         "Volatility Exposure": "0.0%"
       },

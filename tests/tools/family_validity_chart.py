@@ -103,6 +103,12 @@ def decoy_tier(dec: dict) -> tuple[str, float]:
     return DECOY_TIERS.get(dec.get("protocol", ""), ("untiered", 0.0))
 
 
+def decoy_gate_pct(dec: dict) -> int | None:
+    """Percent of the decoy test's gates that passed (comment forms, word boundary, string then comment); None when no gate ran."""
+    run = [dec[key] for key, _ in _GATES if dec.get(key) is not None]
+    return round(100 * sum(g == "pass" for g in run) / len(run)) if run else None
+
+
 def decoy_fill(dec: dict) -> str:
     """The cell colour of a decoy-only cell: the grey for grade 0, tinting toward the parser blue as the tier's grade rises."""
     return _blend(DECOY_GREY, PARSER_BLUE, decoy_tier(dec)[1])
@@ -372,8 +378,13 @@ def render_summary_svg(
                 p.append(
                     f'<rect x="{x0}" y="{y}" width="{cw}" height="{ch}" fill="{decoy_fill(dec)}" fill-opacity="0.55"><title>{escape(_decoy_tip(lang, fam.key, dec))}</title></rect>'
                 )
-                tier = dec.get("protocol", "")[-4:-3] if dec.get("protocol", "").startswith("SOP-") else ""
-                p.append(f'<text class="numd" x="{x0 + cw / 2}" y="{y + 13}">{tier or "D"}</text>')
+                pct = (
+                    decoy_gate_pct(dec) if decoy_tier(dec)[0] == "spec-grade" else None
+                )  # tier 1 is too light to quote: blank
+                if pct is not None:
+                    p.append(
+                        f'<text class="{"numd" if cw >= 40 else "sided"}" x="{x0 + cw / 2}" y="{y + 13}">{pct}</text>'
+                    )
             elif state == "untested" and i < n_parser:
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{MIDDLE DOT}</text>')
         y += ch + cgap
@@ -381,7 +392,7 @@ def render_summary_svg(
     key_lines = (
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
-        "Grey cell, 1 or 2 = a decoy test only, by tier (1 = SOP-001 first-pass, 2 = SOP-002 spec-grade); no score. Narrow columns at the right: languages with a decoy test only.",
+        "Grey cell = a decoy test only. A number is the % of its checks passed (SOP-002 spec-grade tests only); blank = SOP-001 first-pass, too light to quote. Narrow columns at the right: languages with a decoy test only.",
         "Draft = the family's contract is a draft.",
     )
     for k, line in enumerate(key_lines):
@@ -450,7 +461,7 @@ def _decoy_tip(lang: str, rule: str, dec: dict) -> str:
     gates = "; ".join(f"{name} {dec[key]}" for key, name in _GATES if dec.get(key) is not None)
     return (
         f"{lang} / {rule}: decoy test ({label}) with '{dec['keyword']}': in a comment {comment}; in a string literal {strings}; "
-        f"gates run: {gates}; no parser result yet"
+        f"gates run: {gates} ({decoy_gate_pct(dec)}% passed); no parser result yet"
     )
 
 

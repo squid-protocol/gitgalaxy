@@ -3,7 +3,7 @@
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1).
 Covers only the code-stream families that had a rule in kotlin.py but no decoy row
 in tests/family_validity_baseline.json: api, explicit_casts, immutability_locks, listeners.
-Kotlin block comments NEST (kotlinlang grammar), so the nested form is tested against the spec: it leaks today (#9423, xfail strict).
+Kotlin block comments NEST (kotlinlang grammar), so the nested form is tested against the spec (#9423).
 Every check runs through the real Prism.split_streams() + StructuralExtractor.splice()
 pipeline. Known engine leaks are locked as xfail(strict=True) with their issue.
 """
@@ -237,14 +237,13 @@ def test_kotlin_code_after_a_closed_block_comment_counts(family: str):
 
 @pytest.mark.parametrize(
     "family",
-    [pytest.param(f, marks=_xfail(9423)) for f in sorted(FAMILIES)],
-    ids=sorted(FAMILIES),
+    sorted(FAMILIES),
 )
 def test_kotlin_nested_block_comment_hides_the_snippet(family: str):
     """Kotlin block comments NEST (kotlinlang grammar): `/* a /* b */ ... */` stays one comment to the last closer.
 
-    Today kotlin is a flat `standard_block` family, so the first `*/` closes the comment and the
-    commented snippet leaks (#9423). Both the single-line and the multi-line nested forms leak.
+    Kotlin is the `recursive_block` family (#9423), so the first `*/` does not close the comment.
+    Both the single-line and the multi-line nested forms hide the snippet.
     """
     snippet = FAMILIES[family]
     assert _hits(family, f"/* a /* b */\n{snippet}\n*/\n") == 0

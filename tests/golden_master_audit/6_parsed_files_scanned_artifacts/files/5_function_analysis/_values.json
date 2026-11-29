@@ -617038,8 +617038,8 @@
       ],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": [
         {
-          "Control Flow Branches": 32,
-          "Control Flow Ratio": "50.0%",
+          "Control Flow Branches": 31,
+          "Control Flow Ratio": "49.2%",
           "End Line": 485,
           "Function Name": "ReadOutput",
           "Has Header Comment": 1,
@@ -617049,7 +617049,7 @@
           "Lines of Code (LOC)": 185,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 301,
-          "Structural Impact": 42.2
+          "Structural Impact": 41.2
         },
         {
           "Control Flow Branches": 32,

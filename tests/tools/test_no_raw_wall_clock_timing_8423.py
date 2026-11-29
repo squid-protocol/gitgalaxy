@@ -44,6 +44,11 @@ WALL_CLOCK_OFFENDERS: frozenset[str] = frozenset()
 # Tests where a wall clock is the right instrument, each with the reason. Not a backlog: a new entry needs a
 # reason that CPU time of the calling thread cannot measure the thing.
 WALL_CLOCK_ALLOWED: dict[str, str] = {
+    "tests/planted/test_planted_python.py": (
+        "SOP-004 case sets: the file holds snippets of Python source for the `time_date_logic` and `thread_sleeps` families as "
+        "string data, and those snippets contain the text `time.time()` / `time.perf_counter()`; they are parsed and counted, "
+        "never executed or timed, so there is no elapsed time to measure with a CPU clock"
+    ),
     "tests/security_auditing/test_redos_poison.py": (
         "a supervisor watching spawned worker processes for a hang or a stall: the work runs in other processes, "
         "so the parent's CPU time says nothing about it, and the 10 s / 120 s limits sit far above any honest run"

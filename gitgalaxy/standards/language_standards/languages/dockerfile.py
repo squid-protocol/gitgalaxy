@@ -322,7 +322,7 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # Bypassing package manager tests/audits or using logical OR to ignore failures (`|| true`).
         "test_skip": re.compile(
-            r"\|\|[ \t]*true\b|\b(?:skipTests|Dmaven\.test\.skip=true)\b|(?<![\w-])(?:--passWithNoTests|--no-audit)\b",
+            r"\|\|[ \t]*true\b|(?:(?<!\w)-D|\b)skipTests\b|\bDmaven\.test\.skip=true\b|(?<![\w-])(?:--passWithNoTests|--no-audit)\b",
             re.I,
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Dockerfile Specifics) ---

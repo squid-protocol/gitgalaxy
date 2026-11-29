@@ -44,7 +44,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import textwrap
 import tomllib
 from dataclasses import dataclass, field
 from functools import cache
@@ -57,6 +56,13 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+from svg_hover_cards import (  # noqa: E402,F401  (CARD_W and place_card are re-exported for the tests)
+    CARD_W,
+    Card,
+    HoverLayer,
+    place_card,
+)
 
 TESTS = REPO_ROOT / "tests"
 OUT_DIR = REPO_ROOT / "docs" / "language_sheets"
@@ -1048,16 +1054,6 @@ def render_index(langs: list[str], stats: dict[str, dict[str, Stat]], notes: dic
 # (#cN:hover ~ #kN) shows it. No script, no :has(), nothing external: GitHub serves a raw SVG with a CSP that allows
 # inline style and no script. Shown inside <img> or a blob page nothing hovers, so the cell drawings carry the matrix.
 
-CARD_W = 400
-CARD_PAD = 10
-CARD_LABEL_W = 88
-CARD_CHARS = 52  # value column width in characters at font-size 10.5; conservative for a wide fallback font
-CARD_TITLE_CHARS = 42
-CARD_LINE = 13.5
-CARD_GAP = 3.5
-CARD_FILL = "#161b22"
-CARD_EDGE = "#4f9be8"
-
 MEASURES = {
     "detection": "How often the language detector gives a file of this language the right label (recall) and how often a file it labels this language really is (precision).",
     "functions": "How many of the functions the reference parser finds the engine also finds (recall), and how many functions the engine reports are real (precision).",
@@ -1076,57 +1072,6 @@ NOT_MEASURED_WHY = {
     "rosetta": "this language is not in the keyword-rosetta snapshot.",
     "answer_key": "no hand-built answer key covers this language.",
 }
-
-
-@dataclass
-class Card:
-    title: str
-    rows: list[tuple[str, str]] = field(default_factory=list)  # (label, text); an empty label continues the row above
-
-
-def _wrap(text: str, chars: int) -> list[str]:
-    return textwrap.wrap(text, width=chars, break_long_words=True, break_on_hyphens=False) or [""]
-
-
-def card_layout(card: Card) -> tuple[list[tuple[float, float, str, str, str]], float]:
-    """([(x, y, kind, fill, text)] relative to the card's top-left, height). kind is title / label / value."""
-    items: list[tuple[float, float, str, str, str]] = []
-    y = float(CARD_PAD)
-    for line in _wrap(card.title, CARD_TITLE_CHARS):
-        items.append((CARD_PAD, y + 12, "title", "#f0efec", line))
-        y += 16
-    y += 3
-    for label, text in card.rows:
-        lines = _wrap(text, CARD_CHARS)
-        if label:
-            items.append((CARD_PAD, y + 10, "label", GREY, label))
-        for i, line in enumerate(lines):
-            items.append((CARD_PAD + CARD_LABEL_W, y + 10 + i * CARD_LINE, "value", "#c9d1d9", line))
-        y += len(lines) * CARD_LINE + CARD_GAP
-    return items, y + CARD_PAD - CARD_GAP
-
-
-def _card_svg(cid: str, card: Card, x: float, y: float, h: float) -> str:
-    """One card as a group moved to (x, y); the look is in the inline stylesheet (CARD_CSS), which keeps it small."""
-    items, _ = card_layout(card)
-    out = [
-        f'<g class="card" id="{cid}" transform="translate({x:.0f} {y:.0f})"><rect width="{CARD_W}" height="{h:.0f}" rx="7"/>'
-    ]
-    out.extend(
-        f'<text class="{kind[0]}" x="{dx:g}" y="{dy:g}">{escape(text, quote=False)}</text>'
-        for dx, dy, kind, _fill, text in items
-    )
-    out.append("</g>")
-    return "".join(out)
-
-
-def place_card(hit: tuple[float, float, float, float], h: float, width: int, height: float) -> tuple[float, float]:
-    """Top-left of a card for the hit rect (x, y, w, h): below the cell, flipped above near the bottom, shifted left to
-    the cell's right edge near the right, and clamped so it is always inside the viewBox."""
-    hx, hy, hw, hh = hit
-    x = hx if hx + CARD_W <= width - 4 else hx + hw - CARD_W
-    y = hy + hh if hy + hh + h <= height - 4 else hy - h
-    return max(4.0, min(x, width - 4 - CARD_W)), max(4.0, min(y, height - 4 - h))
 
 
 def _result_rows(name: str, s: Stat) -> list[tuple[str, str]]:
@@ -1328,14 +1273,6 @@ def _row_height(lang: str, stats: dict[str, dict[str, Stat]]) -> int:
 
 
 HIT_COLS = ("lang", *STATS)
-CARD_CSS = (
-    ".cell{outline:none}.cell .hit{fill:#fff;fill-opacity:0}"
-    ".cell:hover .hit,.cell:focus .hit{fill-opacity:.07}.cell:focus .hit{stroke:#4f9be8;stroke-width:1.5}"
-    ".card{display:none;pointer-events:none}"
-    f".card rect{{fill:{CARD_FILL};stroke:{CARD_EDGE}}}"
-    ".card text{font-size:10.5px;fill:#c9d1d9}"
-    f".card .t{{font-size:13px;font-weight:700;fill:#f0efec}}.card .l{{font-size:10px;font-weight:600;fill:{GREY}}}"
-)
 
 
 def _not_measured(x: int, y: int) -> list[str]:
@@ -1403,7 +1340,7 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
     heights = [_row_height(lang, stats) for lang in rows]
     edges = [COLS[c] - 4 for c in HIT_COLS] + [WIDTH - 4]  # each hit rect runs from its column's edge to the next one's
     cells: list[str] = []
-    cards: list[tuple[str, Card, tuple[float, float, float, float]]] = []
+    layer = HoverLayer()
     y = TOP
     for r, (lang, rh) in enumerate(zip(rows, heights, strict=True)):
         note = notes.get(lang, {})
@@ -1422,21 +1359,11 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
             else:
                 s = stats[col].get(lang)
                 art, card, title = _cell_art(col, y, s), stat_card(col, lang, s, note), cell_title(col, lang, s, note)
-            cells.append(
-                f'<g class="cell" id="c{cid}" tabindex="0"><title>{escape(title)}</title>'
-                f'<rect class="hit" x="{hit[0]:.0f}" y="{hit[1]:.0f}" width="{hit[2]:.0f}" height="{hit[3]:.0f}"/>'
-                + "".join(art)
-                + "</g>"
-            )
-            cards.append((cid, card, hit))
+            cells.append(layer.cell(cid, title, hit, art, card))
         y += rh
-    sizes = [card_layout(card)[1] for _cid, card, _hit in cards]
-    height = int(
-        max(TOP + sum(heights) + 8, max(sizes, default=0) + 8) + 0.999
+    height, css, card_layer = layer.finish(
+        WIDTH, TOP + sum(heights) + 8
     )  # a short matrix grows until its tallest card fits
-    css = CARD_CSS + "".join(
-        f"#c{cid}:hover~#k{cid},#c{cid}:focus~#k{cid}{{display:block}}" for cid, _card, _hit in cards
-    )
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" font-family="Inter,system-ui,sans-serif" role="group" aria-label="Per-language evidence matrix">',
         f"<style>{css}</style>",
@@ -1465,9 +1392,7 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
         out.append(f'<text x="{tx + 14}" y="40" font-size="10.5" fill="#c9d1d9">{TIER_SHORT[tier]}</text>')
         tx += 58
     out.extend(cells)
-    for (cid, card, hit), h in zip(cards, sizes, strict=True):  # last layer: no cell paints over a shown card
-        cx, cy = place_card(hit, h, WIDTH, height)
-        out.append(_card_svg(f"k{cid}", card, cx, cy, h))
+    out.extend(card_layer)  # last layer: no cell paints over a shown card
     out.append("</svg>")
     return "\n".join(out) + "\n"
 

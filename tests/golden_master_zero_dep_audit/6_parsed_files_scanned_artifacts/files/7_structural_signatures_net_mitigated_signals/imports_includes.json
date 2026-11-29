@@ -1251,7 +1251,7 @@
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 1,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 5
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 7
     },
     "crystal": {
       "crystal/SOURCES.md": 0

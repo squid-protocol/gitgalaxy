@@ -769,7 +769,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(r"\b(log|logger|LOGGER|spdlog|glog|syslog)(?:\.|->|::)(?:info|error|warn|debug|trace)\b"),
+        "telemetry": re.compile(
+            r"\b(log|logger|LOGGER|spdlog|glog|syslog)(?:\.|->|::)(?:info|error|warn|debug|trace)\b"
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(
             r"\b(std::cout|std::cerr|std::clog|printf|fprintf|vprintf|puts|putchar|std::print|std::println)\b"
@@ -813,9 +815,7 @@ DEFINITION: dict[str, Any] = {
             # starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
             r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
             r"|(?:std::)?(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
-            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9"
-            + ID_START
-            + r"]"
+            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a

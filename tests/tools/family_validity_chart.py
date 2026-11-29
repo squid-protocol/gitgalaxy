@@ -278,6 +278,13 @@ def render_summary_svg(
         for lang in _order(languages, families, defined, cells)
         if any(cell_state(lang, f.key, defined, cells)[0] == "scored" for f in families)
     ]
+    # the languages with only decoy tests follow the parser languages, as narrow columns (most decoy cells first)
+    decoy_langs = sorted(
+        (lang for lang in languages if lang not in langs and decoys.get(lang)),
+        key=lambda lang: (-len(decoys[lang]), lang),
+    )
+    n_parser = len(langs)
+    langs = langs + decoy_langs
     rows = []
     for fam in families:
         got = {lang: cell_state(lang, fam.key, defined, cells, decoys) for lang in langs}
@@ -291,7 +298,10 @@ def render_summary_svg(
 
     left, label_w, cw, ch, cgap = 16, 188, 40, 18, 2
     gx = left + label_w
-    table_w = len(langs) * (cw + cgap)
+    narrow = 13
+    colw = [cw if i < n_parser else narrow for i in range(len(langs))]
+    colx = [gx + sum(w + cgap for w in colw[:i]) for i in range(len(langs))]
+    table_w = sum(w + cgap for w in colw)
     width = max(gx + table_w + 16, 880)  # about the width GitHub shows a README image at: the text must stay readable
     top_a = 200
     height = top_a + (ch + cgap) * len(rows) + 165
@@ -321,17 +331,19 @@ def render_summary_svg(
         lx += 22 + int(len(text) * 5.6)
     # panel A: parser table, language names rotated so 15+ columns stay narrow
     p.append(
-        f'<text class="h" x="{left}" y="{top_a - 80}">Measured against a parser: the lower of recall and precision, in %</text>'
+        f'<text class="h" x="{left}" y="{top_a - 80}">Measured against a parser (left): the lower of recall and precision, in %. Decoy test only (right, grey): no score</text>'
     )
     for i, lang in enumerate(langs):
-        cx = gx + i * (cw + cgap) + cw / 2 + 4
-        p.append(f'<text class="lang" transform="translate({cx:.0f},{top_a - 8}) rotate(-90)">{escape(lang)}</text>')
+        cx = colx[i] + colw[i] / 2 + 4
+        p.append(
+            f'<text class="{"lang" if i < n_parser else "lang9"}" transform="translate({cx:.0f},{top_a - 8}) rotate(-90)">{escape(lang)}</text>'
+        )
     y = top_a
     for _med, fam, got in rows:
         label = fam.key + (" (draft)" if fam.status == "draft" else "")
         p.append(f'<text class="fam" x="{left}" y="{y + 13}">{escape(label)}</text>')
         for i, lang in enumerate(langs):
-            x0 = gx + i * (cw + cgap)
+            x0, cw = colx[i], colw[i]
             state, cell = got[lang]
             if state == "scored" and cell is not None:
                 sc_ = cell_score(cell) or 0.0
@@ -362,14 +374,14 @@ def render_summary_svg(
                 )
                 tier = dec.get("protocol", "")[-4:-3] if dec.get("protocol", "").startswith("SOP-") else ""
                 p.append(f'<text class="numd" x="{x0 + cw / 2}" y="{y + 13}">{tier or "D"}</text>')
-            elif state == "untested":
+            elif state == "untested" and i < n_parser:
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{MIDDLE DOT}</text>')
         y += ch + cgap
     ya = y + 12
     key_lines = (
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
-        "Grey cell, 1 or 2 = a decoy test only, by tier (1 = SOP-001 first-pass, 2 = SOP-002 spec-grade); no score. Decoy-only languages: docs/self_scan/family_validity_matrix.svg.",
+        "Grey cell, 1 or 2 = a decoy test only, by tier (1 = SOP-001 first-pass, 2 = SOP-002 spec-grade); no score. Narrow columns at the right: languages with a decoy test only.",
         "Draft = the family's contract is a draft.",
     )
     for k, line in enumerate(key_lines):

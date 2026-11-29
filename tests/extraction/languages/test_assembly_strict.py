@@ -131,6 +131,24 @@ def test_assembly_signature_positive_and_negative(signature, positive, negative)
         )
 
 
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("FOO equ 5", 1),
+        (".section .rodata", 1),
+        ("\t.section\t.rdata", 1),
+        (".rodata", 1),
+        ("\t.rodata\n\t.rdata", 2),
+        (".rodatax", 0),
+        ("xrodata", 0),
+        ("\tmov eax, ebx", 0),
+    ],
+)
+def test_assembly_immutability_locks_dot_members_match_after_whitespace_7863(text, expected):
+    """#7863: the leading \\b binds only to `equ`; the `.rodata` member has none, so it matches after whitespace."""
+    assert len(ASM_RULES["immutability_locks"].findall(text)) == expected
+
+
 def test_assembly_serialization_parsing_is_none_by_strict_feature_parity():
     """
     Regression test for a real bug: `serialization_parsing`,

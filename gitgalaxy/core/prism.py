@@ -950,7 +950,7 @@ class Prism:
         elif lang_id == "groovy":
             text, groovy_lits = self._strip_groovy_triple_quoted_strings(text)
             lits.extend(groovy_lits)
-        elif lang_id == "assembly":
+        elif lang_id in ("assembly", "hcl"):  # #9553: HCL `/* */` blocks
             text, asm_lits = self._strip_asm_block_comments(text)
             lits.extend(asm_lits)
 

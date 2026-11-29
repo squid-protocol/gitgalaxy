@@ -211,9 +211,9 @@ finds every construct but also fires on strings does not look good.
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is
   [`family_validity_matrix.svg`](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/self_scan/family_validity_matrix.svg).
 
-</details>
-
 ![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
+
+</details>
 
 **Same intent, same measurement.** The [Keyword Rosetta](https://github.com/squid-protocol/keyword-rosetta) corpus
 plants the same 12-probe program in every language. Any difference in what the engine measures is therefore language

@@ -295,6 +295,8 @@ docs/language_status/progress.svg
 # #4963: the architecture brief is published to the generated branch by gitgalaxy.yml, never committed
 docs/gitgalaxy_architecture_brief.md
 docs/language_status/progress_issues_cache.json
+# alignment audit 2026-11-29: the tests/ root data sheet (tests/tools/baselines_register.py)
+docs/agents/baselines-register.md
 
 # #4980: fetched by equivalence_db2.fetch_odbc_cli() into the Docker build context; never committed
 tests/equivalence/linuxx64_odbc_cli.tar.gz

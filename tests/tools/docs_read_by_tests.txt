@@ -321,6 +321,7 @@ docs/a.md	tests/extraction,tests/tools/test_ci_digest.py,tests/tools/test_muninn
 docs/a.py	tests/tools/test_context_pack.py,tests/tools/test_doom_speedrun.py
 docs/a.py/	tests/tools/test_doom_speedrun.py
 docs/a/b.json	tests/tools/test_post_merge_dispatch.py
+docs/agents/baselines-register.md	tests/tools/generated_docs.py
 docs/api_rule_contract.md	gitgalaxy
 docs/architecture.md	tests/core_engine
 docs/args_rule_contract.md	gitgalaxy

@@ -125,10 +125,10 @@
 <text x="450" y="304" font-size="11" fill="#8b949e">not measured</text>
 <text x="610" y="304" font-size="11" fill="#8b949e">not measured</text>
 <rect x="770" y="293" width="150" height="9" fill="#30363d"/>
-<rect x="770.0" y="293" width="96.7" height="9" fill="#6e7681"/>
-<text x="818.3" y="312" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">29</text>
-<text x="818.3" y="322" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
-<text x="770" y="334" font-size="10" fill="#8b949e">0 parser + 29 decoy of 45 families</text>
+<rect x="770.0" y="293" width="110.0" height="9" fill="#6e7681"/>
+<text x="825.0" y="312" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">33</text>
+<text x="825.0" y="322" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
+<text x="770" y="334" font-size="10" fill="#8b949e">0 parser + 33 decoy of 45 families</text>
 <rect x="960.0" y="293" width="147.4" height="9" fill="#4f9be8"/>
 <rect x="1107.4" y="293" width="2.6" height="9" fill="#e5534b"/>
 <text x="960" y="314" font-size="10" fill="#c9d1d9">56 passed, 1 failed</text>

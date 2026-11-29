@@ -436,10 +436,10 @@
 <text x="450" y="1288" font-size="11" fill="#8b949e">not measured</text>
 <text x="610" y="1288" font-size="11" fill="#8b949e">not measured</text>
 <rect x="770" y="1277" width="150" height="9" fill="#30363d"/>
-<rect x="770.0" y="1277" width="96.9" height="9" fill="#6e7681"/>
-<text x="818.4" y="1296" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">31</text>
-<text x="818.4" y="1306" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
-<text x="770" y="1318" font-size="10" fill="#8b949e">0 parser + 31 decoy of 48 families</text>
+<rect x="770.0" y="1277" width="112.5" height="9" fill="#6e7681"/>
+<text x="826.2" y="1296" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">36</text>
+<text x="826.2" y="1306" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
+<text x="770" y="1318" font-size="10" fill="#8b949e">0 parser + 36 decoy of 48 families</text>
 <rect x="960.0" y="1277" width="147.4" height="9" fill="#4f9be8"/>
 <rect x="1107.4" y="1277" width="2.6" height="9" fill="#e5534b"/>
 <text x="960" y="1298" font-size="10" fill="#c9d1d9">56 passed, 1 failed</text>
@@ -502,10 +502,10 @@
 <text x="450" y="1482" font-size="11" fill="#8b949e">not measured</text>
 <text x="610" y="1482" font-size="11" fill="#8b949e">not measured</text>
 <rect x="770" y="1471" width="150" height="9" fill="#30363d"/>
-<rect x="770.0" y="1471" width="108.5" height="9" fill="#6e7681"/>
-<text x="824.3" y="1490" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">34</text>
-<text x="824.3" y="1500" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
-<text x="770" y="1512" font-size="10" fill="#8b949e">0 parser + 34 decoy of 47 families</text>
+<rect x="770.0" y="1471" width="114.9" height="9" fill="#6e7681"/>
+<text x="827.4" y="1490" font-size="11" font-weight="600" fill="#f0efec" text-anchor="middle">36</text>
+<text x="827.4" y="1500" font-size="9" fill="#8b949e" text-anchor="middle">decoy</text>
+<text x="770" y="1512" font-size="10" fill="#8b949e">0 parser + 36 decoy of 47 families</text>
 <rect x="960.0" y="1471" width="150.0" height="9" fill="#4f9be8"/>
 <text x="960" y="1492" font-size="10" fill="#c9d1d9">55 of 55 passed</text>
 <text x="1120" y="1482" font-size="11" fill="#8b949e">not measured</text>

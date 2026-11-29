@@ -20410,7 +20410,7 @@
   },
   "ruby": {
    "api": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20421,7 +20421,7 @@
     "string_counts": true
    },
    "auth_middleware": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20432,7 +20432,7 @@
     "string_counts": true
    },
    "bitwise_ops": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20443,7 +20443,7 @@
     "string_counts": true
    },
    "branch": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20454,7 +20454,7 @@
     "string_counts": true
    },
    "cleanup": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20465,7 +20465,7 @@
     "string_counts": true
    },
    "closures": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20476,7 +20476,7 @@
     "string_counts": true
    },
    "comprehensions": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20487,7 +20487,7 @@
     "string_counts": true
    },
    "concurrency": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20498,7 +20498,7 @@
     "string_counts": true
    },
    "debug_prints": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20509,7 +20509,7 @@
     "string_counts": true
    },
    "decorators": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20520,7 +20520,7 @@
     "string_counts": false
    },
    "dependency_injection": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20531,7 +20531,7 @@
     "string_counts": true
    },
    "encapsulation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20542,7 +20542,7 @@
     "string_counts": true
    },
    "events": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20553,7 +20553,7 @@
     "string_counts": true
    },
    "explicit_casts": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20564,7 +20564,7 @@
     "string_counts": true
    },
    "generics": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20575,7 +20575,7 @@
     "string_counts": true
    },
    "globals": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20586,7 +20586,7 @@
     "string_counts": true
    },
    "high_risk_execution": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20597,7 +20597,7 @@
     "string_counts": true
    },
    "immutability_locks": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20608,7 +20608,7 @@
     "string_counts": true
    },
    "import": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20619,7 +20619,7 @@
     "string_counts": true
    },
    "io": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20630,7 +20630,7 @@
     "string_counts": true
    },
    "ipc_rpc_bridges": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20641,7 +20641,7 @@
     "string_counts": true
    },
    "listeners": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "leak",
@@ -20652,7 +20652,7 @@
     "string_counts": true
    },
    "macros": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20663,7 +20663,7 @@
     "string_counts": false
    },
    "memory_alloc": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20674,7 +20674,7 @@
     "string_counts": true
    },
    "panics_and_aborts": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20685,7 +20685,7 @@
     "string_counts": true
    },
    "pointers": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20696,7 +20696,7 @@
     "string_counts": true
    },
    "reflection_metaprogramming": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20707,7 +20707,7 @@
     "string_counts": true
    },
    "regex_execution": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20718,7 +20718,7 @@
     "string_counts": true
    },
    "safety": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20729,7 +20729,7 @@
     "string_counts": true
    },
    "safety_bypasses": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20740,7 +20740,7 @@
     "string_counts": true
    },
    "scientific": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20751,7 +20751,7 @@
     "string_counts": true
    },
    "serialization_parsing": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20762,7 +20762,7 @@
     "string_counts": true
    },
    "short_circuit": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20773,7 +20773,7 @@
     "string_counts": true
    },
    "ssr_boundaries": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20784,7 +20784,7 @@
     "string_counts": true
    },
    "state_mutation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -20795,7 +20795,7 @@
     "string_counts": true
    },
    "sync_locks": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20806,7 +20806,7 @@
     "string_counts": true
    },
    "telemetry": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
@@ -20817,7 +20817,7 @@
     "string_counts": true
    },
    "test": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20828,7 +20828,7 @@
     "string_counts": true
    },
    "test_skip": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20839,7 +20839,7 @@
     "string_counts": true
    },
    "time_date_logic": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -20850,7 +20850,7 @@
     "string_counts": true
    },
    "ui_framework": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",

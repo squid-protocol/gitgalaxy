@@ -11260,10 +11260,10 @@
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
-    "inline_comment": "leak",
+    "inline_comment": "pass",
     "keyword": "DC A(",
     "protocol": "SOP-002-v1",
-    "string_comment_boundary": "leak",
+    "string_comment_boundary": "pass",
     "string_counts": true
    },
    "reflection_metaprogramming": {
@@ -11326,10 +11326,10 @@
     "comment": "pass",
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
-    "inline_comment": "leak",
+    "inline_comment": "pass",
     "keyword": "EXEC CICS WEB",
     "protocol": "SOP-002-v1",
-    "string_comment_boundary": "leak",
+    "string_comment_boundary": "pass",
     "string_counts": true
    },
    "state_mutation": {

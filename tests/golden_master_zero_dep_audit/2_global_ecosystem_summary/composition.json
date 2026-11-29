@@ -171,8 +171,8 @@
     },
     "javascript": {
       "files": 30,
-      "impact": 22158.4,
-      "loc": 24910
+      "impact": 22157.480000000003,
+      "loc": 24909
     },
     "jcl": {
       "files": 185,

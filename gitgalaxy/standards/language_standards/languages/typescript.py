@@ -905,7 +905,13 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|table|time)\b"),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\bas\s+[A-Z]\w*|<\s*[A-Z]\w*\s*>\s*[a-zA-Z_]"),
+        "explicit_casts": re.compile(
+            # #9458: `* as X` and a brace alias (`{ A as B }`, `export { X as Y }`) rename a binding, not a value.
+            # #9459: `<T>` before `extends` / `implements` / ... closes a type-argument list, not a `<T>value` cast.
+            r"(?<!\*\s)\bas\s+[A-Z]\w*(?!\w*(?:\s*,\s*[\w$]+(?:\s+as\s+[\w$]+)?)*\s*,?\s*\}\s*(?:from\b|;|$))"
+            r"|<\s*[A-Z]\w*\s*>\s*(?!(?:extends|implements|in|is|as|keyof|infer|satisfies|instanceof)\b)[a-zA-Z_]",
+            re.M,
+        ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(throw|fatalError|abort|process\.exit)\b"),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
@@ -996,7 +1002,9 @@ DEFINITION: dict[str, Any] = {
         # child_process command text.
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
-        "rce_funnel": re.compile(r"child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python|bash|sh|bun|node)\b"),
+        "rce_funnel": re.compile(
+            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python|bash|sh|bun|node)\b"
+        ),
         # BUG FIX (Rule 11, nested-delimiter coverage): the flat `[^)]*`
         # broke on one level of nested parens before the camouflage
         # keyword -- e.g. a URL built via a helper call
@@ -1005,7 +1013,7 @@ DEFINITION: dict[str, Any] = {
         # traffic this security-relevant rule exists to catch. Widened
         # to tolerate one level of self-nesting.
         "exfiltration_camouflage": re.compile(
-            r"\b(fetch|axios\.post|https\.request)\s*\((?:[^()]|\([^()]*\))*(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"\b(fetch|axios\.post|https\.request)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

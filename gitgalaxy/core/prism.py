@@ -37,6 +37,15 @@ SPLICE_LANG_IDS: frozenset[str] = frozenset({"c", "cpp", "objectivec"})
 # (script goal; TypeScript has none) (#9451).
 HASHBANG_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
 HTML_LIKE_COMMENT_LANG_IDS: frozenset[str] = frozenset({"javascript"})
+# REGEX_LITERAL_LANG_IDS: a regex literal (`/^https?:\/\//`) is a shield, so the `//` inside it is not a comment (#9452).
+REGEX_LITERAL_LANG_IDS: frozenset[str] = frozenset({"javascript", "typescript"})
+# A regex literal only where an operand is expected: after `( , = : [ ! & | ? { ;`, `return`, or at line start (a `/`
+# after an identifier or `)` is division). The body starts with neither `/` nor `*` (that is a comment) and every
+# alternative is disjoint, so the pattern is linear. Not capturing: it joins the shared shield inside group 1.
+_REGEX_LITERAL_OPERAND_BEFORE = (
+    "(?:(?<=[" + "(,=:\\[!&|?{;" + "])|(?<=[" + "(,=:\\[!&|?{;" + "][ \t])|(?<=\\breturn[ \t])|(?<![^\n]))"
+)
+REGEX_LITERAL_PATTERN = _REGEX_LITERAL_OPERAND_BEFORE + r"/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/[a-z]*"
 
 # A pp-number that contains at least one digit separator. Only numbers that
 # actually carry a separator are claimed (plain numbers need no shielding).
@@ -242,7 +251,11 @@ class Prism:
             literal_pattern=self.CPP_LITERAL_MASK_PATTERN
         )
         # #9451: javascript's matrix with the Annex B HTML-like comments.
-        self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(html_like=True)
+        self.HTML_LIKE_REGEX_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(
+            html_like=True, regex_literal=True
+        )
+        # #9452: typescript's matrix (no Annex B comments) with the regex-literal shield.
+        self.REGEX_LITERAL_MATRIX: dict[str, re.Pattern] = self._compile_regex_matrix(regex_literal=True)
         # #9449: Lua's leveled long comments (`--[=[ ... ]=]`, any level) close only on the
         # same level, which the shared `multi_style_dash` fixed delimiters cannot express.
         # Same group contract as REGEX_MATRIX (group 1 shield, group 2 comment); selected in
@@ -994,6 +1007,10 @@ class Prism:
             html_pattern = self.HTML_LIKE_REGEX_MATRIX.get(family)
             if html_pattern is not None:
                 return html_pattern
+        if lang_id in REGEX_LITERAL_LANG_IDS and family == "standard_block":
+            regex_pattern = self.REGEX_LITERAL_MATRIX.get(family)
+            if regex_pattern is not None:
+                return regex_pattern
         splice = lang_id in SPLICE_LANG_IDS and family == "standard_block"
         if lang_id in CPP_LANG_IDS and family == "standard_block":
             cpp_pattern = (self.CPP_SPLICE_REGEX_MATRIX if splice else self.CPP_REGEX_MATRIX).get(family)
@@ -1024,7 +1041,11 @@ class Prism:
         return {"multi_style_dash": pattern}
 
     def _compile_regex_matrix(
-        self, literal_pattern: str | None = None, splice: bool = False, html_like: bool = False
+        self,
+        literal_pattern: str | None = None,
+        splice: bool = False,
+        html_like: bool = False,
+        regex_literal: bool = False,
     ) -> dict[str, re.Pattern]:
         """Safely pre-compiles the standard regex matrix based on dynamic config lengths.
 
@@ -1142,6 +1163,9 @@ class Prism:
                     # MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN's own comment.
                     if fam_key == "multi_style_live" and literal_pattern is None:
                         literal_mask = self.MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN
+                    if regex_literal:
+                        # #9452: the regex literal joins the shield inside the one capturing group.
+                        literal_mask = "(" + literal_mask[1:-1] + "|" + REGEX_LITERAL_PATTERN + ")"
                     # Literal shield first (group 1), then the comment (group 2):
                     # whichever starts first claims its whole span.
                     full_pattern = rf"{literal_mask}|{p}"

@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.68,
+      "javascript/jquery/ajax.js": 6.689,
       "javascript/jquery/buildFragment.js": 4.379,
       "javascript/jquery/core.js": 7.352,
       "javascript/jquery/css.js": 7.426,
@@ -2406,12 +2406,12 @@
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 6.17
     },
     "javascript/react": {
-      "javascript/react/BabelPlugin.ts": 7.224,
+      "javascript/react/BabelPlugin.ts": 7.196,
       "javascript/react/ReactFiberBeginWork.js": 5.599,
       "javascript/react/ReactFiberWorkLoop.js": 7.105,
       "javascript/react/ReactFlightServer.js": 8.886,
       "javascript/react/ReactSymbols.js": 6.811,
-      "javascript/react/build.js": 5.946
+      "javascript/react/build.js": 5.962
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 7.537
@@ -4845,7 +4845,7 @@
       "typescript/assemblyscript/parser.ts": 5.633
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 7.238
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 6.762
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0.0,
@@ -4853,14 +4853,14 @@
       "typescript/excalibur_math/math_ray.ts": 4.863
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.295
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.304
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 9.663,
+      "typescript/fp-ts/Either.ts": 9.665,
       "typescript/fp-ts/HKT.ts": 12.422,
-      "typescript/fp-ts/TaskEither.ts": 9.631,
+      "typescript/fp-ts/TaskEither.ts": 9.644,
       "typescript/fp-ts/package.json": 0.0,
-      "typescript/fp-ts/pipeable.ts": 11.822
+      "typescript/fp-ts/pipeable.ts": 11.825
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 6.511,
@@ -4893,16 +4893,16 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": 8.758,
-      "typescript/vscode/codeEditorWidget.ts": 8.014,
+      "typescript/vscode/async.ts": 8.756,
+      "typescript/vscode/codeEditorWidget.ts": 8.015,
       "typescript/vscode/eslint.config.js": 6.097,
       "typescript/vscode/extHost.api.impl.ts": 11.377,
       "typescript/vscode/gulpfile.vscode.ts": 7.911,
       "typescript/vscode/instantiationService.ts": 7.515,
-      "typescript/vscode/ipc.ts": 6.628,
-      "typescript/vscode/lifecycle.ts": 7.892,
+      "typescript/vscode/ipc.ts": 6.626,
+      "typescript/vscode/lifecycle.ts": 7.893,
       "typescript/vscode/package.json": 0.0,
-      "typescript/vscode/vscode.d.ts": 9.231
+      "typescript/vscode/vscode.d.ts": 9.234
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0.0,

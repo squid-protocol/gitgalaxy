@@ -1409,9 +1409,9 @@
       "css/tailwindcss_atrules/utilities.css": 832.64
     },
     "css/threejs_app_ui": {
-      "css/threejs_app_ui/editor_main.css": 6083.24,
-      "css/threejs_app_ui/examples_main.css": 5808.77,
-      "css/threejs_app_ui/threejs-lessons.css": 6336.53
+      "css/threejs_app_ui/editor_main.css": 6083.22,
+      "css/threejs_app_ui/examples_main.css": 5808.76,
+      "css/threejs_app_ui/threejs-lessons.css": 6336.51
     },
     "css/wordpress": {
       "css/wordpress/LICENSE.txt": 8476.27
@@ -1480,7 +1480,7 @@
       "db2_sql/db2unit/PROVENANCE.md": 4920.24
     },
     "dockerfile": {
-      "dockerfile/SOURCES.md": 6549.53
+      "dockerfile/SOURCES.md": 6549.52
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 3913.35,
@@ -2259,11 +2259,11 @@
       "html/SOURCES.md": -7185.55
     },
     "html/angular_adev_templates": {
-      "html/angular_adev_templates/api-reference-list.component.html": 5314.66,
-      "html/angular_adev_templates/app.component.html": 4828.37,
-      "html/angular_adev_templates/navigation.component.html": 5060.1,
-      "html/angular_adev_templates/playground.component.html": 5460.18,
-      "html/angular_adev_templates/update.component.html": 5152.88
+      "html/angular_adev_templates/api-reference-list.component.html": 5314.64,
+      "html/angular_adev_templates/app.component.html": 4828.35,
+      "html/angular_adev_templates/navigation.component.html": 5060.08,
+      "html/angular_adev_templates/playground.component.html": 5460.16,
+      "html/angular_adev_templates/update.component.html": 5152.86
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": -11168.1,
@@ -2387,14 +2387,14 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": -11481.57
     },
     "javascript/jquery": {
-      "javascript/jquery/LICENSE.txt": 4825.68,
-      "javascript/jquery/ajax.js": 5531.85,
+      "javascript/jquery/LICENSE.txt": 4825.69,
+      "javascript/jquery/ajax.js": 5531.84,
       "javascript/jquery/buildFragment.js": 5223.93,
       "javascript/jquery/core.js": 5304.43,
       "javascript/jquery/css.js": 4821.93,
-      "javascript/jquery/deferred.js": 5800.28,
-      "javascript/jquery/event.js": 5819.47,
-      "javascript/jquery/tokenize.js": 5969.96
+      "javascript/jquery/deferred.js": 5800.26,
+      "javascript/jquery/event.js": 5819.45,
+      "javascript/jquery/tokenize.js": 5969.93
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": -10821.03,
@@ -3873,7 +3873,7 @@
       "python/numpy/verify_c_api_version.py": 10118.5
     },
     "python/opencv_dnn_conversion": {
-      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5709.69
+      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5709.67
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/LICENSE.txt": 10840.18,

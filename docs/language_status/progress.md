@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `84640d4da` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `cddcf9e39` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -59,12 +59,12 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 |---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 44 | 25 | 2 | 0 | 51.1% (6104 of 11955) | 41.3% (12559 of 30382) | 2249 | 209 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 0 | 0 | 89.7% (5212 of 5809) | 100.0% (6284 of 6284) | 288 | 70 |
-| `cics-banking-sample-application-cbsa` | 31 | 21 | 4 | 0 | 42.4% (3614 of 8525) | 22.0% (8892 of 40398) | 2796 | 831 |
+| `cics-banking-sample-application-cbsa` | 31 | 21 | 4 | 0 | 42.4% (3614 of 8525) | 22.0% (8886 of 40392) | 2795 | 826 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.5% (2720 of 10279) | 100.0% (10993 of 10993) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 50.6% (322 of 636) | 100.0% (644 of 644) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 0 | 0 | 50.1% (1178 of 2350) | 100.0% (2462 of 2463) | 845 | 354 |
-| **Total** | 158 | 73 | 6 | 0 | 48.4% (19150 of 39554) | 45.9% (41834 of 91164) | 7198 | 1464 |
+| **Total** | 158 | 73 | 6 | 0 | 48.4% (19150 of 39554) | 45.9% (41828 of 91158) | 7197 | 1459 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 2 | 0 | 29.7% (6646 of 22372) | 61.8% (23475 of 37975) | 3990 | 324 |
 
 ## Capability ledger
@@ -135,12 +135,12 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-11-29T22:42:49Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-11-29T23:32:02Z.
 
 - `scope:core`: 14 open, 267 closed.
 - Milestone 28: 0 open, 136 closed.
-- Last 7 days: 6 opened, 11 closed, net +5 closed.
-- ETA (open / net closure rate): **20 days**.
+- Last 7 days: 6 opened, 10 closed, net +4 closed.
+- ETA (open / net closure rate): **24 days**.
 
 ## 5. Gap Atlas
 

@@ -1,0 +1,33 @@
+{
+  "protocol": "SOP-003-v1 (draft)",
+  "step": "P0b",
+  "frozen": "2026-11-29",
+  "engine_commit": "fa74b64fa143c816b1ada95506ecffc401a939da",
+  "engine_note": "origin/main after #9549; the scan ran with this worktree's engine code, which differs from origin/main only in docs and tests/tools",
+  "crucible": {
+    "tag": "v1.9.0",
+    "commit": "fd4fb0fa03bd440be4540b1086214b6d1dc24af2",
+    "frame_file_list_sha256": "6675a276a7df7b1dec7ef51c307916a8738096b43d239fbc8364a478ebb06fae",
+    "frame_files": 305,
+    "frame_functions": 4346
+  },
+  "parser_baseline_sha256": "b985507330a2c956eff063da6fc26ee271bf310977bf3baafeb7716d8a11569f",
+  "scan": {
+    "db": "data_galaxy_master.db (scratch, not committed)",
+    "db_sha256": "bfd8ebfed9b199f81199a7228560656f7f4031c13962458419b5488fd42f640a",
+    "command": "galaxyscope <crucible>/data --db-only --file-speed --splicing-speed --output <dir>/ (GITGALAXY_DISABLE_GIT_HISTORY=1), via heavy-run.sh"
+  },
+  "dry_join_python_r1": {
+    "sample_functions": 300,
+    "unmatched": 1,
+    "unmatched_rate": 0.0033,
+    "engine_rows_in_oracle_extensions": 4342,
+    "frame_functions": 4346,
+    "cap": 0.05
+  },
+  "parser_rescore": {
+    "cells_compared": 51,
+    "cells_identical": 51,
+    "note": "recall, precision, status and parser-positive counts re-scored at the pinned engine for every pilot cell are identical to tests/family_validity_baseline.json; the grid is unchanged (10 development, 41 held-out)"
+  }
+}

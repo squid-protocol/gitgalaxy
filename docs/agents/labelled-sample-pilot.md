@@ -52,14 +52,13 @@ bad". The person who draws the sample does not label it. The human audit is blin
 
 **Pins (P0b, before any labelling).** Freeze the engine commit (an `origin/main` commit, not a branch commit), the `language-crucible` commit and
 file-list hash, the parser baseline's sha256, the prompt version and the contract text hash. **Re-score the parser at the pinned engine commit, apply
-the grid's inclusion rule again, and freeze the grid then**: the re-score can move a cell across a threshold. The manifest today records `origin/main`
-and the crucible pin file; it does not yet claim a frozen pin. Nothing moves during the pilot.
+the grid's inclusion rule again, and freeze the grid then**: the re-score can move a cell across a threshold. **Frozen 2026-11-29** in `docs/agents/sop003-pins.json`: engine `fa74b64fa1` (origin/main after #9549), `language-crucible` v1.9.0 commit `fd4fb0fa`, the frame file-list hash, the baseline sha256 and the scan database hash. Nothing moves during the pilot.
 
 ## 3. Phases
 
 | Step | Work | Output | Model cost |
 |---|---|---|---|
-| **P0** | Manifest; the 7 flagged cells' expected verdicts (`docs/agents/sop003-flagged-cells-rootcause.md`, code reading only); the runner's scoring core; the python R1 draw (frame = the oracle's file set). **Still open:** the **dry join** of the drawn sample against the scan database, publishing the unmatched rate before any labelling; the parser re-score and grid freeze (P0b); the labeller-extraction step (what a labeller sees, frozen); the repository breakdown of each sample | manifest, draw, expected verdicts, unmatched rate | none |
+| **P0** | Manifest; the 7 flagged cells' expected verdicts (`docs/agents/sop003-flagged-cells-rootcause.md`, code reading only); the runner's scoring core; the python R1 draw (frame = the oracle's file set). **Done 2026-11-29:** the **dry join** of the drawn python sample against the pinned engine's scan (1 of 300 unmatched, 0.33%, under the 5% cap; `docs/agents/sop003-python-r1-dry-join.json`, tool `tests/tools/sop003_dry_join.py`); the **parser re-score at the pinned engine** (all 51 pilot cells identical to the baseline, so the grid is frozen unchanged; pins in `docs/agents/sop003-pins.json`); the frozen labeller input (`tests/tools/sop003_labeller_input.py`). **Still open:** the repository breakdown of each sample, and dry joins for the six held-out languages (their samples are not drawn yet) | manifest, draw, expected verdicts, unmatched rate | none |
 | **P1** | Python (10 cells): label R1 (and R2/P where needed) with two models, third blind pass, human audit; tune prompts on inter-labeller agreement only; measure cost | python results, cost per cell, variance estimates; **freeze** | the first cost numbers |
 | **P2** | Held-out (41 cells, six languages), frozen method, run once | out-of-sample results | the main spend |
 | **P3** | Compare with the parser (3.1 to 3.4); resolve each disagreement through the blind audit, not by editing labels | calibration table, baselines, audit, mutant arm | small |

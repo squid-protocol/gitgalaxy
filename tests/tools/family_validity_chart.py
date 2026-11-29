@@ -199,7 +199,12 @@ def score_bin(score: float) -> int:
 
 
 def cell_state(
-    lang: str, rule: str, defined: dict[str, set[str]], cells: dict, decoys: dict | None = None, planted: dict | None = None
+    lang: str,
+    rule: str,
+    defined: dict[str, set[str]],
+    cells: dict,
+    decoys: dict | None = None,
+    planted: dict | None = None,
 ) -> tuple[str, dict | None]:
     """("scored", cell) / ("empty", cell) / ("planted", None) / ("decoy", None) / ("untested", None) / ("na", None). No parser result: a planted-construct
     test (SOP-004) comes before a decoy test (SOP-002), because it is the more rigorous of the two."""
@@ -214,7 +219,12 @@ def cell_state(
 
 
 def summary(
-    families: list[Family], languages: list[str], defined: dict[str, set[str]], cells: dict, decoys: dict | None = None, planted: dict | None = None
+    families: list[Family],
+    languages: list[str],
+    defined: dict[str, set[str]],
+    cells: dict,
+    decoys: dict | None = None,
+    planted: dict | None = None,
 ) -> dict:
     decoys = decoys or {}
     planted = planted or {}
@@ -311,7 +321,12 @@ def _fmt_int(n: int) -> str:
 
 
 def render_summary_svg(
-    families: list[Family], languages: list[str], defined: dict[str, set[str]], cells: dict, decoys: dict | None = None, planted: dict | None = None
+    families: list[Family],
+    languages: list[str],
+    defined: dict[str, set[str]],
+    cells: dict,
+    decoys: dict | None = None,
+    planted: dict | None = None,
 ) -> str:
     """The README figure: coverage bar, the table of measured cells with scores printed in them (parser blue, then SOP-004 light green), and the rigor key."""
     decoys = decoys or {}
@@ -352,7 +367,9 @@ def render_summary_svg(
     for fam in families:
         got = {lang: cell_state(lang, fam.key, defined, cells, decoys, planted) for lang in langs}
         scored = {lang: c for lang, (st, c) in got.items() if st == "scored" and c is not None}
-        has_planted = any(fam.key in planted.get(lang, {}) and st in ("planted", "empty") for lang, (st, _) in got.items())
+        has_planted = any(
+            fam.key in planted.get(lang, {}) and st in ("planted", "empty") for lang, (st, _) in got.items()
+        )
         if (
             scored
             or has_planted
@@ -493,7 +510,10 @@ def render_summary_svg(
 
 # Test rigor, lowest to highest (owner ruling 2026-11-29). Each rung says what the test does, so the colours read without the docs.
 LADDER_ITEMS = (
-    (DECOY_GREY, "Grey, SOP-002 decoy test: a keyword planted in a comment, string or identifier is handled. It gives no score."),
+    (
+        DECOY_GREY,
+        "Grey, SOP-002 decoy test: a keyword planted in a comment, string or identifier is handled. It gives no score.",
+    ),
     (
         PLANTED_GREEN,
         "Light green, SOP-004 planted-construct test (more rigorous): known constructs in several forms among fake-outs; score = lower of recall and precision.",
@@ -507,7 +527,9 @@ def _ladder_legend(p: list[str], x0: int, y: int, items: tuple = LADDER_ITEMS) -
     p.append(f'<text class="legend" x="{x0}" y="{y - 4}">Test rigor, lowest to highest:</text>')
     for k, (color, text) in enumerate(items):
         yy = y + 6 + k * 14
-        p.append(f'<rect x="{x0}" y="{yy - 8}" width="14" height="{CELL}" fill="{color}" stroke="#4a4f5c" stroke-width="0.4"/>')
+        p.append(
+            f'<rect x="{x0}" y="{yy - 8}" width="14" height="{CELL}" fill="{color}" stroke="#4a4f5c" stroke-width="0.4"/>'
+        )
         p.append(f'<text class="legend" x="{x0 + 20}" y="{yy}">{escape(text)}</text>')
 
 
@@ -544,7 +566,12 @@ def _decoy_tip(lang: str, rule: str, dec: dict) -> str:
 
 
 def render_matrix_svg(
-    families: list[Family], languages: list[str], defined: dict[str, set[str]], cells: dict, decoys: dict | None = None, planted: dict | None = None
+    families: list[Family],
+    languages: list[str],
+    defined: dict[str, set[str]],
+    cells: dict,
+    decoys: dict | None = None,
+    planted: dict | None = None,
 ) -> str:
     """The maintainer matrix: every language against every contracted family, with tooltips."""
     decoys = decoys or {}
@@ -665,7 +692,12 @@ def render_matrix_svg(
 
 
 def render_markdown(
-    families: list[Family], languages: list[str], defined: dict[str, set[str]], cells: dict, decoys: dict | None = None, planted: dict | None = None
+    families: list[Family],
+    languages: list[str],
+    defined: dict[str, set[str]],
+    cells: dict,
+    decoys: dict | None = None,
+    planted: dict | None = None,
 ) -> str:
     s = summary(families, languages, defined, cells, decoys, planted)
     out = [

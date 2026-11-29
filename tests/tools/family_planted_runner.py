@@ -85,7 +85,9 @@ def score_cases(
     rows = []
     for cid, cls, k, code in cases:
         found = runner(lang, family, code)
-        rows.append({"id": cid, "class": cls, "k": k, "found": found, "hits": min(found, k), "extra": max(found - k, 0)})
+        rows.append(
+            {"id": cid, "class": cls, "k": k, "found": found, "hits": min(found, k), "extra": max(found - k, 0)}
+        )
     sum_k = sum(r["k"] for r in rows)
     hits = sum(r["hits"] for r in rows)
     extra = sum(r["extra"] for r in rows)
@@ -121,7 +123,7 @@ def load_case_module(path: str | Path):
     if not path.is_absolute():
         path = REPO_ROOT / path
     spec = importlib.util.spec_from_file_location(f"planted_cases_{path.stem}", path)
-    assert spec and spec.loader
+    assert spec and spec.loader  # noqa: S101
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
@@ -177,7 +179,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.verbose:
                 for d in detail[fam]:
                     if d["found"] != d["k"]:
-                        print(f"    {d['id']:4s} {d['class']:28s} k={d['k']} found={d['found']}{' (added)' if d['added'] else ''}")
+                        print(
+                            f"    {d['id']:4s} {d['class']:28s} k={d['k']} found={d['found']}{' (added)' if d['added'] else ''}"
+                        )
     if args.write:
         bp = Path(args.baseline)
         bp.write_text(merge_planted(bp, merged), encoding="utf-8")

@@ -1,3 +1,4 @@
+# ruff: noqa: S101, ARG005
 """Tests for tests/tools/family_planted_runner.py (SOP-004): scoring maths, row schema, byte-safe merge, and a mutant check.
 
 The mutant check is the point of the last two tests: a runner that cannot go red proves nothing, so the live pipeline is

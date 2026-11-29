@@ -349,24 +349,41 @@ PLANTED = {
         }
     },
     "go": {  # a parser cell: the parser wins, the planted row is not drawn over it
-        "branch": {"protocol": "SOP-004-v1", "recall": 1.0, "precision": 1.0, "score": 1.0, "side": "R", "n_plants": 5, "n_fakeouts": 5, "n_mixed": 3, "hits": 5, "extra": 0}
+        "branch": {
+            "protocol": "SOP-004-v1",
+            "recall": 1.0,
+            "precision": 1.0,
+            "score": 1.0,
+            "side": "R",
+            "n_plants": 5,
+            "n_fakeouts": 5,
+            "n_mixed": 3,
+            "hits": 5,
+            "extra": 0,
+        }
     },
 }
 PLANTED_COLOR = "#8fd694"
 
 
 def test_a_planted_cell_ranks_between_the_parser_and_the_decoy():
-    assert fvc.cell_state("c", "io", DEFINED, CELLS, DECOYS, PLANTED)[0] == "planted"  # SOP-004 beats the SOP-002 decoy on the same cell
+    assert (
+        fvc.cell_state("c", "io", DEFINED, CELLS, DECOYS, PLANTED)[0] == "planted"
+    )  # SOP-004 beats the SOP-002 decoy on the same cell
     assert fvc.cell_state("c", "io", DEFINED, CELLS, DECOYS)[0] == "decoy"
     assert fvc.cell_state("go", "branch", DEFINED, CELLS, DECOYS, PLANTED)[0] == "scored"  # a parser result wins
 
 
 def test_summary_counts_planted_cells_once_and_apart_from_the_decoys():
     s = fvc.summary(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
-    assert s["planted"] == 1 and s["planted_only"] == 1 and s["decoy"] == 1  # c/io is planted, zig/branch is still decoy
+    assert (
+        s["planted"] == 1 and s["planted_only"] == 1 and s["decoy"] == 1
+    )  # c/io is planted, zig/branch is still decoy
     assert s["decoy_only"] == 2  # zig/branch and go/telemetry
     assert s["scored"] + s["decoy_only"] + s["planted_only"] + s["untested_any"] == s["defined"]
-    assert s["scored"] + s["empty"] + s["decoy"] + s["untested"] + s["na"] + s["planted"] == len(FAMILIES) * len(LANGUAGES)
+    assert s["scored"] + s["empty"] + s["decoy"] + s["untested"] + s["na"] + s["planted"] == len(FAMILIES) * len(
+        LANGUAGES
+    )
 
 
 def test_the_readme_figure_draws_planted_cells_light_green_with_the_score_printed():
@@ -374,12 +391,24 @@ def test_the_readme_figure_draws_planted_cells_light_green_with_the_score_printe
     assert f'fill="{PLANTED_COLOR}"' in svg and fvc.PLANTED_GREEN == PLANTED_COLOR
     assert ">80</text>" in svg  # the planted cell prints its score, like a parser cell
     assert "planted-construct test (SOP-004)" in svg and "1 planted test (SOP-004)" in svg
-    assert "c / io: planted-construct test (SOP-004): recall 1.00, precision 0.80, score 80% (weaker side P); 6 planted constructs and 7 fake-outs" in svg
-    assert fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS) != svg  # without the section nothing is green
+    assert (
+        "c / io: planted-construct test (SOP-004): recall 1.00, precision 0.80, score 80% (weaker side P); 6 planted constructs and 7 fake-outs"
+        in svg
+    )
+    assert (
+        fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS) != svg
+    )  # without the section nothing is green
 
 
 def test_planted_only_rows_sit_below_parser_rows_and_above_decoy_only_rows():
-    first = {"comment": "pass", "string_counts": True, "keyword": "k", "corpus": "r", "protocol": "SOP-002-v1", **_gates()}
+    first = {
+        "comment": "pass",
+        "string_counts": True,
+        "keyword": "k",
+        "corpus": "r",
+        "protocol": "SOP-002-v1",
+        **_gates(),
+    }
     decoys = {"zig": {"telemetry": first}}  # a decoy-only row (zig has no parser result), beside the planted row c/io
     defined = {**DEFINED, "zig": {"branch", "telemetry"}}
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, defined, CELLS, decoys, PLANTED)

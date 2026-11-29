@@ -6,7 +6,8 @@ reads the operands of every card from the joined statement, which is independent
 are scored against). It is the project's own reader, so it is not independent of the project.
 
 Readings (from the family contracts and IBM's z/OS MVS JCL Reference, written before the first run):
-  branch      an IF statement. ELSE and ENDIF are the arms and the end of that one decision, not decisions of their own.
+  branch      an IF statement or its ELSE arm-opener (branch contract corollary 2: the construct and its arms count, one hit per
+              arm-opener). ENDIF is the closing word and counts nothing.
   args        a PARM= operand on the EXEC card (the step's parameter string; one per step).
   io          a DD card that allocates an external target: DSN= / DSNAME= other than a `&&` temporary, or SYSOUT=. One per DD card.
   sync_locks  a DD whose DISP status is OLD or MOD (exclusive use of the dataset, held until the step ends).
@@ -26,7 +27,10 @@ from family_oracle import Family
 
 FAMILIES: tuple[Family, ...] = (
     Family(
-        "struct_branch", "branch", "decision points: IF statements (ELSE / ENDIF belong to the same decision)", "branch"
+        "struct_branch",
+        "branch",
+        "decision points: IF statements and their ELSE arms (ENDIF closes the construct and is not counted)",
+        "branch",
     ),
     Family("args", "args", "a PARM= operand on the step's EXEC card", "args"),
     Family(
@@ -138,8 +142,8 @@ class JclOracle:
             tokens[key][tok] += 1
 
         for _, op, operands in step.cards:
-            if op == "IF":
-                add("branch", "IF")
+            if op in ("IF", "ELSE"):
+                add("branch", op)
                 continue
             kws = _keywords(operands)
             if op == "EXEC":

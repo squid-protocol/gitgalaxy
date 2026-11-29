@@ -173943,6 +173943,8 @@
           "Dispuss",
           "GetUSS",
           "bpxwunix",
+          "BGZADD",
+          "BGZCOMMP",
           "BGZDBBUB"
         ],
         "GetLSinf@816": [

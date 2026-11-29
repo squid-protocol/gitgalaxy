@@ -1245,7 +1245,7 @@
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 0,
-      "cpp/powertoys/logger.cpp": 0,
+      "cpp/powertoys/logger.cpp": 1,
       "cpp/powertoys/main.cpp": 0,
       "cpp/powertoys/powertoy_module.h": 0
     },

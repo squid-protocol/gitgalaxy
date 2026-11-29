@@ -111,7 +111,7 @@ def decoy_gate_pct(dec: dict) -> int | None:
 
 def _quotable(dec: dict) -> bool:
     """A decoy cell the README figure draws: only the spec-grade tier (SOP-002) and up; the first-pass tier is too light to quote."""
-    return decoy_tier(dec)[0] != "first-pass" and decoy_gate_pct(dec) is not None
+    return decoy_tier(dec)[0] not in ("first-pass", "untiered") and decoy_gate_pct(dec) is not None
 
 
 def decoy_fill(dec: dict) -> str:
@@ -419,7 +419,7 @@ def render_summary_svg(
         kx += 28 + len(label) * 5.6
     # the decoy ladder, then the footnotes: only the parser cells above carry score colours (owner ruling 2026-11-27)
     ladder_y = ya + 79
-    _ladder_legend(p, left, ladder_y)
+    _ladder_legend(p, left, ladder_y, LADDER_KEY_README)
     p.append(
         f'<text class="note" x="{left}" y="{ladder_y + 24}">Grey = a decoy test only: a keyword planted in a comment and a string is handled; it does not show the family finds the construct.</text>'
     )
@@ -434,7 +434,11 @@ def render_summary_svg(
     return "\n".join(p) + "\n"
 
 
-def _ladder_legend(p: list[str], x0: int, y: int) -> None:
+LADDER_KEY = "Decoy tiers: grey now (SOP-001, SOP-002). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser."
+LADDER_KEY_README = "Decoy tiers: grey now from SOP-002 (SOP-001 first-pass is not drawn). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser."
+
+
+def _ladder_legend(p: list[str], x0: int, y: int, text: str = LADDER_KEY) -> None:
     """The decoy ladder as a strip: grey (a keyword in a comment) tinting to the parser blue (as thorough as a parser)."""
     steps = 6
     for i in range(steps):
@@ -442,9 +446,7 @@ def _ladder_legend(p: list[str], x0: int, y: int) -> None:
         p.append(
             f'<rect x="{x0 + i * 14}" y="{y}" width="14" height="{CELL}" fill="{fill}" stroke="#4a4f5c" stroke-width="0.4"/>'
         )
-    p.append(
-        f'<text class="legend" x="{x0 + steps * 14 + 8}" y="{y + 9}">Decoy tiers: grey now from SOP-002 (SOP-001 first-pass is not drawn). Stricter tiers (SOP-003 and later) take more colour until a test is as thorough as a parser.</text>'
-    )
+    p.append(f'<text class="legend" x="{x0 + steps * 14 + 8}" y="{y + 9}">{escape(text)}</text>')
 
 
 def _legend_row(p: list[str], x0: int, y: int, items: tuple) -> None:

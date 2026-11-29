@@ -112,7 +112,7 @@ def test_summary_figure_says_how_much_and_how_well_in_numbers():
     assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
     assert "Keyword families: how much is checked, and how well" in svg
     assert (
-        "6 language-by-family rules are defined. 3 are measured against a parser (2 languages), 3 more only by a decoy test, 0 not tested yet."
+        "6 rules defined: 3 measured against a parser (2 languages), 0 by a spec-grade decoy test only (SOP-002), 3 not tested or first-pass only."
         in svg
     )
     assert (
@@ -281,5 +281,51 @@ def test_the_readme_figure_shows_no_decoy_rates_only_the_ladder_key():
     }
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, decoys)
     assert "In a comment: ignored" not in svg and "In a string literal: counted" not in svg
-    assert "Decoy tiers: grey now (SOP-001, SOP-002)" in svg
+    assert "Decoy tiers: grey now from SOP-002 (SOP-001 first-pass is not drawn)" in svg
     assert "Grey = a decoy test only" in svg
+
+
+def _gates(**over):
+    return {
+        "comment": "pass",
+        "block_comment": "pass",
+        "inline_comment": "pass",
+        "ident_boundary": "pass",
+        "string_comment_boundary": "pass",
+        **over,
+    }
+
+
+def test_the_readme_figure_draws_only_spec_grade_decoy_cells_with_their_gate_percent():
+    first = {
+        "comment": "pass",
+        "string_counts": True,
+        "keyword": "k",
+        "corpus": "r",
+        "protocol": "SOP-001-v1",
+        **_gates(),
+    }
+    spec = {**first, "protocol": "SOP-002-v1", **_gates(ident_boundary="leak")}
+    decoys = {"c": {"io": first}, "zig": {"branch": spec}}
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, decoys)
+    assert fvc.decoy_gate_pct(spec) == 80 and fvc.decoy_gate_pct(first) == 100
+    assert ">80</text>" in svg  # the spec-grade cell prints its percent of gates passed
+    assert svg.count("<title>") == 1 and "decoy test (spec-grade)" in svg  # the first-pass cells are not drawn at all
+    assert "decoy test (first-pass)" not in svg
+    assert "1 by a spec-grade decoy test only (SOP-002)" in svg
+
+
+def test_a_decoy_only_language_gets_a_column_only_with_a_spec_grade_cell():
+    first = {
+        "comment": "pass",
+        "string_counts": True,
+        "keyword": "k",
+        "corpus": "r",
+        "protocol": "SOP-001-v1",
+        **_gates(),
+    }
+    spec = {**first, "protocol": "SOP-002-v1"}
+    only_first = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, {"zig": {"branch": first}})
+    with_spec = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, {"zig": {"branch": spec}})
+    assert ">zig</text>" not in only_first
+    assert ">zig</text>" in with_spec

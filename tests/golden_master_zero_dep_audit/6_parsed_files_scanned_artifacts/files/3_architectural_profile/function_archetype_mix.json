@@ -13185,8 +13185,8 @@
         "Type Conversions": 1
       },
       "ruby/rails/metal.rb": {
-        "Callbacks & Closures": 4,
-        "Compute Cores": 4,
+        "Callbacks & Closures": 5,
+        "Compute Cores": 3,
         "Interface Declarations": 7,
         "Parameter Forwarders": 9,
         "Type Conversions": 1

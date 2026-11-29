@@ -61,11 +61,11 @@ COMMENT_FORMS: dict[str, str] = {
 
 STRING_LEADS = ['var u = "http://x";', 'var u = "a \\" b";', 'var u = @"http://x";', 'var u = $"{x}http://x";']
 
-# G6: the string-literal keyword counts for every family whose rule is not line-anchored (`import` is).
+# G6: a keyword inside a string literal does not count (the `outside_literals` default, 2026-11-29).
 STRING_COUNTS: dict[str, bool] = {
-    "auth_middleware": True,
-    "comprehensions": True,
-    "explicit_casts": True,
+    "auth_middleware": False,
+    "comprehensions": False,
+    "explicit_casts": False,
     "import": False,
 }
 
@@ -233,7 +233,7 @@ def test_csharp_positive_control_and_comment_forms(family: str, snippet: str):
 
 @pytest.mark.parametrize(("family", "snippet"), sorted(FAMILIES.items()))
 def test_csharp_string_literal_behaviour(family: str, snippet: str):
-    """G6: today a keyword inside a string literal counts for the families whose rule is not line-anchored (#2535)."""
+    """G6: a keyword inside a string literal does not count for any family (the `outside_literals` default)."""
     counted = _hits(family, f'x = "{snippet}";\n') >= 1
     assert counted is STRING_COUNTS[family]
 

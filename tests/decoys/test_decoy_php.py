@@ -168,11 +168,11 @@ def test_php_a_backslash_does_not_continue_a_line_comment():
 
 
 # --- G6: keyword inside a string / heredoc ------------------------------------------------------------------
-def test_php_quoted_string_content_counts_by_design_heredoc_does_not():
-    """#2535: quoted strings count today. Heredoc and nowdoc bodies are blanked, so they do not."""
-    assert _hits("telemetry", _php('$s = "Log::info(x)";\n')) >= 1
-    assert _hits("telemetry", _php("$s = 'Log::info(x)';\n")) >= 1
-    assert _hits("api", _php('$s = "public function run() {}";\n')) >= 1
+def test_php_quoted_string_content_and_heredoc_do_not_count():
+    """Quoted strings do not count (the `outside_literals` default, 2026-11-29), nor do heredoc and nowdoc bodies."""
+    assert _hits("telemetry", _php('$s = "Log::info(x)";\n')) == 0
+    assert _hits("telemetry", _php("$s = 'Log::info(x)';\n")) == 0
+    assert _hits("api", _php('$s = "public function run() {}";\n')) == 0
     assert _hits("telemetry", _php('$s = <<<EOT\nLog::info("x");\nEOT;\n')) == 0
     assert _hits("api", _php("$s = <<<'EOT'\npublic function run() {}\nEOT;\n")) == 0
 

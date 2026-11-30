@@ -3472,6 +3472,20 @@ def resolve_calls(
                                         row_t.append(a)
                                 resolved_arg_types.append(row_t)
                             raw_arg_types = resolved_arg_types
+                        if lang == "cpp" and class_alias_targets and raw_arg_types:
+                            # #9328: an argument typed by an alias (`memory_buffer`) is its target class
+                            # (`basic_memory_buffer`), so partial ordering can pick the specific overload
+                            raw_arg_types = [
+                                [
+                                    (
+                                        f"{a.partition('=')[0]}={class_alias_targets.get(a.partition('=')[2], a.partition('=')[2])}"
+                                        if "=" in a
+                                        else class_alias_targets.get(a, a)
+                                    )
+                                    for a in site_t
+                                ]
+                                for site_t in raw_arg_types
+                            ]
                         picked, ambiguous = _choose_overloads(
                             overloads,
                             arities,

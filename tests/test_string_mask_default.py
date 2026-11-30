@@ -211,7 +211,7 @@ def test_a_keyword_inside_a_literal_does_not_count(lang, family, src):
 
 _COUNTED = [
     ("python", "branch", "if x:\n    pass\n", 1),
-    ("python", "branch", 's = f"{a if b else c} tail"\n', 1),  # an f-string hole is code; a ternary is one decision (#9624)
+    ("python", "branch", 's = f"{a if b else c} tail"\n', 1),  # f-string hole is code; ternary = 1 (#9624)
     ("javascript", "branch", "const a = x ? 1 : 2;\n", 1),
     ("javascript", "branch", "const a = `if x ${c ? b : d}`;\n", 1),  # a template `${...}` hole is code
     ("typescript", "branch", "const a = `if x ${c ? b : d}`;\n", 1),

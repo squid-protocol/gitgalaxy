@@ -1,4 +1,6 @@
-"""Per-language string-literal shields (owner decision 2026-11-29, batch 1 of "mask string literals by default").
+"""Per-language string-literal shields (owner decision 2026-11-29, batch 1 of "mask string literals by default";
+batch 2 adds specs with no tree-sitter oracle -- pli, rexx, abap, easytrieve, clist, hlasm -- validated by traps and
+a hand read of 30 random literals per language, owner policy (a) 2026-11-30).
 
 `outside_literals` (#4136) compares a match against a shielded copy of the code stream in which every
 string, character, regex and heredoc literal (and every comment) is blanked, interpolation holes kept as
@@ -118,6 +120,13 @@ _HS_CHAR = re.compile(r"'(?:\\(?:\^[@-_]|[0-9]+|x[0-9a-fA-F]+|o[0-7]+|[A-Z]+|.)|
 _PERL_SIMPLE_BLOCK = re.compile(r"[$@]\{\s*\^?\w+\s*\}")
 _FLAG_RE = re.compile(r"[A-Za-z]*")
 _WORD_BEFORE = re.compile(r"[A-Za-z0-9_?!]+$")
+# PL/I string suffixes (Enterprise PL/I LRM: bit, hex, graphic, mixed, widechar, UTF strings); REXX hex/binary strings
+_PLI_SUFFIX = re.compile(r"(?i:BX|B[1-4]?|GX|G|M|WX|XN|XU|UX|X|U|A|E)(?![A-Za-z0-9_@#$])")
+_REXX_SUFFIX = re.compile(r"(?i:[XB])(?![A-Za-z0-9_.!?@#$])")
+_REXX_CONT_LINES = 20  # a TSO/E string continued by a trailing comma: lines it may span
+_CLIST_STR = re.compile(r"&(?:NR)?STR\(", re.IGNORECASE)
+_CLIST_VAR = re.compile(r"&+[A-Za-z@#$][A-Za-z0-9@#$_]*")
+_HLASM_ATTRS = frozenset("LTKNDISO")  # data attributes L' T' K' N' D' I' S' O' (HLASM Language Reference)
 
 
 class _Scanner:
@@ -261,7 +270,9 @@ class _Scanner:
             return j < 0 or s[j] in "\n;{["
         if ctx == "nodollar":  # livecode: `$#` is the server's argument count, not a comment
             return i == 0 or s[i - 1] != "$"
-        if ctx == "linestart":  # dockerfile: a comment is a whole line
+        if ctx == "col1":  # abap `*` comment line: column 1 only
+            return i == 0 or p == "\n"
+        if ctx in ("linestart", "lead"):  # a comment is a whole line (dockerfile) / the first non-blank of its line (easytrieve `*`)
             j = i - 1
             while j >= 0 and s[j] in _WS:
                 j -= 1
@@ -1800,6 +1811,234 @@ class _Scanner:
             return None
         return self.read_quote(i, Q("'", esc=None, doubled=True, multiline=False), strict=True)
 
+    # ---- pl/i, rexx: a quoted string may carry a type suffix (`'0'B`, `'C1'X`, `'41'x`) ----
+
+    def _suffixed_quote(self, i: int, suffix: re.Pattern[str]) -> int | None:
+        """`'..'` or `".."`, doubled quote = the quote, no backslash escape, one line; then an optional type
+        suffix, marked as part of the literal (a delimiter). A suffix followed by more name characters is not
+        one: `'a'xyz` is abuttal of the string and the variable `xyz` (REXX), so it stays code."""
+        q = self.s[i]
+        if q not in "'\"":
+            return None
+        j = self.read_quote(i, Q(q, esc=None, doubled=True, multiline=False))
+        if j is None or j >= self.n or self.s[j - 1] != q:
+            return j  # unterminated: it already ran to the end of its line
+        m = suffix.match(self.s, j)
+        if m:
+            self.mark(j, m.end(), MASK_DELIM)
+            return m.end()
+        return j
+
+    def f_pli_quote(self, i: int) -> int | None:
+        return self._suffixed_quote(i, _PLI_SUFFIX)
+
+    def f_rexx_quote(self, i: int) -> int | None:
+        """TSO/E REXX: a string whose line ends in a comma (inside the string) continues on the next line
+        (`'TBCREATE X KEYS(K),` / `NAMES(A,B) NOWRITE'`); at most `_REXX_CONT_LINES` lines."""
+        s = self.s
+        q = s[i]
+        if q not in "'\"":
+            return None
+        j = i + 1
+        lines = 0
+        while j < self.n:
+            self.steps += 1
+            c = s[j]
+            if c == q:
+                if s.startswith(q + q, j):
+                    j += 2
+                    continue
+                self.mark(i, i + 1, MASK_DELIM)
+                self.mark(i + 1, j, MASK_STRING)
+                self.mark(j, j + 1, MASK_DELIM)
+                j += 1
+                m = _REXX_SUFFIX.match(s, j)
+                if m:
+                    self.mark(j, m.end(), MASK_DELIM)
+                    return m.end()
+                return j
+            if c == "\n":
+                if not s[i + 1 if not lines else s.rfind("\n", 0, j) + 1 : j].rstrip().endswith(",") or (
+                    lines >= _REXX_CONT_LINES
+                ):
+                    break
+                lines += 1
+            j += 1
+        return self._unterminated(i, 1)
+
+    # ---- clist ----
+
+    def f_clist_str(self, i: int) -> int | None:
+        """`&STR(...)` (also `&NRSTR(...)`, `&SYSNSUB(..)` is not one): the argument is data, never evaluated as a
+        CLIST statement; its parentheses nest and `&name` variable references inside stay code. Unclosed on its
+        line: only the rest of the line."""
+        m = _CLIST_STR.match(self.s, i)
+        if not m:
+            return None
+        if i and (self.s[i - 1].isalnum() or self.s[i - 1] in "_&"):
+            return None
+        s = self.s
+        j = m.end()
+        e = self.eol(i)
+        depth = 0
+        k = j
+        while k < e:
+            c = s[k]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            k += 1
+        if k >= e:  # unclosed on this line (a `+`/`-` continuation is not followed): the rest of the line
+            self.mark(i, m.end(), MASK_DELIM)
+            self._mark_with_vars(j, e)
+            return e
+        self.mark(i, m.end(), MASK_DELIM)
+        self._mark_with_vars(j, k)
+        self.mark(k, k + 1, MASK_DELIM)
+        return k + 1
+
+    def _mark_with_vars(self, a: int, b: int) -> None:
+        """Literal text from `a` to `b`, `&name` variable references kept as code (CLIST substitutes them)."""
+        self.mark(a, b, MASK_STRING)
+        for v in _CLIST_VAR.finditer(self.s, a, b):
+            self.mark(v.start(), v.end(), MASK_CODE)
+
+    # ---- hlasm: one statement at a time ----
+
+    def l_hlasm(self, i: int) -> int | None:
+        """An HLASM statement: [label] operation [operands [remarks]], fields split by blanks. Quotes are only
+        special in the operand field, and a blank there (outside quotes and parentheses) ends it: what follows
+        is a REMARK (a comment), whatever quotes it holds (`skip past ':'`). `*` / `.*` in column 1 is a comment
+        line. A non-blank in column 72 continues the statement on the next line from column 16 (when that line
+        is blank in columns 1-15); a quoted string open at column 71 continues there too. After an operand that
+        ends in `, ` the continuation line holds more operands, otherwise it is more remark. `L'X` `T'&P` ... are
+        attribute references, not strings. `EXEC CICS` / `EXEC SQL` operands contain blanks: no remarks there."""
+        s = self.s
+        e = self.eol(i)
+        self.steps += e - i
+        if i >= e:
+            return None
+        if s[i] == "*" or s.startswith(".*", i):
+            self.mark(i, e, MASK_COMMENT)
+            return e
+        k = i
+        if s[k] not in _WS:  # label
+            while k < e and s[k] not in _WS:
+                k += 1
+        while k < e and s[k] in _WS:
+            k += 1
+        op0 = k
+        while k < e and s[k] not in _WS:
+            k += 1
+        op = s[op0:k].upper()
+        while k < e and s[k] in _WS:
+            k += 1
+        if k >= e:
+            return None
+        no_remarks = op == "EXEC"
+        ls = i  # start of the current physical line
+        depth = 0
+        in_operands = True
+        while True:
+            lim = self._hlasm_limit(ls, e)
+            while k < lim:
+                c = s[k]
+                if not in_operands:
+                    self.mark(k, lim, MASK_COMMENT)
+                    k = lim
+                    break
+                if c == "'":
+                    r = self._hlasm_quote(k, ls, e)
+                    if r is not None:
+                        k, ls, e = r
+                        lim = self._hlasm_limit(ls, e)
+                        continue
+                elif c == "(":
+                    depth += 1
+                elif c == ")":
+                    depth = max(0, depth - 1)
+                elif c in _WS and depth == 0 and not no_remarks:
+                    in_operands = s[k - 1] == "," and self._hlasm_continues(ls, e)
+                    self.mark(k, lim, MASK_COMMENT)  # remarks
+                    k = lim
+                    break
+                k += 1
+            nxt = self._hlasm_next(ls, e)
+            if nxt is None:
+                return e
+            if lim < e:
+                self.mark(lim, lim + 1, MASK_COMMENT)  # the continuation indicator in column 72
+            ls, e = nxt, self.eol(nxt)
+            self.steps += e - ls
+            k = ls + 15
+            if not in_operands:  # a continued remark
+                self.mark(k, self._hlasm_limit(ls, e), MASK_COMMENT)
+                k = e
+
+    def _hlasm_continues(self, ls: int, e: int) -> bool:
+        return self._hlasm_next(ls, e) is not None
+
+    def _hlasm_limit(self, ls: int, e: int) -> int:
+        """Where the statement text of a physical line ends: column 71 when column 72 holds a continuation
+        indicator that a proper continuation line follows, else the end of the line."""
+        return ls + 71 if self._hlasm_next(ls, e) is not None else e
+
+    def _hlasm_next(self, ls: int, e: int) -> int | None:
+        """Start of the continuation line of the physical line [ls, e), or None."""
+        s = self.s
+        if e - ls < 72 or s[ls + 71] in _WS or e >= self.n:
+            return None
+        nl = e + 1
+        ne = self.eol(nl)
+        if ne - nl < 16 or s[nl : nl + 15].strip() or not s[nl + 15 : ne].strip():
+            return None  # a continuation line is blank in columns 1-15 (a continued remark may start after 16)
+        return nl
+
+    def _hlasm_quote(self, k: int, ls: int, e: int) -> tuple[int, int, int] | None:
+        """A quote in the operand field at `k`: (index after the string, its physical line start and end), or
+        None when it is an attribute reference (`L'FIELD`, `T'&PARM`), which is code."""
+        s = self.s
+        p = k
+        while p > ls and (s[p - 1].isalnum() or s[p - 1] in "."):
+            p -= 1
+        prefix = s[p:k].upper()
+        if prefix and p > ls and s[p - 1] in "@#$_&":
+            prefix = "?"  # a symbol or variable name ending at the quote: `&A'` -- read as a string start below
+        nxt = s[k + 1] if k + 1 < e else ""
+        # an attribute letter is a reference, except L / D followed by a number: a long / double float constant
+        float_const = prefix in ("L", "D") and (nxt.isdigit() or nxt in "+-.") and s.find("'", k + 1, e) >= 0
+        if prefix in _HLASM_ATTRS and not float_const:
+            return None
+        j = k + 1
+        while True:
+            lim = self._hlasm_limit(ls, e)
+            while j < lim:
+                if s[j] == "'":
+                    if j + 1 < lim and s[j + 1] == "'":
+                        j += 2
+                        continue
+                    self.mark(k, k + 1, MASK_DELIM)
+                    self._mark_strings(k + 1, j)
+                    self.mark(j, j + 1, MASK_DELIM)
+                    return j + 1, ls, e
+                j += 1
+            nl = self._hlasm_next(ls, e)
+            if nl is None:  # unterminated: the rest of this physical line
+                self.mark(k, k + 1, MASK_DELIM)
+                self._mark_strings(k + 1, e)
+                return e, ls, e
+            self.mark(lim, lim + 1, MASK_COMMENT)
+            ls, e = nl, self.eol(nl)
+            self.mark(ls, ls + 15, MASK_STRING)
+            j = ls + 15
+
+    def _mark_strings(self, a: int, b: int) -> None:
+        """Literal interior across physical lines: never marks over a newline's own class."""
+        self.mark(a, b, MASK_STRING)
+
 
 _HCL_HEREDOC = re.compile(r"<<(-?)([A-Za-z_][\w-]*)[ \t]*(?=\r?\n)")
 _YAML_BLOCK_HDR = re.compile(r"[|>](?:[1-9][-+]?|[-+][1-9]?)?[ \t]*(?:#[^\n]*)?\n")
@@ -1865,6 +2104,10 @@ _FEATURE_TRIGGERS = {
     "line_docker_shell": "",
     "make_quote": r"[\"']",
     "asm_quote": r"'",
+    "pli_quote": r"['\"]",
+    "rexx_quote": r"['\"]",
+    "clist_str": r"&(?i:NR)?(?i:STR)\(",
+    "line_hlasm": "",
 }
 
 _COBOL_PREFIX = re.compile(r"(?i:NX|[XNZGBU]X?)(?=['\"])")
@@ -2069,6 +2312,25 @@ SPECS: dict[str, LitSpec] = {
         block_comments=(("/*", "*/", False),),
         features=("asm_quote",),
     ),
+    # batch 2 (owner 2026-11-30, policy (a): no tree-sitter oracle; traps + a 30-literal hand read)
+    "pli": LitSpec(block_comments=(("/*", "*/", False),), features=("pli_quote",)),
+    "rexx": LitSpec(block_comments=(("/*", "*/", True),), features=("rexx_quote",)),
+    "abap": LitSpec(
+        # `"` is ALWAYS a comment in ABAP (never a string opener); `*` comments only in column 1
+        quotes=(
+            Q("'", esc=None, doubled=True, multiline=False),
+            Q("`", esc=None, doubled=True, multiline=False),
+            Q("|", esc="\\", hole="{", multiline=False),
+        ),
+        line_comments=(("*", "col1"), ('"', None)),
+    ),
+    "easytrieve": LitSpec(quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("*", "lead"),)),
+    "clist": LitSpec(
+        quotes=(Q("'", esc=None, doubled=True, multiline=False),),
+        block_comments=(("/*", "*/", False),),
+        features=("clist_str",),
+    ),
+    "hlasm": LitSpec(features=("line_hlasm",)),
 }
 
 

@@ -11,6 +11,10 @@ interpolation-hole delimiters are not literals) is compared with the characters 
 or heredoc node, minus its interpolation holes. Reported per language: files compared, bytes in either set, agreement
 = |both| / |either| (Jaccard, so empty files do not inflate it; whitespace is not compared: blanking a space or a newline changes nothing a rule can see), false positives (shield only), false negatives
 (tree-sitter only), per-file minimum, and the largest disagreement runs with the text so a human can say who is right.
+No oracle (owner 2026-11-30, policy (a)). A language tree-sitter has no grammar for (`NO_ORACLE`: pli, rexx, abap,
+hlasm, easytrieve, clist) is validated by its traps and a hand read: `--sample N --seed S` prints N random shielded
+literals from the engine's code stream of the corpus files, each with its line, for a person to mark right or wrong.
+
 `--stream code` runs both the shield and tree-sitter on `Prism.split_streams()`'s code stream (comments already removed),
 the text the engine really shields; the default `raw` runs both on the file as written.
 
@@ -228,6 +232,14 @@ LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
 }  # fmt: skip
 # file NAMES (no suffix) that belong to a language: `Makefile`, `ports_unix_Makefile`, `Dockerfile`
 LANG_NAME_ENDS: dict[str, tuple[str, ...]] = {"makefile": ("Makefile", "makefile"), "dockerfile": ("Dockerfile",)}
+
+
+# languages with no tree-sitter grammar in the pack: `--ab`, `--decoy` and `--sample` only (policy (a), 2026-11-30)
+NO_ORACLE: dict[str, tuple[str, ...]] = {
+    "pli": (".pli", ".pl1", ".plinc"), "rexx": (".rexx", ".exec", ".cmd"), "abap": (".abap",),
+    "hlasm": (".asm", ".hlasm", ".mac"), "easytrieve": (".ezt", ".ezp"), "clist": (".clist",),
+}  # fmt: skip
+LANG_SUFFIXES.update(NO_ORACLE)
 
 
 def default_root() -> Path:
@@ -577,6 +589,44 @@ def decoy(lang: str, baseline_copy: Path) -> dict[str, Any]:
     }
 
 
+def literal_spans(mask: bytearray) -> list[tuple[int, int]]:
+    """Maximal runs of literal characters (delimiter or interior; not comments, not holes)."""
+    spans: list[tuple[int, int]] = []
+    a = -1
+    for k, v in enumerate(mask):
+        lit = v in (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
+        if lit and a < 0:
+            a = k
+        elif not lit and a >= 0:
+            spans.append((a, k))
+            a = -1
+    if a >= 0:
+        spans.append((a, len(mask)))
+    return spans
+
+
+def sample(lang: str, root: Path, n: int, seed: int) -> dict[str, Any]:
+    """`n` random shielded literals (seeded) from the code stream of every corpus file, each with its line(s), for
+    a hand read: the bar for a language with no tree-sitter oracle (policy (a))."""
+    import random
+
+    prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    pool: list[tuple[str, int, str, str]] = []
+    files = corpus_files(root, lang)
+    for path in files:
+        code = prism.split_streams(read_source(path).text, lang)["code_stream"]
+        mask = literal_shields.literal_mask(code, lang)
+        if mask is None:
+            continue
+        for a, b in literal_spans(mask):
+            la = code.rfind("\n", 0, a) + 1
+            lb = code.find("\n", b)
+            line = code[la : len(code) if lb < 0 else lb]
+            pool.append((str(path.relative_to(root)), code.count("\n", 0, a) + 1, code[a:b], line))
+    picked = random.Random(seed).sample(pool, min(n, len(pool)))
+    return {"lang": lang, "files": len(files), "literals": len(pool), "seed": seed, "sample": picked}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--lang", nargs="+", default=sorted(TS), choices=sorted(set(TS) | set(LANG_SUFFIXES)))
@@ -588,11 +638,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--decoy", type=Path, help="run the decoy G6a string gate; the baseline COPY to read (never written)"
     )
+    ap.add_argument("--sample", type=int, help="print N random shielded literals for a hand read (no-oracle languages)")
+    ap.add_argument("--seed", type=int, default=2026)
     args = ap.parse_args(argv)
     root = args.root or default_root()
     out = []
     for lang in args.lang:
-        if args.decoy:
+        if args.sample:
+            r = sample(lang, root, args.sample, args.seed)
+            print(f"{lang}: files={r['files']} literals={r['literals']} seed={r['seed']}")
+            for k, (f, ln, lit, line) in enumerate(r["sample"], 1):
+                print(f"{k:3} {f}:{ln}\n    literal: {lit!r}\n    line:    {line.strip()!r}")
+        elif args.decoy:
             r = decoy(lang, args.decoy)
             print(
                 f"{lang}: cells={r['cells']} G6a true before={r['g6a_true_before']} after={r['g6a_true_after']} flipped={r['g6a_flipped']} still true={r['g6a_still_true']} other gates moved={r['other_gates_moved']}",

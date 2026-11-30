@@ -37,14 +37,15 @@ _STMT = r"^" + _ID + r"{0,63}[ \t]+"
 # keeps it from reading as a WAIT statement. `\b` cannot do this job -- it
 # fires happily between `WAIT` and `=`.
 _OPEND = r"(?=[ \t]|$)"
-# #9422: the text after the operand field (the first blank outside quotes) is the remarks field, a comment. A
-# statement keyword counts only in operation position, or inside a quoted operand (strings count by design,
-# #2535), never in the remarks. `_OPERANDS` walks the operand items: non-blank characters or whole quoted
-# strings (disjoint first characters, so no backtracking blow-up); an unclosed quote ends the walk.
+# #9422: the text after the operand field (the first blank outside quotes) is the remarks field, a comment. Owner
+# 2026-11-29/30 (#2535 reversed): a keyword inside a quoted operand is not a code hit either. A statement keyword
+# counts only in operation position; an operand arm walks the operand items with `_OPERANDS` -- non-blank characters
+# or WHOLE quoted strings (disjoint first characters, so no backtracking blow-up), so it can never start inside a
+# string, and an unclosed quote ends the walk. What anchoring cannot see -- a continuation line (column 16) that is
+# the rest of a quoted string or of a remark -- hlasm's literal shield (`core/literal_shields.py::l_hlasm`) blanks.
 _OPERANDS = r"^" + _ID + r"{0,63}[ \t]+[^ \t\n]+[ \t]+(?:[^ \t\n']|'[^'\n]*')*?"
-_IN_STRING = _OPERANDS + r"'[^'\n]*"
-# `EXEC` as an operation, or as text inside a quoted operand; one hit per statement as before.
-_EXEC = r"(?:^" + _ID + r"{0,63}[ \t]+|" + _IN_STRING + r")\bEXEC\s+"
+# `EXEC` as an operation; one hit per statement.
+_EXEC = r"^" + _ID + r"{0,63}[ \t]+EXEC\s+"
 # #7063: a macro definition's prototype statement (the line after `MACRO`, any `*`/`.*` comment lines between skipped):
 # `[&LAB] NAME [&PARMS]`. The macro is a unit another member reaches by writing its name, so it opens a func_start unit
 # named for the prototype's operation field (the `.mac` member, or a macro defined in-file).
@@ -691,12 +692,9 @@ DEFINITION: dict[str, Any] = {
         # address (the address-of family). LA is EXCLUDED: load-address is
         # also assembler's everyday unsigned add (`LA R1,4(,R1)`), so counting
         # it would count increments (Rule 2's paradigm-alignment exclusion).
+        # The `=A(` literal arm walks the operands (`_OPERANDS`), so an `=A(` inside a quoted operand never counts.
         "pointers": re.compile(
-            _STMT
-            + r"DC[ \t]+[0-9]{0,4}[AV]L?[0-9]{0,2}\("
-            + r"|"
-            + _OPERANDS
-            + r"(?:'[^'\n]*)?(?:=[0-9]{0,4}[AV]L?[0-9]{0,2}\(|\bDC[ \t]+[0-9]{0,4}[AV]L?[0-9]{0,2}\()",
+            _STMT + r"DC[ \t]+[0-9]{0,4}[AV]L?[0-9]{0,2}\(" + r"|" + _OPERANDS + r"=[0-9]{0,4}[AV]L?[0-9]{0,2}\(",
             re.M | re.I,
         ),
         # memory_alloc: GETMAIN/FREEMAIN and their modern STORAGE

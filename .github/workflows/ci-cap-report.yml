@@ -60,7 +60,7 @@ jobs:
       - name: Full Suite Gate legs close to their step cap
         id: gate
         continue-on-error: true
-        run: python tests/tools/gate_leg_margin.py --os '' --runs 5 --min-margin 3
+        run: python tests/tools/gate_leg_margin.py --os '' --runs 5 --min-margin 3 --replan
 
       # both reports ran whatever the other said; the run is red when either found a tight cap
       - name: Fail when a cap is tight

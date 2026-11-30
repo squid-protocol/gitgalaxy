@@ -22,7 +22,7 @@ import re
 import time
 from typing import Any, ClassVar, TypedDict, cast
 
-from gitgalaxy.core import csharp_interpolation, overload_types, template_holes
+from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, template_holes
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
@@ -79,7 +79,7 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, WIDE_HYPHENS
-from gitgalaxy.standards.string_evidence import default_scope_filter
+from gitgalaxy.standards.string_evidence import LITERAL_SHIELD_LANGS, default_scope_filter
 
 # #8624: `--offline` / GITGALAXY_OFFLINE=1 installs the network guard here, before tiktoken may download an encoding.
 from gitgalaxy.tools.readiness.offline import enable_if_requested, requested
@@ -12294,6 +12294,9 @@ class StructuralExtractor:
                 literal = self._build_brace_safe_stream(
                     code, seg_lang, keep_interpolations=True, blank_directives=False
                 )
+            elif seg_lang in LITERAL_SHIELD_LANGS:
+                # a language with its own verified literal spec (`core/literal_shields.py`, batch 1 2026-11-29)
+                literal = literal_shields.shield_literals(code, seg_lang)
             else:
                 literal = self._build_indentation_safe_stream(code, seg_lang, keep_interpolations=True)
             cache["outside_literals:literal"] = literal

@@ -3468,6 +3468,22 @@
       "Size": "10636 bytes"
     },
     {
+      "Diagnostic Reason": "Zero-Density Threshold (LOC: 60, Signals: 0)",
+      "Discovery Proof": "Single Indicator (Ext: .psd1)",
+      "Forensic Category": "Excluded Artifact",
+      "Identity Confidence": "91.0%",
+      "Path": "powershell/core/Microsoft.PowerShell.Management.psd1",
+      "Size": "1397 bytes"
+    },
+    {
+      "Diagnostic Reason": "Zero-Density Threshold (LOC: 74, Signals: 0)",
+      "Discovery Proof": "Single Indicator (Ext: .psd1)",
+      "Forensic Category": "Excluded Artifact",
+      "Identity Confidence": "91.0%",
+      "Path": "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1",
+      "Size": "1708 bytes"
+    },
+    {
       "Diagnostic Reason": "Zero-Density Threshold (LOC: 57, Signals: 0)",
       "Discovery Proof": "Single Indicator (Ext: .jcl)",
       "Forensic Category": "Excluded Artifact",

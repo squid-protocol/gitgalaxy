@@ -330,7 +330,7 @@ def test_prism_format_and_xml_bypass(prism_engine):
 # TEST 7: PHP HEREDOC STRINGS
 # ==============================================================================
 def test_prism_php_string_extraction(prism_engine):
-    """Proves PHP Heredoc strings are stripped to the documentation stream."""
+    """Proves PHP Heredoc strings leave the code stream and (#9640) do NOT reach the comment stream: a heredoc is data."""
     prism_engine.languages["php"] = {"lexical_family": "standard_block"}
     prism_engine.PHP_HEREDOC_PATTERN = re.compile(r"<<<[\'\"]?([a-zA-Z0-9_]+)[\'\"]?\n(?:.*\n)*?\s*\1;?", re.M)
 
@@ -339,7 +339,8 @@ def test_prism_php_string_extraction(prism_engine):
 
     assert "<<<EOT" not in res["code_stream"]
     assert '""' in res["code_stream"]
-    assert "Massive Text" in res["comment_stream"]
+    assert "Massive Text" not in res["comment_stream"]
+    assert "comment" in res["comment_stream"]
 
 
 # ==============================================================================

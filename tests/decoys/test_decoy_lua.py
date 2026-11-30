@@ -237,17 +237,17 @@ def test_lua_long_comments_do_not_nest(family: str):
 
 
 @pytest.mark.parametrize("family", sorted(LUA_FAMILIES))
-def test_lua_long_string_body_is_a_string_and_counts_today(family: str):
-    """A `[[ ... ]]` long string is a string, not a comment (strings count by design, #2535). Recorded only."""
-    assert _hits(family, "local s = [[\n" + LUA_FAMILIES[family] + "\n]]\n") >= 1
+def test_lua_long_string_body_is_a_string_and_is_masked(family: str):
+    """A `[[ ... ]]` long string is a string, not a comment, and a keyword inside it does not count (the `outside_literals` default)."""
+    assert _hits(family, "local s = [[\n" + LUA_FAMILIES[family] + "\n]]\n") == 0
 
 
 # ---------------------------------------------------------------------------------------------
 # G6: strings.
 # ---------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("family", sorted(LUA_FAMILIES))
-def test_lua_keyword_in_a_string_counts_today(family: str):
-    assert _hits(family, 'local s = "' + LUA_FAMILIES[family] + '"\n') >= 1
+def test_lua_keyword_in_a_string_is_masked(family: str):
+    assert _hits(family, 'local s = "' + LUA_FAMILIES[family] + '"\n') == 0
 
 
 _STRING_PREFIXES = [
@@ -270,10 +270,11 @@ def test_lua_url_string_then_comment_boundary(family: str):
     assert _hits(family, 'local u = "http://x" -- ' + LUA_FAMILIES[family] + "\n") == 0
 
 
-def test_lua_scientific_url_double_slash_in_a_string_counts_today():
-    """`//` is a scientific branch (floor division); inside a URL string it counts today (#2535)."""
-    assert _hits("scientific", 'local u = "http://x"\n') >= 1
-    assert _hits("scientific", 'local u = "http://x" -- note\n') == 1
+def test_lua_scientific_url_double_slash_in_a_string_is_masked():
+    """`//` is a scientific branch (floor division); inside a URL string it does not count (the `outside_literals` default)."""
+    assert _hits("scientific", 'local u = "http://x"\n') == 0
+    assert _hits("scientific", 'local u = "http://x" -- note\n') == 0
+    assert _hits("scientific", "local n = 7 // 2\n") == 1
 
 
 @pytest.mark.parametrize("family", sorted(LUA_FAMILIES))

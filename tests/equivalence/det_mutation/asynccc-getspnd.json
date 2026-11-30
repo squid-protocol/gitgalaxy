@@ -316,7 +316,7 @@
    "harness": "91c4bc501fb41da28f910c38277f76723eef7b7c3d3d629ca67bcbd3bb921ac8",
    "oracle": "caf3573d1fa57b3f2fb9d4be16159edef9c51bae2c0d12ba83d008ac2391cf48",
    "runtime": "4825f7dc4674444965d36b497874f86c7be772372b76ceab7480e93bcbe5f76e",
-   "survivors": "341e6c9d7b32741af961e7b346a1717b7018f93294137973cc9044733e619f39"
+   "survivors": "6f1734dc2e20ea768fff247e8922e1dabfde0ed9f302893fd3489eec70b53dde"
   },
   "components": {
    "generator": {

@@ -12,6 +12,30 @@
  "case": "asynccc-crdtchk",
  "survivors": [
   {
+   "id": "ed8e1f966e",
+   "op": "LIT",
+   "line": 33,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 33: COBOLRT_VERSION is a version string declared and never read by the port (facts: constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "c6d42c68f0",
+   "op": "LIT",
+   "line": 35,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 35: the PROFILE constant is declared and never read by any statement of the port (facts: constant-unused); attacked with no input able to differ",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "781dbcc16e",
    "op": "NEG",
    "line": 92,
@@ -19,6 +43,198 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "CrdtchkService.java line 92: the guard of the private store(String) helper, which has no caller in CrdtchkService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "7450655a56",
+   "op": "CON",
+   "line": 155,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 155: `calen = DetCics.eibCalen(task, 4);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "cd913175bf",
+   "op": "DEL",
+   "line": 155,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 155: `calen = DetCics.eibCalen(task, 4);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4c03b4af90",
+   "op": "CON",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 157: `calen = DetCics.eibCalen(task, 3);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c7cc1fd2b2",
+   "op": "DEL",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 157: `calen = DetCics.eibCalen(task, 3);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "90362eb7be",
+   "op": "DEL",
+   "line": 159,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 159: `calen = DetCics.eibCalen(task, 80);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "ece2a415e2",
+   "op": "CON",
+   "line": 159,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 159: `calen = DetCics.eibCalen(task, 80);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5a70518c89",
+   "op": "DEL",
+   "line": 161,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 161: `calen = DetCics.eibCalen(task, 8);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "8605a5c3d9",
+   "op": "CON",
+   "line": 161,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 161: `calen = DetCics.eibCalen(task, 8);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "33e08df3ab",
+   "op": "DEL",
+   "line": 163,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 163: `calen = DetCics.eibCalen(task, 80);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "977f23540e",
+   "op": "CON",
+   "line": 163,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 163: `calen = DetCics.eibCalen(task, 80);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "134dbfbde5",
+   "op": "DEL",
+   "line": 165,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 165: `calen = DetCics.eibCalen(task, 8);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "8b6e1404b4",
+   "op": "CON",
+   "line": 165,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 165: `calen = DetCics.eibCalen(task, 8);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "219e44384c",
+   "op": "DEL",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 167: `calen = DetCics.eibCalen(task, 186);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d55456b701",
+   "op": "CON",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 167: `calen = DetCics.eibCalen(task, 186);` changed; calen is read only by the store into EIBCALEN (f20_EIBCALEN), which no statement of CRDTCHK reads, and the program has no COMMAREA (LINKAGE SECTION empty), so no `ca instanceof` arm of this chain is taken by any task; settled by the port (facts: eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "e097b9a58e",
+   "op": "DEL",
+   "line": 170,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 170: the guard `calen == 0 && task.linkArea() != null` is false for every task of this estate (nothing LINKs CRDTCHK with a COMMAREA: it runs as a child of RUN TRANSID with a channel), and calen only feeds the unread EIBCALEN store; the oversized INPUTCONTAINER attack did not separate it",
+   "tried": [
+    "account-long"
+   ]
+  },
+  {
+   "id": "fb50fd2408",
+   "op": "DEL",
+   "line": 179,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 179: the GOBACK fall-through `caBack.run()` calls the Runnable runTask resets to `() -> { }` and nothing reassigns it (no COMMAREA, nothing to write back); deleting the call to an empty Runnable shows nothing",
+   "tried": [
+    "account-long"
+   ]
   },
   {
    "id": "47280ce10d",
@@ -63,6 +279,78 @@
     "attack-a-terminal-0001",
     "attack-b-delay-invreq",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "3db7645b65",
+   "op": "CON",
+   "line": 282,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[1] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 282: the mutant tests planned2[1] == 0, so it differs from the original only when a fault plans a non-zero RESP with RESP2 0, and for DELAY that is EXPIRED only (INVREQ always has RESP2 4/5/6/22); an EXPIRED fault was run on the COBOL and the port and the mutant survived: the only thing the replaced (0,0) changes is the stores into EIBRESP / EIBRESP2, which nothing reads, and the program has no HANDLE CONDITION EXPIRED",
+   "tried": [
+    "delay-expired"
+   ]
+  },
+  {
+   "id": "4f9b42aebe",
+   "op": "CON",
+   "line": 282,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(6), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "verdict": "harness-gap",
+   "reason": "CrdtchkService.java line 282: the DELAY duration 5 seconds becomes 6; no scenario compares elapsed time or the child's completion time (a parent RUN / FETCH would see it, X4 / X18), so the proof does not compare the changed behaviour",
+   "tried": [
+    "delay-expired"
+   ]
+  },
+  {
+   "id": "85d4d4ec10",
+   "op": "CON",
+   "line": 282,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[0] == 1) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 282: the mutant tests planned2[0] == 1 (RESP ERROR); IBM documents only EXPIRED and INVREQ for DELAY and the harness plans no ERROR condition (refused by the fault list), so planned2[0] is never 1 and the call is skipped as in a no-fault run, where it only runs the delay itself; the EXPIRED fault attack survived",
+   "tried": [
+    "delay-expired"
+   ]
+  },
+  {
+   "id": "8d4e98c420",
+   "op": "CON",
+   "line": 282,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(6), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 282: delayRange(.., 5) becomes 6, the value only tested against the hours/minutes/seconds bounds; both 5 and 6 seconds are in range, so DELAY out of range (INVREQ) is never raised by either; the EXPIRED / INVREQ attacks did not separate it",
+   "tried": [
+    "delay-expired"
+   ]
+  },
+  {
+   "id": "c879b2fcfe",
+   "op": "LIT",
+   "line": 282,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"XELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 282: the message text of delayOrInvreq is used only when the 5-second range check fails, and 5 seconds is always in range, so the text is never shown",
+   "tried": [
+    "delay-expired"
+   ]
+  },
+  {
+   "id": "8768f6e507",
+   "op": "DEL",
+   "line": 297,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "CrdtchkService.java line 297: the RETURN's `caBack.run()` calls the Runnable that runTask resets to `() -> { }` and nothing in CrdtchkService ever reassigns (the program has no COMMAREA in its LINKAGE SECTION, so there is nothing to write back); deleting the call to an empty Runnable shows nothing",
+   "tried": [
+    "account-long"
    ]
   },
   {

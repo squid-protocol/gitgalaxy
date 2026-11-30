@@ -153,8 +153,10 @@ class _Scanner:
         return re.compile("|".join(alts))
 
     def run(self) -> bytearray:
-        self.line_start(0)
-        self.scan(0, None)
+        j = self.line_start(
+            0
+        )  # the first line's hook may consume it (pod, `=begin`, a lex pattern) like any other line's
+        self.scan(j if j is not None else 0, None)
         return self.mask
 
     def mark(self, a: int, b: int, v: int) -> None:
@@ -605,7 +607,9 @@ class _Scanner:
             return None
         if i + 1 < self.n and s[i + 1] in " =" and self.value_before(i, _RUBY_KW, spaced_cmd=False):
             return None
-        q = Q("/", maxlines=40, hole="#{")
+        # crystal: one line. Prism cuts a `#` inside a regex (`/[!#-+]/`) as a comment before the shield runs, and the
+        # stranded `/` then paired with the next line's regex; a multi-line crystal regex is rare (0 in the corpus).
+        q = Q("/", multiline=False, hole="#{") if self.lang == "crystal" else Q("/", maxlines=40, hole="#{")
         r = self.read_quote(i, q, strict=True)
         if r is None:
             return None
@@ -1236,11 +1240,133 @@ class _Scanner:
     # ---- tcl ----
 
     def f_tcl_quote(self, i: int) -> int | None:
-        """A double quote opens a quoted word only at the start of a word; in the middle of one it is a character."""
+        """A double quote opens a quoted word only at the start of a word; in the middle of one it is a character.
+
+        Inside braces Tcl does no quote processing at all: the braced word is code (a `proc`/`if` body, parsed again when
+        it runs) or data (SQL, JSON, an expected result) depending on the command, and a lexer cannot tell which. There a
+        quoted word must close on its OWN line unless that line ends in a backslash continuation (`uplevel 1 "\\` + a
+        code template, macports common.tcl); a quote that does not is data (`SELECT json_valid('" \\( "')` paired
+        with a quote three lines down in batch 1) and stays code. At brace depth 0 Tcl parses `"..."` itself, so a
+        quoted word may span lines (up to 12)."""
         s = self.s
         if s[i] != '"' or (i and s[i - 1] not in " \t\n;{["):
             return None
-        return self.read_quote(i, Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}"), strict=True)
+        e = self.eol(i)
+        if self._tcl_brace_depth(i) and not s[i:e].rstrip("\r").endswith("\\"):
+            q = Q('"', '"', "\\", hole="[", multiline=False, after=" \t\r\n;]}")
+        else:
+            q = Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}")
+        return self.read_quote(i, q, strict=True)
+
+    def _tcl_brace_depth(self, i: int) -> int:
+        """Brace nesting depth at `i` (a backslash-escaped brace does not count), from one linear pass built on first use."""
+        depth = getattr(self, "_tcl_depth", None)
+        if depth is None:
+            depth = bytearray(self.n)
+            d, k, s = 0, 0, self.s
+            while k < self.n:
+                c = s[k]
+                depth[k] = min(d, 255)
+                if c == "\\":
+                    if k + 1 < self.n:
+                        depth[k + 1] = min(d, 255)
+                    k += 2
+                    continue
+                if c == "{":
+                    d += 1
+                elif c == "}" and d:
+                    d -= 1
+                k += 1
+            self._tcl_depth = depth
+        return depth[i]
+
+    # ---- yacc / lex (one language id: `.y` grammars and `.l` scanners) ----
+
+    _YACC_DECL = re.compile(
+        r"^%(?:token|union|start|type|left|right|nonassoc|define|expect|parse-param|lex-param|pure)\b", re.M
+    )
+
+    def l_yacc_line(self, i: int) -> int | None:
+        """Sections and lex patterns. A yacc/lex file is `definitions %% rules %% user code`; `%{ ... %}` blocks and the
+        user-code section are C (or Go for goyacc) and get the spec's ordinary quotes. A LEX pattern is not C: in
+        `\"[^"]*\"` the quote inside a `[...]` class and the escaped `\"` are characters, a `'` is an ordinary character,
+        and only a `"..."` run is a quoted literal. A pattern starts in column 0 of the rules section (or after the name
+        of a definition `name  pattern` in the definitions section) and ends at the first whitespace outside quotes and
+        brackets; the action after it is code. A column-0 line inside a multi-line `{ ... }` action is code (brace depth,
+        counted from the code characters the scan has already classed). A `.y` grammar (it declares `%token` / `%union`
+        / ...) has no patterns: its `'c'` and `"..."` tokens are ordinary literals."""
+        st = getattr(self, "_yy", None)
+        if st is None:
+            st = self._yy = {"sec": 0, "code": False, "lex": not self._YACC_DECL.search(self.s), "pos": 0, "depth": 0}
+        s = self.s
+        # brace depth over the code characters scanned since the last line start (linear over the file)
+        d = st["depth"]
+        for k in range(st["pos"], i):
+            if self.mask[k] == MASK_CODE:
+                c = s[k]
+                if c == "{":
+                    d += 1
+                elif c == "}" and d:
+                    d -= 1
+        st["pos"], st["depth"] = i, d
+        e = self.eol(i)
+        line = s[i:e].rstrip()
+        if line == "%%":
+            st["sec"] += 1
+            st["depth"] = 0
+            return None
+        if line.startswith("%{"):
+            st["code"] = True
+            return None
+        if line.startswith("%}"):
+            st["code"] = False
+            return None
+        if not st["lex"] or st["code"] or st["sec"] >= 2 or d or not line or s[i] in " \t":
+            return None
+        if line.startswith(("/*", "//", "%")):
+            return None
+        j = i
+        if st["sec"] == 0:  # definition: `name<ws>pattern` (the pattern runs to the end of the line)
+            m = re.compile(r"[A-Za-z_][\w-]*[ \t]+").match(s, i, e)
+            if m is None:
+                return None
+            j = m.end()
+        r = self._lex_pattern(j, e, to_eol=st["sec"] == 0)
+        st["pos"] = r  # braces inside a pattern (`[{]`, `{D}+`) are not action braces
+        return r
+
+    def _lex_pattern(self, j: int, e: int, to_eol: bool) -> int:
+        s = self.s
+        while j < e:
+            c = s[j]
+            if c == "\\":
+                j += 2
+                continue
+            if c == "[":  # a character class: quotes inside are characters
+                k = j + 1
+                if k < e and s[k] == "^":
+                    k += 1
+                if k < e and s[k] == "]":
+                    k += 1
+                while k < e and s[k] != "]":
+                    k += 2 if s[k] == "\\" else 1
+                j = min(k + 1, e)
+                continue
+            if c == '"':
+                k = j + 1
+                while k < e and s[k] != '"':
+                    k += 2 if s[k] == "\\" else 1
+                if k >= e:  # unterminated: the rest of the pattern stays code
+                    return e
+                self.mark(j, j + 1, MASK_DELIM)
+                self.mark(j + 1, k, MASK_STRING)
+                self.mark(k, k + 1, MASK_DELIM)
+                j = k + 1
+                continue
+            if c in " \t" and not to_eol:
+                return j
+            j += 1
+        return e
 
 
 _FEATURE_TRIGGERS = {
@@ -1380,6 +1506,27 @@ SPECS: dict[str, LitSpec] = {
         features=("nim_string", "nim_char", "backtick_ident"),
     ),
     "tcl": LitSpec(line_comments=(("#", "cmd"),), features=("tcl_quote",), code_backslash=True),
+    # yacc/lex: C (or Go, goyacc) prologue / actions / user code, `'c'` and `"..."` grammar tokens; lex patterns are read by
+    # the `yacc_line` hook. A string does not span lines (C), so an unterminated one ends at its line.
+    "yacc": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False), Q("`", esc=None)),
+        line_comments=(("//", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("line_yacc_line",),
+    ),
+    # ZScript (GZDoom): `"..."` strings and `'Name'` name literals (both with `\` escapes, one line), C comments. `#include`,
+    # `#region` are directives (code); a state frame `"####"` is a string.
+    "zscript": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False)),
+        line_comments=(("//", None),),
+        block_comments=(("/*", "*/", False),),
+    ),
+    # ACS (Hexen / ZDoom ACC): `"..."` strings, `'c'` chars, C comments; `#include "x"` / `#library "x"` take strings.
+    "acs": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False)),
+        line_comments=(("//", None),),
+        block_comments=(("/*", "*/", False),),
+    ),
 }
 
 

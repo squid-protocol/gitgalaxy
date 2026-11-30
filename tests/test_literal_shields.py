@@ -54,6 +54,7 @@ TRAPS: dict[str, dict[str, str]] = {
         "unterminated string stays on its line": 'x = ⟦"abc⟧\ny = if_z',
     },
     "crystal": {
+        "a regex does not run into the next line": "a = /[!\nb = ⟦/(?:x)/⟧\nc = d / e / f",
         "escaped quote and comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
         "char literal": "c = ⟦'a'⟧; d = ⟦'\\''⟧; e = ⟦'\"'⟧; f = g if h",
         "hole kept": 'puts ⟦"v=⟧#{x.size}⟦"⟧',
@@ -220,6 +221,39 @@ TRAPS: dict[str, dict[str, str]] = {
         "string marker in a comment": '⟦# it\'s "x"⟧\nputs 1',
         "unterminated quote is left as code": 'puts "abc\nputs 1',
         "a close not at a word boundary is not a close": 'puts "a"b\nputs ⟦"c"⟧',
+        # batch 2: inside braces Tcl does no quote processing, so a quoted word there must close on its own line
+        "a quote in braced data does not pair with a later line": "do_execsql_test 1 {\n  SELECT json_valid('\" \\( \"');\n} {0}\ndo_execsql_test 2 {\n  SELECT x;\n}",
+        "a one-line quoted word inside a proc body": 'proc f {} {\n  puts ⟦"if x"⟧\n}',
+        "a multi-line quoted word at the top level": 'set m ⟦"a\n  if b"⟧\nputs 1',
+        "a continued quoted word inside braces may span lines": 'proc t {c} {\n  uplevel 1 ⟦"\\\n    if {$c} { \\n\\\n    }"⟧\n}\nputs 1',
+        "an escaped brace does not change the depth": 'puts ⟦"\\{"⟧\nset s ⟦"a\nb"⟧',
+    },
+    "yacc": {
+        "grammar char and string tokens, escaped quote": "%token A\n%%\nr: A ⟦'+'⟧ B ⟦'\\''⟧ ⟦\"if\"⟧ { s = ⟦\"a \\\" b\"⟧; } ;\n%%\n",
+        "a char token that is a double quote": "%token A\n%%\nr: ⟦'\"'⟧ A { x = ⟦'\"'⟧; } ;\n",
+        "comment marker in a string, string marker in a comment": '%token A\n%%\nr: A { s = ⟦"/* if */"⟧; ⟦/* don\'t "x" */⟧ } ;\n',
+        "prologue and user code are C": '%{\n#include ⟦"x.h"⟧\n%}\n%token A\n%%\nr: A ;\n%%\nint main() { puts(⟦"if"⟧); ⟦// c "d"⟧\n}\n',
+        "goyacc go action with a raw string": '%union { s string }\n%%\nr: A { $$ = ⟦`if "x"`⟧ } ;\n',
+        "lex pattern: quotes in a class and escaped quotes are characters": '%%\n\\"[^"]+\\"\t{ return STR; }\n⟦"if"⟧\t{ return IF; }\n[\'"]\t{ c = ⟦\'"\'⟧; }\n',
+        "lex definition pattern runs to the end of the line": 'q\t\\"[^"]*\\" ⟦"x y"⟧\nD [0-9]\n%%\n{D}+\t{ n = 1; }\n',
+        "lex action lines and multi-line actions are C": '%%\n⟦"a"⟧\t{\nx = a[⟦"q"⟧];\n}\n    s = ⟦"c"⟧;\n',
+        "unterminated string stays on its line": '%token A\n%%\nr: A { s = ⟦"abc⟧\nif (x) y(); } ;\n',
+    },
+    "zscript": {
+        "escaped quote and comment marker in a string": 'String s = ⟦"a \\" // b"⟧; ⟦// c "d"⟧',
+        "name literal": "if (item is ⟦'Powerup'⟧) return;",
+        "string marker in a block comment": '⟦/* don\'t "x" */⟧ int y = 1;',
+        "a state frame placeholder is code": '#### # 5 A_GenericFreezeDeath;\nTNT1 A 0 A_StartSound(⟦"x/y"⟧);',
+        "directives are code": '#include ⟦"zscript/actor.zs"⟧\nversion ⟦"4.10"⟧',
+        "unterminated string stays on its line": 'String s = ⟦"abc⟧\nif (x) y();',
+    },
+    "acs": {
+        "escaped quote and comment marker in a string": 'print(s:⟦"a \\" // b"⟧); ⟦// c "d"⟧',
+        "char literal": "int c = ⟦'a'⟧; int d = ⟦'\\''⟧;",
+        "string marker in a block comment": '⟦/* don\'t "x" */⟧ int y = 1;',
+        "directives are code, their strings are strings": '#library ⟦"strfhelp"⟧\n#include ⟦"zcommon.acs"⟧\nscript 1 (void) { if (x) y(); }',
+        "a comment marker in a char is a char": "int c = ⟦'/'⟧; int d = 2 / 1;",
+        "unterminated string stays on its line": 'str s = ⟦"abc⟧\nif (x) y();',
     },
 }
 
@@ -314,6 +348,48 @@ def test_the_batch_one_languages_are_the_ones_with_a_verified_shield() -> None:
     assert set(_BRANCH) == set(se.LITERAL_SHIELD_LANGS)
     assert se.LITERAL_SHIELD_LANGS <= se.STRING_MASKED_LANGS
     assert se.LITERAL_SHIELD_LANGS <= set(ls.SPECS)
+
+
+# batch 2 (owner 2026-11-30: traps + 30 hand-read literals for languages without a usable tree-sitter oracle; nim, crystal
+# and tcl move forward once they pass). Registered by monkeypatch here so the tests hold before and after membership lands;
+# fold into `_BRANCH` when they join `LITERAL_SHIELD_LANGS`.
+_BRANCH_HELDBACK: dict[str, tuple[str, str]] = {
+    "nim": ('let s = "if x: y"\n', "if x:\n  y()\n"),
+    "crystal": ('s = "if x then y end"\n', "if x\n  y\nend\n"),
+    "tcl": ('set s "if {$x} {y}"\n', "if {$x} {\n  y\n}\n"),
+    "yacc": ('%token A\n%%\nr: A { s = "if (a) b();"; } ;\n', "%token A\n%%\nr: A { if (a) b(); } ;\n"),
+    "zscript": ('class C { void f() { String s = "if (x) y"; } }\n', "class C { void f() { if (x) y(); } }\n"),
+    "acs": ('script 1 (void) { print(s:"if (x) y"); }\n', "script 1 (void) { if (x) y(); }\n"),
+}
+
+
+def _register(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    from gitgalaxy.core import detector
+
+    monkeypatch.setattr(se, "STRING_MASKED_LANGS", se.STRING_MASKED_LANGS | {lang})
+    monkeypatch.setattr(detector, "LITERAL_SHIELD_LANGS", detector.LITERAL_SHIELD_LANGS | {lang})
+
+
+@pytest.mark.parametrize("lang", sorted(_BRANCH_HELDBACK))
+def test_batch_two_shield_in_the_engine(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    in_string, in_code = _BRANCH_HELDBACK[lang]
+    _register(lang, monkeypatch)
+    assert _branch_hits(lang, in_string) == 0
+    assert _branch_hits(lang, in_code) >= 1
+    monkeypatch.setattr(ls, "shield_literals", lambda code, _lang: code)  # the blank-nothing mutant
+    assert _branch_hits(lang, in_string) >= 1
+
+
+@pytest.mark.parametrize("lang", ["crystal", "elixir"])
+def test_prism_keeps_a_nested_interpolation_and_a_regex_hole_as_code(lang: str) -> None:
+    """`#{` is never a comment in crystal / elixir (ruby's #3646 rule): a nested `"#{u}"` inside a hole, or a `#{}` inside a
+    regex, used to cut the line there and leave an open string the shield then ran on (crystal http/client.cr: 51 lines)."""
+    src = 'x = "Basic #{enc("#{u}:#{p}")}"\nre = /a(?<n>#{V})/i\ny = 1 # real comment\n'
+    ref = _PRISM.split_streams(src, lang)
+    assert 'x = "Basic #{enc("#{u}:#{p}")}"' in ref["code_stream"]
+    assert "re = /a(?<n>#{V})/i" in ref["code_stream"]
+    assert "# real comment" not in ref["code_stream"]
+    assert "# real comment" in ref["comment_stream"]
 
 
 def test_nim_crystal_and_tcl_are_held_back() -> None:

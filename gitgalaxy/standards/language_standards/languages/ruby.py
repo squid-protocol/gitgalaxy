@@ -466,7 +466,7 @@ DEFINITION: dict[str, Any] = {
             + r"])",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(freeze|frozen_string_literal|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|GC\.start|dispose|shutdown|cleanup)\b\s*\("),

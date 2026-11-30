@@ -221,7 +221,7 @@
     "| danger | 29015 | 1750 | 14 | `zig/zig/Sema.zig` |",
     "| concurrency | 6249 | 634 | 2 | `typescript/playwright/frames.ts` |",
     "| connectivity | 29509 | 1619 | 12 | `typescript/typescript_compiler/types.ts` |",
-    "| io | 9817 | 1092 | 4 | `fortran/wrf/regtest.csh` |",
+    "| io | 9823 | 1092 | 4 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1669 | 323 | 0 | `cobol/gnucobol/numeric-dump.cob` |",
     "| time | 1136 | 274 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",

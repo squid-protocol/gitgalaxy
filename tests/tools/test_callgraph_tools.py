@@ -466,3 +466,47 @@ def test_a_constructor_template_and_a_conversion_operator_are_named_as_the_engin
     callers = {a[1] for a, _, _ in out["edges"]}
     assert "S" in callers and "operator char*" in callers
     assert not any("<" in c or c.endswith(" *") for c in callers)
+
+
+@pytest.mark.parametrize(
+    ("lang", "callee", "line", "expected"),
+    [
+        ("cpp", "operator=", "file = buffered_file();", "not_extracted/operator_syntax"),
+        ("cpp", "operator()", 'FMT_COMPILE("{}")', "not_extracted/operator_syntax"),
+        ("cpp", "operator=", "f.operator=(g);", None),  # spelled: an extractor can name it
+        ("cpp", "assert_fail", 'FMT_ASSERT(n >= 0, "");', "not_extracted/macro_expanded"),
+        ("c", "restore_and_read", 'EXPECT_WRITE(stdout, f(), "x");', "not_extracted/macro_expanded"),
+        ("cpp", "basic_string_view", 'return copy("test", ctx.out());', "not_extracted/implicit_construction"),
+        ("cpp", "fstring", 'fmt::format(runtime("{}"), 1);', "not_extracted/implicit_construction"),
+        ("cpp", "gmtime_s", "return fallback(gmtime_s(&tm_, &time_));", None),  # named at the site: a real miss
+        ("cpp", "x", "", None),
+        ("typescript", "assert_fail", "FMT_ASSERT(n >= 0);", None),  # C-family only: other languages unchanged
+        ("rust", "operator=", "a = b;", None),
+    ],
+)
+def test_no_call_text_bucket_is_c_family_only_and_needs_the_name_absent(lang, callee, line, expected):
+    assert callgraph_triage._no_call_text_bucket(lang, callee, line) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "callee", "expected"),
+    [
+        ("cpp", "operator=", "not_extracted/operator_syntax"),
+        ("cpp", "Widget", "not_extracted/implicit_construction"),
+        ("typescript", "Widget", "not_extracted/other"),
+    ],
+)
+def test_triage_files_a_call_with_no_text_by_language(scanned, tmp_path, monkeypatch, lang, callee, expected):
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", callee, 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", callee, 1], 8]],  # line 8 is `helper(1);`
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, lang, _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo(lang, "tiny", repo)
+    assert {b: len(v) for b, v in result["recall"].items()} == {expected: 1}

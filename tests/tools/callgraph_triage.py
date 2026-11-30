@@ -17,6 +17,9 @@ confidently gets exactly one bucket:
                                function cut the caller's span short)
     implicit_conversion        a conversion operator the compiler calls with no call text
                                (`static_cast<int>(d)`): nothing at the site to extract
+    operator_syntax            (C/C++) an operator overload used as syntax, `operator` not spelled
+    macro_expanded             (C/C++) the callee's name is absent from the site line, which holds a macro call
+    implicit_construction      (C/C++) the callee's name is absent from the site line, no macro (an implicit ctor)
     other
   ambiguous/<step>           named, but only an ambiguous row (receiver/nearest/tie/unseen/overload) --
                              never an edge
@@ -63,6 +66,9 @@ HINTS = {
     "not_extracted/in_string": "the call is written inside a string literal (template `${...}` holes are scanned, #8161)",
     "not_extracted/after_nested_def": "the caller's span ends where a nested function starts",
     "not_extracted/implicit_conversion": "a conversion operator called implicitly: the site has no call text, so no extractor can name it (reference blind spot, not an engine fix)",
+    "not_extracted/operator_syntax": "an operator overload written as syntax (`a = b`, `*it`, `it++`, `f(x)` on a functor): the site never spells `operator`, so no extractor can name it (C/C++)",
+    "not_extracted/macro_expanded": "the callee comes from a macro's expansion (`FMT_ASSERT`, `FMT_COMPILE`, `EXPECT_*`): the engine is preprocessor-blind by design (C/C++)",
+    "not_extracted/implicit_construction": "the callee's name is not written at the site: an implicit converting constructor (`string_view` from a literal) the compiler inserts (C/C++)",
     "not_extracted/other": "calls_out_to missed the name: check the detector's call extraction for the site",
     "ambiguous/receiver": "x.m() with an untyped receiver: needs receiver typing (#3693 for python)",
     "ambiguous/nearest": "several definitions, the nearest by path was only a guess",
@@ -105,6 +111,23 @@ def _is_implicit_conversion(callee: str, line: str) -> bool:
     """A conversion operator the compiler calls with no call text (`static_cast<int>(d)` calls
     `operator int`): the site line never spells `operator`, so no call extractor can name it."""
     return callee.startswith("operator ") and "operator" not in line
+
+
+_C_FAMILY = frozenset({"c", "cpp"})
+_MACRO_CALL = re.compile(r"(?<![\w$])[A-Z][A-Z0-9_]{2,}\s*\(")
+
+
+def _no_call_text_bucket(lang: str, callee: str, line: str) -> str | None:
+    """C/C++: a miss whose callee the site line does not name, split by why. An operator used as syntax
+    (`a = b`) never spells `operator`; a macro's expansion or an implicit converting constructor puts a name
+    in the compiler's AST that is not in the text. None when the line names the callee (an extractable miss)."""
+    if lang not in _C_FAMILY or not line:
+        return None
+    if re.match(r"operator\s*(?:[^\w\s]|\"\")", callee):
+        return None if "operator" in line else "not_extracted/operator_syntax"
+    if re.search(rf"(?<![\w$]){re.escape(callee)}(?![\w$])", line):
+        return None
+    return "not_extracted/macro_expanded" if _MACRO_CALL.search(line) else "not_extracted/implicit_construction"
 
 
 def _in_string(text: str, name: str) -> bool:
@@ -215,7 +238,7 @@ def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dic
             elif site and _is_implicit_conversion(callee, src.line(ks[0], site)):
                 bucket = "not_extracted/implicit_conversion"
             else:
-                bucket = "not_extracted/other"
+                bucket = (site and _no_call_text_bucket(lang, callee, src.line(ks[0], site))) or "not_extracted/other"
         else:
             options = by_pair.get((ks, callee), [])
             conf = [o for o in options if o[0] in cgr.CONFIDENT and o[2]]

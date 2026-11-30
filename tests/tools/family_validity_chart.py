@@ -20,7 +20,7 @@ WHAT THE NUMBERS ARE
     The parser's reading is our interpretation of the family's written contract: a measured agreement on one corpus, not ground truth.
 
     Decoy test (no parser): the family's keyword planted in a comment and in a string literal, in each language's own syntax, only where the bare keyword
-    fires as code (a positive control). Comments should be ignored (they are); a string literal is masked by default in python and the brace-sliced languages (2026-11-29) and still counted elsewhere (#2535).
+    fires as code (a positive control). Comments should be ignored (they are); a string literal is masked by default in python, the brace-sliced languages and the 38 languages with their own shield (2026-11-29 / 11-30) and still counted elsewhere (#2535).
     A decoy test is not a measurement of the family, so it carries no score colour: every decoy cell is the one grey, the detail is in the hover. A stricter
     tier gets a grade in DECOY_TIERS (0 = grey, 1 = as thorough as a parser) and tints toward the parser blue, so colour grows with thoroughness.
 

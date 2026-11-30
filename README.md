@@ -202,10 +202,11 @@ finds every construct but also fires on strings does not look good.
   153 more only by a spec-grade parserless decoy test (SOP-002, grey cells with the share of checks passed), and 2,566 are
   not tested yet or have only a first-pass decoy test (SOP-001), which is too light to quote. The measured cells range from
   4% to 100% (lower of recall and precision), so the figure prints every score. The decoy tests plant each family's keyword
-  in a comment and in a string literal: comments are ignored in all 2,093 decoy-tested cells (65 languages). Since 2026-11-29 a
+  in a comment and in a string literal: comments are ignored in all 2,093 decoy-tested cells (65 languages). Since 2026-11-29/30 a
   keyword in a string literal is not a hit in the 58 string-masked languages (python and embedded_python, the brace-sliced languages and 38 with their own
-  literal shield: it still counts in 26 of their 1,250 string-tested cells, where the string is the evidence), while in the other
-  32 languages it still counts in 602 of 717 string-tested cells (the old behaviour,
+  literal shield: it still counts in 22 of their 1,952 string-tested cells, where the string is the evidence or the language
+  evaluates it, such as a make `$(eval)` or an HCL `${...}` hole), while in the other 8 languages (the two held back, easytrieve
+  and clist, have string-tested cells) it still counts in 9 of 15 (the old behaviour,
   [#2535](https://github.com/squid-protocol/gitgalaxy/issues/2535)). A decoy test does not measure a family, so those cells
   stay one grey.
 - Light green cells are the next rung up, a planted-construct test (SOP-004,

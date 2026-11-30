@@ -54,7 +54,7 @@
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": 0,
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 0,
       "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": 0,
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 3
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 0
     },
     "ada": {
       "ada/PROVENANCE.md": 0,
@@ -73,14 +73,14 @@
       "ada/alire/alire-releases.adb": 0,
       "ada/alire/alire-releases.ads": 0,
       "ada/alire/alire-roots-editable.adb": 0,
-      "ada/alire/alire-roots.adb": 1,
+      "ada/alire/alire-roots.adb": 0,
       "ada/alire/alire-roots.ads": 0,
       "ada/alire/alire-solutions-diffs.adb": 0,
       "ada/alire/alire-solutions.adb": 0,
       "ada/alire/alire-solutions.ads": 0,
       "ada/alire/alire-solver.adb": 0,
       "ada/alire/alire-test-runner.adb": 0,
-      "ada/alire/alire-toml_index.adb": 1,
+      "ada/alire/alire-toml_index.adb": 0,
       "ada/alire/alire-toolchains.adb": 0,
       "ada/alire/alire-user_pins.adb": 0,
       "ada/alire/alire-vcss-git.adb": 0,

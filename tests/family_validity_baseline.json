@@ -2320,7 +2320,7 @@
     "keyword": "REMOTE FUNCTION",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": null,
@@ -2331,7 +2331,7 @@
     "keyword": "BIT-AND",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -2364,7 +2364,7 @@
     "keyword": "[x for x in xs]",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -2375,7 +2375,7 @@
     "keyword": "ENQUEUE_",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -2397,7 +2397,7 @@
     "keyword": "@deprecated",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": null,
@@ -2408,7 +2408,7 @@
     "keyword": "CL_BADI_BASE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": null,
@@ -2419,7 +2419,7 @@
     "keyword": "PRIVATE SECTION",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -2430,7 +2430,7 @@
     "keyword": "RAISE EVENT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": null,
@@ -2441,7 +2441,7 @@
     "keyword": "CAST()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": null,
@@ -2452,7 +2452,7 @@
     "keyword": "TYPE ANY",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -2463,7 +2463,7 @@
     "keyword": "TABLES",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -2474,7 +2474,7 @@
     "keyword": "TRUNCATE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -2485,7 +2485,7 @@
     "keyword": "CONSTANTS",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": null,
@@ -2518,7 +2518,7 @@
     "keyword": "FREE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -2529,7 +2529,7 @@
     "keyword": "RAISE EXCEPTION",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": null,
@@ -2540,7 +2540,7 @@
     "keyword": "GET REFERENCE OF",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -2551,7 +2551,7 @@
     "keyword": "CL_ABAP_TYPEDESCR",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -2562,7 +2562,7 @@
     "keyword": "TRY",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -2573,7 +2573,7 @@
     "keyword": "UNASSIGNED",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": null,
@@ -2584,7 +2584,7 @@
     "keyword": "ABS",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "ssr_boundaries": {
     "block_comment": null,
@@ -2595,7 +2595,7 @@
     "keyword": "CL_BSP_CONTEXT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -2606,7 +2606,7 @@
     "keyword": "MOVE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -2617,7 +2617,7 @@
     "keyword": "ENQUEUE_",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -2628,7 +2628,7 @@
     "keyword": "BAL_LOG_CREATE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -2639,7 +2639,7 @@
     "keyword": "CL_ABAP_UNIT_ASSERT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -2650,7 +2650,7 @@
     "keyword": "IGNORE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -2661,7 +2661,7 @@
     "keyword": "WAIT UP TO",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": null,
@@ -2672,7 +2672,7 @@
     "keyword": "PARAMETERS",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    }
   },
   "acs": {
@@ -2696,7 +2696,7 @@
     "keyword": "a << 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -2718,7 +2718,7 @@
     "keyword": "Thing_Remove()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -2729,7 +2729,7 @@
     "keyword": "Delay",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -2740,7 +2740,7 @@
     "keyword": "Print()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -2751,7 +2751,7 @@
     "keyword": "global int",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -2773,7 +2773,7 @@
     "keyword": "GetCVar()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -2784,7 +2784,7 @@
     "keyword": "ACS_Execute()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "pass",
@@ -2806,7 +2806,7 @@
     "keyword": "terminate",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -2817,7 +2817,7 @@
     "keyword": "CheckActorClass()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -2828,7 +2828,7 @@
     "keyword": "Clamp()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -2839,7 +2839,7 @@
     "keyword": "Sin()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": "pass",
@@ -2872,7 +2872,7 @@
     "keyword": "SetCVar()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -2883,7 +2883,7 @@
     "keyword": "Delay()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -2894,7 +2894,7 @@
     "keyword": "Timer()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "pass",
@@ -2905,7 +2905,7 @@
     "keyword": "HudMessage",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "ada": {
@@ -2929,7 +2929,7 @@
     "keyword": "Shift_Left",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -2940,7 +2940,7 @@
     "keyword": "if",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -2951,7 +2951,7 @@
     "keyword": "Ada.Unchecked_Deallocation",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": null,
@@ -2962,7 +2962,7 @@
     "keyword": "for all",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -2973,7 +2973,7 @@
     "keyword": "task",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -2984,7 +2984,7 @@
     "keyword": "Put_Line",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": null,
@@ -2995,7 +2995,7 @@
     "keyword": "pragma SPARK_Mode",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": null,
@@ -3006,7 +3006,7 @@
     "keyword": "private",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -3017,7 +3017,7 @@
     "keyword": "accept",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": null,
@@ -3028,7 +3028,7 @@
     "keyword": "generic",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -3039,7 +3039,7 @@
     "keyword": "pragma Volatile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -3050,7 +3050,7 @@
     "keyword": "OS_Exit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -3061,7 +3061,7 @@
     "keyword": "constant",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "inline_asm": {
     "block_comment": null,
@@ -3072,7 +3072,7 @@
     "keyword": "System.Machine_Code",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": null,
@@ -3083,7 +3083,7 @@
     "keyword": "Ada.Text_IO.Open",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": null,
@@ -3094,7 +3094,7 @@
     "keyword": "pragma Remote_Call_Interface",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": null,
@@ -3105,7 +3105,7 @@
     "keyword": "entry",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": null,
@@ -3116,7 +3116,7 @@
     "keyword": "new x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -3127,7 +3127,7 @@
     "keyword": "raise",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": null,
@@ -3138,7 +3138,7 @@
     "keyword": "is access",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -3149,7 +3149,7 @@
     "keyword": "Ada.Tags",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": null,
@@ -3160,7 +3160,7 @@
     "keyword": "GNAT.Regpat",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -3171,7 +3171,7 @@
     "keyword": "exception",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -3182,7 +3182,7 @@
     "keyword": "Unchecked_Conversion",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": null,
@@ -3193,7 +3193,7 @@
     "keyword": "Ada.Numerics",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": null,
@@ -3204,7 +3204,7 @@
     "keyword": "GNATCOLL.JSON",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": null,
@@ -3215,7 +3215,7 @@
     "keyword": "and then",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -3237,7 +3237,7 @@
     "keyword": "protected",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -3248,7 +3248,7 @@
     "keyword": "GNATCOLL.Traces",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -3259,7 +3259,7 @@
     "keyword": "AUnit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -3270,7 +3270,7 @@
     "keyword": "delay",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -3281,7 +3281,7 @@
     "keyword": "Ada.Calendar",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "agc_assembly": {
@@ -3925,7 +3925,7 @@
     "keyword": "and",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -3936,7 +3936,7 @@
     "keyword": "je",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "pass",
@@ -3947,7 +3947,7 @@
     "keyword": "%rep",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -3958,7 +3958,7 @@
     "keyword": "lock",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -3969,7 +3969,7 @@
     "keyword": "call printf",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -3980,7 +3980,7 @@
     "keyword": "iret",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -3991,7 +3991,7 @@
     "keyword": "byte ptr",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -4002,7 +4002,7 @@
     "keyword": "hlt",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -4013,7 +4013,7 @@
     "keyword": "equ",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -4035,7 +4035,7 @@
     "keyword": "syscall",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -4046,7 +4046,7 @@
     "keyword": "sys_fork",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "pass",
@@ -4068,7 +4068,7 @@
     "keyword": "sys_mmap",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -4079,7 +4079,7 @@
     "keyword": "hlt",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -4090,7 +4090,7 @@
     "keyword": "endbr64",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -4101,7 +4101,7 @@
     "keyword": "cli",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -4112,7 +4112,7 @@
     "keyword": "fadd",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -4134,7 +4134,7 @@
     "keyword": "lock",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -4145,7 +4145,7 @@
     "keyword": "call log_info",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "pass",
@@ -4156,7 +4156,7 @@
     "keyword": "TestCase",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -4167,7 +4167,7 @@
     "keyword": "pause",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -4178,7 +4178,7 @@
     "keyword": "rdtscp",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    }
   },
   "bms": {
@@ -4402,7 +4402,7 @@
     "keyword": "const",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -4501,7 +4501,7 @@
     "keyword": "uintptr_t",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -4791,7 +4791,7 @@
     "keyword": "ENTRY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "auth_middleware": {
     "block_comment": null,
@@ -4802,7 +4802,7 @@
     "keyword": "EXEC CICS SIGNON",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": null,
@@ -4813,7 +4813,7 @@
     "keyword": "FUNCTION BIT-AND",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -4824,7 +4824,7 @@
     "keyword": "IF",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -4846,7 +4846,7 @@
     "keyword": "EXEC CICS ENQ",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -4857,7 +4857,7 @@
     "keyword": "DISPLAY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": null,
@@ -4879,7 +4879,7 @@
     "keyword": "PRIVATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -4890,7 +4890,7 @@
     "keyword": "EXEC CICS SIGNAL EVENT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": null,
@@ -4901,7 +4901,7 @@
     "keyword": "REDEFINES",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": null,
@@ -4912,7 +4912,7 @@
     "keyword": "CLASS-ID. MY-LIST USING T.",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -4923,7 +4923,7 @@
     "keyword": "COMMON",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -4934,7 +4934,7 @@
     "keyword": "STOP RUN",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -4967,7 +4967,7 @@
     "keyword": "READ",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": null,
@@ -4989,7 +4989,7 @@
     "keyword": "MQGET",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -5000,7 +5000,7 @@
     "keyword": ">>DEFINE DEBUG-MODE AS 1",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": null,
@@ -5011,7 +5011,7 @@
     "keyword": "ALLOCATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -5022,7 +5022,7 @@
     "keyword": "STOP RUN",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": null,
@@ -5033,7 +5033,7 @@
     "keyword": "POINTER",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -5044,7 +5044,7 @@
     "keyword": "REDEFINES",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": null,
@@ -5055,7 +5055,7 @@
     "keyword": "INSPECT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -5066,7 +5066,7 @@
     "keyword": "DECLARATIVES",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -5077,7 +5077,7 @@
     "keyword": "NEXT SENTENCE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": null,
@@ -5088,7 +5088,7 @@
     "keyword": "COMPUTE X = FUNCTION SQRT(Y).",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": null,
@@ -5099,7 +5099,7 @@
     "keyword": "UNSTRING",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "ssr_boundaries": {
     "block_comment": null,
@@ -5110,7 +5110,7 @@
     "keyword": "EXEC CICS WEB SEND END-EXEC.",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -5121,7 +5121,7 @@
     "keyword": "MOVE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -5132,7 +5132,7 @@
     "keyword": "EXEC CICS ENQ",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -5143,7 +5143,7 @@
     "keyword": "EXEC CICS WRITEQ TD",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -5154,7 +5154,7 @@
     "keyword": "ZUNIT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -5165,7 +5165,7 @@
     "keyword": "IGNORE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -5176,7 +5176,7 @@
     "keyword": "EXEC CICS DELAY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -5187,7 +5187,7 @@
     "keyword": "CURRENT-DATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": null,
@@ -5198,7 +5198,7 @@
     "keyword": "SCREEN SECTION",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    }
   },
   "cpp": {
@@ -5398,7 +5398,7 @@
     "keyword": "const",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -5497,7 +5497,7 @@
     "keyword": "uintptr_t",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -5697,7 +5697,7 @@
     "keyword": "Kemal::BasicAuth",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": null,
@@ -5708,7 +5708,7 @@
     "keyword": "a >> 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -5719,7 +5719,7 @@
     "keyword": "if",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -5730,7 +5730,7 @@
     "keyword": "def finalize",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "closures": {
     "block_comment": null,
@@ -5741,7 +5741,7 @@
     "keyword": "do",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": null,
@@ -5752,7 +5752,7 @@
     "keyword": "xs.map(f)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -5763,7 +5763,7 @@
     "keyword": "spawn",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -5774,7 +5774,7 @@
     "keyword": "puts",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": null,
@@ -5785,7 +5785,7 @@
     "keyword": "ADI::Register",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": null,
@@ -5796,7 +5796,7 @@
     "keyword": "private",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -5807,7 +5807,7 @@
     "keyword": "subscribe",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": null,
@@ -5818,7 +5818,7 @@
     "keyword": "Array(x)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -5829,7 +5829,7 @@
     "keyword": "ENV",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -5840,7 +5840,7 @@
     "keyword": "abort",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -5851,7 +5851,7 @@
     "keyword": "freeze",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "inline_asm": {
     "block_comment": null,
@@ -5862,7 +5862,7 @@
     "keyword": "asm()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": null,
@@ -5873,7 +5873,7 @@
     "keyword": "File",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": null,
@@ -5884,7 +5884,7 @@
     "keyword": "Process.run",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -5906,7 +5906,7 @@
     "keyword": "Pointer.malloc",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -5917,7 +5917,7 @@
     "keyword": "raise",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": null,
@@ -5928,7 +5928,7 @@
     "keyword": "Pointer",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -5939,7 +5939,7 @@
     "keyword": "method_missing",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": null,
@@ -5950,7 +5950,7 @@
     "keyword": "Regex",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -5961,7 +5961,7 @@
     "keyword": "rescue",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -5972,7 +5972,7 @@
     "keyword": "unsafe_as",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": null,
@@ -5983,7 +5983,7 @@
     "keyword": "Math",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": null,
@@ -5994,7 +5994,7 @@
     "keyword": "a && b",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ssr_boundaries": {
     "block_comment": null,
@@ -6005,7 +6005,7 @@
     "keyword": "Kemal",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -6016,7 +6016,7 @@
     "keyword": "x = A-Z_a-z(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -6027,7 +6027,7 @@
     "keyword": "Mutex",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "system_config_mutation": {
     "block_comment": null,
@@ -6038,7 +6038,7 @@
     "keyword": "Dir.cd",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -6049,7 +6049,7 @@
     "keyword": "Log.trace",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -6060,7 +6060,7 @@
     "keyword": "expect_raises",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -6071,7 +6071,7 @@
     "keyword": "Time.utc",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": null,
@@ -6082,7 +6082,7 @@
     "keyword": "Gtk",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "csd": {
@@ -6583,7 +6583,7 @@
     "keyword": "@property",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -6594,7 +6594,7 @@
     "keyword": "@media",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "closures": {
     "block_comment": "pass",
@@ -6605,7 +6605,7 @@
     "keyword": ".btn { &:hover { color: white; } }",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -6616,7 +6616,7 @@
     "keyword": "@scroll-timeline",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -6638,7 +6638,7 @@
     "keyword": "expression()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -6649,7 +6649,7 @@
     "keyword": "!important",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -6660,7 +6660,7 @@
     "keyword": "@import",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": "pass",
@@ -6671,7 +6671,7 @@
     "keyword": ".hero { background-image: url('/img/hero.png'); }",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -6682,7 +6682,7 @@
     "keyword": "animation-timeline",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -6693,7 +6693,7 @@
     "keyword": "unset",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -6704,7 +6704,7 @@
     "keyword": ".a { & & { color: red; } }",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -6715,7 +6715,7 @@
     "keyword": "@supports",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -6737,7 +6737,7 @@
     "keyword": "sin()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "pass",
@@ -6748,7 +6748,7 @@
     "keyword": "[data-testid=\"hero\"] { color: blue; }",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": "pass",
@@ -6759,7 +6759,7 @@
     "keyword": "data-skip",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -6770,7 +6770,7 @@
     "keyword": "transition-delay",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "pass",
@@ -6781,7 +6781,7 @@
     "keyword": "gap",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "dart": {
@@ -6948,7 +6948,7 @@
     "keyword": "static final",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -7247,7 +7247,7 @@
     "keyword": "BITAND()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -7258,7 +7258,7 @@
     "keyword": "IF",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -7269,7 +7269,7 @@
     "keyword": "CLOSE x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "pass",
@@ -7280,7 +7280,7 @@
     "keyword": "OVER()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -7291,7 +7291,7 @@
     "keyword": "WITH UR",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -7313,7 +7313,7 @@
     "keyword": "SELECT 1 FROM t OPTIMIZE FOR 10 ROWS;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -7324,7 +7324,7 @@
     "keyword": "DECLARE GLOBAL TEMPORARY TABLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -7335,7 +7335,7 @@
     "keyword": "AFTER INSERT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -7346,7 +7346,7 @@
     "keyword": "XMLCAST()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -7357,7 +7357,7 @@
     "keyword": "CURRENT SQLID",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -7368,7 +7368,7 @@
     "keyword": "EXECUTE IMMEDIATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -7379,7 +7379,7 @@
     "keyword": "FOR READ ONLY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -7401,7 +7401,7 @@
     "keyword": "FETCH",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -7412,7 +7412,7 @@
     "keyword": "CREATE SERVER s1 WRAPPER drda;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -7423,7 +7423,7 @@
     "keyword": "BEFORE INSERT ON",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": "pass",
@@ -7434,7 +7434,7 @@
     "keyword": "BUFFERPOOL x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -7445,7 +7445,7 @@
     "keyword": "SIGNAL SQLSTATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -7456,7 +7456,7 @@
     "keyword": "DESCRIBE INPUT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": "pass",
@@ -7467,7 +7467,7 @@
     "keyword": "LIKE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -7478,7 +7478,7 @@
     "keyword": "CONTINUE HANDLER FOR",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -7489,7 +7489,7 @@
     "keyword": "NOT LOGGED",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -7500,7 +7500,7 @@
     "keyword": "SQRT()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "pass",
@@ -7511,7 +7511,7 @@
     "keyword": "JSON_VALUE()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -7533,7 +7533,7 @@
     "keyword": "LOCK TABLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -7544,7 +7544,7 @@
     "keyword": "RUNSTATS",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "pass",
@@ -7555,7 +7555,7 @@
     "keyword": "EXPLAIN PLAN",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -7566,7 +7566,7 @@
     "keyword": "CALL DBMS_LOCK.SLEEP(5);",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -7577,7 +7577,7 @@
     "keyword": "CURRENT_DATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "dockerfile": {
@@ -7601,7 +7601,7 @@
     "keyword": "if",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -7612,7 +7612,7 @@
     "keyword": "apt-get clean",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -7623,7 +7623,7 @@
     "keyword": "nohup",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -7634,7 +7634,7 @@
     "keyword": "echo",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": null,
@@ -7645,7 +7645,7 @@
     "keyword": "RUN --mount=type=secret,id=tok cat /run/secrets/tok",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -7678,7 +7678,7 @@
     "keyword": "eval",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -7689,7 +7689,7 @@
     "keyword": "VOLUME /data:ro",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": null,
@@ -7755,7 +7755,7 @@
     "keyword": "JAVA_OPTS",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -7766,7 +7766,7 @@
     "keyword": "RUN exit 1",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -7821,7 +7821,7 @@
     "keyword": "nvidia/cuda",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": null,
@@ -7843,7 +7843,7 @@
     "keyword": "a && b",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -7854,7 +7854,7 @@
     "keyword": "RUN export PATH=/opt/bin:$PATH",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -7865,7 +7865,7 @@
     "keyword": "flock",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -7876,7 +7876,7 @@
     "keyword": "LOG_LEVEL",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -7887,7 +7887,7 @@
     "keyword": "pytest",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -7898,7 +7898,7 @@
     "keyword": "skipTests",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -7909,7 +7909,7 @@
     "keyword": "RUN sleep 5",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -7931,7 +7931,7 @@
     "keyword": "xvfb",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    }
   },
   "easytrieve": {
@@ -7999,7 +7999,7 @@
     "keyword": "x = MOVE(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    }
   },
   "elixir": {
@@ -8366,7 +8366,7 @@
     "keyword": "a << 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -8377,7 +8377,7 @@
     "keyword": "if",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -8388,7 +8388,7 @@
     "keyword": "close()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "closures": {
     "block_comment": null,
@@ -8399,7 +8399,7 @@
     "keyword": "lambda",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": null,
@@ -8410,7 +8410,7 @@
     "keyword": "[x for x in xs]",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -8421,7 +8421,7 @@
     "keyword": "async",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -8432,7 +8432,7 @@
     "keyword": "print()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": null,
@@ -8454,7 +8454,7 @@
     "keyword": "irq",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": null,
@@ -8465,7 +8465,7 @@
     "keyword": "int()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": null,
@@ -8476,7 +8476,7 @@
     "keyword": "List[T]",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -8498,7 +8498,7 @@
     "keyword": "eval",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -8509,7 +8509,7 @@
     "keyword": "Final",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": null,
@@ -8531,7 +8531,7 @@
     "keyword": "open",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": null,
@@ -8542,7 +8542,7 @@
     "keyword": "usocket.socket",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": null,
@@ -8553,7 +8553,7 @@
     "keyword": "handler=",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -8564,7 +8564,7 @@
     "keyword": "const(x)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": null,
@@ -8575,7 +8575,7 @@
     "keyword": "bytearray",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -8586,7 +8586,7 @@
     "keyword": "raise",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": null,
@@ -8597,7 +8597,7 @@
     "keyword": "ptr8",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -8608,7 +8608,7 @@
     "keyword": "getattr",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": null,
@@ -8619,7 +8619,7 @@
     "keyword": "ure.compile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -8630,7 +8630,7 @@
     "keyword": "try",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -8652,7 +8652,7 @@
     "keyword": "math",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": null,
@@ -8663,7 +8663,7 @@
     "keyword": "ustruct.pack",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": null,
@@ -8674,7 +8674,7 @@
     "keyword": "and",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ssr_boundaries": {
     "block_comment": null,
@@ -8685,7 +8685,7 @@
     "keyword": "microdot",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -8696,7 +8696,7 @@
     "keyword": "global",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -8707,7 +8707,7 @@
     "keyword": "Lock()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -8718,7 +8718,7 @@
     "keyword": "log.info",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -8729,7 +8729,7 @@
     "keyword": "unittest",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -8740,7 +8740,7 @@
     "keyword": "MagicMock",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -8751,7 +8751,7 @@
     "keyword": "time.sleep",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -8762,7 +8762,7 @@
     "keyword": "utime.sleep_ms",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": null,
@@ -8773,7 +8773,7 @@
     "keyword": "framebuf",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "erlang": {
@@ -9019,7 +9019,7 @@
     "keyword": "PUBLIC",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": null,
@@ -9030,7 +9030,7 @@
     "keyword": "iand",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -9041,7 +9041,7 @@
     "keyword": "IF",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -9052,7 +9052,7 @@
     "keyword": "close",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": null,
@@ -9063,7 +9063,7 @@
     "keyword": "FORALL",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -9074,7 +9074,7 @@
     "keyword": "COARRAY",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -9085,7 +9085,7 @@
     "keyword": "PRINT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": null,
@@ -9096,7 +9096,7 @@
     "keyword": "private",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -9107,7 +9107,7 @@
     "keyword": "EVENT_QUERY",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": null,
@@ -9118,7 +9118,7 @@
     "keyword": "int()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": null,
@@ -9129,7 +9129,7 @@
     "keyword": "INTERFACE ASSIGNMENT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -9140,7 +9140,7 @@
     "keyword": "COMMON",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -9151,7 +9151,7 @@
     "keyword": "ASSIGN",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -9162,7 +9162,7 @@
     "keyword": "parameter",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": null,
@@ -9184,7 +9184,7 @@
     "keyword": "OPEN",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": null,
@@ -9195,7 +9195,7 @@
     "keyword": "MPI_Init",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -9217,7 +9217,7 @@
     "keyword": "ALLOCATE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -9228,7 +9228,7 @@
     "keyword": "stop",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": null,
@@ -9239,7 +9239,7 @@
     "keyword": "pointer",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -9250,7 +9250,7 @@
     "keyword": "EQUIVALENCE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -9261,7 +9261,7 @@
     "keyword": "ALLOCATABLE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -9272,7 +9272,7 @@
     "keyword": "COMMON",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": null,
@@ -9283,7 +9283,7 @@
     "keyword": "MATMUL()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": null,
@@ -9294,7 +9294,7 @@
     "keyword": "NAMELIST",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": null,
@@ -9305,7 +9305,7 @@
     "keyword": "a .AND. b",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -9316,7 +9316,7 @@
     "keyword": "x = !KIND(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -9327,7 +9327,7 @@
     "keyword": "lock",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -9338,7 +9338,7 @@
     "keyword": "log_info",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -9349,7 +9349,7 @@
     "keyword": "@test",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -9360,7 +9360,7 @@
     "keyword": "call sleep",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -9371,7 +9371,7 @@
     "keyword": "DATE_AND_TIME",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "fsharp": {
@@ -11031,7 +11031,7 @@
     "keyword": "resource \"aws_api_gateway_rest_api\" \"api\" {}",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "auth_middleware": {
     "block_comment": "leak",
@@ -11042,7 +11042,7 @@
     "keyword": "vault_auth",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "leak",
@@ -11053,7 +11053,7 @@
     "keyword": "for x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "leak",
@@ -11064,7 +11064,7 @@
     "keyword": "force_destroy",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "leak",
@@ -11075,7 +11075,7 @@
     "keyword": "vals = [for x in var.items : x]",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "leak",
@@ -11086,7 +11086,7 @@
     "keyword": "max_concurrency = 4",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "leak",
@@ -11097,7 +11097,7 @@
     "keyword": "TF_LOG",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": "leak",
@@ -11108,7 +11108,7 @@
     "keyword": "required_providers",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "leak",
@@ -11130,7 +11130,7 @@
     "keyword": "resource \"aws_sns_topic\" \"alerts\" {}",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "leak",
@@ -11141,7 +11141,7 @@
     "keyword": "tostring()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "leak",
@@ -11152,7 +11152,7 @@
     "keyword": "terraform.workspace",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "leak",
@@ -11174,7 +11174,7 @@
     "keyword": "prevent_destroy = true",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "leak",
@@ -11196,7 +11196,7 @@
     "keyword": "file()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "leak",
@@ -11207,7 +11207,7 @@
     "keyword": "aws_lambda_invocation",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "leak",
@@ -11218,7 +11218,7 @@
     "keyword": "aws_lb_listener",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "leak",
@@ -11240,7 +11240,7 @@
     "keyword": "memory_size = 512",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "leak",
@@ -11251,7 +11251,7 @@
     "keyword": "expect_failures",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "leak",
@@ -11273,7 +11273,7 @@
     "keyword": "regex()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "leak",
@@ -11295,7 +11295,7 @@
     "keyword": "prevent_destroy = false",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "leak",
@@ -11306,7 +11306,7 @@
     "keyword": "jsonencode()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "leak",
@@ -11328,7 +11328,7 @@
     "keyword": "dynamodb_table = \"tf-locks\"",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "system_config_mutation": {
     "block_comment": "leak",
@@ -11339,7 +11339,7 @@
     "keyword": "aws_ssm_parameter",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "leak",
@@ -11372,7 +11372,7 @@
     "keyword": "skip_cleanup = true",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "leak",
@@ -11383,7 +11383,7 @@
     "keyword": "create_duration",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "leak",
@@ -11394,7 +11394,7 @@
     "keyword": "timestamp()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "leak",
@@ -11405,7 +11405,7 @@
     "keyword": "grafana_dashboard",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "hlasm": {
@@ -11638,7 +11638,7 @@
     "keyword": "DC A(",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -11704,7 +11704,7 @@
     "keyword": "EXEC CICS WEB",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -14160,7 +14160,7 @@
     "keyword": "bitAnd",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -14171,7 +14171,7 @@
     "keyword": "if",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -14182,7 +14182,7 @@
     "keyword": "delete variable",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "pass",
@@ -14193,7 +14193,7 @@
     "keyword": "repeat for each item",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -14204,7 +14204,7 @@
     "keyword": "dispatch",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -14237,7 +14237,7 @@
     "keyword": "set the behavior of",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -14248,7 +14248,7 @@
     "keyword": "private x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -14270,7 +14270,7 @@
     "keyword": "is strictly",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -14281,7 +14281,7 @@
     "keyword": "global x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -14292,7 +14292,7 @@
     "keyword": "do",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -14303,7 +14303,7 @@
     "keyword": "constant x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -14325,7 +14325,7 @@
     "keyword": "open file",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -14336,7 +14336,7 @@
     "keyword": "open socket",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -14358,7 +14358,7 @@
     "keyword": "quit",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -14369,7 +14369,7 @@
     "keyword": "frontscripts",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": "pass",
@@ -14380,7 +14380,7 @@
     "keyword": "matchText",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -14391,7 +14391,7 @@
     "keyword": "try",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -14402,7 +14402,7 @@
     "keyword": "disable messages",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -14413,7 +14413,7 @@
     "keyword": "sqrt",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "pass",
@@ -14424,7 +14424,7 @@
     "keyword": "jsonImport",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": "pass",
@@ -14435,7 +14435,7 @@
     "keyword": "and",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ssr_boundaries": {
     "block_comment": "pass",
@@ -14446,7 +14446,7 @@
     "keyword": "$_POST",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "pass",
@@ -14457,7 +14457,7 @@
     "keyword": "lock screen",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -14468,7 +14468,7 @@
     "keyword": "revLog",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "pass",
@@ -14479,7 +14479,7 @@
     "keyword": "Levure",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": "pass",
@@ -14490,7 +14490,7 @@
     "keyword": "skip test",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -14501,7 +14501,7 @@
     "keyword": "the seconds",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "pass",
@@ -14512,7 +14512,7 @@
     "keyword": "card",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "lua": {
@@ -15211,7 +15211,7 @@
     "keyword": "\trm -rf build/",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": null,
@@ -15233,7 +15233,7 @@
     "keyword": "wait",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -15277,7 +15277,7 @@
     "keyword": "sudo",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -15310,7 +15310,7 @@
     "keyword": "curl",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": null,
@@ -15321,7 +15321,7 @@
     "keyword": "curl",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": null,
@@ -15332,7 +15332,7 @@
     "keyword": "inotifywait",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": null,
@@ -15354,7 +15354,7 @@
     "keyword": "false",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -15376,7 +15376,7 @@
     "keyword": "grep",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -15409,7 +15409,7 @@
     "keyword": "bc",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": null,
@@ -15431,7 +15431,7 @@
     "keyword": "a && b",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -15475,7 +15475,7 @@
     "keyword": "pytest",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -15486,7 +15486,7 @@
     "keyword": "SKIP_TESTS = 1",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -15497,7 +15497,7 @@
     "keyword": "\tsleep 2",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": null,
@@ -15508,7 +15508,7 @@
     "keyword": "date",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "matlab": {
@@ -15829,7 +15829,7 @@
     "keyword": "x = 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "leak",
@@ -15919,7 +15919,7 @@
     "keyword": "newHttpClient",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "auth_middleware": {
     "block_comment": "leak",
@@ -15930,7 +15930,7 @@
     "keyword": "bcrypt",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": "leak",
@@ -15941,7 +15941,7 @@
     "keyword": "shl",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "leak",
@@ -15963,7 +15963,7 @@
     "keyword": "close",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "closures": {
     "block_comment": "leak",
@@ -15974,7 +15974,7 @@
     "keyword": "proc()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "leak",
@@ -15985,7 +15985,7 @@
     "keyword": "mapIt",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "leak",
@@ -15996,7 +15996,7 @@
     "keyword": "spawn",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "leak",
@@ -16007,7 +16007,7 @@
     "keyword": "echo",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": "leak",
@@ -16018,7 +16018,7 @@
     "keyword": "concept",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "leak",
@@ -16029,7 +16029,7 @@
     "keyword": "distinct",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "leak",
@@ -16040,7 +16040,7 @@
     "keyword": "AsyncEvent",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "leak",
@@ -16051,7 +16051,7 @@
     "keyword": "int()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "leak",
@@ -16073,7 +16073,7 @@
     "keyword": "execCmd",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "leak",
@@ -16084,7 +16084,7 @@
     "keyword": "let",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "leak",
@@ -16106,7 +16106,7 @@
     "keyword": "readFile",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "leak",
@@ -16117,7 +16117,7 @@
     "keyword": "grpc",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "leak",
@@ -16128,7 +16128,7 @@
     "keyword": "listen()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "leak",
@@ -16150,7 +16150,7 @@
     "keyword": "alloc",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "leak",
@@ -16161,7 +16161,7 @@
     "keyword": "raise",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": "leak",
@@ -16172,7 +16172,7 @@
     "keyword": "ptr",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "leak",
@@ -16183,7 +16183,7 @@
     "keyword": "getAst",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": "leak",
@@ -16194,7 +16194,7 @@
     "keyword": "findAll",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "leak",
@@ -16205,7 +16205,7 @@
     "keyword": "try",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "leak",
@@ -16216,7 +16216,7 @@
     "keyword": "unsafeAddr",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "leak",
@@ -16227,7 +16227,7 @@
     "keyword": "arraymancer",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "leak",
@@ -16238,7 +16238,7 @@
     "keyword": "parseJson",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": "leak",
@@ -16260,7 +16260,7 @@
     "keyword": "inc",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "leak",
@@ -16271,7 +16271,7 @@
     "keyword": "withLock",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "system_config_mutation": {
     "block_comment": "leak",
@@ -16282,7 +16282,7 @@
     "keyword": "putEnv",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "leak",
@@ -16293,7 +16293,7 @@
     "keyword": "newConsoleLogger",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "leak",
@@ -16304,7 +16304,7 @@
     "keyword": "doAssert",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": "leak",
@@ -16326,7 +16326,7 @@
     "keyword": "getTime",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "leak",
@@ -16337,7 +16337,7 @@
     "keyword": "nigui",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "objective-c": {
@@ -18006,7 +18006,7 @@
     "keyword": "array_push",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "pass",
@@ -18096,7 +18096,7 @@
     "keyword": "EXPORTS()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "auth_middleware": {
     "block_comment": "pass",
@@ -18107,7 +18107,7 @@
     "keyword": "EXEC CICS SIGNON",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": "pass",
@@ -18118,7 +18118,7 @@
     "keyword": "IAND()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -18129,7 +18129,7 @@
     "keyword": "IF",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -18140,7 +18140,7 @@
     "keyword": "CLOSE FILE()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -18151,7 +18151,7 @@
     "keyword": "ATTACH",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -18162,7 +18162,7 @@
     "keyword": "DISPLAY()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": "pass",
@@ -18173,7 +18173,7 @@
     "keyword": "OPTIONS()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -18195,7 +18195,7 @@
     "keyword": "EXEC CICS SIGNAL EVENT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -18206,7 +18206,7 @@
     "keyword": "UNSPEC()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -18217,7 +18217,7 @@
     "keyword": "STATIC",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -18228,7 +18228,7 @@
     "keyword": "STOP;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -18239,7 +18239,7 @@
     "keyword": "NONASSIGNABLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -18250,7 +18250,7 @@
     "keyword": "EXEC SQL INCLUDE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": "pass",
@@ -18261,7 +18261,7 @@
     "keyword": "EXEC CICS READQ TS",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -18272,7 +18272,7 @@
     "keyword": "EXEC CICS LINK",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -18283,7 +18283,7 @@
     "keyword": "CALL MQGET()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "pass",
@@ -18294,7 +18294,7 @@
     "keyword": "%DCL X FIXED;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": "pass",
@@ -18305,7 +18305,7 @@
     "keyword": "ALLOC x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -18316,7 +18316,7 @@
     "keyword": "RESIGNAL",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": "pass",
@@ -18327,7 +18327,7 @@
     "keyword": "POINTER",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -18338,7 +18338,7 @@
     "keyword": "DEFINED",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -18349,7 +18349,7 @@
     "keyword": "EXEC CICS HANDLE CONDITION",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -18360,7 +18360,7 @@
     "keyword": "NOHANDLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -18371,7 +18371,7 @@
     "keyword": "SQRT()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "pass",
@@ -18382,7 +18382,7 @@
     "keyword": "XMLCHAR()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ssr_boundaries": {
     "block_comment": "pass",
@@ -18393,7 +18393,7 @@
     "keyword": "EXEC CICS WEB SEND;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -18404,7 +18404,7 @@
     "keyword": "; X = 1;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "pass",
@@ -18415,7 +18415,7 @@
     "keyword": "EXEC CICS ENQ",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -18426,7 +18426,7 @@
     "keyword": "EXEC CICS WRITEQ TD",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "pass",
@@ -18437,7 +18437,7 @@
     "keyword": "ZUNIT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -18448,7 +18448,7 @@
     "keyword": "DELAY()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -18459,7 +18459,7 @@
     "keyword": "DATETIME()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "pass",
@@ -18470,7 +18470,7 @@
     "keyword": "DFHMDF",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "postgresql": {
@@ -18505,7 +18505,7 @@
     "keyword": "bit_and()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -18516,7 +18516,7 @@
     "keyword": "IF",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -18527,7 +18527,7 @@
     "keyword": "CLOSE x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "closures": {
     "block_comment": "pass",
@@ -18538,7 +18538,7 @@
     "keyword": "DO $$ BEGIN NULL; END $$;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "pass",
@@ -18549,7 +18549,7 @@
     "keyword": "OVER()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -18560,7 +18560,7 @@
     "keyword": "ISOLATION LEVEL",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -18571,7 +18571,7 @@
     "keyword": "RAISE NOTICE 'hi';",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": "pass",
@@ -18582,7 +18582,7 @@
     "keyword": "IMMUTABLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -18593,7 +18593,7 @@
     "keyword": "CREATE TEMP TABLE tmp1 (id INT);",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -18604,7 +18604,7 @@
     "keyword": "NOTIFY x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -18615,7 +18615,7 @@
     "keyword": "SELECT CAST(x AS INT);",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": "pass",
@@ -18626,7 +18626,7 @@
     "keyword": "anyelement",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -18637,7 +18637,7 @@
     "keyword": "current_setting()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -18648,7 +18648,7 @@
     "keyword": "SECURITY DEFINER",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -18659,7 +18659,7 @@
     "keyword": "READ ONLY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -18681,7 +18681,7 @@
     "keyword": "FETCH",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -18692,7 +18692,7 @@
     "keyword": "CREATE SERVER",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -18703,7 +18703,7 @@
     "keyword": "INSTEAD OF",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": "pass",
@@ -18714,7 +18714,7 @@
     "keyword": "TABLESPACE x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -18725,7 +18725,7 @@
     "keyword": "RAISE EXCEPTION",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -18736,7 +18736,7 @@
     "keyword": "TG_OP",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": "pass",
@@ -18747,7 +18747,7 @@
     "keyword": "SIMILAR TO",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -18758,7 +18758,7 @@
     "keyword": "COMMIT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -18769,7 +18769,7 @@
     "keyword": "UNLOGGED",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -18780,7 +18780,7 @@
     "keyword": "sqrt()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "pass",
@@ -18791,7 +18791,7 @@
     "keyword": "to_jsonb()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -18813,7 +18813,7 @@
     "keyword": "LOCK TABLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "system_config_mutation": {
     "block_comment": "pass",
@@ -18824,7 +18824,7 @@
     "keyword": "ALTER SYSTEM",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -18846,7 +18846,7 @@
     "keyword": "lives_ok()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -18857,7 +18857,7 @@
     "keyword": "pg_sleep_for()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -18868,7 +18868,7 @@
     "keyword": "CURRENT_DATE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "powershell": {
@@ -19134,7 +19134,7 @@
     "keyword": "Set-Variable",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "pass",
@@ -19686,7 +19686,7 @@
     "keyword": "x = A-Z_a-z(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -20229,7 +20229,7 @@
     "keyword": "BITAND()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -20240,7 +20240,7 @@
     "keyword": "IF",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -20251,7 +20251,7 @@
     "keyword": "DROP x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -20262,7 +20262,7 @@
     "keyword": "SAY",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -20273,7 +20273,7 @@
     "keyword": "C2D()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -20284,7 +20284,7 @@
     "keyword": "PROCEDURE EXPOSE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -20295,7 +20295,7 @@
     "keyword": "INTERPRET",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": "pass",
@@ -20306,7 +20306,7 @@
     "keyword": "EXECIO",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -20317,7 +20317,7 @@
     "keyword": "ADDRESS",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -20328,7 +20328,7 @@
     "keyword": "EXIT",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "pointers": {
     "block_comment": "pass",
@@ -20339,7 +20339,7 @@
     "keyword": "STORAGE()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -20350,7 +20350,7 @@
     "keyword": "VALUE()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -20361,7 +20361,7 @@
     "keyword": "SIGNAL ON ERROR",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -20372,7 +20372,7 @@
     "keyword": "SIGNAL OFF ERROR",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -20383,7 +20383,7 @@
     "keyword": "RANDOM()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -20394,7 +20394,7 @@
     "keyword": "x = THEN(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -20405,7 +20405,7 @@
     "keyword": "TRACE",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -20416,7 +20416,7 @@
     "keyword": "SYSSLEEP()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -20427,7 +20427,7 @@
     "keyword": "DATE()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "ruby": {
@@ -20814,7 +20814,7 @@
     "keyword": "x = A-Z_a-z(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": "pass",
@@ -22740,7 +22740,7 @@
     "keyword": "a << 1",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -22751,7 +22751,7 @@
     "keyword": "CASE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -22762,7 +22762,7 @@
     "keyword": "VACUUM",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "pass",
@@ -22773,7 +22773,7 @@
     "keyword": "json_each",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": "pass",
@@ -22784,7 +22784,7 @@
     "keyword": "BEGIN EXCLUSIVE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -22795,7 +22795,7 @@
     "keyword": "disp",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": "pass",
@@ -22806,7 +22806,7 @@
     "keyword": "INDEXED BY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": "pass",
@@ -22817,7 +22817,7 @@
     "keyword": "sqlite3_load_extension",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -22828,7 +22828,7 @@
     "keyword": "TEMP",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -22839,7 +22839,7 @@
     "keyword": "CREATE TRIGGER",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -22850,7 +22850,7 @@
     "keyword": "SELECT CAST(x AS INTEGER);",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": "pass",
@@ -22861,7 +22861,7 @@
     "keyword": "ANY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -22872,7 +22872,7 @@
     "keyword": "sqlite_master",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -22883,7 +22883,7 @@
     "keyword": "DROP DATABASE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -22894,7 +22894,7 @@
     "keyword": "STRICT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -22905,7 +22905,7 @@
     "keyword": "ATTACH DATABASE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": "pass",
@@ -22916,7 +22916,7 @@
     "keyword": "readfile()",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -22927,7 +22927,7 @@
     "keyword": "PRAGMA",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -22938,7 +22938,7 @@
     "keyword": "BEFORE x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "pass",
@@ -22949,7 +22949,7 @@
     "keyword": "PRAGMA compile_options",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "memory_alloc": {
     "block_comment": "pass",
@@ -22960,7 +22960,7 @@
     "keyword": "PRAGMA mmap_size",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -22971,7 +22971,7 @@
     "keyword": "ABORT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -22982,7 +22982,7 @@
     "keyword": "json_extract",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "regex_execution": {
     "block_comment": "pass",
@@ -22993,7 +22993,7 @@
     "keyword": "REGEXP",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -23004,7 +23004,7 @@
     "keyword": "TRANSACTION",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -23015,7 +23015,7 @@
     "keyword": "DROP TABLE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -23026,7 +23026,7 @@
     "keyword": "abs",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "serialization_parsing": {
     "block_comment": "pass",
@@ -23037,7 +23037,7 @@
     "keyword": "json_extract",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -23059,7 +23059,7 @@
     "keyword": "BEGIN EXCLUSIVE",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": "pass",
@@ -23070,7 +23070,7 @@
     "keyword": "sqlite_stat1",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": "pass",
@@ -23081,7 +23081,7 @@
     "keyword": "EXPLAIN QUERY PLAN",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": "pass",
@@ -23092,7 +23092,7 @@
     "keyword": "PRAGMA ignore_check_constraints",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": "pass",
@@ -23103,7 +23103,7 @@
     "keyword": "PRAGMA busy_timeout",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "time_date_logic": {
     "block_comment": "pass",
@@ -23114,7 +23114,7 @@
     "keyword": "strftime",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "swift": {
@@ -23580,7 +23580,7 @@
     "keyword": "a << 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": null,
@@ -23591,7 +23591,7 @@
     "keyword": "if",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -23602,7 +23602,7 @@
     "keyword": "close",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": null,
@@ -23613,7 +23613,7 @@
     "keyword": "lmap",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -23624,7 +23624,7 @@
     "keyword": "vwait",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": null,
@@ -23635,7 +23635,7 @@
     "keyword": "puts",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -23646,7 +23646,7 @@
     "keyword": "bind",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": null,
@@ -23657,7 +23657,7 @@
     "keyword": "expr int()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -23668,7 +23668,7 @@
     "keyword": "global",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -23679,7 +23679,7 @@
     "keyword": "exec",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": null,
@@ -23712,7 +23712,7 @@
     "keyword": "bind",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": null,
@@ -23723,7 +23723,7 @@
     "keyword": "error",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -23734,7 +23734,7 @@
     "keyword": "rename",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -23745,7 +23745,7 @@
     "keyword": "catch",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": null,
@@ -23756,7 +23756,7 @@
     "keyword": "eval",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": null,
@@ -23767,7 +23767,7 @@
     "keyword": "expr",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -23778,7 +23778,7 @@
     "keyword": "set x",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "sync_locks": {
     "block_comment": null,
@@ -23789,7 +23789,7 @@
     "keyword": "thread::mutex",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "telemetry": {
     "block_comment": null,
@@ -23800,7 +23800,7 @@
     "keyword": "syslog",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -23811,7 +23811,7 @@
     "keyword": "do_test",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -23822,7 +23822,7 @@
     "keyword": "testConstraint",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": null,
@@ -23833,7 +23833,7 @@
     "keyword": "button",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "typescript": {
@@ -24398,7 +24398,7 @@
     "keyword": "%define",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "bitwise_ops": {
     "block_comment": "pass",
@@ -24409,7 +24409,7 @@
     "keyword": "a << 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -24420,7 +24420,7 @@
     "keyword": "if",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": "pass",
@@ -24431,7 +24431,7 @@
     "keyword": "free()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -24442,7 +24442,7 @@
     "keyword": "printf",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -24464,7 +24464,7 @@
     "keyword": "List<int>",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -24475,7 +24475,7 @@
     "keyword": "yylval",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": "pass",
@@ -24486,7 +24486,7 @@
     "keyword": "abort",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -24497,7 +24497,7 @@
     "keyword": "const",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "io": {
     "block_comment": "pass",
@@ -24508,7 +24508,7 @@
     "keyword": "fopen",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "macros": {
     "block_comment": "pass",
@@ -24530,7 +24530,7 @@
     "keyword": "malloc",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -24541,7 +24541,7 @@
     "keyword": "abort",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -24552,7 +24552,7 @@
     "keyword": "assert",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -24563,7 +24563,7 @@
     "keyword": "goto",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": "pass",
@@ -24585,7 +24585,7 @@
     "keyword": "syslog",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "yaml": {
@@ -24609,7 +24609,7 @@
     "keyword": "if",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "cleanup": {
     "block_comment": null,
@@ -24620,7 +24620,7 @@
     "keyword": "kill x",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "concurrency": {
     "block_comment": null,
@@ -24642,7 +24642,7 @@
     "keyword": "echo",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "dependency_injection": {
     "block_comment": null,
@@ -24653,7 +24653,7 @@
     "keyword": "token: ${{ secrets.API_TOKEN }}",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": null,
@@ -24664,7 +24664,7 @@
     "keyword": "repository_dispatch:",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": null,
@@ -24675,7 +24675,7 @@
     "keyword": "ref: ${{ github.sha }}",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "high_risk_execution": {
     "block_comment": null,
@@ -24686,7 +24686,7 @@
     "keyword": "eval",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": null,
@@ -24697,7 +24697,7 @@
     "keyword": "uses: actions/checkout@0123456789abcdef0123456789abcdef01234567",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": null,
@@ -24719,7 +24719,7 @@
     "keyword": "wget",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": null,
@@ -24741,7 +24741,7 @@
     "keyword": "run: exit 1",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": null,
@@ -24752,7 +24752,7 @@
     "keyword": "cfg: ${{ fromJson(vars.CFG) }}",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": null,
@@ -24785,7 +24785,7 @@
     "keyword": "a && b",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "state_mutation": {
     "block_comment": null,
@@ -24807,7 +24807,7 @@
     "keyword": "run: ::warning::deprecated",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test": {
     "block_comment": null,
@@ -24818,7 +24818,7 @@
     "keyword": "pytest",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "test_skip": {
     "block_comment": null,
@@ -24829,7 +24829,7 @@
     "keyword": "skipTests",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "thread_sleeps": {
     "block_comment": null,
@@ -24840,7 +24840,7 @@
     "keyword": "run: sleep 10",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   },
   "zig": {
@@ -25185,7 +25185,7 @@
     "keyword": "a << 1",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "branch": {
     "block_comment": "pass",
@@ -25207,7 +25207,7 @@
     "keyword": "Destroy()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "comprehensions": {
     "block_comment": "pass",
@@ -25218,7 +25218,7 @@
     "keyword": "ThinkerIterator",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "debug_prints": {
     "block_comment": "pass",
@@ -25229,7 +25229,7 @@
     "keyword": "A_LogInt()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "decorators": {
     "block_comment": "pass",
@@ -25240,7 +25240,7 @@
     "keyword": "deprecated()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "encapsulation": {
     "block_comment": "pass",
@@ -25251,7 +25251,7 @@
     "keyword": "private",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "events": {
     "block_comment": "pass",
@@ -25262,7 +25262,7 @@
     "keyword": "SendNetworkEvent",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "explicit_casts": {
     "block_comment": "pass",
@@ -25273,7 +25273,7 @@
     "keyword": "int()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "generics": {
     "block_comment": "pass",
@@ -25284,7 +25284,7 @@
     "keyword": "Map<String, Int>",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "globals": {
     "block_comment": "pass",
@@ -25295,7 +25295,7 @@
     "keyword": "playeringame",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "immutability_locks": {
     "block_comment": "pass",
@@ -25306,7 +25306,7 @@
     "keyword": "const",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "import": {
     "block_comment": "pass",
@@ -25328,7 +25328,7 @@
     "keyword": "CVar.GetCVar",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ipc_rpc_bridges": {
     "block_comment": "pass",
@@ -25339,7 +25339,7 @@
     "keyword": "CallACS()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "listeners": {
     "block_comment": "pass",
@@ -25361,7 +25361,7 @@
     "keyword": "new()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "panics_and_aborts": {
     "block_comment": "pass",
@@ -25372,7 +25372,7 @@
     "keyword": "ThrowAbortException",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "reflection_metaprogramming": {
     "block_comment": "pass",
@@ -25383,7 +25383,7 @@
     "keyword": "GetClassName()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety": {
     "block_comment": "pass",
@@ -25394,7 +25394,7 @@
     "keyword": "clamp()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "safety_bypasses": {
     "block_comment": "pass",
@@ -25405,7 +25405,7 @@
     "keyword": "clearscope",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "scientific": {
     "block_comment": "pass",
@@ -25416,7 +25416,7 @@
     "keyword": "sin()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "short_circuit": {
     "block_comment": "pass",
@@ -25449,7 +25449,7 @@
     "keyword": "Level.time",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    },
    "ui_framework": {
     "block_comment": "pass",
@@ -25460,7 +25460,7 @@
     "keyword": "OptionMenu",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
-    "string_counts": true
+    "string_counts": false
    }
   }
  },

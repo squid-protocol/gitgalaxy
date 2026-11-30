@@ -211,7 +211,7 @@
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": "Tabs",
-      "assembly/cosmopolitan/ape.S": "Mixed (3.6% Spaces / 96.4% Tabs)",
+      "assembly/cosmopolitan/ape.S": "Mixed (0.3% Spaces / 99.7% Tabs)",
       "assembly/cosmopolitan/loader.c": "Spaces",
       "assembly/cosmopolitan/notice.inc": "Neutral / No Indentation",
       "assembly/cosmopolitan/start.S": "Tabs"
@@ -328,12 +328,12 @@
       "assembly/hellosilicon_aarch64/Chapter_02_addexamp1.s": "Tabs",
       "assembly/hellosilicon_aarch64/Chapter_02_addexamp2.s": "Tabs",
       "assembly/hellosilicon_aarch64/Chapter_02_addexamps.s": "Mixed (66.7% Spaces / 33.3% Tabs)",
-      "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s": "Mixed (6.1% Spaces / 93.9% Tabs)",
+      "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s": "Mixed (9.1% Spaces / 90.9% Tabs)",
       "assembly/hellosilicon_aarch64/Chapter_02_movexamps.s": "Tabs",
       "assembly/hellosilicon_aarch64/Chapter_03_HelloWorld.s": "Tabs",
       "assembly/hellosilicon_aarch64/Chapter_04_case.s": "Tabs",
-      "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": "Mixed (7.7% Spaces / 92.3% Tabs)",
-      "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": "Mixed (21.4% Spaces / 78.6% Tabs)",
+      "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": "Mixed (11.1% Spaces / 88.9% Tabs)",
+      "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": "Mixed (19.2% Spaces / 80.8% Tabs)",
       "assembly/hellosilicon_aarch64/Chapter_05_codesnippets.s": "Tabs",
       "assembly/hellosilicon_aarch64/Chapter_05_upper.s": "Tabs",
       "assembly/hellosilicon_aarch64/Chapter_06_codesnippets.s": "Tabs",
@@ -411,15 +411,15 @@
       "assembly/os_tutorial_x86/14-checkpoint_boot_kernel_entry.asm": "Neutral / No Indentation"
     },
     "assembly/rpi_smartstart_baremetal": {
-      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": "Mixed (18.0% Spaces / 82.0% Tabs)",
-      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": "Mixed (8.2% Spaces / 91.8% Tabs)",
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": "Mixed (18.2% Spaces / 81.8% Tabs)",
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": "Mixed (8.0% Spaces / 92.0% Tabs)",
       "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart32.S": "Mixed (30.3% Spaces / 69.7% Tabs)",
       "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S": "Mixed (9.1% Spaces / 90.9% Tabs)",
       "assembly/rpi_smartstart_baremetal/Core3Interrupt_SmartStart64.S": "Mixed (8.9% Spaces / 91.1% Tabs)",
       "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart32.S": "Mixed (25.2% Spaces / 74.8% Tabs)",
       "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart64.S": "Mixed (8.7% Spaces / 91.3% Tabs)",
-      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart32.S": "Mixed (26.8% Spaces / 73.2% Tabs)",
-      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart64.S": "Mixed (6.6% Spaces / 93.4% Tabs)",
+      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart32.S": "Mixed (27.3% Spaces / 72.7% Tabs)",
+      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart64.S": "Mixed (6.7% Spaces / 93.3% Tabs)",
       "assembly/rpi_smartstart_baremetal/SimpleSched_SmartStart32.S": "Mixed (25.4% Spaces / 74.6% Tabs)"
     },
     "assembly/x86_bare_metal": {

@@ -48,7 +48,7 @@
         "Wrapped Sites": 74
       },
       "fortran/wrf/module_physics_init.F": {
-        "Literal Sites": 3,
+        "Literal Sites": 0,
         "Wrapped Sites": 27
       },
       "fortran/wrf/module_sf_noahdrv.F": {

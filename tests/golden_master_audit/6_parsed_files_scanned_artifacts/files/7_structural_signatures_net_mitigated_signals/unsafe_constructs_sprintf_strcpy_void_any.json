@@ -788,7 +788,7 @@
       "cobol/che-che4z_lsp_project_fixtures/copybook-analysis_mainfile1.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/copybook-analysis_mainfile2.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/outline.cbl": 0,
-      "cobol/che-che4z_lsp_project_fixtures/special_schema.cbl": 1,
+      "cobol/che-che4z_lsp_project_fixtures/special_schema.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/subroutines_SUB1.cob": 0,
       "cobol/che-che4z_lsp_project_fixtures/testing_A.cpy": 0,
       "cobol/che-che4z_lsp_project_fixtures/testing_ASTRO.cpy": 0,
@@ -898,7 +898,7 @@
       "cobol/che-che4z_nist_ccvs85/IX3014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IX4014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/LICENSE.md": 0,
-      "cobol/che-che4z_nist_ccvs85/NC1104.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/NC1104.2.cbl": 1,
       "cobol/che-che4z_nist_ccvs85/NC1114.2.cbl": 28,
       "cobol/che-che4z_nist_ccvs85/NC1134.2.cbl": 10,
       "cobol/che-che4z_nist_ccvs85/NC1254.2.cbl": 37,
@@ -917,7 +917,7 @@
       "cobol/che-che4z_nist_ccvs85/NC2144.2.cbl": 11,
       "cobol/che-che4z_nist_ccvs85/NC2154.2.cbl": 28,
       "cobol/che-che4z_nist_ccvs85/NC2194.2.cbl": 34,
-      "cobol/che-che4z_nist_ccvs85/NC2224.2.cbl": 39,
+      "cobol/che-che4z_nist_ccvs85/NC2224.2.cbl": 37,
       "cobol/che-che4z_nist_ccvs85/NC2244.2.cbl": 61,
       "cobol/che-che4z_nist_ccvs85/NC2354.2.cbl": 49,
       "cobol/che-che4z_nist_ccvs85/NC2364.2.cbl": 37,
@@ -4769,7 +4769,7 @@
       "tcl/macports_port_api/portextract.tcl": 1,
       "tcl/macports_port_api/portfetch.tcl": 4,
       "tcl/macports_port_api/portinstall.tcl": 1,
-      "tcl/macports_port_api/portlint.tcl": 2,
+      "tcl/macports_port_api/portlint.tcl": 1,
       "tcl/macports_port_api/portlivecheck.tcl": 1,
       "tcl/macports_port_api/portload.tcl": 1,
       "tcl/macports_port_api/portmain.tcl": 1
@@ -4788,9 +4788,9 @@
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0,
       "tcl/sqlite/README.md": 0,
-      "tcl/sqlite/malloc_common.tcl": 26,
+      "tcl/sqlite/malloc_common.tcl": 25,
       "tcl/sqlite/speedtest.tcl": 0,
-      "tcl/sqlite/tester.tcl": 98,
+      "tcl/sqlite/tester.tcl": 94,
       "tcl/sqlite/testrunner.tcl": 43
     },
     "tcl/sqlite_core_dml": {

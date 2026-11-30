@@ -65,10 +65,10 @@
       "ada/alire/alire-conditional_trees.adb": 1,
       "ada/alire/alire-crate_configuration.adb": 2,
       "ada/alire/alire-dependencies-states.ads": 2,
-      "ada/alire/alire-directories.adb": 12,
-      "ada/alire/alire-index_on_disk-loading.adb": 4,
+      "ada/alire/alire-directories.adb": 10,
+      "ada/alire/alire-index_on_disk-loading.adb": 3,
       "ada/alire/alire-origins.adb": 8,
-      "ada/alire/alire-properties-configurations.adb": 6,
+      "ada/alire/alire-properties-configurations.adb": 4,
       "ada/alire/alire-publish.adb": 7,
       "ada/alire/alire-releases.adb": 5,
       "ada/alire/alire-releases.ads": 0,
@@ -84,8 +84,8 @@
       "ada/alire/alire-toolchains.adb": 1,
       "ada/alire/alire-user_pins.adb": 3,
       "ada/alire/alire-vcss-git.adb": 7,
-      "ada/alire/alr-commands-init.adb": 4,
-      "ada/alire/alr-commands-self_update.adb": 9,
+      "ada/alire/alr-commands-init.adb": 1,
+      "ada/alire/alr-commands-self_update.adb": 7,
       "ada/alire/alr-commands-show.adb": 3,
       "ada/alire/alr-commands.adb": 5
     },
@@ -112,7 +112,7 @@
       "ada/functional/functional_tests_config.ads": 0,
       "ada/functional/test_framework.adb": 0,
       "ada/functional/test_framework.ads": 0,
-      "ada/functional/test_try_map_to_result.adb": 8
+      "ada/functional/test_try_map_to_result.adb": 0
     },
     "agc_assembly": {
       "agc_assembly/SOURCES.md": 0
@@ -881,14 +881,14 @@
       "cobol/che-che4z_nist_ccvs85/IX1034.2.cbl": 2,
       "cobol/che-che4z_nist_ccvs85/IX1044.2.cbl": 2,
       "cobol/che-che4z_nist_ccvs85/IX1114.2.cbl": 2,
-      "cobol/che-che4z_nist_ccvs85/IX1134.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1144.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1154.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1164.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1174.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1184.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1194.2.cbl": 3,
-      "cobol/che-che4z_nist_ccvs85/IX1204.2.cbl": 3,
+      "cobol/che-che4z_nist_ccvs85/IX1134.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1144.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1154.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1164.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1174.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1184.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1194.2.cbl": 2,
+      "cobol/che-che4z_nist_ccvs85/IX1204.2.cbl": 2,
       "cobol/che-che4z_nist_ccvs85/IX1214.2.cbl": 2,
       "cobol/che-che4z_nist_ccvs85/IX2014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IX2034.2.cbl": 0,
@@ -898,7 +898,7 @@
       "cobol/che-che4z_nist_ccvs85/IX3014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IX4014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/LICENSE.md": 0,
-      "cobol/che-che4z_nist_ccvs85/NC1104.2.cbl": 1,
+      "cobol/che-che4z_nist_ccvs85/NC1104.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC1114.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC1134.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC1254.2.cbl": 0,
@@ -914,8 +914,8 @@
       "cobol/che-che4z_nist_ccvs85/NC1404.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC1414.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC2104.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/NC2144.2.cbl": 4,
-      "cobol/che-che4z_nist_ccvs85/NC2154.2.cbl": 1,
+      "cobol/che-che4z_nist_ccvs85/NC2144.2.cbl": 0,
+      "cobol/che-che4z_nist_ccvs85/NC2154.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC2194.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC2224.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/NC2244.2.cbl": 0,
@@ -960,7 +960,7 @@
       "cobol/cics-banking-sample-application-cbsa/BANKMAP.cpy": 0,
       "cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl": 7,
       "cobol/cics-banking-sample-application-cbsa/BNK1CCA.cbl": 7,
-      "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": 13,
+      "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": 12,
       "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": 7,
       "cobol/cics-banking-sample-application-cbsa/BNK1DAC.cbl": 8,
       "cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl": 14,
@@ -992,7 +992,7 @@
       "cobol/cics-banking-sample-application-cbsa/GETCOMPY.cpy": 0,
       "cobol/cics-banking-sample-application-cbsa/GETSCODE.cbl": 0,
       "cobol/cics-banking-sample-application-cbsa/GETSCODE.cpy": 0,
-      "cobol/cics-banking-sample-application-cbsa/INQACC.cbl": 12,
+      "cobol/cics-banking-sample-application-cbsa/INQACC.cbl": 9,
       "cobol/cics-banking-sample-application-cbsa/INQACC.cpy": 0,
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl": 14,
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cpy": 0,
@@ -1277,7 +1277,7 @@
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": 1,
+      "crystal/kemal_framework/kemal.cr": 0,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0,
       "crystal/kemal_framework/kemal_cli.cr": 2,
       "crystal/kemal_framework/kemal_config.cr": 0,
@@ -1666,7 +1666,7 @@
       "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 2,
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 0,
       "fortran/fpm_fortran/src_fpm_environment.f90": 66,
-      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 36
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 32
     },
     "fortran/stdlib_fortran": {
       "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": 1,
@@ -1688,10 +1688,10 @@
       "fortran/wrf/configure_reader.py": 2,
       "fortran/wrf/gen_be_wrapper.ksh": 0,
       "fortran/wrf/module_configure.F": 42,
-      "fortran/wrf/module_domain.F": 274,
-      "fortran/wrf/module_initialize_real.F": 256,
-      "fortran/wrf/module_physics_init.F": 699,
-      "fortran/wrf/module_sf_noahdrv.F": 412,
+      "fortran/wrf/module_domain.F": 271,
+      "fortran/wrf/module_initialize_real.F": 251,
+      "fortran/wrf/module_physics_init.F": 692,
+      "fortran/wrf/module_sf_noahdrv.F": 407,
       "fortran/wrf/regtest.csh": 0,
       "fortran/wrf/regtest_hwrf.csh": 0,
       "fortran/wrf/regtest_nmmnest.csh": 0,
@@ -2775,7 +2775,7 @@
       "livecode/livecode/encrypt.livecodescript": 0,
       "livecode/livecode/engine.livecodescript": 0,
       "livecode/livecode/engine_builder.livecodescript": 0,
-      "livecode/livecode/ext-urls.livecodescript": 1,
+      "livecode/livecode/ext-urls.livecodescript": 0,
       "livecode/livecode/file.lcb": 0,
       "livecode/livecode/filters.livecodescript": 0,
       "livecode/livecode/foreign-aggregate.lcb": 0,
@@ -3984,9 +3984,9 @@
     },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/COPYRIGHT": 0,
-      "rexx/hercules_hyperion/cmpsc.rexx": 2,
+      "rexx/hercules_hyperion/cmpsc.rexx": 0,
       "rexx/hercules_hyperion/hbasic1.rexx": 0,
-      "rexx/hercules_hyperion/hcommand.rexx": 2,
+      "rexx/hercules_hyperion/hcommand.rexx": 0,
       "rexx/hercules_hyperion/hexecio.rexx": 1,
       "rexx/hercules_hyperion/hlinein.rexx": 0,
       "rexx/hercules_hyperion/hrecurs.rexx": 0
@@ -4775,7 +4775,7 @@
       "tcl/macports_port_api/portmain.tcl": 8
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": 4,
+      "tcl/macports_registry/common.tcl": 0,
       "tcl/macports_registry/depends.tcl": 0,
       "tcl/macports_registry/entry.tcl": 1,
       "tcl/macports_registry/portimage.tcl": 36,
@@ -4790,8 +4790,8 @@
       "tcl/sqlite/README.md": 0,
       "tcl/sqlite/malloc_common.tcl": 27,
       "tcl/sqlite/speedtest.tcl": 1,
-      "tcl/sqlite/tester.tcl": 92,
-      "tcl/sqlite/testrunner.tcl": 30
+      "tcl/sqlite/tester.tcl": 91,
+      "tcl/sqlite/testrunner.tcl": 29
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0

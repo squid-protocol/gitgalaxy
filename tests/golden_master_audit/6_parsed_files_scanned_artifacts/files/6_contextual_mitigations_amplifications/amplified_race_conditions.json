@@ -1,9 +1,5 @@
 {
   "groups": {
-    "ada/alire": {
-      "ada/alire/alire-toolchains.adb": "1 instances",
-      "ada/alire/alr-commands-init.adb": "2 instances"
-    },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": "17 instances",
       "agc_assembly/apollo-11/EXECUTIVE.agc": "4 instances",
@@ -37,7 +33,7 @@
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl": "1 instances",
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl": "1 instances",
       "cobol/cics-banking-sample-application-cbsa/CREACC.cbl": "2 instances",
-      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": "9 instances"
+      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": "4 instances"
     },
     "cobol/cics-genapp": {
       "cobol/cics-genapp/lgicvs01.cbl": "2 instances",
@@ -149,7 +145,6 @@
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "1 instances",
       "livecode/livecode/builder_utilities.livecodescript": "3 instances",
       "livecode/livecode/installer_utilities.livecodescript": "2 instances",
-      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": "4 instances",
       "livecode/livecode/revdeploylibraryandroid.livecodescript": "1 instances",
       "livecode/livecode/revdeploylibraryemscripten.livecodescript": "1 instances",
       "livecode/livecode/revdeploylibraryios.livecodescript": "4 instances",
@@ -174,9 +169,9 @@
     },
     "nim/nim_stdlib": {
       "nim/nim_stdlib/asyncfile.nim": "1 instances",
-      "nim/nim_stdlib/asyncfutures.nim": "5 instances",
+      "nim/nim_stdlib/asyncfutures.nim": "3 instances",
       "nim/nim_stdlib/asynchttpserver.nim": "11 instances",
-      "nim/nim_stdlib/asyncmacro.nim": "4 instances",
+      "nim/nim_stdlib/asyncmacro.nim": "2 instances",
       "nim/nim_stdlib/asyncnet.nim": "5 instances",
       "nim/nim_stdlib/concurrency_atomics.nim": "2 instances"
     },
@@ -300,11 +295,7 @@
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "1 instances",
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "3 instances"
     },
-    "tcl/macports_port_api": {
-      "tcl/macports_port_api/portlint.tcl": "1 instances"
-    },
     "tcl/sqlite": {
-      "tcl/sqlite/tester.tcl": "1 instances",
       "tcl/sqlite/testrunner.tcl": "5 instances"
     },
     "typescript/pixijs_examples": {

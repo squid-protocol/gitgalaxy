@@ -846,7 +846,7 @@
       "cobol/che-che4z_nist_ccvs85/IC4014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IF1024.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IF1054.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/IF1074.2.cbl": 3,
+      "cobol/che-che4z_nist_ccvs85/IF1074.2.cbl": 2,
       "cobol/che-che4z_nist_ccvs85/IF1084.2.cbl": 11,
       "cobol/che-che4z_nist_ccvs85/IF1094.2.cbl": 9,
       "cobol/che-che4z_nist_ccvs85/IF1104.2.cbl": 0,
@@ -872,7 +872,7 @@
       "cobol/che-che4z_nist_ccvs85/IF1384.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IF1404.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IF1414.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/IF1424.2.cbl": 3,
+      "cobol/che-che4z_nist_ccvs85/IF1424.2.cbl": 2,
       "cobol/che-che4z_nist_ccvs85/IF4014.2.cbl": 9,
       "cobol/che-che4z_nist_ccvs85/IF4024.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IF4034.2.cbl": 1,
@@ -1257,7 +1257,7 @@
       "crystal/SOURCES.md": 0
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": 12,
+      "crystal/crystal_stdlib_http/client.cr": 8,
       "crystal/crystal_stdlib_http/client_response.cr": 0,
       "crystal/crystal_stdlib_http/common.cr": 3,
       "crystal/crystal_stdlib_http/content.cr": 0,

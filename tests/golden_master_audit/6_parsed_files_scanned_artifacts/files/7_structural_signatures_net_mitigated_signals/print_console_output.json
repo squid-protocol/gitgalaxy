@@ -321,7 +321,7 @@
       "assembly/hellosilicon/fileio.S": 0,
       "assembly/hellosilicon/mainpie.s": 0,
       "assembly/hellosilicon/makefile": 0,
-      "assembly/hellosilicon/matrixmultneon.s": 1
+      "assembly/hellosilicon/matrixmultneon.s": 0
     },
     "assembly/hellosilicon_aarch64": {
       "assembly/hellosilicon_aarch64/Chapter_01_HelloWorld.s": 0,
@@ -343,7 +343,7 @@
       "assembly/hellosilicon_aarch64/Chapter_06_uppermacro.s": 0,
       "assembly/hellosilicon_aarch64/Chapter_07_upper.s": 0,
       "assembly/hellosilicon_aarch64/Chapter_09_addexamp2.s": 0,
-      "assembly/hellosilicon_aarch64/Chapter_09_debug.s": 2
+      "assembly/hellosilicon_aarch64/Chapter_09_debug.s": 0
     },
     "assembly/linux_1_0_kernel": {
       "assembly/linux_1_0_kernel/COPYING": 0,
@@ -648,7 +648,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COACTUP.CPY": 0,
       "cobol/aws-mainframe-modernization-carddemo/COACTUPC.cbl": 0,
       "cobol/aws-mainframe-modernization-carddemo/COACTVW.CPY": 0,
-      "cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl": 1,
+      "cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl": 0,
       "cobol/aws-mainframe-modernization-carddemo/COADM01.CPY": 0,
       "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": 0,
       "cobol/aws-mainframe-modernization-carddemo/COADM02Y.cpy": 0,
@@ -656,7 +656,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl": 6,
       "cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy": 0,
       "cobol/aws-mainframe-modernization-carddemo/COCRDLI.CPY": 0,
-      "cobol/aws-mainframe-modernization-carddemo/COCRDLIC.cbl": 2,
+      "cobol/aws-mainframe-modernization-carddemo/COCRDLIC.cbl": 0,
       "cobol/aws-mainframe-modernization-carddemo/COCRDSL.CPY": 0,
       "cobol/aws-mainframe-modernization-carddemo/COCRDSLC.cbl": 0,
       "cobol/aws-mainframe-modernization-carddemo/COCRDUP.CPY": 0,
@@ -806,7 +806,7 @@
       "cobol/che-che4z_nist_ccvs85/DB3054.2.cbl": 1,
       "cobol/che-che4z_nist_ccvs85/IC1014.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1024.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/IC1034.2.cbl": 1,
+      "cobol/che-che4z_nist_ccvs85/IC1034.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1044.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1054.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1064.2.cbl": 0,
@@ -817,7 +817,7 @@
       "cobol/che-che4z_nist_ccvs85/IC1114.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1134.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1144.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/IC1164.2.cbl": 3,
+      "cobol/che-che4z_nist_ccvs85/IC1164.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/IC1174.2.cbl": 3,
       "cobol/che-che4z_nist_ccvs85/IC1184.2.cbl": 1,
       "cobol/che-che4z_nist_ccvs85/IC2014.2.cbl": 0,
@@ -1279,7 +1279,7 @@
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 0,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0,
-      "crystal/kemal_framework/kemal_cli.cr": 2,
+      "crystal/kemal_framework/kemal_cli.cr": 1,
       "crystal/kemal_framework/kemal_config.cr": 0,
       "crystal/kemal_framework/kemal_dsl.cr": 0,
       "crystal/kemal_framework/kemal_event_stream.cr": 7,
@@ -4003,7 +4003,7 @@
       "rexx/ibm_z_zos/i.rexx": 5,
       "rexx/ibm_z_zos/jobwait.rexx": 4,
       "rexx/ibm_z_zos/rangelks.rexx": 13,
-      "rexx/ibm_z_zos/rangelks2.rexx": 14,
+      "rexx/ibm_z_zos/rangelks2.rexx": 12,
       "rexx/ibm_z_zos/which.rexx": 1,
       "rexx/ibm_z_zos/wjsacl.rexx": 72,
       "rexx/ibm_z_zos/wjscrck.rexx": 18,
@@ -4775,7 +4775,7 @@
       "tcl/macports_port_api/portmain.tcl": 0
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": 16,
+      "tcl/macports_registry/common.tcl": 0,
       "tcl/macports_registry/depends.tcl": 0,
       "tcl/macports_registry/entry.tcl": 2,
       "tcl/macports_registry/portimage.tcl": 0,

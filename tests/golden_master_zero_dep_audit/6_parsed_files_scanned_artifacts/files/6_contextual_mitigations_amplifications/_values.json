@@ -453,9 +453,13 @@
       "cobol/CICS-Cobol/CBL0306v01ClausuleComp-2.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0307v01ClausuleComp-3.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0401v01ClausuleCopy.cbl": "None Detected",
+      "cobol/CICS-Cobol/CBL0501v01DeclaracioCondicionIF.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0504v01CondicionClass.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0507v01CondicionCombined.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0601v01InOutLineLoop.cbl": "None Detected",
+      "cobol/CICS-Cobol/CBL0602v01PerformUntil.cbl": "None Detected",
+      "cobol/CICS-Cobol/CBL0603v01PerformTimes.cbl": "None Detected",
+      "cobol/CICS-Cobol/CBL0604v01PerformVariying.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0605v01GotoStatement.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0701v01StatementInspect.cbl": "None Detected",
       "cobol/CICS-Cobol/CBL0702v01InspectReplacing.cbl": "None Detected",
@@ -1969,6 +1973,7 @@
       "livecode/livecode/assign-ops.lcb": "None Detected",
       "livecode/livecode/automaticactivationactivationinputpassfieldbehavior.livecodescript": "None Detected",
       "livecode/livecode/automaticactivationbackgroundgroupbehavior.livecodescript": "None Detected",
+      "livecode/livecode/basic.livecodescript": "None Detected",
       "livecode/livecode/binary.lcb": "None Detected",
       "livecode/livecode/bitwise.lcb": "None Detected",
       "livecode/livecode/bom.livecodescript": "None Detected",
@@ -1976,6 +1981,7 @@
       "livecode/livecode/byte.lcb": "None Detected",
       "livecode/livecode/bytecode.lcb": "None Detected",
       "livecode/livecode/canvas.livecodescript": "None Detected",
+      "livecode/livecode/case-senstive-db-type.livecodescript": "None Detected",
       "livecode/livecode/char.lcb": "None Detected",
       "livecode/livecode/clipmessages.livecodescript": "None Detected",
       "livecode/livecode/code.livecodescript": "None Detected",
@@ -3195,6 +3201,7 @@
       "tcl/macports_port_api/portdepends.tcl": "None Detected"
     },
     "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "None Detected",
       "tcl/macports_registry/depends.tcl": "None Detected",
       "tcl/macports_registry/entry.tcl": "None Detected"
     },

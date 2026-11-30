@@ -22,7 +22,7 @@
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "4 instances",
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "1 instances",
       "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "2 instances",
-      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "8 instances"
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "7 instances"
     },
     "ada/alire": {
       "ada/alire/alire-directories.adb": "1 instances",
@@ -70,11 +70,10 @@
       "fortran/wrf/module_domain.F": "46 instances",
       "fortran/wrf/module_initialize_real.F": "13 instances",
       "fortran/wrf/module_physics_init.F": "4 instances",
-      "fortran/wrf/wrf_timeseries.F": "12 instances"
+      "fortran/wrf/wrf_timeseries.F": "2 instances"
     },
     "fortran/wrf_physics": {
-      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "2 instances",
-      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": "1 instances"
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "2 instances"
     },
     "go/core": {
       "go/core/server.go": "5 instances"
@@ -159,14 +158,14 @@
       "scheme/racket/fun.c": "1 instances"
     },
     "yacc/freebsd": {
-      "yacc/freebsd/config.y": "20 instances",
+      "yacc/freebsd/config.y": "14 instances",
       "yacc/freebsd/jailparse.y": "6 instances"
     },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "3 instances",
       "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "41 instances",
       "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "4 instances",
-      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "15 instances"
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "13 instances"
     },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": "1 instances",

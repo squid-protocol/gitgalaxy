@@ -394,8 +394,8 @@
           "value": 0.0
         },
         {
-          "name": "portdepends.tcl",
-          "path": "tcl/macports_port_api/portdepends.tcl",
+          "name": "common.tcl",
+          "path": "tcl/macports_registry/common.tcl",
           "value": 0.0
         }
       ]
@@ -408,13 +408,13 @@
           "value": 100.0
         },
         {
-          "name": "IC1074.2.cbl",
-          "path": "cobol/che-che4z_nist_ccvs85/IC1074.2.cbl",
+          "name": "Chapter_02_codesnippets.s",
+          "path": "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s",
           "value": 100.0
         },
         {
-          "name": "IF4014.2.cbl",
-          "path": "cobol/che-che4z_nist_ccvs85/IF4014.2.cbl",
+          "name": "Chapter_04_codesnippets.s",
+          "path": "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s",
           "value": 100.0
         }
       ],

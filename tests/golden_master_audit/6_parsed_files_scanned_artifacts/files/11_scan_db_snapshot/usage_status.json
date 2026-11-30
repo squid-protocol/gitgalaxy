@@ -3681,7 +3681,6 @@
         "__bss_start@1858": 0,
         "__data_end@1852": 0,
         "__data_start@1846": 0,
-        "_gdt@1186": 1,
         "a20@1458": 0,
         "ape_disk@526": 1,
         "ape_grub_entry@1701": 0,
@@ -4132,7 +4131,7 @@
         "break@70": 0,
         "cend@89": 0,
         "cloop@83": 1,
-        "default@56": 0,
+        "default@56": 1,
         "endit@105": 0,
         "select1@59": 0,
         "select2@62": 0,
@@ -4151,7 +4150,7 @@
         "l9@69": 1,
         "loop2@34": 1,
         "loop3@42": 1,
-        "loop@26": 0,
+        "loop@26": 1,
         "loopdone@46": 0
       },
       "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": {

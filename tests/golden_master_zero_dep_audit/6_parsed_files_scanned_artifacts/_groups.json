@@ -8583,25 +8583,25 @@
     "matlab/eeglab": {
       "Average Risk Exposures": {
         "API Exposure": "3.64%",
-        "Cognitive Load Exposure": "57.64%",
+        "Cognitive Load Exposure": "60.36%",
         "Commented Logic Exposure": "3.53%",
         "Concurrency Exposure": "11.52%",
         "Documentation Exposure": "42.86%",
-        "Error & Exception Exposure": "64.53%",
+        "Error & Exception Exposure": "64.63%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "42.86%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "84.53%",
-        "Tech Debt Exposure": "11.76%",
-        "Testing Exposure": "35.34%",
+        "Tech Debt Exposure": "12.36%",
+        "Testing Exposure": "24.26%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 4910.34,
+      "Directory Group Magnitude": 4862.14,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "14.3%",
-        "file_cluster_15": "28.6%",
+        "file_cluster_15": "14.3%",
         "file_cluster_3": "42.9%",
-        "file_cluster_8": "14.3%"
+        "file_cluster_8": "28.6%"
       },
       "File Count": 7,
       "Files": [
@@ -8621,21 +8621,21 @@
         "Commented Logic Exposure": "1.08%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "90.91%",
-        "Error & Exception Exposure": "71.53%",
+        "Error & Exception Exposure": "71.57%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.45%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "90.89%",
         "Tech Debt Exposure": "23.68%",
-        "Testing Exposure": "44.56%",
+        "Testing Exposure": "44.54%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3327.94,
+      "Directory Group Magnitude": 3114.34,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "9.1%",
         "file_cluster_1": "54.5%",
-        "file_cluster_15": "9.1%",
         "file_cluster_2": "9.1%",
+        "file_cluster_6": "9.1%",
         "file_cluster_8": "9.1%",
         "file_cluster_9": "9.1%"
       },
@@ -8657,7 +8657,7 @@
     "matlab/fieldtrip_plotting_utils": {
       "Average Risk Exposures": {
         "API Exposure": "2.86%",
-        "Cognitive Load Exposure": "68.79%",
+        "Cognitive Load Exposure": "68.78%",
         "Commented Logic Exposure": "1.43%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "92.31%",
@@ -8670,7 +8670,7 @@
         "Testing Exposure": "55.95%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3347.58,
+      "Directory Group Magnitude": 3289.58,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "7.7%",
         "file_cluster_1": "46.2%",
@@ -8678,7 +8678,7 @@
         "file_cluster_2": "7.7%",
         "file_cluster_3": "15.4%",
         "file_cluster_6": "7.7%",
-        "file_cluster_8": "7.7%"
+        "file_cluster_9": "7.7%"
       },
       "File Count": 13,
       "Files": [

@@ -9763,7 +9763,10 @@
         "Many-Argument Workhorses": 1
       },
       "matlab/eeglab/eeglab.m": {
-        "Defensive Guards": 12,
+        "Compute Cores": 2,
+        "Defensive Guards": 8,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 1
       },
       "matlab/eeglab/eegobj.m": {
@@ -9778,16 +9781,15 @@
         "Many-Argument Workhorses": 1
       },
       "matlab/eeglab/supergui.m": {
-        "Compute Cores": 1,
-        "Many-Argument Workhorses": 2
+        "Many-Argument Workhorses": 3
       }
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": {},
       "matlab/fieldtrip_core/ft_analysispipeline.m": {
-        "Compute Cores": 4,
-        "Defensive Guards": 5,
-        "Many-Argument Workhorses": 4
+        "Compute Cores": 3,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 6
       },
       "matlab/fieldtrip_core/ft_annotate.m": {
         "Many-Argument Workhorses": 1
@@ -9823,7 +9825,7 @@
     "matlab/fieldtrip_plotting_utils": {
       "matlab/fieldtrip_plotting_utils/COPYING": {},
       "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": {
-        "I/O & Config Routines": 1
+        "Many-Argument Workhorses": 1
       },
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": {
         "Many-Argument Workhorses": 1
@@ -9832,9 +9834,9 @@
         "Many-Argument Workhorses": 1
       },
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": {
-        "Compute Cores": 2,
-        "Defensive Guards": 7,
-        "Many-Argument Workhorses": 3,
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 10
       },
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": {

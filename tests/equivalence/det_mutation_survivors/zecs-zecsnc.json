@@ -1316,6 +1316,22 @@
    "reason": "Commarea boundary check on line 305; commarea length matches DFHCA size (8 bytes) exactly."
   },
   {
+   "id": "79aeb27164",
+   "op": "DEL",
+   "line": 307,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 307 is the caBack write-back after perform returns without a Goback with the task not ended. ZECSNC reads only CA_TRAN from DFHCOMMAREA and never writes it, so the write-back copies back the bytes it loaded (the beyond tail is non-null only for a link area over 8 bytes, which abends first and ends the task); deleting it changes no event, return or link-area byte. Attacked with 8-byte high-value and X'40' areas, a terminal start, a 1000-byte link area and a 7-byte entry: all equal.",
+   "tried": [
+    "x-entry-7",
+    "x-link-0x40",
+    "x-link-1000",
+    "x-link-8-hi",
+    "x-link-8-td"
+   ]
+  },
+  {
    "id": "e30a1b9fbd",
    "op": "CON",
    "line": 307,
@@ -1898,6 +1914,22 @@
    "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(counter4[1]), false, CS); */",
    "verdict": "equivalent",
    "reason": "EIBRESP2 store after DEFINE DCOUNTER; ZECSNC only checks EIBRESP (OC EIBRESP, EIBRESP), never EIBRESP2."
+  },
+  {
+   "id": "c72e02a807",
+   "op": "DEL",
+   "line": 537,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 537 is the caBack write-back in SY-0900 before EXEC CICS RETURN. ZECSNC never writes DFHCOMMAREA, so the write-back (raw record copy, beyond tail, exact-length restore) copies back the bytes loaded at entry, and a link area longer than 8 bytes abends before SY-0900. Deleting it changes no event, return or link-area byte. Attacked with 8-byte high-value and X'40' areas, a terminal start, a 1000-byte link area and a 7-byte entry: all equal.",
+   "tried": [
+    "x-entry-7",
+    "x-link-0x40",
+    "x-link-1000",
+    "x-link-8-hi",
+    "x-link-8-td"
+   ]
   },
   {
    "id": "57dee64896",

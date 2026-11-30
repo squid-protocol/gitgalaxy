@@ -4359,20 +4359,20 @@
       "avg_exposures": {
         "api_exposure": 3.64,
         "churn": 0.0,
-        "cognitive_load": 57.64,
+        "cognitive_load": 60.36,
         "concurrency": 11.52,
         "dead_code": 3.53,
         "documentation": 42.86,
-        "safety_score": 64.53,
+        "safety_score": 64.63,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
         "state_flux": 84.53,
-        "tech_debt": 11.76,
-        "verification": 35.34
+        "tech_debt": 12.36,
+        "verification": 24.26
       },
       "file_count": 7,
-      "total_mass": 4910.34
+      "total_mass": 4862.14
     },
     "matlab/fieldtrip_core": {
       "avg_exposures": {
@@ -4382,22 +4382,22 @@
         "concurrency": 0.0,
         "dead_code": 1.08,
         "documentation": 90.91,
-        "safety_score": 71.53,
+        "safety_score": 71.57,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.45,
         "state_flux": 90.89,
         "tech_debt": 23.68,
-        "verification": 44.56
+        "verification": 44.54
       },
       "file_count": 11,
-      "total_mass": 3327.94
+      "total_mass": 3114.34
     },
     "matlab/fieldtrip_plotting_utils": {
       "avg_exposures": {
         "api_exposure": 2.86,
         "churn": 0.0,
-        "cognitive_load": 68.79,
+        "cognitive_load": 68.78,
         "concurrency": 0.0,
         "dead_code": 1.43,
         "documentation": 92.31,
@@ -4410,7 +4410,7 @@
         "verification": 55.95
       },
       "file_count": 13,
-      "total_mass": 3347.58
+      "total_mass": 3289.58
     },
     "mlir": {
       "avg_exposures": {

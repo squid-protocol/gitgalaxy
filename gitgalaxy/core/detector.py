@@ -596,7 +596,8 @@ class ScopeParsingRegistry:
                 r"\bendenumeration\b",
                 r"\bendevents\b",
             ],
-            "function_opener": r"\bfunction\b",
+            "function_opener": r"^[ \t]*function\b",
+            "class_opener": r"^[ \t]*classdef\b",
             "comment_marker": "%",
         },
         # #2410: LiveCode (Script + Builder) has no braces for scope -- handler
@@ -3348,6 +3349,10 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
     "zig": frozenset({"import"}),
     # Ruby `obj.class` (Object#class) and `require "x"` (Kernel#require) are method calls (C3)
     "ruby": frozenset({"class", "require"}),
+    # MATLAB `class(x)` (built-in type query / legacy `@Class` constructor) and the non-MATLAB words in
+    # `_CALLS_OUT_GLOBAL_IGNORE` (`classdef` is MATLAB's keyword, not `class`).
+    "matlab": _C_FAMILY_NOT_KEYWORDS
+    | frozenset({"class", "using", "sizeof", "typeof", "alignof", "decltype", "await"}),
 }
 
 # #5634: a rust macro invocation `name!(..)` is not a call of a function `name`. Its qualifier carries
@@ -4381,6 +4386,208 @@ _NATIVE_INLINE_ASM_HOSTS = frozenset({"c", "cpp", "objective-c"})
 
 # #7206: a unit header that is a SECTION (`NAME SECTION [segment].`), not a paragraph.
 _COBOL_SECTION_HEADER_RE = re.compile(r"(?:[^\n]{6})?[ \t]*[\w-]+[ \t]+SECTION(?![\w-])", re.I)
+
+
+_MATLAB_HEADER_RESET_RE = re.compile(r"^[ \t]*(?:function|classdef)\b")
+_MATLAB_SCOPE_TOKEN_RE = re.compile(
+    r"(?P<head>^[ \t]*(?:classdef|function|properties|methods|events|enumeration|arguments)\b)"
+    r"|(?<!\.)\b(?P<ctrl>if|for|parfor|while|switch|try|spmd)\b"
+    r"|(?<!\.)\b(?P<close>end|endfunction|endif|endfor|endparfor|endwhile|endswitch|endtry"
+    r"|endclassdef|endproperties|endmethods|endenumeration|endevents)\b"
+)
+
+
+def _shield_matlab_literals_and_comments(text: str) -> str:
+    """Shield MATLAB `%{ ... %}` block comments, `%` line comments, and `'...'` / `\"...\"` strings.
+
+    MATLAB's `'` is the postfix transpose operator after an identifier, number, closing delimiter
+    `)`/`]`/`}`, `.` (`.'`), or transpose (`A''`), never a string opener; inside `'...'` / `\"...\"`,
+    quotes are escaped by doubling (`''` / `\"\"`), never by `\\` (`'\\'` is a 1-char backslash
+    string); and `%` begins a comment anywhere outside a string literal even with no space before it.
+    """
+    out: list[str] = []
+    block_depth = 0
+    for line in text.splitlines(keepends=True):
+        if line.endswith("\r\n"):
+            body, eol = line[:-2], "\r\n"
+        elif line.endswith("\n"):
+            body, eol = line[:-1], "\n"
+        else:
+            body, eol = line, ""
+
+        stripped = body.strip(" \t\r")
+        if block_depth > 0:
+            if stripped == "%{":
+                block_depth += 1
+            elif stripped == "%}":
+                block_depth -= 1
+            out.append(eol)
+            continue
+        if stripped == "%{":
+            block_depth = 1
+            out.append(eol)
+            continue
+        if "%" not in body and "'" not in body and '"' not in body:
+            out.append(line)
+            continue
+
+        chars: list[str] = []
+        i = 0
+        n = len(body)
+        while i < n:
+            ch = body[i]
+            if ch == "%":
+                break
+            if ch == '"':
+                i += 1
+                while i < n:
+                    if body[i] == '"':
+                        if i + 1 < n and body[i + 1] == '"':
+                            i += 2
+                            continue
+                        i += 1
+                        break
+                    i += 1
+                chars.append('""')
+                continue
+            if ch == "'":
+                prev = chars[-1][-1] if chars else ""
+                if prev and (prev.isalnum() or prev in "_)]}.'"):
+                    chars.append("'")
+                    i += 1
+                    continue
+                i += 1
+                while i < n:
+                    if body[i] == "'":
+                        if i + 1 < n and body[i + 1] == "'":
+                            i += 2
+                            continue
+                        i += 1
+                        break
+                    i += 1
+                chars.append('""')
+                continue
+            chars.append(ch)
+            i += 1
+        out.append("".join(chars) + eol)
+    return "".join(out)
+
+
+def _matlab_scope_net_changes(safe_lines: list[str]) -> tuple[list[int], list[str]]:
+    """Compute per-line Mode-D net scope changes and bracket-masked lines for MATLAB / Octave.
+
+    1. Masks the interiors of `(...)`, `{...}`, and `[...]` so array/cell last-index `end`
+       (`vers(indp(1)+1:end)`, `c{end}`) never counts as a block closer.
+    2. Gates `properties` / `methods` / `events` / `enumeration` openers on being directly inside
+       a `classdef` body (so `methods(obj)` / `properties(obj)` calls in functions never open scopes)
+       and `arguments` blocks on being directly inside a `function` body.
+    3. Supports classic `end`-less MATLAB function files: any `function` frame still unclosed at EOF
+       that was followed by a sibling `function` header at `next_func_idx` implicitly closes on
+       `next_func_idx - 1`, while `end`-terminated functions (including nested functions) pop their
+       own frames and need no synthetic close.
+    """
+    scope_lines: list[str] = []
+    net_changes: list[int] = []
+    paren_depth = 0
+    brace_depth = 0
+    bracket_depth = 0
+    stack: list[list[Any]] = []
+
+    for i, safe_line in enumerate(safe_lines):
+        if safe_line.endswith("\r\n"):
+            body, eol = safe_line[:-2], "\r\n"
+        elif safe_line.endswith("\n"):
+            body, eol = safe_line[:-1], "\n"
+        else:
+            body, eol = safe_line, ""
+
+        if _MATLAB_HEADER_RESET_RE.match(body):
+            paren_depth = 0
+            brace_depth = 0
+            bracket_depth = 0
+
+        if (
+            paren_depth == 0
+            and brace_depth == 0
+            and bracket_depth == 0
+            and "(" not in body
+            and ")" not in body
+            and "{" not in body
+            and "}" not in body
+            and "[" not in body
+            and "]" not in body
+        ):
+            masked = body
+        else:
+            buf: list[str] = []
+            for ch in body:
+                at_zero = paren_depth == 0 and brace_depth == 0 and bracket_depth == 0
+                if ch == "(":
+                    buf.append("(" if at_zero else " ")
+                    paren_depth += 1
+                elif ch == ")":
+                    paren_depth = max(0, paren_depth - 1)
+                    buf.append(")" if (paren_depth == 0 and brace_depth == 0 and bracket_depth == 0) else " ")
+                elif ch == "{":
+                    buf.append("{" if at_zero else " ")
+                    brace_depth += 1
+                elif ch == "}":
+                    brace_depth = max(0, brace_depth - 1)
+                    buf.append("}" if (paren_depth == 0 and brace_depth == 0 and bracket_depth == 0) else " ")
+                elif ch == "[":
+                    buf.append("[" if at_zero else " ")
+                    bracket_depth += 1
+                elif ch == "]":
+                    bracket_depth = max(0, bracket_depth - 1)
+                    buf.append("]" if (paren_depth == 0 and brace_depth == 0 and bracket_depth == 0) else " ")
+                else:
+                    buf.append(ch if at_zero else " ")
+            masked = "".join(buf)
+
+        if not body.rstrip(" \t").endswith("..."):
+            paren_depth = 0
+
+        scope_lines.append(masked + eol)
+        opens = 0
+        closes = 0
+        for m in _MATLAB_SCOPE_TOKEN_RE.finditer(masked):
+            head = m.group("head")
+            if head is not None:
+                kw = head.lstrip(" \t")
+                if kw == "classdef":
+                    stack.append(["classdef", i, None])
+                    opens += 1
+                elif kw == "function":
+                    if stack and stack[-1][0] == "func" and stack[-1][2] is None:
+                        stack[-1][2] = i
+                    stack.append(["func", i, None])
+                    opens += 1
+                elif kw in ("properties", "methods", "events", "enumeration"):
+                    if stack and stack[-1][0] == "classdef" and not re.match(r"[ \t]*[=.]", masked[m.end() :]):
+                        stack.append(["subblock", i, None])
+                        opens += 1
+                elif (
+                    kw == "arguments"
+                    and stack
+                    and stack[-1][0] == "func"
+                    and re.match(r"[ \t]*(?:\([^)]*\))?[ \t]*(?:;|$)", masked[m.end() :])
+                ):
+                    stack.append(["ctrl", i, None])
+                    opens += 1
+            elif m.group("ctrl") is not None:
+                stack.append(["ctrl", i, None])
+                opens += 1
+            else:
+                if stack:
+                    stack.pop()
+                closes += 1
+        net_changes.append(opens - closes)
+
+    for kind, _open_idx, next_func_idx in stack:
+        if kind == "func" and next_func_idx is not None and next_func_idx > 0:
+            net_changes[next_func_idx - 1] -= 1
+
+    return net_changes, scope_lines
 
 
 class StructuralExtractor:
@@ -6757,6 +6964,9 @@ class StructuralExtractor:
         """
         if len(text) > 500000:
             self.logger.warning(f"[DIAGNOSTIC-SHIELD] Extremely long block ({len(text)} chars). Shielding may be slow.")
+
+        if lang_id == "matlab":
+            return _shield_matlab_literals_and_comments(text)
 
         t_start = time.time()
 
@@ -10806,100 +11016,127 @@ class StructuralExtractor:
         # started 468 chars early).
         line_char_starts: list[int] = []
         running_char_offset = 0
-        for line_idx, safe_line in enumerate(safe_lines):
-            line_char_starts.append(running_char_offset)
-            running_char_offset += len(original_lines[line_idx]) if line_idx < total_lines else len(safe_line)
+        matlab_scope_lines: list[str] | None = None
+        if lang_key == "matlab":
+            for line_idx, safe_line in enumerate(safe_lines):
+                line_char_starts.append(running_char_offset)
+                running_char_offset += len(original_lines[line_idx]) if line_idx < total_lines else len(safe_line)
+            net_changes, matlab_scope_lines = _matlab_scope_net_changes(safe_lines)
+        else:
+            for line_idx, safe_line in enumerate(safe_lines):
+                line_char_starts.append(running_char_offset)
+                running_char_offset += len(original_lines[line_idx]) if line_idx < total_lines else len(safe_line)
 
-            opens = len(open_pattern.findall(safe_line))
-            closes = len(close_pattern.findall(safe_line))
+                opens = len(open_pattern.findall(safe_line))
+                closes = len(close_pattern.findall(safe_line))
 
-            # #2410: The LiveCode `if ... then <statement>` One-Liner Guard.
-            # `if COND then doThis` (a real statement after `then`, same line) is
-            # a complete one-liner with no `end if` -- it must not open a scope.
-            # `if COND then` (nothing but whitespace/comment after `then`) and
-            # `if COND` (multi-line condition, `then` still to come) are block
-            # headers and keep their open. Only the `if` opener is ambiguous this
-            # way; `repeat`/`switch`/`try`/`unsafe`/handler headers are always
-            # block form in LiveCode.
-            if lang_key == "livecode" and opens > 0 and re.match(r"[ \t]*if\b", safe_line, re.IGNORECASE):
-                after_then = re.search(r"\bthen\b(.*)$", safe_line, re.IGNORECASE)
-                if after_then:
-                    tail = after_then.group(1).strip()
-                    if tail and not tail.startswith(("--", "//", "#", "/*")):
-                        opens -= 1
+                # #2410: The LiveCode `if ... then <statement>` One-Liner Guard.
+                # `if COND then doThis` (a real statement after `then`, same line) is
+                # a complete one-liner with no `end if` -- it must not open a scope.
+                # `if COND then` (nothing but whitespace/comment after `then`) and
+                # `if COND` (multi-line condition, `then` still to come) are block
+                # headers and keep their open. Only the `if` opener is ambiguous this
+                # way; `repeat`/`switch`/`try`/`unsafe`/handler headers are always
+                # block form in LiveCode.
+                if lang_key == "livecode" and opens > 0 and re.match(r"[ \t]*if\b", safe_line, re.IGNORECASE):
+                    after_then = re.search(r"\bthen\b(.*)$", safe_line, re.IGNORECASE)
+                    if after_then:
+                        tail = after_then.group(1).strip()
+                        if tail and not tail.startswith(("--", "//", "#", "/*")):
+                            opens -= 1
 
-            # #2405: The Shell Brace-Block Guard (SerenityOS `/bin/Shell` and any
-            # `{ }`-delimited shell dialect). POSIX `if`/`for`/`while`/`until`
-            # scopes close with `fi`/`done`; SerenityOS Shell writes
-            # `if cond { ... }` / `for x in ... { ... }` with NO `then`/`do`/
-            # `fi`/`done`, so on such a header line BOTH the keyword (+1) and the
-            # trailing `{` (+1) fire but only the later `}` (-1) ever closes -- a
-            # permanent +1 desync per block that swallows the rest of the file.
-            # When a loop/conditional keyword sits on a line that ENDS in a bare
-            # `{` block opener, the brace pair owns that scope; drop the keyword's
-            # contribution. Safe for POSIX: a POSIX `if`/`for` header never ends
-            # in a bare `{` (a `{ ...; }` command group is its own balanced pair).
-            if (
-                lang_key == "shell"
-                and opens > 0
-                and re.search(r"(?<![\w=\-])(?:if|while|until|for)(?![\w=\-]).*\{[ \t]*$", safe_line)
-            ):
-                opens -= 1
+                # #2405: The Shell Brace-Block Guard (SerenityOS `/bin/Shell` and any
+                # `{ }`-delimited shell dialect). POSIX `if`/`for`/`while`/`until`
+                # scopes close with `fi`/`done`; SerenityOS Shell writes
+                # `if cond { ... }` / `for x in ... { ... }` with NO `then`/`do`/
+                # `fi`/`done`, so on such a header line BOTH the keyword (+1) and the
+                # trailing `{` (+1) fire but only the later `}` (-1) ever closes -- a
+                # permanent +1 desync per block that swallows the rest of the file.
+                # When a loop/conditional keyword sits on a line that ENDS in a bare
+                # `{` block opener, the brace pair owns that scope; drop the keyword's
+                # contribution. Safe for POSIX: a POSIX `if`/`for` header never ends
+                # in a bare `{` (a `{ ...; }` command group is its own balanced pair).
+                if (
+                    lang_key == "shell"
+                    and opens > 0
+                    and re.search(r"(?<![\w=\-])(?:if|while|until|for)(?![\w=\-]).*\{[ \t]*$", safe_line)
+                ):
+                    opens -= 1
 
-            # #2459: The Shell Command-Position Guard. `if`/`while`/`until`/`for`/
-            # `case` are shell reserved words ONLY as the first token of a simple
-            # command. As a plain argument word -- quoted OR unquoted (`echo
-            # "could not determine ULP limit for $routine"`) -- the keyword is
-            # not a scope opener, but `open_pattern`'s `(?<![\w=\-])for(?![\w=\-])`
-            # still counts it, permanently desyncing the Mode-D depth stack for
-            # the rest of the enclosing function (`freebsd-src/runulp.sh::t` was
-            # emitted as `t_[Truncated]`). Recount only the command-position
-            # occurrences -- line start, or right after a command separator
-            # (`;`/`|`/`&`/`(`/backtick/`&&`/`||`) or `then`/`do`/`else`/`elif`.
-            if lang_key == "shell" and opens > 0:
-                kw = r"(?<![\w=\-])(?:if|while|until|for|case)(?![\w=\-])"
-                non_cmd = len(re.findall(kw, safe_line)) - len(
-                    re.findall(
-                        r"(?:^[ \t]*|[ \t]*(?:[;&|(`]|&&|\|\||\bthen\b|\bdo\b|\belse\b|\belif\b)[ \t]*)" + kw,
-                        safe_line,
+                # #2459: The Shell Command-Position Guard. `if`/`while`/`until`/`for`/
+                # `case` are shell reserved words ONLY as the first token of a simple
+                # command. As a plain argument word -- quoted OR unquoted (`echo
+                # "could not determine ULP limit for $routine"`) -- the keyword is
+                # not a scope opener, but `open_pattern`'s `(?<![\w=\-])for(?![\w=\-])`
+                # still counts it, permanently desyncing the Mode-D depth stack for
+                # the rest of the enclosing function (`freebsd-src/runulp.sh::t` was
+                # emitted as `t_[Truncated]`). Recount only the command-position
+                # occurrences -- line start, or right after a command separator
+                # (`;`/`|`/`&`/`(`/backtick/`&&`/`||`) or `then`/`do`/`else`/`elif`.
+                if lang_key == "shell" and opens > 0:
+                    kw = r"(?<![\w=\-])(?:if|while|until|for|case)(?![\w=\-])"
+                    non_cmd = len(re.findall(kw, safe_line)) - len(
+                        re.findall(
+                            r"(?:^[ \t]*|[ \t]*(?:[;&|(`]|&&|\|\||\bthen\b|\bdo\b|\belse\b|\belif\b)[ \t]*)" + kw,
+                            safe_line,
+                        )
                     )
-                )
-                if non_cmd > 0:
-                    opens -= non_cmd
+                    if non_cmd > 0:
+                        opens -= non_cmd
 
-            # The Ruby/Elixir Inline Modifier Guard
-            if lang_key in ["ruby", "crystal", "elixir"] and opens > 0:
-                # Find all valid condition keywords on the line
-                inline_mods = len(re.findall(r"(?<![:.])\b(if|unless|while|until)\b(?!:)", safe_line))
+                # The Ruby/Elixir Inline Modifier Guard
+                if lang_key in ["ruby", "crystal", "elixir"] and opens > 0:
+                    # Find all valid condition keywords on the line
+                    inline_mods = len(re.findall(r"(?<![:.])\b(if|unless|while|until)\b(?!:)", safe_line))
 
-                if inline_mods > 0:
-                    # Check if one of them is the actual start of the statement
-                    # (#3814: `नाम = if cond` assigns to a UAX #31 name)
-                    if re.search(
-                        r"^\s*(?:[" + ID_CONTINUE + r"@.\[\]]+\s*=\s*)?(?:if|unless|while|until)\b",
-                        safe_line,
-                    ):
-                        # Subtract all EXCEPT the one that started the line
-                        opens -= inline_mods - 1
+                    if inline_mods > 0:
+                        # Check if one of them is the actual start of the statement
+                        # (#3814: `नाम = if cond` assigns to a UAX #31 name)
+                        if re.search(
+                            r"^\s*(?:[" + ID_CONTINUE + r"@.\[\]]+\s*=\s*)?(?:if|unless|while|until)\b",
+                            safe_line,
+                        ):
+                            # Subtract all EXCEPT the one that started the line
+                            opens -= inline_mods - 1
+                        else:
+                            # ALL of them are trailing modifiers (e.g., `return true if x unless y`)
+                            opens -= inline_mods
+
+                net_changes.append(opens - closes)
+
+        def _extract_mode_d_name(line_idx: int, s_line: str) -> str:
+            if lang_key == "matlab" and s_line.rstrip(" \t\r\n").endswith("..."):
+                parts = [s_line.rstrip(" \t\r\n")[:-3]]
+                k = line_idx + 1
+                while k < len(safe_lines) and k <= line_idx + 5:
+                    nxt = safe_lines[k].rstrip(" \t\r\n")
+                    if nxt.endswith("..."):
+                        parts.append(nxt[:-3])
+                        k += 1
                     else:
-                        # ALL of them are trailing modifiers (e.g., `return true if x unless y`)
-                        opens -= inline_mods
+                        parts.append(nxt)
+                        break
+                return self._extract_semantic_name(" ".join(parts), lang_key)
+            return self._extract_semantic_name(s_line, lang_key)
 
-            net_changes.append(opens - closes)
+        block_join_sep = "" if lang_key == "matlab" else "\n"
+        matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None
 
         # 3. Zip them together. We scan the safe_line for triggers, but save the orig_line into the satellite.
         depth_before_line: list[int] = []
         past_safe_lines: list[str] = []
-        for orig_line, safe_line, net_change in zip(original_lines, safe_lines, net_changes, strict=True):
+        for idx, (orig_line, safe_line, net_change) in enumerate(
+            zip(original_lines, safe_lines, net_changes, strict=True)
+        ):
             depth_before_line.append(stack_depth)
 
             if stack_depth == 0:
                 if net_change > 0:
-                    satellite_name = self._extract_semantic_name(safe_line, lang_key)
+                    satellite_name = _extract_mode_d_name(idx, safe_line)
                     # #2758: index of the line the name was recovered FROM, when
                     # that is not the opener line itself.
                     decl_line_idx = None
-                    if satellite_name == "Anonymous_Block":
+                    if satellite_name == "Anonymous_Block" and lang_key != "matlab":
                         for past_idx in range(len(past_safe_lines) - 1, -1, -1):
                             past_safe = past_safe_lines[past_idx]
                             if past_safe.strip():
@@ -10973,6 +11210,25 @@ class StructuralExtractor:
                     )
                     satellites.append(sat)
                     sum_fxn_impact += mag
+                elif (
+                    matlab_func_top is not None
+                    and net_change == 0
+                    and matlab_func_top.search(matlab_scope_lines[idx] if matlab_scope_lines is not None else safe_line)
+                ):
+                    block = orig_line.strip()
+                    sat, mag = self._calculate_block_metrics(
+                        _extract_mode_d_name(idx, safe_line),
+                        block,
+                        1,
+                        current_line_offset + 1,
+                        current_line_offset + 1,
+                        rules,
+                        current_char_offset,
+                        current_char_offset + len(orig_line),
+                        spatial_map,
+                    )
+                    satellites.append(sat)
+                    sum_fxn_impact += mag
                 else:
                     global_dust.append(orig_line)
                     stack_depth = max(0, stack_depth + net_change)
@@ -10988,7 +11244,7 @@ class StructuralExtractor:
                     stack_depth = self.MAX_DEPTH
 
                 if stack_depth <= 0:
-                    block = "\n".join(current_satellite).strip()
+                    block = block_join_sep.join(current_satellite).strip()
                     if block and not is_current_satellite_class:
                         loc = max(len(current_satellite), 1)
                         sat_end_line = current_line_offset + 1
@@ -11019,7 +11275,7 @@ class StructuralExtractor:
         self.logger.debug("[DIAGNOSTIC] Mode D: Finished traversing. Processing remnants...")
 
         if stack_depth > 0 and current_satellite:
-            block = "\n".join(current_satellite).strip()
+            block = block_join_sep.join(current_satellite).strip()
             if block and not is_current_satellite_class:
                 loc = max(len(current_satellite), 1)
                 # #1266: MATLAB's language rule permits the LAST (or every)
@@ -11151,7 +11407,8 @@ class StructuralExtractor:
                         continue
                 if depth_before_line[i] <= 0 and not (lang_key == "lua" and net_changes[i] <= 0):
                     continue
-                if not function_opener_pattern.search(safe_lines[i]):
+                opener_line = matlab_scope_lines[i] if matlab_scope_lines is not None else safe_lines[i]
+                if not function_opener_pattern.search(opener_line):
                     continue
 
                 local_depth = 0
@@ -11170,11 +11427,11 @@ class StructuralExtractor:
                 else:
                     j -= 1  # trace_limit reached without closing -- treat as truncated at the last line scanned
 
-                block = "\n".join(block_lines).strip()
+                block = block_join_sep.join(block_lines).strip()
                 if not block:
                     continue
 
-                name = self._extract_semantic_name(safe_lines[i], lang_key) or "Main"
+                name = _extract_mode_d_name(i, safe_lines[i]) or "Main"
                 loc = max(len(block_lines), 1)
                 nested_start_line = offset + i + 1
                 nested_end_line = offset + j + 1

@@ -44,7 +44,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
     ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
     ("io", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9593",
-    ("io", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9621",
     (
         "io",
         "p6",
@@ -65,7 +64,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("io", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("time_date_logic", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9611",
     ("debug_prints", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
-    ("io", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9621",
     ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
 }
 

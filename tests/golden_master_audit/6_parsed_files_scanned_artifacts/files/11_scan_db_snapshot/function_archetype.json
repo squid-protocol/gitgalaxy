@@ -20017,7 +20017,7 @@
         "_get_windowStartPos@1950": "Encapsulated Accessors",
         "_handleAck@3744": "Encapsulated Accessors",
         "_handleEnabledDecisionFalse@2752": "Encapsulated Accessors",
-        "_handlePendingUpdate@3138": "Defensive Guards",
+        "_handlePendingUpdate@3138": "Stateful Encapsulated Methods",
         "_handleProgressBarUpdate@3189": "Stateful Encapsulated Methods",
         "_isMultiline@1337": "Stateful Encapsulated Methods",
         "_isMultiline@1751": "Encapsulated Accessors",

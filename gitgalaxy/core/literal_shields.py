@@ -1,4 +1,6 @@
-"""Per-language string-literal shields (owner decision 2026-11-29, batch 1 of "mask string literals by default").
+"""Per-language string-literal shields (owner decision 2026-11-29, batch 1 of "mask string literals by default";
+batch 2 adds specs with no tree-sitter oracle -- pli, rexx, abap, easytrieve, clist, hlasm -- validated by traps and
+a hand read of 30 random literals per language, owner policy (a) 2026-11-30).
 
 `outside_literals` (#4136) compares a match against a shielded copy of the code stream in which every
 string, character, regex and heredoc literal (and every comment) is blanked, interpolation holes kept as
@@ -63,7 +65,8 @@ class Q:
 @dataclass(frozen=True)
 class LitSpec:
     quotes: tuple[Q, ...] = ()
-    # (marker, context): context None = anywhere, "word" = at a word start (shell, powershell), "cmd" = tcl
+    # (marker, context): context None = anywhere, "word" = at a word start (shell, powershell), "cmd" = tcl,
+    # "nodollar" = not right after a `$` (livecode `$#`)
     line_comments: tuple[tuple[str, str | None], ...] = ()
     block_comments: tuple[tuple[str, str, bool], ...] = ()  # open, close, nested
     features: tuple[str, ...] = ()  # context-sensitive forms, in priority order
@@ -79,6 +82,7 @@ class _Heredoc:
     interp: bool
     hole: str | None
     end_literal: bool = True  # the terminator line is part of the literal (tree-sitter: ruby, perl yes, shell no)
+    esc: str | None = "\\"  # escape character inside the body (an hcl heredoc has none)
 
 
 # interpolation hole openers per hole kind (`Q.hole`); a hole is code, the text around it is the literal
@@ -90,7 +94,12 @@ HOLES: dict[str, tuple[str, ...]] = {
     "jl": ("$(", "$"),  # `$name` is a hole whose text is just the name
     "{": ("{",),  # f# / nim interpolation (`{{` is a literal brace)
     "[": ("[",),  # tcl command substitution
+    "hcl": ("${", "%{"),  # template interpolation and directive; `$${` / `%%{` are escapes (literal text)
+    "nix": ("${",),  # `$${` is literal text
+    "make": ("$(", "${"),  # a make reference: make expands it before the shell ever sees the quote
 }
+
+YAML_BLOCK_SCALAR_IS_LITERAL = False  # a `run: |` body is an embedded program: code, not a yaml literal
 
 HOLE_DEPTH = 12  # holes nested deeper than this are literal text
 HOLE_SPAN = 4000  # an interpolation hole that does not close within this many characters is not one
@@ -111,6 +120,17 @@ _HS_CHAR = re.compile(r"'(?:\\(?:\^[@-_]|[0-9]+|x[0-9a-fA-F]+|o[0-7]+|[A-Z]+|.)|
 _PERL_SIMPLE_BLOCK = re.compile(r"[$@]\{\s*\^?\w+\s*\}")
 _FLAG_RE = re.compile(r"[A-Za-z]*")
 _WORD_BEFORE = re.compile(r"[A-Za-z0-9_?!]+$")
+# PL/I string suffixes (Enterprise PL/I LRM: bit, hex, graphic, mixed, widechar, UTF strings); REXX hex/binary strings
+_PLI_SUFFIX = re.compile(r"(?i:BX|B[1-4]?|GX|G|M|WX|XN|XU|UX|X|U|A|E)(?![A-Za-z0-9_@#$])")
+_REXX_SUFFIX = re.compile(r"(?i:[XB])(?![A-Za-z0-9_.!?@#$])")
+_REXX_CMD_BEFORE = re.compile(
+    r"(?i)[ \t]*(?:[A-Za-z_.!?$#@][\w.!?$#@]*:[ \t]*)?(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$"
+)
+_REXX_CMD_AFTER_KW = re.compile(r"(?i)\b(?:THEN|ELSE|OTHERWISE)[ \t]+(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$")
+_REXX_CONT_LINES = 20  # a TSO/E string continued by a trailing comma: lines it may span
+_CLIST_STR = re.compile(r"&(?:NR)?STR\(", re.IGNORECASE)
+_CLIST_VAR = re.compile(r"&+[A-Za-z@#$][A-Za-z0-9@#$_]*")
+_HLASM_ATTRS = frozenset("LTKNDISO")  # data attributes L' T' K' N' D' I' S' O' (HLASM Language Reference)
 
 
 class _Scanner:
@@ -135,6 +155,9 @@ class _Scanner:
         self._no_end: dict[tuple[str, bool], int] = {}  # (terminator, indented) -> a position after which none exists
         self.steps = 0
         self.hole_depth = 0
+        self._flow_end = -1  # yaml: the close of the flow collection the scan is in (-1: none)
+        self._docker_ps = False  # dockerfile: a `SHELL ["powershell", ...]` is in force
+        self._logical: dict[int, int] = {}  # physical line start -> logical line start (`logical_line_begin`)
         self.max_steps = 6 * self.n + 100_000  # a hard bound on the work, whatever the input (see `scan`)
 
     # ---- driver -------------------------------------------------------------------------------------------
@@ -153,8 +176,8 @@ class _Scanner:
         return re.compile("|".join(alts))
 
     def run(self) -> bytearray:
-        self.line_start(0)
-        self.scan(0, None)
+        first = self.line_start(0)  # a hook that consumed line 1 (a comment line) says where scanning resumes
+        self.scan(first if first is not None else 0, None)
         return self.mask
 
     def mark(self, a: int, b: int, v: int) -> None:
@@ -249,6 +272,24 @@ class _Scanner:
             while j >= 0 and s[j] in _WS:
                 j -= 1
             return j < 0 or s[j] in "\n;{["
+        if ctx == "nodollar":  # livecode: `$#` is the server's argument count, not a comment
+            return i == 0 or s[i - 1] != "$"
+        if ctx == "col1":  # abap `*` comment line: column 1 only
+            return i == 0 or p == "\n"
+        if ctx in (
+            "linestart",
+            "lead",
+        ):  # a comment is a whole line (dockerfile) / the first non-blank of its line (easytrieve `*`)
+            j = i - 1
+            while j >= 0 and s[j] in _WS:
+                j -= 1
+            return j < 0 or s[j] == "\n"
+        if ctx == "ws":  # yaml: `#` starts a comment only after whitespace (`a#b` belongs to a plain scalar)
+            return i == 0 or p in " \t\n\r"
+        if ctx == "make":  # make: anywhere unless `\#`; on a recipe line the text is the shell's (a word start)
+            if self.recipe_line(i):
+                return p in " \t\n\r;|&()" or i == 0
+            return p != "\\"
         if ctx == "dashrun":  # haskell: `--` not part of an operator such as `-->` or `|--`
             j = i
             while j < self.n and s[j] == "-":
@@ -314,6 +355,8 @@ class _Scanner:
                     return o if _IDENT.match(s, j + 1) else None
                 if o == "{" and s.startswith("{{", j):
                     return None
+                if key in ("hcl", "nix") and j and s[j - 1] == o[0]:
+                    return None  # `$${` / `%%{`: an escaped opener, literal text
                 if key == "perl" and _PERL_SIMPLE_BLOCK.match(s, j):
                     return None  # `${name}` / `@{name}` is a plain variable, no code to keep
                 return o
@@ -445,18 +488,18 @@ class _Scanner:
                 self._no_end[(h.ident, h.indent)] = cur
                 continue  # no terminator: nothing is blanked, no cascade
             self.mark(cur - 1, cur, MASK_STRING)  # the newline that opens the body counts (tree-sitter does)
-            self.mark_body(cur, found if h.end_literal else tstart, h.hole if h.interp else None)
+            self.mark_body(cur, found if h.end_literal else tstart, h.hole if h.interp else None, h.esc)
             cur = min(found + 1, n)
         return cur
 
-    def mark_body(self, a: int, b: int, key: str | None, esc: str = "\\") -> None:
+    def mark_body(self, a: int, b: int, key: str | None, esc: str | None = "\\") -> None:
         """Mark [a, b) as literal interior, leaving the interpolation holes of kind `key` as code."""
         if key is None:
             self.mark(a, b, MASK_STRING)
             return
         j = seg = a
         while j < b:
-            if self.s[j] == esc:
+            if esc is not None and self.s[j] == esc:
                 j += 2
                 continue
             o = self.match_hole(j, key)
@@ -605,7 +648,9 @@ class _Scanner:
             return None
         if i + 1 < self.n and s[i + 1] in " =" and self.value_before(i, _RUBY_KW, spaced_cmd=False):
             return None
-        q = Q("/", maxlines=40, hole="#{")
+        # crystal: one line. Prism cuts a `#` inside a regex (`/[!#-+]/`) as a comment before the shield runs, and the
+        # stranded `/` then paired with the next line's regex; a multi-line crystal regex is rare (0 in the corpus).
+        q = Q("/", multiline=False, hole="#{") if self.lang == "crystal" else Q("/", maxlines=40, hole="#{")
         r = self.read_quote(i, q, strict=True)
         if r is None:
             return None
@@ -1233,14 +1278,845 @@ class _Scanner:
         self.mark(k, k + len(close), MASK_DELIM)
         return k + len(close)
 
+    # ---- sql (sqlite, postgresql, db2_sql) ----
+
+    def f_sql_prefixed(self, i: int) -> int | None:
+        """A prefixed string constant: `X'..'` / `B'..'` / `N'..'` / `G'..'` / `GX'..'` / `UX'..'` / `U&'..'` (doubled `''`
+        only) and postgres `E'..'`, the one form where a backslash escapes (`E'it\\'s'`). The prefix is part of the literal."""
+        s = self.s
+        m = _SQL_PREFIX.match(s, i)
+        if not m or (i and (s[i - 1].isalnum() or s[i - 1] in "_$")):
+            return None
+        esc = "\\" if m.group(1) in ("E", "e") else None
+        return self.read_quote(i, Q("'", esc=esc, doubled=True), open_len=m.end() - i)
+
+    def f_sql_ident(self, i: int) -> int | None:
+        """A quoted identifier `"name"` (`""` escapes a quote; sqlite also `` `name` ``) is a NAME, not a string: tree-sitter
+        reads an identifier and a rule hit in it is a hit on a table or column name. Skipped as code so a `'` or `--` inside
+        it can not open a literal or comment; an unclosed one is a plain character."""
+        s = self.s
+        q = s[i]
+        if q not in '"`':
+            return None
+        e = self.eol(i)  # linear: a failed scan ends at a run of `""` pairs, and the next quote closes at once
+        j = i + 1
+        while j < e:
+            if s[j] == q:
+                if s.startswith(q + q, j):
+                    j += 2
+                    continue
+                return j + 1
+            j += 1
+        return i + 1
+
+    def f_sql_bracket_ident(self, i: int) -> int | None:
+        """sqlite `[name]` (the MS Access / T-SQL quoting sqlite accepts): skipped as code, on one line."""
+        s = self.s
+        if s[i] != "[":
+            return None
+        e = self.eol(i)
+        # an earlier `[` on this line found no `]` before its end: neither will this one (keeps the scan linear)
+        if self._last.get("sql]") == e:
+            return i + 1
+        j = s.find("]", i + 1, e)
+        if j < 0:
+            self._last["sql]"] = e
+            return i + 1
+        return j + 1
+
     # ---- tcl ----
 
     def f_tcl_quote(self, i: int) -> int | None:
-        """A double quote opens a quoted word only at the start of a word; in the middle of one it is a character."""
+        """A double quote opens a quoted word only at the start of a word; in the middle of one it is a character.
+
+        Inside braces Tcl does no quote processing at all: the braced word is code (a `proc`/`if` body, parsed again when
+        it runs) or data (SQL, JSON, an expected result) depending on the command, and a lexer cannot tell which. There a
+        quoted word must close on its OWN line unless that line ends in a backslash continuation (`uplevel 1 "\\` + a
+        code template, macports common.tcl); a quote that does not is data (`SELECT json_valid('" \\( "')` paired
+        with a quote three lines down in batch 1) and stays code. At brace depth 0 Tcl parses `"..."` itself, so a
+        quoted word may span lines (up to 12)."""
         s = self.s
         if s[i] != '"' or (i and s[i - 1] not in " \t\n;{["):
             return None
-        return self.read_quote(i, Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}"), strict=True)
+        e = self.eol(i)
+        if self._tcl_brace_depth(i) and not s[i:e].rstrip("\r").endswith("\\"):
+            q = Q('"', '"', "\\", hole="[", multiline=False, after=" \t\r\n;]}")
+        else:
+            q = Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}")
+        return self.read_quote(i, q, strict=True)
+
+    def _tcl_brace_depth(self, i: int) -> int:
+        """Brace nesting depth at `i` (a backslash-escaped brace does not count), from one linear pass built on first use."""
+        depth = getattr(self, "_tcl_depth", None)
+        if depth is None:
+            depth = bytearray(self.n)
+            d, k, s = 0, 0, self.s
+            while k < self.n:
+                c = s[k]
+                depth[k] = min(d, 255)
+                if c == "\\":
+                    if k + 1 < self.n:
+                        depth[k + 1] = min(d, 255)
+                    k += 2
+                    continue
+                if c == "{":
+                    d += 1
+                elif c == "}" and d:
+                    d -= 1
+                k += 1
+            self._tcl_depth = depth
+        return depth[i]
+
+    # ---- yacc / lex (one language id: `.y` grammars and `.l` scanners) ----
+
+    _YACC_DECL = re.compile(
+        r"^%(?:token|union|start|type|left|right|nonassoc|define|expect|parse-param|lex-param|pure)\b", re.M
+    )
+
+    def l_yacc_line(self, i: int) -> int | None:
+        """Sections and lex patterns. A yacc/lex file is `definitions %% rules %% user code`; `%{ ... %}` blocks and the
+        user-code section are C (or Go for goyacc) and get the spec's ordinary quotes. A LEX pattern is not C: in
+        `\"[^"]*\"` the quote inside a `[...]` class and the escaped `\"` are characters, a `'` is an ordinary character,
+        and only a `"..."` run is a quoted literal. A pattern starts in column 0 of the rules section (or after the name
+        of a definition `name  pattern` in the definitions section) and ends at the first whitespace outside quotes and
+        brackets; the action after it is code. A column-0 line inside a multi-line `{ ... }` action is code (brace depth,
+        counted from the code characters the scan has already classed). A `.y` grammar (it declares `%token` / `%union`
+        / ...) has no patterns: its `'c'` and `"..."` tokens are ordinary literals."""
+        st = getattr(self, "_yy", None)
+        if st is None:
+            st = self._yy = {"sec": 0, "code": False, "lex": not self._YACC_DECL.search(self.s), "pos": 0, "depth": 0}
+        s = self.s
+        # brace depth over the code characters scanned since the last line start (linear over the file)
+        d = st["depth"]
+        for k in range(st["pos"], i):
+            if self.mask[k] == MASK_CODE:
+                c = s[k]
+                if c == "{":
+                    d += 1
+                elif c == "}" and d:
+                    d -= 1
+        st["pos"], st["depth"] = i, d
+        e = self.eol(i)
+        line = s[i:e].rstrip()
+        if line == "%%":
+            st["sec"] += 1
+            st["depth"] = 0
+            return None
+        if line.startswith("%{"):
+            st["code"] = True
+            return None
+        if line.startswith("%}"):
+            st["code"] = False
+            return None
+        if not st["lex"] or st["code"] or st["sec"] >= 2 or d or not line or s[i] in " \t":
+            return None
+        if line.startswith(("/*", "//", "%")):
+            return None
+        j = i
+        if st["sec"] == 0:  # definition: `name<ws>pattern` (the pattern runs to the end of the line)
+            m = re.compile(r"[A-Za-z_][\w-]*[ \t]+").match(s, i, e)
+            if m is None:
+                return None
+            j = m.end()
+        r = self._lex_pattern(j, e, to_eol=st["sec"] == 0)
+        st["pos"] = r  # braces inside a pattern (`[{]`, `{D}+`) are not action braces
+        return r
+
+    def _lex_pattern(self, j: int, e: int, to_eol: bool) -> int:
+        s = self.s
+        while j < e:
+            c = s[j]
+            if c == "\\":
+                j += 2
+                continue
+            if c == "[":  # a character class: quotes inside are characters
+                k = j + 1
+                if k < e and s[k] == "^":
+                    k += 1
+                if k < e and s[k] == "]":
+                    k += 1
+                while k < e and s[k] != "]":
+                    k += 2 if s[k] == "\\" else 1
+                j = min(k + 1, e)
+                continue
+            if c == '"':
+                k = j + 1
+                while k < e and s[k] != '"':
+                    k += 2 if s[k] == "\\" else 1
+                if k >= e:  # unterminated: the rest of the pattern stays code
+                    return e
+                self.mark(j, j + 1, MASK_DELIM)
+                self.mark(j + 1, k, MASK_STRING)
+                self.mark(k, k + 1, MASK_DELIM)
+                j = k + 1
+                continue
+            if c in " \t" and not to_eol:
+                return j
+            j += 1
+        return e
+
+    # ---- cobol / fortran / ada (batch 2) ----
+
+    def l_cobol_fixed_comment(self, i: int) -> int | None:
+        """Fixed-format COBOL: a `*` or `/` in the indicator area (column 7) makes the whole line a comment. Prism has
+        already removed these lines from the code stream; on raw text the sequence area (columns 1-6) is anything."""
+        s = self.s
+        k = i + 6
+        if k >= self.n or s[k] not in "*/" or "\n" in s[i:k] or s.startswith("*>", k):
+            return None  # (`*>` in column 7 is a free-format inline comment: the `*>` marker handles it)
+        e = self.eol(i)
+        self.mark(i, e, MASK_COMMENT)
+        return e
+
+    def f_cobol_prefix(self, i: int) -> int | None:
+        """`X'FF'`, `N'..'`, `NX'..'`, `Z'..'`, `G'..'`, `B'..'`, `U'..'`: the prefix belongs to the literal, which is the
+        ordinary doubled-quote, one-line form."""
+        s = self.s
+        m = _COBOL_PREFIX.match(s, i)
+        if not m or (i and (s[i - 1].isalnum() or s[i - 1] in "-_")):
+            return None
+        r = self.read_quote(m.end(), Q(s[m.end()], esc=None, doubled=True, multiline=False))
+        if r is None:
+            return None
+        self.mark(i, m.end(), MASK_DELIM)
+        return r
+
+    def f_f90_quote(self, i: int) -> int | None:
+        """A Fortran character literal: `'..'` / `".."` with the delimiter doubled to escape it (no backslash escape), an
+        optional kind prefix (`ck_'abc'`), and free-form continuation: a `&` that ends the line continues the literal
+        on the next line after an optional leading `&`. Any other line end ends an unterminated literal."""
+        s, n = self.s, self.n
+        a = i
+        m = _F90_KIND.match(s, i)
+        if m:
+            if i and (s[i - 1].isalnum() or s[i - 1] in "_%"):
+                return None
+            i = m.end()
+        if i >= n or s[i] not in "'\"":
+            return None
+        qc = s[i]
+        j = i + 1
+        spans: list[tuple[int, int]] = []
+        start = j
+        while j < n:
+            self.steps += 1
+            c = s[j]
+            if c == qc:
+                if s.startswith(qc + qc, j):
+                    j += 2
+                    continue
+                spans.append((start, j))
+                self.mark(a, i + 1, MASK_DELIM)
+                for x, y in spans:
+                    self.mark(x, y, MASK_STRING)
+                self.mark(j, j + 1, MASK_DELIM)
+                return j + 1
+            if c == "\n":
+                k = j - 1
+                while k > start and s[k] in " \t\r":
+                    k -= 1
+                if k >= start and s[k] == "&" and len(spans) < 255:
+                    spans.append((start, j))
+                    j += 1
+                    while j < n and s[j] in " \t\r":
+                        j += 1
+                    start = j  # the leading `&` of the continuation line is part of the literal
+                    if j < n and s[j] == "&":
+                        j += 1
+                    continue
+                break
+            j += 1
+        e = self.eol(i)
+        self.mark(a, i + 1, MASK_DELIM)
+        self.mark(i + 1, e, MASK_STRING)
+        return e
+
+    def f_ada_char(self, i: int) -> int | None:
+        """An Ada apostrophe is a character literal (`'x'`, the quote character itself) or an attribute /
+        qualified-expression tick (`X'Length`, `T'(..)`, `F(x)'Img`). It is a tick right after a name (not a reserved
+        word, except `all`), a `)` or a string; otherwise a char literal when exactly one character and a quote follow."""
+        s = self.s
+        if s[i] != "'":
+            return None
+        j = i - 1
+        while j >= 0 and s[j] in " \t":
+            j -= 1
+        if j >= 0:
+            p = s[j]
+            if p in ')"':
+                return None
+            if p.isalnum() or p == "_":
+                k = j
+                while k >= 0 and (s[k].isalnum() or s[k] == "_"):
+                    k -= 1
+                word = s[k + 1 : j + 1].lower()
+                if word not in _ADA_RESERVED or word == "all":
+                    return None
+        if i + 2 < self.n and s[i + 2] == "'" and s[i + 1] != "\n":
+            self.mark(i, i + 1, MASK_DELIM)
+            self.mark(i + 1, i + 2, MASK_STRING)
+            self.mark(i + 2, i + 3, MASK_DELIM)
+            return i + 3
+        return None
+
+    # ---- batch 2: configuration and build languages ----
+
+    def line_begin(self, i: int) -> int:
+        k = self.s.rfind("\n", 0, i)
+        return k + 1
+
+    def indent_of(self, a: int) -> int:
+        """Columns of leading blanks of the line starting at `a`."""
+        j = a
+        while j < self.n and self.s[j] in _WS:
+            j += 1
+        return j - a
+
+    def f_hcl_label(self, i: int) -> int | None:
+        """A block label (`resource "aws_sns_topic" "alerts" {`, `module "vpc" {`, `provider "aws" {`) is a NAME, not a
+        string: HCL's native syntax allows a label to be quoted or a bare identifier, and every hcl rule keys on the
+        resource TYPE name a label carries. Skipped as code when the line so far is a block type plus labels and the line
+        goes on to more labels and an opening `{`. tree-sitter reads it as a `string_lit` (the oracle leaves block labels
+        out, `TS_SKIP_PARENT`)."""
+        s = self.s
+        if s[i] != '"':
+            return None
+        ls_ = s.rfind("\n", 0, i) + 1
+        if not _HCL_LABEL_BEFORE.match(s, ls_, i):
+            return None
+        m = _HCL_LABEL_REST.match(s, i)
+        if not m:
+            return None
+        return i + len(m.group(1))
+
+    def f_hcl_heredoc(self, i: int) -> int | None:
+        """`<<EOT` / `<<-EOT` ... `EOT`: the body is a template (holes are code). tree-sitter's heredoc node runs from the
+        `<<` to the terminator, so the opener is a delimiter here (ruby's opener stays code)."""
+        m = _HCL_HEREDOC.match(self.s, i)
+        if not m:
+            return None
+        self.add_heredoc(_Heredoc(m.group(2), True, True, "hcl", esc=None))
+        self.mark(i, m.end(), MASK_DELIM)
+        return m.end()
+
+    def f_yaml_quote(self, i: int) -> int | None:
+        """A quoted scalar opens only where a scalar can start: after `: `, a `- ` entry, `[`, `{`, `,`, `? `, a tag or
+        anchor, or at the start of a line (a quoted key). `don't` in a plain scalar, or `== 'push'` inside a plain `if:`
+        expression, is part of that plain scalar."""
+        s = self.s
+        if s[i] not in "\"'" or not self.yaml_scalar_start(i):
+            return None
+        q = Q('"', maxlines=60) if s[i] == '"' else Q("'", esc=None, doubled=True, maxlines=60)
+        return self.read_quote(i, q)
+
+    def yaml_scalar_start(self, i: int) -> bool:
+        """A node can start at `i`: at a line start, after `: `, a `- ` / `? ` indicator, a `!tag` / `&anchor`, or after
+        `[`, `{`, `,` INSIDE a flow collection (in a plain scalar such as `if: contains(a, 'b')` they are text)."""
+        s = self.s
+        j = self.prev_sig(i)
+        if j < 0 or s[j] == "\n":
+            return True
+        c = s[j]
+        if c == ":":
+            # `a:'b'` is one plain scalar in block context; `{"a":"b"}` (JSON style) is two nodes
+            return j < i - 1 or i < self._flow_end
+        if c in "-?":
+            return (j == 0 or s[j - 1] in " \t\n") and j < i - 1
+        if c in ",[{":
+            return i < self._flow_end
+        m = _YAML_PROP_BEFORE.search(s, max(0, j - 200), j + 1)
+        if not m or m.start(1) >= i or j >= i - 1:
+            return False  # `!=` in `${{ a != 'b' }}` is an operator inside a plain scalar, not a tag
+        return self.yaml_scalar_start(m.start(1))  # the tag / anchor must itself start the node
+
+    def f_yaml_flow(self, i: int) -> int | None:
+        """`[` / `{` where a node can start opens a flow collection: remember where it closes (quotes skipped), so a
+        `,` / `[` / `{` before a quote counts only inside one. Never consumes anything."""
+        s, n = self.s, self.n
+        if s[i] not in "[{" or i < self._flow_end or not self.yaml_scalar_start(i):
+            return None
+        depth = 0
+        j = i
+        lim = min(n, i + 20_000)
+        while j < lim:
+            self.steps += 1
+            c = s[j]
+            if c in "[{":
+                depth += 1
+            elif c in "]}":
+                depth -= 1
+                if depth == 0:
+                    self._flow_end = j
+                    return None
+            elif c in "\"'" and (s[j - 1] in " \t\n[{,:" if j else True):
+                k = j + 1
+                while k < lim and s[k] != c:
+                    k += 2 if (c == '"' and s[k] == "\\") else 1
+                j = k
+            elif c == "#" and s[j - 1] in " \t\n":
+                j = self.eol(j)
+                continue
+            j += 1
+        self._flow_end = self.eol(i)  # not closed: a flow collection on this line only
+        return None
+
+    def f_yaml_block(self, i: int) -> int | None:
+        """A `|` / `>` block scalar: its body is the lines indented deeper than the line holding the header. The body is
+        an EMBEDDED PROGRAM or text (a GitHub Actions `run: |` is shell), so it is left as code and never lexed as yaml
+        (a quote inside it is not a yaml scalar)."""
+        s = self.s
+        m = _YAML_BLOCK_HDR.match(s, i)
+        if not m:
+            return None
+        j = self.prev_sig(i)
+        if j < 0 or s[j] not in ":-?":
+            m2 = _YAML_PROP_BEFORE.search(s, max(0, j - 200), j + 1) if j >= 0 else None
+            if not m2:
+                return None
+        if s[j] in "-?" and not (j == 0 or s[j - 1] in " \t\n"):
+            return None
+        base = self.indent_of(self.line_begin(i))
+        k = m.end()  # the newline ending the header line
+        end = k
+        while k < self.n:
+            a = k + 1
+            e = self.eol(a)
+            line = s[a:e]
+            if line.strip():
+                if self.indent_of(a) <= base:
+                    break
+                end = e
+            k = e
+            if e >= self.n:
+                break
+        hdr_end = m.end() - len(m.group(0)) + len(m.group(0).rstrip("\n"))
+        if YAML_BLOCK_SCALAR_IS_LITERAL:  # measured alternative, off (literal-shield-validation.md)
+            self.mark(i, hdr_end, MASK_DELIM)
+            self.mark(hdr_end, end, MASK_STRING)
+        return end
+
+    def f_nix_indented(self, i: int) -> int | None:
+        """`''...''`: escapes `'''` (two quotes), `''$` (a dollar), `''\\x`; `${...}` is a hole. An identifier may end in
+        `'` (`foo'`), so `''` right after one is not an opener."""
+        s, n = self.s, self.n
+        if not s.startswith("''", i) or (i and (s[i - 1].isalnum() or s[i - 1] in "_'-")):
+            return None
+        j = i + 2
+        spans: list[tuple[int, int]] = []
+        start = j
+        while j < n and not self.halt:
+            self.steps += 1
+            if self.steps > self.max_steps:
+                self.halt = True
+                break
+            if s.startswith("''", j):
+                if s.startswith("'''", j) or s.startswith("''$", j):
+                    j += 3
+                    continue
+                if s.startswith("''\\", j):
+                    j += 4
+                    continue
+                spans.append((start, j))
+                self.mark(i, i + 2, MASK_DELIM)
+                for a, b in spans:
+                    self.mark(a, b, MASK_STRING)
+                self.mark(j, j + 2, MASK_DELIM)
+                return j + 2
+            o = self.match_hole(j, "nix")
+            if o is not None:
+                r = self.read_hole(j, o)
+                if r is not None:
+                    spans.append((start, j))
+                    start = j = r
+                    continue
+            j += 1
+        self.mark(i, j, MASK_CODE)
+        return self._unterminated(i, 2)
+
+    def f_docker_heredoc(self, i: int) -> int | None:
+        """`RUN <<EOT` makes the heredoc body the PROGRAM the step runs (shell code, its own quotes are literals);
+        `COPY <<EOF file` or `cat <<EOF` inside a RUN makes it data (a shell heredoc)."""
+        s = self.s
+        if not s.startswith("<<", i) or s.startswith("<<<", i) or self._docker_ps:
+            return None
+        a = self.logical_line_begin(i)
+        # `RUN [--flag ...] <<EOT`: the prefix is short (a longer one is not a bare RUN plus flags; bounding it keeps
+        # a long continued instruction from making every `<<` re-read it)
+        if i - a <= 4000 and _DOCKER_RUN_PREFIX.match(re.sub(r"[\\`][ \t]*\r?\n", " ", s[a:i])):
+            m = re.compile(r"<<-?[ \t]*([\"']?)[A-Za-z_][\w.-]*\1").match(s, i)
+            return m.end() if m else None  # the body is scanned on as code
+        return self.f_shell_heredoc(i)
+
+    def logical_line_begin(self, i: int, escapes: str = "\\`") -> int:
+        """The start of the logical line holding `i`: a physical line ending in one of `escapes` (dockerfile `\\` or
+        `` ` ``, make `\\`) continues onto the next. Memoised per physical line, so the scan stays linear."""
+        s = self.s
+        a = self.line_begin(i)
+        walked: list[int] = []
+        while a not in self._logical:
+            walked.append(a)
+            if a < 2:
+                break
+            k = a - 2  # the character before the newline ending the previous line
+            while k >= 0 and s[k] in " \t\r":
+                k -= 1
+            if k < 0 or s[k] not in escapes:
+                break
+            a = self.line_begin(k)
+        top = self._logical.get(a, a)
+        for w in walked:
+            self._logical[w] = top
+        return top
+
+    def l_docker_shell(self, i: int) -> int | None:
+        """`SHELL ["powershell", ...]` / `["pwsh", ...]`: from here on a RUN step is PowerShell (`` ` `` escapes, `""`
+        doubles); any other SHELL switches back."""
+        m = _DOCKER_SHELL.match(self.s, i)
+        if m:
+            self._docker_ps = bool(m.group(1))
+        return None
+
+    def f_docker_quote(self, i: int) -> int | None:
+        s = self.s
+        if s[i] not in "\"'":
+            return None
+        if self._docker_ps:
+            if s[i] == '"':
+                return self.read_quote(i, Q('"', esc="`", doubled=True, hole="ps"))
+            return self.read_quote(i, Q("'", esc=None, doubled=True))
+        if s[i] == '"':
+            return self.read_quote(i, Q('"', hole="shell"))
+        return self.read_quote(i, Q("'", esc=None))
+
+    def f_docker_dollar(self, i: int) -> int | None:
+        return None if self._docker_ps else self.f_shell_dollar(i)
+
+    def recipe_line(self, i: int) -> bool:
+        """make: the logical line holding `i` is a recipe line (starts with a TAB, or continues one with `\\`)."""
+        return self.s[self.logical_line_begin(i, "\\")] == "\t"
+
+    def f_make_quote(self, i: int) -> int | None:
+        """make itself has no strings: a quoted value is text that a shell (a recipe, `$(shell)`, a `-D` flag) or a
+        conditional (`ifeq "a" "b"`) reads as a string. On a recipe line it is the shell's quote. Elsewhere it is a
+        one-line literal that make's comment still ends (`X = "a # b"` is `"a ` plus a comment), and an apostrophe
+        after a word (`$(error don't)`) is text. `$(VAR)` / `${VAR}` inside a quote (single quotes too: make expands
+        them first) is code; a quote after a backslash (`-DV=\\"1\\"`) is an escaped character."""
+        s = self.s
+        if s[i] not in "\"'" or (i and s[i - 1] == "\\"):
+            return None
+        if self.recipe_line(i):
+            if s[i] == '"':
+                return self.read_quote(i, Q('"', hole="make", multiline=False))
+            return self.read_quote(i, Q("'", esc=None, hole="make", multiline=False))
+        if s[i] == "'" and i and (s[i - 1].isalnum() or s[i - 1] == "_"):
+            return None
+        e = self.eol(i)
+        h = i + 1
+        while True:
+            h = s.find("#", h, e)
+            if h < 0 or s[h - 1] != "\\":
+                break
+            h += 1
+        stop = e if h < 0 else h
+        r = self.read_quote(i, Q(s[i], esc=None, hole="make", multiline=False), strict=True)
+        if r is not None and r <= stop:
+            return r
+        if r is not None:
+            self.mark(i, r, MASK_CODE)  # the close lies past make's comment: undo, the literal ends at the `#`
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, stop, MASK_STRING)
+        return stop
+
+    def f_asm_quote(self, i: int) -> int | None:
+        """`'...'` closed on the same line (nasm string, `'a'` char). A quote right after a letter or digit is an
+        apostrophe (`don't` in a `!` comment); gas `'c` with no closing quote stays code."""
+        s = self.s
+        if s[i] != "'" or (i and (s[i - 1].isalnum() or s[i - 1] == "_")):
+            return None
+        return self.read_quote(i, Q("'", esc=None, doubled=True, multiline=False), strict=True)
+
+    # ---- pl/i, rexx: a quoted string may carry a type suffix (`'0'B`, `'C1'X`, `'41'x`) ----
+
+    def _suffixed_quote(self, i: int, suffix: re.Pattern[str]) -> int | None:
+        """`'..'` or `".."`, doubled quote = the quote, no backslash escape, one line; then an optional type
+        suffix, marked as part of the literal (a delimiter). A suffix followed by more name characters is not
+        one: `'a'xyz` is abuttal of the string and the variable `xyz` (REXX), so it stays code."""
+        q = self.s[i]
+        if q not in "'\"":
+            return None
+        j = self.read_quote(i, Q(q, esc=None, doubled=True, multiline=False))
+        if j is None or j >= self.n or self.s[j - 1] != q:
+            return j  # unterminated: it already ran to the end of its line
+        m = suffix.match(self.s, j)
+        if m:
+            self.mark(j, m.end(), MASK_DELIM)
+            return m.end()
+        return j
+
+    def f_pli_quote(self, i: int) -> int | None:
+        return self._suffixed_quote(i, _PLI_SUFFIX)
+
+    def f_rexx_command(self, i: int) -> int | None:
+        """A REXX clause that BEGINS with a string expression is a host command (`"FREE DD(X)"`, `"EXECIO * DISKW F (STEM
+        L. FINIS"`, `Address ISPEXEC "CONTROL ERRORS RETURN"`, `If RC = 0 Then "ALLOC ..."`): REXX passes it to the
+        environment to run, so it is code, the way a yaml `run: |` block is. The whole clause is skipped as code, up to a
+        `;` or the end of a line that is not continued by a trailing comma (a quote-aware walk, at most 12 lines)."""
+        s = self.s
+        if s[i] not in "'\"":
+            return None
+        nl, sc = s.rfind("\n", 0, i), s.rfind(";", 0, i)
+        a = max(nl, sc) + 1
+        if nl > sc:  # a line after a trailing comma continues the clause above: not a clause start
+            k = nl - 1
+            while k >= 0 and s[k] in " \t\r":
+                k -= 1
+            if k >= 0 and s[k] == "," and self.mask[k] == MASK_CODE:
+                return None
+        if not _REXX_CMD_BEFORE.match(s, a, i):
+            m = _REXX_CMD_AFTER_KW.search(
+                s, a, i
+            )  # `If RC = 0 Then "FREE ..."`: the keyword must be code, not string text
+            if not m or self.mask[m.start()] != MASK_CODE:
+                return None
+        j, q, lines = i, "", 0
+        while j < self.n:
+            self.steps += 1
+            c = s[j]
+            if q:
+                if c == q:
+                    q = ""
+                elif c == "\n":  # an unclosed string ends at its line
+                    q = ""
+                    continue
+            elif c in "'\"":
+                q = c
+            elif c == ";":
+                return j
+            elif c == "\n":
+                k = j - 1
+                while k > i and s[k] in " \t\r":
+                    k -= 1
+                if s[k] != "," or lines >= 12:
+                    return j
+                lines += 1
+            elif c == "/" and s.startswith("/*", j):
+                return j  # a comment after the command: the scanner handles it
+            j += 1
+        return j
+
+    def f_rexx_quote(self, i: int) -> int | None:
+        """TSO/E REXX: a string whose line ends in a comma (inside the string) continues on the next line
+        (`'TBCREATE X KEYS(K),` / `NAMES(A,B) NOWRITE'`); at most `_REXX_CONT_LINES` lines."""
+        s = self.s
+        q = s[i]
+        if q not in "'\"":
+            return None
+        j = i + 1
+        lines = 0
+        while j < self.n:
+            self.steps += 1
+            c = s[j]
+            if c == q:
+                if s.startswith(q + q, j):
+                    j += 2
+                    continue
+                self.mark(i, i + 1, MASK_DELIM)
+                self.mark(i + 1, j, MASK_STRING)
+                self.mark(j, j + 1, MASK_DELIM)
+                j += 1
+                m = _REXX_SUFFIX.match(s, j)
+                if m:
+                    self.mark(j, m.end(), MASK_DELIM)
+                    return m.end()
+                return j
+            if c == "\n":
+                if not s[i + 1 if not lines else s.rfind("\n", 0, j) + 1 : j].rstrip().endswith(",") or (
+                    lines >= _REXX_CONT_LINES
+                ):
+                    break
+                lines += 1
+            j += 1
+        return self._unterminated(i, 1)
+
+    # ---- clist ----
+
+    def f_clist_str(self, i: int) -> int | None:
+        """`&STR(...)` (also `&NRSTR(...)`, `&SYSNSUB(..)` is not one): the argument is data, never evaluated as a
+        CLIST statement; its parentheses nest and `&name` variable references inside stay code. Unclosed on its
+        line: only the rest of the line."""
+        m = _CLIST_STR.match(self.s, i)
+        if not m:
+            return None
+        if i and (self.s[i - 1].isalnum() or self.s[i - 1] in "_&"):
+            return None
+        s = self.s
+        j = m.end()
+        e = self.eol(i)
+        depth = 0
+        k = j
+        while k < e:
+            c = s[k]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            k += 1
+        if k >= e:  # unclosed on this line (a `+`/`-` continuation is not followed): the rest of the line
+            self.mark(i, m.end(), MASK_DELIM)
+            self._mark_with_vars(j, e)
+            return e
+        self.mark(i, m.end(), MASK_DELIM)
+        self._mark_with_vars(j, k)
+        self.mark(k, k + 1, MASK_DELIM)
+        return k + 1
+
+    def _mark_with_vars(self, a: int, b: int) -> None:
+        """Literal text from `a` to `b`, `&name` variable references kept as code (CLIST substitutes them)."""
+        self.mark(a, b, MASK_STRING)
+        for v in _CLIST_VAR.finditer(self.s, a, b):
+            self.mark(v.start(), v.end(), MASK_CODE)
+
+    # ---- hlasm: one statement at a time ----
+
+    def l_hlasm(self, i: int) -> int | None:
+        """An HLASM statement: [label] operation [operands [remarks]], fields split by blanks. Quotes are only
+        special in the operand field, and a blank there (outside quotes and parentheses) ends it: what follows
+        is a REMARK (a comment), whatever quotes it holds (`skip past ':'`). `*` / `.*` in column 1 is a comment
+        line. A non-blank in column 72 continues the statement on the next line from column 16 (when that line
+        is blank in columns 1-15); a quoted string open at column 71 continues there too. After an operand that
+        ends in `, ` the continuation line holds more operands, otherwise it is more remark. `L'X` `T'&P` ... are
+        attribute references, not strings. `EXEC CICS` / `EXEC SQL` operands contain blanks: no remarks there."""
+        s = self.s
+        e = self.eol(i)
+        self.steps += e - i
+        if i >= e:
+            return None
+        if s[i] == "*" or s.startswith(".*", i):
+            self.mark(i, e, MASK_COMMENT)
+            return e
+        k = i
+        if s[k] not in _WS:  # label
+            while k < e and s[k] not in _WS:
+                k += 1
+        while k < e and s[k] in _WS:
+            k += 1
+        op0 = k
+        while k < e and s[k] not in _WS:
+            k += 1
+        op = s[op0:k].upper()
+        while k < e and s[k] in _WS:
+            k += 1
+        if k >= e:
+            return None
+        no_remarks = op == "EXEC"
+        ls = i  # start of the current physical line
+        depth = 0
+        in_operands = True
+        while True:
+            lim = self._hlasm_limit(ls, e)
+            while k < lim:
+                c = s[k]
+                if not in_operands:
+                    self.mark(k, lim, MASK_COMMENT)
+                    break
+                if c == "'":
+                    r = self._hlasm_quote(k, ls, e)
+                    if r is not None:
+                        k, ls, e = r
+                        lim = self._hlasm_limit(ls, e)
+                        continue
+                elif c == "(":
+                    depth += 1
+                elif c == ")":
+                    depth = max(0, depth - 1)
+                elif c in _WS and depth == 0 and not no_remarks:
+                    in_operands = s[k - 1] == "," and self._hlasm_continues(ls, e)
+                    self.mark(k, lim, MASK_COMMENT)  # remarks
+                    break
+                k += 1
+            nxt = self._hlasm_next(ls, e)
+            if nxt is None:
+                return e
+            if lim < e:
+                self.mark(lim, lim + 1, MASK_COMMENT)  # the continuation indicator in column 72
+            ls, e = nxt, self.eol(nxt)
+            self.steps += e - ls
+            k = ls + 15
+            if not in_operands:  # a continued remark
+                self.mark(k, self._hlasm_limit(ls, e), MASK_COMMENT)
+                k = e
+
+    def _hlasm_continues(self, ls: int, e: int) -> bool:
+        return self._hlasm_next(ls, e) is not None
+
+    def _hlasm_limit(self, ls: int, e: int) -> int:
+        """Where the statement text of a physical line ends: column 71 when column 72 holds a continuation
+        indicator that a proper continuation line follows, else the end of the line."""
+        return ls + 71 if self._hlasm_next(ls, e) is not None else e
+
+    def _hlasm_next(self, ls: int, e: int) -> int | None:
+        """Start of the continuation line of the physical line [ls, e), or None."""
+        s = self.s
+        if e - ls < 72 or s[ls + 71] in _WS or e >= self.n:
+            return None
+        nl = e + 1
+        ne = self.eol(nl)
+        if ne - nl < 16 or s[nl : nl + 15].strip() or not s[nl + 15 : ne].strip():
+            return None  # a continuation line is blank in columns 1-15 (a continued remark may start after 16)
+        return nl
+
+    def _hlasm_quote(self, k: int, ls: int, e: int) -> tuple[int, int, int] | None:
+        """A quote in the operand field at `k`: (index after the string, its physical line start and end), or
+        None when it is an attribute reference (`L'FIELD`, `T'&PARM`), which is code."""
+        s = self.s
+        p = k
+        while p > ls and (s[p - 1].isalnum() or s[p - 1] in "."):
+            p -= 1
+        prefix = s[p:k].upper()
+        if prefix and p > ls and s[p - 1] in "@#$_&":
+            prefix = "?"  # a symbol or variable name ending at the quote: `&A'` -- read as a string start below
+        nxt = s[k + 1] if k + 1 < e else ""
+        # an attribute letter is a reference, except L / D followed by a number: a long / double float constant
+        float_const = prefix in ("L", "D") and (nxt.isdigit() or nxt in "+-.") and s.find("'", k + 1, e) >= 0
+        if prefix in _HLASM_ATTRS and not float_const:
+            return None
+        j = k + 1
+        while True:
+            lim = self._hlasm_limit(ls, e)
+            while j < lim:
+                if s[j] == "'":
+                    if j + 1 < lim and s[j + 1] == "'":
+                        j += 2
+                        continue
+                    self.mark(k, k + 1, MASK_DELIM)
+                    self._mark_strings(k + 1, j)
+                    self.mark(j, j + 1, MASK_DELIM)
+                    return j + 1, ls, e
+                j += 1
+            nl = self._hlasm_next(ls, e)
+            if nl is None:  # unterminated: the rest of this physical line
+                self.mark(k, k + 1, MASK_DELIM)
+                self._mark_strings(k + 1, e)
+                return e, ls, e
+            self.mark(lim, lim + 1, MASK_COMMENT)
+            ls, e = nl, self.eol(nl)
+            self.mark(ls, ls + 15, MASK_STRING)
+            j = ls + 15
+
+    def _mark_strings(self, a: int, b: int) -> None:
+        """Literal interior across physical lines: never marks over a newline's own class."""
+        self.mark(a, b, MASK_STRING)
+
+
+_HCL_HEREDOC = re.compile(r"<<(-?)([A-Za-z_][\w-]*)[ \t]*(?=\r?\n)")
+_HCL_LABEL_BEFORE = re.compile(r'[ \t]*[A-Za-z_][\w-]*(?:[ \t]+(?:"[^"\n\\$%]*"|[A-Za-z_][\w-]*))*[ \t]+$')
+_HCL_LABEL_REST = re.compile(r'("[^"\n\\$%]*")(?:[ \t]+(?:"[^"\n\\$%]*"|[A-Za-z_][\w-]*))*[ \t]*\{')
+_YAML_BLOCK_HDR = re.compile(r"[|>](?:[1-9][-+]?|[-+][1-9]?)?[ \t]*(?:#[^\n]*)?\n")
+_YAML_PROP_BEFORE = re.compile(r"(?:^|[ \t\[{,:-])([!&][\w!:/.<>%-]*)$")  # a `!tag` / `&anchor` right before the node
+_DOCKER_RUN_PREFIX = re.compile(r"[ \t]*RUN(?:[ \t]+--\S+)*[ \t]*$", re.I)
+_DOCKER_SHELL = re.compile(r"[ \t]*SHELL[ \t]*\[[ \t]*\"(?:(?:[^\"]*[\\/])?(powershell|pwsh)(?:\.exe)?|[^\"]*)\"", re.I)
 
 
 _FEATURE_TRIGGERS = {
@@ -1282,10 +2158,50 @@ _FEATURE_TRIGGERS = {
     "r_raw": r"\b[rR](?=[\"'])",
     "tcl_quote": r'"',
     "lua_long": r"--\[=*\[|\[=*\[",
+    "sql_prefixed": r"\b(?:[Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])'",
+    "sql_ident": r'["`]',
+    "sql_bracket_ident": r"\[",
     "line_ruby_begin": "",
+    "cobol_prefix": r"(?i:\b(?:NX|[XNZGBU]X?)(?=['\"]))",
+    "f90_quote": r"\b[A-Za-z0-9_]+_(?=['\"])|['\"]",
+    "ada_char": r"'",
+    "hcl_label": r'"',
+    "hcl_heredoc": r"<<",
+    "yaml_quote": r"[\"']",
+    "yaml_flow": r"[\[{]",
+    "yaml_block": r"[|>]",
+    "nix_indented": r"''",
+    "docker_heredoc": r"<<",
+    "docker_quote": r"[\"']",
+    "docker_dollar": r"\$",
+    "line_docker_shell": "",
+    "make_quote": r"[\"']",
+    "asm_quote": r"'",
+    "pli_quote": r"['\"]",
+    "rexx_command": r"['\"]",
+    "rexx_quote": r"['\"]",
+    "clist_str": r"&(?i:NR)?(?i:STR)\(",
+    "line_hlasm": "",
 }
 
-_DQ_HOLE = "#{"
+_COBOL_PREFIX = re.compile(r"(?i:NX|[XNZGBU]X?)(?=['\"])")
+_F90_KIND = re.compile(r"[A-Za-z0-9_]+_(?=['\"])")
+_ADA_RESERVED = frozenset(
+    {"abort", "abs", "abstract", "accept", "access", "aliased", "all", "and", "array", "at", "begin", "body", "case",
+     "constant", "declare", "delay", "delta", "digits", "do", "else", "elsif", "end", "entry", "exception", "exit", "for",
+     "function", "generic", "goto", "if", "in", "interface", "is", "limited", "loop", "mod", "new", "not", "null", "of",
+     "or", "others", "out", "overriding", "package", "pragma", "private", "procedure", "protected", "raise", "range",
+     "record", "rem", "renames", "requeue", "return", "reverse", "select", "separate", "some", "subtype", "synchronized",
+     "tagged", "task", "terminate", "then", "type", "until", "use", "when", "while", "with", "xor"}
+)  # fmt: skip
+
+_SQL_PREFIX = re.compile(r"([Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])'")
+
+# SQL: a `'..'` string escapes a quote by doubling it (`''`); a backslash is an ordinary character (standard SQL, sqlite,
+# db2, postgres with standard_conforming_strings, its default since 9.1). A postgres dollar-quoted `$$..$$` / `$tag$..$tag$`
+# is NOT shielded: in the corpus it is a `CREATE FUNCTION ... AS $$` / `DO $$` body, i.e. PL/pgSQL code whose IF / LOOP /
+# EXCEPTION are real structure (its own `'..'` strings are shielded as usual).
+_SQL_QUOTE = Q("'", esc=None, doubled=True)
 
 SPECS: dict[str, LitSpec] = {
     "ruby": LitSpec(
@@ -1380,6 +2296,114 @@ SPECS: dict[str, LitSpec] = {
         features=("nim_string", "nim_char", "backtick_ident"),
     ),
     "tcl": LitSpec(line_comments=(("#", "cmd"),), features=("tcl_quote",), code_backslash=True),
+    # batch 2 (2026-11-30)
+    "cobol": LitSpec(
+        quotes=(Q("'", esc=None, doubled=True, multiline=False), Q('"', esc=None, doubled=True, multiline=False)),
+        line_comments=(("*>", None),),
+        features=("cobol_prefix", "line_cobol_fixed_comment"),
+    ),
+    "fortran": LitSpec(line_comments=(("!", None),), features=("f90_quote",)),
+    "ada": LitSpec(
+        quotes=(Q('"', esc=None, doubled=True, multiline=False),),
+        line_comments=(("--", None),),
+        features=("ada_char",),
+    ),
+    "sqlite": LitSpec(
+        quotes=(_SQL_QUOTE,),
+        line_comments=(("--", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("sql_prefixed", "sql_ident", "sql_bracket_ident"),
+    ),
+    "postgresql": LitSpec(
+        quotes=(_SQL_QUOTE,),
+        line_comments=(("--", None),),
+        block_comments=(("/*", "*/", True),),  # postgres block comments nest
+        features=("sql_prefixed", "sql_ident"),
+    ),
+    "db2_sql": LitSpec(
+        quotes=(_SQL_QUOTE,),
+        line_comments=(("--", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("sql_prefixed", "sql_ident"),
+    ),
+    # LiveCode (script and builder): `"..."` has no escape character (`"\"` is a one-backslash string; a quote inside is
+    # spelled `quote`) and never spans a line; comments are `--`, `#`, `//` and `/* */` (#2419).
+    "livecode": LitSpec(
+        quotes=(Q('"', esc=None, multiline=False),),
+        line_comments=(("--", None), ("#", "nodollar"), ("//", None)),
+        block_comments=(("/*", "*/", False),),
+    ),
+    # yacc/lex: C (or Go, goyacc) prologue / actions / user code, `'c'` and `"..."` grammar tokens; lex patterns are read by
+    # the `yacc_line` hook. A string does not span lines (C), so an unterminated one ends at its line.
+    "yacc": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False), Q("`", esc=None)),
+        line_comments=(("//", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("line_yacc_line",),
+    ),
+    # ZScript (GZDoom): `"..."` strings and `'Name'` name literals (both with `\` escapes, one line), C comments. `#include`,
+    # `#region` are directives (code); a state frame `"####"` is a string.
+    "zscript": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False)),
+        line_comments=(("//", None),),
+        block_comments=(("/*", "*/", False),),
+    ),
+    # ACS (Hexen / ZDoom ACC): `"..."` strings, `'c'` chars, C comments; `#include "x"` / `#library "x"` take strings.
+    "acs": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False)),
+        line_comments=(("//", None),),
+        block_comments=(("/*", "*/", False),),
+    ),
+    # ---- batch 2 (configuration and build languages) ----
+    "hcl": LitSpec(
+        quotes=(Q('"', hole="hcl", multiline=False),),
+        line_comments=(("#", None), ("//", None)),
+        block_comments=(("/*", "*/", False),),
+        features=("hcl_label", "hcl_heredoc"),
+    ),
+    "css": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False)),
+        block_comments=(("/*", "*/", False),),
+    ),
+    "yaml": LitSpec(line_comments=(("#", "ws"),), features=("yaml_block", "yaml_flow", "yaml_quote")),
+    "nix": LitSpec(
+        quotes=(Q('"', hole="nix"),),
+        line_comments=(("#", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("nix_indented",),
+    ),
+    "dockerfile": LitSpec(
+        line_comments=(("#", "linestart"),),
+        features=("docker_dollar", "docker_heredoc", "docker_quote", "line_docker_shell"),
+        code_backslash=True,
+    ),
+    "makefile": LitSpec(line_comments=(("#", "make"),), features=("make_quote",)),
+    "assembly": LitSpec(
+        quotes=(Q('"', multiline=False),),
+        # the comment markers prism strips (`;`, `#`), plus `//` (arm / aarch64 gas); a `#` mid-line is an arm immediate
+        line_comments=((";", None), ("//", None), ("#", "linestart")),
+        block_comments=(("/*", "*/", False),),
+        features=("asm_quote",),
+    ),
+    # batch 2 (owner 2026-11-30, policy (a): no tree-sitter oracle; traps + a 30-literal hand read)
+    "pli": LitSpec(block_comments=(("/*", "*/", False),), features=("pli_quote",)),
+    "rexx": LitSpec(block_comments=(("/*", "*/", True),), features=("rexx_command", "rexx_quote")),
+    "abap": LitSpec(
+        # `"` is ALWAYS a comment in ABAP (never a string opener); `*` comments only in column 1
+        quotes=(
+            Q("'", esc=None, doubled=True, multiline=False),
+            Q("`", esc=None, doubled=True, multiline=False),
+            Q("|", esc="\\", hole="{", multiline=False),
+        ),
+        line_comments=(("*", "col1"), ('"', None)),
+    ),
+    "easytrieve": LitSpec(quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("*", "lead"),)),
+    "clist": LitSpec(
+        quotes=(Q("'", esc=None, doubled=True, multiline=False),),
+        block_comments=(("/*", "*/", False),),
+        features=("clist_str",),
+    ),
+    "hlasm": LitSpec(features=("line_hlasm",)),
 }
 
 
@@ -1389,9 +2413,6 @@ def literal_mask(code: str, lang: str) -> bytearray | None:
     if spec is None:
         return None
     return _Scanner(code, lang, spec).run()
-
-
-_BLANK = {MASK_DELIM, MASK_STRING, MASK_COMMENT}
 
 
 def shield_literals(code: str, lang: str) -> str:

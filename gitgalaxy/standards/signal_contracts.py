@@ -58,7 +58,7 @@ comment surface for the language's `lexical_family`. A string literal is masked 
 code-stream rule** (owner decision 2026-11-29, reversing gitgalaxy#2535's "never masked"): the
 registry-declared `outside_literals` scope filter (gitgalaxy#4136) is the default for every
 code-stream family rule in the languages whose literal shield is verified (the brace-sliced
-languages, python and the 14 with their own shield in `gitgalaxy/core/literal_shields.py`; `gitgalaxy/standards/string_evidence.py`). Corollaries:
+languages, python and the 38 with their own shield in `gitgalaxy/core/literal_shields.py`; `gitgalaxy/standards/string_evidence.py`). Corollaries:
 
 1. A keyword inside a string literal is not a hit. The filter drops a match whose first
    non-blank character is inside a string, char, template or regex literal (or a comment), in

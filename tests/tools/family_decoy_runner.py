@@ -11,7 +11,9 @@ Six-gate battery run through the real `Prism` + `StructuralExtractor` pipeline:
   G3  Block comment          multi-line / secondary block comment (when supported) -> 0 hits
   G4  Inline comment         trailing comment after code on the same line -> 0 hits
   G5  Identifier boundary    pure-word trigger embedded in `my_<kw>_val` -> 0 hits
-  G6a String literal         trigger inside a string literal -> `false` in a string-masked language (2026-11-29), recorded honestly elsewhere (#2535)
+  G6a String literal         trigger inside a string literal, minus the template's own hits
+                             (`SENTINEL_NOOP` in the string, as G4/G6b) -> `false` in a string-masked
+                             language (2026-11-29), recorded honestly elsewhere (#2535)
   G6b String-comment edge    `"http://x"` followed by a real comment -> 0 hits
 
 Usage:
@@ -516,13 +518,16 @@ def test_cell(
         ident_hits = _fire_count(prism, extractor, lang, family, embedded)
         ident_verdict = "pass" if ident_hits == 0 else "leak"
 
-    # G6a: String literal decoy
+    # G6a: String literal decoy (subtract any hits from the template's own code, as G4 / G6b do: the
+    # `globals` hit on db2's `FROM SYSIBM.SYSDUMMY1`, the `state_mutation` hit on `s = '...'` / `MOVE '...' TO`
+    # are the line around the string, not the keyword inside it)
     string_counts: bool | None = None
     if syntax.string is not None:
         delim = "'" if "'" in syntax.string and '"' not in syntax.string else '"'
         if delim not in trigger:
+            base_string = _fire_count(prism, extractor, lang, family, syntax.string.format(kw="SENTINEL_NOOP"))
             string_hits = _fire_count(prism, extractor, lang, family, syntax.string.format(kw=trigger))
-            string_counts = string_hits > 0
+            string_counts = string_hits > base_string
 
     # G6b: String-to-comment boundary decoy (subtract any hits from the dummy prefix itself)
     str_cmt_verdict: str | None = None

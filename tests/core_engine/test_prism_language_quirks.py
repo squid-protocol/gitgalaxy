@@ -31,7 +31,13 @@ def test_the_families_claim_the_languages_the_old_chain_named():
         "python", "micropython", "embedded_python", "ruby", "php", "powershell", "groovy", "assembly", "hcl",
     }  # fmt: skip
     assert LANGUAGE_QUIRKS["ruby"]["pre_strip"] == ("_strip_ruby_block_spans", "_strip_python_docstrings")
-    assert {lang for lang, hooks in LANGUAGE_QUIRKS.items() if "positional" in hooks} == {"ruby", "perl", "jcl"}
+    assert {lang for lang, hooks in LANGUAGE_QUIRKS.items() if "positional" in hooks} == {
+        "ruby",
+        "perl",
+        "jcl",
+        "assembly",  # `/* */` and GAS `//` comments in the line-aligned stream too
+    }
+    assert LANGUAGE_QUIRKS["assembly"]["pre_strip"] == ("_strip_assembly_block_comments", "_strip_asm_slash_comments")
     assert {lang for lang, hooks in LANGUAGE_QUIRKS.items() if "header_comment" in hooks} == {
         "javascript",
         "typescript",

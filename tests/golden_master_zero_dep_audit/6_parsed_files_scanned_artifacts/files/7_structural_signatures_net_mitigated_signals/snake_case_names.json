@@ -211,7 +211,7 @@
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 0,
-      "assembly/cosmopolitan/ape.S": 19,
+      "assembly/cosmopolitan/ape.S": 16,
       "assembly/cosmopolitan/loader.c": 121,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
@@ -411,13 +411,13 @@
       "assembly/os_tutorial_x86/14-checkpoint_boot_kernel_entry.asm": 0
     },
     "assembly/rpi_smartstart_baremetal": {
-      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": 1,
-      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": 2,
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": 0,
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": 0,
       "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart32.S": 0,
-      "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S": 2,
+      "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S": 0,
       "assembly/rpi_smartstart_baremetal/Core3Interrupt_SmartStart64.S": 0,
       "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart32.S": 0,
-      "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart64.S": 2,
+      "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart64.S": 0,
       "assembly/rpi_smartstart_baremetal/Multicore_SmartStart32.S": 0,
       "assembly/rpi_smartstart_baremetal/Multicore_SmartStart64.S": 0,
       "assembly/rpi_smartstart_baremetal/SimpleSched_SmartStart32.S": 0

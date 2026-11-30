@@ -17,14 +17,8 @@
     "cpp/NVDA": {
       "cpp/NVDA/ensureuv.ps1": 1
     },
-    "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": 4,
-      "crystal/crystal_stdlib_http/cookies.cr": 0,
-      "crystal/crystal_stdlib_http/request.cr": 1
-    },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal_cli.cr": 5,
-      "crystal/kemal_framework/kemal_file_upload.cr": 0
+      "crystal/kemal_framework/kemal_cli.cr": 5
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/detect_test.go": 0
@@ -40,9 +34,6 @@
       "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": 0,
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 0,
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 0
-    },
-    "fortran/wrf": {
-      "fortran/wrf/module_physics_init.F": 1
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/HttpContextExtensions.fs": 1
@@ -87,11 +78,10 @@
     },
     "livecode/livecode": {
       "livecode/livecode/builder_utilities.livecodescript": 11,
-      "livecode/livecode/ext-urls.livecodescript": 1,
-      "livecode/livecode/installer_utilities.livecodescript": 20,
+      "livecode/livecode/installer_utilities.livecodescript": 18,
       "livecode/livecode/revdeploylibraryemscripten.livecodescript": 3,
-      "livecode/livecode/revdeploylibraryios.livecodescript": 12,
-      "livecode/livecode/revliburl.livecodescript": 27
+      "livecode/livecode/revdeploylibraryios.livecodescript": 11,
+      "livecode/livecode/revliburl.livecodescript": 24
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 0,
@@ -178,16 +168,13 @@
       "python/numpy/crackfortran.py": 1
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 0,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 0,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 1
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 0
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": 0
     },
     "rexx/hercules_hyperion": {
-      "rexx/hercules_hyperion/cmpsc.rexx": 24,
-      "rexx/hercules_hyperion/hcommand.rexx": 2,
       "rexx/hercules_hyperion/hexecio.rexx": 0
     },
     "rexx/ibm_z_zos": {
@@ -195,8 +182,8 @@
       "rexx/ibm_z_zos/domchk.rexx": 0,
       "rexx/ibm_z_zos/i.rexx": 2,
       "rexx/ibm_z_zos/jobwait.rexx": 1,
-      "rexx/ibm_z_zos/rangelks2.rexx": 5,
-      "rexx/ibm_z_zos/wjscrck.rexx": 5
+      "rexx/ibm_z_zos/rangelks2.rexx": 4,
+      "rexx/ibm_z_zos/wjscrck.rexx": 4
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 20
@@ -257,12 +244,11 @@
       "tcl/macports_port_api/portmain.tcl": 0
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": 0,
       "tcl/macports_registry/receipt_flat.tcl": 2
     },
     "tcl/sqlite": {
       "tcl/sqlite/tester.tcl": 3,
-      "tcl/sqlite/testrunner.tcl": 20
+      "tcl/sqlite/testrunner.tcl": 21
     },
     "typescript/playwright": {
       "typescript/playwright/frames.ts": 1

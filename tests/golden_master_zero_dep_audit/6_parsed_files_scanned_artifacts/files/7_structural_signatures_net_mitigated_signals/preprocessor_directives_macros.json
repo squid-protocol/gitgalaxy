@@ -2189,7 +2189,7 @@
       "hcl/terraform_aws_vpc/examples_complete_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_complete_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_complete_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": 37,
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": 24,
       "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": 0,

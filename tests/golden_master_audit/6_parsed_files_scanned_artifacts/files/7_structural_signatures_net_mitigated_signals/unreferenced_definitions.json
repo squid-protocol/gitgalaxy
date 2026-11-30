@@ -211,7 +211,7 @@
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 1,
-      "assembly/cosmopolitan/ape.S": 3,
+      "assembly/cosmopolitan/ape.S": 2,
       "assembly/cosmopolitan/loader.c": 0,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 2
@@ -331,8 +331,8 @@
       "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s": 9,
       "assembly/hellosilicon_aarch64/Chapter_02_movexamps.s": 1,
       "assembly/hellosilicon_aarch64/Chapter_03_HelloWorld.s": 1,
-      "assembly/hellosilicon_aarch64/Chapter_04_case.s": 2,
-      "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": 9,
+      "assembly/hellosilicon_aarch64/Chapter_04_case.s": 3,
+      "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": 10,
       "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": 1,
       "assembly/hellosilicon_aarch64/Chapter_05_codesnippets.s": 13,
       "assembly/hellosilicon_aarch64/Chapter_05_upper.s": 1,

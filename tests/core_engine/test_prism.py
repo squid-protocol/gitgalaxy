@@ -293,6 +293,51 @@ def test_prism_positional_abap_quote_inside_string_literal_is_shielded(prism_eng
     assert "trailing comment" in lits
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        '    ri_html->add( |<td class="num" line-num="{ <ls_line>-new_num }"></td>| ).',  # `"` in template text
+        '    rv = |say \\| "hi" \\{ x|.',  # escaped `|` and `{` in template text
+        "    rv = `he said \"hi\"` && 'it''s \"x\"'.",  # backtick string and a doubled-quote text field
+    ],
+)
+def test_prism_positional_abap_quote_inside_a_string_template_is_not_a_comment(prism_engine, line):
+    """A `"` in a `|...|` string template's text (or a `` `...` `` string) is a character, not the inline comment
+    marker: abapGit's `|<td class="num" line-num="{ <ls_diff_line>-new_num }">|` lines were cut at `class=`, losing
+    the hole's field symbol and the statement period."""
+    code, lits = prism_engine._strip_positional_comments(line + ' " real comment', abap_mode=True)
+    assert code.rstrip() == line
+    assert lits.strip() == '" real comment'
+
+
+def test_prism_positional_abap_template_hole_spans_lines(prism_engine):
+    """A template's `{ }` hole is code and may continue onto the next line: a `"` there is a comment again, and the
+    template's text resumes after the hole closes on the later line."""
+    src = (
+        '    lv = |{ is_x-name " first part\n'
+        '            } <b "y">|.\n'
+        '    lv2 = 1. " end\n'
+        "* full-line comment with |\n"
+        "    lv3 = 'a'. \" c"
+    )
+    code, lits = prism_engine._strip_positional_comments(src, abap_mode=True)
+    lines = code.split("\n")
+    assert lines[0].rstrip() == "    lv = |{ is_x-name"
+    assert lines[1].rstrip() == '            } <b "y">|.'
+    assert lines[2].rstrip() == "    lv2 = 1."
+    assert lines[3] == ""
+    assert lines[4].rstrip() == "    lv3 = 'a'."
+    assert "first part" in lits and '" end' in lits and "full-line comment" in lits
+
+
+def test_prism_positional_abap_template_text_does_not_run_past_its_line(prism_engine):
+    """An unclosed `|` (template text can not span lines) does not swallow the next line's comment."""
+    code, lits = prism_engine._strip_positional_comments('    lv = |open "x\n    lv2 = 2. " c', abap_mode=True)
+    assert code.split("\n")[0].rstrip() == '    lv = |open "x'
+    assert code.split("\n")[1].rstrip() == "    lv2 = 2."
+    assert '" c' in lits
+
+
 # ==============================================================================
 # TEST 5: HARDENED PYTHON DOCSTRINGS
 # ==============================================================================
@@ -1355,6 +1400,63 @@ def test_prism_assembly_block_comment_shields_string_literals(prism_engine):
     res = prism_engine.split_streams(src, primary_lang="assembly")
     assert '"a /* not a comment */ b"' in res["code_stream"]
     assert "real_func:" in res["code_stream"]
+
+
+def test_prism_assembly_gas_slash_comments_leave_the_code_stream(prism_engine):
+    """GAS (arm / aarch64, any `.S` file): `//` at a line start or after a complete statement is a comment; a `//`
+    inside a string stays code. 2,476 such comments reached the code stream on language-crucible v1.9.0."""
+    src = '.globl f\n// header: call me\nf:  mov x0, x1   // and copy\n  .ascii "a // b"\n  ret\n'
+    res = prism_engine.split_streams(src, primary_lang="assembly")
+    assert "header" not in res["code_stream"] and "and copy" not in res["code_stream"]
+    assert "mov x0, x1" in res["code_stream"] and '"a // b"' in res["code_stream"]
+    assert "// header: call me" in res["comment_stream"] and "// and copy" in res["comment_stream"]
+
+
+def _real_prism() -> Prism:
+    """The engine's own Prism (the `prism_engine` fixture's reduced config has no `;` / `#` delimiters)."""
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    return Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def test_prism_assembly_nasm_slash_is_signed_division():
+    """NASM / YASM: `//` is signed division and `;` the comment, so a NASM file keeps every `//` as code."""
+    src = "bits 16\nsection .text\n  mov ax, a // b ; real comment\n"
+    res = _real_prism().split_streams(src, primary_lang="assembly")
+    assert "mov ax, a // b" in res["code_stream"]
+    assert "; real comment" in res["comment_stream"]
+
+
+@pytest.mark.parametrize(
+    ("src", "kept"),
+    [
+        ("  mov ax, a // b\n", "a // b"),  # unknown dialect: only a line-start `//` is a comment
+        (".text\n  .word a, // b\n", "a, // b"),  # after a comma: an operand position, never a comment
+        (".text\n  .word a + // b\n", "a + // b"),  # after an operator
+    ],
+)
+def test_prism_assembly_slash_between_operands_stays_code(prism_engine, src, kept):
+    assert kept in prism_engine.split_streams(src, primary_lang="assembly")["code_stream"]
+
+
+def test_prism_assembly_apostrophe_in_prose_does_not_hide_a_block_comment(prism_engine):
+    """An assembly string never spans lines: an apostrophe in a `;` comment or a gas `'c` constant used to pair with
+    a quote lines later (the shared SHIELD_PATTERN) and hide the `/* */` blocks between (ape.S
+    `testb $1/*don't ignore*/,8(%di)`)."""
+    src = "; don't\nmovb $'A, %al\n/* call me */\ntestb $1/*don't ignore*/,8(%di)\n; it's\n"
+    res = prism_engine.split_streams(src, primary_lang="assembly")
+    assert "call me" not in res["code_stream"] and "ignore" not in res["code_stream"]
+    assert "testb $1" in res["code_stream"] and ",8(%di)" in res["code_stream"]
+
+
+def test_prism_assembly_positional_stream_holds_every_comment_kind():
+    src = ".text\n/* blk\n   two */\nf: ret // done\n  nop ; semi\n"
+    pos = _real_prism().split_positional_comment_stream(src, "assembly").split("\n")
+    assert len(pos) == len(src.split("\n"))
+    assert pos[1] == "/* blk" and pos[2] == "two */"
+    assert pos[3] == "// done" and pos[4] == "; semi"
+    assert pos[0] == ""
 
 
 def test_prism_assembly_block_comment_redos_immunity():

@@ -1569,7 +1569,7 @@
       "elixir/elixir_stdlib/calendar.ex": 57,
       "elixir/elixir_stdlib/calendar_date.ex": 35,
       "elixir/elixir_stdlib/calendar_date_range.ex": 2,
-      "elixir/elixir_stdlib/calendar_duration.ex": 14,
+      "elixir/elixir_stdlib/calendar_duration.ex": 15,
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": 30,
       "elixir/elixir_stdlib/calendar_time.ex": 23,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 7,

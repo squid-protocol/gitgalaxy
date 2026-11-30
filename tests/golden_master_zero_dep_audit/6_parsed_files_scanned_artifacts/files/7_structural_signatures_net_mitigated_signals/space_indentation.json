@@ -211,7 +211,7 @@
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 0,
-      "assembly/cosmopolitan/ape.S": 38,
+      "assembly/cosmopolitan/ape.S": 3,
       "assembly/cosmopolitan/loader.c": 746,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
@@ -333,7 +333,7 @@
       "assembly/hellosilicon_aarch64/Chapter_03_HelloWorld.s": 0,
       "assembly/hellosilicon_aarch64/Chapter_04_case.s": 0,
       "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": 2,
-      "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": 6,
+      "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": 5,
       "assembly/hellosilicon_aarch64/Chapter_05_codesnippets.s": 0,
       "assembly/hellosilicon_aarch64/Chapter_05_upper.s": 0,
       "assembly/hellosilicon_aarch64/Chapter_06_codesnippets.s": 0,
@@ -412,7 +412,7 @@
     },
     "assembly/rpi_smartstart_baremetal": {
       "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": 72,
-      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": 36,
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": 35,
       "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart32.S": 77,
       "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S": 21,
       "assembly/rpi_smartstart_baremetal/Core3Interrupt_SmartStart64.S": 21,
@@ -1558,7 +1558,7 @@
       "elixir/SOURCES.md": 0
     },
     "elixir/elixir_stdlib": {
-      "elixir/elixir_stdlib/access.ex": 948,
+      "elixir/elixir_stdlib/access.ex": 949,
       "elixir/elixir_stdlib/agent.ex": 362,
       "elixir/elixir_stdlib/agent_server.ex": 38,
       "elixir/elixir_stdlib/application.ex": 862,
@@ -1584,7 +1584,7 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
       "elixir/phoenix_framework/channel.ex": 547,
-      "elixir/phoenix_framework/channel_server.ex": 471,
+      "elixir/phoenix_framework/channel_server.ex": 472,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 54,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 53,
       "elixir/phoenix_framework/code_reloader_server.ex": 395,

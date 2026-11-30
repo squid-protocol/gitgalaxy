@@ -200,7 +200,7 @@ DEFINITION: dict[str, Any] = {
         # that position are word chars). Pulled out of the group with the
         # trailing `\b` dropped, since the prefix is already unambiguous.
         "concurrency": re.compile(
-            r"\b(?:STARTING\s+NEW\s+TASK|WAIT\s+UP\s+TO)\b|\b(?:ENQUEUE_|DEQUEUE_)"
+            r"\b(?:STARTING\s+NEW\s+TASK|WAIT\s+UP\s+TO)\b|\bCALL\s+FUNCTION\s+['`](?:ENQUEUE_|DEQUEUE_)|\b(?:ENQUEUE_|DEQUEUE_)"
             r"|CALL\s+FUNCTION\s+[^\n;]+\s+IN\s+BACKGROUND\s+TASK",
             re.I,
         ),
@@ -302,7 +302,7 @@ DEFINITION: dict[str, Any] = {
         # `concurrency` above -- the trailing `\b` right after `_` could
         # never fire since real function-module names always continue
         # with more word characters (ENQUEUE_FOO).
-        "sync_locks": re.compile(r"\b(?:ENQUEUE_|DEQUEUE_)", re.I),
+        "sync_locks": re.compile(r"\bCALL\s+FUNCTION\s+['`](?:ENQUEUE_|DEQUEUE_)|\b(?:ENQUEUE_|DEQUEUE_)", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability (constants).
         "immutability_locks": re.compile(
             r"\b(CONSTANTS|READ-ONLY)\b", re.I

@@ -17,14 +17,8 @@
     "cpp/NVDA": {
       "cpp/NVDA/ensureuv.ps1": "2 instances"
     },
-    "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": "1 instances",
-      "crystal/crystal_stdlib_http/cookies.cr": "4 instances",
-      "crystal/crystal_stdlib_http/request.cr": "2 instances"
-    },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal_cli.cr": "1 instances",
-      "crystal/kemal_framework/kemal_file_upload.cr": "2 instances"
+      "crystal/kemal_framework/kemal_cli.cr": "1 instances"
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/detect_test.go": "1 instances"
@@ -40,9 +34,6 @@
       "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": "1 instances",
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "1 instances",
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "2 instances"
-    },
-    "fortran/wrf": {
-      "fortran/wrf/module_physics_init.F": "2 instances"
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/HttpContextExtensions.fs": "1 instances"
@@ -87,7 +78,6 @@
     },
     "livecode/livecode": {
       "livecode/livecode/builder_utilities.livecodescript": "1 instances",
-      "livecode/livecode/ext-urls.livecodescript": "1 instances",
       "livecode/livecode/installer_utilities.livecodescript": "8 instances",
       "livecode/livecode/revdeploylibraryemscripten.livecodescript": "1 instances",
       "livecode/livecode/revdeploylibraryios.livecodescript": "2 instances",
@@ -178,7 +168,6 @@
       "python/numpy/crackfortran.py": "8 instances"
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "1 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "1 instances",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "1 instances"
     },
@@ -186,8 +175,6 @@
       "rexx/genapp_rexx/base_exec_cust1.rexx": "5 instances"
     },
     "rexx/hercules_hyperion": {
-      "rexx/hercules_hyperion/cmpsc.rexx": "2 instances",
-      "rexx/hercules_hyperion/hcommand.rexx": "2 instances",
       "rexx/hercules_hyperion/hexecio.rexx": "1 instances"
     },
     "rexx/ibm_z_zos": {
@@ -257,12 +244,11 @@
       "tcl/macports_port_api/portmain.tcl": "3 instances"
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": "8 instances",
       "tcl/macports_registry/receipt_flat.tcl": "1 instances"
     },
     "tcl/sqlite": {
-      "tcl/sqlite/tester.tcl": "8 instances",
-      "tcl/sqlite/testrunner.tcl": "13 instances"
+      "tcl/sqlite/tester.tcl": "5 instances",
+      "tcl/sqlite/testrunner.tcl": "12 instances"
     },
     "typescript/playwright": {
       "typescript/playwright/frames.ts": "2 instances"

@@ -10307,7 +10307,7 @@ class StructuralExtractor:
             text = m.group(0)
             if (
                 keep_interpolations
-                and lang_id == "python"
+                and lang_id in ("python", "embedded_python")
                 and text[0] in "\"'"
                 and re.search(r"(?<![A-Za-z0-9_])[rR]?[fF][rR]?$", code[max(0, m.start() - 3) : m.start()])
             ):

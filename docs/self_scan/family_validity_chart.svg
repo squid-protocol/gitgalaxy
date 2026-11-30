@@ -1407,7 +1407,7 @@
 <text class="dim" x="686.0" y="773">·</text>
 <text class="dim" x="728.0" y="773">·</text>
 <text class="dim" x="770.0" y="773">·</text>
-<rect x="792" y="760" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / dependency_injection: decoy test (spec-grade) with &#x27;target=${1:-production}&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="792" y="760" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / dependency_injection: decoy test (spec-grade) with &#x27;target=${1:-production}&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="773">100</text>
 <text class="dim" x="854.0" y="773">·</text>
 <rect x="1026" y="760" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>sqlite / dependency_injection: decoy test (spec-grade) with &#x27;sqlite3_load_extension&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>

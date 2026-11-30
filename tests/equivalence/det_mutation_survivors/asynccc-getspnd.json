@@ -46,12 +46,7 @@
    "verdict": "equivalent",
    "reason": "GetspndService.java line 174: the mutant compares calen with 1 instead of 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
    "tried": [
-    "attack-a-account-0001",
-    "attack-a-delay-then-return",
-    "attack-a-terminal-0001",
-    "attack-b-delay-invreq",
-    "attack-b-delay-invreq-2",
-    "attack-b-send-text-invreq"
+    "eib-calen-unread"
    ]
   },
   {
@@ -132,7 +127,10 @@
    "before": "Cobol.store(f30_EIBRESP, BigDecimal.valueOf(planned1[0]), false, CS);",
    "after": "Cobol.store(f30_EIBRESP, BigDecimal.valueOf(planned1[1]), false, CS);",
    "verdict": "equivalent",
-   "reason": "GetspndService.java line 272: the value stored into f30_EIBRESP is changed (valueOf(planned1[1])); f30_EIBRESP is only ever written in GetspndService.java, nothing reads it, so any value is unseen"
+   "reason": "GetspndService.java line 272: the value stored into f30_EIBRESP is changed (valueOf(planned1[1])); f30_EIBRESP is only ever written in GetspndService.java, nothing reads it, so any value is unseen",
+   "tried": [
+    "eib-resp-unread"
+   ]
   },
   {
    "id": "9be37fe326",
@@ -141,7 +139,10 @@
    "before": "Cobol.store(f30_EIBRESP, BigDecimal.valueOf(planned1[0]), false, CS);",
    "after": "/* Cobol.store(f30_EIBRESP, BigDecimal.valueOf(planned1[0]), false, CS); */",
    "verdict": "equivalent",
-   "reason": "GetspndService.java line 272: the store of the DELAY's answer into f30_EIBRESP is dead: f30_EIBRESP is written in GetspndService.java and read nowhere, and the branch after it tests planned[0] itself, not the field"
+   "reason": "GetspndService.java line 272: the store of the DELAY's answer into f30_EIBRESP is dead: f30_EIBRESP is written in GetspndService.java and read nowhere, and the branch after it tests planned[0] itself, not the field",
+   "tried": [
+    "eib-resp-unread"
+   ]
   },
   {
    "id": "f65de2f28b",
@@ -150,7 +151,10 @@
    "before": "Cobol.store(f31_EIBRESP2, BigDecimal.valueOf(planned1[1]), false, CS);",
    "after": "/* Cobol.store(f31_EIBRESP2, BigDecimal.valueOf(planned1[1]), false, CS); */",
    "verdict": "equivalent",
-   "reason": "GetspndService.java line 273: the store of the DELAY's answer into f31_EIBRESP2 is dead: f31_EIBRESP2 is written in GetspndService.java and read nowhere, and the branch after it tests planned[0] itself, not the field"
+   "reason": "GetspndService.java line 273: the store of the DELAY's answer into f31_EIBRESP2 is dead: f31_EIBRESP2 is written in GetspndService.java and read nowhere, and the branch after it tests planned[0] itself, not the field",
+   "tried": [
+    "eib-resp-unread"
+   ]
   },
   {
    "id": "47fae23bb1",

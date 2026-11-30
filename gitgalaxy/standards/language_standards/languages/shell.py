@@ -381,7 +381,7 @@ DEFINITION: dict[str, Any] = {
         # captured in full instead of truncating at the inner `}`.
         # C4: quoted expansion is ordinary shell. The ${VAR:-default} fallback form stays (C1).
         "safety": re.compile(
-            r"\b(set\s+-(?:[a-zA-Z]*e[a-zA-Z]*|u|o\s+pipefail)|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
+            r"\b(set\s+-(?:[a-zA-Z]*e[a-zA-Z]*|u|o\s+(?:pipefail|errexit|nounset))|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
         ),
         # 7. safety_neg (Safety Bypasses / Unchecked Types)
         # Unquoted variables, dynamic evaluation, and blind network-to-shell piping.
@@ -597,12 +597,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(mkfifo|mknod|inotifywait|inotifywatch|fswatch|tail\s+-f|kill\s+-(?:SIG)?(?:USR1|USR2|HUP|TERM))\b"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
-        "dependency_injection": re.compile(r"\$\{1:-\w+\}|\$\{2:-\w+\}|\b(?:command\s+-v|type\s+-p)\b"),
+        "dependency_injection": re.compile(r"\$\{[12]:-[\w./-]{1,100}\}|\b(?:command\s+-v|type\s+-p)\b"),
         # 34. macros (Preprocessor Directives / Macros)
         "macros": re.compile(r"^[ \t]*(?:alias|shopt)\b", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing. Shell uses namerefs and indirect expansion.
-        "pointers": re.compile(r"\b(?:declare\s+-n|typeset\s+-n)\b|\$\{\!"),
+        "pointers": re.compile(r"\b(?:declare|typeset|local)[ \t]+-[a-zA-Z]*n[a-zA-Z]*\b|\$\{\!"),
         # 36. memory_alloc
         "memory_alloc": None,
         # 37. inline_asm

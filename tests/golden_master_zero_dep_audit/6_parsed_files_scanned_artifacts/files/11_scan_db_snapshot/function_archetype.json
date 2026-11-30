@@ -38238,7 +38238,7 @@
         "parsepluginname@2243": "Defensive Guards",
         "popask@2164": "Compute Cores",
         "rmpathifpresent@2182": "Defensive Guards",
-        "updatemenu@1496": "Defensive Guards"
+        "updatemenu@1496": "I/O & Config Routines"
       },
       "matlab/eeglab/eegobj.m": {
         "eegobj@1": "Defensive Guards"
@@ -38310,7 +38310,7 @@
     },
     "matlab/fieldtrip_plotting_utils": {
       "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": {
-        "ft_colormap@1": "Many-Argument Workhorses"
+        "ft_colormap@1": "Compute Cores"
       },
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": {
         "ft_plot_cloud@1": "Many-Argument Workhorses"

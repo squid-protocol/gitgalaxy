@@ -100,7 +100,7 @@
     },
     "matlab/eeglab": {
       "matlab/eeglab/eeglab.m": {
-        "Literal Sites": 4,
+        "Literal Sites": 0,
         "Wrapped Sites": 17
       }
     },

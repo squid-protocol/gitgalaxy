@@ -698,7 +698,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
         "sync_locks": re.compile(r"\b(Mutex|Lock|synchronized|Semaphore|Completer)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints) Immutability.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         # BUG FIX: `@immutable` starts with `@` (non-word), so the
         # shared leading \b could only fire when a word char
         # immediately preceded it -- never true for how annotations are

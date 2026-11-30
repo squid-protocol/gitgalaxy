@@ -1,6 +1,11 @@
-# Per-language string-literal shields: spec, validation bar and results (batch 1, 2026-11-29)
+# Per-language string-literal shields: spec, validation bar and results (batch 1 2026-11-29, batch 2 2026-11-30)
 
-**Shipped: 14 languages** (ruby, shell, perl, r, julia, lua, powershell, elixir, erlang, haskell, ocaml, fsharp, scheme, matlab). **Held back by the owner: nim, crystal, tcl** (specs and traps stay in `literal_shields.py`, not in `LITERAL_SHIELD_LANGS`): nim and crystal because tree-sitter fails on 25 of 30 and 18 of 30 corpus files, so the agreement figure rests on a handful of files; tcl because a braced word is code or data and a lexer cannot tell which.
+**Shipped: 38 languages.** Batch 1 (2026-11-29, 14): ruby, shell, perl, r, julia, lua, powershell, elixir, erlang, haskell, ocaml,
+fsharp, scheme, matlab. Batch 2 (2026-11-30, 24, see "Batch 2" below): ada, cobol, css, fortran, hcl, yaml (tree-sitter agreement) and
+abap, acs, assembly, crystal, db2_sql, dockerfile, hlasm, livecode, makefile, nim, nix, pli, postgresql, rexx, sqlite, tcl, yacc, zscript
+(owner policy (a): no usable tree-sitter oracle, so traps + a 30-literal hand read). `embedded_python` (MicroPython) uses the python
+shield. **Held back: easytrieve, clist** (specs and traps stay in `literal_shields.py`): there is no real source file we may read for
+the hand read.
 
 Owner decision 2026-11-29 (PR #9628): a keyword inside a string literal is not a code-structure hit. `detector.StructuralExtractor`
 applies the `outside_literals` scope filter to every code-stream family rule of a *string-masked* language
@@ -21,12 +26,18 @@ A language is in `LITERAL_SHIELD_LANGS` only when it passes the bar below.
   prime vs char, `$#` vs comment, `s => 1` vs `s///`.
 * Interpolation holes (`#{}`, `${}`, `$()`, `@{}`, `{}` of `$"..."`, `[...]` of tcl) stay code, DELIMITERS INCLUDED (the opener `#{` / `$(` / backtick, the closer and `$` of `$name`; a rule match can start at the opener, e.g. shell `time_date_logic` on `"$(date)"`, #9659 follow-up); strings
   inside a hole are shielded in turn. A hole that does not close within 4000 characters, or nests deeper than 12, is literal text.
-* One linear pass with a hard work bound (6 steps per character + 100000), so no input can make it quadratic: 20000 repeated unterminated
-  openers of every kind, in every language, take under 1 s for 400 KB.
+* One linear pass with a hard work bound (6 steps per character + 100000), so no input can make it quadratic. The bound is the guarantee,
+  not a wall-clock figure: 400 KB of repeated unterminated openers takes under 0.4 s in most languages, but some shapes take longer
+  (measured 2026-11-30: fsharp 4.3 s and shell 1.7 s for 410 KB, abap `|{` 1.25 s for 273 KB, tcl about 1 s).
 * The rule families that read a literal as their evidence (a backtick command, `qx()`, `%x{}`, `%r()`, `qr//`, `~r//`) are on the
   `READS_STRINGS_RULES` allowlist with a reason (10 entries). A Haskell `{-# ... #-}` pragma is left as code (the `decorators` rule reads it).
 
 ## The bar (all required before a language joins `LITERAL_SHIELD_LANGS`)
+
+**No usable oracle (owner policy (a), 2026-11-30).** Where tree-sitter has no grammar for the language, or fails on most corpus files, or
+has no string node, step 2 is replaced by a hand read of 30 random shielded literals (fixed seed; `tests/tools/literal_shield_sample.py`,
+or `literal_shield_oracle.py --sample N --seed S`) with 0 wrong spans, plus a check that no shielded literal runs past its line where the
+language has no multi-line form. Every other step still applies.
 
 1. Shield traps written from the language's own spec (`tests/test_literal_shields.py`, 149 traps). Each trap is a snippet with the
    expected blanked output marked in place: escapes and an escaped delimiter, multi-line / heredoc forms, a comment marker inside a
@@ -97,13 +108,13 @@ all were right; the traps carry the rest.
 * crystal (18 parse-error files): `/.../` regex literals and strings after `%w` / macros that tree-sitter dropped; tcl: the grammar
   fails on 143 of 146 files.
 
-## Held back: tcl (and nim, crystal: see the top)
+## Held back in batch 1, shipped in batch 2: tcl, nim, crystal
 
-A Tcl braced word is code (the body of `if`, `proc`) or data (a SQL text, a JSON value) depending on the command, and a lexer can not
-tell which. A `"` at a word start inside data braces pairs with a later one and blanks text that is not a string; in a 20-literal
-read 3 spans were wrong (`json101.test`, `fts5aux.test`). The shield bounds the damage (a quoted word must close at a word boundary
-within 12 lines) but it is not reliable, and there is no oracle: tree-sitter-tcl errors on 143 of 146 files. The spec and 9 traps stay
-in `literal_shields.py`; tcl is not in `LITERAL_SHIELD_LANGS`.
+Batch 1 held tcl back because a braced word is code (the body of `if`, `proc`) or data (a SQL text, a JSON value) depending on the
+command, and a `"` inside data braces paired with a later one (3 of 20 read spans wrong: `json101.test`, `fts5aux.test`). Batch 2: inside
+braces a quoted word must now close on its own line (unless the line ends in a `\` continuation); both bad files have no multi-line
+literal left, and a fresh 30-literal read plus 30 drawn only from inside braces were all right. nim and crystal passed a fresh 30-literal
+read (crystal after two fixes, below). All three ship under the owner's policy (a) of 2026-11-30.
 
 ## Known limits (each is a trap-free corner, not a cascade)
 
@@ -169,3 +180,72 @@ content survive; per-language engine tests where a real construct in a hole coun
 filter only ever drops matches, so the shielded text is a superset of code. Measured on the pinned corpus, main (#9659) -> fixed, over
 all function columns: nothing changes in the other 13 languages; shell `def_safety` 61 -> 470 (pre-#9659: 472), `arch_io` 710 -> 731,
 `arch_time` 7 -> 16 (pre: 16), `arch_globals` 44 -> 49, `state_pointers` 0 -> 3.
+
+## Batch 2 (2026-11-30): 24 languages
+
+Same bar, same scanner. Six branches were built in parallel off one base and merged; numbers are on language-crucible v1.9.0 and agree on
+tree-sitter-language-pack 1.21.0 and 1.24.0 (CI's pin) unless shown. "Hits dropped" is the engine A/B (`--ab`): the blank-nothing mutant
+drops 0 in every language and every member has an in-the-engine test with the mutant (`tests/test_literal_shields.py`).
+
+### With a tree-sitter oracle
+
+| language | files | ts parse errors | agreement, error-free files | all but reviewed ts defects | hits dropped | biggest movers |
+|---|---:|---:|---:|---:|---:|---|
+| ada | 50 | 0 | 100% | 100% | 405 | branch -280 |
+| fortran | 39 | 7 | 99.77% | 100% | 162 | structural_boundaries -56 |
+| cobol | 566 | 327 | 91.63% raw, 93.88% code stream | 99.991% (error-free files without continued literals) | 660 | io -198, branch -121, state_mutation -112 |
+| hcl | 30 | 0 | 100% | 100% | 39 | branch 43 -> 19 |
+| css | 38 | 8 | 100% | 100% | 0 (snippet test) | |
+| yaml | 44 | 0 | 100% | 100% | 15 | branch 333 -> 319 |
+
+COBOL: tree-sitter-cobol needs a whole program, so bare copybooks are parse errors (58% of the files); 30 literals read by hand from
+those files were all right, and the error-free set is still large (239 files, 124k literal characters). Almost all remaining
+disagreement is one tree-sitter defect: of a literal continued with `-` in column 7 it marks only the last segment a string
+(`TS_DEFECT_LINES`). 14 cobrix copybooks hang tree-sitter and are skipped (`TS_HANGS`). `==pseudo-text==` stays code on purpose.
+Fortran: `INCLUDE "mpif.h"` has no string node in the grammar.
+
+YAML block scalars (`run: |`) are left as CODE: they are embedded programs, and blanking them would delete real hits
+(debug_prints 164 -> 2, high_risk_execution 33 -> 1). Only quoted scalars are shielded.
+
+### Policy (a): traps + 30 hand-read literals
+
+| language | why no oracle | hand read | hits dropped | biggest movers |
+|---|---|---|---:|---|
+| sqlite, postgresql, db2_sql | tree-sitter-sql fails on 49/73, 15/15, 13/16 files (where it parses: 100%) | 30/30 each | 0, 0, 156 | db2: structural_boundaries -62, test -56 |
+| livecode | no grammar | 55/55 | 517 | structural_boundaries -136, branch -87 |
+| dockerfile | the grammar does not lex RUN shell | 30/30 | 2 | |
+| makefile | the grammar has no string node | 30/30 | 6 | io 37 -> 32 |
+| assembly | tree-sitter-asm fails on 220/228 (the 8 others: 100%) | 30/30 | 64 | structural_boundaries -32, bitwise_ops -19 |
+| nix | weak evidence only (100% on 12 files) | | 0 | its only rule, `calls_out`, is exempt |
+| pli, rexx, abap, hlasm | no grammar | 30/30 each | 0, 106, 49, 0 | rexx cleanup 13 -> 2; abap pointers 1133 -> 1095 |
+| nim, crystal, tcl | grammar fails on most files (tcl 143/146) | 30/30 each (+30 inside tcl braces) | 45, 53, 301 | tcl branch 2644 -> 2542; crystal high_risk_execution 23 -> 7 |
+| yacc, zscript, acs | no grammar | 30/30 each (acs: one real file) | 75, 55, 0 | yacc bitwise_ops 1095 -> 1056 |
+
+SQL: `"quoted"` (and sqlite backtick / `[name]`) identifiers are names, left as code; postgres `$$` / `$tag$` bodies are PL/pgSQL code,
+their own `'...'` strings shielded; a backslash escapes only in postgres `E'...'`.
+
+### Fixes made on the way (they move counts outside the 24)
+
+* Scanner: a line hook that consumed line 1 (a pod block, `=begin`, a lex pattern) was ignored, so line 1 was scanned again (perl,
+  ruby agreement unchanged).
+* Prism: `#{` is never a comment in crystal and elixir (ruby's #3646 rule); it cut lines such as `"Basic #{enc("#{u}:#{p}")}"` (51
+  lines of crystal `client.cr`). Shipped elixir improves: code-stream agreement 99.18% -> 99.88% over all files.
+* Prism, assembly: `//` and `/* */` comments now leave the code stream (gas; never in NASM, where `//` is signed division; dialect
+  read from the text), and the `/* */` pass no longer lets an apostrophe in prose pair across lines. coding_loc 42,463 -> 41,057.
+* Prism, ABAP: a `"` inside a `'...'` text field, a `` `...` `` string or a `|...|` template is not a comment (56 lines in 5 files kept
+  more code; pointers 1133 -> 1137, state_mutation 1387 -> 1391, both real code the cut hid).
+* HLASM rules: the `EXEC` alternation no longer matches inside a quoted operand and the `pointers` `=A(` arm steps over strings
+  (families counting a keyword inside `MNOTE '...'`: 10 -> 1); no validity cell moved.
+* Decoy runner G6a counts hits above the same line with `SENTINEL_NOOP` in the string (as G4 / G6b), so a template's own code
+  (`s = '...'`, `const char *s`, db2 `SYSIBM.`, dockerfile `ENV`) is no longer reported as a string leak.
+* Dockerfile RUN steps follow `SHELL ["pwsh"]` quoting; livecode `$#` is not a comment; two quadratic continuation walks were bounded.
+
+### Known limits (batch 2)
+
+* cobol: the column-7 `*` / `/` comment check also fires on a tab-indented line with `*` at index 6; comment-entry prose is read as code.
+* fortran: Hollerith constants; a fixed-form column-6 continued literal. ada: a char literal right after `)`.
+* sql: sqlite's fallback of an unresolvable `"x"` to a string; MySQL `#` and backslash escapes (not these dialects).
+* hcl `$$${x}`; css SCSS `//`; yaml plain multi-line scalars; nix `$${` in `''` strings; dockerfile `# escape=` (Prism strips it);
+  makefile `define ... endef`; assembly `@` / `!` / `\` comment dialects (and Prism's `#` stripper still cuts ARM `#1`, pre-existing).
+* pli continued strings; rexx `--` comments; abap a `"` comment inside a multi-line hole; hlasm an operation in column 1 with no label.
+* tcl: a braced data word is shielded only where it holds a one-line `"..."`; crystal/ruby: Prism still cuts at `#` in a regex class.

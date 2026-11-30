@@ -391,7 +391,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|>>|\^|~"),
         # 44. sync_locks (Resource Management & Stability) Row-level SOQL locking.
         "sync_locks": re.compile(r"\bFOR\s+UPDATE\b", re.I),
-        # 45. immutability_locks (Immutability Constraints) Immutability (constants).
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability (constants).
         "immutability_locks": re.compile(r"\b(static\s+final|final|const)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown) Recycle bin management.
         "cleanup": re.compile(

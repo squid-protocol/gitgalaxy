@@ -455,7 +455,7 @@ class SecurityLens:
             ),
             # 7. Low-Level Cryptographic & Bitwise Operations
             "bitwise_ops": re.compile(
-                r"\b\w+[ \t]*=[ \t]*(?:\w+[ \t]*\^[ \t]*\w+[ \t]*){2,20}|"
+                r"\b\w+[ \t]*=[ \t]*\w+(?:[ \t]*\^[ \t]*\w+){2,20}|"
                 r"(?:\w+\[[^\]\n]{1,50}\][ \t]*\^[ \t]*=?[ \t]*(?:0x[0-9a-fA-F]+|\d+|\w+)[ \t]*;[ \t]*){3,20}",
                 re.I,
             ),

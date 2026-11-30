@@ -718,7 +718,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(mutex|lock|Monitor|Semaphore|Interlocked|SpinLock|ReaderWriterLockSlim)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\b(const|readonly|init|Immutable[" + CAPITAL + r"][" + ID_CONTINUE + r"]*)\b"
         ),

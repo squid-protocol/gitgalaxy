@@ -566,7 +566,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(mutex|lock|synchronized|Semaphore|ReentrantLock|ReadWriteLock|Condition)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(final|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

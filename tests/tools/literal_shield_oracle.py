@@ -141,6 +141,34 @@ TS: dict[str, tuple[str, frozenset[str], frozenset[str]]] = {
         frozenset({"interpolation"}),
     ),
     "tcl": ("tcl", frozenset({"quoted_word"}), frozenset({"command_substitution"})),
+    # ---- batch 2 ----
+    "hcl": (
+        "hcl",
+        frozenset({"string_lit", "quoted_template", "heredoc_template"}),
+        frozenset(
+            {
+                "template_interpolation",
+                "template_if_intro",
+                "template_else_intro",
+                "template_if_end",
+                "template_for_start",
+                "template_for_end",
+            }
+        ),
+    ),
+    "css": ("css", frozenset({"string_value"}), frozenset()),
+    # a block scalar (`run: |`) is NOT compared: it is an embedded program, left as code on purpose (literal-shield-validation.md)
+    "yaml": ("yaml", frozenset({"single_quote_scalar", "double_quote_scalar"}), frozenset()),
+    "nix": ("nix", frozenset({"string_expression", "indented_string_expression"}), frozenset({"interpolation"})),
+    # weak oracles (owner 2026-11-30: traps + a 30-literal hand-read decide): tree-sitter-dockerfile does not lex the shell
+    # of a RUN step, tree-sitter-make has no string node at all, tree-sitter-asm fails on most of the corpus
+    "dockerfile": (
+        "dockerfile",
+        frozenset({"double_quoted_string", "single_quoted_string", "json_string", "heredoc_block"}),
+        frozenset({"expansion"}),
+    ),
+    "makefile": ("make", frozenset(), frozenset()),
+    "assembly": ("asm", frozenset({"string"}), frozenset()),
 }
 # Files where the disagreement was read by hand and tree-sitter is the one that is wrong (kept in every number above; the
 # "excl_reviewed" figure leaves them out so a reader can see what the rest looks like). path suffix -> why.
@@ -158,7 +186,11 @@ LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
     "julia": (".jl",), "lua": (".lua",), "powershell": (".ps1", ".psm1", ".psd1"), "elixir": (".ex", ".exs"),
     "erlang": (".erl", ".hrl"), "haskell": (".hs",), "ocaml": (".ml", ".mli"), "fsharp": (".fs", ".fsx", ".fsi"),
     "scheme": (".ss", ".rkt", ".scm"), "matlab": (".m",), "nim": (".nim",), "crystal": (".cr",), "tcl": (".tcl", ".test"),
+    "hcl": (".tf",), "css": (".css",), "yaml": (".yml", ".yaml"), "nix": (".nix",), "dockerfile": (".Dockerfile",),
+    "makefile": (".mk",), "assembly": (".S", ".s", ".asm", ".inc"),
 }  # fmt: skip
+# file NAMES (no suffix) that belong to a language: `Makefile`, `ports_unix_Makefile`, `Dockerfile`
+LANG_NAME_ENDS: dict[str, tuple[str, ...]] = {"makefile": ("Makefile", "makefile"), "dockerfile": ("Dockerfile",)}
 
 
 def default_root() -> Path:
@@ -175,7 +207,9 @@ def corpus_files(root: Path, lang: str) -> list[Path]:
     return sorted(
         p
         for p in (root / lang).rglob("*")
-        if p.is_file() and p.suffix in LANG_SUFFIXES[lang] and p.stat().st_size <= MAX_BYTES
+        if p.is_file()
+        and (p.suffix in LANG_SUFFIXES[lang] or p.name.endswith(LANG_NAME_ENDS.get(lang, ("\0",))))
+        and p.stat().st_size <= MAX_BYTES
     )
 
 

@@ -1201,7 +1201,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.426,
+      "cpp/NVDA/__init__.py": 7.425,
       "cpp/NVDA/braille.py": 7.781,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
@@ -1614,7 +1614,7 @@
       "embedded_python/meow_turtle/sensors.py": 7.89,
       "embedded_python/meow_turtle/tester.py": 9.077,
       "embedded_python/meow_turtle/tsl2591.py": 6.983,
-      "embedded_python/meow_turtle/vibration_driver.py": 9.178
+      "embedded_python/meow_turtle/vibration_driver.py": 9.176
     },
     "erlang": {
       "erlang/SOURCES.md": 0.0
@@ -3565,7 +3565,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 7.508,
+      "python/airflow/dag.py": 7.507,
       "python/airflow/s3.py": 7.46,
       "python/airflow/scheduler_job_runner.py": 7.91
     },
@@ -3585,8 +3585,8 @@
       "python/cython/CodeGeneration.py": 6.445,
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": 6.749,
-      "python/cython/MemoryView.pyx": 6.874,
-      "python/cython/Nodes.py": 6.968
+      "python/cython/MemoryView.pyx": 6.873,
+      "python/cython/Nodes.py": 6.967
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 7.503,
@@ -3698,7 +3698,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 7.222,
       "python/fastapi/tests/test_json_type.py": 7.826,
       "python/fastapi/tests/test_jsonable_encoder.py": 7.844,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 6.694,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 6.686,
       "python/fastapi/tests/test_local_docs.py": 7.088,
       "python/fastapi/tests/test_multi_body_errors.py": 6.406,
       "python/fastapi/tests/test_multi_query_errors.py": 6.593,
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_umath_doc.py": 5.783,
       "python/numpy/lapack_litemodule.c": 7.031,
       "python/numpy/numpy_api.py": 5.386,
-      "python/numpy/symbolic.py": 6.013,
+      "python/numpy/symbolic.py": 6.012,
       "python/numpy/testutils.py": 6.391,
       "python/numpy/ufunc_docstrings.py": 6.588,
       "python/numpy/verify_c_api_version.py": 7.079
@@ -3899,7 +3899,7 @@
       "python/twisted/defer.py": 6.363,
       "python/twisted/http.py": 6.956,
       "python/twisted/reflect.py": 7.376,
-      "python/twisted/transport.py": 6.537
+      "python/twisted/transport.py": 6.536
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 4.638,

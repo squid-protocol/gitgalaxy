@@ -2422,7 +2422,7 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
+   "sha": "07a850353109cae7e0953ca5513d0febd25b7658",
    "translator": {
     "files": 189,
     "sha256": "61a5dce190102a6e3e90e51d47d580c31333d30bbece0b23bd249ee4164809ea"
@@ -4878,8 +4878,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 47acb3270def2c5b9e9c41ba142e372d3da1fad3",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 47acb3270def2c5b9e9c41ba142e372d3da1fad3",
+   "python tests/tools/cics_census.py survey --baseline --sha 07a850353109cae7e0953ca5513d0febd25b7658",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 07a850353109cae7e0953ca5513d0febd25b7658",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4900,13 +4900,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
+   "sha": "07a850353109cae7e0953ca5513d0febd25b7658",
    "translator": {
     "files": 189,
     "sha256": "61a5dce190102a6e3e90e51d47d580c31333d30bbece0b23bd249ee4164809ea"
    }
   },
-  "translator_commit": "47acb3270def2c5b9e9c41ba142e372d3da1fad3",
+  "translator_commit": "07a850353109cae7e0953ca5513d0febd25b7658",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {

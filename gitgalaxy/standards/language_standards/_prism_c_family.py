@@ -96,6 +96,9 @@ class CFamilyComments:
         ) -> dict[str, re.Pattern]:
             """Defined on Prism."""
 
+        def _strip_single_line_comments_positional(self, text: str, lang_id: str) -> str:
+            """Defined on Prism."""
+
     def _compile_c_family_matrices(self) -> None:
         """Compiles the C-family comment matrices (called once from `Prism.__init__`)."""
         # #1718: C++ gets its own matrix whose literal shield understands digit
@@ -184,6 +187,134 @@ class CFamilyComments:
 
         return pattern.sub(_repl, text), lits
 
+    def _strip_assembly_block_comments(self, text: str) -> tuple[str, list[str]]:
+        """Assembly's `/* */` pre-pass: `_strip_asm_block_comments` with a ONE-LINE string guard. An assembly string or
+        char literal never spans lines, but the shared SHIELD_PATTERN's `'...'` branch does, so an apostrophe in prose
+        (`; don't`, `! It loads 'setup'`, a gas `'c` constant) paired with a quote lines later and hid the real block
+        comments in between: 20 `/*` openers reached the code stream on language-crucible v1.9.0 (`ape.S`
+        `testb $1/*don't ignore*/,...`, `bios_clear_screen.S`, `boot_head.S`), 0 after."""
+        lits: list[str] = []
+
+        def _repl(m: "re.Match[str]") -> str:
+            if m.group(1) is None:
+                return m.group(0)
+            lits.append(m.group(1).strip())
+            return "\n" * m.group(1).count("\n")
+
+        return _ASM_BLOCK.sub(_repl, text), lits
+
+    def _asm_slash_comment_spans(self, text: str) -> list[tuple[int, int]]:
+        """The `//` line comments of an assembly text, as (start, end-of-line) spans; [] for a NASM file.
+
+        `//` is a comment in GAS on arm / aarch64 and in every `.S` file the C preprocessor runs over, but in NASM /
+        YASM it is SIGNED DIVISION (`;` is NASM's comment). Prism sees no file name, so the dialect comes from the
+        text (`_asm_dialect`). Measured on language-crucible v1.9.0 (228 assembly files, before this pass): 2,476 `//`
+        outside strings reached the code stream, all in GAS files, 1,280 at a line start and 1,735 after whitespace
+        following a complete statement (`.short 0x1000  // MZ: ...`); 0 after an operator or a comma; every `//` in a
+        `.asm` file sits inside a `;` comment already. So, per line, outside a one-line string literal and before any
+        `;` / `#` comment (the line stripper owns those):
+
+        * GAS (any GAS directive or C-preprocessor line, so a mixed file too): `//` at a line start, or after
+          whitespace when the text before it does not end in an operator or a comma (never between two operands);
+        * NASM (NASM markers and no GAS marker): never;
+        * unknown (no marker either way): only at a line start, where a division can not stand.
+        """
+        dialect = _asm_dialect(text)
+        if dialect == "nasm":
+            return []
+        spans: list[tuple[int, int]] = []
+        off = 0
+        for line in text.split("\n"):
+            if "//" in line:
+                masked = _ASM_LINE_STRING.sub(lambda m: " " * len(m.group(0)), line)
+                stop = min((k for k in (masked.find(";"), masked.find("#")) if k >= 0), default=len(masked))
+                k = masked.find("//", 0, stop)
+                while k >= 0:
+                    before = masked[:k]
+                    head = before.rstrip()
+                    if not head or (
+                        dialect == "gas" and before[-1:] in " \t" and head[-1] not in _ASM_OPERATOR_BEFORE_SLASH
+                    ):
+                        spans.append((off + k, off + len(line)))
+                        break
+                    k = masked.find("//", k + 2, stop)
+            off += len(line) + 1
+        return spans
+
+    def _strip_asm_slash_comments(self, text: str) -> tuple[str, list[str]]:
+        """Moves assembly `//` line comments (see `_asm_slash_comment_spans`) out of the code stream into the comment
+        stream; runs after the `/* */` pre-pass, so a `//` inside a block comment is already gone."""
+        spans = self._asm_slash_comment_spans(text)
+        if not spans:
+            return text, []
+        out: list[str] = []
+        lits: list[str] = []
+        pos = 0
+        for a, b in spans:
+            out.append(text[pos:a])
+            lits.append(text[a:b].strip())
+            pos = b
+        out.append(text[pos:])
+        return "".join(out), lits
+
+    def _positional_asm_comments(self, text: str) -> str:
+        """Assembly's line-aligned comment stream: the `/* */` blocks and `//` comments the code-stream pre-passes move
+        out, then the `;` / `#` comments the shared line_exclusive pass finds, merged per line."""
+        lines_extra: dict[int, list[str]] = {}
+        chars = list(text)
+
+        def take(a: int, b: int) -> None:
+            line_no = text.count("\n", 0, a)
+            for piece in text[a:b].split("\n"):
+                if piece.strip():
+                    lines_extra.setdefault(line_no, []).append(piece.strip())
+                line_no += 1
+            for k in range(a, b):
+                if chars[k] != "\n":
+                    chars[k] = " "
+
+        for m in _ASM_BLOCK.finditer(text):
+            if m.group(1) is not None:
+                take(m.start(1), m.end(1))
+        blanked = "".join(chars)
+        for a, b in self._asm_slash_comment_spans(blanked):
+            take(a, b)
+        base = self._strip_single_line_comments_positional("".join(chars), "assembly").split("\n")
+        for line_no, parts in lines_extra.items():
+            if line_no < len(base):
+                base[line_no] = " ".join([*parts, base[line_no]]).strip()
+        return "\n".join(base)
+
+
+# A one-line string literal of an assembly line (`.ascii "a // b"`, nasm `'it''s'`); an unclosed gas `'c` is not one.
+_ASM_LINE_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+# a one-line string (passed through) or a `/* */` block comment (group 1)
+_ASM_BLOCK = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|(/\*.*?\*/)', re.DOTALL)
+# what may end the text before a `//` that is then an OPERATOR position, not a comment (`a, // b`, `x + // y`)
+_ASM_OPERATOR_BEFORE_SLASH = frozenset(",+-*/%(<>&|^~=[!")
+_ASM_NASM_MARKER = re.compile(
+    r"^[ \t]*(?:%(?:define|xdefine|assign|macro|imacro|include|ifn?def|if|rep|endmacro)\b"
+    r"|\[?bits[ \t]+(?:16|32|64)\]?|(?:section|segment)[ \t]+\.?\w|(?:global|extern|cpu)[ \t]+\w"
+    r"|org[ \t]+\S|\w+:?[ \t]+(?:res[bwdq]|times)\b)",
+    re.M | re.I,
+)
+_ASM_GAS_MARKER = re.compile(
+    r"^[ \t]*(?:\.(?:globl|global|section|text|data|bss|type|size|macro|include|ascii|asciz|string|byte|"
+    r"word|long|quad|align|balign|p2align|code16|code32|code64|arch|syntax|cpu|equ|set|org|fill|space|"
+    r"skip|short|int|hword)\b|#[ \t]*(?:include|define|if|ifdef|ifndef|endif)\b)",
+    re.M | re.I,
+)
+
+
+def _asm_dialect(text: str) -> str:
+    """'gas' when any GAS directive / C-preprocessor line is present (decisive: NASM has neither), 'nasm' when only NASM
+    markers are, else 'unknown'."""
+    if _ASM_GAS_MARKER.search(text):
+        return "gas"
+    if _ASM_NASM_MARKER.search(text):
+        return "nasm"
+    return "unknown"
+
 
 def _c_family_quirks() -> dict[str, dict[str, Any]]:
     quirks: dict[str, dict[str, Any]] = {}
@@ -193,6 +324,9 @@ def _c_family_quirks() -> dict[str, dict[str, Any]]:
         quirks.setdefault(lang_id, {})["header_comment"] = "_hashbang_comment"
     for lang_id in ("assembly", "hcl"):  # #9553: HCL `/* */` blocks
         quirks.setdefault(lang_id, {})["pre_strip"] = ("_strip_asm_block_comments",)
+    # GAS `//` line comments (never in NASM, where `//` is signed division); the positional stream gets both kinds
+    quirks["assembly"]["pre_strip"] = ("_strip_assembly_block_comments", "_strip_asm_slash_comments")
+    quirks["assembly"]["positional"] = "_positional_asm_comments"
     return quirks
 
 

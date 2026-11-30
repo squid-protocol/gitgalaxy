@@ -99,6 +99,12 @@ def validated(
                 p_ok, p_bad = p_ok + g.total_occurrences, p_bad - g.total_occurrences
             elif "tree_sitter" in g.agreeing_tools and "tree_sitter" not in credit:
                 r_bad -= g.total_occurrences
+        if p_bad < 0 or r_bad < 0:
+            raise ValueError(
+                f"{lang}: the ledger's validated shapes move more occurrences than the baseline holds "
+                f"(p_bad {p_bad}, r_bad {r_bad}); the ledger is stale against the baseline -- re-run the "
+                f"accuracy tool with --ledger"
+            )
         out[lang] = {
             "precision_pct": round(100.0 * p_ok / (p_ok + p_bad), 1) if p_ok + p_bad else None,
             "recall_pct": round(100.0 * r_ok / (r_ok + r_bad), 1) if r_ok + r_bad else None,

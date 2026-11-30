@@ -213,7 +213,7 @@ def _web_send(opts: dict[str, str | None], labels: list[str] | None) -> list[str
         raise ec.Unsupported(_web_requires(key, "STATUSLEN", "STATUSTEXT"), [key])
     if "DOCSTATUS" in opts and "DOCTOKEN" not in opts:
         raise ec.Unsupported(_web_requires(key, "DOCSTATUS", "DOCTOKEN"), [key])
-    if (why := code_page_pair_refusal(opts, key)) is not None:
+    if (why := code_page_pair_refusal(opts, key, "FROM" in opts and "NOSRVCONVERT" not in opts)) is not None:
         raise ec.Unsupported(why, [key])
     for o in (
         "FROMLENGTH",

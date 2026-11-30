@@ -1558,10 +1558,10 @@
       "elixir/SOURCES.md": 0
     },
     "elixir/elixir_stdlib": {
-      "elixir/elixir_stdlib/access.ex": 2,
+      "elixir/elixir_stdlib/access.ex": 1,
       "elixir/elixir_stdlib/agent.ex": 0,
       "elixir/elixir_stdlib/agent_server.ex": 0,
-      "elixir/elixir_stdlib/application.ex": 3,
+      "elixir/elixir_stdlib/application.ex": 1,
       "elixir/elixir_stdlib/atom.ex": 0,
       "elixir/elixir_stdlib/base.ex": 0,
       "elixir/elixir_stdlib/behaviour.ex": 0,
@@ -1576,14 +1576,14 @@
       "elixir/elixir_stdlib/code_fragment.ex": 0
     },
     "elixir/elixir_tests": {
-      "elixir/elixir_tests/access_test.exs": 3,
+      "elixir/elixir_tests/access_test.exs": 0,
       "elixir/elixir_tests/agent_test.exs": 0,
       "elixir/elixir_tests/application_test.exs": 0,
       "elixir/elixir_tests/atom_test.exs": 0
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
-      "elixir/phoenix_framework/channel.ex": 1,
+      "elixir/phoenix_framework/channel.ex": 0,
       "elixir/phoenix_framework/channel_server.ex": 2,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 0,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 0,
@@ -1594,7 +1594,7 @@
       "elixir/phoenix_framework/digester.ex": 0,
       "elixir/phoenix_framework/digester_compressor.ex": 0,
       "elixir/phoenix_framework/digester_gzip.ex": 0,
-      "elixir/phoenix_framework/endpoint.ex": 1,
+      "elixir/phoenix_framework/endpoint.ex": 0,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 1
     },
     "embedded_python": {
@@ -3258,7 +3258,7 @@
       "perl/mojo/Makefile.PL": 0,
       "perl/mojo/Promise.pm": 0,
       "perl/mojo/Template.pm": 0,
-      "perl/mojo/WebSocket.pm": 4
+      "perl/mojo/WebSocket.pm": 0
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 0,
@@ -3268,7 +3268,7 @@
       "perl/spamassassin/Message.pm": 2,
       "perl/spamassassin/Parser.pm": 1,
       "perl/spamassassin/PerMsgStatus.pm": 8,
-      "perl/spamassassin/SpamAssassin.pm": 3
+      "perl/spamassassin/SpamAssassin.pm": 1
     },
     "php": {
       "php/SOURCES.md": 0
@@ -3445,8 +3445,6 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,
@@ -3468,7 +3466,7 @@
       "powershell/core/nanoserver.tests.ps1": 0,
       "powershell/core/package-validation.tests.ps1": 0,
       "powershell/core/packaging.psd1": 0,
-      "powershell/core/packaging.psm1": 1,
+      "powershell/core/packaging.psm1": 0,
       "powershell/core/packaging.tests.ps1": 0,
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": 0,
       "powershell/core/process-pester-results.ps1": 0,
@@ -3855,7 +3853,7 @@
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 0,
-      "python/numpy/cfuncs.py": 4,
+      "python/numpy/cfuncs.py": 1,
       "python/numpy/core.py": 6,
       "python/numpy/crackfortran.py": 5,
       "python/numpy/cversions.txt": 0,
@@ -3869,7 +3867,7 @@
       "python/numpy/numpy_api.py": 0,
       "python/numpy/symbolic.py": 11,
       "python/numpy/testutils.py": 0,
-      "python/numpy/ufunc_docstrings.py": 3,
+      "python/numpy/ufunc_docstrings.py": 0,
       "python/numpy/verify_c_api_version.py": 0
     },
     "python/opencv_dnn_conversion": {
@@ -4178,7 +4176,7 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
-      "scheme/racket/cpnanopass.ss": 23,
+      "scheme/racket/cpnanopass.ss": 22,
       "scheme/racket/eval.c": 2,
       "scheme/racket/fun.c": 2,
       "scheme/racket/io.ss": 5,
@@ -4230,7 +4228,7 @@
       "shell/brew/brew": 0,
       "shell/brew/brew.rb": 1,
       "shell/brew/cask.rb": 0,
-      "shell/brew/download_strategy.rb": 19,
+      "shell/brew/download_strategy.rb": 10,
       "shell/brew/formula.rb": 0,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0

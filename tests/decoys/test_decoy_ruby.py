@@ -168,18 +168,18 @@ def test_ruby_indented_begin_is_not_a_comment(family: str):
 
 
 @pytest.mark.parametrize("family", sorted(RUBY_FAMILIES))
-def test_ruby_heredoc_body_is_a_string_and_counts_today(family: str):
-    """A heredoc is a string (strings count by design, #2535). Recorded, not endorsed."""
+def test_ruby_heredoc_body_is_a_string_and_is_masked(family: str):
+    """A heredoc is a string, and a keyword inside it does not count (the `outside_literals` default)."""
     src = "value = <<~EOS\n  " + RUBY_FAMILIES[family] + "\nEOS\n"
-    assert _hits(family, src) >= 1
+    assert _hits(family, src) == 0
 
 
 # ---------------------------------------------------------------------------------------------
 # G6: strings.
 # ---------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("family", sorted(RUBY_FAMILIES))
-def test_ruby_keyword_in_a_string_counts_today(family: str):
-    assert _hits(family, 'value = "' + RUBY_FAMILIES[family] + '"\n') >= 1
+def test_ruby_keyword_in_a_string_is_masked(family: str):
+    assert _hits(family, 'value = "' + RUBY_FAMILIES[family] + '"\n') == 0
 
 
 @pytest.mark.parametrize("family", sorted(RUBY_FAMILIES))

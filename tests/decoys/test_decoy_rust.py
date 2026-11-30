@@ -136,6 +136,7 @@ def test_rust_string_literal_behaviour(family: str, snippet: str):
         # every literal arm can fire
         ("encapsulation", "pub(super) struct S;\n"),
         ("encapsulation", "pub(self) fn f() {}\n"),
+        ("encapsulation", "pub(in crate::a) fn f() {}\n"),
         ("import", "pub use std::io::Read;\n"),
         ("import", "use std::{io, fs};\n"),
         ("import", "use std::{\n    io,\n    fs,\n};\n"),
@@ -165,6 +166,9 @@ def test_rust_every_authentic_arm_fires(family: str, src: str):
         ("encapsulation", "pub(crate_x) fn f() {}\n"),
         ("encapsulation", "pub(supers) fn f() {}\n"),
         ("encapsulation", "pub(selfish) fn f() {}\n"),
+        ("encapsulation", "my_pub(in crate::a) fn f() {}\n"),
+        ("encapsulation", "pub(inx) fn f() {}\n"),
+        ("encapsulation", "pub(in) fn f() {}\n"),
         ("import", "my_use std::io;\n"),
         ("import", "reuse std::io;\n"),
         ("import", "use_it std::io;\n"),
@@ -215,3 +219,16 @@ def test_rust_inline_asm_any_path_qualified_asm_macro_counts(src: str):
 )
 def test_rust_cross_family_negative_controls(family: str, src: str):
     assert _hits(family, src) == 0
+
+
+@pytest.mark.parametrize("src", ["let p = x as *const u8;\n", "let p = x as *mut T;\n"])
+def test_rust_explicit_casts_raw_pointer_cast_counts_and_hides_in_comments(src: str):
+    """#9471 recall: a raw-pointer cast is a cast; the same text in a comment is not."""
+    assert _hits("explicit_casts", src) == 1
+    assert _hits("explicit_casts", "// " + src) == 0
+    assert _hits("explicit_casts", "/* " + src + " */\n") == 0
+
+
+@pytest.mark.parametrize("src", ["use a::b as c;\n", "let p: *const u8 = q;\n", "x.as_ref()\n"])
+def test_rust_explicit_casts_non_cast_as_and_pointer_types_do_not_count(src: str):
+    assert _hits("explicit_casts", src) == 0

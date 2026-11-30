@@ -626,8 +626,9 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\b(?:println|print|eprintln|eprint|dbg)!"),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Enforces strict mapping to the `as` keyword followed by standard primitive types.
+        # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).
         "explicit_casts": re.compile(
-            r"\bas\s+(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b"
+            r"\bas\s+(?:(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b|\*(?:const|mut)\b)"
         ),
         # 41. panics_and_aborts (Error Exits: panic!/abort/process::exit/fatalError)
         # BUG FIX: same `panic!` trailing-`\b`-after-`!` defect as
@@ -668,7 +669,8 @@ DEFINITION: dict[str, Any] = {
         # Visibility variant tracking.
         # #2766: bare `pub` marks the PUBLIC surface (api's side) -- counting it here
         # was backward. Rust's genuine non-public markers are the restricted-pub forms.
-        "encapsulation": re.compile(r"\bpub\((?:crate|super|self)\)"),
+        # #9471: `pub(in path)` is the fourth restricted form (Rust reference, Visibility and privacy).
+        "encapsulation": re.compile(r"\bpub\((?:crate|super|self|in[ \t]+[\w:]+)\)"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)

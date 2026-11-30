@@ -4121,7 +4121,7 @@
       "rust/tokio/tests.rs": "Callbacks & Closures Files",
       "rust/tokio/tokio_mpsc_bounded.rs": "Generic / Templated Code Files",
       "rust/tokio/tokio_named_pipe.rs": "Generic / Templated Code Files",
-      "rust/tokio/tokio_udp.rs": "State Mutators Files"
+      "rust/tokio/tokio_udp.rs": "Large Core Modules (3)"
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": "Encapsulated Accessors Files"

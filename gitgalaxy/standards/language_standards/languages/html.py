@@ -354,7 +354,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": None,
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": None,
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `aria-disabled="true"` ended on `"`, inside the same
         # shared trailing-`\b` trap as safety/concurrency above. It
         # happened to still match in practice only because "disabled" is

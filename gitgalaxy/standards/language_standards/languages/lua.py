@@ -316,7 +316,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?:(?<=[\w)\]}])|(?<=[\w)\]}] ))(?:<<|>>|&|\|)(?=\s*[\w(\-~{#\"'])|~(?!=)"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(mutex|lock|semaphore|critical_section|uv\.mutex)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"<\s*const\s*>"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

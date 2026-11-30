@@ -358,7 +358,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"\b(?:bitand|bitor|bitxor|bitcmp|bitshift|bitset|bitget)\b"),
         # sync_locks: Managing parallel data queues and thread pooling barriers.
         "sync_locks": re.compile(r"\b(?:labBarrier|labSend|labReceive|labBroadcast)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bConstant\b"),
         # cleanup: Garbage collection and explicit file/handle destruction.
         "cleanup": re.compile(

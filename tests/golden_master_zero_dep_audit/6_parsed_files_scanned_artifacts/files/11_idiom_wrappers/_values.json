@@ -220,6 +220,26 @@
         }
       ]
     },
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": [
+        {
+          "Call Sites": 17,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "mywhich",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 17,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "mywhich",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
         {

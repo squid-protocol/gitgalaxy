@@ -12,13 +12,13 @@ LANGS = ["go", "javascript", "lua", "ruby", "swift", "dart"]
 
 # Dead but count-neutral members: the tail alternative (`is`, `Array[..]`) still matches the same construct.
 # `@todo` is in the shared GLOBAL_PLANNED_DEBT (all languages, IGNORECASE: the `todo` tail still counts it).
-# `\b(?:\([^)]*\))?` in dart's func_start/class_start is an optional group (the rule matches without it), and its
-# `\b` only appears once a scan has normalised the pattern text, so the test sees it only after other tests ran.
+# Dart's annotation arm `@name\b(?:\([^)]*\))?`: the `\b` TRAILS the identifier run before it (`[...]*\b`), it is not a leading boundary
+# in front of the `\(`, so the `\([^)]*\)` member is reachable (word char, then the paren).
 ALLOWED = {
     ("ruby", "generics", "::T::"),
     ("dart", "safety", "!is"),
-    ("dart", "func_start", r"\([^)]*\)"),
-    ("dart", "class_start", r"\([^)]*\)"),
+    ("dart", "func_start", "\\([^)]*\\)"),
+    ("dart", "class_start", "\\([^)]*\\)"),
 } | {(lang, "planned_debt", "@todo") for lang in LANGS}
 
 CASES = [
@@ -63,6 +63,19 @@ def _leading_b_members(pattern):
                 members[-1] += pattern[i : j + 1]
                 i = j + 1
                 continue
+            if ch == "[":
+                # a character class is opaque: its `)`, `|` and `(` are literals, not group syntax (a negative lookahead such as
+                # `(?![=.,;)\]}|&?+*/<>%-])` used to end the group early and read `&?+*/<>%-]` as an alternation member)
+                j = i + 1
+                if pattern[j : j + 1] == "^":
+                    j += 1
+                if pattern[j : j + 1] == "]":
+                    j += 1
+                while j < len(pattern) and pattern[j] != "]":
+                    j += 2 if pattern[j] == "\\" else 1
+                members[-1] += pattern[i : j + 1]
+                i = j + 1
+                continue
             if ch == "(":
                 depth += 1
             elif ch == ")":
@@ -82,9 +95,12 @@ def _leading_b_members(pattern):
 def test_no_non_word_leading_member_behind_leading_boundary(lang):
     bad = []
     for rule, pat in LANGUAGE_DEFINITIONS[lang]["rules"].items():
-        if not isinstance(pat, re.Pattern):
+        # A rule is a lazy pattern until something compiles it, so checking only `re.Pattern` made this test pass or fail by
+        # test order (whatever ran earlier had compiled that language). Read the source text whichever form the rule is in.
+        text = pat if isinstance(pat, str) else getattr(pat, "pattern", None)
+        if not isinstance(text, str):
             continue
-        for mem in _leading_b_members(pat.pattern):
+        for mem in _leading_b_members(text):
             if mem and not re.match(r"[\w(\[]|\\[wsdbWSD]|\?", mem) and (lang, rule, mem) not in ALLOWED:
                 bad.append((rule, mem))
     assert not bad

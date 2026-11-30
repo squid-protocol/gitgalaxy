@@ -2902,6 +2902,22 @@
    ]
   },
   {
+   "id": "4044765129",
+   "op": "DEL",
+   "line": 310,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 310 is the caBack write-back after perform(0,2) returns without a Goback and with the task not ended. MAIN-PARA ends in an unconditional EXEC CICS RETURN (Goback thrown, task ended) and every other exit is an abend (task ended), so the statement is not reached; were it reached, HXEXT never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area and deleting it changes no event, return or link-area byte. Attacked with 40/41-byte and high-value link areas, a 2-byte CLEAR and a 41-byte byte[] entry: all equal.",
+   "tried": [
+    "x-entry-41",
+    "x-link-2-clear",
+    "x-link-40",
+    "x-link-41-hi",
+    "x-link-hi-pf5"
+   ]
+  },
+  {
    "id": "52588ea7a2",
    "op": "CON",
    "line": 310,
@@ -3368,6 +3384,22 @@
    "reason": "Generated dispatch plumbing the port's own control flow settles: perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (survivor_attack.py facts: flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "5016d8032c",
+   "op": "DEL",
+   "line": 451,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 451 is the caBack write-back just before RETURN TRANSID('HX02') COMMAREA(WS-CA). HXEXT never names DFHCOMMAREA (PIC X, LINKAGE only), so the typed fill, the raw link copy (record and beyond tail) and the exact-length restore all write back the bytes loaded at entry; the RETURN's own COMMAREA comes from WS-CA, not from this storage. Attacked with 40-byte, 41-byte (X'FF' / X'00' / X'7F' tail) and 1-byte high-value link areas, a CLEAR and a 41-byte byte[] entry beside the case's link-long, link-1000, tail and DTO scenarios: caller bytes and events equal.",
+   "tried": [
+    "x-entry-41",
+    "x-link-2-clear",
+    "x-link-40",
+    "x-link-41-hi",
+    "x-link-hi-pf5"
    ]
   },
   {

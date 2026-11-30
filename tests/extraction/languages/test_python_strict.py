@@ -451,6 +451,23 @@ _BRANCH_COUNT_CASES = [
     ("x.case(1)", 0),
     ("x = {'match': 1}", 0),
     ("def case_func():", 0),
+    # #9624: a ternary is one decision (its `if`); an arm-opening `else:` still counts
+    ("return xs[0] if xs else None", 1),
+    ("x = a if c else b if d else e", 2),
+    ("f = lambda v: v if v else 0", 1),
+    ("ys = [a if c else b for a in xs]", 2),  # ternary + comprehension for
+    ("g(a if c else b, d if e else f)", 2),
+    ("if c:\n    pass\nelse:\n    pass", 2),
+    ("if c:\n    pass\nelse :\n    pass", 2),
+    ("if c:\n    pass\nelif d:\n    pass\nelse:\n    pass", 3),
+    ("for i in xs:\n    pass\nelse:\n    pass", 2),
+    ("while c:\n    pass\nelse:\n    pass", 2),
+    ("try:\n    pass\nexcept E:\n    pass\nelse:\n    pass", 1),
+    ("x = a if c else b  # else:", 2),  # comment text is shielded by the real extractor, not a bare regex
+    (
+        "def pick(xs):\n    n = xs[0] if xs else None\n    while n:\n        n = 0\n    for i in xs:\n        pass",
+        3,
+    ),
     # the aperture._has_generator_banner shape from the issue
     (
         "for raw in head_lines:\n"

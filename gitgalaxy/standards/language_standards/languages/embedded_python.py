@@ -104,7 +104,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES raise (bailout_hits).
         "branch": re.compile(
-            r"\b(if|elif|else|for|while)\b"
+            r"\b(?:if|elif|for|while)\b|\belse\b(?=[ \t]*:)"  # #9624: ternary `else` is not a decision
             # #8034: `match`/`case` are soft keywords: count only the statement (line start, a subject,
             # a `:` on the line), never `re.match(...)`, `x.case`, `match = ...` or `match.group(1)`.
             + r"|(?m:^[ \t]*(?:match|case)\b(?![ \t]*[=:.,)\]])(?=[^\n]*:))"

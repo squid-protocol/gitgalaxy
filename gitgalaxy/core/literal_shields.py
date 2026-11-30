@@ -1565,6 +1565,23 @@ class _Scanner:
             j += 1
         return j - a
 
+    def f_hcl_label(self, i: int) -> int | None:
+        """A block label (`resource "aws_sns_topic" "alerts" {`, `module "vpc" {`, `provider "aws" {`) is a NAME, not a
+        string: HCL's native syntax allows a label to be quoted or a bare identifier, and every hcl rule keys on the
+        resource TYPE name a label carries. Skipped as code when the line so far is a block type plus labels and the line
+        goes on to more labels and an opening `{`. tree-sitter reads it as a `string_lit` (the oracle leaves block labels
+        out, `TS_SKIP_PARENT`)."""
+        s = self.s
+        if s[i] != '"':
+            return None
+        ls_ = s.rfind("\n", 0, i) + 1
+        if not _HCL_LABEL_BEFORE.match(s, ls_, i):
+            return None
+        m = _HCL_LABEL_REST.match(s, i)
+        if not m:
+            return None
+        return i + len(m.group(1))
+
     def f_hcl_heredoc(self, i: int) -> int | None:
         """`<<EOT` / `<<-EOT` ... `EOT`: the body is a template (holes are code). tree-sitter's heredoc node runs from the
         `<<` to the terminator, so the opener is a delimiter here (ruby's opener stays code)."""
@@ -2041,6 +2058,8 @@ class _Scanner:
 
 
 _HCL_HEREDOC = re.compile(r"<<(-?)([A-Za-z_][\w-]*)[ \t]*(?=\r?\n)")
+_HCL_LABEL_BEFORE = re.compile(r'[ \t]*[A-Za-z_][\w-]*(?:[ \t]+(?:"[^"\n\\$%]*"|[A-Za-z_][\w-]*))*[ \t]+$')
+_HCL_LABEL_REST = re.compile(r'("[^"\n\\$%]*")(?:[ \t]+(?:"[^"\n\\$%]*"|[A-Za-z_][\w-]*))*[ \t]*\{')
 _YAML_BLOCK_HDR = re.compile(r"[|>](?:[1-9][-+]?|[-+][1-9]?)?[ \t]*(?:#[^\n]*)?\n")
 _YAML_PROP_BEFORE = re.compile(r"(?:^|[ \t\[{,:-])([!&][\w!:/.<>%-]*)$")  # a `!tag` / `&anchor` right before the node
 _DOCKER_RUN_PREFIX = re.compile(r"[ \t]*RUN(?:[ \t]+--\S+)*[ \t]*$", re.I)
@@ -2093,6 +2112,7 @@ _FEATURE_TRIGGERS = {
     "cobol_prefix": r"(?i:\b(?:NX|[XNZGBU]X?)(?=['\"]))",
     "f90_quote": r"\b[A-Za-z0-9_]+_(?=['\"])|['\"]",
     "ada_char": r"'",
+    "hcl_label": r'"',
     "hcl_heredoc": r"<<",
     "yaml_quote": r"[\"']",
     "yaml_flow": r"[\[{]",
@@ -2286,7 +2306,7 @@ SPECS: dict[str, LitSpec] = {
         quotes=(Q('"', hole="hcl", multiline=False),),
         line_comments=(("#", None), ("//", None)),
         block_comments=(("/*", "*/", False),),
-        features=("hcl_heredoc",),
+        features=("hcl_label", "hcl_heredoc"),
     ),
     "css": LitSpec(
         quotes=(Q('"', multiline=False), Q("'", multiline=False)),

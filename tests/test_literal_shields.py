@@ -329,6 +329,9 @@ TRAPS: dict[str, dict[str, str]] = {
     # ---- batch 2: configuration and build languages ----
     "hcl": {
         "escaped quote and comment markers in a string": 'x = ⟦"a \\" # b // c"⟧ ⟦# d "e"⟧',
+        "block labels are names, values are strings": (
+            'resource "aws_sns_topic" "alerts" {\n  name = ⟦"if aws_sns_topic"⟧\n}\nmodule "vpc" {\nx = ⟦"aws_sns_topic"⟧ {'
+        ),
         "template holes stay code, strings inside them are literals": (
             'x = ⟦"a ⟧${var.b ? ⟦"c"⟧ : ⟦"d"⟧}⟦ e ⟧%{ if f }⟦g⟧%{ endif }⟦"⟧'
         ),
@@ -1020,3 +1023,37 @@ def test_every_shielded_language_has_an_engine_check() -> None:
         set(_BRANCH) | set(_BRANCH_HELDBACK) | set(_BRANCH_BATCH2) | set(_ENGINE_B2) | set(_ENGINE_REST) | {"hlasm", "nix"}
     )
     assert set(se.LITERAL_SHIELD_LANGS) <= checked, sorted(set(se.LITERAL_SHIELD_LANGS) - checked)
+
+
+# a called program's name is a string literal: the rule arm that reads it starts at CALL (code), so it still counts; the same
+# name inside a message does not (cobol.py listeners / test / telemetry / events / panics_and_aborts, batch 2)
+_COBOL_CALLS: list[tuple[str, str, str]] = [
+    ("listeners", "       CALL 'MQGET' USING H O M.\n", "       DISPLAY 'MQGET FAILED'.\n"),
+    ("listeners", '       CALL "MQGET" USING H.\n', '       DISPLAY "MQGET FAILED".\n'),
+    ("test", "       CALL 'ZUNIT'.\n", "       DISPLAY 'RUN ZUNIT'.\n"),
+    ("telemetry", '       CALL "CEEDUMP" USING A.\n', "       DISPLAY 'CEEDUMP X'.\n"),
+    ("events", '       CALL "MQPUT" USING H.\n', "       DISPLAY 'MQPUT X'.\n"),
+    ("panics_and_aborts", '       CALL "CEE3ABD" USING A B.\n', "       DISPLAY 'CALL CEE3ABD'.\n"),
+]
+
+
+@pytest.mark.parametrize(("family", "call", "message"), _COBOL_CALLS)
+def test_cobol_a_called_program_name_counts_and_the_same_name_in_a_message_does_not(
+    family: str, call: str, message: str
+) -> None:
+    assert _family_hits("cobol", family, call) == 1
+    assert _family_hits("cobol", family, message) == 0
+
+
+# hcl rules key on the resource TYPE, which sits in a quoted block label: a label is a name (`f_hcl_label`), a value is a string
+@pytest.mark.parametrize(
+    ("family", "label", "value"),
+    [
+        ("events", 'resource "aws_sns_topic" "alerts" {}\n', 'x = "aws_sns_topic"\n'),
+        ("api", 'resource "aws_api_gateway_rest_api" "api" {}\n', 'description = "aws_api_gateway_rest_api"\n'),
+    ],
+)
+def test_hcl_a_block_label_counts_and_the_same_name_in_a_value_does_not(family: str, label: str, value: str) -> None:
+    assert _family_hits("hcl", family, label) == 1
+    assert _family_hits("hcl", family, value) == 0
+

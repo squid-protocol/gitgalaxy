@@ -186,6 +186,9 @@ TS: dict[str, tuple[str, frozenset[str], frozenset[str]]] = {
 }
 # lang -> the text a node of `TS[lang][1]` must start with to count as a literal (grammars whose literal node is wider)
 _SQL_STRING_NODE = re.compile(rb"(?:[Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])?'")
+# lang -> parent node types whose literal children are NAMES, not strings (left out of the comparison): an hcl block label
+# (`resource "aws_sns_topic" "x" {`) is a name the shield keeps as code (`f_hcl_label`), as every hcl rule reads it.
+TS_SKIP_PARENT: dict[str, frozenset[str]] = {"hcl": frozenset({"block"})}
 TS_NODE_TEXT: dict[str, re.Pattern[bytes]] = {
     "sqlite": _SQL_STRING_NODE,
     "postgresql": _SQL_STRING_NODE,
@@ -273,7 +276,11 @@ def ts_literal_chars(parser: Any, lang: str, text: str) -> tuple[bytearray, bool
     nodes = []
     while stack:
         n = stack.pop()
-        if n.type in kinds and (lang not in TS_NODE_TEXT or TS_NODE_TEXT[lang].match(data, n.start_byte)):
+        if (
+            n.type in kinds
+            and (lang not in TS_NODE_TEXT or TS_NODE_TEXT[lang].match(data, n.start_byte))
+            and not (n.parent is not None and n.parent.type in TS_SKIP_PARENT.get(lang, ()))
+        ):
             nodes.append(n)
         stack.extend(n.children)
     nodes.sort(key=lambda n: n.start_byte)

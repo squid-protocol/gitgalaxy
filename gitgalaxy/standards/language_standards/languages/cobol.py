@@ -593,7 +593,12 @@ DEFINITION: dict[str, Any] = {
         # 14. test: Testing & Assertions. Unit testing framework markers (ZUnit).
         # #2852 contract C3: hyphen guards -- UT-TEST-CASE-COUNT is an identifier, not a test case (the #2622 hyphen shape)
         # #2852 contract C3: hyphen guards -- UT-TEST-CASE-COUNT is an identifier, not a test case (the #2622 hyphen shape)
-        "test": re.compile(r"(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)", re.I),
+        # Literal shield (batch 2, 2026-11-30): a called program's name is a string literal (`CALL 'MQGET'`), so an arm that
+        # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
+        # name inside a DISPLAY / MOVE message is still dropped.
+        "test": re.compile(
+            r"\bCALL\s+['\"](?:ZUNIT|CBLUNIT)['\"]|(?<!-)\b(ZUNIT|CBLUNIT|ASSERT|TEST-CASE|READY\s+TRACE)\b(?!-)", re.I
+        ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency: Temporal Static. CICS Task and resource coordination.
         # #2990: the Async API (RUN TRANSID spawns a child task, FETCH CHILD/ANY joins it,
@@ -755,7 +760,7 @@ DEFINITION: dict[str, Any] = {
         # stated #2869 contract's; the declared events row excludes the receiving side).
         # SIGNAL EVENT is the CICS event-processing emit and stays.
         "events": re.compile(
-            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|CALL\s+'(?:MQPUT|MQGET)'",
+            r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b|CALL\s+['\"](?:MQPUT|MQGET)['\"]",
             re.I,
         ),
         # 33. dependency_injection: Inversion of Control.
@@ -793,7 +798,7 @@ DEFINITION: dict[str, Any] = {
         # diagnostic message (the CEEMOUT class).
         "telemetry": re.compile(
             r"\b(?:EXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)"
-            r"|EXEC\s+DLI\s+LOG|CEE3DMP|CEEMOUT|CEEDUMP)\b|CALL\s+'DSNTIAR'",
+            r"|EXEC\s+DLI\s+LOG|CEE3DMP|CEEMOUT|CEEDUMP)\b|CALL\s+['\"](?:DSNTIAR|CEE3DMP|CEEMOUT|CEEDUMP)['\"]",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
@@ -826,7 +831,7 @@ DEFINITION: dict[str, Any] = {
         # #2990: CALL 'CEE3ABD' is the Language Environment abend service -- the batch
         # sibling of EXEC CICS ABEND (8 crucible calls, ipc-only before this).
         "panics_and_aborts": re.compile(
-            r"\b(?:STOP\s+RUN|EXIT\s+PROGRAM|GOBACK|EXEC\s+CICS\s+ABEND)\b|CALL\s+'CEE3ABD'", re.I
+            r"\b(?:STOP\s+RUN|EXIT\s+PROGRAM|GOBACK|EXEC\s+CICS\s+ABEND)\b|CALL\s+['\"]CEE3ABD['\"]", re.I
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay).
         # #2990: SUSPEND yields the task to CICS (a forced pause); also concurrency's.
@@ -854,7 +859,12 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # #2990: HANDLE AID registers a handler for a terminal attention key (PF/PA/ENTER)
         # -- a registration to receive from the terminal; CONVERSE is a send+receive pair.
-        "listeners": re.compile(r"\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b", re.I),
+        # Literal shield (batch 2, 2026-11-30): a called program's name is a string literal (`CALL 'MQGET'`), so an arm that
+        # reads the name must start its match at CALL (code), or the default `outside_literals` filter drops it; the same
+        # name inside a DISPLAY / MOVE message is still dropped.
+        "listeners": re.compile(
+            r"\bCALL\s+['\"]MQGET['\"]|\b(?:MQGET|EXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID))\b", re.I
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(IGNORE)\b", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (COBOL Specifics) ---

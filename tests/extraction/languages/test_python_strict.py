@@ -723,3 +723,17 @@ def test_python_declaration_decorators_are_not_reflection(decorator):
 @pytest.mark.parametrize("code", ["getattr(o, 'a')", "setattr(o, 'a', 1)", "inspect.signature(f)", "o.__dict__"])
 def test_python_reflection_calls_still_count(code):
     assert PY_RULES["reflection_metaprogramming"].search(code)
+
+
+@pytest.mark.parametrize("name", ["Signal", "receiver", "post_save", "pre_save", "blinker"])
+@pytest.mark.parametrize("verb", ["send", "emit"])
+@pytest.mark.parametrize("gap", ["", " ", "\n    "])
+def test_python_events_signal_publish_is_one_site_9603(name, verb, gap):
+    # #9603: `post_save.send(...)` matched both the signal name and the verb (2 hits for one publish call).
+    src = f"def f(u):\n    {name}{gap}.{verb}(sender=u)\n"
+    assert len(PY_RULES["events"].findall(src)) == 1
+
+
+def test_python_events_signal_name_without_verb_still_counts_9603():
+    for src in ("post_save.connect(h)", "s = Signal()", "x = blinker.signal('a')"):
+        assert len(PY_RULES["events"].findall(src)) == 1, src

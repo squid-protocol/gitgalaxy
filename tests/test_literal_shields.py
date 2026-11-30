@@ -1,0 +1,366 @@
+"""Shield traps for `gitgalaxy/core/literal_shields.py`: each trap is a small snippet written from the language's OWN literal syntax,
+with the expected blanked output marked in place.
+
+A trap is the source with `⟦...⟧` around every stretch the shield must blank (literal delimiters, literal text, comments, the `#{`
+and `}` around an interpolation hole). Everything outside the brackets must come back unchanged: interpolation-hole code, operators
+(division, modulo, transpose, `foldl'`), and every line after an unterminated literal. The expected output is the source with the
+bracketed stretches replaced by spaces (newlines kept), so one string is both the input and the answer.
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from gitgalaxy.core import literal_shields as ls
+
+OPEN, CLOSE = "⟦", "⟧"
+
+
+def _split(trap: str) -> tuple[str, str]:
+    """(source, expected blanked output) from an annotated trap."""
+    src: list[str] = []
+    exp: list[str] = []
+    inside = False
+    for ch in trap:
+        if ch == OPEN:
+            inside = True
+        elif ch == CLOSE:
+            inside = False
+        else:
+            src.append(ch)
+            exp.append(" " if inside and ch not in "\n\r" else ch)
+    return "".join(src), "".join(exp)
+
+
+# language -> {trap id: annotated snippet}. Every language carries: escapes and an escaped delimiter, a multi-line or heredoc form, a
+# comment marker inside a string, a string marker inside a comment, the language's own ambiguity, interpolation holes kept as code
+# (where the language has them), and an unterminated literal that must stay on its line.
+TRAPS: dict[str, dict[str, str]] = {
+    "ruby": {
+        "escaped quote and comment marker in a string": 'x = ⟦"a \\" # b"⟧ + y ⟦# c "d"⟧',
+        "single quote escapes": "x = ⟦'it\\'s # not'⟧ if z",
+        "string marker in a comment": '⟦# don\'t "quote"⟧\ny = if_x',
+        "hole kept as code": 'puts ⟦"v=#{⟧x.size if y⟦} and #{⟧h[⟦"k"⟧]⟦}"⟧',
+        "squiggly heredoc, opener stays code": 'x = <<~EOS\n⟦  if a\n  "b" # c\nEOS⟧\ny = 1',
+        "raw heredoc has no holes": "x = <<~'EOS'\n⟦  #{if a}\nEOS⟧\ny = 1",
+        "two heredocs on one line": "f(<<~A, <<~B)\n⟦a if\nA⟧\n⟦b if\nB⟧\nz = 1",
+        "percent literals vs modulo": "x = ⟦%w[if else]⟧; y = a % b if c; z = ⟦%q(a (b) c)⟧; w = ⟦%Q(a #{⟧k⟦})⟧",
+        "regex vs division": "x = a / b / c; s =~ ⟦/if x # y/i⟧; puts ⟦/z/⟧; t = (a+b) / 2",
+        "symbol with quotes": 'm(⟦:"a b"⟧, :c) if d',
+        "=begin block": '⟦=begin\nif "x"\n=end⟧\ny = 1',
+        "char literal and ternary": 'a = ⟦?"⟧; b = c ? ⟦"d"⟧ : e',
+        "unterminated string stays on its line": 'x = ⟦"abc⟧\ny = if_z',
+    },
+    "crystal": {
+        "escaped quote and comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
+        "char literal": "c = ⟦'a'⟧; d = ⟦'\\''⟧; e = ⟦'\"'⟧; f = g if h",
+        "hole kept": 'puts ⟦"v=#{⟧x.size⟦}"⟧',
+        "percent literals": "x = ⟦%w(if a)⟧; y = ⟦%q(a (b) c)⟧; z = a % b",
+        "macro tag is code": "{% if flag?(:a) %}x{% end %}",
+        "regex vs division": "a / b / c; s =~ ⟦/if x/i⟧",
+        "dash heredoc": 'x = <<-EOS\n⟦ a "b"\n EOS⟧\ny = 1',
+        "symbol with quotes": 'm(⟦:"a b"⟧)',
+        "unterminated string": 'x = ⟦"abc⟧\ny = if_z',
+    },
+    "shell": {
+        "escaped quote, hole kept, comment marker in string": 'echo ⟦"a \\" # b $(⟧date +%s⟦)"⟧ ⟦# c "d"⟧',
+        "single quotes take no escape": "echo ⟦'a\\'⟧ b ⟦# c⟧",
+        "string marker in a comment": '⟦# it\'s "x"⟧\necho ok',
+        "hash is a comment only at a word start": "n=$# m=${#x} echo a#b ⟦'x'⟧",
+        "heredoc body, terminator is code": "cat <<EOF\n⟦hello if⟧\nEOF",
+        "unquoted heredoc keeps its holes": "cat <<EOF\n⟦v=${⟧x⟦} if⟧\nEOF\nz=1",
+        "quoted heredoc has no holes": "cat <<'EOF'\n⟦v=${x} if⟧\nEOF\nz=1",
+        "indented heredoc": "cat <<-EOF\n⟦\tif a⟧\n\tEOF\nz=1",
+        "ansi-c string and backslash outside": "echo ⟦$'a\\'b'⟧ it\\'s fine",
+        "here-string is an ordinary string": 'cat <<<⟦"if x"⟧',
+        "shift in arithmetic is not a heredoc": "x=$((1<<2)) ⟦'a'⟧",
+        "nested quotes in a hole": 'echo ⟦"a $(⟧f ⟦"b"⟧⟦) c"⟧',
+        "unterminated string": "echo ⟦'abc⟧\nfi",
+    },
+    "perl": {
+        "escaped quote, comment marker in a string": 'my $x = ⟦"a \\" # b"⟧; ⟦# c "d"⟧',
+        "single quote escapes": "my $x = ⟦'it\\'s'⟧;",
+        "quote-like operators": "my @a = ⟦qw(if else)⟧; my $s = ⟦q{a {b} c}⟧; my $t = ⟦qq[v=@{⟧[$x->if]⟦}]⟧;",
+        "substitution and transliteration": "$x =~ ⟦s/if/else/g⟧; $x =~ ⟦tr/a-z/A-Z/⟧; $x =~ ⟦y/a/b/⟧; $x =~ ⟦s{a}{b}e⟧;",
+        "hole kept as code": 'print ⟦"a @{⟧[$x->if]⟦} b ${⟧\\ f()⟦}"⟧;',
+        "plain ${name} is a variable": 'print ⟦"a ${name} b"⟧;',
+        "heredoc": "print <<EOT;\n⟦if $x\nEOT⟧\nprint 1;",
+        "quoted and tilde heredoc": "print <<'EOT';\n⟦a $b\nEOT⟧\nprint <<~EOT;\n⟦  a\n  EOT⟧\nprint 2;",
+        "division, defined-or, regex": "my $r = $a / $b / 2; my $v = $a // ⟦'x'⟧; $x =~ ⟦/if x/i⟧; split ⟦/,/⟧, $s;",
+        "hash keys and fat commas are not operators": "$h{s} = ⟦'y'⟧; my %o = (y => 1, q => 2, s => ⟦'z'⟧); $h{q}{y} = 1;",
+        "special variables are not quotes": "my $n = $#a; my $c = $#{$r}; local $; = 1; ⟦'x'⟧",
+        "pod": '⟦=pod\nit\'s "x"\n=cut⟧\nprint 1;',
+        "unterminated string": 'my $x = ⟦"abc;⟧\nprint 1;',
+    },
+    "r": {
+        "escaped quote, comment marker": 'x <- ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
+        "single quote escape and multi-line": "x <- ⟦'it\\'s'⟧; y <- ⟦\"a\nif b\"⟧",
+        "raw strings": 'x <- ⟦r"(a "q" \\ if)"⟧; y <- ⟦R"---[a ]" b]---"⟧',
+        "backtick name is not a string": '`a "b"` <- ⟦"c"⟧',
+        "string marker in a comment": "⟦# don't⟧\nf(x)",
+        "infix operator": "x %in% c(⟦\"a\"⟧, ⟦'b'⟧)",
+        "unterminated string": 'x <- ⟦"abc⟧\nfoo(y)',
+    },
+    "julia": {
+        "escaped quote, comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
+        "hole kept": 'y = ⟦"v=$(⟧f(x) if z⟦) and $⟧name⟦!"⟧',
+        "triple quoted": 'x = ⟦"""a "b"\nif c"""⟧',
+        "char literal vs adjoint": "a = ⟦'x'⟧; b = A'; c = ⟦'\\n'⟧; d = x' * y'; e = ⟦')'⟧",
+        "prefixed strings": 'r = ⟦r"a\\d+"⟧; b = ⟦b"if"⟧; m = ⟦md"""# t\nx"""⟧',
+        "nested block comment": '⟦#= a "b" #= c =# d =#⟧ x = 1',
+        "command literal": 'run(⟦`ls "x"`⟧)',
+        "unterminated string": 'x = ⟦"abc⟧\ny = if_z',
+    },
+    "lua": {
+        "escaped quote, comment marker": 'x = ⟦"a \\" -- b"⟧ ⟦-- c "d"⟧',
+        "single quote and line continuation": "x = ⟦'it\\'s'⟧; y = ⟦\"abc\\z\n   def\"⟧",
+        "long bracket string": 'x = ⟦[[a "b" -- c\nif]]⟧; y = ⟦[==[a ]] b]==]⟧',
+        "long comment": '⟦--[[ x "y"\n z ]]⟧ y = 1; ⟦--[==[ a ]] b ]==]⟧',
+        "a dash comment that is not long": '⟦--[ not long "x"⟧\nz = 1',
+        "length operator is not a literal": "local n = #t ⟦-- len⟧",
+        "unterminated string": 'x = ⟦"abc⟧\ny = 1',
+        "unterminated long bracket": "x = ⟦[[abc⟧\ny = 1",
+    },
+    "powershell": {
+        "backtick escape, comment marker": '$x = ⟦"a `" # b"⟧ ⟦# c "d"⟧',
+        "doubled quotes": '$x = ⟦\'it\'\'s\'⟧; $y = ⟦"say ""hi"""⟧',
+        "hole kept": '$x = ⟦"v=$(⟧Get-Item ⟦"p"⟧⟦) and $(⟧1+1⟦)"⟧',
+        "single-quote here-string": "$x = ⟦@'\nif 'q' `\n'@⟧\n$y = 1",
+        "expandable here-string keeps its hole": '$x = ⟦@"\na $(⟧1+1⟦)\n"@⟧\n$y = 1',
+        "block comment": '⟦<# x "y" #>⟧ $a = 1',
+        "hash is a comment only at a token start": "echo a#b ⟦'x'⟧",
+        "string marker in a comment": "⟦# it's⟧\nGet-X",
+        "unterminated string": '$x = ⟦"abc⟧\n$y = 1',
+    },
+    "elixir": {
+        "escaped quote, comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
+        "hole kept": 'y = ⟦"v=#{⟧x⟦} #{⟧f(⟦"b"⟧)⟦}"⟧',
+        "heredoc": '@doc ⟦"""\n  a "b" if\n  """⟧\ndef f, do: 1',
+        "sigils": 'a = ⟦~r/if x/i⟧; b = ⟦~s(a "b" #{⟧x⟦})⟧; c = ⟦~S(a #{x})⟧; d = ⟦~w[a b]a⟧',
+        "charlist and character literals": "a = ⟦'a'⟧; b = ⟦?\"⟧ + ⟦?a⟧; c = ⟦?\\n⟧; d = empty?(x)",
+        "quoted atom and plain atom": 'm(⟦:"a b"⟧, :ok, ⟦"k"⟧: 1)',
+        "string marker in a comment": '⟦# it\'s "x"⟧\nf(x)',
+        "unterminated string": 'x = ⟦"abc⟧\ny = 1',
+    },
+    "erlang": {
+        "escaped quote, comment marker": 'X = ⟦"a \\" % b"⟧. ⟦% c "d"⟧',
+        "character literals": 'X = ⟦$"⟧, Y = ⟦$%⟧, Z = ⟦$\\n⟧, W = ⟦"s"⟧.',
+        "quoted atom is not a string": "X = 'a%b', Y = ⟦\"s\"⟧, 'my atom'(1).",
+        "string marker in a comment": '⟦% it\'s "x"⟧\nf().',
+        "multi-line string": 'X = ⟦"a\nif b"⟧.',
+        "unterminated string": 'X = ⟦"abc⟧\nf().',
+    },
+    "haskell": {
+        "escaped quote, comment marker": 'x = ⟦"a \\" -- b"⟧ ⟦-- c⟧',
+        "string gap": 'x = ⟦"abc\\\n   \\def"⟧\ny = 1',
+        "character literals vs primes": "c = ⟦'a'⟧; d = ⟦'\\''⟧; e = ⟦'\"'⟧\nf' x = foldl' g x'",
+        "promoted constructor is not a char": "type T = 'Just Int",
+        "block comments nest": '⟦{- a "b" {- n -} c -}⟧ x = 1',
+        "operators that start with dashes": "a --> b; c |-- d ⟦-- real comment⟧",
+        "a pragma is code (the decorators rule reads it)": "{-# LANGUAGE X #-}\n⟦-- c⟧\nmodule M where",
+        "a pragma with a string": '{-# DEPRECATED f ⟦"use g"⟧ #-}\nf = 1',
+        "unterminated string": 'x = ⟦"abc⟧\ny = 1',
+    },
+    "ocaml": {
+        "escaped quote, comment marker": 'let s = ⟦"a \\" (* b"⟧ in x',
+        "a string inside a comment hides its closer": '⟦(* a "*)" b *)⟧ let x = 1',
+        "nested comment": "⟦(* a (* b *) c *)⟧ let x = 1",
+        "char literals vs type variables": "let c = ⟦'a'⟧ and d = ⟦'\\n'⟧ and e = ⟦'\"'⟧ in\ntype 'a t = 'a list\nlet f (x : 'a) = x",
+        "quoted strings": 'let a = ⟦{|a "b" |}⟧ and b = ⟦{id|a |} b|id}⟧ in x',
+        "multi-line string": 'let s = ⟦"a\\\n  b"⟧ in x',
+        "unterminated string": 'let s = ⟦"abc⟧\nlet x = 1',
+        "unterminated comment": "⟦(* abc⟧\nlet x = 1",
+    },
+    "fsharp": {
+        "escaped quote, comment marker": 'let s = ⟦"a \\" // b"⟧ ⟦// c⟧',
+        "verbatim and triple-quoted": 'let a = ⟦@"a\\ "" b"⟧ and b = ⟦"""a "b" """⟧',
+        "interpolated string keeps its hole": 'let s = ⟦$"v={⟧x⟦} and {{lit}}"⟧ in y',
+        "char literal vs type parameter": "let c = ⟦'a'⟧\nlet f (x: 'a) = x'",
+        "block comment and the (*) operator": 'let m = (*)\n⟦(* a "b" *)⟧ let x = 1',
+        "doc comment": "⟦/// it's⟧\nlet x = 1",
+        "unterminated string": 'let s = ⟦"abc⟧\nlet x = 1',
+    },
+    "scheme": {
+        "escaped quote, comment marker": '(define s ⟦"a \\" ; b"⟧) ⟦; c "d"⟧',
+        "character literals": '(list ⟦#\\a⟧ ⟦#\\"⟧ ⟦#\\;⟧ ⟦#\\space⟧ ⟦"s"⟧)',
+        "block comment": '⟦#| a "b" #| n |# |#⟧ (x)',
+        "bar symbol is not a string": '(quote |a "b"|) ⟦"s"⟧',
+        "quote mark is not a delimiter": "(f 'x '(a) ⟦\"s\"⟧ `(b ,c))",
+        "multi-line string": '(define s ⟦"a\nif b"⟧)',
+        "booleans": '(if #t #f ⟦"s"⟧)',
+        "unterminated string": '(define s ⟦"abc⟧\n(f)',
+    },
+    "matlab": {
+        "doubled quote, comment marker": "x = ⟦'it''s % not'⟧; ⟦% c \"d\" 'e'⟧",
+        "transpose vs string": "y = a'; z = a.' * b'; w = [a' ⟦'str'⟧]; v = (a + b)'; u = ⟦'q'⟧",
+        "double-quoted string": 's = ⟦"a ""b"" %"⟧;',
+        "block comment": "⟦%{\nif x 'y'\n%}⟧\nz = 1",
+        "ellipsis continues a line as a comment": "x = [1 ⟦... it's⟧\n 2];",
+        "format string": "fprintf(⟦'%d %s\\n'⟧, x)",
+        "unterminated string": "x = ⟦'abc⟧\ny = 1",
+    },
+    "nim": {
+        "escaped quote, comment marker": 'let s = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
+        "raw and generalized raw": 'let a = ⟦r"a\\"⟧; let b = ⟦r"a ""b"""⟧; let c = ⟦re"a\\d"⟧',
+        "triple quoted": 'let s = ⟦"""a "b"\nif c"""⟧',
+        "character literal vs number suffix": "let c = ⟦'a'⟧; let d = ⟦'\\n'⟧; let n = 1'u8 + 0xFF'i64",
+        "block and doc comments nest": '⟦#[ a "b" #[ n ]# ]#⟧ let x = 1\n⟦## it\'s⟧',
+        "interpolated string keeps its hole": 'echo ⟦fmt"v={⟧x if y⟦}"⟧',
+        "unterminated string": 'let s = ⟦"abc⟧\nlet y = 1',
+    },
+    "tcl": {
+        "escaped quote and hash in a string": 'puts ⟦"a \\" # b"⟧',
+        "comment only at a command start": 'puts a # b\nset x 1; ⟦# c "d"⟧\n⟦# e⟧',
+        "command substitution hole kept": 'puts ⟦"v=[⟧string length $x⟦] if"⟧',
+        "quote inside a word is a character": 'set x a"b c"d',
+        "braces are code": 'if {$x} { puts ⟦"y"⟧ }',
+        "multi-line quoted word": 'puts ⟦"a\nif b"⟧',
+        "string marker in a comment": '⟦# it\'s "x"⟧\nputs 1',
+        "unterminated quote is left as code": 'puts "abc\nputs 1',
+        "a close not at a word boundary is not a close": 'puts "a"b\nputs ⟦"c"⟧',
+    },
+}
+
+
+def _cases() -> list[tuple[str, str, str]]:
+    return [(lang, name, trap) for lang, traps in TRAPS.items() for name, trap in traps.items()]
+
+
+@pytest.mark.parametrize(("lang", "name", "trap"), _cases(), ids=[f"{lang}-{name}" for lang, name, _ in _cases()])
+def test_shield_trap(lang: str, name: str, trap: str) -> None:  # noqa: ARG001
+    src, expected = _split(trap)
+    assert ls.shield_literals(src, lang) == expected
+
+
+def test_every_spec_has_traps_for_the_required_cases() -> None:
+    assert set(TRAPS) == set(ls.SPECS)
+    for lang, traps in TRAPS.items():
+        assert len(traps) >= 6, lang
+        joined = " ".join(traps)
+        assert "unterminated" in joined, lang
+        assert re.search(r"comment", joined), lang
+
+
+def test_shield_keeps_length_and_newlines() -> None:
+    for lang, name, trap in _cases():
+        src, _ = _split(trap)
+        out = ls.shield_literals(src, lang)
+        assert len(out) == len(src), (lang, name)
+        assert [i for i, c in enumerate(src) if c == "\n"] == [i for i, c in enumerate(out) if c == "\n"], (lang, name)
+
+
+def test_a_language_with_no_spec_is_returned_unchanged() -> None:
+    assert ls.shield_literals('x = "a"', "cobol") == 'x = "a"'
+    assert ls.literal_mask('x = "a"', "cobol") is None
+
+
+def test_unterminated_literals_never_cascade() -> None:
+    """A stray opener ends at its own line: the lines after it come back untouched, whatever the language."""
+    tails = {
+        "ruby": 'x = "abc',
+        "shell": "echo 'abc",
+        "perl": 'my $x = "abc',
+        "julia": 'x = "abc',
+        "lua": "x = [[abc",
+        "elixir": 'x = "abc',
+        "haskell": 'x = "abc',
+    }
+    for lang, head in tails.items():
+        src = head + "\nif x then y end\nwhile z do w end\n"
+        out = ls.shield_literals(src, lang)
+        assert out.split("\n", 1)[1] == src.split("\n", 1)[1], lang
+
+
+# --- the shield inside the engine: the `outside_literals` default for the batch-1 languages ---------------------------------
+
+from gitgalaxy.core.detector import StructuralExtractor  # noqa: E402
+from gitgalaxy.core.prism import Prism  # noqa: E402
+from gitgalaxy.standards import string_evidence as se  # noqa: E402
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS  # noqa: E402
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
+
+_PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+# lang -> (a `branch` keyword inside a string, the same keyword as code)
+_BRANCH: dict[str, tuple[str, str]] = {
+    "ruby": ('s = "if x then y end"\n', "if x\n  y\nend\n"),
+    "shell": ('echo "if x; then y; fi"\n', 'if [ -n "$x" ]; then\n  y\nfi\n'),
+    "perl": ('my $s = "if (x) { y }";\n', "if ($x) {\n  y();\n}\n"),
+    "r": ('s <- "if (x) y"\n', "if (x) {\n  y()\n}\n"),
+    "julia": ('s = "if x y end"\n', "if x\n  y\nend\n"),
+    "lua": ('local s = "if x then y end"\n', "if x then\n  y()\nend\n"),
+    "powershell": ('$s = "if (x) { y }"\n', "if ($x) {\n  y\n}\n"),
+    "elixir": ('s = "if x do y end"\n', "if x do\n  y\nend\n"),
+    "erlang": ('S = "case X of a -> b end".\n', "f(X) ->\n  case X of\n    a -> b\n  end.\n"),
+    "haskell": ('s = "if x then y else z"\n', "f x = if x then y else z\n"),
+    "ocaml": ('let s = "if x then y else z"\n', "let f x = if x then y else z\n"),
+    "fsharp": ('let s = "if x then y else z"\n', "let f x = if x then y else z\n"),
+    "scheme": ('(define s "(if x y z)")\n', "(define (f x) (if x y z))\n"),
+    "matlab": ("s = 'if x, y, end';\n", "if x\n  y\nend\n"),
+}
+
+
+def _branch_hits(lang: str, src: str) -> int:
+    ref = _PRISM.split_streams(src, lang)
+    res = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(
+        code_stream=ref["code_stream"], comment_stream=ref["comment_stream"], raw_content=src
+    )
+    return int((res.get("equations") or {}).get("branch", 0))
+
+
+def test_the_batch_one_languages_are_the_ones_with_a_verified_shield() -> None:
+    assert set(_BRANCH) == set(se.LITERAL_SHIELD_LANGS)
+    assert se.LITERAL_SHIELD_LANGS <= se.STRING_MASKED_LANGS
+    assert se.LITERAL_SHIELD_LANGS <= set(ls.SPECS)
+
+
+def test_nim_crystal_and_tcl_are_held_back() -> None:
+    """Specced and trapped, but not shipped: weak oracle (nim, crystal) / ambiguous braced words (tcl)."""
+    for lang in ("nim", "crystal", "tcl"):
+        assert lang in ls.SPECS
+        assert lang not in se.LITERAL_SHIELD_LANGS
+        assert lang not in se.STRING_MASKED_LANGS
+
+
+@pytest.mark.parametrize("lang", sorted(_BRANCH))
+def test_a_keyword_in_a_string_does_not_count_but_the_same_keyword_in_code_does(lang: str) -> None:
+    in_string, in_code = _BRANCH[lang]
+    assert _branch_hits(lang, in_string) == 0
+    assert _branch_hits(lang, in_code) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "src"),
+    [
+        ("haskell", "f' x = foldl' g x\ng y = if y then 1 else 2\n"),  # primes are not char literals
+        ("ocaml", "type 'a t = 'a list\nlet f x = if x then 1 else 2\n"),  # type variables are not char literals
+        ("matlab", "y = a';\nif y\n  z\nend\n"),  # a transpose is not a string
+        ("julia", "y = A'\nif y\n  z\nend\n"),  # an adjoint is not a char
+        ("scheme", "(define x '(1 2))\n(define (f x) (if x 1 2))\n"),  # a quote mark is not a string
+        ("lua", "local n = #t\nif n then\n  y()\nend\n"),  # the length operator is not a comment or a string
+        ("shell", "n=$#\nif [ $n ]; then\n  y\nfi\n"),  # `$#` is not a comment
+        ("ruby", "x = a % b\nif x\n  y\nend\n"),  # modulo is not `%w`
+    ],
+)
+def test_the_ambiguous_character_does_not_hide_the_code_after_it(lang: str, src: str) -> None:
+    assert _branch_hits(lang, src) >= 1
+
+
+@pytest.mark.parametrize("lang", sorted(set(_BRANCH) - {"perl"}))  # perl's `branch` has its own `perl_literals` filter
+def test_a_shield_that_blanks_nothing_lets_the_string_keyword_count(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The blank-nothing mutant: with the shield replaced by the identity the in-string keyword counts again, so the
+    zero above is the shield's doing (ocaml, f# and nim declared a python-shaped `branch` filter of their own before)."""
+    in_string, _ = _BRANCH[lang]
+    monkeypatch.setattr(ls, "shield_literals", lambda code, _lang: code)
+    assert _branch_hits(lang, in_string) >= 1
+
+
+def test_the_shielded_copy_is_built_once_per_file_segment(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    real = ls.shield_literals
+    monkeypatch.setattr(ls, "shield_literals", lambda code, lang: calls.append(lang) or real(code, lang))
+    src = 'if a\n  s = "x"\nend\nwhile b\n  t = "y if z"\nend\n'
+    _branch_hits("ruby", src)
+    assert calls == ["ruby"]

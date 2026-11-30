@@ -66560,7 +66560,8 @@
           "is_valid",
           "get_instance_id",
           "ptr",
-          "unref"
+          "unref",
+          "ref"
         ],
         "reference@191": [
           "ref"

@@ -335,7 +335,7 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         # Coordinating cascade layers and containment.
         "sync_locks": None,
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locks on data mutation.
         "immutability_locks": re.compile(r"!important\b|\bconstant\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)

@@ -19,24 +19,22 @@ fails an entry with no reason and an entry naming a family or rule that does not
 from __future__ import annotations
 
 # Families whose rules never see a code stream keyword equation: they read the comment surface
-# (doc, ownership, spec_exposure), a security string
+# (doc), a security string
 # (hardcoded_secrets), a unit boundary rather than a count (calls_out, args, func_start,
-# class_start, structural_boundaries) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
-# tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `dead_code`,
-# `planned_debt` and `fragile_debt` are NOT here (#9640): they are comment-stream families, but
+# class_start) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
+# tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `structural_boundaries`
+# (a keyword tally: `def`, `from`, `with` in a string is prose), `dead_code`,
+# `planned_debt`, `fragile_debt`, `ownership` and `spec_exposure` are NOT here (#9640): they are comment-stream families, but
 # `coding_analysis` also runs their rules over the code stream, where a marker inside a string literal
-# (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc`, `ownership` and
-# `spec_exposure` stay exempt until measured (their comment surface also carries python docstrings).
+# (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc` stays
+# exempt until measured (its comment surface also carries python docstrings).
 STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
     {
         "doc",
-        "ownership",
-        "spec_exposure",
         "calls_out",
         "args",
         "func_start",
         "class_start",
-        "structural_boundaries",
         "hardcoded_secrets",
         "lit_code_blocks",
         "lit_diagrams",
@@ -49,18 +47,33 @@ STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
 # reads the unmasked stream (the base-schema `hardcoded_secrets` family is exempt above for the same reason).
 STRING_MASK_EXEMPT_PREFIXES: tuple[str, ...] = ("sec_",)
 
+# Languages with their OWN verified literal spec in `core/literal_shields.py` (batch 1, 2026-11-29): each one
+# passed the bar in `docs/agents/literal-shield-validation.md` (shield traps from the language's own spec,
+# >= 99.5% byte agreement with tree-sitter on the pinned corpus, no cascade, blank-nothing mutant, decoy G6a
+# flip, one build per file segment). A language is added here only with that evidence.
+LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
+    {
+        "elixir", "erlang", "fsharp", "haskell", "julia", "lua", "matlab", "ocaml",
+        "perl", "powershell", "r", "ruby", "scheme", "shell",
+    }
+)  # fmt: skip
+# HELD BACK (owner 2026-11-29; their specs and traps stay in `core/literal_shields.py`): nim and crystal, because
+# tree-sitter fails on 25 of 30 and 18 of 30 corpus files so the oracle is weak; tcl, because a braced word is code or
+# data and a lexer can not tell which. See docs/agents/literal-shield-validation.md.
+
 # The languages whose literal shield is verified for a family-wide default: the brace-sliced
-# languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax) and
-# python (`_build_indentation_safe_stream` is python-shaped). Any other language keeps its own
-# `_scope_filters` (or none): the python-shaped shield reads a lisp `'x`, a lua `#t`, an Ada
+# languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax), python
+# (`_build_indentation_safe_stream` is python-shaped) and `LITERAL_SHIELD_LANGS`. Any other language keeps
+# its own `_scope_filters` (or none): the python-shaped shield reads a lisp `'x`, a lua `#t`, an Ada
 # `'Length` or a shell `#` as a literal, so it cannot be a default there.
-STRING_MASKED_LANGS: frozenset[str] = frozenset(
+_BRACE_AND_PYTHON_LANGS: frozenset[str] = frozenset(
     {
         "python",
         "apex", "c", "cpp", "csharp", "dart", "go", "groovy", "java", "javascript", "kotlin",
         "objective-c", "php", "rust", "scala", "solidity", "swift", "typescript", "zig",
     }
 )  # fmt: skip
+STRING_MASKED_LANGS: frozenset[str] = _BRACE_AND_PYTHON_LANGS | LITERAL_SHIELD_LANGS
 
 # family -> reason (the string evidence the count needs). Empty on purpose: the filter drops a match
 # only when its FIRST non-blank character is inside a literal, so a rule that reads a string
@@ -90,6 +103,33 @@ READS_STRINGS_RULES: dict[tuple[str, str], str] = {
         "regex_execution",
     ): 'a `"..."\\.r` regex is a string literal followed by `.r`; the match begins at the quote',
     ("typescript", "ui_framework"): "the `'use client'` / `'use server'` directive is a string literal",
+    ("elixir", "regex_execution"): "the `~r/.../` sigil is the regex literal; the match begins at the `~r`",
+    (
+        "julia",
+        "high_risk_execution",
+    ): "a backtick command literal `cmd` IS the process execution; the match begins at the backtick",
+    (
+        "perl",
+        "high_risk_execution",
+    ): "`qx(...)` and a backtick command literal ARE the process execution; the match begins at the literal",
+    (
+        "perl",
+        "ipc_rpc_bridges",
+    ): "`qx(...)` and a backtick command literal are the process call; the match begins at the literal",
+    (
+        "perl",
+        "ownership",
+    ): "the `=head1 AUTHOR` pod block is where perl authorship lives; the shield blanks pod, which is not a comment-stream line",
+    (
+        "perl",
+        "regex_execution",
+    ): "`qr//`, `m//`, `s///`, `tr///` are regex literals; the match begins at the operator word",
+    (
+        "ruby",
+        "high_risk_execution",
+    ): "a backtick command literal `cmd` and `%x[...]` ARE the process execution; the match begins at the literal",
+    ("ruby", "ipc_rpc_bridges"): "the `%x{...}` command literal is the process call; the match begins at the literal",
+    ("ruby", "regex_execution"): "a `%r(...)` regex literal is the evidence; the match begins at the `%r`",
 }
 
 

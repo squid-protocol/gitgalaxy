@@ -2653,7 +2653,7 @@
       "julia/dataframes_jl/abstractdataframe_sort.jl": 1,
       "julia/dataframes_jl/abstractdataframe_subset.jl": 2,
       "julia/dataframes_jl/abstractdataframe_unique.jl": 6,
-      "julia/dataframes_jl/dataframe_dataframe.jl": 5,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 3,
       "julia/dataframes_jl/dataframe_insertion.jl": 7,
       "julia/dataframes_jl/dataframerow_dataframerow.jl": 0,
       "julia/dataframes_jl/dataframerow_show.jl": 0,
@@ -2829,7 +2829,7 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 11,
-      "lua/cosmopolitan/api.lua": 53,
+      "lua/cosmopolitan/api.lua": 51,
       "lua/cosmopolitan/attrib.lua": 0,
       "lua/cosmopolitan/big.lua": 0,
       "lua/cosmopolitan/binarytrees.lua": 0,
@@ -2845,7 +2845,7 @@
       "lua/cosmopolitan/crashreport.lua": 0,
       "lua/cosmopolitan/cstack.lua": 0,
       "lua/cosmopolitan/db.lua": 3,
-      "lua/cosmopolitan/errors.lua": 9,
+      "lua/cosmopolitan/errors.lua": 6,
       "lua/cosmopolitan/events.lua": 3,
       "lua/cosmopolitan/fetch.lua": 0,
       "lua/cosmopolitan/files.lua": 11,
@@ -2858,7 +2858,7 @@
       "lua/cosmopolitan/hitcounter.lua": 0,
       "lua/cosmopolitan/literals.lua": 0,
       "lua/cosmopolitan/locals.lua": 15,
-      "lua/cosmopolitan/main.lua": 1,
+      "lua/cosmopolitan/main.lua": 0,
       "lua/cosmopolitan/math.lua": 0,
       "lua/cosmopolitan/maxmind.lua": 0,
       "lua/cosmopolitan/mymodule.lua": 0,
@@ -3205,7 +3205,7 @@
       "ocaml/janestreet_base/applicative_intf.ml": 0,
       "ocaml/janestreet_base/array.ml": 0,
       "ocaml/janestreet_base/array.mli": 0,
-      "ocaml/janestreet_base/array0.ml": 1,
+      "ocaml/janestreet_base/array0.ml": 0,
       "ocaml/janestreet_base/array0.mli": 0,
       "ocaml/janestreet_base/array_intf.ml": 0,
       "ocaml/janestreet_base/array_permute.ml": 0,
@@ -3246,29 +3246,29 @@
       "perl/bugzilla/Requirements.pm": 1
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 234,
+      "perl/exiftool/ExifTool.pm": 199,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 205
+      "perl/exiftool/exiftool": 117
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": 8,
+      "perl/mojo/IOLoop.pm": 5,
       "perl/mojo/Makefile.PL": 0,
-      "perl/mojo/Promise.pm": 5,
+      "perl/mojo/Promise.pm": 3,
       "perl/mojo/Template.pm": 1,
-      "perl/mojo/WebSocket.pm": 5
+      "perl/mojo/WebSocket.pm": 4
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 9,
+      "perl/spamassassin/AsyncLoop.pm": 3,
       "perl/spamassassin/Bayes.pm": 0,
       "perl/spamassassin/HTML.pm": 2,
       "perl/spamassassin/Makefile.PL": 14,
-      "perl/spamassassin/Message.pm": 12,
-      "perl/spamassassin/Parser.pm": 13,
-      "perl/spamassassin/PerMsgStatus.pm": 31,
-      "perl/spamassassin/SpamAssassin.pm": 19
+      "perl/spamassassin/Message.pm": 9,
+      "perl/spamassassin/Parser.pm": 12,
+      "perl/spamassassin/PerMsgStatus.pm": 26,
+      "perl/spamassassin/SpamAssassin.pm": 12
     },
     "php": {
       "php/SOURCES.md": 0
@@ -3445,8 +3445,6 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,

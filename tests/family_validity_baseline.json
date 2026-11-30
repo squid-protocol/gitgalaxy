@@ -12495,7 +12495,7 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "leak",
+    "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "verifyZeroInteractions",
     "protocol": "SOP-001-v1",

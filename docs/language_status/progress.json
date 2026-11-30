@@ -1,5 +1,5 @@
 {
- "commit": "ee75b0825",
+ "commit": "47ec50b35",
  "components": {
   "capabilities": {
    "groups": [
@@ -641,17 +641,17 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 330,
+     "equivalent": 341,
      "l5": 0,
      "measured": 10,
-     "mutants": 6236,
+     "mutants": 6212,
      "programs": 10,
      "raw_pct": 86.1,
      "ready": 0,
-     "sampled": 6236,
+     "sampled": 6212,
      "sampled_pct": 100.0,
      "survived": 773,
-     "unreachable": 70
+     "unreachable": 68
     },
     "cics-banking-sample-application-cbsa": {
      "caught": 3775,
@@ -763,17 +763,17 @@
     "closed": 6,
     "closed_caught": 1453,
     "closed_survived": 1100,
-    "equivalent": 7261,
+    "equivalent": 7272,
     "l5": 6,
     "measured": 75,
-    "mutants": 98764,
+    "mutants": 98740,
     "programs": 158,
     "raw_pct": 47.9,
     "ready": 0,
-    "sampled": 42020,
+    "sampled": 41996,
     "sampled_pct": 42.5,
     "survived": 20528,
-    "unreachable": 1459
+    "unreachable": 1457
    }
   },
   "mutation": {
@@ -1089,7 +1089,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-30T07:48:38Z",
+  "as_of": "2026-11-30T07:52:04Z",
   "core": {
    "closed": 267,
    "open": 14,

@@ -30,9 +30,11 @@ def test_the_report_runs_both_tools_and_stays_red_when_either_finds_a_tight_cap(
     assert "steps.literal.outcome" in last["if"] and "steps.gate.outcome" in last["if"] and "exit 1" in last["run"]
 
 
-def test_the_report_runs_weekly_and_by_hand_and_main_watch_opens_an_issue_when_it_is_red():
+def test_the_report_runs_daily_and_by_hand_and_main_watch_opens_an_issue_when_it_is_red():
     doc = _doc("ci-cap-report.yml")
     assert doc["name"] == "CI cap report" and set(_on(doc)) == {"schedule", "workflow_dispatch"}
+    # daily: its one weekly slot (2026-11-24) was dropped by GitHub's scheduler and the report never ran
+    assert [s["cron"].split()[2:] for s in _on(doc)["schedule"]] == [["*", "*", "*"]]
     assert "CI cap report" in _on(_doc("main-watch.yml"))["workflow_run"]["workflows"]
 
 

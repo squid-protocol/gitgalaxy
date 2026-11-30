@@ -1,6 +1,10 @@
-"""#7155 part 2: each canary-control job's `if:` cron string must match an `on.schedule` entry, or the job never runs."""
+"""#7155 part 2: canary-control runs on one daily schedule line, and no job waits on a particular cron string.
 
-import re
+It used to be two Sunday lines (`open` at 03:17, `results` at 15:17 UTC) with each job gated on its own line. GitHub
+starts this repo's schedules ~8 h late and drops some, and in Nov 2026 only one of the two fired each week, so no pair was
+ever settled. `canary_control.py tick` now picks the action from the PRs' state, so a late or dropped day costs a day.
+"""
+
 from pathlib import Path
 
 import yaml
@@ -12,41 +16,24 @@ def _doc() -> dict:
     return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
 
 
-def _crons(doc: dict) -> list[str]:
-    on = doc.get(True) or doc.get("on")
-    return [s["cron"] for s in on["schedule"]]
+def test_one_daily_schedule_line():
+    on = _doc().get(True) or _doc().get("on")
+    crons = [s["cron"] for s in on["schedule"]]
+    assert len(crons) == 1
+    assert crons[0].split()[2:] == ["*", "*", "*"], "daily: a weekly line that GitHub drops loses the whole week"
 
 
-def _job_crons(doc: dict) -> dict[str, list[str]]:
-    return {
-        name: re.findall(r"github\.event\.schedule == '([^']+)'", job.get("if", ""))
-        for name, job in doc["jobs"].items()
-    }
+def test_no_job_waits_on_a_cron_string():
+    for name, job in _doc()["jobs"].items():
+        assert "github.event.schedule" not in str(job.get("if", "")), (
+            f"job {name} is stranded if its cron line is dropped"
+        )
 
 
-def test_every_schedule_entry_is_claimed_by_exactly_one_job():
+def test_a_scheduled_run_ticks_and_a_hand_run_can_still_open_or_settle():
     doc = _doc()
-    claimed = [c for crons in _job_crons(doc).values() for c in crons]
-    assert sorted(claimed) == sorted(_crons(doc))
-
-
-def test_every_job_cron_is_a_real_schedule_entry():
-    doc = _doc()
-    for name, crons in _job_crons(doc).items():
-        assert crons, f"job {name} has no schedule condition"
-        assert set(crons) <= set(_crons(doc)), f"job {name} waits on a cron that is not scheduled"
-
-
-def _minutes_into_the_week(cron: str) -> int:
-    minute, hour, _dom, _mon, dow = cron.split()
-    return int(dow) * 1440 + int(hour) * 60 + int(minute)
-
-
-def test_results_run_after_open_not_before():
-    doc = _doc()
-    jobs = _job_crons(doc)
-    opened = _minutes_into_the_week(jobs["open"][0])
-    settled = _minutes_into_the_week(jobs["results"][0])
-    assert settled > opened
-    # the control PR's gates need time to finish; the tool counts a check pending past 24 h as a miss
-    assert settled - opened >= 6 * 60
+    choice = doc.get(True, doc.get("on"))["workflow_dispatch"]["inputs"]["action"]
+    assert set(choice["options"]) == {"tick", "open", "results"} and choice["default"] == "tick"
+    step = doc["jobs"]["control"]["steps"][-1]
+    assert step["env"]["ACTION"] == "${{ inputs.action || 'tick' }}"
+    assert "canary_control.py tick" in step["run"] and "canary_control.py results" in step["run"]

@@ -9,6 +9,8 @@ engine misses (strict, with an issue URL) and owner questions.
 from __future__ import annotations
 
 import ast
+import re
+import sys
 import textwrap
 
 import pytest
@@ -1909,6 +1911,11 @@ def test_case_set_shape(fam):
 
 @pytest.mark.parametrize("fam,cid,k,code", _params(False))
 def test_snippet_parses(fam, cid, k, code):
+    # PEP 695 syntax (def f[T], class C[T], type X = ...) parses only on 3.12+; the floor is 3.11.
+    if sys.version_info < (3, 12) and re.search(
+        r"^\s*(?:(?:async\s+)?def|class)\s+\w+\[|^\s*type\s+\w+\s*[\[=]", code, re.M
+    ):
+        pytest.skip("PEP 695 syntax needs Python 3.12+")
     ast.parse(code)
 
 

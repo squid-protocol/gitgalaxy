@@ -1235,7 +1235,7 @@ COLS = {
 WIDTH = 1290
 COL_W = 150
 ROW_PLAIN, ROW_KW, ROW_AK = 38, 52, 64  # a row grows only when it carries a keyword bar or an answer-key bar
-TOP = 58
+TOP = 72  # two legend rows (chips + Answer key bar at y=40, the explanatory line at y=56) sit above the first row
 
 
 def _chips(x: int, y: int, s: Stat) -> list[str]:
@@ -1335,6 +1335,12 @@ def _cell_art(name: str, y: int, s: Stat | None) -> list[str]:
     return out
 
 
+LEGEND_NOTE = (
+    "p = precision, r = recall. Keywords: every family the language has a rule for; blue = measured against a parser, "
+    "high to low; grey = only a decoy test; empty = not tested yet."
+)
+
+
 def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes: dict[str, dict] | None = None) -> str:
     notes = notes or {}
     heights = [_row_height(lang, stats) for lang in rows]
@@ -1382,8 +1388,8 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
         out.append(f'<text x="{lx + 17}" y="40" font-size="10.5" fill="#c9d1d9">{lbl}</text>')
         lx += 100
     out.append(
-        f'<text x="{lx + 10}" y="40" font-size="10.5" fill="{GREY}">p = precision, r = recall. Keywords: every family the language has a rule for; blue = measured against a parser, high to low; grey = only a decoy test; empty = not tested yet.</text>'
-    )
+        f'<text x="8" y="56" font-size="10.5" fill="{GREY}">{LEGEND_NOTE}</text>'
+    )  # own row: too long to share y=40
     tx = 975
     out.append(f'<text x="{tx}" y="40" font-size="10.5" fill="{GREY}">Answer key bar:</text>')
     tx += 92

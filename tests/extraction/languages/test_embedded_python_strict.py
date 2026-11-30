@@ -100,7 +100,7 @@ _EMBEDDED_PYTHON_SIMPLE_CASES = [
     ("branch", "match data:", "matchable"),
     ("branch", "case 1:", "_case"),
     ("branch", "for i in range(10):", "foraging"),
-    # 2822 corollary 1: try/finally are safety's
+    # 2822 corollary 1: `try` is safety's; `finally:` is cleanup's (#9625)
     ("branch", "elif x:", "try:"),
     ("structural_boundaries", "with open(f) as fh:", "finally:"),  # 2833: with is resource scope, not a branch
     ("short_circuit", "a and b", "random"),
@@ -516,3 +516,9 @@ def test_embedded_python_declaration_decorators_are_not_reflection(decorator):
 
 def test_embedded_python_viper_emitter_still_reflection():
     assert EP_RULES["reflection_metaprogramming"].search("@micropython.viper\ndef f(): pass")
+
+
+def test_embedded_python_finally_is_cleanup_not_safety_9625():
+    src = "try:\n    w()\nfinally:\n    d()"
+    assert len(EP_RULES["safety"].findall(src)) == 1
+    assert EP_RULES["cleanup"].search(src)

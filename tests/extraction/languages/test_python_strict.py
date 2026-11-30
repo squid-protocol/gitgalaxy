@@ -758,3 +758,21 @@ def test_python_io_ignores_input_lookalikes_9621(src):
 
 def test_python_debug_prints_still_matches_input_9621():
     assert PY_RULES["debug_prints"].search("input('x')")
+
+
+@pytest.mark.parametrize(
+    "src, safety_hits",
+    [
+        ("try:\n    work()\nfinally:\n    done()", 1),
+        ("try:\n    work()\nexcept ValueError:\n    g()\nfinally:\n    done()", 2),
+        ("try:\n    work()\nfinally: done()", 1),
+        ("try:\n    a()\nfinally:\n    try:\n        b()\n    except KeyError:\n        pass", 3),
+        ("finally_count = 1", 0),
+    ],
+)
+def test_python_finally_is_not_a_safety_site_9625(src, safety_hits):
+    assert len(PY_RULES["safety"].findall(src)) == safety_hits
+
+
+def test_python_finally_stays_a_cleanup_site_9625():
+    assert PY_RULES["cleanup"].search("try:\n    w()\nfinally:\n    d()")

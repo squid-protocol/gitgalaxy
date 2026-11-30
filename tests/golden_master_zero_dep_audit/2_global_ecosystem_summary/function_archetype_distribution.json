@@ -8,7 +8,7 @@
     "C Struct Operations": "0.1% (86)",
     "Callbacks & Closures": "2.0% (1219)",
     "Compute Cores": "10.1% (6285)",
-    "Defensive Guards": "8.5% (5285)",
+    "Defensive Guards": "8.5% (5284)",
     "Encapsulated Accessors": "4.5% (2797)",
     "Generic / Templated Code": "5.7% (3516)",
     "I/O & Config Routines": "14.9% (9240)",
@@ -16,7 +16,7 @@
     "Many-Argument Workhorses": "6.4% (3971)",
     "Parameter Forwarders": "12.8% (7950)",
     "State Mutators": "8.5% (5279)",
-    "Stateful Encapsulated Methods": "4.1% (2572)",
+    "Stateful Encapsulated Methods": "4.1% (2573)",
     "Type Conversions": "3.0% (1892)"
   }
 }

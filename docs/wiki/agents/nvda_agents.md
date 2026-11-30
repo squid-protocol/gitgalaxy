@@ -15,7 +15,7 @@ You are operating within the `nvda` repository, the core codebase for the NonVis
 * **Algorithmic Complexity:** The C++ Virtual Buffer backends (`MshtmlVBufBackend_t::fillVBuf`, `GeckoVBufBackend_t::fillVBuf`) carry extreme structural magnitude and operate at recursive O(2^N) time complexities. These components are responsible for parsing and structuring complex DOM trees (MSHTML, Gecko) into accessible buffers.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH RAW MEMORY AND EXPLOIT CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts.
+**Status: SECURE PERIMETER (WITH RAW MEMORY AND EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the browser integration layers (`nvdaHelper/vbufBackends/mshtml/mshtml.cpp`, `gecko_ia2.cpp`) and native hooks (`nvdaHelper/remote/gdiHooks.cpp`) inherently rely on raw memory manipulation and pointer arithmetic (up to 9.99% Exposure). Any modifications to these C++ buffers must strictly prevent Buffer Overflows or Use-After-Free (UAF) vulnerabilities when parsing untrusted DOMs.

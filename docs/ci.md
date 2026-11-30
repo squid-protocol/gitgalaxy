@@ -427,7 +427,7 @@ Main run 38835555699: part 1 took 11.9 min, part 2 4.8, part 3 3.5. Cause: pytes
 On a pull request the `full-suite` parts also skip `tests/cobol_mainframe/` (`PYTEST_ADDOPTS=--ignore=tests/cobol_mainframe`, written by the plan step): `ground-truth` runs that whole directory whenever a ground-truth input changed, and a PR that changed none cannot move it. Push, nightly, manual runs and `full-suite-gate.yml` still run it in the suite.
 
 ## Fewer PR jobs (#5132)
-PR CI is limited by queueing (a pool of about 20 concurrent jobs), so every job that leaves the PR path frees a slot. Three changes, none touching a required check (required: `det`, `full-suite`, `ground-truth`, `mypy-audit`, `ruff-audit`):
+PR CI was limited by queueing (a pool of about 20 concurrent jobs then; 40 since 2026-11-22), so every job that leaves the PR path frees a slot. Three changes, none touching a required check (required: `det`, `full-suite`, `ground-truth`, `mypy-audit`, `ruff-audit`):
 
 * `gitgalaxy.yml`: Vault Sentinel, X-Ray Inspector and Import Policy Gate (59 s, 42 s and 147 s of job time on a recent PR, mostly setup) are the three steps of one `pre-gate` job. A later step runs after an earlier failure (`!cancelled()`), so one push still reports every failing gate. The check name is now `Pre-gate (Vault Sentinel, X-Ray, Supply Chain)`.
 * `muninn.yml`, `codeql.yml`: a PR starts them only when `gitgalaxy/**`, `.github/**`, a dependency pin (`pyproject.toml`, `ci/requirements/**`, `templates/requirements/**`, `requirements*.txt`, `action.yml`) changes (Muninn also `.claude/**`). The weekly schedules stay as the backstop for everything else.

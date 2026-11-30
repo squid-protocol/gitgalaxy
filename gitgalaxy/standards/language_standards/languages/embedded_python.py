@@ -149,8 +149,9 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         # Hardware watchdogs and standard Python safety checks.
         # C3 twin-parity with python (#2852 lesson). Fixes b.py: bare except x2 → 0.
+        # #9625: `finally` is owned by `cleanup` (python twin); `try` counts once.
         "safety": re.compile(
-            r"\b(try|finally|assert|machine\.WDT|isinstance|issubclass|hasattr|alloc_emergency_exception_buf)\b|\bexcept\s+(?!(?:Base)?Exception\b)[A-Za-z_]\w*"
+            r"\b(try|assert|machine\.WDT|isinstance|issubclass|hasattr|alloc_emergency_exception_buf)\b|\bexcept\s+(?!(?:Base)?Exception\b)[A-Za-z_]\w*"
         ),
         # 7. safety_neg (Safety Bypasses / Unchecked Types)
         # Bare excepts and blocking the event loop (detrimental in embedded async).
@@ -371,7 +372,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\("
+            r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\(|\bfinally\s*:"  # #9625 python twin
         ),  # #2888 C1: `def close(self):` declares (python twin)
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # #2766: declaration-position only (python twin parity) -- the bare-word form

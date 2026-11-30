@@ -111,6 +111,13 @@ def _sheet_names() -> list[str]:
 
 SHEETS = "docs/language_sheets/"
 
+
+def _baselines_register() -> str:
+    import baselines_register
+
+    return baselines_register.render()
+
+
 # repo-relative path -> its renderer. A page added here must also be git-ignored and published by generated-docs.yml
 # (test_generated_docs.py checks both).
 PAGES: dict[str, Callable[[], str]] = {
@@ -125,6 +132,8 @@ PAGES: dict[str, Callable[[], str]] = {
     "docs/self_scan/family_validity_chart.svg": _family_chart("summary"),
     "docs/self_scan/family_validity_matrix.svg": _family_chart("matrix"),
     **{SHEETS + name: _language_sheet(name) for name in _sheet_names()},
+    # alignment audit 2026-11-29: which tool writes, and which workflow reads, each data file at tests/ root.
+    "docs/agents/baselines-register.md": _baselines_register,
 }
 
 

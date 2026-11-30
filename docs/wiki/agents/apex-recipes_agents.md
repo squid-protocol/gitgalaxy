@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `bin/install-scratch.sh` (High Tech Debt: 96.8%)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Weaponizable Injection Vectors:** `force-app/tests/Integration Recipes/CustomRestEndpointRecipes_Tests.cls` possesses a 100% Exposure score for Injection Surfaces. When modifying custom REST endpoints or their tests, you MUST ensure strict input sanitization, enforce `WITH SECURITY_ENFORCED` on SOQL queries, and validate CRUD/FLS permissions.
 2. **Exploit Generation Surface:** `prism.js` (a static resource) has a 100% Exploit Generation Surface score. If updating static resources, ensure no unsanitized user input is evaluated as code.

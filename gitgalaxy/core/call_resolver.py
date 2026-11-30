@@ -2246,6 +2246,15 @@ def _resolve_one(
     return step, d
 
 
+def _ctor_scope_qualifier(scope: str, lang: str) -> str:
+    """#9328: a C++ ctor site's scope (`fmt`, `a::b`; `cpp_ctor_forms._scope`) in the marked form a written call's
+    qualifier has (`::fmt`, `::a.b`), so a namespace-qualified `fmt::memory_buffer buf;` takes the same
+    namespace-qualified path as `fmt::file f(1, 2);` instead of the receiver ladder, which no class answers."""
+    if lang != "cpp" or not scope or scope.startswith("::"):
+        return scope
+    return "::" + scope.replace("::", ".")
+
+
 # #3759: languages where one file holds several bindings of a name only in
 # different scopes -- a `const Node = ...` in each test callback, a helper nested
 # in two functions. A second binding in ONE scope is an error there (an overload
@@ -3060,7 +3069,15 @@ def resolve_calls(
                     lang == "cpp"
                     and kind in ("call", "ctor")
                     and class_alias_targets
-                    and (bucket is None or (kind == "ctor" and not any(d.kind == "class" for d in bucket.defs)))
+                    and (
+                        bucket is None
+                        or (kind == "ctor" and not any(d.kind == "class" for d in bucket.defs))
+                        # #9328: `buf()` after `using buf = basic_buf<char>;` is the aliased class's constructor
+                        # when the only same-named functions live in files this caller never includes
+                        or not any(
+                            d.kind == "class" or d.path == src_path or d.path in caller.imported for d in bucket.defs
+                        )
+                    )
                 ):
                     alias_target = class_alias_targets.get(str(looked_up))
                     if alias_target:
@@ -3069,7 +3086,10 @@ def resolve_calls(
                     "call": qualifier_map,
                     "decorator": decorator_map,
                     "reference": reference_map,
-                    "ctor": {c: list(dict.fromkeys(str(q) for q, _ in forms)) for c, forms in ctor_forms.items()},
+                    "ctor": {
+                        c: list(dict.fromkeys(_ctor_scope_qualifier(str(q), lang) for q, _ in forms))
+                        for c, forms in ctor_forms.items()
+                    },
                     "property": {p: ["self"] for p in func.get("property_reads") or []},
                 }.get(kind, {})
                 options: list[str | None] = list(quals.get(callee) or []) or [None]

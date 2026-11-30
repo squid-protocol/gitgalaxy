@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `tensorflow/compiler/mlir/lite/ir/tfl_ops.cc` (Highest Volatility: 71.9% Churn, 96.9% Tech Debt. Core TFLite MLIR definitions).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY & EXPLOIT CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY & EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation & Weaponizable Injection:** Python distributed strategy coordinators (`remote_value.py`, `cluster_coordinator.py`) and optimization libraries (`optimize_for_inference_lib.py`) possess 100% Exposure for Exploit Generation. Because TensorFlow processes untrusted serialized graphs and configuration protos, you MUST ensure strict input validation to prevent arbitrary code execution (Agentic RCE) or deserialization attacks.

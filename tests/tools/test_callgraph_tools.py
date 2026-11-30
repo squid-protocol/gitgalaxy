@@ -308,6 +308,35 @@ def test_a_qualified_reference_callee_is_matched_by_its_bare_name(scanned, tmp_p
 
 
 @pytest.mark.parametrize(
+    ("callee", "line", "expected"),
+    [
+        ("operator int", "time.tm_year = static_cast<int>(y) - 1900;", True),
+        ("operator unsigned int", "auto m = static_cast<unsigned>(m);", True),
+        ("operator int", "int x = v.operator int();", False),  # spelled: an extractor can name it
+        ("helper", "helper(1);", False),
+    ],
+)
+def test_implicit_conversion_needs_a_conversion_operator_with_no_operator_text(callee, line, expected):
+    assert callgraph_triage._is_implicit_conversion(callee, line) is expected
+
+
+def test_a_conversion_operator_edge_with_no_call_text_is_its_own_bucket(scanned, tmp_path, monkeypatch):
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", "operator int", 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", "operator int", 1], 8]],  # line 8 is `helper(1);`
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, "typescript", _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo("typescript", "tiny", repo)
+    assert {b: len(v) for b, v in result["recall"].items()} == {"not_extracted/implicit_conversion": 1}
+
+
+@pytest.mark.parametrize(
     ("line", "name", "shape"),
     [
         ("requestedCases.push(...parseCaseValue(value));", "parseCaseValue", ("spread", "")),
@@ -394,3 +423,46 @@ def test_a_gtest_name_is_read_from_its_own_line_after_non_ascii_text(tmp_path):
     )
     out = clang_callgraph.build(tmp_path, "cpp")
     assert "n" in {a[1] for a, _, _ in out["edges"]}
+
+
+@pytest.mark.parametrize(
+    ("spelling", "member_kind", "want"),
+    [
+        (
+            "format_string_checker<Char, NUM_ARGS, NUM_NAMED_ARGS, DYNAMIC_NAMES>",
+            True,
+            "format_string_checker",
+        ),  # ctor template
+        ("fstring<T...>", True, "fstring"),
+        ("buffer<T *, U>", True, "buffer"),
+        ("~S<C, N>", True, "~S"),
+        ("operator char *", True, "operator char*"),
+        ("operator const char *", True, "operator const char*"),
+        ("operator const char &", True, "operator const char&"),
+        ("operator bool", True, "operator bool"),
+        ("operator std::vector<int> *", True, "operator std::vector"),
+        ("operator<", True, "operator<"),  # a function template named by a symbol operator keeps its `<`
+        ("operator<<", True, "operator<<"),
+        ("operator()", True, "operator()"),
+        ("format<char>", False, "format<char>"),  # not a member kind: untouched
+    ],
+)
+def test_engine_member_name_strips_template_args_and_operator_spacing(spelling, member_kind, want):
+    assert clang_callgraph.engine_member_name(spelling, member_kind) == want
+
+
+@pytest.mark.skipif(clang_callgraph.libclang_version() is None, reason="libclang is not installed")
+def test_a_constructor_template_and_a_conversion_operator_are_named_as_the_engine_names_them(tmp_path):
+    (tmp_path / "t.cc").write_text(
+        "int helper() { return 1; }\n"
+        "template <typename C, int N> struct S {\n"
+        "  template <typename... T> S(T...) { helper(); }\n"
+        "  operator char*() const { helper(); return 0; }\n"
+        "};\n"
+        "int use() { S<char, 1> s(1); return 0; }\n",
+        encoding="utf-8",
+    )
+    out = clang_callgraph.build(tmp_path, "cpp")
+    callers = {a[1] for a, _, _ in out["edges"]}
+    assert "S" in callers and "operator char*" in callers
+    assert not any("<" in c or c.endswith(" *") for c in callers)

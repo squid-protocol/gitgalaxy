@@ -256,17 +256,10 @@ Commit everything the regenerate/update steps touched (the regex file, the test 
 per-language tree-sitter baseline JSON, both golden master JSONs, and the per-language
 `tri_comparison_baseline_<lang>.json` if you regenerated one), push, `gh pr create`.
 
-**Auto-merge is pre-authorized specifically for this skill's PRs** (user, 2026-08-13): once a fix
-has been through the full independent-verification + done-bar checklist above (steps 7-8) and its
-own CI is green, merge it -- `gh pr merge <PR> --squash --auto` (let CI gate it rather than force
-immediate admin-merge) is fine without asking each time. This is narrower than this repo's normal
-CLAUDE.md default (PR creation is pre-authorized repo-wide, merging is not) -- **the broader
-default still applies to every other kind of PR**; this carve-out is specifically for fixes
-produced by this skill's own root-cause-then-Gemini-implements-then-independently-verify pipeline,
-not a general license to merge anything. If a fix's verification turned up something ambiguous
-(a judgment call the checklist didn't cleanly resolve, unexpectedly large/unexplained drift, a
-test that had to be loosened rather than the code fixed), stop and ask instead of merging through
-it -- the pre-authorization covers the routine case, not "trust it because it's from this skill."
+**Merging (superseded 2026-11-29):** the August auto-merge grant for this skill is withdrawn. Merges go through
+the CI shepherd: when the PR is ready, it is queued with the `shepherd:merge` label once the owner agrees, and nothing
+else (`.claude/rules/shepherd-markers.md`; `CLAUDE.md`: PR creation is pre-authorized, merging is not). Never run
+`gh pr merge` yourself; the repo's settings deny it.
 
 **Watching CI after push -- don't poll `gh pr checks` by hand.** Re-running `gh pr checks <PR>`
 across multiple turns to see if CI finished is pure token/turn waste -- `gh` already has a
@@ -283,13 +276,10 @@ completion notification the moment it exits, so there's nothing to check back on
 shared loop -- each is its own independent notification. This replaces any earlier ad hoc
 `sleep`-then-recheck pattern; use it as the standing method for this skill going forward.
 
-**A nonzero `--watch` exit does NOT mean the PR didn't merge.** `crucible-audit` and
-`ruff-audit` are advisory, not required, status checks on this repo's branch protection --
-`gh pr merge --squash --auto` proceeds and actually lands the PR even when one of them fails
-(commonly from the merge-race below). Confirmed hitting this repeatedly at pool-of-5: the watch
-exits nonzero, but the PR is already `MERGED`. After every `--watch` completion (pass or fail),
-confirm the real outcome with `gh pr view <PR> --json state,mergedAt` before assuming either
-success or failure -- the watch's exit code tells you about one check, not about the merge.
+**A nonzero `--watch` exit tells you about one check, not about the PR.** `ruff-audit`, `mypy-audit`, `det`,
+`full-suite`, `ground-truth` and `ci-gate` are required checks (ruleset `main: required checks`, #4825);
+`crucible-audit` is advisory. Read the real state with `gh pr view <PR> --json state,mergeStateStatus,statusCheckRollup`
+before deciding what failed.
 
 **Never switch branches in the main checkout's working tree while a background command is
 still writing files there.** A background `crucible_check.py --update`/`--regenerate` run

@@ -3,7 +3,7 @@ name: CI cap report
 # 2026-11-23 (#8701): a hard job cap that sits close to a job's real run time fails the night the runner is slow, and
 # the history is "raise it, fail again, raise it" (the Full Suite Gate's Windows legs, 3 caps in 2 days). Two tools
 # already measured this (#5156 ci_cap_headroom.py for literal `timeout-minutes`, #8701 gate_leg_margin.py for the Gate's
-# planner-written leg caps) but nothing ran them, so a tight cap was found by failing. This runs both weekly. A tight
+# planner-written leg caps) but nothing ran them, so a tight cap was found by failing. This runs both daily. A tight
 # cap fails the run, Main Watch opens `main is red: CI cap report`, and the fleet works that issue. It reads run
 # metadata only and never runs pull-request code.
 #
@@ -12,7 +12,9 @@ name: CI cap report
 
 on:
   schedule:
-    - cron: "27 7 * * 1"  # weekly, Monday
+    # Daily, not weekly: GitHub starts this repo's schedules ~8 h late and drops some, and the one Monday slot this had
+    # (2026-11-24) never fired. One run is ~1 runner-minute of API reads.
+    - cron: "27 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -58,7 +60,7 @@ jobs:
       - name: Full Suite Gate legs close to their step cap
         id: gate
         continue-on-error: true
-        run: python tests/tools/gate_leg_margin.py --os '' --runs 5 --min-margin 3
+        run: python tests/tools/gate_leg_margin.py --os '' --runs 5 --min-margin 3 --replan
 
       # both reports ran whatever the other said; the run is red when either found a tight cap
       - name: Fail when a cap is tight

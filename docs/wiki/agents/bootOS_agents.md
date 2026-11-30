@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess high cumulative r
 * `patch/sokoban.asm` (High state flux and hardware dependency)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Raw Hardware Access:** This OS interacts directly with the BIOS via hardware interrupts (e.g., `int 13h` in `os.asm` for disk writes). There are no memory protections, segmentation limits, or safety nets. Any modifications to sector numbers, track variables, or memory offsets (`es:bx`) must be mathematically verified to prevent data corruption outside the boot sector.
 2. **Exploit Generation Surface:** While no explicit exploit surfaces were flagged, the nature of a boot sector OS means any logic flaw is effectively a bare-metal execution vulnerability. Ensure that user input (keyboard interrupts) cannot cause unbounded loops or overwrite critical kernel code in memory.

@@ -23,10 +23,10 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `Makefile` (High Tech Debt: 99.8%. Controls the fragile installation/uninstallation routines across Linux file systems).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
-1. **Input Sanitization & Injection:** While no explicit SQL injection vectors were flagged by XGBoost, the application relies on an SQLite backend (`find_characters` in `iwubi.py`). You MUST ensure that any modifications to database queries strictly utilize parameterized SQL statements (`?` placeholders) and never use string formatting/interpolation with user input.
+1. **Input Sanitization & Injection:** While no explicit SQL injection vectors were flagged, the application relies on an SQLite backend (`find_characters` in `iwubi.py`). You MUST ensure that any modifications to database queries strictly utilize parameterized SQL statements (`?` placeholders) and never use string formatting/interpolation with user input.
 2. **System Permissions:** The `Makefile` manages system-level installation. Do not introduce arbitrary shell commands (`system()`, `os.popen()`) or escalate privileges unnecessarily within the setup scripts.
 
 ## 5. Environmental Tooling (The Oracle)

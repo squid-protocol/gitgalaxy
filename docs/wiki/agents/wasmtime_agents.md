@@ -16,7 +16,7 @@ You are operating within the `wasmtime` repository, a fast and secure standalone
 * **Algorithmic Complexity:** The ISLE instruction selector and backend emitters (`emit.rs` across various ISAs, `from_ast` in `sema.rs`) exhibit O(2^N) static analysis signatures. These represent dense, pattern-matching state machines and graph traversals.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH RAW MEMORY AND JIT CAVEATS).** The Structural Threat Intelligence audits flagged 0 malicious artifacts.
+**Status: SECURE PERIMETER (WITH RAW MEMORY AND JIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** The execution of WebAssembly inherently requires managing raw, untrusted memory boundaries. Files like `crates/c-api/include/wasm.hh`, `linker.h`, and the fuzzing generators exhibit raw memory manipulation traits. Any modifications to memory mapping, page fault handling, or bounding must be formally validated to prevent escape from the Wasm sandbox.

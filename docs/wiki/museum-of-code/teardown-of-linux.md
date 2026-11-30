@@ -74,7 +74,7 @@ In a 24-million-line repository, isolated domain knowledge is a severe "Bus Fact
 
 Applying modern zero-trust security lenses to an operating system reveals an expectedly vast and complex attack surface.
 
-* **Autonomous AI Threats & Malware:** **0 detected**. A powerful validation of the Linux kernel's rigorous mailing list patch review process.
+* **Autonomous AI Threats & Malware:** not measured: the malware classifier never ran with a trained model and was removed (2026-11-19, #8430).
 * **Import Policy Gate:** **0 Blacklisted / 6 Unknown Dependencies**. An incredibly tight perimeter for a project of this scale, avoiding the volatility of modern package managers.
 * **Binary Anomalies (X-Ray):** **294 hits**. These high-entropy artifacts are expected, primarily consisting of compressed firmware blobs (`.asc`, `.bin`), cryptographic test keys (`data64.key`, `sign_key.pem`), and embedded microcode.
 * **Weaponizable Surface Exposures:** * **Exploit Generation Surface:** Hit **100%** on utility scripts like `extract_xc3028.pl` and `ktest.pl`, due to the unrestricted nature of legacy Perl execution environments.

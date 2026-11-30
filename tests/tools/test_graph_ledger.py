@@ -160,3 +160,15 @@ def test_a_captured_member_or_package_token_is_not_a_capture_miss():
     assert iga.import_cause("fn", pkg, union, ["io.circe.jawn"], True) == "fn:declaration-unresolved"
     # a lower-case segment is a package, not an owner to cut away
     assert iga.import_cause("fn", {"m/io/x.scala"}, union, ["io.circe.jawn.decode"], True) == "fn:capture-missed"
+
+
+def test_a_stale_ledger_count_larger_than_the_baseline_side_raises(tmp_path):
+    """#9616: validated shapes may not move more false positives than the baseline holds."""
+    import json
+
+    results = {"xx": {"tp": 10, "fp": 2, "fn": 0, "top_causes": [{"cause": "fp:c", "count": 50, "examples": []}]}}
+    (g,) = gl.shape_groups(results, "call")["xx"]
+    path = tmp_path / "ledger.json"
+    path.write_text(json.dumps({"entries": {g.shape_key: {"status": "validated", "credit_tools": ["gitgalaxy"]}}}))
+    with pytest.raises(ValueError, match="stale"):
+        gl.validated(results, "call", ("tp", "fp", "tp", "fn"), path)

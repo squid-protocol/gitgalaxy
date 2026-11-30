@@ -26,13 +26,16 @@ def test_the_report_runs_both_tools_and_stays_red_when_either_finds_a_tight_cap(
     assert "tests/tools/ci_cap_headroom.py" in runs and "tests/tools/gate_leg_margin.py" in runs
     tools = [s for s in steps if "ci_cap_headroom" in str(s.get("run")) or "gate_leg_margin" in str(s.get("run"))]
     assert all(s.get("continue-on-error") for s in tools), "one tool's finding must not hide the other's"
+    assert "--replan" in next(s for s in steps if s.get("id") == "gate")["run"], "#9660: pre-floor runs are replanned"
     last = steps[-1]
     assert "steps.literal.outcome" in last["if"] and "steps.gate.outcome" in last["if"] and "exit 1" in last["run"]
 
 
-def test_the_report_runs_weekly_and_by_hand_and_main_watch_opens_an_issue_when_it_is_red():
+def test_the_report_runs_daily_and_by_hand_and_main_watch_opens_an_issue_when_it_is_red():
     doc = _doc("ci-cap-report.yml")
     assert doc["name"] == "CI cap report" and set(_on(doc)) == {"schedule", "workflow_dispatch"}
+    # daily: its one weekly slot (2026-11-24) was dropped by GitHub's scheduler and the report never ran
+    assert [s["cron"].split()[2:] for s in _on(doc)["schedule"]] == [["*", "*", "*"]]
     assert "CI cap report" in _on(_doc("main-watch.yml"))["workflow_run"]["workflows"]
 
 

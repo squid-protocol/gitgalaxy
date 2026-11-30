@@ -34,7 +34,6 @@ MASK_CODE = 0
 MASK_DELIM = 1  # opening/closing delimiter, prefix, flags
 MASK_STRING = 2  # literal interior
 MASK_COMMENT = 3
-MASK_HOLE = 4  # the `#{` / `}` around an interpolation hole (blanked, text is not literal content)
 
 _WS = " \t"
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -403,7 +402,6 @@ class _Scanner:
         s = self.s
         if opener == "$":  # a variable reference `$name`: the text is the name
             m = _IDENT.match(s, j + 1)
-            self.mark(j, j + 1, MASK_HOLE)
             return m.end() if m else j + 1
         if self.hole_depth >= HOLE_DEPTH:
             return None
@@ -419,8 +417,8 @@ class _Scanner:
         if e < 0:  # not closed: forget what the attempt marked
             self.mark(j, min(self.n, k + HOLE_SPAN), MASK_CODE)
             return None
-        self.mark(j, k, MASK_HOLE)
-        self.mark(e, e + 1, MASK_HOLE)
+        # the delimiters (`#{`, `$(`, `}`, ...) stay CODE, like the hole's text: a rule match may start at the opener
+        # (shell `time_date_logic` begins at the `(` of `"$(date)"`) and a match is judged by its first non-blank character
         return e + 1
 
     # ---- heredocs -----------------------------------------------------------------------------------------
@@ -1393,7 +1391,7 @@ def literal_mask(code: str, lang: str) -> bytearray | None:
     return _Scanner(code, lang, spec).run()
 
 
-_BLANK = {MASK_DELIM, MASK_STRING, MASK_COMMENT, MASK_HOLE}
+_BLANK = {MASK_DELIM, MASK_STRING, MASK_COMMENT}
 
 
 def shield_literals(code: str, lang: str) -> str:

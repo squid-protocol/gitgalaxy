@@ -566,7 +566,7 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(r"<\s*[A-Z][^>]*>|\bwhere\s+[" + ID_CONTINUE + r"]+\s*:"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
-            r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|^[ \t]*from\s+["
+            r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
             + ID_CONTINUE
             + r"]+\s+in\s+",
             re.M,
@@ -745,7 +745,7 @@ DEFINITION: dict[str, Any] = {
         # dominant real xUnit skip idiom (NUnit/MSTest use a standalone
         # `[Ignore]` attribute instead, which was already covered).
         "test_skip": re.compile(
-            r"\[(?:Ignore|Skipped)\]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|mock\(|stub\(|Substitute\.For"
+            r"\[(?:Ignore|Skipped)\]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C# Specifics) ---
         # auth_middleware (#3004): ASP.NET's [Authorize] attribute, the

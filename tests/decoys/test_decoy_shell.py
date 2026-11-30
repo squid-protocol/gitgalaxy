@@ -79,16 +79,22 @@ BRANCH_POSITIVES: dict[str, dict[str, str]] = {
         "${2:-x}": "region=${2:-staging}",
         "command -v": "command -v git >/dev/null",
         "type -p": "type -p git",
+        "${1:-a-b-1}": "region=${1:-us-east-1}",
+        "${1:-/path}": "dir=${1:-/tmp}",
     },
     "pointers": {
         "declare -n": "declare -n ref=target",
         "typeset -n": "typeset -n ref=target",
         "${!": "echo ${!ref}",
+        "local -n": "local -n ref=target",
+        "declare -nx": "declare -nx ref=target",
     },
     "safety": {
         "set -e": "set -e",
         "set -u": "set -u",
         "set -o pipefail": "set -o pipefail",
+        "set -o errexit": "set -o errexit",
+        "set -o nounset": "set -o nounset",
         "trap ... ERR": "trap 'cleanup' ERR",
         "trap ... EXIT": "trap 'cleanup' EXIT",
         "trap ... INT": "trap 'cleanup' INT",
@@ -181,7 +187,10 @@ def test_shell_hash_inside_a_word_is_not_a_comment(family: str, prefix: str):
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
 def test_shell_here_document_body_is_a_string_and_is_masked(family: str):
     """A here-document body is a string, and a keyword inside it does not count (the `outside_literals` default)."""
-    assert _hits(family, "cat <<EOF\n" + SHELL_FAMILIES[family] + "\nEOF\n") == 0
+    # `dependency_injection`'s evidence is a `${N:-default}` expansion: in an unquoted here-document it is a live hole (code, delimiters
+    # included, #9659 follow-up); in a quoted one it is text
+    unquoted = 1 if family == "dependency_injection" else 0
+    assert _hits(family, "cat <<EOF\n" + SHELL_FAMILIES[family] + "\nEOF\n") == unquoted
     assert _hits(family, "cat <<'EOF'\n" + SHELL_FAMILIES[family] + "\nEOF\n") == 0
 
 
@@ -197,7 +206,10 @@ def test_shell_colon_quote_pseudo_comment_is_a_masked_string(family: str):
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
 def test_shell_keyword_in_a_string_is_masked(family: str):
     """A keyword inside a string does not count for any family (the `outside_literals` default)."""
-    assert _hits(family, 'echo "' + SHELL_FAMILIES[family] + '"\n') == 0
+    # a `${N:-default}` expansion inside double quotes is a live hole (code); the same text in single quotes is a string
+    expected = 1 if family == "dependency_injection" else 0
+    assert _hits(family, 'echo "' + SHELL_FAMILIES[family] + '"\n') == expected
+    assert _hits(family, "echo '" + SHELL_FAMILIES[family] + "'\n") == 0
 
 
 _STRING_PREFIXES = [

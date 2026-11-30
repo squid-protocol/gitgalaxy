@@ -16,7 +16,7 @@ You are operating within the `livecode` repository, a cross-platform rapid appli
 * **Algorithmic Complexity:** Core UI event loops (`MCWindowProc` in `w32dcw32.cpp`) and rendering functions (`MCButton::draw`) operate with high data gravity and recursive traits. Code paths in the deployment builder (`FixFilenames`) exhibit O(2^N) static analysis signatures.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH RAW MEMORY & EXPLOIT CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY & EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Platform integration boundaries (`mac-internal.h`, `imagebitmap.cpp`, `lnxdclnx.cpp`) possess 10% exposure to raw memory manipulation. Ensure strict boundary checks when casting pointers across the OS-to-engine rendering layer to prevent Buffer Overflows or Use-After-Free (UAF) vulnerabilities.

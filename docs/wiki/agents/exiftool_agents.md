@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `t/ExifTool.t`, `t/Writer.t`, `t/XMP.t` (Critical verification orchestrators mapping to the primary test suites).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER.** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Because ExifTool's primary purpose is parsing untrusted, potentially malformed binary data and images from the wild, the core `exiftool` script possesses a 100% Exposure score for Exploit Generation. You MUST ensure that any new metadata parsing logic employs strict bounds checking, handles malformed lengths gracefully, and strictly sanitizes outputs (e.g., utilizing `EscapeJSON` and `CleanXML`) to prevent downstream injection attacks in systems consuming ExifTool output.

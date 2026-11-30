@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `Jellyfin.Server/Extensions/ApiServiceCollectionExtensions.cs` (Extreme fragility; dictates the entire DI container and middleware pipeline).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files handling web server routing and dynamic streams (`ApplicationHost.cs`, `DynamicHlsController.cs`, `AuthorizationContext.cs`) possess 100% Exposure for Exploit Generation. You MUST ensure strict input validation and authorization checks, particularly around session tokens and streaming parameters.

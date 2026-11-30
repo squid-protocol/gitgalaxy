@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/debug/elf/elf.go` & `src/cmd/compile/internal/syntax/parser.go` (Key Person Silos - 100% isolated ownership by specific maintainers).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY & EXPLOIT CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY & EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the `runtime/cgo/` and `syscall/` directories inherently rely on raw memory manipulation and pointer arithmetic (e.g., `libcgo.h`). Any `unsafe.Pointer` casting, CGO boundary calls, or assembly modifications must be mathematically proven to prevent Use-After-Free (UAF), buffer overflows, or runtime panics.

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 143, "types_public": 112, "members": 1321, "members_public": 864, "members_internal": 457},
+  "summary": {"types": 145, "types_public": 112, "members": 1326, "members_public": 864, "members_internal": 462},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1437,6 +1437,15 @@
     {"id": "cobolrt.job.Idcams.Vsam", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Idcams.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["runtime"], "members": [
       {"id": "cobolrt.job.Idcams.Vsam.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.job.Idcams.Vsam.name", "kind": "field", "returns": "String", "visibility": "internal", "evidence": []}
+    ]},
+    {"id": "cobolrt.le.Ceecond", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceecond.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness"], "members": [
+      {"id": "cobolrt.le.Ceecond.<init>(Supplier)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "cobolrt.le.Ceecond.hdlr(Handler,Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.le.Ceecond.hdlu(Handler,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.le.Ceecond.sgl(Field,Field)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]}
+    ]},
+    {"id": "cobolrt.le.Ceecond.Handler", "kind": "interface", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceecond.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness"], "members": [
+      {"id": "cobolrt.le.Ceecond.Handler.handle(byte[],byte[],int[],byte[])", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]}
     ]},
     {"id": "cobolrt.le.Ceedate", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceedate.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "harness"], "members": [
       {"id": "cobolrt.le.Ceedate.call(Field,Field,Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]}

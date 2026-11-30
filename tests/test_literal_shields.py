@@ -418,13 +418,17 @@ TRAPS: dict[str, dict[str, str]] = {
     },
     "rexx": {
         "doubled quotes in both quote kinds": "say ⟦'it''s'⟧ ⟦\"a\"\"b\"⟧ if",
+        "a clause that begins with a string is a host command (code)": (
+            "\"EXECIO * DISKW F (STEM L. FINIS\"\nIf RC = 0 Then \"FREE DD(X)\"\nAddress ISPEXEC 'CONTROL ERRORS RETURN'\n"
+            "say ⟦'free if'⟧; 'ALLOC F(X)'\nif a = ⟦'b'⟧ then 'TBEND T'\nsay ⟦'x then'⟧ ⟦'y'⟧"
+        ),
         "hex and binary strings": "x = ⟦'41'x⟧ ⟦'0101'B⟧ y",
         "abuttal is not a suffix": "say ⟦'abc'⟧xyz ⟦'d'⟧x1",
         "nested block comment": "⟦/* a /* b */ if */⟧ x = 1",
         "comment marker in a string": "say ⟦'/* not a comment */'⟧ if",
         "string marker in a comment": '⟦/* it\'s "x" */⟧ if a then b',
-        "one quote kind inside the other": "⟦\"Isredit Change '<X>' '\"⟧CSDNAME⟦\"' All\"⟧",
-        "TSO/E string continued by a trailing comma": "⟦'TBCREATE T KEYS(K),\n   NAMES(A,B) NOWRITE'⟧\nx = 1",
+        "one quote kind inside the other": "c = ⟦\"Isredit Change '<X>' '\"⟧CSDNAME⟦\"' All\"⟧",
+        "TSO/E string continued by a trailing comma": "c = ⟦'TBCREATE T KEYS(K),\n   NAMES(A,B) NOWRITE'⟧\nx = 1",
         "a comma after the string continues the clause, not the string": "x = ⟦'a'⟧ ||,\n  ⟦'b'⟧",
         "unterminated string stays on its line": "say ⟦'abc⟧\nif a then b",
     },
@@ -1056,4 +1060,18 @@ def test_cobol_a_called_program_name_counts_and_the_same_name_in_a_message_does_
 def test_hcl_a_block_label_counts_and_the_same_name_in_a_value_does_not(family: str, label: str, value: str) -> None:
     assert _family_hits("hcl", family, label) == 1
     assert _family_hits("hcl", family, value) == 0
+
+
+# rexx host commands keep their evidence; abap lock function modules are called by a quoted name (batch 2)
+@pytest.mark.parametrize(
+    ("lang", "family", "code", "message"),
+    [
+        ("rexx", "cleanup", 'If RC = 0 Then "FREE DD(X)"\n', "say 'free the file'\n"),
+        ("abap", "concurrency", "CALL FUNCTION 'ENQUEUE_EZTAB'.\n", "lv = 'ENQUEUE_EZTAB'.\n"),
+        ("abap", "sync_locks", "CALL FUNCTION 'DEQUEUE_EZTAB'.\n", "lv = 'DEQUEUE_EZTAB'.\n"),
+    ],
+)
+def test_batch_two_command_and_called_name_evidence_counts(lang: str, family: str, code: str, message: str) -> None:
+    assert _family_hits(lang, family, code) >= 1
+    assert _family_hits(lang, family, message) == 0
 

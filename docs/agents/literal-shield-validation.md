@@ -240,6 +240,22 @@ their own `'...'` strings shielded; a backslash escapes only in postgres `E'...'
   (`s = '...'`, `const char *s`, db2 `SYSIBM.`, dockerfile `ENV`) is no longer reported as a string leak.
 * Dockerfile RUN steps follow `SHELL ["pwsh"]` quoting; livecode `$#` is not a comment; two quadratic continuation walks were bounded.
 
+### Evidence that IS a quoted name or command (found by the integration test run and a corpus sweep)
+
+A rule whose evidence sits inside quotes by the language's own design must not lose it to the shield. Four cases, each fixed
+at the right layer and pinned by a test that the same text in a message still does not count:
+
+* cobol: a called program's name (`CALL 'MQGET'`, `'ZUNIT'`, `'CEEDUMP'`, `'MQPUT'`, `'CEE3ABD'`, `'DSNTIAR'`): the rule arms
+  start at `CALL` (code) and take either quote.
+* abap: lock function modules (`CALL FUNCTION 'ENQUEUE_...'` / `'DEQUEUE_...'`) for `concurrency` and `sync_locks`, the same way.
+* hcl: a block label (`resource "aws_sns_topic" "x" {`) is a name every hcl rule reads; `f_hcl_label` keeps it as code and the
+  oracle leaves block labels out (`TS_SKIP_PARENT`; agreement stays 100%).
+* rexx: a clause that BEGINS with a string (`"FREE DD(X)"`, `If RC = 0 Then "EXECIO ..."`, `Address ISPEXEC '...'`) is a host
+  command REXX hands to TSO / ISPF, so it is code (`f_rexx_command`), as a yaml `run: |` block is.
+
+The sweep (`hits the shield drops`, by rule, with examples, for every batch-2 language on the corpus) found nothing else of this
+kind: the rest are messages, descriptions, file names and comparison values.
+
 ### Known limits (batch 2)
 
 * cobol: the column-7 `*` / `/` comment check also fires on a tab-indented line with `*` at index 6; comment-entry prose is read as code.
@@ -249,3 +265,6 @@ their own `'...'` strings shielded; a backslash escapes only in postgres `E'...'
   makefile `define ... endef`; assembly `@` / `!` / `\` comment dialects (and Prism's `#` stripper still cuts ARM `#1`, pre-existing).
 * pli continued strings; rexx `--` comments; abap a `"` comment inside a multi-line hole; hlasm an operation in column 1 with no label.
 * tcl: a braced data word is shielded only where it holds a one-line `"..."`; crystal/ruby: Prism still cuts at `#` in a regex class.
+* tcl: a script passed as a quoted word (`uplevel 1 "..."`, `eval "..."`) is a string by Tcl's syntax and is shielded, as shell
+  `eval "..."` is. rexx: a command passed as an ARGUMENT (`call bpxwdyn 'free dd(x)'`) is shielded (3 hits on the corpus).
+* ada: Prism leaves some `--` comment lines in the code stream; the shield blanks them (correct, but the gap is Prism's).

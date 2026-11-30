@@ -123,6 +123,12 @@ _WORD_BEFORE = re.compile(r"[A-Za-z0-9_?!]+$")
 # PL/I string suffixes (Enterprise PL/I LRM: bit, hex, graphic, mixed, widechar, UTF strings); REXX hex/binary strings
 _PLI_SUFFIX = re.compile(r"(?i:BX|B[1-4]?|GX|G|M|WX|XN|XU|UX|X|U|A|E)(?![A-Za-z0-9_@#$])")
 _REXX_SUFFIX = re.compile(r"(?i:[XB])(?![A-Za-z0-9_.!?@#$])")
+_REXX_CMD_BEFORE = re.compile(
+    r"(?i)[ \t]*(?:[A-Za-z_.!?$#@][\w.!?$#@]*:[ \t]*)?(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$"
+)
+_REXX_CMD_AFTER_KW = re.compile(
+    r"(?i)\b(?:THEN|ELSE|OTHERWISE)[ \t]+(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$"
+)
 _REXX_CONT_LINES = 20  # a TSO/E string continued by a trailing comma: lines it may span
 _CLIST_STR = re.compile(r"&(?:NR)?STR\(", re.IGNORECASE)
 _CLIST_VAR = re.compile(r"&+[A-Za-z@#$][A-Za-z0-9@#$_]*")
@@ -1849,6 +1855,52 @@ class _Scanner:
     def f_pli_quote(self, i: int) -> int | None:
         return self._suffixed_quote(i, _PLI_SUFFIX)
 
+    def f_rexx_command(self, i: int) -> int | None:
+        """A REXX clause that BEGINS with a string expression is a host command (`"FREE DD(X)"`, `"EXECIO * DISKW F (STEM
+        L. FINIS"`, `Address ISPEXEC "CONTROL ERRORS RETURN"`, `If RC = 0 Then "ALLOC ..."`): REXX passes it to the
+        environment to run, so it is code, the way a yaml `run: |` block is. The whole clause is skipped as code, up to a
+        `;` or the end of a line that is not continued by a trailing comma (a quote-aware walk, at most 12 lines)."""
+        s = self.s
+        if s[i] not in "'\"":
+            return None
+        nl, sc = s.rfind("\n", 0, i), s.rfind(";", 0, i)
+        a = max(nl, sc) + 1
+        if nl > sc:  # a line after a trailing comma continues the clause above: not a clause start
+            k = nl - 1
+            while k >= 0 and s[k] in " \t\r":
+                k -= 1
+            if k >= 0 and s[k] == "," and self.mask[k] == MASK_CODE:
+                return None
+        if not _REXX_CMD_BEFORE.match(s, a, i):
+            m = _REXX_CMD_AFTER_KW.search(s, a, i)  # `If RC = 0 Then "FREE ..."`: the keyword must be code, not string text
+            if not m or self.mask[m.start()] != MASK_CODE:
+                return None
+        j, q, lines = i, "", 0
+        while j < self.n:
+            self.steps += 1
+            c = s[j]
+            if q:
+                if c == q:
+                    q = ""
+                elif c == "\n":  # an unclosed string ends at its line
+                    q = ""
+                    continue
+            elif c in "'\"":
+                q = c
+            elif c == ";":
+                return j
+            elif c == "\n":
+                k = j - 1
+                while k > i and s[k] in " \t\r":
+                    k -= 1
+                if s[k] != "," or lines >= 12:
+                    return j
+                lines += 1
+            elif c == "/" and s.startswith("/*", j):
+                return j  # a comment after the command: the scanner handles it
+            j += 1
+        return j
+
     def f_rexx_quote(self, i: int) -> int | None:
         """TSO/E REXX: a string whose line ends in a comma (inside the string) continues on the next line
         (`'TBCREATE X KEYS(K),` / `NAMES(A,B) NOWRITE'`); at most `_REXX_CONT_LINES` lines."""
@@ -2125,6 +2177,7 @@ _FEATURE_TRIGGERS = {
     "make_quote": r"[\"']",
     "asm_quote": r"'",
     "pli_quote": r"['\"]",
+    "rexx_command": r"['\"]",
     "rexx_quote": r"['\"]",
     "clist_str": r"&(?i:NR)?(?i:STR)\(",
     "line_hlasm": "",
@@ -2334,7 +2387,7 @@ SPECS: dict[str, LitSpec] = {
     ),
     # batch 2 (owner 2026-11-30, policy (a): no tree-sitter oracle; traps + a 30-literal hand read)
     "pli": LitSpec(block_comments=(("/*", "*/", False),), features=("pli_quote",)),
-    "rexx": LitSpec(block_comments=(("/*", "*/", True),), features=("rexx_quote",)),
+    "rexx": LitSpec(block_comments=(("/*", "*/", True),), features=("rexx_command", "rexx_quote")),
     "abap": LitSpec(
         # `"` is ALWAYS a comment in ABAP (never a string opener); `*` comments only in column 1
         quotes=(

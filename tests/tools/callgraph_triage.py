@@ -15,6 +15,8 @@ confidently gets exactly one bucket:
     in_string                  the call sits inside a string / template literal
     after_nested_def           the call is past the engine's end of the caller (a nested
                                function cut the caller's span short)
+    implicit_conversion        a conversion operator the compiler calls with no call text
+                               (`static_cast<int>(d)`): nothing at the site to extract
     other
   ambiguous/<step>           named, but only an ambiguous row (receiver/nearest/tie/unseen/overload) --
                              never an edge
@@ -60,6 +62,7 @@ HINTS = {
     "not_extracted/same_name": "a call to a DIFFERENT function of the caller's own name, dropped like recursion",
     "not_extracted/in_string": "the call is written inside a string literal (template `${...}` holes are scanned, #8161)",
     "not_extracted/after_nested_def": "the caller's span ends where a nested function starts",
+    "not_extracted/implicit_conversion": "a conversion operator called implicitly: the site has no call text, so no extractor can name it (reference blind spot, not an engine fix)",
     "not_extracted/other": "calls_out_to missed the name: check the detector's call extraction for the site",
     "ambiguous/receiver": "x.m() with an untyped receiver: needs receiver typing (#3693 for python)",
     "ambiguous/nearest": "several definitions, the nearest by path was only a guess",
@@ -96,6 +99,12 @@ def _bare(name: str) -> str:
     """A reference callee as the engine spells it: no `Cls::` prefix, no template arguments
     (libclang names an out-of-class definition `Foo::bar`; the engine's call names are bare)."""
     return re.sub(r"<[^<>]*>", "", name).rsplit("::", 1)[-1]
+
+
+def _is_implicit_conversion(callee: str, line: str) -> bool:
+    """A conversion operator the compiler calls with no call text (`static_cast<int>(d)` calls
+    `operator int`): the site line never spells `operator`, so no call extractor can name it."""
+    return callee.startswith("operator ") and "operator" not in line
 
 
 def _in_string(text: str, name: str) -> bool:
@@ -203,6 +212,8 @@ def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dic
                 bucket = "not_extracted/in_string"
             elif site and site > fn[2]:
                 bucket = "not_extracted/after_nested_def"
+            elif site and _is_implicit_conversion(callee, src.line(ks[0], site)):
+                bucket = "not_extracted/implicit_conversion"
             else:
                 bucket = "not_extracted/other"
         else:

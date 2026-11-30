@@ -3202,6 +3202,48 @@ def _is_function_type_arg(text: str, pos: int, end: int) -> bool:
     return False
 
 
+_PARAM_TWO_WORDS_RE = re.compile(r"[\w:]+(?:<[^()]*>)?[ \t\r\n]+\w+")
+_PARAM_TRAILING_MARK_RE = re.compile(r"[\w:]+(?:<[^()]*>)?(?:[ \t\r\n]+const)?[ \t\r\n]*(?:&&?|\*+)")
+_PARAM_LEAD_WORD_RE = re.compile(r"([A-Za-z_]\w*)[ \t\r\n]*(\(?)")
+_PARAM_LEAD_TYPES = (_DECLARATOR_BUILTIN_TYPES - {"auto", "size_t"}) | _DECLARATOR_SPECIFIERS
+
+
+def _declarator_is_function_declaration(text: str, name_end: int) -> bool:
+    """#9328: is `Type name(...)` (the `(` after `name_end`) a function declaration, the most vexing parse?
+
+    A parameter list, not an argument list: empty `()`, a leading built-in type or decl-specifier
+    (`(int)`, `(const U&)`), a type with a trailing `*`/`&` (`(U*)`), or a type then a name (`(U u)`).
+    A lone identifier (`T x(u)`) is read as an argument: only a type table could tell, so it stays a call.
+    """
+    i = name_end
+    while i < len(text) and text[i] in " \t\r\n":
+        i += 1
+    if i >= len(text) or text[i] != "(":
+        return False
+    depth, j, first_end = 0, i, -1
+    for j in range(i, min(len(text), i + _DECLARATOR_MAX_SCAN)):
+        ch = text[j]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                break
+        elif ch == "," and depth == 1 and first_end < 0:
+            first_end = j
+    else:
+        return False
+    first = text[i + 1 : first_end if first_end > 0 else j].strip()
+    if not first:
+        return first_end < 0
+    lead = _PARAM_LEAD_WORD_RE.match(first)
+    if lead and not lead.group(2) and lead.group(1) in _PARAM_LEAD_TYPES:
+        return True
+    if lead and lead.group(1) in _DECLARATOR_NON_TYPES:
+        return False
+    return bool(_PARAM_TWO_WORDS_RE.fullmatch(first) or _PARAM_TRAILING_MARK_RE.fullmatch(first))
+
+
 def _declarator_type_callee(text: str, pos: int) -> tuple[str, int] | None:
     """#3644 (contract C3): is the `name(` at `pos` a C++ `Type var(args)` declaration?
 
@@ -13680,6 +13722,9 @@ class StructuralExtractor:
                         declared = _declarator_type_callee(safe_block, callee_pos)
                         if declared is not None:
                             if not declared[0]:
+                                continue
+                            # #9328: `Type name(int)` / `Type name()` declares a function, it calls nothing
+                            if _declarator_is_function_declaration(safe_block, callee_pos + len(callee)):
                                 continue
                             # #8161 (P3): `Type var(args)` passes its arguments at the declarator's `(`
                             arity_at = callee_pos + len(callee)

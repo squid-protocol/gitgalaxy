@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-import time
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _timing import assert_scales_linearly  # noqa: E402
 
 from gitgalaxy.core.detector import (
     StructuralExtractor,
@@ -149,19 +153,11 @@ end
 
 def test_matlab_helpers_scale_linearly():
     unit = "y = sum([x y]'.*[x y]', 1) + foo('it''s', x(1:end)); % comment\n"
-    small = unit * 1_000
-    large = unit * 16_000
 
-    t0 = time.thread_time()
-    s_small = _shield_matlab_literals_and_comments(small)
-    _matlab_scope_net_changes(s_small.splitlines(keepends=True))
-    _separate_matlab_concat_elements("[BORDEREXT  (a + b)] " * 1_000)
-    dt_small = max(time.thread_time() - t0, 1e-4)
+    def work(n: int) -> None:
+        s = _shield_matlab_literals_and_comments(unit * n)
+        _matlab_scope_net_changes(s.splitlines(keepends=True))
+        _separate_matlab_concat_elements("[BORDEREXT  (a + b)] " * n)
 
-    t1 = time.thread_time()
-    s_large = _shield_matlab_literals_and_comments(large)
-    _matlab_scope_net_changes(s_large.splitlines(keepends=True))
-    _separate_matlab_concat_elements("[BORDEREXT  (a + b)] " * 16_000)
-    dt_large = time.thread_time() - t1
-
-    assert dt_large < max(dt_small * 40, 0.5)
+    # CPU-time ratio (best of 5, denominator floored at several Windows clock ticks), not a wall/tick difference.
+    assert_scales_linearly(work, 4_000, 16_000, what="matlab helpers")

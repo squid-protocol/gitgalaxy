@@ -635,8 +635,30 @@ _IO_POSITIVE = [
     "sys.stdin.read()",
     "sys.stdout.write(s)",
     "sys.stderr.write(s)",
+    # #9593: network clients
+    "urllib.request.urlopen(url)",
+    "urllib.request.urlretrieve(u, p)",
+    "urllib.request.Request(u)",
+    "urllib3.PoolManager()",
+    "http.client.HTTPSConnection(h)",
+    "ftplib.FTP(h)",
+    "smtplib.SMTP_SSL(h)",
+    "poplib.POP3(h)",
+    "imaplib.IMAP4_SSL(h)",
+    "telnetlib.Telnet(h)",
+    "xmlrpc.client.ServerProxy(u)",
+    "websockets.connect(u)",
+    "urlopen(url)",
+    "urlretrieve(u, p)",
 ]
 _IO_NEGATIVE = [
+    "urllib.parse.urlparse(u)",
+    "urllib.parse.quote(s)",
+    "my_urlopen(x)",
+    "x.urlopen(1)",
+    "def urlopen(u):",
+    "import urllib.request",
+    "from urllib.request import urlopen",
     "os.path.join(a, b)",
     "os.path.basename(a)",
     "sys.exit(2)",
@@ -666,6 +688,11 @@ def test_python_io_issue_reproduction_8860():
     assert io.search("def pather(p):\n    return Path(p).read_text()")
     assert not io.search("def ospath(a, b):\n    return os.path.join(a, b)")
     assert not io.search("def exiter():\n    sys.exit(2)")
+
+
+def test_python_io_urlopen_issue_reproduction_9593():
+    src = "import urllib.request\n\ndef fetch(url):\n    return urllib.request.urlopen(url)\n"
+    assert PY_RULES["io"].search(src)
 
 
 def test_python_io_redos_immunity_8860():

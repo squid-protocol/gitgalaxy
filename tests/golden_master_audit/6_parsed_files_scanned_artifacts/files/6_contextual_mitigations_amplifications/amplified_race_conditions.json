@@ -225,7 +225,6 @@
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": "1 instances",
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": "1 instances",
       "python/fastapi/tests/test_include_router_defaults_overrides.py": "6 instances",
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "3 instances",
       "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": "1 instances",
       "python/fastapi/tests/test_response_change_status_code.py": "1 instances",
       "python/fastapi/tests/test_response_model_data_filter.py": "2 instances",

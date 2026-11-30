@@ -952,6 +952,17 @@ def _mask_lua_long_brackets(text: str) -> str:
 _CPP_BODY_ANCHOR_SEARCH_WINDOW = 500
 
 
+# #9328: a directive line and its `\`-continued lines (the alternatives never overlap: linear)
+_C_DIRECTIVE_SPAN = re.compile(r"^[ \t]*#(?:[^\n\\]|\\[^\n]|\\\n)*", re.M)
+
+
+def _c_directive_spans(code_stream: str) -> list[tuple[int, int]]:
+    """#9328: the `[start, end)` of every multi-line (`\\`-continued) C-family preprocessor directive. A `struct X {`
+    inside a macro body (fmt `FMT_STRING_IMPL`) is text for the expansion, not a class of this file: read as one it
+    owned every function after it."""
+    return [m.span() for m in _C_DIRECTIVE_SPAN.finditer(code_stream) if "\n" in m.group(0).rstrip("\n")]
+
+
 def _cpp_class_has_body(code_stream: str, scan_start: int) -> bool:
     """True if a real `{` body opens before any of `;`, a top-level `=`, or (before an
     inheritance-list `:` has been seen) a top-level `,` -- the same three non-definition
@@ -5291,7 +5302,10 @@ class StructuralExtractor:
                 return bisect.bisect_left(_nl_offsets, idx) + 1
 
             class_body_spans: dict[int, tuple[int, int]] = {}
+            define_spans = _c_directive_spans(code_stream) if self.primary_lang_id in ("c", "cpp") else []
             for i, match in enumerate(class_matches):
+                if define_spans and any(lo <= match.start() < hi for lo, hi in define_spans):
+                    continue
                 if self.primary_lang_id == "cpp":
                     if not _cpp_class_has_body(code_stream, match.end()):
                         continue

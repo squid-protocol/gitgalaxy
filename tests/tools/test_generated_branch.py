@@ -140,6 +140,7 @@ MOVED = {
         "docs/self_scan/family_validity_chart.svg",  # #8863
         "docs/self_scan/family_validity_matrix.svg",
         *(f"docs/language_sheets/{n}" for n in generated_docs_sheet_names()),
+        "docs/agents/baselines-register.md",  # #9665
     ],
 }
 

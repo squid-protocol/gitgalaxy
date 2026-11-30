@@ -99,9 +99,9 @@ def _named_by(needles: list[str], texts: dict[str, str]) -> list[str]:
 
 def render(files: list[str] | None = None) -> str:
     files = _tracked() if files is None else files
-    code = {p: (REPO / p).read_text(encoding="utf-8", errors="replace") for p in files
+    code = {p: (REPO / p).read_text(encoding="utf-8") for p in files
             if p.endswith(".py") and (p.startswith(("tests/", "gitgalaxy/")))}  # fmt: skip
-    flows = {p: (REPO / p).read_text(encoding="utf-8", errors="replace") for p in files
+    flows = {p: (REPO / p).read_text(encoding="utf-8") for p in files
              if p.startswith(".github/workflows/") and p.endswith((".yml", ".yaml"))}  # fmt: skip
     tools = {p: t for p, t in code.items() if not Path(p).name.startswith("test_")}
     tests = {p: t for p, t in code.items() if Path(p).name.startswith("test_")}

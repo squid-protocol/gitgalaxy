@@ -217,7 +217,7 @@
     "|---|---|---|---|---|",
     "| memory | 18385 | 1090 | 8 | `typescript/typescript_compiler/checker.ts` |",
     "| cleanup | 4684 | 750 | 2 | `zig/zig/Sema.zig` |",
-    "| guards | 70200 | 1884 | 22 | `zig/zig/Sema.zig` |",
+    "| guards | 70220 | 1884 | 22 | `zig/zig/Sema.zig` |",
     "| danger | 28872 | 1743 | 14 | `zig/zig/Sema.zig` |",
     "| concurrency | 6178 | 621 | 2 | `typescript/playwright/frames.ts` |",
     "| connectivity | 29485 | 1614 | 11 | `typescript/typescript_compiler/types.ts` |",

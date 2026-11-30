@@ -3831,8 +3831,8 @@
       "cpp/NVDA/braille.py": {
         "Compute Cores": 20,
         "Defensive Guards": 15,
-        "Encapsulated Accessors": 48,
-        "Generic / Templated Code": 8,
+        "Encapsulated Accessors": 49,
+        "Generic / Templated Code": 7,
         "I/O & Config Routines": 2,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 6,
@@ -12714,9 +12714,9 @@
         "Generic / Templated Code": 12,
         "I/O & Config Routines": 1,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 7,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 44,
-        "Stateful Encapsulated Methods": 30,
+        "Stateful Encapsulated Methods": 31,
         "Type Conversions": 3
       },
       "python/twisted/reflect.py": {

@@ -4,7 +4,7 @@ description: "GitGalaxy's documentation is large enough that no single person re
 # Document Alignment Guide
 
 GitGalaxy's documentation is large enough that no single person reads all of it before
-editing any of it: `README.md`, ~190 pages under `docs/wiki/`, six `docs/*.md` process docs,
+editing any of it: `README.md`, ~350 pages under `docs/wiki/`, ~66 top-level `docs/*.md` pages (map: `docs/README.md`),
 and two evidence-generating subsystems (`docs/language_status/`, `docs/self_scan/`). Without
 an explicit map, a claim gets tightened in one place (see
 `docs/how_to_maintain_the_readme.md`, which already does this for `README.md` specifically)

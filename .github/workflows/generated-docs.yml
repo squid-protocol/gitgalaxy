@@ -48,6 +48,7 @@ on:
       - "tests/tools/det_port.py"
       - "tests/tools/generated_docs.py"
       - "tests/tools/generated_branch.py"
+      - "tests/tools/baselines_register.py"  # #9665: the tests/ root data sheet (docs/agents/baselines-register.md)
       - ".github/workflows/generated-docs.yml"
   push:
     branches: [main]
@@ -179,5 +180,6 @@ jobs:
             docs/language_status/progress.svg \
             docs/self_scan/family_validity_chart.svg \
             docs/self_scan/family_validity_matrix.svg \
-            docs/language_sheets/*.md docs/language_sheets/*.svg
+            docs/language_sheets/*.md docs/language_sheets/*.svg \
+            docs/agents/baselines-register.md
           echo "published the generated pages from main $GITHUB_SHA: https://github.com/${GITHUB_REPOSITORY}/tree/generated/docs/language_status" >> "$GITHUB_STEP_SUMMARY"

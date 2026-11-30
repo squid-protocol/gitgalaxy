@@ -24,6 +24,7 @@ from .._shared_patterns import (
     PY_LLM_ORCHESTRATOR,
     PY_LLM_VECTOR_STORE,
     PY_ML_TRADITIONAL,
+    PY_SCIENTIFIC,
     commented_keyword_statement,
 )
 
@@ -417,11 +418,8 @@ DEFINITION: dict[str, Any] = {
             # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).
             r"|(?<![.\w])(?:map|filter|reduce|starmap)[ \t]*\(|\b(?:functools\.reduce|itertools\.starmap)[ \t]*\("
         ),
-        # #9453: the library name needs a left boundary (`my_numpy`, `./my-numpy` are not the library) and the
-        # match stays inside one statement (`const from = 1; const c = cv2;` is not an import).
-        "scientific": re.compile(
-            r"\b(?:import|require|from)\b[^;\n]*?(?<![\w-])" + r"(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"
-        ),
+        # #9453 / #9479: anchored on the top-level package (see _shared_patterns.PY_SCIENTIFIC).
+        "scientific": PY_SCIENTIFIC,
         # hardware_bridge / cryptography (#4238): anchored on the top-level package, see
         # _shared_patterns.py. #2898 added hashlib/hmac to the cryptography names.
         "hardware_bridge": PY_HARDWARE_BRIDGE,

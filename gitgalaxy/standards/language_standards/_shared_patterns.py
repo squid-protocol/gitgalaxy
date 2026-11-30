@@ -207,6 +207,9 @@ JS_DL_FRAMEWORKS = _js_package_import(
 PY_HARDWARE_BRIDGE = _py_package_import(
     r"serialport|serial|pyserial|usb|bluetooth|bleak|websocket|printer|webgl|smbus2?|spidev|RPi|gpiozero|pigpio"
 )
+# scientific (#9479): anchored on the top-level package like the families above, so `airflow.providers.pandas`
+# and `a.numpy` (someone else's module named like the library) stay silent.
+PY_SCIENTIFIC = _py_package_import(r"numpy|pandas|scipy|matplotlib|opencv|cv2")
 PY_CRYPTOGRAPHY = _py_package_import(
     r"cryptography|OpenSSL|crypto|bcrypt|x509|tls|ssl|jsonwebtoken|argon2|hashlib|hmac"
 )

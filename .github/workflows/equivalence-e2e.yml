@@ -292,7 +292,7 @@ jobs:
           echo "GITGALAXY_ORACLE_PREBUILT=1" >> "$GITHUB_ENV"  # the harness need not rebuild it per proof
 
       # no --deselect here: the shard files all gate (the last one, the facade test, was fixed in #5954 slice 6)
-      # one pytest line: tests/test_env_gated_tests_run_in_ci_5954.py reads the paths and --ignore flags off it, and expands
+      # one pytest line: tests/tools/test_env_gated_tests_run_in_ci_5954.py reads the paths and --ignore flags off it, and expands
       # the selector (#6664: only the files whose result can differ from ground-truth's, tests/tools/equivalence_e2e_select.py).
       # The split weighs tests by tests/equivalence_e2e_durations.json: .test_durations is recorded by ground-truth, where
       # these tests skip, so it weighs them ~0 s (refresh: docs/ci_env_gated_tests.md).

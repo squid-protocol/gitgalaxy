@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `ark/regex/group.ts` (Key Person Silo - 100% isolated ownership by David Blass)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Supply Chain:** There are 673 unknown dependencies bypassing the Zero-Trust whitelist. Do not add or bump external packages (especially testing or fast-check libraries) without explicit architectural review.
 2. **Schema Compilation:** The library dynamically compiles schemas into runtime checks (`ark/schema/shared/compile.ts`). If modifying the compilation step, you must ensure that generated functions do not create unintended arbitrary code execution vectors (e.g., unsanitized `new Function()` equivalents if applicable).

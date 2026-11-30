@@ -329,7 +329,7 @@ def test_the_tool_and_workflow_never_merge_or_label():
     assert '"merge"' not in src and '"--add-label"' not in src
     text = WORKFLOW.read_text(encoding="utf-8")
     doc = yaml.safe_load(text)
-    assert set(doc["jobs"]) == {"open", "results"}
+    assert set(doc["jobs"]) == {"control"}
     assert doc["permissions"] == {"contents": "read"}
 
 
@@ -365,3 +365,66 @@ def test_the_clean_pr_reports_how_many_checks_ran():
     runs = [_run("ruff-audit"), _run("full-suite part 1/4"), _run("det", "skipped")]
     r = cc.evaluate({"kind": "clean", "must_go_red": []}, runs, age=5 * HOUR)
     assert r["checks_run"] == 2 and "Checks that ran: 2" in cc.render(r)
+
+
+def _tick_gh(calls, listed):
+    class R:
+        def __init__(self, out=""):
+            self.returncode, self.stdout, self.stderr = 0, out, ""
+
+    def gh(*args, check=True):
+        calls.append(args)
+        if args[:2] == ("pr", "list") and "--search" in args:
+            return R(json.dumps(listed))
+        if args[:2] == ("pr", "list"):
+            return R("[]")
+        return R("")
+
+    return gh
+
+
+NOW = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+
+
+def _listed(state, created, branch="canary/x"):
+    return {"number": 1, "headRefName": branch, "createdAt": created, "state": state}
+
+
+def test_tick_opens_both_prs_when_the_last_pair_is_a_week_old(monkeypatch):
+    calls, opened = [], []
+    monkeypatch.setattr(cc, "_gh", _tick_gh(calls, [_listed("CLOSED", "2026-11-23T11:56:00Z")]))
+    monkeypatch.setattr(cc, "open_pr", lambda branch, **k: opened.append((branch, k.get("clean", False))) or 0)
+    assert cc.tick(now=NOW) == 0
+    assert opened == [("canary/20261130T1200Z", False), ("canary/20261130T1200Z-clean", True)]
+
+
+def test_tick_opens_nothing_while_a_canary_pr_is_open(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _tick_gh(calls, [_listed("OPEN", "2026-11-20T11:56:00Z")]))
+    monkeypatch.setattr(cc, "open_pr", lambda *a, **k: (_ for _ in ()).throw(AssertionError("opened")))
+    assert cc.tick(now=NOW) == 0
+
+
+def test_tick_opens_nothing_before_the_cadence_and_ignores_non_canary_branches(monkeypatch):
+    calls = []
+    recent = [
+        _listed("CLOSED", "2026-11-25T11:56:00Z"),
+        _listed("OPEN", "2026-11-29T00:00:00Z", branch="churn/canary-words"),
+    ]
+    monkeypatch.setattr(cc, "_gh", _tick_gh(calls, recent))
+    monkeypatch.setattr(cc, "open_pr", lambda *a, **k: (_ for _ in ()).throw(AssertionError("opened")))
+    assert cc.tick(now=NOW) == 0
+    # a late run the next week still opens: the cadence is a week less half a day
+    opened = []
+    monkeypatch.setattr(cc, "open_pr", lambda branch, **k: opened.append(branch) or 0)
+    assert cc.tick(now=datetime(2026, 12, 2, 0, 0, tzinfo=UTC)) == 0
+    assert len(opened) == 2
+
+
+def test_tick_settles_before_it_decides(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _tick_gh(calls, []))
+    monkeypatch.setattr(cc, "open_pr", lambda *a, **k: 0)
+    cc.tick(now=NOW)
+    lists = [c for c in calls if c[:2] == ("pr", "list")]
+    assert "--search" not in lists[0] and "--search" in lists[1]  # results() listed the open PRs first

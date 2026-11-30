@@ -74,7 +74,7 @@ In a 13.8-million-line repository, isolated domain knowledge is a severe "Bus Fa
 
 Applying modern zero-trust security lenses to an operating system reveals an expectedly vast attack surface.
 
-* **Autonomous AI Threats & Malware:** **0 detected**. The codebase is a positive validation of FreeBSD's strict commit and review hygiene.
+* **Autonomous AI Threats & Malware:** not measured: the malware classifier never ran with a trained model and was removed (2026-11-19, #8430).
 * **Import Policy Gate:** **0 Blacklisted / 2 Unknown Dependencies**. An incredibly tight perimeter for a project of this size.
 * **Binary Anomalies (X-Ray):** **1079 hits**. This high entropy is completely expected, as the source tree includes compiled firmware blobs for hardware drivers and hardcoded TLS certificates (`contrib/bearssl/samples/`).
 * **Weaponizable Surface Exposures:** System utilities like `bin/pax/cpio.c` and `bin/ps/ps.c` flag for **10% Raw Memory Manipulation**. Furthermore, test harnesses (e.g., `contrib/sendmail/contrib/movemail.pl`) flag for **100% Exploit Generation Surface** due to unrestricted dynamic execution paths native to legacy Perl scripts.

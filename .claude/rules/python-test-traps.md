@@ -1,6 +1,8 @@
 ---
 description: "Python and test-writing traps that cost fleet workers a round trip: optional dict keys, default-arg binding, float tolerances, ReDoS timing transport, whole-repo scans in tests"
-globs: "gitgalaxy/**/*.py,tests/**/*.py"
+paths:
+  - "gitgalaxy/**/*.py"
+  - "tests/**/*.py"
 ---
 # Python and Test Traps
 

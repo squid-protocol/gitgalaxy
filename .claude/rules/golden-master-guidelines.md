@@ -1,6 +1,6 @@
 ---
 description: "Guidelines and traps to avoid when updating golden masters"
-globs: "tests/golden_master_audit/**, tests/golden_master_zero_dep_audit/**, tests/golden_store.py, tests/tools/update_golden_master.py, gitgalaxy/galaxyscope.py"
+# Always loaded (no `paths`): blessing runs as a shell command that reads none of these files.
 ---
 # Golden Master Generation Guidelines
 

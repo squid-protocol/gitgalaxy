@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `core/src/main/resources/hudson/model/View/index.jelly` (Severe Blind Bottleneck - extremely high inbound connections from the UI layer).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH CRITICAL RCE/INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH CRITICAL RCE/INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface & Weaponizable Injection:** Files managing file system access and process execution (`Computer.java`, `DirectoryBrowserSupport.java`, `Job.java`, `Jenkins.java`) possess 100% Exposure for Exploit Generation and Weaponizable Injection. Because Jenkins inherently executes arbitrary code (build scripts) by design, you MUST ensure that administrative boundaries are never breached. Any modifications to form submissions (`doConfigSubmit`), workspace browsers, or CLI endpoints must rigorously sanitize paths to prevent Path Traversal, and strictly validate permissions (e.g., `checkPermission(Jenkins.ADMINISTER)`) to prevent unauthenticated Remote Code Execution (RCE) or Cross-Site Scripting (XSS).

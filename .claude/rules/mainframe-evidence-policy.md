@@ -1,6 +1,6 @@
 ---
 description: "Owner decisions on mainframe evidence: how to report proof, which estates may be read, callee holes, level estates, system copybooks"
-globs: "gitgalaxy/tools/cobol_to_java/**, tests/tools/*evidence*, tests/tools/det_port*, docs/language_status/**"
+# Always loaded (no `paths`): owner rulings apply to any report, issue or PR, not only to the porting code.
 ---
 # Mainframe Evidence Policy (owner decisions)
 

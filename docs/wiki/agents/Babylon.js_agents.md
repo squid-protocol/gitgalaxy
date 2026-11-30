@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `packages/dev/core/src/Materials/Node/Blocks/PBR/pbrMetallicRoughnessBlock.ts` (Key Person Silo - 100% isolated ownership by Ryan Tremblay)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files such as `packages/tools/babylonServer/public/gltf_validator.js` and `packages/dev/core/src/Loading/sceneLoader.ts` possess a 100% Exposure score for Exploit Generation Surface. When modifying model loaders or asset parsers, you MUST ensure strict input sanitization and boundary checking to prevent malicious `.gltf`/`.babylon` payloads from causing buffer overflows or arbitrary execution.

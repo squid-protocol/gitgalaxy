@@ -582,7 +582,7 @@ DEFINITION: dict[str, Any] = {
         # same leading-\b bug as dependency_injection above.
         "listeners": re.compile(r"\b(?:on[A-Z]\w*|addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|mock\(|spy\(|verifyZeroInteractions"),
+        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---
         # auth_middleware (#3004): Spring Security's method-security annotations
         # and route authorization, JSR-250's @RolesAllowed, JAAS's LoginContext,

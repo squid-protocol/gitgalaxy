@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `cobol-parser/src/main/scala/za/co/absa/cobrix/cobol/parser/antlr/ANTLRParser.scala` (Severe Blind Bottleneck - 100% Documentation Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH PARSER CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH PARSER CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files related to ANTLR parsing (`cobol-parser/src/main/scala/za/co/absa/cobrix/cobol/parser/antlr/copybookParser.java`) and internal test utilities (`UsingUtilsSuite.scala`) possess a 100% Exposure score for Exploit Generation and Injection. Because Cobrix ingests untrusted mainframe copybooks and binary data files, you MUST ensure strict input validation and boundary checking to prevent resource exhaustion (e.g., Billion Laughs style attacks) or buffer overflows during record extraction.

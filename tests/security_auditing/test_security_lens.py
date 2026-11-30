@@ -603,7 +603,7 @@ def test_dead_code_ignores_interpreter_shebang_lines(lens):
     [FALSE POSITIVE DEFENSE] `#!/bin/bash` (and other `#!`-prefixed interpreter
     directives) is not "commented-out executable logic" -- it's the line every
     real shell/Python/etc. script needs to actually run. GHAS alert #847 flagged
-    `scripts/update_golden_masters.sh`'s own shebang under this signature because
+    a repo shell script's own shebang under this signature (the script is gone) because
     the old pattern's bare `#` alternative didn't distinguish `#!` from a real
     `#`-comment. `(?!!)` excludes only that one shape.
     """

@@ -121,6 +121,23 @@ _OPERATOR = re.compile(r"^operator\W")
 _LINE_BREAK = re.compile(r"\r\n|\n|\r")
 
 
+def engine_member_name(spelling: str, member_kind: bool) -> str:
+    """The engine's name for a constructor / destructor / conversion operator / member template.
+
+    libclang spells a constructor of a class template with the class's argument list, `S<C, N>`, whether it is a
+    plain constructor or a constructor template (kind FUNCTION_TEMPLATE, which the old kind test missed: fmt's
+    `format_string_checker<Char, ...>`, `fstring<T...>`, `value<Context>`, #9328). An operator's own `<` stays
+    (`operator<`); a conversion operator is spelled `operator char *`, the engine writes `operator char*`.
+    """
+    if not member_kind:
+        return spelling
+    if spelling.startswith("operator"):
+        if spelling[8:9] not in (" ", "\t"):
+            return spelling  # `operator<`, `operator()`: a symbol operator, never cut
+        return re.sub(r"\s+(?=[*&])", "", spelling.split("<")[0])
+    return spelling.split("<")[0]
+
+
 def split_lines(text: str) -> list[str]:
     """Lines as clang numbers them: break on \\n, \\r\\n and \\r only.
 
@@ -487,10 +504,9 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
         if test:
             return test
         # a partial specialization's constructor is spelled with its arguments: `buffer<T *, U>`
-        name = (
-            cursor.spelling.split("<")[0]
-            if cursor.kind in (kinds.CONSTRUCTOR, kinds.DESTRUCTOR, kinds.CONVERSION_FUNCTION)
-            else cursor.spelling
+        name = engine_member_name(
+            cursor.spelling,
+            cursor.kind in (kinds.CONSTRUCTOR, kinds.DESTRUCTOR, kinds.CONVERSION_FUNCTION, kinds.FUNCTION_TEMPLATE),
         )
         owner, written_in = cursor.semantic_parent, cursor.lexical_parent
         if (

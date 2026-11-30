@@ -13,7 +13,7 @@ You are operating within `bootloader`, a pure-Rust (87.5%) implementation of a b
 * **Dead Code Preservation:** The `api/src/info.rs` module and various tests contain logic that may appear orphaned. DO NOT autonomously prune these blocks. Bootloader configurations often rely on conditional compilation (`#[cfg]`) and statically injected entry points that bypass static dependency trees.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts and 0 supply chain anomalies.
+**Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).** Structural audits have flagged 0 supply chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).
 * **Raw Memory Manipulation:** Operations in `bios/stage-2/src/main.rs` and the broader `common/src/` modules inherently rely on raw memory manipulation and `unsafe` Rust. Any pointer arithmetic, page table modifications (`level_4_entries.rs`), or direct hardware I/O must be rigorously bounded to prevent memory corruption or triple-faulting the CPU.
 
 ## 4. Outliers & Extremes (Restricted Zones)

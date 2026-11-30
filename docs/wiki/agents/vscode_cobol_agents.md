@@ -15,7 +15,7 @@ You are operating within `vscode_cobol`, a Visual Studio Code extension designed
 * **Algorithmic Complexity:** The source scanning mechanisms (`processToken`, `relaxedParseLineByLine` in `src/cobolsourcescanner.ts`, and `getCachedObject` in `vscobolscanner.ts`) operate at extreme recursive time complexities (O(2^N) in static analysis). You MUST NOT introduce unbounded recursive loops, heavy synchronous blocking operations, or excessive object allocations on the critical path of text document parsing, as this will directly degrade the responsiveness of the editor.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Weaponizable Injection Vectors:** Build and configuration files (`webpack.config.js`) exhibit 100% Weaponizable Injection Exposure. Ensure any modifications to build scripts strictly sanitize environment variables or dynamic path resolutions to prevent command injection.

@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `usr.sbin/freebsd-update/freebsd-update.sh` (Highest I/O Latency Risk and Database Complexity. Critical system update mechanism).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY & KERNEL CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY & KERNEL CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within core utilities (`bin/pax/cpio.c`, `bin/ps/ps.c`) and the entire kernel (`sys/`) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to `malloc`, `copyin`/`copyout`, or mbuf handling (`uipc_mbuf.c`) must be mathematically proven to prevent privilege escalation, Use-After-Free (UAF), buffer overflows, or kernel panics.

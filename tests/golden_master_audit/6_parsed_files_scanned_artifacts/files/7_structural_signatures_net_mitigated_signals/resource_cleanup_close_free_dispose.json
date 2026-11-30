@@ -1602,7 +1602,7 @@
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": 0,
-      "embedded_python/meow_turtle/app.py": 4,
+      "embedded_python/meow_turtle/app.py": 5,
       "embedded_python/meow_turtle/bldc_driver.py": 0,
       "embedded_python/meow_turtle/boot.py": 2,
       "embedded_python/meow_turtle/diagnostics.py": 0,
@@ -1612,7 +1612,7 @@
       "embedded_python/meow_turtle/ota.py": 2,
       "embedded_python/meow_turtle/pio_programs.py": 0,
       "embedded_python/meow_turtle/sensors.py": 3,
-      "embedded_python/meow_turtle/tester.py": 0,
+      "embedded_python/meow_turtle/tester.py": 1,
       "embedded_python/meow_turtle/tsl2591.py": 0,
       "embedded_python/meow_turtle/vibration_driver.py": 0
     },

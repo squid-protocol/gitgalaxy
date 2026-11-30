@@ -111,7 +111,8 @@ DEFECTS = (
 CLEAN_SET = (
     Defect(
         "clean-code",
-        "gitgalaxy/canary_probe_clean.py",
+        # #9657: a private (`_`) module, so doc-refs-audit wants no gitgalaxy/README.md row for it
+        "gitgalaxy/_canary_probe_clean.py",
         '"""Canary probe: a clean module (typed, formatted, nothing unused)."""\n\n\ndef probe() -> int:\n    return 1\n',
         (),
         "a clean typed module: lint, format and mypy-audit must stay green",
@@ -133,6 +134,15 @@ CLEAN_SET = (
 )
 
 
+def _is_planted(d: Defect) -> bool:
+    """True when `d.path` holds exactly what plant() writes: the canary PR's own file, not one it would overwrite.
+    The suite runs on the canary PR itself, where every planted file exists (#9657: a clean-PR false alarm)."""
+    try:
+        return (REPO / d.path).read_text(encoding="utf-8") == d.content
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
 def problems(defects: tuple[Defect, ...] = DEFECTS, *, clean: bool = False) -> list[str]:
     """Why a catalog is unsafe or stale: an unknown gate, a path a canary must not touch, a duplicate."""
     known = {g.name for g in gate_controls.GATES}
@@ -147,7 +157,7 @@ def problems(defects: tuple[Defect, ...] = DEFECTS, *, clean: bool = False) -> l
             out.append(f"{d.key}: {d.path} leaves the repo")
         if norm.startswith(FORBIDDEN_PREFIXES) or norm.rsplit("/", 1)[-1] in FORBIDDEN_NAMES:
             out.append(f"{d.key}: {d.path} is a workflow, release or secret path")
-        if (REPO / d.path).exists():
+        if (REPO / d.path).exists() and not _is_planted(d):
             out.append(f"{d.key}: {d.path} already exists (a defect is a new file)")
         out += [f"{d.key}: no gate named {g!r}" for g in d.red if g not in known]
         out += [f"{d.key}: no check mapped for {g!r}" for g in d.red if g not in CHECK_OF]

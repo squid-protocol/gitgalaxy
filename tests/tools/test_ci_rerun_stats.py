@@ -206,3 +206,27 @@ _WAIT = f"##[error]Db2::{s.WAIT_FAILED_MARKER}"
 def test_db2_start_cause_reads_the_docker_tail(log, want):
     assert s.db2_start_cause(log) == want
     assert s.classify([_DB2], logs={"db2 4/4": log}) == want
+
+
+_DB2_TESTS = _job(
+    "db2", "failure", steps=[("The Db2 e2e tests of tests/cobol_mainframe under EQUIVALENCE_E2E", "failure")]
+)
+_CENTRAL_429 = (
+    "Could not transfer artifact com.ibm.db2:jcc:pom:11.5.9.0 from/to central (https://repo.maven.apache.org/maven2): "
+    "status code: 429, reason phrase: Too Many Requests (429)"
+)
+
+
+@pytest.mark.parametrize(
+    "logs, want",
+    [
+        ({"db2": _CENTRAL_429}, "maven_throttled"),  # #9696 run 46331970422: Central throttled the port builds
+        ({"db2": "FAILED tests/cobol_mainframe/test_equivalence_db2_rows.py::test_x - assert False"}, "test_failure"),
+        ({}, "test_failure"),
+        (None, "test_failure"),
+    ],
+)
+def test_a_failed_db2_test_step_is_never_a_db2_start(logs, want):
+    """#9696: the e2e `db2` job's test step names Db2; its failure is a test failure (or Central's 429), not a start."""
+    assert s.classify([_DB2_TESTS], logs=logs) == want
+    assert s.has_failed_db2_step(_DB2_TESTS)  # so --logs still fetches the log the 429 is read from

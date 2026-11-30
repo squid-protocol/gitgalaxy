@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "github-actions"
     groups:
@@ -22,7 +22,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "python"
 
@@ -34,7 +34,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "python"
     groups:

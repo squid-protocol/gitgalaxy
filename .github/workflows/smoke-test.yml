@@ -3,7 +3,7 @@ name: GitGalaxy Smoke Tests
 on:
   pull_request:  # #4825: full-suite is a required check -- it runs on every PR
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
-    branches: [main]
+    branches: [ "main" ]
   # The merge queue: full-suite re-runs the repo-wide guards (suite_select_plan.MERGE_GUARDS) on the queue's commit,
   # main + the PR, so a PR green on an old main cannot turn main red (13 of 25 red-main issues, Oct 31-Nov 4 2026).
   # Inert until the ruleset turns the queue on.
@@ -11,7 +11,7 @@ on:
     types: [checks_requested]
   # the full suite on main; the OS grid runs in os-smoke-grid.yml (#5130)
   push:
-    branches: [main]
+    branches: [ "main" ]
     paths-ignore: ["docs/**"]
   schedule:
     - cron: "23 4 * * *"  # nightly
@@ -81,8 +81,8 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
           persist-credentials: false
+          fetch-depth: 1
 
       # #6278 item 5: the newest nightly's coverage map (engine-coverage-map.yml); a miss plans without it (engine edits run full)
       - name: Restore the newest coverage map
@@ -154,9 +154,9 @@ jobs:
       - name: Checkout the gate script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: tests/tools/skip_tested_tree.py
           sparse-checkout-cone-mode: false
-          persist-credentials: false
 
       - name: Decide
         id: decide
@@ -217,6 +217,7 @@ jobs:
       - name: Check out the planner
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: |
             tests/tools/suite_shard_plan.py
             tests/tools/ci_shard_plan.py
@@ -224,7 +225,6 @@ jobs:
             tests/tools/post_merge_dispatch.py
             .test_durations
           sparse-checkout-cone-mode: false
-          persist-credentials: false
 
       # #7155: this lookup was its own job, a runner start for 4 seconds of work
       - name: Restore the newest measured durations (#4847, #5114)
@@ -271,17 +271,17 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.shard-plan.outputs.matrix) }}
     env:
-      PYTHONUTF8: "1"
+      PYTHONUTF8: "1" # <--- FIX 1: Forces Windows to render emojis without crashing
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
       OMP_NUM_THREADS: "1"
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # #5882: one commit. The sweep plan reads the PR's file list from the API, not a git diff. (The old
           # `event == 'pull_request' && 0 || 1` was always 1, as 0 is falsy: the plan could not diff and ran the sweeps.)
           fetch-depth: 1
-          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #
@@ -467,7 +467,7 @@ jobs:
     timeout-minutes: 20
     continue-on-error: true
     env:
-      PYTHONUTF8: "1"
+      PYTHONUTF8: "1" # <--- FIX 1: Forces Windows to render emojis without crashing
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
       OMP_NUM_THREADS: "1"
     steps:

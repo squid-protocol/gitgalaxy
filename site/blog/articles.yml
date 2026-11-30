@@ -8,6 +8,9 @@ groups:
       - title: "DOOM's DNA"
         path: teardown-of-doom/
         description: "53 descendants of the 1993 shooter in 17 languages: a function's layers come off in stages, borrowed code shows up between cousins, and each port's real parents show up part by part."
+      - title: "Teardown of DOOM ports (long form)"
+        path: teardown-of-doom-ports-long-form/
+        description: "The full story of 53 DOOM descendants in 17 languages: the claimed family tree, layer-by-layer survival, borrowing between cousins, and an interactive function finder."
       - title: "Every Model Has a Tell"
         path: agent-habits/
         description: "Three AI coding models built programs for the same ten jobs; measured by structure alone, each kept its own handwriting."

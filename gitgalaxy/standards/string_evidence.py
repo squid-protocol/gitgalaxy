@@ -19,20 +19,18 @@ fails an entry with no reason and an entry naming a family or rule that does not
 from __future__ import annotations
 
 # Families whose rules never see a code stream keyword equation: they read the comment surface
-# (doc, ownership, spec_exposure), a security string
+# (doc), a security string
 # (hardcoded_secrets), a unit boundary rather than a count (calls_out, args, func_start,
 # class_start) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
 # tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `structural_boundaries`
 # (a keyword tally: `def`, `from`, `with` in a string is prose), `dead_code`,
-# `planned_debt` and `fragile_debt` are NOT here (#9640): they are comment-stream families, but
+# `planned_debt`, `fragile_debt`, `ownership` and `spec_exposure` are NOT here (#9640): they are comment-stream families, but
 # `coding_analysis` also runs their rules over the code stream, where a marker inside a string literal
-# (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc`, `ownership` and
-# `spec_exposure` stay exempt until measured (their comment surface also carries python docstrings).
+# (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc` stays
+# exempt until measured (its comment surface also carries python docstrings).
 STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
     {
         "doc",
-        "ownership",
-        "spec_exposure",
         "calls_out",
         "args",
         "func_start",
@@ -118,6 +116,10 @@ READS_STRINGS_RULES: dict[tuple[str, str], str] = {
         "perl",
         "ipc_rpc_bridges",
     ): "`qx(...)` and a backtick command literal are the process call; the match begins at the literal",
+    (
+        "perl",
+        "ownership",
+    ): "the `=head1 AUTHOR` pod block is where perl authorship lives; the shield blanks pod, which is not a comment-stream line",
     (
         "perl",
         "regex_execution",

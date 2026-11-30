@@ -4225,7 +4225,7 @@
     "shell/brew": {
       "shell/brew/Dockerfile": 0.5,
       "shell/brew/LICENSE.txt": 0.0,
-      "shell/brew/brew": 1.104,
+      "shell/brew/brew": 0.999,
       "shell/brew/brew.rb": 1.056,
       "shell/brew/cask.rb": 0.74,
       "shell/brew/download_strategy.rb": 0.98,

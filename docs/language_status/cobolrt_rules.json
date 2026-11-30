@@ -322,6 +322,7 @@
    "prefix": "LE",
    "title": "Language Environment callable services",
    "files": [
+    "le/Ceecond.java",
     "le/Ceedate.java",
     "le/Ceedatm.java",
     "le/Ceedays.java",
@@ -3591,6 +3592,32 @@
     "L6"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-LE-CONDITION-HANDLING",
+   "family": "LE",
+   "title": "CEEHDLR / CEEHDLU / CEESGL: handlers queued per stack frame and driven last-registered first, result codes 10 / 20 / 21, CEE080 / CEE081 / CEE07S / CEE069 feedback; promote, fix-up, nested conditions, T_I_U and an omitted fc on a failing service refused by name",
+   "methods": [
+    "le/Ceecond.java:hdlr",
+    "le/Ceecond.java:hdlu",
+    "le/Ceecond.java:sgl",
+    "le/Ceecond.java:handle",
+    "le/Ceecond.java:refusal",
+    "le/Ceecond.java:putToken",
+    "le/Ceecond.java:feedback",
+    "le/Ceecond.java:live"
+   ],
+   "site": "le/Ceecond.java:hdlr",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEEHDLR--Register user-written condition handler; CEEHDLU--Unregister user-written condition handler; CEESGL--Signal a condition"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {

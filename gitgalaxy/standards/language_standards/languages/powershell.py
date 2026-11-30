@@ -632,7 +632,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"-(?:band|bor|bxor|bnot|shl|shr)\b", re.I),
         # sync_locks: Barricades. Coordinated threading logic.
         "sync_locks": re.compile(r"\b(lock|Monitor|Mutex|Semaphore|atomic|WaitOne)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\b(?:New|Set)-Variable\b[^;\n]*?-Option\s+(?:Constant|ReadOnly)\b", re.I
         ),  # #2772 C3: bare `readonly` matched string prose; the -Option Constant/ReadOnly act is the lock

@@ -13501,19 +13501,21 @@
         "Annotated & Test Methods": 1,
         "Callbacks & Closures": 3,
         "Compute Cores": 1,
-        "Generic / Templated Code": 35,
+        "Generic / Templated Code": 33,
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 18,
-        "State Mutators": 7
+        "State Mutators": 7,
+        "Type Conversions": 2
       },
       "rust/tokio/tokio_udp.rs": {
         "Annotated & Test Methods": 1,
         "Callbacks & Closures": 12,
         "Defensive Guards": 2,
-        "Generic / Templated Code": 30,
+        "Generic / Templated Code": 26,
         "Parameter Forwarders": 2,
-        "State Mutators": 25
+        "State Mutators": 25,
+        "Type Conversions": 4
       }
     },
     "rust/tokio_util_rand": {
@@ -14136,39 +14138,39 @@
       },
       "shell/kubernetes/build.sh": {},
       "shell/kubernetes/cluster__common.sh": {
-        "Compute Cores": 2,
-        "Defensive Guards": 7,
-        "I/O & Config Routines": 1,
-        "Interface Declarations": 3,
+        "Compute Cores": 3,
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 5,
         "Many-Argument Workhorses": 1,
         "State Mutators": 3
       },
       "shell/kubernetes/common.sh": {
-        "Compute Cores": 4,
-        "Defensive Guards": 4,
-        "I/O & Config Routines": 4,
+        "Compute Cores": 6,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 5,
         "Interface Declarations": 5,
         "Parameter Forwarders": 1,
         "State Mutators": 1
       },
       "shell/kubernetes/config-common.sh": {
         "Compute Cores": 1,
-        "Defensive Guards": 1,
         "I/O & Config Routines": 1,
-        "Interface Declarations": 4
+        "Interface Declarations": 5
       },
       "shell/kubernetes/config-default.sh": {},
       "shell/kubernetes/configure-helper.sh": {
-        "Compute Cores": 9,
-        "Defensive Guards": 39,
-        "I/O & Config Routines": 26,
-        "Interface Declarations": 11,
+        "Compute Cores": 16,
+        "Defensive Guards": 3,
+        "I/O & Config Routines": 39,
+        "Interface Declarations": 19,
         "Many-Argument Workhorses": 5,
-        "Parameter Forwarders": 11
+        "Parameter Forwarders": 19
       },
       "shell/kubernetes/e2e-cluster-size.sh": {},
       "shell/kubernetes/etcd.sh": {
-        "Defensive Guards": 3,
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
         "I/O & Config Routines": 3,
         "Interface Declarations": 2,
         "Parameter Forwarders": 1
@@ -14179,9 +14181,8 @@
       "shell/kubernetes/iks__config-default.sh": {},
       "shell/kubernetes/kube-addons-main.sh": {},
       "shell/kubernetes/log-dump.sh": {
-        "Compute Cores": 6,
-        "Defensive Guards": 2,
-        "I/O & Config Routines": 4,
+        "Compute Cores": 7,
+        "I/O & Config Routines": 5,
         "Interface Declarations": 2,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2
@@ -14192,7 +14193,7 @@
       },
       "shell/kubernetes/pre-existing__config-default.sh": {},
       "shell/kubernetes/pre-existing__util.sh": {
-        "Defensive Guards": 1,
+        "Compute Cores": 1,
         "I/O & Config Routines": 1
       },
       "shell/kubernetes/release.sh": {
@@ -14203,8 +14204,7 @@
         "Parameter Forwarders": 2
       },
       "shell/kubernetes/skeleton__util.sh": {
-        "Defensive Guards": 1,
-        "I/O & Config Routines": 11
+        "I/O & Config Routines": 12
       },
       "shell/kubernetes/stage-upload.sh": {
         "Interface Declarations": 1
@@ -14262,15 +14262,14 @@
         "State Mutators": 6
       },
       "shell/moby/dockerd-rootless.sh": {
-        "Defensive Guards": 1
+        "Compute Cores": 1
       },
       "shell/moby/dockerize-disk.sh": {
         "I/O & Config Routines": 2
       },
       "shell/moby/download-frozen-image-v2.sh": {
         "Compute Cores": 1,
-        "Defensive Guards": 1,
-        "I/O & Config Routines": 1,
+        "I/O & Config Routines": 2,
         "Parameter Forwarders": 2
       },
       "shell/moby/e2e-run.sh": {

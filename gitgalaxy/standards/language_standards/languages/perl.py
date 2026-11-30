@@ -502,7 +502,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<= )\|(?= )|<<|>>|\^|(?<![=!])~"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(lock|threads::shared|Thread::Semaphore)\b"),
-        # 45. immutability_locks (Immutability Constraints) Explicitly locking data so it cannot be mutated.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Explicitly locking data so it cannot be mutated.
         "immutability_locks": re.compile(r"\b(Readonly|Const::Fast|Internals::SvREADONLY)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Explicitly destroying state or releasing resources.
         "cleanup": re.compile(

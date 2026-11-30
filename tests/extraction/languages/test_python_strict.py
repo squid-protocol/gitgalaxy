@@ -36,6 +36,7 @@ _PY_SIMPLE_CASES = [
     ("io", "os.walk(top)", "os.path.join(a, b)"),
     ("io", "Path(p).read_text()", "sys.exit(2)"),
     ("io", "sys.stdin.read()", "sys.argv[0]"),
+    ("io", "return input('name? ')", "user_input = 1"),  # #9621
     ("state_mutation", "x = 1", "foo(x=1)"),  # #2817: plain reassignment counts; kwarg does not
     ("dead_code", "# def old_unused_function():", "# just a note"),
     ("doc", '"""A module docstring."""', '"a regular string"'),
@@ -723,3 +724,37 @@ def test_python_declaration_decorators_are_not_reflection(decorator):
 @pytest.mark.parametrize("code", ["getattr(o, 'a')", "setattr(o, 'a', 1)", "inspect.signature(f)", "o.__dict__"])
 def test_python_reflection_calls_still_count(code):
     assert PY_RULES["reflection_metaprogramming"].search(code)
+
+
+@pytest.mark.parametrize("name", ["Signal", "receiver", "post_save", "pre_save", "blinker"])
+@pytest.mark.parametrize("verb", ["send", "emit"])
+@pytest.mark.parametrize("gap", ["", " ", "\n    "])
+def test_python_events_signal_publish_is_one_site_9603(name, verb, gap):
+    # #9603: `post_save.send(...)` matched both the signal name and the verb (2 hits for one publish call).
+    src = f"def f(u):\n    {name}{gap}.{verb}(sender=u)\n"
+    assert len(PY_RULES["events"].findall(src)) == 1
+
+
+def test_python_events_signal_name_without_verb_still_counts_9603():
+    for src in ("post_save.connect(h)", "s = Signal()", "x = blinker.signal('a')"):
+        assert len(PY_RULES["events"].findall(src)) == 1, src
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["input('x')", "input ()", "x = raw_input('p')", "getpass.getpass('pw')", "name = input()", "int(input())"],
+)
+def test_python_io_counts_stdin_reading_calls_9621(src):
+    assert PY_RULES["io"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["user_input = 1", "self.input(x)", "def input(self):", "my_input(x)", "inputs(1)", "getpass.getuser()"],
+)
+def test_python_io_ignores_input_lookalikes_9621(src):
+    assert not PY_RULES["io"].search(src)
+
+
+def test_python_debug_prints_still_matches_input_9621():
+    assert PY_RULES["debug_prints"].search("input('x')")

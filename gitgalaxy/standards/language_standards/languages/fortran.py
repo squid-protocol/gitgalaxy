@@ -512,7 +512,7 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         # Explicit coordination to prevent race conditions .
         "sync_locks": re.compile(r"(?i)\b(?:lock|unlock|critical|sync[ \t]+all|sync[ \t]+images|sync[ \t]+memory)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locking of data to prevent mutation .
         # BUG FIX: the shared trailing `\b` broke the intent(...) alternative,
         # which ends in a literal `)` (non-word) -- same defect class as the

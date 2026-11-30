@@ -228,9 +228,7 @@
       "shell/brew/download_strategy.rb": 5
     },
     "shell/kubernetes": {
-      "shell/kubernetes/configure-helper.sh": 4,
-      "shell/kubernetes/etcd.sh": 0,
-      "shell/kubernetes/iks__config-default.sh": 0
+      "shell/kubernetes/iks__config-default.sh": 1
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/Proxy.sol": 0

@@ -2830,7 +2830,7 @@
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 27,
       "lua/cosmopolitan/api.lua": 8,
-      "lua/cosmopolitan/attrib.lua": 16,
+      "lua/cosmopolitan/attrib.lua": 23,
       "lua/cosmopolitan/big.lua": 1,
       "lua/cosmopolitan/binarytrees.lua": 0,
       "lua/cosmopolitan/bitwise.lua": 2,

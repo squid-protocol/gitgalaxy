@@ -294,6 +294,7 @@ _BOUNDARY: list[tuple[str, str]] = [
     ("import", "local json = required_module('json')"),
     ("import", "my_dofile('setup.lua')"),
     ("import", "dofiles('setup.lua')"),
+    ("import", "local ok = pcall(requires, 'json')"),
     ("scientific", "local rounded = mymath.floor(value)"),
     ("scientific", "local rounded = my_math.floor(value)"),
     ("scientific", "local rounded = mathx.floor(value)"),
@@ -322,6 +323,12 @@ def test_lua_identifier_boundaries(family: str, src: str):
         ("import", "local mod = require(name)"),
         ("import", "local require = require"),
         ("import", "package.path = 'lib/?.lua;' .. package.path"),
+        # a protected loader call needs a literal path, and the callee must be the loader itself (#9474)
+        ("import", "local ok = pcall(require, name)"),
+        ("import", "local ok = pcall(my_require, 'x')"),
+        ("import", "local ok = pcall(require)"),
+        ("import", "local ok = xpcall(requires, handler, 'x')"),
+        ("import", "local ok = mypcall(require, 'x')"),
         # scientific: other standard libraries, ordinary division and comparison are not numeric-library calls
         ("scientific", "local m = math"),
         ("scientific", "local label = string.format('%d', value)"),

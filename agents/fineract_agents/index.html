@@ -12795,7 +12795,7 @@
 * <code>SavingsAccountWritePlatformServiceJpaRepositoryImpl.java</code> (Key Person Silo - 100% isolated ownership by Juan-Pablo-Alvarez).
 * <code>BatchHelper.java</code> (Key Person Silo - 100% isolated ownership by Adam Saghy in the test suite).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> Test and infrastructure utilities like <code>LocalContentStorageUtil.java</code> and <code>ReportsTest.java</code> possess 100% Exposure for Injection Vectors. Because Fineract handles bulk imports (e.g., CSV/Excel) and dynamic reporting, you MUST ensure strict input validation and parameterized queries to prevent SQL Injection, Path Traversal, or arbitrary file writes.
 2. <strong>Hardcoded Payload Artifacts:</strong> <code>fineract-provider/src/main/resources/keystore.jks</code> tripped hardcoded payload signatures. DO NOT flag this as a leaked secret; it is an explicit cryptographic fixture required for local development and testing.

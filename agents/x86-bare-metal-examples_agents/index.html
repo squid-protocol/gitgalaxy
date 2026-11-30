@@ -12794,7 +12794,7 @@
 * <code>intel-protected/startup.asm</code> &amp; <code>nasm/protected_mode_so.asm</code> (Govern the highly sensitive transition from 16-bit real mode to 32-bit protected mode, including GDT setup).
 * <code>rtc.S</code> &amp; <code>serial.S</code> (High I/O Latency Risks. Direct hardware port manipulation and polling).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within <code>intel-protected/startup.asm</code> and memory mapping examples (<code>bios_detect_memory.S</code>) natively rely on direct, raw memory manipulation, segment register loading (CS, DS, GS), and hardware I/O port interactions (<code>in</code>, <code>out</code> instructions). Ensure all memory offsets and descriptor tables (GDT/IDT) are meticulously calculated. A misaligned pointer or incorrect segment limit will instantly crash the virtual or physical machine.
 2. <strong>Execution Surface:</strong> Shell scripts (<code>run</code>, <code>nasm/run</code>) that launch emulators possess high execution authority on the host machine. Ensure modifications to these scripts do not introduce arbitrary code execution vulnerabilities if host arguments are passed through to the emulator command line.</p>

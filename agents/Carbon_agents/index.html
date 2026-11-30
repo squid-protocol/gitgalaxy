@@ -12795,7 +12795,7 @@
 * <code>src/Carbon/Traits/Test.php</code> and <code>src/Carbon/CarbonTimeZone.php</code> (Key Person Silos - 100% isolated ownership by <code>kylekatarnls</code>)
 * <code>tests/remove-comments-in-switch.php</code> (Highest Cumulative Risk: 472.48, extreme injection surface due to AST/Regex operations on PHP code itself)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SCRIPTING CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH SCRIPTING CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> The utility script <code>tests/remove-comments-in-switch.php</code> has a 100% Injection Surface Exposure. Because it programmatically modifies other PHP files, any changes to its regex or file-writing logic must be strictly bounded to prevent arbitrary code injection or source-code corruption.
 2. <strong>Exception Handling Architecture:</strong> The system relies heavily on specific exception types (<code>InvalidArgumentException</code>, <code>RuntimeException</code>, <code>NotLocaleAwareException</code>). Do not mask or swallow these exceptions; the overarching framework depends on them for precise error state resolution.

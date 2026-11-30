@@ -12794,7 +12794,7 @@
 * <code>src/tool_cfgable.h</code> (Severe Blind Bottleneck - 1282.4 Severity, flying blind with 92.6% Doc Risk)
 * <code>src/tool_setup.h</code> (Foundational Load-Bearer - 80 inbound connections)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SCRIPTING CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH SCRIPTING CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations inside <code>src/tool_cb_hdr.c</code>, <code>src/config2setopts.c</code>, and <code>src/tool_operate.c</code> rely heavily on raw memory manipulation and pointer arithmetic (10% Exposure). Any <code>malloc</code>, buffer parsing, or struct casting here must be rigorously scrutinized for out-of-bounds access or memory leaks, especially when parsing arbitrary server responses.
 2. <strong>Exploit Generation Surface:</strong> CI/CD and documentation scripts (<code>scripts/completion.pl</code>, <code>scripts/mdlinkcheck</code>) possess a 100% Exposure score for Exploit Generation. Ensure that any modifications to automation scripts strictly validate inputs to prevent command injection during the build process.

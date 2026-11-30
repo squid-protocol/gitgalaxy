@@ -12788,7 +12788,7 @@
 <li><strong>Algorithmic Complexity:</strong> Functions like <code>createProgram</code>, <code>createScanner</code>, and <code>getSymbolDisplayPartsDocumentationAndSym</code> carry massive structural impact. The recursive nature of type checking and module transformation (<code>transformModule</code>) naturally leads to deep call stacks; avoid introducing expensive synchronous operations inside these hot paths.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH BUILD-TOOL CAVEATS).</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH BUILD-TOOL CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface (Test Baselines):</strong> A significant portion of the flagged "Weaponizable Injection" and "Exploit Generation" surfaces resides in the <code>tests/baselines/reference/</code> directory (e.g., generated ES5 <code>await/using</code> transpilation outputs). These are isolated test fixtures simulating edge cases and do not represent vulnerabilities in the compiler runtime.
 2. <strong>Build Tooling Injection:</strong> Files responsible for module bundling and build execution (<code>Herebyfile.mjs</code>, <code>scripts/dtsBundler.mjs</code>) possess heavy time complexity and local system access. Ensure any modifications to build scripts strictly sanitize environment variables and paths to prevent command injection during the CI/CD pipeline.

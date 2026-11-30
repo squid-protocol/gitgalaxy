@@ -12795,7 +12795,7 @@
 * <code>Library/Homebrew/rust/brew-rs/src/commands/install.rs</code> (Key Person Silo - 100% isolated ownership by Mike McQuaid)
 * <code>Library/Homebrew/utils/wrapper.sh</code> (Hotspot: 81.07% Churn, 94% Cognitive Load)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>Library/Homebrew/utils/curl.rb</code>, <code>gems.rb</code>, and <code>github/api.rb</code> possess a 100% Exposure score for Exploit Generation Surface. Because Homebrew inherently downloads, verifies, and executes third-party code (Formulas/Casks), you MUST ensure strict input sanitization, checksum validation, and secure temporary directory handling when modifying fetching or installation logic.
 2. <strong>Hardcoded Payload Artifacts:</strong> <code>Library/Homebrew/api/homebrew-1.pem</code> and <code>cask/container.tar.xz.gpg</code> tripped hardcoded payload signatures. DO NOT flag these as leaked secrets; they are public keys and test fixtures required for API attestation and test suites.</p>

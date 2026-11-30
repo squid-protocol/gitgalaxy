@@ -12795,7 +12795,7 @@
 * <code>functions/popfunc/pop_chanedit.m</code> (Key Person Silo - 100% isolated ownership by Arnaud Delorme. Critical for managing electrode coordinate metadata).
 * <code>functions/@mmo/*</code> (Severe Blind Bottlenecks - High blast radius, 100% Documentation Risk. These files manage memory-mapped objects essential for handling datasets larger than system RAM).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH MATLAB <code>EVAL</code> CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH MATLAB <code>EVAL</code> CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Dynamic Execution Surface:</strong> Files such as <code>functions/adminfunc/eeg_checkset.m</code> possess a 100% Exposure score for Exploit Generation. Because EEGLAB historically utilizes MATLAB's <code>eval()</code> and <code>evalin()</code> functions to execute dynamic pipeline history and GUI callbacks, you MUST ensure strict sanitization of any string inputs passed to execution contexts to prevent arbitrary code execution on the host machine.
 2. <strong>Hardcoded Payload Artifacts:</strong> <code>functions/supportfiles/channel_location_files/neuroscan/cap128.asc</code> tripped hardcoded payload signatures (100% Exposure). DO NOT flag this as a leaked secret or exploit payload; it is a standard plaintext electrode coordinate template used for EEG channel mapping.

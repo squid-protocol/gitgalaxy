@@ -12790,7 +12790,7 @@
 <li><strong>Algorithmic Complexity:</strong> Core AST transformations in the React Compiler (<code>lowerStatement</code>, <code>lowerExpression</code> in <code>BuildHIR.ts</code>) and React DevTools inspection hooks operate at extreme recursive time complexities (O(2^N) in static analysis) due to deep tree traversal.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SERIALIZATION CAVEATS).</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH SERIALIZATION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface (RSC &amp; Flight):</strong> The React Server Components infrastructure—specifically <code>ReactFlightClient.js</code>, <code>ReactFlightReplyClient.js</code>, and <code>ReactFlightServer.js</code>—exhibits 100% Exploit Generation Surface exposure. These modules handle complex AST parsing, JSON streaming, and client-server deserialization boundaries. Strict validation must be maintained here to prevent prototype pollution or XSS during stream hydration.
 2. <strong>Weaponizable Injection Vectors:</strong> Test environments for partial hydration and server rendering (<code>ReactDOMServerPartialHydration-test.internal.js</code>) flag high injection risks. Ensure any test harnesses simulating DOM payloads strictly sanitize inputs to prevent arbitrary execution within the Node/JSDOM test runners.

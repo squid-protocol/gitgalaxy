@@ -12793,7 +12793,7 @@
 * <code>funcs.sh</code> and <code>funcs.ps1</code> (Extreme Risk: Severe Blind Bottlenecks with 100% Documentation Risk and High House of Cards severity)
 * <code>src/host/pii_windows.cpp</code> &amp; <code>pii_linux.cpp</code> &amp; <code>pii_darwin.cpp</code> (Platform abstraction layers)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Files such as <code>service/gui/actions.inc</code> and <code>usr/Guest/env.inc</code> possess a 10% Exposure score for Raw Memory Manipulation. Because this system implements an OS/Lisp runtime, it inherently handles raw memory pointers, garbage collection, and direct framebuffer writes. Any modifications here must be mathematically verified to prevent segmentation faults or memory corruption.
 2. <strong>Execution Context:</strong> The <code>.inc</code> files are essentially raw ChrysaLisp code loaded directly into the C++ runtime. Be extremely careful when formatting or modifying these files, as they dictate the base environment of the OS.

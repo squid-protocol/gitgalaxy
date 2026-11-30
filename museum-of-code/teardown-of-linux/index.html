@@ -12704,7 +12704,7 @@ In a 24-million-line repository, isolated domain knowledge is a severe "Bus Fact
 <h3 id="the-security-perimeter-zero-trust-x-ray">The Security Perimeter (Zero-Trust &amp; X-Ray)</h3>
 <p>Applying modern zero-trust security lenses to an operating system reveals an expectedly vast and complex attack surface.</p>
 <ul>
-<li><strong>Autonomous AI Threats &amp; Malware:</strong> <strong>0 detected</strong>. A powerful validation of the Linux kernel's rigorous mailing list patch review process.</li>
+<li><strong>Autonomous AI Threats &amp; Malware:</strong> not measured: the malware classifier never ran with a trained model and was removed (2026-11-19, #8430).</li>
 <li><strong>Import Policy Gate:</strong> <strong>0 Blacklisted / 6 Unknown Dependencies</strong>. An incredibly tight perimeter for a project of this scale, avoiding the volatility of modern package managers.</li>
 <li><strong>Binary Anomalies (X-Ray):</strong> <strong>294 hits</strong>. These high-entropy artifacts are expected, primarily consisting of compressed firmware blobs (<code>.asc</code>, <code>.bin</code>), cryptographic test keys (<code>data64.key</code>, <code>sign_key.pem</code>), and embedded microcode.</li>
 <li><strong>Weaponizable Surface Exposures:</strong> * <strong>Exploit Generation Surface:</strong> Hit <strong>100%</strong> on utility scripts like <code>extract_xc3028.pl</code> and <code>ktest.pl</code>, due to the unrestricted nature of legacy Perl execution environments.</li>

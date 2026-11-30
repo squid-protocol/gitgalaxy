@@ -12795,7 +12795,7 @@
 * <code>django/db/models/options.py</code> (Key Person Silo - 100% isolated ownership by Senthil Kumar).
 * <code>django/core/management/commands/makemessages.py</code> &amp; <code>tests/i18n/test_extraction.py</code> (Key Person Silos - 100% isolated ownership by michalpokusa).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH ASGI AND ADMIN CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH ASGI AND ADMIN CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Core request handlers and validators (<code>django/core/handlers/asgi.py</code>, <code>django/core/validators.py</code>, <code>django/contrib/admin/options.py</code>) possess 100% Exposure for Exploit Generation. Because Django handles raw HTTP/ASGI requests and user-submitted data, you MUST ensure strict input validation, adherence to CSRF/XSS protections, and secure asynchronous scope handling.
 2. <strong>Database Compilers:</strong> When modifying <code>django/db/models/sql/query.py</code> or GIS extensions (<code>django/contrib/gis/geos/geometry.py</code>), never introduce raw string concatenation for SQL queries; always utilize the established parameterization and expression APIs to prevent SQL Injection.

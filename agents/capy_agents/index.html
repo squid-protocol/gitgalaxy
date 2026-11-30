@@ -12795,7 +12795,7 @@
 * <code>src/backends/wasm/capy.js</code> (Severe Blind Bottleneck - High Blast Radius flying blind with 100% Documentation Risk)
 * <code>include/capy.h</code> (Severe Blind Bottleneck - 95.2% Documentation Risk, critical C API header)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH FFI/MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH FFI/MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Cross-language bindings like <code>src/backends/gtk/gtk.zig</code>, <code>android/src/android-bind.zig</code>, and <code>src/widget.zig</code> rely heavily on raw memory manipulation, pointers, and <code>c_allocator</code> usage (10% Exposure). Any memory allocation, <code>extern</code> struct definition, or pointer arithmetic MUST be rigorously scrutinized to prevent undefined behavior (UB), memory leaks, or segmentation faults during UI rendering.
 2. <strong>Exploit Generation Surface:</strong> Files handling external assets and network/host data (<code>src/assets.zig</code>, <code>src/http.zig</code>, <code>android/Sdk.zig</code>) possess ~20% Exposure scores for Exploit Generation. Because this framework loads external resources (fonts, images, data), you must ensure strict boundary checking and resource validation to prevent arbitrary file reads or buffer overflows via malformed assets.</p>

@@ -12794,7 +12794,7 @@
 * <code>editor/js/libs/codemirror/codemirror.js</code> &amp; <code>editor/js/libs/esprima.js</code> (Massive Structural Mass. Third-party vendor dependencies driving the in-browser editor).
 * <code>src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js</code> (Key Person Silo - 100% isolated ownership by <code>mrdoob</code>. Critical shader logic).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface (Loaders &amp; Parsers):</strong> Files handling complex external file formats (<code>examples/jsm/loaders/FBXLoader.js</code>, <code>VTKLoader.js</code>) and AST parsers (<code>esprima.js</code>) possess 100% Exposure for Exploit Generation. When parsing untrusted 3D models or fonts (<code>opentype.module.js</code>), you MUST ensure strict array bounds checking, prevent prototype pollution, and sanitize geometry indices to prevent browser memory exhaustion or XSS via embedded model metadata.
 2. <strong>Obfuscation &amp; Test Minification:</strong> Several unit test files (e.g., <code>AnimationAction.tests.js</code>, <code>MathUtils.tests.js</code>) triggered obfuscation warnings. Do not flag these as malicious; they rely on minified assertions or dense numerical arrays required for vector math validation.

@@ -12788,7 +12788,7 @@
 <li><strong>Algorithmic Complexity:</strong> The source scanning mechanisms (<code>processToken</code>, <code>relaxedParseLineByLine</code> in <code>src/cobolsourcescanner.ts</code>, and <code>getCachedObject</code> in <code>vscobolscanner.ts</code>) operate at extreme recursive time complexities (O(2^N) in static analysis). You MUST NOT introduce unbounded recursive loops, heavy synchronous blocking operations, or excessive object allocations on the critical path of text document parsing, as this will directly degrade the responsiveness of the editor.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> Build and configuration files (<code>webpack.config.js</code>) exhibit 100% Weaponizable Injection Exposure. Ensure any modifications to build scripts strictly sanitize environment variables or dynamic path resolutions to prevent command injection.
 2. <strong>Exploit Generation Surface:</strong> Code handling language syntax parsing and external API definitions (<code>src/keywords/mf_cbl_apis.ts</code>) possesses 100% Exposure for Exploit Generation. Because this extension parses arbitrary, untrusted COBOL text files provided by the user, ensure all Regex patterns are heavily vetted against Regular Expression Denial of Service (ReDoS) attacks.

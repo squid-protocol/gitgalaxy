@@ -12790,7 +12790,7 @@
 <li><strong>Algorithmic Complexity:</strong> The ISLE instruction selector and backend emitters (<code>emit.rs</code> across various ISAs, <code>from_ast</code> in <code>sema.rs</code>) exhibit O(2^N) static analysis signatures. These represent dense, pattern-matching state machines and graph traversals.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY AND JIT CAVEATS).</strong> The Structural Threat Intelligence audits flagged 0 malicious artifacts.</p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY AND JIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).</p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> The execution of WebAssembly inherently requires managing raw, untrusted memory boundaries. Files like <code>crates/c-api/include/wasm.hh</code>, <code>linker.h</code>, and the fuzzing generators exhibit raw memory manipulation traits. Any modifications to memory mapping, page fault handling, or bounding must be formally validated to prevent escape from the Wasm sandbox.
 2. <strong>Exploit Generation Surface:</strong> The Cranelift Dominator Tree (<code>dominator_tree.rs</code>), AArch64 emitter (<code>emit.rs</code>), and WASI-HTTP types expose logical surfaces that could be leveraged for JIT spraying or sandbox escapes if exploited. Strict control-flow integrity must be maintained during code generation.

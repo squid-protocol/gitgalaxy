@@ -12795,7 +12795,7 @@
 * <code>includes/libs/StatusValue.php</code> (Severe House of Cards - 107 inbound connections with 58.8% Error Risk. Fundamental return type for operations).
 * <code>resources/src/mediawiki.widgets.datetime/DiscordianDateTimeFormatter.js</code> (Key Person Silo - 100% isolated ownership by Ed Sanders).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> Core schema and module files (<code>includes/MainConfigSchema.php</code>, <code>includes/ResourceLoader/CodexModule.php</code>, <code>maintenance/benchmarks/benchmarkEval.php</code>) possess 100% Exposure for Weaponizable Injection. Because MediaWiki handles immense volumes of untrusted, user-generated wikitext, you MUST ensure strict sanitization, CSRF token validation, and correct usage of <code>Html::escape()</code> or equivalent DOM sanitizers to prevent XSS or SQL Injection.
 2. <strong>Exploit Generation Surface:</strong> Client-side orchestration scripts (<code>mediawiki.api/index.js</code>, <code>startup/mediawiki.loader.js</code>) possess 100% Exposure for Exploit Generation. Any modifications to API request handling or dynamic module loading must rigorously validate module names and endpoints.

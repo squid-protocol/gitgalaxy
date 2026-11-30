@@ -12794,7 +12794,7 @@
 * <code>curve25519-dalek/src/backend/serial/u64/constants.rs</code> (Key Person Silo - 100% isolated ownership by Iñigo Querejeta Azurmendi)
 * <code>curve25519-dalek/src/edwards.rs</code> (Massive structural mass and core curve math)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH CRYPTOGRAPHIC CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH CRYPTOGRAPHIC CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Constant-Time Execution:</strong> The most severe risk in this repository is introducing timing channels. NEVER use <code>if</code> statements or variable-time loops where the condition depends on a cryptographic secret (scalars). Always use the <code>subtle</code> crate (e.g., <code>ConditionallySelectable</code>, <code>ConstantTimeEq</code>).
 2. <strong>Raw Memory Manipulation:</strong> Operations inside hardware-specific serial/vector backends (<code>u64/scalar.rs</code>, <code>u32/scalar.rs</code>) contain minor memory manipulation exposures. Any <code>unsafe</code> blocks or pointer casting must be strictly mathematically proven to prevent buffer overflows or undefined behavior (UB).

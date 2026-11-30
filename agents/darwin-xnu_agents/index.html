@@ -12795,7 +12795,7 @@
 * <code>bsd/kern/uipc_socket.c</code> &amp; <code>bsd/netinet/tcp_input.c</code> (Core networking stack; extremely high data gravity and complexity).
 * <code>EXTERNAL_HEADERS/stdint.h</code> &amp; <code>EXTERNAL_HEADERS/AvailabilityInternal.h</code> (Severe Blind Bottlenecks - hundreds of inbound connections flying blind with near 100% Doc Risk).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> As a kernel, the entire <code>osfmk/vm/</code>, <code>bsd/dev/</code>, and <code>iokit/</code> subtrees rely on raw memory manipulation and pointer arithmetic (10% Exposure in files like <code>bsd/dev/arm/munge.c</code> and <code>bsd/dev/dtrace/fbt.c</code>). Any <code>kalloc</code>, <code>copyin</code>/<code>copyout</code>, or page table manipulation must be mathematically proven to prevent privilege escalation, Use-After-Free (UAF), or kernel panics.
 2. <strong>Exploit Generation Surface:</strong> Debugging and introspection scripts (<code>tools/lldbmacros/*.py</code>) possess a 100% Exposure score for Exploit Generation. While these execute in user-space (LLDB), ensure any modifications handle kernel memory dumps and task structures securely without introducing vulnerabilities into the debugging toolchain.

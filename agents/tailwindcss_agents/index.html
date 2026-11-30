@@ -12796,7 +12796,7 @@
 * <code>src/util/color.js</code> (High Tech Debt and 100% Documentation Risk. A heavily relied-upon utility that touches almost every color-related class).
 * <code>src/corePlugins.js</code> (The central registry for all default Tailwind utilities).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts.</p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).</p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> AST generation logic (<code>src/util/parseObjectStyles.js</code>) possesses 100% Exposure for Exploit Generation. Ensure any modifications that handle object-to-CSS conversion safely escape keys and values to prevent injection of malicious CSS expressions.
 2. <strong>Weaponizable Injection Vectors:</strong> Code responsible for parsing external dependencies and values (<code>src/util/parseDependency.js</code>, <code>src/util/parseBoxShadowValue.js</code>) exhibit 100% Weaponizable Injection Exposure. Because Tailwind processes untrusted user configurations (<code>tailwind.config.js</code>), you MUST ensure that dynamically parsed strings (especially those involving file paths or complex CSS values) are rigorously sanitized to prevent arbitrary file reads or malicious CSS generation.</p>

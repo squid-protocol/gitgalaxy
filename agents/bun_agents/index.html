@@ -12794,7 +12794,7 @@
 * <code>src/css/properties/properties_generated.zig</code> (Key Person Silo - 100% isolated ownership by pfg)
 * <code>src/bun.js/bindings/root.h</code> (Severe Blind Bottleneck - 363 inbound connections, flying blind with 33% Doc Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> C++ files interfacing with V8/JSC APIs (<code>ProcessBindingConstants.cpp</code>, <code>JSCipherPrototype.cpp</code>, <code>App.zig</code>) rely heavily on raw pointer arithmetic and unsafe memory casting. Any <code>memcpy</code>, buffer allocation, or FFI logic here must be rigorously scrutinized for buffer overflows, Use-After-Free (UAF), or segmentation faults.
 2. <strong>Exploit Generation Surface:</strong> Files related to JavaScript execution and transpilation (<code>src/api/schema.js</code>, <code>hmr-module.ts</code>) possess 100% Exposure for Exploit Generation. Because Bun executes untrusted third-party code by design, you must ensure strict sandboxing, boundary checking, and prototype pollution protections remain fully intact.

@@ -12795,7 +12795,7 @@
 * <code>src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/BaseItemEntity.cs</code> (Critical data gravity; dictates the SQLite/EF Core schema).
 * <code>Jellyfin.Server/Extensions/ApiServiceCollectionExtensions.cs</code> (Extreme fragility; dictates the entire DI container and middleware pipeline).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files handling web server routing and dynamic streams (<code>ApplicationHost.cs</code>, <code>DynamicHlsController.cs</code>, <code>AuthorizationContext.cs</code>) possess 100% Exposure for Exploit Generation. You MUST ensure strict input validation and authorization checks, particularly around session tokens and streaming parameters.
 2. <strong>Weaponizable Injection Vectors:</strong> String parsing utilities (<code>src/Jellyfin.Extensions/StringExtensions.cs</code>) and path resolvers (<code>AudioBookResolverTests.cs</code>) exhibit 100% Injection Surface risk. Ensure all dynamic SQL queries (if any) are strictly parameterized and file path inputs are rigorously sanitized against Directory Traversal attacks.

@@ -12795,7 +12795,7 @@
 * <code>src/algo/blast/api/blast_node.cpp</code> (Extreme Volatility Hotspot: 100% Churn)
 * <code>src/algo/blast/gumbel_params/sls_alp_data.hpp</code> (Severe Blind Bottleneck - High Blast Radius with 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Files within <code>src/algo/blast/api/</code> (e.g., <code>magicblast.cpp</code>, <code>split_query_cxx.cpp</code>) and <code>src/algo/blast/gumbel_params/</code> rely heavily on raw pointer manipulation (<code>10.0% Exposure</code>). Any <code>memcpy</code>, pointer arithmetic, or buffer logic here must be rigorously scrutinized for out-of-bounds access or segmentation faults.
 2. <strong>Exploit Generation Surface:</strong> The Perl script <code>src/app/blast/update_blastdb.pl</code> and several C lookup files (<code>blast_nalookup.c</code>, <code>blast_nascan.c</code>) possess a 20-100% Exploit Generation Surface score. Because this code parses untrusted, external biological sequence databases and metadata, you must ensure strict input sanitization and boundary checking to prevent buffer overflows or malicious payload execution.

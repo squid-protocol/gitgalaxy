@@ -12795,7 +12795,7 @@
 * <code>sys/netinet/sctp_output.c</code> (Key Person Silo - 100% isolated ownership by Gleb Smirnoff. Core SCTP networking protocol).
 * <code>usr.sbin/freebsd-update/freebsd-update.sh</code> (Highest I/O Latency Risk and Database Complexity. Critical system update mechanism).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; KERNEL CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; KERNEL CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within core utilities (<code>bin/pax/cpio.c</code>, <code>bin/ps/ps.c</code>) and the entire kernel (<code>sys/</code>) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to <code>malloc</code>, <code>copyin</code>/<code>copyout</code>, or mbuf handling (<code>uipc_mbuf.c</code>) must be mathematically proven to prevent privilege escalation, Use-After-Free (UAF), buffer overflows, or kernel panics.
 2. <strong>Exploit Generation Surface:</strong> Debugging, tracing, and legacy Perl scripts (<code>cddl/contrib/opensolaris/cmd/dtrace/test/cmd/scripts/dtest.pl</code>, <code>contrib/sendmail/contrib/*.pl</code>) possess a 100% Exposure score for Exploit Generation. Ensure any modifications to DTrace probes or build configurations (<code>crypto/openssl/Configure</code>) handle user input and system state securely.

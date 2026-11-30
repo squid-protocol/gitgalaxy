@@ -12795,7 +12795,7 @@
 * <code>fastapi/security/http.py</code> (House of Cards - Deeply embedded with high Error Risk).
 * <code>tests/test_response_model_as_return_annotation.py</code> (Key Person Silo - 100% isolated ownership. Critical regression testing for Pydantic integration).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files handling routing (<code>fastapi/routing.py</code>) and security extraction (<code>fastapi/security/http.py</code>) possess high exposure for Exploit Generation. Because FastAPI automatically parses and executes user-provided JSON/Form payloads, you MUST ensure strict adherence to Pydantic validation boundaries to prevent Deserialization Attacks or arbitrary execution.
 2. <strong>Weaponizable Injection Vectors:</strong> The testing suite (e.g., <code>tests/test_default_response_class.py</code>) possesses 100% Exposure for Injection Vectors. When simulating malicious payloads or edge cases, ensure the test isolation remains intact.

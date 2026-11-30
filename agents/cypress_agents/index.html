@@ -12794,7 +12794,7 @@
 * <code>packages/app/src/runner/event-manager.ts</code> (Extreme Volatility Hotspot: 80.0% Churn, handles critical browser-to-server messaging).
 * <code>scripts/cypress.js</code> &amp; <code>scripts/debug.js</code> (Severe House of Cards/Blind Bottlenecks - deeply embedded execution wrappers with high Error Risk).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface / Injection Vectors:</strong> Because Cypress fundamentally acts as a proxy and executes code within the context of a User Under Test (AUT), files like <code>packages/data-context/graphql/makeGraphQLServer.ts</code>, <code>RemoteRequestDataSource.ts</code>, and <code>webpack.config.base.ts</code> possess 100% Exposure for Exploit Generation and Injection. You MUST ensure strict validation of paths, origin policies, and GraphQL inputs to prevent arbitrary code execution or cross-origin leakage on the host machine.
 2. <strong>Hardcoded Payload Artifacts:</strong> Numerous <code>.npmrc</code> files and <code>cafile.pem</code> are flagged with 100% exposure for hardcoded payloads. These are required configurations and certificate fixtures for the proxy tests. Do not flag them as leaked secrets.

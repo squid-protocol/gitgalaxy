@@ -12794,7 +12794,7 @@
 * <code>cython.py</code> (Severe Blind Bottleneck - 161 inbound connections with high Doc Risk).
 * <code>Cython/Debugger/libpython.py</code> (Key Person Silo - 100% isolated ownership by Matti Picus).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT/INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT/INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Debugging scripts (<code>Cython/Debugger/libpython.py</code>) and test orchestrators (<code>runtests.py</code>) possess a 100% Exposure score for Exploit Generation. Because Cython interfaces directly with GDB and executes compiled C extensions, you MUST ensure strict input sanitization and avoid arbitrary <code>eval()</code> or <code>subprocess</code> execution with untrusted paths.
 2. <strong>Obfuscation &amp; Evasion Surface:</strong> The Lexicon and parser definitions (<code>Cython/Compiler/Lexicon.py</code>) handle raw string manipulation and encoding/escaping. Be extremely careful modifying regex patterns or string literal handlers (<code>tests/run/strliterals.pyx</code>), as failures here can lead to generated C code that is uncompilable or contains injection vulnerabilities.

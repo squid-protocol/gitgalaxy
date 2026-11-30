@@ -12795,7 +12795,7 @@
 * <code>src/Compilation.zig</code> (Orchestrates the entire build and module linkage process).
 * <code>src/link/Elf.zig</code> (High logic bomb risk. Complex binary format linking).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; COMPTIME CAVEATS).</strong> The GitGalaxy security scanning system you architected has audited the structural DNA and flagged 0 malicious artifacts.</p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; COMPTIME CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).</p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within WebAssembly emission (<code>src/Wasm.zig</code>) and cryptographic libraries (<code>lib/std/crypto/poly1305.zig</code>) natively rely on raw pointer arithmetic and slice manipulation (10% Exposure). Any modifications to memory bounds, alignment, or buffer slicing must be mathematically proven to prevent Out-Of-Bounds reads/writes.
 2. <strong>Exploit Generation Surface:</strong> Test and build scripts (<code>test/standalone/pie/build.zig</code>, <code>test/cli.zig</code>) possess high exposure for Exploit Generation. Because the compiler executes arbitrary paths and build scripts, ensure any modifications to CLI parsing or subprocess spawning (<code>std.process.Child</code>) strictly sanitize arguments to prevent command injection.

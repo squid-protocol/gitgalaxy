@@ -12795,7 +12795,7 @@
 * <code>docker/api/client.py</code> (The primary execution orchestrator; handles raw HTTP interaction with the Docker daemon).
 * <code>docker/utils/utils.py</code> (Extreme Tech Debt: 91.0%, highly volatile with complex keyword argument unpacking).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SHELL EXECUTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH SHELL EXECUTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files related to container lifecycle management (<code>docker/types/containers.py</code>) and context definition (<code>docker/types/services.py</code>) possess high exposure for Exploit Generation. Because the SDK allows users to mount volumes, execute commands (<code>exec_run</code>), and manipulate host networking, ensure any modifications to argument parsing do not inadvertently bypass Docker daemon security configurations.
 2. <strong>Hardcoded Payload Artifacts:</strong> The <code>tests/ssh/config/</code> and <code>tests/unit/testdata/certs/</code> directories tripped hardcoded payload signatures (100% Exposure). DO NOT flag these as leaked secrets; they are explicit cryptographic test fixtures required for verifying SSH and TLS connectivity.

@@ -12796,7 +12796,7 @@
 * <code>src/runtime/mheap.go</code> &amp; <code>src/runtime/malloc.go</code> (Extreme Volatility Hotspots: &gt;80% Churn. Core memory allocator logic).
 * <code>src/debug/elf/elf.go</code> &amp; <code>src/cmd/compile/internal/syntax/parser.go</code> (Key Person Silos - 100% isolated ownership by specific maintainers).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within the <code>runtime/cgo/</code> and <code>syscall/</code> directories inherently rely on raw memory manipulation and pointer arithmetic (e.g., <code>libcgo.h</code>). Any <code>unsafe.Pointer</code> casting, CGO boundary calls, or assembly modifications must be mathematically proven to prevent Use-After-Free (UAF), buffer overflows, or runtime panics.
 2. <strong>Exploit Generation Surface:</strong> Files handling archive extraction (<code>archive/zip/reader.go</code>) and buffer manipulation (<code>bytes/buffer_test.go</code>) possess 100% Exposure for Exploit Generation. You MUST ensure strict bounds checking, canonical path resolution, and zip-slip protections when handling untrusted compressed payloads.

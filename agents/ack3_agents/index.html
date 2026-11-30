@@ -12793,7 +12793,7 @@
 * <code>t/mutex-options.t</code> (Key Person Silo and High State Flux)
 * <code>dev/crank-mutex</code> (Key Person Silo)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNING:</strong> <code>t/Util.pm</code> and <code>ack</code> possess a 100% Exposure score for <strong>Weaponizable Injection Vectors</strong> and <strong>Exploit Generation Surface</strong>. This is due to heavy reliance on system command execution (e.g., <code>run_cmd</code> and <code>run_piped</code>). When modifying these files, you MUST ensure strict input sanitization and avoid passing untrusted data directly into shell or execution contexts. </p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>
 <p>Do not guess dependencies, hallucinate import paths, or rely on generalized Perl knowledge to determine blast radius. </p>

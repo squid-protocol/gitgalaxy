@@ -12794,7 +12794,7 @@
 * <code>force-app/main/default/lwc/formattedDocsViewer/formattedDocsViewer.js</code> (Blind Bottleneck, 100% Cognitive Load)
 * <code>bin/install-scratch.sh</code> (High Tech Debt: 96.8%)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Weaponizable Injection Vectors:</strong> <code>force-app/tests/Integration Recipes/CustomRestEndpointRecipes_Tests.cls</code> possesses a 100% Exposure score for Injection Surfaces. When modifying custom REST endpoints or their tests, you MUST ensure strict input sanitization, enforce <code>WITH SECURITY_ENFORCED</code> on SOQL queries, and validate CRUD/FLS permissions.
 2. <strong>Exploit Generation Surface:</strong> <code>prism.js</code> (a static resource) has a 100% Exploit Generation Surface score. If updating static resources, ensure no unsanitized user input is evaluated as code.
 3. <strong>Supply Chain:</strong> There are 32 unknown dependencies bypassing the Zero-Trust whitelist. Do not add external JS libraries without explicit architectural review.</p>

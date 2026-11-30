@@ -12795,7 +12795,7 @@
 * <code>src/vect.h</code> (Severe Blind Bottleneck - Blast Radius of 97.49 with 100% Documentation Risk)
 * <code>src/multi_scalar.c</code> (High Volatility and Core Execution Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Files such as <code>src/aggregate.c</code>, <code>src/map_to_g2.c</code>, and the core point math headers (<code>src/point.h</code>, <code>src/fields.h</code>) rely heavily on raw memory manipulation and pointer arithmetic (e.g., <code>PAIRING_Aggregate_PK_in_G1</code>). Any modifications to memory buffers, byte alignments, or C-struct layouts here must be rigorously scrutinized for buffer overflows, side-channel leaks, or segmentation faults.
 2. <strong>Exploit Generation Surface:</strong> <code>src/asm/x86_64-xlate.pl</code> and <code>src/asm/sha256-armv8.pl</code> possess a 100% Exposure score for Exploit Generation Surface due to the nature of generating raw executable Assembly code from scripting languages. Modifying these generators requires extreme caution to ensure valid and secure opcode emission.

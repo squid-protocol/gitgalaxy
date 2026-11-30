@@ -12794,7 +12794,7 @@
 * <code>Source/Core/SessionDelegate.swift</code> (Extreme Mass: 1776.72, Blind Bottleneck)
 * <code>Source/Core/Request.swift</code> (High Volatility and Blind Bottleneck)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Exploit Generation Surface:</strong> <code>Source/Core/AFError.swift</code>, <code>Source/Features/MultipartFormData.swift</code>, and <code>Source/Features/ResponseSerialization.swift</code> possess a 100% Exposure score. When modifying error handling, multipart boundary generation, or response decoding, you MUST ensure strict input sanitization to prevent memory leaks or logic bypasses.
 2. <strong>Hardcoded Payload Artifacts:</strong> The <code>Tests/Resources/Certificates/</code> directory contains numerous hardcoded <code>.cer</code> payload artifacts. These are explicitly used for testing SSL pinning and trust evaluation. DO NOT flag these as leaked secrets or attempt to remove/obfuscate them.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

@@ -12795,7 +12795,7 @@
 * <code>linuxdoom-1.10/r_main.c</code> &amp; <code>r_segs.c</code> (Core renderer. Any modification to <code>R_StoreWallRange</code> impacts the BSP drawing boundaries and will cause visual hall-of-mirrors effects).
 * <code>sndserv/sounds.h</code> (Severe Blind Bottleneck - High blast radius flying blind with 83.2% Doc Risk).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts.</p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).</p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> The engine manages its own heap via <code>z_zone.c</code> and relies heavily on pointer arithmetic for rendering (<code>r_draw.c</code>) and networking (<code>d_net.c</code>, <code>ipx/IPXNET.C</code>). The networking stack has a 3.5% exposure to raw memory manipulation. Ensure any modifications to packet parsing rigorously validate buffer lengths to prevent buffer overflows (often referred to as the "ping of death" in early engines).
 2. <strong>Type Punning &amp; Casting:</strong> The codebase heavily utilizes type punning and raw struct casting when reading WAD data (the game assets) from disk (<code>w_wad.c</code>). Do not "fix" these casts; they are necessary for reading binary-packed, little-endian data structures directly into memory.</p>

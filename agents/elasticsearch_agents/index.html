@@ -12795,7 +12795,7 @@
 * <code>server/src/main/java/org/elasticsearch/index/shard/IndexShard.java</code> (Massive Structural Mass and Key Person Silo. Core shard lifecycle management).
 * <code>server/src/test/java/org/elasticsearch/cluster/ClusterStateTests.java</code> (Key Person Silo - 100% isolated ownership by David Turner. Heavily verifies cluster state replication).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Obfuscation &amp; Evasion Surface:</strong> The repository utilizes ANTLR-generated lexers and parsers (<code>PainlessLexer.java</code>, <code>PromqlBaseLexer.java</code>, <code>EqlBaseLexer.java</code>) which flag for high obfuscation exposure. Do NOT modify these generated files directly; any changes to the query languages (Painless, ES|QL, EQL, KQL) must be made in the grammar (<code>.g4</code>) files.
 2. <strong>Exploit Generation Surface &amp; Injection Vectors:</strong> Build tooling (<code>ElasticsearchTestBasePlugin.java</code>), CLI actions (<code>InstallPluginActionTests.java</code>), and node orchestrators (<code>ElasticsearchNode.java</code>) possess 100% Exposure for Injection Vectors. Because Elasticsearch manages distributed processes and file system access, ensure any modifications to CLI arguments or process spawning strictly sanitize inputs to prevent Command Injection.

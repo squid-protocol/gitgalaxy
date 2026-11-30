@@ -12795,7 +12795,7 @@
 * <code>Tests/Tests/AFTestCase.h</code> (House of Cards - Embedded core test header with 80% Error Risk)
 * <code>AFNetworking/AFHTTPSessionManager.h</code> &amp; <code>AFNetworking/AFURLResponseSerialization.h</code> (House of Cards - High inbound coupling)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <code>AFNetworking/AFURLRequestSerialization.h</code> contains raw memory manipulation. Any <code>void *</code> or buffer pointer logic here must be heavily scrutinized for out-of-bounds access.
 2. The <code>Example/Certificates/</code> and <code>Tests/Resources/</code> directories contain hardcoded <code>.cer</code> payload artifacts. These are explicitly for testing SSL pinning and trust evaluation. DO NOT flag these as leaked secrets or attempt to remove/obfuscate them.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

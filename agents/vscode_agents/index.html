@@ -12788,7 +12788,7 @@
 <li><strong>Algorithmic Complexity:</strong> Core string processing, path resolution, and specific test fixtures (<code>dompurify.js</code>, <code>conway.js</code>) operate at high recursive time complexities (O(2^N) in static analysis). Avoid introducing unbounded recursion or synchronous blocking operations within the main renderer thread or critical text buffer operations.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation &amp; Injection Surfaces:</strong> Files handling external git operations, terminal environments, and GitHub authentication (<code>extensions/github-authentication/src/flows.ts</code>, <code>extensions/git/src/test/git.test.ts</code>) exhibit high exposure for Exploit Generation. Ensure any shell execution or URL parsing strictly sanitizes external inputs to prevent command injection or path traversal.
 2. <strong>Hardcoded Payload Artifacts:</strong> Numerous <code>.npmrc</code> files are flagged for hardcoded payloads. These are standard configuration files for package registries and are generally safe, but ensure no personal access tokens (PATs) are inadvertently committed.

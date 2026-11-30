@@ -12796,7 +12796,7 @@
 * <code>alacritty_terminal/src/vi_mode.rs</code> (Key Person Silo - Christian Duerr)
 * <code>alacritty/res/gles2/*</code> and <code>alacritty/res/glsl3/*</code> (Blind Bottlenecks - Shaders lack documentation and are heavily relied upon)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. </p>
+<p><strong>Status: SECURE PERIMETER (WITH MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Raw Memory Manipulation:</strong> <code>alacritty/src/renderer/text/builtin_font.rs</code> and <code>alacritty_terminal/src/index.rs</code> contain raw memory manipulation and <code>unsafe</code> Rust. Any pointer arithmetic or buffer logic here must be heavily scrutinized for out-of-bounds access.
 2. <strong>Exploit Generation Surface:</strong> <code>alacritty/src/config/bindings.rs</code> and <code>alacritty_terminal/src/term/mod.rs</code> manage complex user inputs and configuration parsing (20% Exploit Generation Surface). When modifying these files, you MUST ensure strict input validation and boundary checking to prevent terminal escape sequence injection or configuration-based buffer overflows.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

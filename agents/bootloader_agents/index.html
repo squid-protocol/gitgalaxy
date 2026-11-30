@@ -12797,7 +12797,7 @@
 <li><strong>Dead Code Preservation:</strong> The <code>api/src/info.rs</code> module and various tests contain logic that may appear orphaned. DO NOT autonomously prune these blocks. Bootloader configurations often rely on conditional compilation (<code>#[cfg]</code>) and statically injected entry points that bypass static dependency trees.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts and 0 supply chain anomalies.
+<p><strong>Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).</strong> Structural audits have flagged 0 supply chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).
 * <strong>Raw Memory Manipulation:</strong> Operations in <code>bios/stage-2/src/main.rs</code> and the broader <code>common/src/</code> modules inherently rely on raw memory manipulation and <code>unsafe</code> Rust. Any pointer arithmetic, page table modifications (<code>level_4_entries.rs</code>), or direct hardware I/O must be rigorously bounded to prevent memory corruption or triple-faulting the CPU.</p>
 <h2 id="4-outliers-extremes-restricted-zones">4. Outliers &amp; Extremes (Restricted Zones)</h2>
 <p>The following files are load-bearing "God Nodes" possessing extreme cumulative risk, massive structural mass, volatile churn, or 100% isolated human ownership (Key Person Silos). </p>

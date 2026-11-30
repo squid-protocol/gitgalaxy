@@ -12794,7 +12794,7 @@
 * <code>src/List.zig</code> &amp; <code>src/std/io.zig</code> (Highest Cumulative Risks in the repository)
 * <code>src/bog.zig</code> &amp; <code>src/lib.zig</code> (Severe Blind Bottlenecks - Massive Blast Radius flying blind with 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Exploit Generation Surface:</strong> <code>src/parser.zig</code>, <code>src/tokenizer.zig</code>, and <code>tests/behavior.zig</code> possess a 20% Exposure score for Exploit Generation. Because this codebase parses, compiles, and executes arbitrary code, you MUST ensure strict input validation and boundary checking to prevent malicious Bog scripts from achieving VM escapes or buffer overflows.
 2. <strong>Raw Memory Manipulation:</strong> Files like <code>src/Map.zig</code> and <code>src/multi_array_list.zig</code> rely heavily on raw memory manipulation and pointer math (e.g., <code>shrinkAndFree</code>, <code>ensureTotalCapacity</code>). Any modifications to memory buffers, alignments, or Zig allocators must be rigorously scrutinized for out-of-bounds access, Use-After-Free (UAF), or memory leaks.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

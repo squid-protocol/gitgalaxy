@@ -12791,7 +12791,7 @@
 * <code>diff-so-fancy</code> (Perl script) - Extreme Cumulative Risk (599.49), Massive Structural Mass (1451.84), 100% Churn, and 100% isolated Key Person ownership by Scott Baker. This file is the entire application logic.
 * <code>diff-so-fancy.plugin.zsh</code> (Shell script) - High Technical Debt (100%) and acts as a strict dependency for shell integrations.</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Input Sanitization Surface:</strong> Because the tool processes arbitrary repository data, file paths, and git metadata via standard input, you MUST ensure that text bleaching (<code>bleach_text</code>) and line parsing (<code>strip_leading_indicators</code>) do not inadvertently evaluate shell commands or fail insecurely when encountering malicious or obfuscated ANSI escape sequences.
 2. <strong>Configuration Parsing:</strong> The <code>git_config</code> function reads external configuration. Modifications to how this configuration is invoked or parsed must never allow arbitrary code execution or unescaped parameter expansion.</p>

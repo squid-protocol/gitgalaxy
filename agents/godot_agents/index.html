@@ -12794,7 +12794,7 @@
 * <code>servers/rendering/shader_language.cpp</code> (Massive Data Gravity. Core custom shading language parser).
 * <code>core/typedefs.h</code> &amp; <code>core/object/object.h</code> (Severe Blind Bottlenecks - Huge blast radius with high Documentation Risk. Modifications here trigger massive engine rebuilds and potential ABI breaks).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; C++ CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; C++ CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within the rendering drivers (<code>rendering_device_driver_vulkan.cpp</code>, <code>rendering_device_driver_d3d12.cpp</code>) and core IO (<code>input_event_codec.cpp</code>) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to vertex buffers, Vulkan command pools, or variant marshalling must be mathematically proven to prevent Use-After-Free (UAF), buffer overflows, or graphics driver crashes.
 2. <strong>Exploit Generation Surface:</strong> Code generation and detection scripts (<code>make_rst.py</code>, <code>detect.py</code>) possess 100% Exposure for Exploit Generation. Ensure any modifications to SCons build scripts or documentation generators safely handle file paths and environment variables to prevent command injection during the build process.

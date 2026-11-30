@@ -12794,7 +12794,7 @@
 * <code>t/aggregate/unit_controller_config.t</code> (High state flux and deeply embedded in configuration inheritance)
 * <code>t/aggregate/live_component_controller_action_chained.t</code> (Complex routing tests simulating massive state flux)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>t/aggregate/unit_core_uri_for.t</code> and <code>Makefile.PL</code> possess ~100% Exposure scores for Exploit Generation. Because Catalyst handles raw HTTP requests and dynamic URI construction, you MUST ensure strict input sanitization, safe URL encoding, and rigid validation of HTTP headers to prevent XSS, HTTP Response Splitting, or arbitrary code execution via forged <code>uri_for</code> inputs.
 2. <strong>Supply Chain:</strong> There is 1 binary anomaly identified by X-Ray. Do not modify or attempt to execute unrecognized binary blobs or <code>.tar.gz</code> fixtures within the <code>t/</code> directory unless they are explicitly referenced by a testing harness.</p>

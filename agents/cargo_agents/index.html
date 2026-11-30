@@ -12794,7 +12794,7 @@
 * <code>src/cargo/core/global_cache_tracker.rs</code> (Key Person Silo - 100% isolated ownership by Ed Page)
 * <code>src/cargo/util/auth/mod.rs</code> (Key Person Silo - 100% isolated ownership by Sam Privett)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> The PubGrub resolver tests (<code>crates/resolver-tests/tests/pubgrub.rs</code>, <code>validated.rs</code>, <code>resolve.rs</code>) possess a 100% Exposure score for Injection Vectors. While these are tests, any modifications to the core resolver (<code>src/cargo/core/resolver/</code>) MUST ensure strict boundary checking to prevent maliciously crafted <code>Cargo.toml</code> files from causing denial-of-service via infinite resolution loops or memory exhaustion.
 2. <strong>Raw Memory Manipulation:</strong> Operations inside <code>src/cargo/util/cpu.rs</code> and credential helpers (e.g., <code>cargo-credential-libsecret</code>) contain raw memory manipulation or FFI boundaries. Any <code>unsafe</code> blocks or pointer arithmetic here must be rigorously audited to prevent undefined behavior (UB).

@@ -12796,7 +12796,7 @@
 * <code>packages/server/src/unstable-core-do-not-import/stream/utils/timerResource.ts</code> (Highest Cumulative Risk: 519.72. Critical streaming utility).
 * <code>packages/client/src/links/wsLink/wsClient/wsClient.ts</code> (Highest WebSocket client risk and race condition exposure).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SHADOW API CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts.</p>
+<p><strong>Status: SECURE PERIMETER (WITH SHADOW API CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).</p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>API Network Mapper:</strong> The perimeter scan detected 1 undocumented Shadow API actively listening and 3 Ghost APIs (documented but missing). Ensure any newly added endpoints or examples explicitly map to the TRPC OpenAPI specification and are documented. Known shadow route: <code>GET /</code>.
 2. <strong>Exploit Generation Surface:</strong> Server resource fetching (<code>packages/server/src/__tests__/trpcServerResource.ts</code>) and HTTP incoming message handlers (<code>incomingMessageToRequest.ts</code>) possess minor exposure for Exploit Generation. Ensure request body parsing limits and content-type validations are strictly enforced to prevent DoS or SSRF.

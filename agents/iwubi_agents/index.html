@@ -12794,9 +12794,9 @@
 * <code>insert_pinyin_to_db.py</code> (Handles the static SQLite database population; do not alter the schema without understanding the downstream read constraints in <code>iwubi.py</code>).
 * <code>Makefile</code> (High Tech Debt: 99.8%. Controls the fragile installation/uninstallation routines across Linux file systems).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
-1. <strong>Input Sanitization &amp; Injection:</strong> While no explicit SQL injection vectors were flagged by XGBoost, the application relies on an SQLite backend (<code>find_characters</code> in <code>iwubi.py</code>). You MUST ensure that any modifications to database queries strictly utilize parameterized SQL statements (<code>?</code> placeholders) and never use string formatting/interpolation with user input.
+1. <strong>Input Sanitization &amp; Injection:</strong> While no explicit SQL injection vectors were flagged, the application relies on an SQLite backend (<code>find_characters</code> in <code>iwubi.py</code>). You MUST ensure that any modifications to database queries strictly utilize parameterized SQL statements (<code>?</code> placeholders) and never use string formatting/interpolation with user input.
 2. <strong>System Permissions:</strong> The <code>Makefile</code> manages system-level installation. Do not introduce arbitrary shell commands (<code>system()</code>, <code>os.popen()</code>) or escalate privileges unnecessarily within the setup scripts.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>
 <p>Do not guess GTK/IBus main loop behaviors, hallucinate SQLite schema fields, or rely on generalized Python knowledge to determine blast radius within this specialized input method. </p>

@@ -12795,7 +12795,7 @@
 * <code>scripts/content/release-firefox.js</code> (Key Person Silo - 100% isolated ownership by Vadim Makeev.)
 * <code>scripts/update-moved-file-links.js</code> (High state flux; orchestrates link resolution across the 14k+ file corpus.)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH CI/CD CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH CI/CD CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>CI/CD Execution Surface:</strong> While the markdown files are inert, the scripts in the <code>scripts/</code> directory execute in a CI/CD environment with elevated permissions. You MUST ensure that scripts like <code>analyze-pr-build.js</code> safely sanitize and parse inputs (such as branch names or PR titles) to prevent command injection vulnerabilities during the GitHub Actions workflow.
 2. <strong>Hardcoded Payload Artifacts:</strong> The <code>.npmrc</code> file is flagged with a 100% exposure for hardcoded payloads. This is a standard configuration file for the Node package manager; do NOT flag this as a leaked secret unless it contains plain-text authentication tokens.

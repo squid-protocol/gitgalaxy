@@ -12794,7 +12794,7 @@
 * <code>src/Symfony/Component/VarExporter/Internal/Exporter.php</code> (Key Person Silo - 100% isolated ownership by Nicolas Grekas. Highly fragile serialization logic).
 * <code>src/Symfony/Component/Console/Application.php</code> (Extreme structural mass; orchestrates all CLI interactions).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation &amp; Weaponizable Injection:</strong> Files handling YAML parsing (<code>Yaml/Inline.php</code>, <code>Yaml/Parser.php</code>) and expression evaluation (<code>ExpressionLanguage/Parser.php</code>) possess 100% Exposure for Exploit Generation and Injection. Because Symfony processes untrusted configuration and dynamic templates, you MUST ensure strict input sanitization. Failure to properly escape values or safely unserialize data can introduce Remote Code Execution (RCE) or Object Injection vulnerabilities.
 2. <strong>Hardcoded Payload Artifacts:</strong> Numerous <code>.pem</code> and <code>.crt</code> files in the <code>src/Symfony/Component/HttpClient/Tests/Fixtures/</code> directory (e.g., <code>server.crt</code>, <code>ca.crt</code>) tripped hardcoded payload signatures. DO NOT flag these as leaked secrets; they are explicit cryptographic test fixtures required for verifying HTTP client SSL/TLS behaviors.

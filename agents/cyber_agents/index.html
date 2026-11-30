@@ -12794,7 +12794,7 @@
 * <code>src/parser.zig</code> &amp; <code>src/cte.zig</code> (Key Person Silos - 100% isolated ownership by fubark).
 * <code>src/stdx/time.zig</code> (Severe Blind Bottleneck - 32.7 Severity, flying blind with 100% Documentation Risk).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within the core VM (<code>src/vm.c</code>, <code>src/builtins/core.zig</code>, <code>src/thread.zig</code>) inherently rely on raw memory manipulation and pointer casting. Any modifications to the heap allocator, stack management, or Garbage Collector (GC) must be rigorously bounded to prevent Use-After-Free (UAF), buffer overflows, or segmentation faults.
 2. <strong>Exploit Generation Surface:</strong> The web playground environment (<code>examples/web-playground/cyber-mode.js</code>) possesses a 25.2% Exposure for Exploit Generation. Ensure any modifications to the in-browser execution or DOM manipulation strictly sanitize inputs to prevent Cross-Site Scripting (XSS).

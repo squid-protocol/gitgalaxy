@@ -12794,7 +12794,7 @@
 * <code>lib/ansible/cli/scripts/ansible_connection_cli_stub.py</code> (Key Person Silo - 100% isolated ownership by Martin Krizek)
 * <code>lib/ansible/parsing/utils/yaml.py</code> (House of Cards - Embedded core utility with 78.3% Error Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH FIXTURE CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH FIXTURE CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Exploit Generation Surface:</strong> <code>hacking/azp/incidental.py</code>, <code>lib/ansible/utils/display.py</code>, and <code>test/units/utils/collection_loader/test_collection_loader.py</code> possess a 100% Exposure score for Exploit Generation Surface. When modifying logging, display utilities, or collection loading, you MUST ensure strict input sanitization to prevent arbitrary code execution or template injection.
 2. <strong>Hardcoded Payload Artifacts:</strong> The <code>test/units/module_utils/urls/fixtures/cbt/</code> directory contains hardcoded <code>.pem</code> payload artifacts (e.g., <code>ecdsa_sha256.pem</code>, <code>rsa_md5.pem</code>). These are explicitly for testing SSL/TLS behaviors. DO NOT flag these as leaked secrets or attempt to remove/obfuscate them.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

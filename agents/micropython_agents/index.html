@@ -12795,7 +12795,7 @@
 * <code>extmod/btstack/modbluetooth_btstack.c</code> (Key Person Silo - 100% isolated ownership by Andrew Leech. Central Bluetooth stack integration).
 * <code>py/mpz.c</code> (Key Person Silo - 100% isolated ownership by Jeff Epler. Core multi-precision integer math).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within the hardware drivers (<code>drivers/cc3100/src/driver.c</code>) and low-level extension modules (<code>extmod/modselect.c</code>, <code>extmod/modlwip.c</code>) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications here must be mathematically proven to prevent Buffer Overflows, Use-After-Free (UAF), or heap corruption within the constrained MicroPython GC heap.
 2. <strong>Exploit Generation Surface:</strong> CI/CD and build tooling scripts (<code>tests/run-tests.py</code>, <code>tools/boardgen.py</code>, <code>tools/mpremote/mpremote/transport.py</code>) possess 100% Exposure for Exploit Generation. Ensure any modifications to test runners or remote board execution tooling strictly sanitize untrusted inputs and file paths to prevent arbitrary command injection on the host machine.

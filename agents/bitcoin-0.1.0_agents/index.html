@@ -12795,7 +12795,7 @@
 * <code>src/db.h</code> / <code>src/db.cpp</code> (House of Cards - Database cursors and Berkeley DB wrappers)
 * <code>src/serialize.h</code> (Extreme structural footprint handling peer-to-peer and disk serialization)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Files such as <code>src/main.cpp</code>, <code>src/sha.cpp</code>, and <code>src/net.cpp</code> rely heavily on raw memory manipulation, pointer arithmetic, and C-style casting. Any modifications to buffer parsing, serialization (<code>src/serialize.h</code>), or networking buffers MUST be rigorously bounded to prevent buffer overflows or remote code execution (RCE).
 2. <strong>Exploit Generation Surface:</strong> <code>src/script.cpp</code> (the Forth-like stack machine), <code>src/bignum.h</code>, and <code>src/serialize.h</code> possess a 20% Exploit Generation Surface. Because this code parses untrusted peer-to-peer network data, you must ensure strict bounds checking and validation logic (e.g., inside <code>CheckTransaction</code> or <code>EvalScript</code>) remains fully intact.

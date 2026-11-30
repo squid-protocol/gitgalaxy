@@ -12795,7 +12795,7 @@
 * <code>tools/gpg-card.c</code> (High Secrets Risk and Cognitive Load. Manages smartcard interactions).
 * <code>agent/agent.h</code> &amp; <code>g10/main.h</code> (Severe Blind Bottlenecks - Huge blast radius with high Documentation Risk. Modifications here cascade across the entire compilation unit).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations within the <code>common/</code> and <code>agent/</code> directories (<code>iobuf.c</code>, <code>tlv-parser.c</code>, <code>agent.h</code>) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Because this software processes untrusted, adversarial cryptographic payloads, any modifications to parsing (e.g., OpenPGP packets, X.509 certs) must be mathematically proven to prevent Buffer Overflows, Use-After-Free (UAF), or out-of-bounds reads.
 2. <strong>Exploit Generation Surface:</strong> Network-facing daemons and input handlers (<code>dirmngr/dirmngr.c</code>, <code>common/ksba-io-support.c</code>) possess a 20% Exposure score for Exploit Generation. You MUST ensure strict input sanitization, safe integer arithmetic for length fields, and robust error handling to prevent Denial of Service (DoS) or RCE vulnerabilities.

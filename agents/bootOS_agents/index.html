@@ -12795,7 +12795,7 @@
 * <code>patch/snake.asm</code> (Severe Blind Bottleneck - 100% Documentation Risk)
 * <code>patch/sokoban.asm</code> (High state flux and hardware dependency)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH BARE-METAL CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Raw Hardware Access:</strong> This OS interacts directly with the BIOS via hardware interrupts (e.g., <code>int 13h</code> in <code>os.asm</code> for disk writes). There are no memory protections, segmentation limits, or safety nets. Any modifications to sector numbers, track variables, or memory offsets (<code>es:bx</code>) must be mathematically verified to prevent data corruption outside the boot sector.
 2. <strong>Exploit Generation Surface:</strong> While no explicit exploit surfaces were flagged, the nature of a boot sector OS means any logic flaw is effectively a bare-metal execution vulnerability. Ensure that user input (keyboard interrupts) cannot cause unbounded loops or overwrite critical kernel code in memory.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

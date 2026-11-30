@@ -12796,7 +12796,7 @@
 * <code>actix-http/src/h1/dispatcher.rs</code> (The Core Dispatcher - Extreme Mass: 1703.96)
 * <code>actix-files/src/chunked.rs</code> (Blind Bottleneck - 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNING:</strong> Multiple core modules (<code>actix-multipart/src/form/mod.rs</code>, <code>actix-web/src/guard/mod.rs</code>, <code>actix-web/src/middleware/compress.rs</code>, <code>actix-web/src/response/builder.rs</code>) possess a 100% Exposure score for <strong>Weaponizable Injection Vectors</strong>. When modifying these files, you MUST ensure strict input sanitization, enforce payload size limits, and properly escape headers. Additionally, <code>actix-http/src/responses/response.rs</code> contains raw memory manipulation; <code>unsafe</code> blocks here must be heavily scrutinized for out-of-bounds access.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>
 <p>Do not guess trait implementations, hallucinate import paths, or rely on generalized Rust knowledge to determine blast radius. </p>

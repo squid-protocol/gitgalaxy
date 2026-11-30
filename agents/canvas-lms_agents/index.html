@@ -12794,7 +12794,7 @@
 * <code>config/initializers/active_record.rb</code> (Key Person Silo - 100% isolated ownership by Cody Cutrer)
 * <code>script/common/utils/common.sh</code> (Severe Blind Bottleneck - High Blast Radius with 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>app/controllers/developer_keys_controller.rb</code> and <code>app/controllers/accounts_controller.rb</code> possess a 100% Exposure score for Exploit Generation. Because this LMS manages sensitive educational data and LTI (Learning Tools Interoperability) integrations, you MUST ensure strict input sanitization, CSRF protection, and permission validation on all controller endpoints.
 2. <strong>Weaponizable Injection Vectors:</strong> Frontend plugins like <code>packages/canvas-rce/src/rce/plugins/instructure_icon_maker/</code> have tripped injection signatures. Ensure that any modifications to the Rich Content Editor (RCE) strictly sanitize HTML to prevent Cross-Site Scripting (XSS).

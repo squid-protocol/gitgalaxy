@@ -12795,7 +12795,7 @@
 * <code>app/models/user.rb</code> &amp; <code>app/models/topic.rb</code> (Massive Data Gravity and structural pillars of the database schema).
 * <code>app/services/post_alerter.rb</code> &amp; <code>app/models/color_scheme.rb</code> (Key Person Silos - 100% isolated ownership by specific maintainers like Jake Goldsborough and Kris).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>app/controllers/search_controller.rb</code>, <code>app/controllers/application_controller.rb</code>, and <code>app/models/theme.rb</code> possess 100% Exposure scores for Exploit Generation. You MUST ensure strict input sanitization (strong parameters) and strict XSS escaping when handling user search queries or theme/CSS uploads.
 2. <strong>Weaponizable Injection Vectors:</strong> Database migrations (e.g., <code>db/migrate/20170313192741_add_themes.rb</code>) and the custom proxy (<code>frontend/custom-proxy/index.js</code>) exhibit 100% Injection Surface risk. Never use string interpolation for SQL queries; always utilize ActiveRecord's parameterized queries. 

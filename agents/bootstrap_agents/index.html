@@ -12794,7 +12794,7 @@
 * <code>site/src/libs/astro.ts</code> (Severe Blind Bottleneck - 100% Documentation Risk, High Blast Radius)
 * <code>js/src/util/index.js</code> (Core DOM query engine, High impact O(2^N) complexity)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>DOM Injection Surface:</strong> The core DOM manipulator (<code>js/src/dom/manipulator.js</code>) handles user-provided <code>data-*</code> attributes to instantiate JavaScript components. While Bootstrap includes a sanitizer (<code>js/src/util/sanitizer.js</code>), any modifications to attribute parsing or template rendering MUST be rigorously audited to prevent Cross-Site Scripting (XSS) vulnerabilities.
 2. <strong>Supply Chain:</strong> There are 63 unknown dependencies bypassing the Zero-Trust whitelist. Do not add or bump external NPM packages or modify the build scripts without explicit architectural review.</p>

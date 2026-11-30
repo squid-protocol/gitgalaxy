@@ -12794,7 +12794,7 @@
 * <code>email_in.pl</code> (High I/O latency risk and deep regex complexity for parsing incoming mail).
 * <code>Bugzilla/Search.pm</code> (Generates dynamic SQL; extremely high cognitive load and DB complexity).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SQL/HTML CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH SQL/HTML CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>Bugzilla/CGI.pm</code>, <code>Bugzilla/Attachment.pm</code>, and <code>Bugzilla/Component.pm</code> possess a 100% Exposure score for Exploit Generation Surface. Because Bugzilla inherently handles untrusted user input, file uploads, and CGI parameters, you MUST ensure strict input sanitization using <code>Bugzilla::Util::html_quote</code> or <code>trick_taint</code> to prevent Cross-Site Scripting (XSS) and SQL Injection (SQLi).
 2. <strong>Weaponizable Injection Vectors:</strong> <code>Bugzilla/Extension.pm</code> possesses a 100% Exposure for Injection Vectors. Any code managing extension loading or hook execution must rigidly validate file paths and module names to prevent arbitrary code execution.

@@ -12795,7 +12795,7 @@
 * <code>system/database/DB_driver.php</code> (The core active record implementation; changes here break all DB interactions)
 * <code>user_guide_src/source/_themes/sphinx_rtd_theme/static/js/theme.js</code> (Severe Blind Bottleneck - 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>system/core/Output.php</code> and <code>system/core/Security.php</code> possess localized exposure for Exploit Generation. Because CodeIgniter handles raw HTTP output and input sanitization, you MUST ensure strict adherence to the existing <code>xss_clean</code> and CSRF protection mechanisms. Do not bypass the output buffering system.
 2. <strong>Database Abstraction:</strong> The framework uses an old Active Record style pattern (Query Builder). When modifying drivers in <code>system/database/drivers/</code>, never introduce raw string concatenation for SQL queries; always utilize the established escape routines (<code>escape_str()</code>, <code>escape_identifiers()</code>).

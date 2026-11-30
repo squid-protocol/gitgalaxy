@@ -12788,7 +12788,7 @@
 <li><strong>Algorithmic Complexity:</strong> The ActionMailbox ingress controllers (<code>mandrill/inbound_emails_controller.rb</code>, <code>mailgun/...</code>) and ActionText content helpers exhibit O(2^N) static analysis complexity. These represent dense, recursive data parsing paths that must carefully manage memory allocation when handling large inbound text or MIME payloads.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> The <code>actioncable/Rakefile</code> and <code>tools/cve_announcement.rb</code> exhibit 100% Weaponizable Injection Exposure. Because these scripts likely process environment variables, CLI arguments, or network data to generate releases or announcements, you MUST ensure strict sanitization to prevent arbitrary command injection.
 2. <strong>Exploit Generation Surface:</strong> ActionMailbox and ActiveStorage parse untrusted, user-provided files and email payloads. While the core is secure, ensure any modifications to these controllers (e.g., <code>activestorage/app/models/active_storage/blob.rb</code>) strictly enforce MIME type validation and bounds checking to prevent server-side request forgery (SSRF) or arbitrary file overwrites.

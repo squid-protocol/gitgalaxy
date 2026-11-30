@@ -12790,7 +12790,7 @@
 <li><strong>Algorithmic Complexity:</strong> Core UI event loops (<code>MCWindowProc</code> in <code>w32dcw32.cpp</code>) and rendering functions (<code>MCButton::draw</code>) operate with high data gravity and recursive traits. Code paths in the deployment builder (<code>FixFilenames</code>) exhibit O(2^N) static analysis signatures.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Platform integration boundaries (<code>mac-internal.h</code>, <code>imagebitmap.cpp</code>, <code>lnxdclnx.cpp</code>) possess 10% exposure to raw memory manipulation. Ensure strict boundary checks when casting pointers across the OS-to-engine rendering layer to prevent Buffer Overflows or Use-After-Free (UAF) vulnerabilities.
 2. <strong>Exploit Generation Surface:</strong> Configuration and builder scripts (<code>config.py</code>, <code>builder_utilities.livecodescript</code>, <code>stackbehavior.livecodescript</code>) possess 100% Exposure for Exploit Generation. As these scripts compile user applications and interface with the host filesystem, any input handling must rigorously sanitize paths to prevent Command Injection or Path Traversal.

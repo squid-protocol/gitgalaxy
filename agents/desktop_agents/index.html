@@ -12794,7 +12794,7 @@
 * <code>app/src/ui/lib/list/list.tsx</code> &amp; <code>section-list.tsx</code> (Key Person Silos - 100% isolated ownership by <code>tidy-dev</code>. Core virtualized list implementations).
 * <code>app/src/lib/path.ts</code> &amp; <code>http.ts</code> (Foundational Pillars; changes here cascade instantly across the app).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH IPC/SHELL CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH IPC/SHELL CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files handling external API requests (<code>app/src/lib/api.ts</code>) and shell process execution (<code>app/src/lib/diff-parser.ts</code>, <code>app/src/main-process/main.ts</code>) possess high exposure for Exploit Generation. Because GitHub Desktop executes Git commands via local shell processes, you MUST ensure strict input sanitization of branch names, repository paths, and user inputs to prevent Command Injection.
 2. <strong>Hardcoded Payload Artifacts:</strong> <code>app/.npmrc</code> and <code>app/src/ui/diff/diff-helpers.tsx</code> tripped payload signatures. DO NOT flag these as leaked secrets; these are required configurations and fixture mappings for syntax highlighting/diff rendering.

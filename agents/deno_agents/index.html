@@ -12795,7 +12795,7 @@
 * <code>libs/node_resolver/resolution.rs</code> (Massive Structural Mass: 3669.3, handles highly complex dependency graph resolution).
 * <code>tests/unit/test_util.ts</code> (Severe Blind Bottleneck - high blast radius flying blind with a 30% Doc Risk).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RUST FFI/V8 CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RUST FFI/V8 CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> Modules handling external file fetching and workspace resolution (<code>cli/file_fetcher.rs</code>, <code>libs/resolver/workspace.rs</code>) possess 100% Exposure for Injection Vectors. You MUST ensure strict input sanitization, URL parsing, and path canonicalization to prevent Server-Side Request Forgery (SSRF) or arbitrary file reads.
 2. <strong>Raw Memory Manipulation:</strong> The Rust core utilizes raw memory manipulation for V8 integration and fast-path execution (<code>libs/core/arena/mod.rs</code>, <code>ext/napi/js_native_api.rs</code>). Any <code>unsafe</code> blocks, pointer arithmetic, or FFI boundary modifications here must be rigorously audited to prevent Use-After-Free (UAF), segmentation faults, or sandbox escapes.

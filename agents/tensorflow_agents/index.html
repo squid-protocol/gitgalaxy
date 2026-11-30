@@ -12796,7 +12796,7 @@
 * <code>tensorflow/lite/delegates/nnapi/nnapi_delegate.cc</code> (Massive Data Gravity. The core bridge to Android's Neural Networks API).
 * <code>tensorflow/compiler/mlir/lite/ir/tfl_ops.cc</code> (Highest Volatility: 71.9% Churn, 96.9% Tech Debt. Core TFLite MLIR definitions).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation &amp; Weaponizable Injection:</strong> Python distributed strategy coordinators (<code>remote_value.py</code>, <code>cluster_coordinator.py</code>) and optimization libraries (<code>optimize_for_inference_lib.py</code>) possess 100% Exposure for Exploit Generation. Because TensorFlow processes untrusted serialized graphs and configuration protos, you MUST ensure strict input validation to prevent arbitrary code execution (Agentic RCE) or deserialization attacks.
 2. <strong>Raw Memory Manipulation:</strong> The core C API (<code>c_api.cc</code>, <code>kernels.cc</code>) and memory layout passes (<code>mkl_layout_pass.cc</code>, <code>common_shape_fns.cc</code>) rely on raw pointer arithmetic and tensor buffer manipulation. Any changes here must be mathematically proven to prevent Buffer Overflows, Use-After-Free (UAF), or Out-of-Bounds (OOB) reads during tensor allocation and execution.

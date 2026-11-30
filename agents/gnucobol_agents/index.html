@@ -12794,7 +12794,7 @@
 * <code>tests/run_prog_manual.sh.in</code> (Key Person Silo - 100% isolated ownership by <code>sf-mensch</code>. High I/O latency risk).
 * <code>tests/testsuite.src/data_display.at</code> &amp; <code>run_extensions.at</code> (Massive M4 test definitions. Key Person Silos - 100% isolated ownership by <code>ddeclerck</code>).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> The <code>tests/cobol85/expand.pl</code> script possesses a minor (0.19%) Exposure score for Exploit Generation. Because these scripts process numerous external test definitions and files, ensure that any modifications to file parsing, regex extraction, or shell invocations (<code>system()</code>, <code>qx//</code>, or backticks in Perl/Shell) strictly sanitize file paths to prevent Command Injection.
 2. <strong>Path Resolution:</strong> When modifying <code>.sh.in</code> or <code>Makefile</code> templates, ensure variable expansions (e.g., <code>$srcdir</code>, <code>$builddir</code>) are properly quoted to prevent word-splitting vulnerabilities if paths contain spaces.</p>

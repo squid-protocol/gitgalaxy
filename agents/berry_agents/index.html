@@ -12795,7 +12795,7 @@
 * <code>packages/yarnpkg-libzip/sources/ZipFS.ts</code> (Key Person Silo - 100% isolated ownership by Maël Nison)
 * <code>packages/yarnpkg-pnpify/sources/NodeModulesFS.ts</code> (Key Person Silo - Maël Nison)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>packages/yarnpkg-core/sources/Project.ts</code>, <code>packages/yarnpkg-pnp/sources/loader/makeApi.ts</code>, and the <code>libzip</code> bindings possess a 100% Exposure score for Exploit Generation Surface due to the nature of parsing, unpacking, and executing third-party code. When modifying package resolution or shell execution (<code>packages/yarnpkg-parsers/sources/shell.ts</code>), you MUST ensure strict input sanitization and boundary checking to prevent malicious package payloads from escaping the PnP sandbox.
 2. <strong>Supply Chain:</strong> There are 1,664 unknown dependencies bypassing the Zero-Trust whitelist and 29 binary anomalies (likely packed WASM or native bindings). Do not add or bump external dependencies without explicit cross-referencing against internal security manifests.</p>

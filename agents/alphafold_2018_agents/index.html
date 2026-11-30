@@ -12796,7 +12796,7 @@
 * <code>alphafold_casp13/contacts_dataset.py</code> (High Risk and core I/O latency)
 * <code>alphafold_casp13/two_dim_resnet.py</code> (Blind Bottleneck)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong> 1. <strong>Systemic Risk (High):</strong> The AI components inside this repository are deeply embedded with a massive Blast Radius (PageRank: 30.303). Hallucinations or incorrect tensor dimension adjustments here will cascade catastrophically across the computational graph, leading to Out-Of-Memory (OOM) errors or silent gradient failures.
 2. <strong>Raw Memory / Compute:</strong> While no explicit raw memory manipulation (like C-pointers) is present in the Python layer, you must treat all array resizing, reshaping, and broadcasting operations as highly sensitive memory operations.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>

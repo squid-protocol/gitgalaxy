@@ -12795,7 +12795,7 @@
 * <code>src/blib2to3/pgen2/conv.py</code> (Key Person Silo - 100% isolated ownership by Gordon Messmer)
 * <code>src/blib2to3/pgen2/tokenize.py</code> (Severe Blind Bottleneck - 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH AST CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH AST CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>src/black/trans.py</code>, <code>tests/test_black.py</code>, and <code>src/blib2to3/pytree.py</code> possess significant Exploit Generation Surface scores. Because this codebase parses, modifies, and outputs raw Python code, you MUST ensure strict input sanitization. Any logic flaw here could result in the formatter outputting syntactically invalid or semantically altered (and potentially malicious) code.
 2. <strong>Weaponizable Injection Vectors:</strong> <code>tests/test_black.py</code> processes raw string inputs. Ensure that test cases or fixtures do not inadvertently introduce code execution pathways during the test suite run.</p>

@@ -12795,7 +12795,7 @@
 * <code>Luminary099/EXECUTIVE.agc</code> &amp; <code>Comanche055/EXECUTIVE.agc</code> (The core task/job schedulers)
 * <code>Luminary099/R31.agc</code> (House of Cards / Blind Bottleneck)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (HISTORICAL ARCHIVE).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (HISTORICAL ARCHIVE).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Almost the entirely of the repository relies on raw memory manipulation, direct bank switching, and hardware-level register access (e.g., <code>PINBALL_NOUN_TABLES.agc</code> and <code>POWERED_FLIGHT_SUBROUTINES.agc</code>). Treat all variables as direct physical memory addresses.
 2. <strong>Exploit Generation Surface:</strong> Files like <code>DISPLAY_INTERFACE_ROUTINES.agc</code> and <code>EXTENDED_VERBS.agc</code> parse DSKY (Display &amp; Keyboard) input. While not an internet-facing "exploit" surface, incorrect formatting here causes physical hardware faults.

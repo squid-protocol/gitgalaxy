@@ -12792,7 +12792,7 @@
 * <code>src/index.js</code> (Severe Blind Bottleneck - High blast radius, 100% Documentation Risk. Dictates the global <code>d3</code> namespace).
 * <code>rollup.config.js</code> (Highest Cumulative Risk: 362.16, 48.9% Tech Debt. Controls the compilation of the entire library bundle).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Supply Chain:</strong> There are 47 unknown dependencies bypassing the Zero-Trust whitelist in <code>package.json</code>. These are the individual <code>d3-*</code> packages. Do not add new external dependencies or bump major versions of these packages without verifying compatibility across the entire D3 ecosystem.
 2. <strong>Build Tooling:</strong> Ensure any modifications to <code>rollup.config.js</code> do not introduce insecure plugins or alter the minification process in a way that breaks sourcemaps or introduces unintended globals.</p>

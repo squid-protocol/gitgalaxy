@@ -12794,7 +12794,7 @@
 * <code>packages/engine/Source/Scene/GlobeSurfaceTileProvider.js</code> (Key Person Silo - 100% isolated ownership by Matt Schwartz)
 * <code>packages/sandcastle/templates/Sandcastle.ts</code> (Severe Blind Bottleneck - 120 inbound connections flying blind with Doc Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files handling third-party editor inputs (<code>ContentEditableInput.js</code> in CodeMirror) and core resource fetching (<code>packages/engine/Source/Core/Resource.js</code>) possess a 100% Exposure score for Exploit Generation Surface. Because Cesium loads untrusted external data (CZML, KML, GeoJSON, 3D Tiles), you MUST ensure strict input sanitization and secure CORS handling to prevent XSS or arbitrary resource leakage.
 2. <strong>Third-Party Libraries:</strong> The <code>ThirdParty/</code> directory (especially <code>codemirror-5.52.0</code>) contains heavily modified external libraries. Treat these as frozen state. Do not attempt to upgrade or refactor these without explicit architectural review, as they often contain custom patches required for the Sandcastle IDE.

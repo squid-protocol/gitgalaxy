@@ -12788,7 +12788,7 @@
 <li><strong>Massive Subsystems:</strong> The repository's visible mass is highly concentrated in network stacks (<code>net/wireless/nl80211.c</code>) and graphics drivers (<code>drivers/gpu/drm/amd/amdgpu/amdgpu_dm.c</code>). These are heavily monolithic structures containing thousands of LOC and extreme structural density.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY / EXPLOIT CAVEATS).</strong> Structural Threat Intelligence audits have flagged 0 malicious artifacts, but the domain requires absolute precision regarding memory safety.</p>
+<p><strong>Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY / EXPLOIT CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). The domain requires absolute precision regarding memory safety.</p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Architecture-specific core routines (<code>arch/alpha/kernel/core_tsunami.c</code>, <code>arch/alpha/kernel/signal.c</code>) natively require raw pointer arithmetic and direct memory manipulation. Any modifications to memory mapping, DMA operations, or page table management must be strictly verified against memory corruption vulnerabilities (e.g., Buffer Overflows, UAF).
 2. <strong>Weaponizable Injection Vectors:</strong> Tools parsing BPF bytecode (<code>tools/bpf/bpf_jit_disasm.c</code>) and performance tracing logic (<code>tools/perf/util/expr.c</code>) exhibit 100% Exposure to weaponizable injection. Ensure parsers handling bytecode, tracepoints, or user-provided configurations strictly validate offsets, lengths, and instructions.

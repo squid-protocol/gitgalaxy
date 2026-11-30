@@ -12790,7 +12790,7 @@
 <li><strong>Algorithmic Complexity:</strong> Core consensus and replay mechanisms (<code>core/src/replay_stage.rs</code>, <code>core/src/consensus/heaviest_subtree_fork_choice.rs</code>) operate with massive structural impact. Deep AST traversal logic in the account decoder (<code>account-decoder/src/lib.rs</code>) exhibits O(2^N) static analysis complexity, requiring careful management of synchronous allocations.</li>
 </ul>
 <h2 id="3-security-vulnerabilities">3. Security &amp; Vulnerabilities</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION &amp; MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION &amp; MEMORY CAVEATS).</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Weaponizable Injection Vectors:</strong> The repair and networking subsystems (<code>core/src/repair/outstanding_requests.rs</code>, <code>validator/src/bootstrap.rs</code>) possess 100% Exposure for Weaponizable Injection. As these components handle untrusted peer-to-peer data and external node requests, rigorous bounds checking and input sanitization are mandatory to prevent network-level DoS or code execution.
 2. <strong>Raw Memory Manipulation:</strong> Operations within the Frozen ABI (<code>frozen-abi/src/abi_example.rs</code>) and program stubs (<code>sdk/program/src/program_stubs.rs</code>) natively rely on unsafe memory manipulation. Changes to serialization/deserialization or ABI boundaries must be mathematically proven to prevent Out-Of-Bounds (OOB) memory corruption across the host/BPF boundary.

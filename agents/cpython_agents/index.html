@@ -12795,7 +12795,7 @@
 * <code>Include/Python.h</code> (Severe Blind Bottleneck - 312 inbound connections flying blind with 92.7% Doc Risk)
 * <code>Include/pyerrors.h</code> (House of Cards - Deeply embedded with 97.9% Error Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY &amp; EXPLOIT CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations inside <code>Include/internal/</code> headers (e.g., <code>pycore_gc.h</code>, <code>pycore_dict.h</code>) and core modules like <code>_bz2module.c</code> rely heavily on raw memory manipulation and pointer arithmetic (10% Exposure). Any <code>PyMem_Malloc</code>, buffer parsing, or struct casting here must be rigorously scrutinized for out-of-bounds access, Use-After-Free (UAF), or segmentation faults.
 2. <strong>Exploit Generation Surface:</strong> Code generation tools (<code>Tools/clinic/libclinic/dsl_parser.py</code>) and JIT optimizers (<code>Tools/jit/_optimizers.py</code>) possess a 100% Exposure score for Exploit Generation. Ensure that any modifications to AST generation or bytecode compilation strictly validate inputs to prevent arbitrary code execution during the build process.

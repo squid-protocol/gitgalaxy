@@ -12792,7 +12792,7 @@
 * <code>baremetal.sh</code> (The Core Monolith - Highest Cumulative Risk: 563.81, 100% Silo Risk by Ian Seyler)
     * <em>Note:</em> This file is considered a severe "Blind Bottleneck" with a Severity Score of 33333.3 (High Blast Radius × 100% Documentation Risk). Modifying this file is flying blind without explicit context.</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 * <strong>Security Posture:</strong> While no explicit injection surfaces were detected in the scanned matter, you must treat all hardware configuration strings and network bridging commands within <code>baremetal.sh</code> as highly sensitive. Do not expose these configurations to untrusted external inputs.</p>
 <h2 id="5-environmental-tooling-the-oracle">5. Environmental Tooling (The Oracle)</h2>
 <p>Do not guess dependencies, hallucinate import paths, or rely on generalized OS-level knowledge to determine blast radius within this highly specialized environment. </p>

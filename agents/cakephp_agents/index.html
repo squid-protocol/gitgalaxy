@@ -12795,7 +12795,7 @@
 * <code>src/ORM/Marshaller.php</code> (Extreme Volatility Hotspot: 95.18% Churn, highly complex entity hydration)
 * <code>contrib/git-filter-repo</code> (Massive Python script utilized for repo maintenance; treat as immutable unless explicitly tasked with DevOps maintenance).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH SQL/ORM CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH SQL/ORM CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface / Injection Vectors:</strong> <code>src/ORM/Query/SelectQuery.php</code> and <code>src/TestSuite/Fixture/SchemaLoader.php</code> possess 100% Exposure for both Exploit Generation and Injection Vectors. Because CakePHP abstracts raw SQL, you MUST ensure that any modifications to the Query Builder strictly utilize parameterized queries (PDO binding) and established type-casting (<code>ExpressionTypeCasterTrait</code>). Do not introduce raw string concatenation in SQL expressions.
 2. <strong>Hardcoded Payload Artifacts:</strong> <code>tests/test_app/config/key.pem</code> and <code>key_with_passphrase.pem</code> tripped hardcoded payload signatures. DO NOT flag these as leaked secrets; they are explicit test fixtures required by the framework's test suite.

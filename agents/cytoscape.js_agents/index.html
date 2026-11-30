@@ -12795,7 +12795,7 @@
 * <code>src/collection/index.mjs</code> (Key Person Silo - 100% isolated ownership by Felix Pahl).
 * <code>documentation/demos/visual-style/code.js</code> (Severe Blind Bottleneck - High blast radius flying blind with 100% Doc Risk).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH DOM CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH DOM CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>DOM/XSS Exposure:</strong> Because Cytoscape handles user-provided data labels and SVG assets, ensure any modifications to DOM insertion (e.g., tooltips, HTML labels) strictly sanitize inputs to prevent Cross-Site Scripting (XSS).
 2. <strong>Event Listener Leaks:</strong> The <code>src/event.mjs</code> and <code>src/extensions/renderer/base/load-listeners.mjs</code> files manage hundreds of DOM and Canvas event bindings. Ensure proper <code>removeEventListener</code> cleanup during graph destruction to prevent severe memory leaks in long-running Single Page Applications (SPAs).

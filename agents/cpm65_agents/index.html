@@ -12795,7 +12795,7 @@
 * <code>apps/drivers.inc</code> (House of Cards - High Error Risk and deep coupling).
 * <code>src/ccp.S</code> and <code>src/bdos/filesystem.S</code> (Key Person Silos - 100% isolated ownership by David Given. Core OS subsystems).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Files in the emulator layer (<code>tools/cpmemu/biosbdos.c</code>) and low-level tools (<code>tools/mkimd.c</code>, <code>apps/sys.c</code>) handle raw memory manipulation. Ensure any modifications to buffer parsing, disk image creation, or emulator state strictly check boundaries to prevent segmentation faults on the host system.
 2. <strong>Build and Fuzzing Tools:</strong> Scripts like <code>scripts/get-roms.sh</code> and various <code>mame-test.lua</code> harnesses execute external dependencies and emulators. Do not modify these to fetch unverified third-party binaries or alter the deterministic nature of the build pipeline.</p>

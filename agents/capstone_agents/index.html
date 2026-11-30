@@ -12794,7 +12794,7 @@
 * <code>arch/HPPA/HPPADisassembler.c</code> &amp; <code>arch/Mips/MipsDisassembler.c</code> (Key Person Silos - 100% isolated ownership by Rot127)
 * <code>include/windowsce/stdint.h</code> &amp; <code>cstool/cstool.h</code> (Severe Blind Bottlenecks - 100% Documentation Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Files such as <code>MCInst.c</code>, <code>Mapping.c</code>, and core test suites (<code>test_detail_bpf.c</code>, <code>test_detail_aarch64.c</code>) rely heavily on raw memory manipulation and pointer arithmetic (10% Exposure). Any <code>malloc</code>, buffer parsing, or struct casting here must be rigorously scrutinized for out-of-bounds access, Use-After-Free (UAF), or segmentation faults, especially when processing malformed binary inputs.
 2. <strong>Exploit Generation Surface:</strong> Java bindings (<code>TestArm64.java</code>, <code>TestMips.java</code>) and Python test scripts possess a 100% Exposure score for Exploit Generation and Obfuscation surfaces. Because Capstone analyzes untrusted, potentially malicious binary executables, you must ensure strict bounds checking and validation logic remain fully intact across all architecture decoders.

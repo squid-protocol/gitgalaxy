@@ -12795,7 +12795,7 @@
 * <code>scripts/release.js</code> &amp; <code>scripts/build.js</code> (Key Person Silos - 100% isolated ownership. Critical CI/CD automation)
 * <code>packages/runtime-core/src/componentProps.ts</code> (Key Person Silo - 100% isolated ownership by Tycho)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH COMPILER CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH COMPILER CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files related to template compilation (<code>packages/compiler-core/src/utils.ts</code>) possess near 100% Exposure for Exploit Generation. Because Vue compiles untrusted templates into executable JavaScript render functions, you MUST ensure strict adherence to existing AST sanitization and code-generation escaping mechanisms to prevent Cross-Site Scripting (XSS).
 2. <strong>Supply Chain:</strong> There are 806 unknown dependencies bypassing the Zero-Trust whitelist (expected in a large monorepo with multiple examples/playgrounds). Do not add or bump external NPM packages in the root or package-level <code>package.json</code> files without explicit architectural review.</p>

@@ -12794,7 +12794,7 @@
 * <code>build_geolocation</code> (High Cumulative Risk: 544.85. Key Person Silo).
 * <code>t/ExifTool.t</code>, <code>t/Writer.t</code>, <code>t/XMP.t</code> (Critical verification orchestrators mapping to the primary test suites).</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER.</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. </p>
+<p><strong>Status: SECURE PERIMETER.</strong> No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Because ExifTool's primary purpose is parsing untrusted, potentially malformed binary data and images from the wild, the core <code>exiftool</code> script possesses a 100% Exposure score for Exploit Generation. You MUST ensure that any new metadata parsing logic employs strict bounds checking, handles malformed lengths gracefully, and strictly sanitizes outputs (e.g., utilizing <code>EscapeJSON</code> and <code>CleanXML</code>) to prevent downstream injection attacks in systems consuming ExifTool output.
 2. <strong>Binary Anomalies:</strong> X-Ray analysis identified 12 binary anomalies. These are likely deliberate malformed files or edge-case payloads used in the test suite (<code>t/images/</code>). Do not alter or remove these binary test fixtures.

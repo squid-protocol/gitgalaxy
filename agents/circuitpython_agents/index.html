@@ -12794,7 +12794,7 @@
 * <code>py/gc.c</code> (Contagious Mutation Risk - highly volatile state handling garbage collection)
 * <code>py/obj.h</code> &amp; <code>shared-bindings/board/__init__.h</code> (Severe Blind Bottlenecks - Massive blast radius with severe documentation gaps. Flying blind.)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Raw Memory Manipulation:</strong> Operations inside the virtual file system (<code>extmod/vfs.c</code>, <code>extmod/vfs_fat.c</code>, <code>extmod/vfs_posix.c</code>) rely heavily on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to block reading, inode handling, or <code>cstack</code> logic must be rigorously bounded to prevent buffer overflows or memory corruption.
 2. <strong>Hardcoded Payload Artifacts:</strong> <code>ports/nordic/espruino_dfu_private_key.pem</code> tripped hardcoded payload signatures. DO NOT flag this as a leaked secret; it is an explicit cryptographic fixture required for compiling DFU updates on the Nordic port.

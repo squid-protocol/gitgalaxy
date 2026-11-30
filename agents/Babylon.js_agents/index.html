@@ -12795,7 +12795,7 @@
 * <code>packages/dev/core/src/Meshes/mesh.ts</code> (Massive AST orchestrator, High Cumulative Risk)
 * <code>packages/dev/core/src/Materials/Node/Blocks/PBR/pbrMetallicRoughnessBlock.ts</code> (Key Person Silo - 100% isolated ownership by Ryan Tremblay)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. </p>
+<p><strong>Status: SECURE PERIMETER (WITH INJECTION CAVEATS).</strong> Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>packages/tools/babylonServer/public/gltf_validator.js</code> and <code>packages/dev/core/src/Loading/sceneLoader.ts</code> possess a 100% Exposure score for Exploit Generation Surface. When modifying model loaders or asset parsers, you MUST ensure strict input sanitization and boundary checking to prevent malicious <code>.gltf</code>/<code>.babylon</code> payloads from causing buffer overflows or arbitrary execution.
 2. <strong>Weaponizable Injection Vectors:</strong> The Inspector and Particle systems (<code>packages/dev/inspector-v2/src/extensions/quickCreate/particles.tsx</code>, <code>packages/dev/core/src/Particles/particleHelper.ts</code>) possess 100% Exposure for Injection Surfaces. Ensure strict boundary validation if modifying node graphs or property grids that accept user configuration.

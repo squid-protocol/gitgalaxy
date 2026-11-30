@@ -12795,7 +12795,7 @@
 * <code>angr/concretization_strategies/logging.py</code> (House of Cards / Blind Bottleneck - 433 inbound connections flying blind)
 * <code>angr/knowledge_plugins/cfg/spilling_cfg.py</code> (High Volatility and Verification Risk)</p>
 <h2 id="4-threat-security-boundaries">4. Threat &amp; Security Boundaries</h2>
-<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).</strong> Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. </p>
+<p><strong>Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).</strong> Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). </p>
 <p><strong>CRITICAL WARNINGS:</strong>
 1. <strong>Exploit Generation Surface:</strong> Files such as <code>angr/analyses/decompiler/callsite_maker.py</code>, <code>angr/analyses/ddg.py</code>, and <code>angr/analyses/cfg/indirect_jump_resolvers/jumptable.py</code> possess a 100% Exposure score for Exploit Generation Surface due to the nature of analyzing and generating binary exploits/ROP chains. When modifying these, ensure you do not inadvertently break the safety constraints of the analysis environment itself.
 2. <strong>Weaponizable Injection Vectors:</strong> <code>angr/engines/light/engine.py</code> and several libc test procedures involve untrusted data flowing into dynamic execution contexts. Ensure strict input sanitization if modifying how angr handles user-provided binaries or lifting procedures.

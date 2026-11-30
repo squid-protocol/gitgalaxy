@@ -66,6 +66,11 @@ SLOWEST_SEEN_MIN = {
     ("macos-latest", "3.12"): 17,
 }
 SEEN_HEADROOM = 1.3
+# #9660: the step cap is the leg cap - STEP_MARGIN_MIN, so worst x 1.3 alone leaves 0.3 x worst - 3 min: under the 3 min
+# gate_leg_margin demands for any leg whose worst wall is under 20 min (ubuntu 3.11 part 2: 18.1 min, cap 21, margin 2.9).
+# The step cap itself is floored at worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN.
+GATE_MIN_MARGIN_MIN = 3  # gate_leg_margin's --min-margin default (a test pins them equal)
+GATE_MARGIN_SLACK_MIN = 1
 # 2026-11-23 (#8701): SLOWEST_SEEN_MIN above is a hand-typed table that a person re-typed after every red night (#8944,
 # #8975: bump, fail, bump). It is now only the cold-start default. The plan reads the real wall minutes of each
 # (os, python, parts) leg over the latest HISTORY_RUNS scheduled Gate runs: with HISTORY_MIN_OBS or more observations the
@@ -164,7 +169,8 @@ def gate_plan(
         t = sp.timeout_minutes(weight, n, GATE_SETUP_S, JOBS, GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING)
         seen = (history or {}).get((os_name, py, n), [])
         worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
-        t = min(GATE_TIMEOUT_CEILING, max(t, math.ceil(worst * SEEN_HEADROOM)))
+        margin_floor = math.ceil(worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN) + STEP_MARGIN_MIN if worst else 0
+        t = min(GATE_TIMEOUT_CEILING, max(t, math.ceil(worst * SEEN_HEADROOM), margin_floor))
         for part in range(1, n + 1):
             leg = {"os": os_name, "python-version": py, "part": part, "splits": n}
             if even:

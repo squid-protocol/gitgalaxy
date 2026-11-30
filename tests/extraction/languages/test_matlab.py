@@ -194,10 +194,14 @@ DEPENDENCY_CASES: dict[str, Any] = {
         ("import matlab.unittest.*", "matlab.unittest.*"),
         ("import mypack.myclass", "mypack.myclass"),
         ("import ...\n    mypack.myclass", "mypack.myclass"),
+        ("import pkg.Widget pkg.helper", "pkg.helper"),
+        ("  import pkg.helper;", "pkg.helper"),
     ],
     "invalid": [
         # Carried forward
         "import_val = 1;",
+        "important = 1;",
+        "import = 2;",
         "% import matlab.unittest.*",
         "disp('import matlab.unittest.*')",
     ],

@@ -1561,7 +1561,7 @@
       "elixir/elixir_stdlib/access.ex": 0,
       "elixir/elixir_stdlib/agent.ex": 0,
       "elixir/elixir_stdlib/agent_server.ex": 0,
-      "elixir/elixir_stdlib/application.ex": 17,
+      "elixir/elixir_stdlib/application.ex": 2,
       "elixir/elixir_stdlib/atom.ex": 0,
       "elixir/elixir_stdlib/base.ex": 0,
       "elixir/elixir_stdlib/behaviour.ex": 0,
@@ -2166,7 +2166,7 @@
     "haskell/xmonad_core": {
       "haskell/xmonad_core/Main.hs": 0,
       "haskell/xmonad_core/src_XMonad.hs": 2,
-      "haskell/xmonad_core/src_XMonad_Core.hs": 13,
+      "haskell/xmonad_core/src_XMonad_Core.hs": 10,
       "haskell/xmonad_core/src_XMonad_Main.hs": 17,
       "haskell/xmonad_core/src_XMonad_Operations.hs": 22,
       "haskell/xmonad_core/tests_Instances.hs": 0,
@@ -3256,9 +3256,9 @@
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
       "perl/mojo/Makefile.PL": 0,
-      "perl/mojo/Promise.pm": 36,
+      "perl/mojo/Promise.pm": 19,
       "perl/mojo/Template.pm": 0,
-      "perl/mojo/WebSocket.pm": 1
+      "perl/mojo/WebSocket.pm": 0
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 0,
@@ -3445,8 +3445,6 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 1,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,
@@ -4257,7 +4255,7 @@
       "shell/curl/make_gnv_curl_install.sh": 0,
       "shell/curl/shellcheck-ci.sh": 0,
       "shell/curl/shellcheck.sh": 0,
-      "shell/curl/test.sh": 1,
+      "shell/curl/test.sh": 0,
       "shell/curl/typos.sh": 0
     },
     "shell/darwin-xnu": {
@@ -4377,7 +4375,7 @@
       "shell/kubernetes/common.sh": 1,
       "shell/kubernetes/config-common.sh": 0,
       "shell/kubernetes/config-default.sh": 0,
-      "shell/kubernetes/configure-helper.sh": 2,
+      "shell/kubernetes/configure-helper.sh": 1,
       "shell/kubernetes/e2e-cluster-size.sh": 0,
       "shell/kubernetes/etcd.sh": 3,
       "shell/kubernetes/gen-swagger-docs.sh": 0,
@@ -4385,7 +4383,7 @@
       "shell/kubernetes/generate.sh": 0,
       "shell/kubernetes/iks__config-default.sh": 0,
       "shell/kubernetes/kube-addons-main.sh": 0,
-      "shell/kubernetes/log-dump.sh": 3,
+      "shell/kubernetes/log-dump.sh": 0,
       "shell/kubernetes/node-helper.sh": 0,
       "shell/kubernetes/pre-existing__config-default.sh": 0,
       "shell/kubernetes/pre-existing__util.sh": 0,

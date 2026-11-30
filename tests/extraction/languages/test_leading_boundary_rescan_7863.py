@@ -43,7 +43,7 @@ def test_whitespace_preceded_construct_matches(lang, rule, line):
 
 def _leading_b_members(pattern):
     """Top-level alternation members of every `\\b(` / `\\b(?:` group in `pattern`."""
-    for m in re.finditer(r"(?<![\w\\])\\b\((?:\?:)?", pattern):
+    for m in re.finditer(r"(?<![\w\\])\\b\((?:\?:|(?!\?))", pattern):
         depth, members, i = 0, [""], m.end()
         while i < len(pattern):
             ch = pattern[i]

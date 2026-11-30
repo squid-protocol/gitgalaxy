@@ -215,7 +215,7 @@
   "gt-web-server-receive/lengerr/java": {"status": "fail", "reason": "task 1 (GT82) event 1: WEB-RECEIVE expected, the side recorded no further event"},
   "gt-web-server-receive/receive/java": {"status": "fail", "reason": "task 1 (GT82) event 1: WEB-RECEIVE expected, the side recorded no further event"},
   "gt-web-server-send/send/java": {"status": "fail", "reason": "task 1 (GT83) event 1: WEB-WRITE-HTTPHEADER expected, the side recorded no further event"},
-  "gt-web-write-header/send/cobol-stub": {"status": "unsupported", "reason": "translator: WEB SEND"},
+  "gt-web-write-header/send/cobol-stub": {"status": "fail", "reason": "task 2 (GT90) event 1: WEB-WRITE-HTTPHEADER expected, got WRITEQ-TS"},
   "gt-web-write-header/send/java": {"status": "fail", "reason": "task 1 (GT90) event 1: WEB-WRITE-HTTPHEADER expected, the side recorded no further event"},
   "gt-web-write-header/send/java-facade": {"status": "fail", "reason": "no port of any of its programs"},
   "gt-web-write-header/send/java-ported": {"status": "fail", "reason": "no port of any of its programs"},

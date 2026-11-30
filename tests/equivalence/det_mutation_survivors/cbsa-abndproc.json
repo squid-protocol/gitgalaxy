@@ -1461,6 +1461,21 @@
    ]
   },
   {
+   "id": "71d3a81b07",
+   "op": "DEL",
+   "line": 325,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 325 is the write-back after perform(0,5) returns without a Goback and with the task not ended. Every exit of A010 is a thrown Goback (the WRITE-failure branch ends in 'if (true) throw new Goback()'; otherwise p3 then GMOOH010's RETURN throws) or an abend, so the statement is not reached; were it reached: ABNDPROC names DFHCOMMAREA only as the sending item of MOVE DFHCOMMAREA TO WS-ABND-AREA (A010) and never stores into it, so the caBack write-back (typed fill_, link-area arraycopy of the loaded bytes, beyond tail, restoreCommarea of the whole area) puts back exactly the bytes loaded at entry onto the caller's own area; deleting it changes no event, return or link-area byte. Attacked with typed DTO entries (601-char FREEFORM, padded FREEFORM, over-long APPLID/TRANID, NOSPACE fault) beside the case's raw, link-bytes and tail scenarios: all equal.",
+   "tried": [
+    "dto-applid-long",
+    "dto-freeform-601",
+    "dto-freeform-spaces-lead",
+    "dto-nospace"
+   ]
+  },
+  {
    "id": "f9a3d66539",
    "op": "ROR",
    "line": 327,
@@ -1800,6 +1815,21 @@
    "reason": "performDepth is reset to 0 at the start of every task (initialState area, line 285); the restore in finally matters only to a later PERFORM in the same task, and every PERFORM here ends in a Goback"
   },
   {
+   "id": "12b3cc6e6a",
+   "op": "DEL",
+   "line": 486,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 486 is the write-back before the RETURN of the WRITE-failure branch (NOSPACE / NOTOPEN / file not in region). ABNDPROC names DFHCOMMAREA only as the sending item of MOVE DFHCOMMAREA TO WS-ABND-AREA (A010) and never stores into it, so the caBack write-back (typed fill_, link-area arraycopy of the loaded bytes, beyond tail, restoreCommarea of the whole area) puts back exactly the bytes loaded at entry onto the caller's own area; deleting it changes no event, return or link-area byte. Attacked with a typed DTO entry under a NOSPACE fault and the case's link-bytes file-not-in-region scenario: all equal (a calen-100 DTO under the fault was refused by the oracle, no events).",
+   "tried": [
+    "dto-applid-long",
+    "dto-freeform-601",
+    "dto-freeform-spaces-lead",
+    "dto-nospace"
+   ]
+  },
+  {
    "id": "38e3fa259c",
    "op": "CON",
    "line": 497,
@@ -1816,6 +1846,21 @@
    "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
    "verdict": "unreachable",
    "reason": "switch case 5 and default arm in run() are unreachable"
+  },
+  {
+   "id": "0f318a9b74",
+   "op": "DEL",
+   "line": 510,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 510 is the write-back before GMOOH010's EXEC CICS RETURN. ABNDPROC names DFHCOMMAREA only as the sending item of MOVE DFHCOMMAREA TO WS-ABND-AREA (A010) and never stores into it, so the caBack write-back (typed fill_, link-area arraycopy of the loaded bytes, beyond tail, restoreCommarea of the whole area) puts back exactly the bytes loaded at entry onto the caller's own area; deleting it changes no event, return or link-area byte. Attacked with typed DTO entries (601-char FREEFORM, padded FREEFORM, over-long APPLID/TRANID, NOSPACE fault), on top of the case's raw-entry, link-bytes, tail and calen 100/680/681/682/700/1985/2000 scenarios: all equal.",
+   "tried": [
+    "dto-applid-long",
+    "dto-freeform-601",
+    "dto-freeform-spaces-lead",
+    "dto-nospace"
+   ]
   },
   {
    "id": "bd3aacd69b",

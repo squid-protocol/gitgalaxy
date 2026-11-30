@@ -1353,6 +1353,11 @@
     }
    }
   },
+  "gt-web-write-header/GTWWHL": {
+   "live": 1,
+   "outcomes": 7,
+   "scenarios": {}
+  },
   "hc-abend-cancel/HCABCN": {
    "live": 2,
    "outcomes": 5,

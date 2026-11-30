@@ -565,10 +565,10 @@ DEFINITION: dict[str, Any] = {
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
         "rce_funnel": re.compile(
-            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python|bash|sh|bun|node)\b"
+            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python\d*(?:\.\d+)*|bash|sh|bun|node)\b"
         ),
         "exfiltration_camouflage": re.compile(
-            r"\b(fetch|axios\.post|https\.request)\s*\([^)]*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"\b(fetch|axios\.post|https\.request)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

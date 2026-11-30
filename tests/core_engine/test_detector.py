@@ -3797,13 +3797,53 @@ def test_go_bodyless_declarations_extracted_with_own_span_1756():
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
     code = (
-        # [MARKER U5-SOURCE]
+        # Bodyless declarations are copied from the Go standard library:
+        # internal/bytealg (IndexByte, Count; assembly-backed), time (runtimeNano,
+        # pulled in by //go:linkname) and sync/atomic (CompareAndSwapInt64, doc.go).
+        # Count gets an explicit `;` to cover that terminator; the last line has no
+        # trailing newline.
+        "//go:noescape\n"  # 1
+        "func IndexByte(b []byte, c byte) int\n"  # 2
+        "\n"  # 3
+        "func Count(b []byte, c byte) int;\n"  # 4
+        "\n"  # 5
+        "func clampPercent(p int) int {\n"  # 6
+        "\tif p > 100 {\n"  # 7
+        "\t\treturn 100\n"  # 8
+        "\t}\n"  # 9
+        "\treturn p\n"  # 10
+        "}\n"  # 11
+        "\n"  # 12
+        "//go:linkname runtimeNano runtime.nanotime\n"  # 13
+        "func runtimeNano() int64\n"  # 14
+        "\n"  # 15
+        "type window struct {\n"  # 16
+        "\tlo, hi int\n"  # 17
+        "}\n"  # 18
+        "\n"  # 19
+        "func CompareAndSwapInt64(addr *int64, old, new int64) (swapped bool)"  # 20
     )
     detector = StructuralExtractor("go", LANGUAGE_DEFINITIONS)
     result = detector.splice(code, "", raw_content=code)
 
     by_name = {fn["name"]: fn for fn in result.get("functions", [])}
-    # [MARKER U5-ASSERTIONS]
+    spans = {name: (fn["start_line"], fn["end_line"]) for name, fn in by_name.items()}
+    expected = {
+        "IndexByte": (2, 2),  # directive line above does not stretch the span
+        "Count": (4, 4),  # `;`-terminated; must not borrow clampPercent's body
+        "clampPercent": (6, 11),  # braced function keeps its own body
+        "runtimeNano": (14, 14),  # must not borrow the struct braces on 16-18
+        "CompareAndSwapInt64": (20, 20),  # final line, no trailing newline
+    }
+    assert spans == expected, f"expected {expected}, got {spans}"
+
+    # The struct type is a type, not a function, and is still seen as one.
+    assert "window" not in by_name
+    assert "window" in {cls["name"] for cls in result.get("classes", [])}
+
+    assert by_name["CompareAndSwapInt64"]["args"] == 3, by_name["CompareAndSwapInt64"]["args"]
+    assert by_name["IndexByte"]["args"] == 2, by_name["IndexByte"]["args"]
+    assert by_name["runtimeNano"]["args"] == 0, by_name["runtimeNano"]["args"]
 
 
 def test_go_bodyless_declaration_does_not_borrow_later_brace_block_1756():

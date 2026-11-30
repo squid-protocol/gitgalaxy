@@ -153,7 +153,11 @@ class SignalProcessor:
         arch_key = next((k for k in inference_model if k.startswith("ARCHETYPES_K")), None)
         self.GLOBAL_ARCHETYPES = inference_model.get(arch_key, {}) if arch_key else {}
 
-        # [MARKER U2-INIT: per-instance state for the #1157 width guard, if any]
+        # #1157 width guard: how many classifications were refused because the live
+        # vector's width did not match the trained centroids, and whether that has
+        # already been reported once (one WARNING per instance, not one per file).
+        self.archetype_width_mismatches = 0
+        self._width_mismatch_reported = False
 
         # Fetch Structural Constants
         physics = getattr(config, "ENGINE_CONSTANTS", {})
@@ -208,9 +212,26 @@ class SignalProcessor:
         if not archetypes_dict:
             return best_match, 0.0, fingerprint
 
-        for arch_name, centroid_vector in archetypes_dict.items():
-            # [MARKER U2-GUARD]
+        # #1157: a vector of a different width than the model was trained on cannot be
+        # compared meaningfully (a truncated comparison yields a confidently wrong label).
+        # Check every centroid once, before any distance is computed, and refuse to classify.
+        live_width = len(scaled_vector)
+        trained_widths = {len(centroid) for centroid in archetypes_dict.values()}
+        if trained_widths != {live_width}:
+            self.archetype_width_mismatches += 1
+            if not self._width_mismatch_reported:
+                self._width_mismatch_reported = True
+                self.logger.warning(
+                    "Archetype width mismatch (#1157): live feature vector has %d values but the "
+                    "trained centroids have width(s) %s; the vector was not classified (labelled "
+                    "Unclassified). Further refusals are counted silently in "
+                    "SignalProcessor.archetype_width_mismatches.",
+                    live_width,
+                    ", ".join(str(w) for w in sorted(trained_widths)),
+                )
+            return "Unclassified", 0.0, {}
 
+        for arch_name, centroid_vector in archetypes_dict.items():
             dist_sq = 0.0
             for live_value, centroid_value in zip(scaled_vector, centroid_vector, strict=True):
                 dist_sq += (live_value - centroid_value) ** 2

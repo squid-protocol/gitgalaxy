@@ -3565,16 +3565,16 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": "Data / Markup / Trivial",
-      "python/airflow/dag.py": "Generic / Templated Code Files",
+      "python/airflow/dag.py": "Large Core Modules (3)",
       "python/airflow/s3.py": "Many-Argument Workhorses Files",
       "python/airflow/scheduler_job_runner.py": "Many-Argument Workhorses Files"
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": "Data / Markup / Trivial",
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "Generic / Templated Code Files",
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "Generic / Templated Code Files",
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": "Generic / Templated Code Files",
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "Generic / Templated Code Files"
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "Parameter Forwarders Files",
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "Large Core Modules (3)",
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": "Many-Argument Workhorses Files",
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "Type Conversions Files"
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": "Data / Markup / Trivial",
@@ -3600,20 +3600,20 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": "Declarative / Non-Code",
       "python/fastapi/fastapi/__main__.py": "Data / Markup / Trivial",
-      "python/fastapi/fastapi/applications.py": "Generic / Templated Code Files",
-      "python/fastapi/fastapi/background.py": "Generic / Templated Code Files",
-      "python/fastapi/fastapi/cli.py": "Generic / Templated Code Files",
-      "python/fastapi/fastapi/concurrency.py": "Generic / Templated Code Files",
+      "python/fastapi/fastapi/applications.py": "Large Core Modules (3)",
+      "python/fastapi/fastapi/background.py": "Many-Argument Workhorses Files",
+      "python/fastapi/fastapi/cli.py": "Interface Declarations Files",
+      "python/fastapi/fastapi/concurrency.py": "Large Core Modules (2)",
       "python/fastapi/fastapi/datastructures.py": "Generic / Templated Code Files",
-      "python/fastapi/fastapi/encoders.py": "Generic / Templated Code Files",
-      "python/fastapi/fastapi/exception_handlers.py": "Generic / Templated Code Files",
+      "python/fastapi/fastapi/encoders.py": "Large Core Modules (3)",
+      "python/fastapi/fastapi/exception_handlers.py": "Parameter Forwarders Files",
       "python/fastapi/fastapi/exceptions.py": "Generic / Templated Code Files",
       "python/fastapi/fastapi/logger.py": "Data / Markup / Trivial",
       "python/fastapi/fastapi/param_functions.py": "Many-Argument Workhorses Files",
       "python/fastapi/fastapi/params.py": "Many-Argument Workhorses Files",
       "python/fastapi/fastapi/requests.py": "Data / Markup / Trivial",
-      "python/fastapi/fastapi/responses.py": "Generic / Templated Code Files",
-      "python/fastapi/fastapi/routing.py": "Generic / Templated Code Files",
+      "python/fastapi/fastapi/responses.py": "Large Core Modules (2)",
+      "python/fastapi/fastapi/routing.py": "Large Core Modules (3)",
       "python/fastapi/fastapi/sse.py": "Encapsulated Accessors Files",
       "python/fastapi/fastapi/staticfiles.py": "Data / Markup / Trivial",
       "python/fastapi/fastapi/templating.py": "Data / Markup / Trivial",
@@ -3642,7 +3642,7 @@
       "python/fastapi/tests/test_arbitrary_types.py": "Large Core Modules (3)",
       "python/fastapi/tests/test_callable_endpoint.py": "Parameter Forwarders Files",
       "python/fastapi/tests/test_compat.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_computed_fields.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_computed_fields.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_custom_middleware_exception.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_custom_route_class.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_custom_schema_fields.py": "Large Core Modules (2)",
@@ -3653,8 +3653,8 @@
       "python/fastapi/tests/test_default_response_class_router.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_dependencies_utils.py": "Data / Markup / Trivial",
       "python/fastapi/tests/test_dependency_after_yield_raise.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_dependency_after_yield_streaming.py": "Generic / Templated Code Files",
-      "python/fastapi/tests/test_dependency_after_yield_websockets.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_dependency_after_yield_streaming.py": "Large Core Modules (2)",
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": "Interface Declarations Files",
       "python/fastapi/tests/test_dependency_cache.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_dependency_class.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_dependency_contextmanager.py": "Large Core Modules (2)",
@@ -3663,12 +3663,12 @@
       "python/fastapi/tests/test_dependency_overrides.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_dependency_paramless.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_dependency_partial.py": "Generic / Templated Code Files",
-      "python/fastapi/tests/test_dependency_pep695.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_dependency_pep695.py": "Interface Declarations Files",
       "python/fastapi/tests/test_dependency_security_overrides.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_dependency_wrapped.py": "Large Core Modules (3)",
+      "python/fastapi/tests/test_dependency_wrapped.py": "Parameter Forwarders Files",
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_dependency_yield_scope.py": "Generic / Templated Code Files",
-      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_dependency_yield_scope.py": "Large Core Modules (2)",
+      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_depends_hashable.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_deprecated_openapi_prefix.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_deprecated_responses.py": "Encapsulated Accessors Files",
@@ -3698,7 +3698,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_json_type.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_jsonable_encoder.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_local_docs.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_multi_body_errors.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_multi_query_errors.py": "Large Core Modules",
@@ -3710,8 +3710,8 @@
       "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_openapi_query_parameter_extension.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_openapi_route_extensions.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_openapi_schema_type.py": "Generic / Templated Code Files",
-      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_openapi_schema_type.py": "Interface Declarations Files",
+      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": "Large Core Modules",
       "python/fastapi/tests/test_openapi_servers.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_operations_signatures.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_optional_file_list.py": "Large Core Modules (2)",
@@ -3726,7 +3726,7 @@
       "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_query.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_read_with_orm_mode.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_read_with_orm_mode.py": "Declarative / Non-Code",
       "python/fastapi/tests/test_regex_deprecated_body.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_regex_deprecated_params.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_repeated_cookie_headers.py": "Parameter Forwarders Files",
@@ -3801,12 +3801,12 @@
       "python/fastapi/tests/test_starlette_exception.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_starlette_urlconvertors.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_stream_bare_type.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_stream_cancellation.py": "Generic / Templated Code Files",
-      "python/fastapi/tests/test_stream_json_validation_error.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_stream_cancellation.py": "Large Core Modules (2)",
+      "python/fastapi/tests/test_stream_json_validation_error.py": "Declarative / Non-Code",
       "python/fastapi/tests/test_strict_content_type_app_level.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_strict_content_type_nested.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_strict_content_type_router_level.py": "Large Core Modules (2)",
-      "python/fastapi/tests/test_stringified_annotation_dependency.py": "Generic / Templated Code Files",
+      "python/fastapi/tests/test_stringified_annotation_dependency.py": "Large Core Modules (2)",
       "python/fastapi/tests/test_stringified_annotation_dependency_py314.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_stringified_annotations_simple.py": "Generic / Templated Code Files",
       "python/fastapi/tests/test_swagger_ui_escape.py": "Large Core Modules (2)",
@@ -3831,18 +3831,18 @@
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": "Data / Markup / Trivial",
-      "python/homeassistant_anthropic/coordinator.py": "Generic / Templated Code Files"
+      "python/homeassistant_anthropic/coordinator.py": "Large Core Modules (3)"
     },
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": "Data / Markup / Trivial",
-      "python/homeassistant_ble_integrations/aranet___init__.py": "Generic / Templated Code Files",
+      "python/homeassistant_ble_integrations/aranet___init__.py": "Large Core Modules (2)",
       "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": "Encapsulated Accessors Files",
       "python/homeassistant_ble_integrations/utils.py": "Large Core Modules (2)"
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "Large Core Modules (2)",
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "Many-Argument Workhorses Files",
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "Generic / Templated Code Files"
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "Type Conversions Files"
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": "Parameter Forwarders Files",
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "Declarative / Non-Code"
     },
     "python/twisted": {
-      "python/twisted/defer.py": "Generic / Templated Code Files",
+      "python/twisted/defer.py": "Large Core Modules (3)",
       "python/twisted/http.py": "Large Core Modules (3)",
       "python/twisted/reflect.py": "Large Core Modules (3)",
       "python/twisted/transport.py": "Large Core Modules (3)"
@@ -3907,7 +3907,7 @@
       "python/wtfpython/insert_ids.py": "Interface Declarations Files",
       "python/wtfpython/mixed_tabs_and_spaces.py": "Data / Markup / Trivial",
       "python/wtfpython/notebook_generator.py": "Large Core Modules (3)",
-      "python/wtfpython/noxfile.py": "Generic / Templated Code Files"
+      "python/wtfpython/noxfile.py": "Declarative / Non-Code"
     },
     "r": {
       "r/SOURCES.md": "Data / Markup / Trivial"

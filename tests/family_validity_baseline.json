@@ -22131,7 +22131,7 @@
     "keyword": "target=${1:-production}",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
-    "string_counts": false
+    "string_counts": true
    },
    "events": {
     "block_comment": null,

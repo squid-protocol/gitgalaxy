@@ -19,7 +19,7 @@ A language is in `LITERAL_SHIELD_LANGS` only when it passes the bar below.
 * An unterminated literal or block comment ends at the end of its opening line. It never swallows the rest of the file.
 * A context-sensitive opener that is not clearly a literal is left as code: division vs regex, modulo vs `%w`, transpose vs string,
   prime vs char, `$#` vs comment, `s => 1` vs `s///`.
-* Interpolation holes (`#{}`, `${}`, `$()`, `@{}`, `{}` of `$"..."`, `[...]` of tcl) stay code; their delimiters are blanked; strings
+* Interpolation holes (`#{}`, `${}`, `$()`, `@{}`, `{}` of `$"..."`, `[...]` of tcl) stay code, DELIMITERS INCLUDED (the opener `#{` / `$(` / backtick, the closer and `$` of `$name`; a rule match can start at the opener, e.g. shell `time_date_logic` on `"$(date)"`, #9659 follow-up); strings
   inside a hole are shielded in turn. A hole that does not close within 4000 characters, or nests deeper than 12, is literal text.
 * One linear pass with a hard work bound (6 steps per character + 100000), so no input can make it quadratic: 20000 repeated unterminated
   openers of every kind, in every language, take under 1 s for 400 KB.
@@ -33,7 +33,7 @@ A language is in `LITERAL_SHIELD_LANGS` only when it passes the bar below.
    string, a string marker inside a comment, the language's own ambiguity, holes kept as code, an unterminated literal that must not
    leave its line.
 2. Agreement with tree-sitter on the pinned corpus (`tests/tools/literal_shield_oracle.py`, language-crucible v1.9.0). For every file of
-   the language the characters the shield calls literal (delimiters and interior; not comments, not hole delimiters) are compared with
+   the language the characters the shield calls literal (delimiters and interior; not comments, not holes) are compared with
    the characters tree-sitter calls a string/char/regex/heredoc node minus its code holes; whitespace is not compared. Agreement =
    both / (both + shield-only + tree-sitter-only). Required >= 99.5% on every file tree-sitter parses without error, every disagreement
    read by hand, no cascade. Run on the file as written (`raw`) and on `Prism`'s code stream (`--stream code`), the text the engine
@@ -157,3 +157,15 @@ Measured on the engine as it is (default mask on), strings blanked in the source
 * `unreferenced_by_name`: #9638 saw it go UP when strings are blanked (python +162 of 1821). The engine's census never goes through
   `outside_literals`, so the default does not move it (pinned by a test): a name written in a string stays a reference. No exemption is
   needed; blanking the census input would be a separate decision.
+
+## Hole delimiters stay code (follow-up to #9659)
+
+The first version blanked the opener and closer of an interpolation hole (`$(`, `${`, a backtick, `#{`, `@{`, `{` of `$"..."`) and kept
+only the hole's text. A rule match is judged by its FIRST non-blank character, so a match that STARTS at the opener was dropped even
+though the construct was real code: shell `time_date_logic` begins at the `(` of `"$(date)"` (prefix class `[;&|({`)]`), and shell
+`safety` reads `${X:-d}` / `${X:?msg}` guards. Shell parser-cell recall for `time_date_logic` fell 1.00 -> 0.50. Fixed: the delimiters
+are code, like the text between them (`tests/test_literal_shields.py`: every hole form of every shipped language, delimiters and
+content survive; per-language engine tests where a real construct in a hole counts). Keeping a delimiter cannot add a false hit: the
+filter only ever drops matches, so the shielded text is a superset of code. Measured on the pinned corpus, main (#9659) -> fixed, over
+all function columns: nothing changes in the other 13 languages; shell `def_safety` 61 -> 470 (pre-#9659: 472), `arch_io` 710 -> 731,
+`arch_time` 7 -> 16 (pre: 16), `arch_globals` 44 -> 49, `state_pointers` 0 -> 3.

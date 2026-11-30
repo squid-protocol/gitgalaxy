@@ -42,11 +42,11 @@ TRAPS: dict[str, dict[str, str]] = {
         "escaped quote and comment marker in a string": 'x = ⟦"a \\" # b"⟧ + y ⟦# c "d"⟧',
         "single quote escapes": "x = ⟦'it\\'s # not'⟧ if z",
         "string marker in a comment": '⟦# don\'t "quote"⟧\ny = if_x',
-        "hole kept as code": 'puts ⟦"v=#{⟧x.size if y⟦} and #{⟧h[⟦"k"⟧]⟦}"⟧',
+        "hole kept as code": 'puts ⟦"v=⟧#{x.size if y}⟦ and ⟧#{h[⟦"k"⟧]}⟦"⟧',
         "squiggly heredoc, opener stays code": 'x = <<~EOS\n⟦  if a\n  "b" # c\nEOS⟧\ny = 1',
         "raw heredoc has no holes": "x = <<~'EOS'\n⟦  #{if a}\nEOS⟧\ny = 1",
         "two heredocs on one line": "f(<<~A, <<~B)\n⟦a if\nA⟧\n⟦b if\nB⟧\nz = 1",
-        "percent literals vs modulo": "x = ⟦%w[if else]⟧; y = a % b if c; z = ⟦%q(a (b) c)⟧; w = ⟦%Q(a #{⟧k⟦})⟧",
+        "percent literals vs modulo": "x = ⟦%w[if else]⟧; y = a % b if c; z = ⟦%q(a (b) c)⟧; w = ⟦%Q(a ⟧#{k}⟦)⟧",
         "regex vs division": "x = a / b / c; s =~ ⟦/if x # y/i⟧; puts ⟦/z/⟧; t = (a+b) / 2",
         "symbol with quotes": 'm(⟦:"a b"⟧, :c) if d',
         "=begin block": '⟦=begin\nif "x"\n=end⟧\ny = 1',
@@ -56,7 +56,7 @@ TRAPS: dict[str, dict[str, str]] = {
     "crystal": {
         "escaped quote and comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
         "char literal": "c = ⟦'a'⟧; d = ⟦'\\''⟧; e = ⟦'\"'⟧; f = g if h",
-        "hole kept": 'puts ⟦"v=#{⟧x.size⟦}"⟧',
+        "hole kept": 'puts ⟦"v=⟧#{x.size}⟦"⟧',
         "percent literals": "x = ⟦%w(if a)⟧; y = ⟦%q(a (b) c)⟧; z = a % b",
         "macro tag is code": "{% if flag?(:a) %}x{% end %}",
         "regex vs division": "a / b / c; s =~ ⟦/if x/i⟧",
@@ -65,26 +65,26 @@ TRAPS: dict[str, dict[str, str]] = {
         "unterminated string": 'x = ⟦"abc⟧\ny = if_z',
     },
     "shell": {
-        "escaped quote, hole kept, comment marker in string": 'echo ⟦"a \\" # b $(⟧date +%s⟦)"⟧ ⟦# c "d"⟧',
+        "escaped quote, hole kept, comment marker in string": 'echo ⟦"a \\" # b ⟧$(date +%s)⟦"⟧ ⟦# c "d"⟧',
         "single quotes take no escape": "echo ⟦'a\\'⟧ b ⟦# c⟧",
         "string marker in a comment": '⟦# it\'s "x"⟧\necho ok',
         "hash is a comment only at a word start": "n=$# m=${#x} echo a#b ⟦'x'⟧",
         "heredoc body, terminator is code": "cat <<EOF\n⟦hello if⟧\nEOF",
-        "unquoted heredoc keeps its holes": "cat <<EOF\n⟦v=${⟧x⟦} if⟧\nEOF\nz=1",
+        "unquoted heredoc keeps its holes": "cat <<EOF\n⟦v=⟧${x}⟦ if⟧\nEOF\nz=1",
         "quoted heredoc has no holes": "cat <<'EOF'\n⟦v=${x} if⟧\nEOF\nz=1",
         "indented heredoc": "cat <<-EOF\n⟦\tif a⟧\n\tEOF\nz=1",
         "ansi-c string and backslash outside": "echo ⟦$'a\\'b'⟧ it\\'s fine",
         "here-string is an ordinary string": 'cat <<<⟦"if x"⟧',
         "shift in arithmetic is not a heredoc": "x=$((1<<2)) ⟦'a'⟧",
-        "nested quotes in a hole": 'echo ⟦"a $(⟧f ⟦"b"⟧⟦) c"⟧',
+        "nested quotes in a hole": 'echo ⟦"a ⟧$(f ⟦"b"⟧)⟦ c"⟧',
         "unterminated string": "echo ⟦'abc⟧\nfi",
     },
     "perl": {
         "escaped quote, comment marker in a string": 'my $x = ⟦"a \\" # b"⟧; ⟦# c "d"⟧',
         "single quote escapes": "my $x = ⟦'it\\'s'⟧;",
-        "quote-like operators": "my @a = ⟦qw(if else)⟧; my $s = ⟦q{a {b} c}⟧; my $t = ⟦qq[v=@{⟧[$x->if]⟦}]⟧;",
+        "quote-like operators": "my @a = ⟦qw(if else)⟧; my $s = ⟦q{a {b} c}⟧; my $t = ⟦qq[v=⟧@{[$x->if]}⟦]⟧;",
         "substitution and transliteration": "$x =~ ⟦s/if/else/g⟧; $x =~ ⟦tr/a-z/A-Z/⟧; $x =~ ⟦y/a/b/⟧; $x =~ ⟦s{a}{b}e⟧;",
-        "hole kept as code": 'print ⟦"a @{⟧[$x->if]⟦} b ${⟧\\ f()⟦}"⟧;',
+        "hole kept as code": 'print ⟦"a ⟧@{[$x->if]}⟦ b ⟧${\\ f()}⟦"⟧;',
         "plain ${name} is a variable": 'print ⟦"a ${name} b"⟧;',
         "heredoc": "print <<EOT;\n⟦if $x\nEOT⟧\nprint 1;",
         "quoted and tilde heredoc": "print <<'EOT';\n⟦a $b\nEOT⟧\nprint <<~EOT;\n⟦  a\n  EOT⟧\nprint 2;",
@@ -105,7 +105,7 @@ TRAPS: dict[str, dict[str, str]] = {
     },
     "julia": {
         "escaped quote, comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
-        "hole kept": 'y = ⟦"v=$(⟧f(x) if z⟦) and $⟧name⟦!"⟧',
+        "hole kept": 'y = ⟦"v=⟧$(f(x) if z)⟦ and ⟧$name⟦!"⟧',
         "triple quoted": 'x = ⟦"""a "b"\nif c"""⟧',
         "char literal vs adjoint": "a = ⟦'x'⟧; b = A'; c = ⟦'\\n'⟧; d = x' * y'; e = ⟦')'⟧",
         "prefixed strings": 'r = ⟦r"a\\d+"⟧; b = ⟦b"if"⟧; m = ⟦md"""# t\nx"""⟧',
@@ -126,9 +126,9 @@ TRAPS: dict[str, dict[str, str]] = {
     "powershell": {
         "backtick escape, comment marker": '$x = ⟦"a `" # b"⟧ ⟦# c "d"⟧',
         "doubled quotes": '$x = ⟦\'it\'\'s\'⟧; $y = ⟦"say ""hi"""⟧',
-        "hole kept": '$x = ⟦"v=$(⟧Get-Item ⟦"p"⟧⟦) and $(⟧1+1⟦)"⟧',
+        "hole kept": '$x = ⟦"v=⟧$(Get-Item ⟦"p"⟧)⟦ and ⟧$(1+1)⟦"⟧',
         "single-quote here-string": "$x = ⟦@'\nif 'q' `\n'@⟧\n$y = 1",
-        "expandable here-string keeps its hole": '$x = ⟦@"\na $(⟧1+1⟦)\n"@⟧\n$y = 1',
+        "expandable here-string keeps its hole": '$x = ⟦@"\na ⟧$(1+1)⟦\n"@⟧\n$y = 1',
         "block comment": '⟦<# x "y" #>⟧ $a = 1',
         "hash is a comment only at a token start": "echo a#b ⟦'x'⟧",
         "string marker in a comment": "⟦# it's⟧\nGet-X",
@@ -136,9 +136,9 @@ TRAPS: dict[str, dict[str, str]] = {
     },
     "elixir": {
         "escaped quote, comment marker": 'x = ⟦"a \\" # b"⟧ ⟦# c "d"⟧',
-        "hole kept": 'y = ⟦"v=#{⟧x⟦} #{⟧f(⟦"b"⟧)⟦}"⟧',
+        "hole kept": 'y = ⟦"v=⟧#{x}⟦ ⟧#{f(⟦"b"⟧)}⟦"⟧',
         "heredoc": '@doc ⟦"""\n  a "b" if\n  """⟧\ndef f, do: 1',
-        "sigils": 'a = ⟦~r/if x/i⟧; b = ⟦~s(a "b" #{⟧x⟦})⟧; c = ⟦~S(a #{x})⟧; d = ⟦~w[a b]a⟧',
+        "sigils": 'a = ⟦~r/if x/i⟧; b = ⟦~s(a "b" ⟧#{x}⟦)⟧; c = ⟦~S(a #{x})⟧; d = ⟦~w[a b]a⟧',
         "charlist and character literals": "a = ⟦'a'⟧; b = ⟦?\"⟧ + ⟦?a⟧; c = ⟦?\\n⟧; d = empty?(x)",
         "quoted atom and plain atom": 'm(⟦:"a b"⟧, :ok, ⟦"k"⟧: 1)',
         "string marker in a comment": '⟦# it\'s "x"⟧\nf(x)',
@@ -176,7 +176,7 @@ TRAPS: dict[str, dict[str, str]] = {
     "fsharp": {
         "escaped quote, comment marker": 'let s = ⟦"a \\" // b"⟧ ⟦// c⟧',
         "verbatim and triple-quoted": 'let a = ⟦@"a\\ "" b"⟧ and b = ⟦"""a "b" """⟧',
-        "interpolated string keeps its hole": 'let s = ⟦$"v={⟧x⟦} and {{lit}}"⟧ in y',
+        "interpolated string keeps its hole": 'let s = ⟦$"v=⟧{x}⟦ and {{lit}}"⟧ in y',
         "char literal vs type parameter": "let c = ⟦'a'⟧\nlet f (x: 'a) = x'",
         "block comment and the (*) operator": 'let m = (*)\n⟦(* a "b" *)⟧ let x = 1',
         "doc comment": "⟦/// it's⟧\nlet x = 1",
@@ -207,13 +207,13 @@ TRAPS: dict[str, dict[str, str]] = {
         "triple quoted": 'let s = ⟦"""a "b"\nif c"""⟧',
         "character literal vs number suffix": "let c = ⟦'a'⟧; let d = ⟦'\\n'⟧; let n = 1'u8 + 0xFF'i64",
         "block and doc comments nest": '⟦#[ a "b" #[ n ]# ]#⟧ let x = 1\n⟦## it\'s⟧',
-        "interpolated string keeps its hole": 'echo ⟦fmt"v={⟧x if y⟦}"⟧',
+        "interpolated string keeps its hole": 'echo ⟦fmt"v=⟧{x if y}⟦"⟧',
         "unterminated string": 'let s = ⟦"abc⟧\nlet y = 1',
     },
     "tcl": {
         "escaped quote and hash in a string": 'puts ⟦"a \\" # b"⟧',
         "comment only at a command start": 'puts a # b\nset x 1; ⟦# c "d"⟧\n⟦# e⟧',
-        "command substitution hole kept": 'puts ⟦"v=[⟧string length $x⟦] if"⟧',
+        "command substitution hole kept": 'puts ⟦"v=⟧[string length $x]⟦ if"⟧',
         "quote inside a word is a character": 'set x a"b c"d',
         "braces are code": 'if {$x} { puts ⟦"y"⟧ }',
         "multi-line quoted word": 'puts ⟦"a\nif b"⟧',
@@ -364,3 +364,104 @@ def test_the_shielded_copy_is_built_once_per_file_segment(monkeypatch: pytest.Mo
     src = 'if a\n  s = "x"\nend\nwhile b\n  t = "y if z"\nend\n'
     _branch_hits("ruby", src)
     assert calls == ["ruby"]
+
+
+# --- interpolation holes: the DELIMITERS stay code, not only the content (#9659 follow-up) --------------------------------
+#
+# A rule match is judged by its FIRST non-blank character. Shell `time_date_logic` starts at the `(` of `"$(date)"` (its prefix
+# class is `[;&|({`)]`), so a shield that blanked the `$(` dropped the whole match while `date` survived (shell parser-cell recall
+# 1.00 -> 0.50). Every hole form of every shipped language is listed here with the text that must come back unchanged.
+
+# lang -> {hole kind in `ls.HOLES` (or a feature name): (snippet, text inside it that must survive unchanged)}
+_HOLE_CASES: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = {
+    "shell": {
+        "shell": (
+            'echo "a $(date +%s) b ${X:-y} c `uname` d $((1 + 2)) e"\n',
+            ("$(date +%s)", "${X:-y}", "`uname`", "$((1 + 2))"),
+        ),
+        "heredoc": ("cat <<EOF\na $(date) ${X} `uname`\nEOF\n", ("$(date)", "${X}", "`uname`")),
+    },
+    "ruby": {
+        "#{": ('x = "a #{File.read(p)} b `#{c}`"\n', ("#{File.read(p)}", "#{c}")),
+        "heredoc": ("x = <<~EOS\n  a #{b.c} d\nEOS\n", ("#{b.c}",)),
+    },
+    "perl": {
+        "perl": ('my $x = "a @{[ f() ]} b ${\\ g()} c";\n', ("@{[ f() ]}", "${\\ g()}")),
+        "heredoc": ("print <<EOT;\na @{[ f() ]} b\nEOT\n", ("@{[ f() ]}",)),
+    },
+    "julia": {"jl": ('x = "a $(f(x)) b $name c"\n', ("$(f(x))", "$name"))},
+    "powershell": {
+        "ps": ('$x = "a $(Get-Date) b $($a.b) c"\n', ("$(Get-Date)", "$($a.b)")),
+        "heredoc": ('$x = @"\na $(Get-Date) b\n"@\n', ("$(Get-Date)",)),
+    },
+    "elixir": {"#{": ('x = "a #{File.read!(p)} b"\n', ("#{File.read!(p)}",))},
+    "fsharp": {"{": ('let x = $"a {File.ReadAllText p} b {{lit}}"\n', ("{File.ReadAllText p}",))},
+}
+
+
+def _hole_kinds(lang: str) -> set[str]:
+    return {q.hole for q in ls.SPECS[lang].quotes if q.hole}
+
+
+@pytest.mark.parametrize("lang", sorted(se.LITERAL_SHIELD_LANGS))
+def test_every_hole_form_of_a_shipped_language_is_covered(lang: str) -> None:
+    covered = set(_HOLE_CASES.get(lang, {}))
+    # fsharp builds its strings in `f_fs_strings` (hole "{"), ruby/perl/shell/powershell heredocs have their own entry
+    assert _hole_kinds(lang) - {"{"} <= covered or lang == "fsharp", lang
+    if lang in ("ruby", "shell", "perl", "powershell"):
+        assert "heredoc" in covered
+
+
+@pytest.mark.parametrize(
+    ("lang", "kind"), [(lang, kind) for lang, cases in sorted(_HOLE_CASES.items()) for kind in sorted(cases)]
+)
+def test_hole_delimiters_and_content_survive_the_shield(lang: str, kind: str) -> None:
+    snippet, keep = _HOLE_CASES[lang][kind]
+    out = ls.shield_literals(snippet, lang)
+    for text in keep:
+        assert text in out, (lang, kind, text, out)
+    # and the literal text around the holes is still blanked
+    assert out != snippet  # something around the holes was blanked
+
+
+def test_the_languages_without_a_hole_form_have_none_in_their_spec() -> None:
+    for lang in sorted(se.LITERAL_SHIELD_LANGS - set(_HOLE_CASES)):
+        assert not _hole_kinds(lang), lang
+
+
+# a real construct sitting in a hole counts, where the rule's match starts at the hole's opener or inside it
+_HOLE_ENGINE: list[tuple[str, str, str]] = [
+    ("shell", "time_date_logic", 'f() {\n  echo "now: $(date)"\n}\n'),
+    ("shell", "time_date_logic", 'log "$(date +%s) start"\n'),
+    ("shell", "time_date_logic", 'echo "now: `date`"\n'),
+    ("shell", "time_date_logic", 'echo "${X:-$(date)}"\n'),
+    ("shell", "io", 'echo "$(cat f)"\n'),
+    ("ruby", "io", 'x = "a #{File.read(p)} b"\n'),
+    ("ruby", "time_date_logic", 'x = "a #{Time.now} b"\n'),
+    ("perl", "time_date_logic", 'my $x = "a @{[ time() ]} b";\n'),
+    ("perl", "io", 'my $x = "a @{[ open(F, $p) ]} b";\n'),
+    ("julia", "time_date_logic", 'x = "a $(now()) b"\n'),
+    ("elixir", "io", 'x = "a #{File.read!(p)} b"\n'),
+    ("elixir", "time_date_logic", 'x = "a #{DateTime.utc_now()} b"\n'),
+    ("powershell", "time_date_logic", '$x = "a $(Get-Date) b"\n'),
+    ("powershell", "io", '$x = "a $(Get-Content f) b"\n'),
+    ("fsharp", "io", 'let x = $"a {File.ReadAllText p} b"\n'),
+    ("fsharp", "time_date_logic", 'let x = $"a {DateTime.Now} b"\n'),
+]
+
+
+@pytest.mark.parametrize(
+    ("lang", "family", "src"), _HOLE_ENGINE, ids=[f"{lang}-{fam}-{i}" for i, (lang, fam, _) in enumerate(_HOLE_ENGINE)]
+)
+def test_a_construct_in_an_interpolation_hole_counts(lang: str, family: str, src: str) -> None:
+    ref = _PRISM.split_streams(src, lang)
+    res = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(
+        code_stream=ref["code_stream"], comment_stream=ref["comment_stream"], raw_content=src
+    )
+    assert int((res.get("equations") or {}).get(family, 0)) >= 1
+
+
+def test_a_keyword_in_the_text_around_a_hole_still_does_not_count() -> None:
+    assert _branch_hits("ruby", 's = "if #{x} then y end"\n') == 0
+    assert _branch_hits("shell", 'echo "if $(x); then y; fi"\n') == 0
+    assert _branch_hits("elixir", 's = "if #{x} do y end"\n') == 0

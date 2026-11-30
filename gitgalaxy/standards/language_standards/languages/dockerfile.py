@@ -297,7 +297,7 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         # Utilizing file locking to prevent parallel build collisions.
         "sync_locks": re.compile(r"\bflock\b", re.I),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Pinning dependencies to immutable SHAs rather than mutable tags. .
         # CRITICAL GUARDRAIL: real Docker/OCI digest references are ALWAYS written as
         # `@sha256:<64 hex chars>` -- the algorithm prefix is mandatory syntax, never a

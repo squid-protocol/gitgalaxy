@@ -72,7 +72,10 @@ def test_an_entry_for_a_family_the_default_never_reaches_fails():
 def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
     assert se.STRING_MASK_EXEMPT_FAMILIES <= fdr.NON_DECOY_FAMILIES
     # #9640: the debt and dead-code families are masked even though they read the comment surface
-    assert not {"dead_code", "planned_debt", "fragile_debt", "structural_boundaries"} & se.STRING_MASK_EXEMPT_FAMILIES
+    assert (
+        not {"dead_code", "planned_debt", "fragile_debt", "structural_boundaries", "ownership", "spec_exposure"}
+        & se.STRING_MASK_EXEMPT_FAMILIES
+    )
 
 
 @pytest.mark.parametrize("family", ["planned_debt", "fragile_debt"])
@@ -129,6 +132,7 @@ _NEEDS_ENTRY: dict[tuple[str, str], str] = {
     ("perl", "high_risk_execution"): "my $x = qx(ls);\n",
     ("perl", "ipc_rpc_bridges"): "my $x = qx(ls);\n",
     ("perl", "regex_execution"): "my $r = qr/a+/;\n",
+    ("perl", "ownership"): "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n",
     ("ruby", "high_risk_execution"): "x = `ls`\n",
     ("ruby", "ipc_rpc_bridges"): "x = %x{ls}\n",
     ("ruby", "regex_execution"): "r = %r(a+)\n",
@@ -317,3 +321,29 @@ def test_unreferenced_by_name_is_not_masked():
         _hits("python", "unreferenced_by_name", src)
         == _hits("python", "unreferenced_by_name", src.replace('"used"', '"zzz"')) - 1
     )
+
+
+@pytest.mark.parametrize(
+    ("lang", "family", "string_src", "comment_src"),
+    [
+        ("python", "spec_exposure", 'x = "[spec foo]"\n', "x = 1  # [spec foo]\n"),
+        ("c", "spec_exposure", 'const char *s = "[spec-12 x]";\n', "/* [spec-12 x] */\n"),
+        ("python", "ownership", 'x = "Author: Bob"\n', "# Author: Bob\n"),
+        ("javascript", "ownership", 'const a = "@author Bob";\n', "// @author Bob\n"),
+        ("c", "ownership", 'const char *s = "@author Bob";\n', "/* @author Bob */\n"),
+    ],
+)
+def test_an_ownership_or_spec_marker_inside_a_string_is_not_a_hit_but_one_in_a_comment_is(
+    lang, family, string_src, comment_src
+):
+    assert _hits(lang, family, string_src) == 0
+    assert _hits(lang, family, comment_src) >= 1
+
+
+def test_a_python_dunder_author_assignment_still_counts_as_ownership():
+    assert _hits("python", "ownership", '__author__ = "Bob"\n') >= 1
+
+
+def test_a_perl_pod_author_block_still_counts_as_ownership_but_a_string_does_not():
+    assert _hits("perl", "ownership", "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n") >= 1
+    assert _hits("perl", "ownership", 'my $x = "Author: Bob";\n') == 0

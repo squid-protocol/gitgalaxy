@@ -933,7 +933,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\breadonly\b|\bObject\.(?:freeze|seal)\b|\bas[ \t]+const\b"
         ),  # #2772 C1: `const` is the ordinary binding; `readonly`, `as const` and the runtime lock calls are the added forms

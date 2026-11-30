@@ -41,6 +41,10 @@ STALE = "immutability_locks (Immutability Constraints)"
         "fortran",
         "go",
         "groovy",
+        "rust",
+        "ruby",
+        "scala",
+        "scheme",
     ],
 )
 def test_immutability_comment_uses_the_display_name(stem):

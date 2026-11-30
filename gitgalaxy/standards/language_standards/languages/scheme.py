@@ -468,7 +468,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"(?<![^ \t\n\r(\[])(mutex-lock!|make-mutex)(?![^ \t)\]\n\r])"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Immutable strings and explicit quotations (meaning the list cannot be mutated safely).
         "immutability_locks": re.compile(
             r"(?<![^ \t\n\r(\[])(string->immutable-string)(?![^ \t)\]\n\r])"

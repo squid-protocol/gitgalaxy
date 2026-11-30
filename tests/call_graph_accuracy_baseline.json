@@ -126,13 +126,13 @@
     "tp": 1331
   },
   "matlab": {
-    "fn": 440,
-    "fp": 329,
+    "fn": 0,
+    "fp": 0,
     "matched_functions": 89,
     "parse_failures": 0,
-    "precision_pct": 77.4,
-    "recall_pct": 71.9,
-    "tp": 1124
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "tp": 1459
   },
   "objective-c": {
     "fn": 69,

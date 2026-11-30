@@ -1204,66 +1204,6 @@
    ]
   },
   {
-   "id": "1118b8b632",
-   "op": "ROR",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "55ccfbc819",
-   "op": "CON",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() > 2) {",
-   "verdict": "unreachable",
-   "reason": "abended() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "c419a8b99f",
-   "op": "ROR",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "c64f4d8eeb",
-   "op": "NEG",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (!(task.level() > 1)) {",
-   "verdict": "unreachable",
-   "reason": "abended() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "91c0e5ac82",
-   "op": "DEL",
-   "line": 193,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "abended() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
    "id": "3b83b9df24",
    "op": "LIT",
    "line": 195,
@@ -1991,18 +1931,6 @@
     "sysiderr-notfnd",
     "sysiderr-then-ioerr",
     "sysiderr-twice"
-   ]
-  },
-  {
-   "id": "ac50b8f612",
-   "op": "LIT",
-   "line": 242,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "equivalent",
-   "reason": "LIT at line 242 (`Integer error = handlers.get(\"ERROR\");`): handlers is a map nothing puts into: clear() and get() see it empty. Settled by survivor_attack.py facts (never-populated); no input of the program can show a difference.",
-   "tried": [
-    "never-populated"
    ]
   },
   {
@@ -3424,6 +3352,20 @@
    ]
   },
   {
+   "id": "f7dad5a973",
+   "op": "DEL",
+   "line": 384,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "DEL at line 384: deletes caBack.run() in the end-of-runTask fallback, guarded by !task.ended(). CUSTCTRL.cbl ends only through GET-ME-OUT-OF-HERE (GMOFH010: EXEC CICS RETURN, the one RETURN in the program, no GOBACK or STOP RUN), whose generated code runs caBack.run() and task.returnTransid() and throws Goback, or through an abend (which ends the task), so the block is never entered by a CUSTCTRL run. Attacked on the real COBOL side with no COMMAREA, a persistent SYSIDERR (retry loop exhausted) and a failing retry DELAY (INVREQ abend): the mutant survived all three.",
+   "tried": [
+    "h-delay-invreq",
+    "h-no-commarea",
+    "h-sysiderr-persist"
+   ]
+  },
+  {
    "id": "134d18fd00",
    "op": "LIT",
    "line": 386,
@@ -3445,23 +3387,6 @@
    "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same (refusal-text)",
    "tried": [
     "refusal-text"
-   ]
-  },
-  {
-   "id": "36bcd49968",
-   "op": "DEL",
-   "line": 393,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "DEL at line 393: deletes caBack.run() in the end-of-runTask fallback, guarded by !task.ended(): the paragraph GMOFH010's EXEC CICS RETURN runs caBack.run() and task.returnTransid() and throws Goback first, and an abend also ends the task, so this block is never entered by a CUSTCTRL run. Attacked with the 40 case scenarios plus 8 more tried on the real COBOL side (SYSIDERR twice then NORMAL, SYSIDERR then NOTFND, SYSIDERR then IOERR on a typed entry, a 10-byte tail with SYSIDERR, EIBCALEN 1, a persistent SYSIDERR with a failing DELAY, and a 1800-byte LINK tail): this mutant survived every one.",
-   "tried": [
-    "g-delay-invreq-persistent",
-    "g-dto-eibcalen-1",
-    "g-link-bytes-sysiderr-tail",
-    "g-sysiderr-then-ioerr-dto",
-    "g-sysiderr-then-notfnd",
-    "g-sysiderr-twice-then-normal"
    ]
   },
   {

@@ -276,6 +276,38 @@ def test_triage_buckets_account_for_the_whole_recall_gap(scanned, tmp_path, monk
 
 
 @pytest.mark.parametrize(
+    ("name", "bare"),
+    [
+        ("Foo::bar", "bar"),
+        ("ns::Foo<T>::bar", "bar"),
+        ("Foo<A, B>::bar", "bar"),
+        ("bar", "bar"),
+        ("operator<", "operator<"),
+    ],
+)
+def test_bare_strips_the_reference_qualifier(name, bare):
+    assert callgraph_triage._bare(name) == bare
+
+
+def test_a_qualified_reference_callee_is_matched_by_its_bare_name(scanned, tmp_path, monkeypatch):
+    """libclang names an out-of-class def `Box::helper`; the engine's calls and rows say `helper`."""
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", "Box::helper", 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", "Box::helper", 1], 8]],
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, "typescript", _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo("typescript", "tiny", repo)
+    assert "not_extracted/other" not in result["recall"]
+    assert {b: len(v) for b, v in result["recall"].items()} == {"confident_unmapped_target": 1}
+
+
+@pytest.mark.parametrize(
     ("line", "name", "shape"),
     [
         ("requestedCases.push(...parseCaseValue(value));", "parseCaseValue", ("spread", "")),

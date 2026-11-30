@@ -13501,19 +13501,21 @@
         "Annotated & Test Methods": 1,
         "Callbacks & Closures": 3,
         "Compute Cores": 1,
-        "Generic / Templated Code": 35,
+        "Generic / Templated Code": 33,
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 18,
-        "State Mutators": 7
+        "State Mutators": 7,
+        "Type Conversions": 2
       },
       "rust/tokio/tokio_udp.rs": {
         "Annotated & Test Methods": 1,
         "Callbacks & Closures": 12,
         "Defensive Guards": 2,
-        "Generic / Templated Code": 30,
+        "Generic / Templated Code": 26,
         "Parameter Forwarders": 2,
-        "State Mutators": 25
+        "State Mutators": 25,
+        "Type Conversions": 4
       }
     },
     "rust/tokio_util_rand": {

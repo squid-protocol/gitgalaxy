@@ -61,6 +61,8 @@ _PY_SIMPLE_CASES = [
     ("debug_prints", "print('debug value:', x)", "printer = print"),
     ("explicit_casts", "int('42')", "int_var = 42"),
     ("panics_and_aborts", "raise ValueError('bad state')", "ValueError('bad state')"),
+    ("panics_and_aborts", "os._exit(code)", "exit = rows[0]"),
+    ("panics_and_aborts", "sys.exit(1)", "quit = abort"),
     ("thread_sleeps", "time.sleep(1)", "time = sleep"),
     ("sync_locks", "lock = threading.Lock()", "locked = True"),
     ("immutability_locks", "x: Final[int] = 1", "finally: pass"),

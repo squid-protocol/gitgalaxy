@@ -530,6 +530,14 @@ DEFINITION: dict[str, Any] = {
             r"(?m:^(?![ \t]*(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[ \t]*\||[^\n]*->"
             r"|[\w.\[\], \t|]*\|(?!=)[\w.\[\], \t|]*(?:,|=(?!=))))[^\"'\n]*?)"
             r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
+            # #9585: one hit per operator, not per line. The line prefix above can match only once per line, so
+            # every further operator is a continuation match that starts right after an operator character and
+            # stays quote-free (the family's string shield drops one that begins inside a literal). A
+            # continuation cannot cross `:` or `->`, so a `x: A | B | C` annotation chain is not read as a
+            # value expression; the cost is an operator after a `:` on the same line (slice bound, lambda
+            # body) counting only when it is the first one.
+            r"|(?:(?<=[<&|^~])|(?<=>>))(?:(?!->)[^\"'\n:])*?"
+            r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(

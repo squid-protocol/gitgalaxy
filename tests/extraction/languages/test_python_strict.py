@@ -501,15 +501,44 @@ def test_python_bitwise_ops_ignores_type_union_and_comparison(src):
 
 
 def test_python_bitwise_ops_operator_after_a_quote_is_skipped_documented():
-    """Documented behaviour (#8863, which narrowed #2535 / #8866's "no string shielding").
-
-    On a line that can hold a value expression the operator counts only BEFORE the first quote character: `&` / `^` / `<<` inside a
-    string literal, a C-code template or a URL query is text, not an operator. The cost is stated in the rule: an operator after a
-    string on the same line is missed, and there is still no per-family string shield. Operators before the quote still count."""
+    """On a line that can hold a value expression the FIRST operator counts only before the first quote character.
+    Operators inside string literals are dropped by the family's string shield in a real scan (#9585: the raw rule
+    now also matches continuation operators, the shield removes the ones that begin in a literal)."""
     rule = PY_RULES["bitwise_ops"]
-    assert not rule.search('re.compile(r"^a~b<<")'), "an operator inside a string literal is text"
     assert rule.search('mask = flags & 0xFF  # 0x"ff"'), "an operator before the first quote still counts"
     assert rule.search("mask = flags & 0xFF"), "a plain bitwise expression counts"
+
+
+# #9585: one hit per bitwise operator (augmented forms once), not one per line.
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        ("value = (r << 16) | (g << 8) | b", 4),
+        ("flags &= ~0x1", 2),
+        ("a ^ b ^ c", 2),
+        ("m = a & b", 1),
+        ("m = a | b", 1),
+        ("m = a << 2", 1),
+        ("m = a >> 2", 1),
+        ("m = a ^ b", 1),
+        ("m = ~a", 1),
+        ("m <<= 1", 1),
+        ("m >>= 1", 1),
+        ("m &= b", 1),
+        ("m |= b", 1),
+        ("m ^= b", 1),
+        ("m = ~a & ~b | c ^ d", 5),
+        ("def f(x: str | None) -> None: ...", 0),
+        ("y = x < 2 and z > 1", 0),
+    ],
+)
+def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
+    assert len(PY_RULES["bitwise_ops"].findall(src)) == expected, src
+
+
+def test_python_bitwise_ops_counts_per_operator_on_multiline_source_9585():
+    src = "def pack(r, g, b):\n    value = (r << 16) | (g << 8) | b\n    return value\n\ndef aug(f):\n    f &= ~0x1\n    return f\n"
+    assert len(PY_RULES["bitwise_ops"].findall(src)) == 6
 
 
 # #8865: every subprocess entry point that spawns a process counts as high_risk_execution;

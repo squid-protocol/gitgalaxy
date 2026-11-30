@@ -34,11 +34,7 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("bitwise_ops", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("bitwise_ops", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("debug_prints", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
     ("debug_prints", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
     ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
@@ -60,7 +56,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9624",
-    ("bitwise_ops", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("io", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("time_date_logic", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9611",
     ("debug_prints", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",

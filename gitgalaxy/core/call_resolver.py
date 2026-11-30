@@ -3060,7 +3060,15 @@ def resolve_calls(
                     lang == "cpp"
                     and kind in ("call", "ctor")
                     and class_alias_targets
-                    and (bucket is None or (kind == "ctor" and not any(d.kind == "class" for d in bucket.defs)))
+                    and (
+                        bucket is None
+                        or (kind == "ctor" and not any(d.kind == "class" for d in bucket.defs))
+                        # #9328: `buf()` after `using buf = basic_buf<char>;` is the aliased class's constructor
+                        # when the only same-named functions live in files this caller never includes
+                        or not any(
+                            d.kind == "class" or d.path == src_path or d.path in caller.imported for d in bucket.defs
+                        )
+                    )
                 ):
                     alias_target = class_alias_targets.get(str(looked_up))
                     if alias_target:

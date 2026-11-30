@@ -9390,7 +9390,7 @@
       "cpp/godot/rendering_server_default.cpp": "5cc25c69040f",
       "cpp/godot/rendering_server_default.h": "0940b087de16",
       "cpp/godot/variant.cpp": "16b37dcedd6a",
-      "cpp/godot/variant.h": "8ae61268bdec",
+      "cpp/godot/variant.h": "b1b173af54bb",
       "cpp/mlir/flatbuffer_export.cc": "1509d0a8138d",
       "cpp/mlir/glob_lit_test.bzl": "1cf758577988",
       "cpp/mlir/mlir_bridge_rollout_policy.cc": "bccde079dbf2",

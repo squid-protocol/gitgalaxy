@@ -592,7 +592,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"\^|(?<![=~])~(?![ \t]*/)"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(synchronized|ReentrantLock|ReadWriteLock|Semaphore|Lock|Mutex)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `@Immutable` is `@`-prefixed -- same leading-\b bug.
         "immutability_locks": re.compile(r"\bfinal\b|@Immutable"),
         # 46. cleanup (Resource Cleanup / Teardown)

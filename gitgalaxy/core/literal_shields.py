@@ -2020,7 +2020,6 @@ class _Scanner:
                 c = s[k]
                 if not in_operands:
                     self.mark(k, lim, MASK_COMMENT)
-                    k = lim
                     break
                 if c == "'":
                     r = self._hlasm_quote(k, ls, e)
@@ -2035,7 +2034,6 @@ class _Scanner:
                 elif c in _WS and depth == 0 and not no_remarks:
                     in_operands = s[k - 1] == "," and self._hlasm_continues(ls, e)
                     self.mark(k, lim, MASK_COMMENT)  # remarks
-                    k = lim
                     break
                 k += 1
             nxt = self._hlasm_next(ls, e)
@@ -2197,7 +2195,6 @@ _ADA_RESERVED = frozenset(
      "tagged", "task", "terminate", "then", "type", "until", "use", "when", "while", "with", "xor"}
 )  # fmt: skip
 
-_DQ_HOLE = "#{"
 _SQL_PREFIX = re.compile(r"([Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])'")
 
 # SQL: a `'..'` string escapes a quote by doubling it (`''`); a backslash is an ordinary character (standard SQL, sqlite,
@@ -2416,9 +2413,6 @@ def literal_mask(code: str, lang: str) -> bytearray | None:
     if spec is None:
         return None
     return _Scanner(code, lang, spec).run()
-
-
-_BLANK = {MASK_DELIM, MASK_STRING, MASK_COMMENT}
 
 
 def shield_literals(code: str, lang: str) -> str:

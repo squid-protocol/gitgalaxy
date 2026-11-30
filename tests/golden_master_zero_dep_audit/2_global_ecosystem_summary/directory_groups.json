@@ -1298,7 +1298,7 @@
     },
     "cpp/NVDA": {
       "avg_exposures": {
-        "api_exposure": 15.68,
+        "api_exposure": 15.63,
         "churn": 0.0,
         "cognitive_load": 35.34,
         "concurrency": 5.36,
@@ -5554,7 +5554,7 @@
     },
     "python/fastapi/fastapi": {
       "avg_exposures": {
-        "api_exposure": 24.94,
+        "api_exposure": 24.64,
         "churn": 0.0,
         "cognitive_load": 12.86,
         "concurrency": 18.7,
@@ -5668,7 +5668,7 @@
     },
     "python/numpy": {
       "avg_exposures": {
-        "api_exposure": 14.06,
+        "api_exposure": 14.04,
         "churn": 0.0,
         "cognitive_load": 38.57,
         "concurrency": 0.0,
@@ -5801,7 +5801,7 @@
     },
     "python/twisted": {
       "avg_exposures": {
-        "api_exposure": 15.77,
+        "api_exposure": 15.62,
         "churn": 0.0,
         "cognitive_load": 42.15,
         "concurrency": 0.0,

@@ -2842,7 +2842,7 @@
     },
     "cpp/NVDA": {
       "Average Risk Exposures": {
-        "API Exposure": "15.68%",
+        "API Exposure": "15.63%",
         "Cognitive Load Exposure": "35.34%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "5.36%",
@@ -10664,7 +10664,7 @@
     },
     "python/fastapi/fastapi": {
       "Average Risk Exposures": {
-        "API Exposure": "24.94%",
+        "API Exposure": "24.64%",
         "Cognitive Load Exposure": "12.86%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "18.7%",
@@ -11065,7 +11065,7 @@
     },
     "python/numpy": {
       "Average Risk Exposures": {
-        "API Exposure": "14.06%",
+        "API Exposure": "14.04%",
         "Cognitive Load Exposure": "38.57%",
         "Commented Logic Exposure": "0.81%",
         "Concurrency Exposure": "0.0%",
@@ -11281,7 +11281,7 @@
     },
     "python/twisted": {
       "Average Risk Exposures": {
-        "API Exposure": "15.77%",
+        "API Exposure": "15.62%",
         "Cognitive Load Exposure": "42.15%",
         "Commented Logic Exposure": "1.23%",
         "Concurrency Exposure": "0.0%",

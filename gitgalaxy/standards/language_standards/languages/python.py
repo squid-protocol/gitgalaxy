@@ -480,7 +480,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
-            r"\b(Signal|receiver|post_save|pre_save|asyncio\.Event|EventDispatcher|emit|send|blinker)\b"
+            # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
+            r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
+            r"|\b(?:asyncio\.Event|EventDispatcher|emit|send)\b"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(

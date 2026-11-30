@@ -607,3 +607,28 @@ def test_shell_api_contract_2730():
 
     # ReDoS detonation on an unterminated flag run.
     assert_redos_immune(api, "export " + "-f " * 40000, timeout_sec=3.0)
+
+
+def test_shell_recall_gaps_nameref_errexit_positional_default():
+    """#9475 recall gaps: a nameref in any flag cluster, `set -o errexit|nounset`, a non-\\w positional default."""
+    pointers = SHELL_RULES["pointers"]
+    for src in ("local -n ref=x", "declare -nx ref=x", "declare -rn ref=x", "typeset -n ref=x", "echo ${!ref}"):
+        assert pointers.search(src), src
+    for src in ("declare -a arr", "local -i n=1", "declare -x ref=x", "echo -n hi"):
+        assert not pointers.search(src), src
+    safety = SHELL_RULES["safety"]
+    for src in ("set -o errexit", "set -o nounset", "set -o pipefail", "set -e"):
+        assert safety.search(src), src
+    for src in ("set +o errexit", "set -o noclobber"):
+        assert not safety.search(src), src
+    di = SHELL_RULES["dependency_injection"]
+    for src in ("${1:-us-east-1}", "${1:-/tmp}", "${2:-a.b}", "${1:-production}"):
+        assert di.search(src), src
+    for src in ("${1:-}", "${3:-x}", "${1:-$x}", "${1:+x}"):
+        assert not di.search(src), src
+
+
+def test_shell_dependency_injection_redos_immunity():
+    pattern = SHELL_RULES["dependency_injection"]
+    assert_redos_immune(pattern, "${1:-" + "a" * 40000, timeout_sec=3.0)
+    assert_redos_immune(pattern, "${1:-a/" * 20000, timeout_sec=3.0)

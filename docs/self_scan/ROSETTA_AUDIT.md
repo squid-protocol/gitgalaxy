@@ -67,6 +67,11 @@ family rule in python and the brace-sliced languages; the corpus's string decoy 
 was open. Run `tests/tools/rosetta_audit.py` before merging such a change, add `rosetta:rebless-owed`, and open the
 corpus re-bless (`tools/rebless.py <lang> --engine <worktree> --note ...` per moved language) in the same sitting.
 
+A shield must not mask an embedded program. After batch 2 (#9709) yaml read 0 instead of 2 `globals`, `telemetry`, `cleanup`
+and 1 `safety_bypasses` in the corpus because the quoted `run: '...'` plants were masked as literals; the quoted value of
+`run` / `script` / `command` (and the `- 'cmd'` entries under `script:`) is code, like a `run: |` body (#9724). The rest of
+that wave (the string decoy reading 0, hlasm's quoted `DC C'EXEC CICS ABEND ...'`) is intended and needs the corpus re-bless.
+
 Adding a rule that was `None` is corpus-visible even though every manifest still says 0 —
 see the corpus's `AGENTS.md` rule 8: pair it with a corpus plant or it manufactures a red cell
 in the bias report.

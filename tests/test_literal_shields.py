@@ -355,6 +355,9 @@ TRAPS: dict[str, dict[str, str]] = {
         "quotes inside a plain scalar expression are text": "if: ${{ github.event_name != 'push' && contains(a, 'b') }}",
         "flow collection entries": 'on: [⟦"push"⟧, ⟦\'pr\'⟧, plain]\nm: {⟦"a"⟧: ⟦"b"⟧, c: d}',
         "a block scalar is an embedded program, left as code": 'run: |\n  echo "if x" # y\n  z \'w\'\nnext: ⟦"v"⟧',
+        "a quoted run value is an embedded program, left as code": "- run: 'chmod 777 x'\n  with: ⟦'v'⟧\nrun: \"rm -rf y\"",
+        "quoted script entries are code, a sibling key is a literal": 'script:\n  - \'make all\'\n  - "echo hi"\nenv:\n  NOTE: ⟦"eval"⟧',
+        "a flow list under script is code": "script: ['a', \"b\"]\nother: [⟦'c'⟧]",
         "a comment needs whitespace before it": "url: http://x/#frag ⟦# c⟧",
         "quoted key, tag and anchor": '⟦"key"⟧: !!str ⟦"v"⟧\n- &a ⟦\'w\'⟧',
         "string marker in a comment": '⟦# it\'s "x"⟧\na: 1',
@@ -919,6 +922,20 @@ def test_batch_two_blank_nothing_mutant_keeps_the_hit(lang: str, monkeypatch: py
     _mask_in(lang, monkeypatch)
     monkeypatch.setattr(ls, "shield_literals", lambda code, _lang: code)
     assert _family_hits(lang, family, in_string) >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "jobs:\n  a:\n    steps:\n      - run: 'chmod 777 /tmp/probe'\n",
+        'jobs:\n  a:\n    steps:\n      - run: "chmod 777 /tmp/probe"\n',
+        "script:\n  - 'chmod 777 /tmp/probe'\n",
+    ],
+)
+def test_yaml_quoted_program_value_still_counts_signals(src: str) -> None:
+    """#9724: a quoted `run:` / `script:` value is an embedded shell program, so the shield must leave it as code."""
+    assert _family_hits("yaml", "safety_bypasses", src) >= 1
+    assert _family_hits("yaml", "safety_bypasses", "env:\n  NOTE: 'chmod 777 /tmp/probe'\n") == 0
 
 
 def test_batch_two_unterminated_literals_never_cascade() -> None:

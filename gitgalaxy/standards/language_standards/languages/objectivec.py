@@ -628,7 +628,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             r"@(synchronized)\b|\b(NSLock|NSRecursiveLock|NSConditionLock|dispatch_semaphore_wait)\b"
         ),
-        # 45. immutability_locks (Immutability Constraints) Immutability.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": re.compile(r"\b(const|readonly|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Resource release (Crucial for MRC NeXT era).
         "cleanup": re.compile(

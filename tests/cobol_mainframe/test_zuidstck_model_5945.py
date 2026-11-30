@@ -207,7 +207,9 @@ def test_every_le_stand_in_of_the_port_has_an_oracle_twin():
     oracle = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "tests/equivalence/le").glob("*.c"))
     services = {p.stem.upper() for p in (RT / "le").glob("*.java") if p.stem != "LeTime"}
     assert "ZUIDSTCK" in services
-    missing = sorted(s for s in services if not re.search(rf"^int {s}\(", oracle, re.M))
+    # a multi-service model keeps the port class's own name as its file (le_conditions/ceecond.c: CEEHDLR/CEEHDLU/CEESGL)
+    models = {p.stem.upper() for p in (ROOT / "tests/equivalence/le_conditions").glob("*.c")}
+    missing = sorted(s for s in services if s not in models and not re.search(rf"^int {s}\(", oracle, re.M))
     assert not missing, f"port stand-ins with no oracle twin: {missing}"
 
 

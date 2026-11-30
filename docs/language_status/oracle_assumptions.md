@@ -198,7 +198,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | L5 | LE | CEELOCT: Lilian day, seconds and YYYYMMDDHHMISS999 from the pinned clock, feedback all zero; the unwritten tail of IBM's longer Gregorian field and the float's representation assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust, #4952) |
 | L6 | LE | LE date/time services: Lilian date / seconds semantics and the documented feedback codes; GMT is the pinned clock; the VSTRING output layout assumed; open conditions refused by name | MATCHED / ASSUMED / REFUSED | no (CBSA BANKDATA, the caller of CEEGMT and CEEDATM, has no equivalence case: its CUSTOMER-FILE and its Db2 estate are not a case yet) |
 | L7 | LE | CEELOCT's one IBM-listed failure, CEE2F3 (severity 3, message 2531), can be planned in a scenario's fault plan: the 12-byte token is written, the three outputs are left untouched; what IBM leaves in the outputs and the exact token bytes are assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust scenario ceeloct-local-time-unavailable, #6882) |
-| L8 | LE | tests/equivalence/le_conditions/ceecond.c models user-written condition handlers (register, unregister, signal, result codes 10 / 20 / 21, the unhandled defaults) from the LE Programming Reference and Guide; it refuses everything else by name and, with no GnuCOBOL frame source yet, refuses every call, so no proof rests on it | ASSUMED | no (not linked; DBB epscsmrd, the one burned caller, stays refused by design, ladder rule 8) |
+| L8 | LE | tests/equivalence/le_conditions/ceecond.c (and its Java twin cobolrt/le/Ceecond.java) models user-written condition handlers (register, unregister, signal, result codes 10 / 20 / 21, the unhandled defaults) from the LE Programming Reference and Guide; it refuses everything else by name and, with no GnuCOBOL frame source yet, refuses every call, so no proof rests on it | ASSUMED | no (not linked; DBB epscsmrd, the one burned caller, stays refused by design, ladder rule 8) |
 | A1 | assembler | CardDemo's COBDATFT, translated instruction for instruction; load-module-dependent paths refused | MATCHED / REFUSED | yes (CardDemo READACCT) |
 | A2 | z/OS control blocks | a batch program's PSA -> TCB -> TIOT walk reads stand-in blocks built from the stated step; no step stated is refused | ASSUMED | yes (CardDemo CBSTM03A; det and oracle modelled, equivalence case pending) |
 | Q1 | Db2 | Db2 for Linux runs the SQL, not Db2 for z/OS | ASSUMED | yes |
@@ -6522,8 +6522,14 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   function pointer, so ceecond.c calls a hook with 4 (c_ctok, token, result_code, new_condition) before entering it
   and ggframes.c stores `cob_call_params = 4`; the handler reads `NUMBER-OF-CALL-PARAMETERS` 4 though the CEESGL CALL
   carried 3. Pinned on the oracle image (GnuCOBOL 3.1.2) by `test_le_frames_8062.py`. Still linked into no program.
-- **Remaining slices.** The harness link line (a new evidence component, so `oracle:le` records stay current); the
-  Java twin `cobolrt/le/Ceecond.java`; det translator support for the three services and `SET ... TO ENTRY` (now
+- **Java twin** (`cobolrt/le/Ceecond.java`, rule `RT-LE-CONDITION-HANDLING`, #8062 slice 3). The det runtime's copy of the
+  model: handlers are `Ceecond.Handler` objects (a null routine is the null entry, CEE081), the live frames come from a
+  supplier (none: every call refused), an omitted fc or token is a null `Field`, and a refusal is an
+  `UnsupportedOperationException` "... is not modelled". `test_le_condition_java_twin_8062.py` drives 33 scenarios of the C
+  test through both models and requires equal stdout, exit code (98 = refused) and refusal text. Reached by no program:
+  `det/dyncall.py` still refuses the three services.
+- **Remaining slices.** The harness link line (a new evidence component, so `oracle:le` records stay current); det
+  translator support for the three services and `SET ... TO ENTRY` (now
   refused, `le-condition-handling` in `det/dyncall.py`); CEEMRCE / CEE3SRP (moving the resume cursor), CEENCOD /
   CEEMGET, promote and fix-up, nested conditions and ERRCOUNT.
 - **Not calibrated on z/OS.** No z/OS run has compared any outcome; a proof that rested on this model would be

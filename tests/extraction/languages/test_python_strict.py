@@ -816,3 +816,25 @@ def test_python_generics_typing_and_abc_names_count_9634(name):
 @pytest.mark.parametrize("src", ["x = rows[0]", "y = Sequences[0]", "z = my_Type[1]"])
 def test_python_generics_non_generic_indexing_not_counted_9634(src):
     assert not PY_RULES["generics"].search(src)
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def f() -> int:\n    return 0\n", 0),
+        ("def f() -> None:\n    pass\n", 0),
+        ("def f() -> 'Foo':\n    pass\n", 0),
+        ("def f() -> Foo:\n    pass\n", 0),
+        ("async def f() -> int:\n    return 0\n", 0),
+        ("def f(\n    a,\n    b,\n) -> int:\n    return 0\n", 0),
+        ("# a -> b\nx = 1\n", 0),
+        ("def f() -> List[K]:\n    pass\n", 1),
+        ("def f() -> Dict[str, int]:\n    pass\n", 1),
+        ("def f() -> Optional[X]:\n    pass\n", 1),
+        ("def f(x: List[int]) -> None: ...", 1),
+    ],
+)
+def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, src, count):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
+    assert len(rule.findall(src)) == count

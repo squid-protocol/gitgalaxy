@@ -351,11 +351,27 @@
         "file": "UNVALIDATED",
         "function": "DEGRADED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": 0.8957,
+        "composition_repo": null,
+        "file": null,
+        "function": 0.9163
+      },
+      "date": "2026-11-30",
+      "engine_commit": "bc9f39f6",
+      "state": {
+        "composition_file": "DEGRADED",
+        "composition_repo": "INVALID",
+        "file": "UNVALIDATED",
+        "function": "DEGRADED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9023,
+      "agreement": 0.8957,
       "eroding": {
         "Callbacks & Closures Files": {
           "files": 43,
@@ -380,7 +396,7 @@
         "Generic / Templated Code Files": {
           "files": 65,
           "mostly_to": "Large Core Modules (2)",
-          "retained": 0.8923
+          "retained": 0.5692
         },
         "Interface Declarations Files": {
           "files": 397,
@@ -395,12 +411,12 @@
         "Large Core Modules (2)": {
           "files": 234,
           "mostly_to": "Large Core Modules (3)",
-          "retained": 0.906
+          "retained": 0.9103
         },
         "Large Core Modules (3)": {
           "files": 292,
           "mostly_to": "Interface Declarations Files",
-          "retained": 0.8219
+          "retained": 0.8253
         },
         "Many-Argument Workhorses Files": {
           "files": 70,
@@ -410,7 +426,7 @@
         "Parameter Forwarders Files": {
           "files": 145,
           "mostly_to": "Large Core Modules (2)",
-          "retained": 0.7379
+          "retained": 0.7448
         },
         "State Mutators Files": {
           "files": 46,
@@ -419,7 +435,7 @@
         }
       },
       "files_compared": 2722,
-      "fit_shift": -0.137
+      "fit_shift": -0.124
     },
     "composition_repo": {
       "crucible_label": {
@@ -429,12 +445,12 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.867,
+      "agreement": 0.8604,
       "eroding": {
         "file_cluster_0": {
           "files": 90,
           "mostly_to": "file_cluster_13",
-          "retained": 0.8889
+          "retained": 0.7778
         },
         "file_cluster_10": {
           "files": 117,
@@ -449,7 +465,7 @@
         "file_cluster_12": {
           "files": 206,
           "mostly_to": "file_cluster_13",
-          "retained": 0.8204
+          "retained": 0.8252
         },
         "file_cluster_13": {
           "files": 76,
@@ -464,7 +480,7 @@
         "file_cluster_15": {
           "files": 285,
           "mostly_to": "file_cluster_13",
-          "retained": 0.7333
+          "retained": 0.7298
         },
         "file_cluster_16": {
           "files": 36,
@@ -483,8 +499,8 @@
         },
         "file_cluster_5": {
           "files": 65,
-          "mostly_to": "file_cluster_0",
-          "retained": 0.9385
+          "mostly_to": "file_cluster_12",
+          "retained": 0.8308
         },
         "file_cluster_6": {
           "files": 55,
@@ -510,7 +526,7 @@
       "files_compared": 2722
     },
     "function": {
-      "agreement": 0.9207,
+      "agreement": 0.9163,
       "eroding": {
         "Annotated & Test Methods": {
           "functions": 822,
@@ -526,19 +542,19 @@
         },
         "Compute Cores": {
           "functions": 3763,
-          "retained": 0.9344
+          "retained": 0.9346
         },
         "Defensive Guards": {
           "functions": 3651,
-          "retained": 0.9266
+          "retained": 0.9282
         },
         "Encapsulated Accessors": {
           "functions": 2135,
-          "retained": 0.8506
+          "retained": 0.8511
         },
         "Generic / Templated Code": {
           "functions": 2507,
-          "retained": 0.9533
+          "retained": 0.86
         },
         "I/O & Config Routines": {
           "functions": 7440,
@@ -546,11 +562,11 @@
         },
         "Interface Declarations": {
           "functions": 7837,
-          "retained": 0.9557
+          "retained": 0.9564
         },
         "Parameter Forwarders": {
           "functions": 5094,
-          "retained": 0.8916
+          "retained": 0.8967
         },
         "State Mutators": {
           "functions": 3313,
@@ -571,7 +587,7 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 0.9862,
-    "engine_commit": "cb020bb1",
+    "engine_commit": "bc9f39f6",
     "measured_at": "2026-11-30"
   },
   "retrain_issue": 8012,

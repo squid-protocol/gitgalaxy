@@ -1382,7 +1382,7 @@
     },
     "python/airflow": {
       "python/airflow/dag.py": 184,
-      "python/airflow/s3.py": 539,
+      "python/airflow/s3.py": 537,
       "python/airflow/scheduler_job_runner.py": 727
     },
     "python/airflow_ai_providers": {
@@ -1451,7 +1451,7 @@
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 18
     },
     "python/numpy": {
-      "python/numpy/_linalg.py": 638,
+      "python/numpy/_linalg.py": 630,
       "python/numpy/cfuncs.py": 231,
       "python/numpy/core.py": 2591,
       "python/numpy/crackfortran.py": 3174,

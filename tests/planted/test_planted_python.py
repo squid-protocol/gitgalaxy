@@ -12,11 +12,17 @@ Python's real forms only: `#` comments, docstrings, triple-quoted strings, f-str
 from __future__ import annotations
 
 import ast
+import os
+import sys
 import textwrap
 
 import pytest
 
-from tests.tools.family_planted_runner import run_snippet
+_TOOLS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "tools")
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from family_planted_runner import run_snippet  # noqa: E402
 
 
 def C(cid: str, cls: str, k: int, code: str) -> tuple[str, str, int, str]:

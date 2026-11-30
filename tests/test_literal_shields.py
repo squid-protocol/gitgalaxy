@@ -221,6 +221,45 @@ TRAPS: dict[str, dict[str, str]] = {
         "unterminated quote is left as code": 'puts "abc\nputs 1',
         "a close not at a word boundary is not a close": 'puts "a"b\nputs ⟦"c"⟧',
     },
+    "sqlite": {
+        "doubled quote and comment marker in a string": "SELECT ⟦'it''s -- not /* a comment'⟧ FROM t WHERE c ⟦-- c 'x'⟧",
+        "backslash is not an escape": "SELECT ⟦'a\\'⟧, b FROM t ⟦/* 'q' */⟧ WHERE d",
+        "string marker in a comment": "⟦-- don't 'quote'⟧\nCASE WHEN a THEN b END",
+        "quoted identifiers are names, not strings": 'SELECT "it\'s", `case`, [when] FROM "t""" WHERE ⟦\'x\'⟧',
+        "blob literal": "INSERT INTO t VALUES (⟦X'0A1B'⟧, ⟦'case'⟧, x2)",
+        "multi-line string": "INSERT INTO t VALUES (⟦'a\nCASE WHEN'⟧);\nSELECT 1",
+        "block comments do not nest in sqlite": "⟦/* a /* b */⟧ CASE ⟦/* c */⟧",
+        "unterminated string stays on its line": "SELECT ⟦'abc⟧\nCASE WHEN x THEN y END",
+    },
+    "postgresql": {
+        "doubled quote and comment marker in a string": "SELECT ⟦'it''s -- x'⟧ ⟦-- c 'd'⟧",
+        "E string: a backslash escapes": "SELECT ⟦E'it\\'s -- x'⟧, ⟦e'\\\\'⟧, y",
+        "standard string: a backslash is a character": "SELECT ⟦'a\\'⟧, ⟦'b'⟧",
+        "prefixed constants": "SELECT ⟦B'0101'⟧, ⟦X'1F'⟧, ⟦U&'d\\0061t'⟧, ⟦N'x'⟧, name",
+        "nested block comment": "⟦/* a /* 'b' */ CASE */⟧ CASE WHEN x THEN y END",
+        "string marker in a comment": "⟦-- don't⟧\nIF x THEN y; END IF;",
+        "dollar-quoted body is code, its strings are shielded": "CREATE FUNCTION f() RETURNS text AS $$\nBEGIN\n  IF x THEN RETURN ⟦'a'⟧; END IF;\nEND $$ LANGUAGE plpgsql;",
+        "positional parameter and quoted identifier": "SELECT $1, \"case\" FROM t WHERE c = ⟦'x'⟧",
+        "unterminated string stays on its line": "SELECT ⟦'abc⟧\nIF x THEN y; END IF;",
+    },
+    "db2_sql": {
+        "doubled quote and comment marker in a string": "SET M = ⟦'it''s -- x'⟧; ⟦-- c 'd'⟧",
+        "graphic and hex constants": "VALUES (⟦G'ab'⟧, ⟦GX'0041'⟧, ⟦UX'0041'⟧, ⟦X'C1'⟧, ⟦N'n'⟧, GX)",
+        "double quote inside a string is a character": "SET M = ⟦'Value \"NULL\"'⟧; IF X THEN",
+        "quoted identifier": "SELECT \"IF\" FROM T WHERE C = ⟦'case'⟧",
+        "string marker in a comment": "⟦/* don't */⟧ IF X THEN\n⟦-- it's⟧\nEND IF;",
+        "doubled quotes only": "SET S = ⟦''''⟧ || ⟦''' '⟧;",
+        "unterminated string stays on its line": "SET S = ⟦'abc⟧\nIF X THEN Y; END IF;",
+    },
+    "livecode": {
+        "comment markers in a string": 'put ⟦"a -- b # c // d /* e"⟧ into x ⟦-- f "g"⟧',
+        "no escape character": 'put ⟦"cmd.exe /k \\"⟧ & x into y',
+        "string marker in a comment": '⟦# don\'t "quote"⟧\nif x then y',
+        "block comment": '⟦/* if "a"\nthen */⟧ if b then c',
+        "slash and hash comments": "put 1 into x ⟦// if⟧\nput 2 into y ⟦#if⟧",
+        "the server's $# is not a comment": "repeat with x = 1 to $# - 1\nif x <= $# then y",
+        "unterminated string stays on its line": 'put ⟦"abc⟧\nif x then y',
+    },
 }
 
 
@@ -266,6 +305,10 @@ def test_unterminated_literals_never_cascade() -> None:
         "lua": "x = [[abc",
         "elixir": 'x = "abc',
         "haskell": 'x = "abc',
+        "sqlite": "SELECT 'abc",
+        "postgresql": "SELECT E'abc\\'",
+        "db2_sql": "SET S = 'abc''",
+        "livecode": 'put "abc',
     }
     for lang, head in tails.items():
         src = head + "\nif x then y end\nwhile z do w end\n"
@@ -364,6 +407,67 @@ def test_the_shielded_copy_is_built_once_per_file_segment(monkeypatch: pytest.Mo
     src = 'if a\n  s = "x"\nend\nwhile b\n  t = "y if z"\nend\n'
     _branch_hits("ruby", src)
     assert calls == ["ruby"]
+
+
+# --- batch 2 (sql dialects, livecode): the shield inside the engine, registered for the test ----------------------------------
+
+from gitgalaxy.core import detector  # noqa: E402
+
+# lang -> (a `branch` keyword inside a string, the same keyword as code)
+_BRANCH_BATCH2: dict[str, tuple[str, str]] = {
+    "sqlite": ("SELECT 'CASE WHEN a THEN b END' FROM t;\n", "SELECT CASE WHEN a THEN b END FROM t;\n"),
+    "postgresql": (
+        "SELECT 'CASE WHEN a THEN b END' FROM t;\n",
+        "SELECT CASE WHEN a THEN b END FROM t;\n",
+    ),
+    "db2_sql": ("SET M = 'CASE WHEN A THEN B END';\n", "SELECT CASE WHEN A THEN B END FROM T;\n"),
+    "livecode": ('put "if x then y" into z\n', "on f\n  if x then\n    y\n  end if\nend f\n"),
+}
+
+
+def _register(monkeypatch: pytest.MonkeyPatch, lang: str) -> None:
+    monkeypatch.setattr(se, "STRING_MASKED_LANGS", se.STRING_MASKED_LANGS | {lang})
+    monkeypatch.setattr(detector, "LITERAL_SHIELD_LANGS", detector.LITERAL_SHIELD_LANGS | {lang})
+
+
+@pytest.mark.parametrize("lang", sorted(_BRANCH_BATCH2))
+def test_batch2_a_keyword_in_a_string_does_not_count_but_in_code_does(
+    lang: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _register(monkeypatch, lang)
+    in_string, in_code = _BRANCH_BATCH2[lang]
+    assert _branch_hits(lang, in_string) == 0
+    assert _branch_hits(lang, in_code) >= 1
+
+
+@pytest.mark.parametrize("lang", sorted(_BRANCH_BATCH2))
+def test_batch2_a_shield_that_blanks_nothing_lets_the_string_keyword_count(
+    lang: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _register(monkeypatch, lang)
+    monkeypatch.setattr(ls, "shield_literals", lambda code, _lang: code)
+    assert _branch_hits(lang, _BRANCH_BATCH2[lang][0]) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "src"),
+    [
+        (
+            "postgresql",
+            "CREATE FUNCTION f() RETURNS int AS $$\nBEGIN\n  RETURN CASE WHEN x THEN 1 ELSE 2 END;\nEND $$ LANGUAGE plpgsql;\n",
+        ),
+        (
+            "sqlite",
+            'SELECT "it\'s" FROM t;\nSELECT CASE WHEN a THEN b END FROM t;\n',
+        ),  # a quote inside a quoted identifier
+        ("livecode", "on f\n  if x <= $# then\n    y\n  end if\nend f\n"),  # `$#` is not a comment
+    ],
+)
+def test_batch2_code_that_looks_like_a_literal_still_counts(
+    lang: str, src: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _register(monkeypatch, lang)
+    assert _branch_hits(lang, src) >= 1
 
 
 # --- interpolation holes: the DELIMITERS stay code, not only the content (#9659 follow-up) --------------------------------

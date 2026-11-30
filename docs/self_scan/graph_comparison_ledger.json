@@ -9974,13 +9974,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-25T19:08:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-11-29",
+      "investigated_by": "antigravity",
       "language": "matlab",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 9,
@@ -10027,10 +10029,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "ETS2Test.m and ETS3Test.m import ETS2.* and ETS3.*, whose class definitions live in ETS2.m and ETS3.m; fixed by MATLAB +pkg / @Class import resolution (no longer reproduces)."
     },
     "nim/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [

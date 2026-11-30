@@ -60,6 +60,13 @@ Decide which of these you are in:
    Absence is either real morphology (ledger it) or a gap (don't ship it). Never regenerate
    the corpus's `docs/na_baseline.json` to absorb an unreviewed cell.
 
+A change to a *default* that applies to a whole family of rules is corpus-visible in every language it reaches,
+not only the one you tested. The string-literal mask (#9628) made `outside_literals` the default for every code-stream
+family rule in python and the brace-sliced languages; the corpus's string decoy (`"plain eval decoy text"`) then read
+0 instead of 1 `high_risk_execution` in 18 languages at once, and main went red (#9647) because no companion re-bless
+was open. Run `tests/tools/rosetta_audit.py` before merging such a change, add `rosetta:rebless-owed`, and open the
+corpus re-bless (`tools/rebless.py <lang> --engine <worktree> --note ...` per moved language) in the same sitting.
+
 Adding a rule that was `None` is corpus-visible even though every manifest still says 0 —
 see the corpus's `AGENTS.md` rule 8: pair it with a corpus plant or it manufactures a red cell
 in the bias report.

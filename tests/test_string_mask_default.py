@@ -64,15 +64,18 @@ def test_an_entry_naming_a_family_that_does_not_exist_fails():
 
 
 def test_an_entry_for_a_family_the_default_never_reaches_fails():
-    problems = se.allowlist_problems({"doc": "x"}, {("ruby", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
+    problems = se.allowlist_problems({"doc": "x"}, {("tcl", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
     assert "family 'doc' is already exempt from the default" in problems
-    assert "rule ruby::branch: ruby is not a string-masked language" in problems
+    assert "rule tcl::branch: tcl is not a string-masked language" in problems
 
 
 def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
     assert se.STRING_MASK_EXEMPT_FAMILIES <= fdr.NON_DECOY_FAMILIES
     # #9640: the debt and dead-code families are masked even though they read the comment surface
-    assert not {"dead_code", "planned_debt", "fragile_debt"} & se.STRING_MASK_EXEMPT_FAMILIES
+    assert (
+        not {"dead_code", "planned_debt", "fragile_debt", "structural_boundaries", "ownership", "spec_exposure"}
+        & se.STRING_MASK_EXEMPT_FAMILIES
+    )
 
 
 @pytest.mark.parametrize("family", ["planned_debt", "fragile_debt"])
@@ -101,6 +104,19 @@ def test_commented_out_code_inside_a_string_is_not_dead_code(lang, string_src, c
     assert _hits(lang, "dead_code", comment_src) >= 1
 
 
+@pytest.mark.parametrize(
+    ("lang", "string_src", "code_src"),
+    [
+        ("python", 'x = "def f(): return 1 from a"\n', "def f():\n    return 1\n"),
+        ("javascript", 'const a = "return await import";\n', "function f() { return 1; }\n"),
+        ("c", 'const char *s = "return struct";\n', "int f() { return 1; }\n"),
+    ],
+)
+def test_a_structural_keyword_inside_a_string_is_not_a_boundary_hit(lang, string_src, code_src):
+    assert _hits(lang, "structural_boundaries", string_src) == 0
+    assert _hits(lang, "structural_boundaries", code_src) >= 1
+
+
 # (language, rule) -> a snippet whose only evidence is a literal; removing the entry must zero it
 _NEEDS_ENTRY: dict[tuple[str, str], str] = {
     ("go", "decorators"): 'type T struct {\n\tID int `json:"id"`\n}\n',
@@ -110,6 +126,16 @@ _NEEDS_ENTRY: dict[tuple[str, str], str] = {
     ("scala", "macros"): 'val s = s"a ${x}"\n',
     ("scala", "regex_execution"): 'val r = "a+".r\n',
     ("typescript", "ui_framework"): '"use client";\n',
+    # batch 1 (2026-11-29): a backtick command literal, `%x{}`, `qx()`, `%r()`, `qr//` and `~r//` are the evidence themselves
+    ("elixir", "regex_execution"): "r = ~r/a+/\n",
+    ("julia", "high_risk_execution"): "x = `ls`\n",
+    ("perl", "high_risk_execution"): "my $x = qx(ls);\n",
+    ("perl", "ipc_rpc_bridges"): "my $x = qx(ls);\n",
+    ("perl", "regex_execution"): "my $r = qr/a+/;\n",
+    ("perl", "ownership"): "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n",
+    ("ruby", "high_risk_execution"): "x = `ls`\n",
+    ("ruby", "ipc_rpc_bridges"): "x = %x{ls}\n",
+    ("ruby", "regex_execution"): "r = %r(a+)\n",
 }
 
 
@@ -136,8 +162,8 @@ def test_an_explicit_scope_filter_wins_over_the_default(monkeypatch):
 
 
 def test_a_language_without_a_verified_shield_keeps_no_default():
-    ex = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS)
-    assert ex._effective_scope_filters("ruby", ex._rules_of(LANGUAGE_DEFINITIONS["ruby"])) == {}
+    ex = StructuralExtractor("tcl", LANGUAGE_DEFINITIONS)
+    assert ex._effective_scope_filters("tcl", ex._rules_of(LANGUAGE_DEFINITIONS["tcl"])) == {}
 
 
 # --- the per-shield traps: the keyword is in a literal, so it does not count -------------------
@@ -234,3 +260,90 @@ def test_a_security_lens_key_reads_the_unmasked_stream():
     # a secret IS a string literal: `sec_*` keys never get the default filter
     assert se.default_scope_filter("python", "sec_hardcoded_secrets", "sec_hardcoded_secrets") is None
     assert se.default_scope_filter("python", "branch", "branch") == "outside_literals"
+
+
+# --- #9640: the comment-stream families do not read a string used as a value ------------------------------------------------
+#
+# Prism sends some string forms to the comment stream so their code-shaped text never reaches the slicer: python/ruby
+# triple-quoted strings, php heredocs, powershell here-strings, groovy triple-quoted strings. Only a python string that stands
+# alone as a statement (a docstring) is documentation; the rest is data and is now blanked from the code stream without being
+# sent to the comment stream.
+
+_DEBT = ("planned_debt", "fragile_debt")
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        's = """\nTODO HACK FIXME\n"""\n',  # an assigned template
+        'f("""TODO HACK""")\n',  # an argument
+        'u = """TODO HACK""".format(1)\n',  # a receiver
+    ],
+)
+@pytest.mark.parametrize("family", _DEBT)
+def test_a_python_triple_quoted_value_is_not_a_comment(src, family):
+    assert _hits("python", family, src) == 0
+
+
+def test_a_python_triple_quoted_value_holding_c_source_is_not_dead_code():
+    assert _hits("python", "dead_code", 's = """\n#if defined(X)\nint a = f(b);\n#endif\n"""\n') == 0
+    assert _hits("python", "dead_code", "# if (a == b) { foo(); }\n") >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    ['def f():\n    """TODO fix\n    """\n', '"""module docs\nTODO\n"""\n', 'x = 1\n"""TODO attribute docs"""\n'],
+)
+def test_a_python_docstring_is_still_documentation(src):
+    assert _hits("python", "planned_debt", src) >= 1
+    assert _hits("python", "doc", src) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "src"),
+    [
+        ("php", "<?php\n$s = <<<EOT\nTODO HACK\nEOT;\n"),
+        ("powershell", '$s = @"\nTODO HACK\n"@\n'),
+        ("groovy", 'def s = """\nTODO HACK\n"""\n'),
+    ],
+)
+@pytest.mark.parametrize("family", _DEBT)
+def test_a_heredoc_here_string_or_triple_quoted_string_is_not_a_comment(lang, src, family):
+    assert _hits(lang, family, src) == 0
+
+
+def test_unreferenced_by_name_is_not_masked():
+    """#9638 measured `unreferenced_by_name` going UP when strings are blanked (a name used only in a string stops being a
+    reference). The engine's census never goes through `outside_literals`, so the default does not move it: a name written in a
+    string (`getattr(o, "used")`) is still a reference."""
+    src = 'def used():\n    pass\n\n\ndef lonely():\n    pass\n\n\nx = getattr(m, "used")\n'
+    assert (
+        _hits("python", "unreferenced_by_name", src)
+        == _hits("python", "unreferenced_by_name", src.replace('"used"', '"zzz"')) - 1
+    )
+
+
+@pytest.mark.parametrize(
+    ("lang", "family", "string_src", "comment_src"),
+    [
+        ("python", "spec_exposure", 'x = "[spec foo]"\n', "x = 1  # [spec foo]\n"),
+        ("c", "spec_exposure", 'const char *s = "[spec-12 x]";\n', "/* [spec-12 x] */\n"),
+        ("python", "ownership", 'x = "Author: Bob"\n', "# Author: Bob\n"),
+        ("javascript", "ownership", 'const a = "@author Bob";\n', "// @author Bob\n"),
+        ("c", "ownership", 'const char *s = "@author Bob";\n', "/* @author Bob */\n"),
+    ],
+)
+def test_an_ownership_or_spec_marker_inside_a_string_is_not_a_hit_but_one_in_a_comment_is(
+    lang, family, string_src, comment_src
+):
+    assert _hits(lang, family, string_src) == 0
+    assert _hits(lang, family, comment_src) >= 1
+
+
+def test_a_python_dunder_author_assignment_still_counts_as_ownership():
+    assert _hits("python", "ownership", '__author__ = "Bob"\n') >= 1
+
+
+def test_a_perl_pod_author_block_still_counts_as_ownership_but_a_string_does_not():
+    assert _hits("perl", "ownership", "print 1;\n\n=head1 AUTHOR\n\nCopyright 2003, Phil\n\n=cut\n") >= 1
+    assert _hits("perl", "ownership", 'my $x = "Author: Bob";\n') == 0

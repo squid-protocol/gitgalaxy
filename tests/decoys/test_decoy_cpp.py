@@ -145,7 +145,10 @@ _IMPORT_BRANCHES: list[tuple[str, str, str]] = [
     ("import (word tail)", "import std.core;", "important std.core;"),
     ("export import", "export import std.core;", "x export import std.core;"),
     ("export import (word head)", "export import std.core;", "myexport import std.core;"),
-    ("#include (tail)", "#include <vector>", "#include_next <vector>"),
+    ("#include (tail)", "#include <vector>", "#include_nextx <vector>"),
+    ("#include_next", "#include_next <vector>", "x #include_next <vector>"),
+    ("#include with a space after #", "# include <vector>", "x # include <vector>"),
+    ("#embed", '#embed "data.bin"', 'x #embed "data.bin"'),
 ]
 
 
@@ -241,3 +244,51 @@ def test_cpp_closures_array_brace_initialiser_is_not_a_lambda(src: str):
 )
 def test_cpp_closures_lambda_still_counted_after_array_fix(src: str):
     assert _hits("closures", src) >= 1
+
+
+# --- #9470 recall and precision, mirroring C #9469 / #9433 ---------------------------------------------------------
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x = (unsigned char)c;\n",
+        "x = (long long) y;\n",
+        "x = (size_t)c;\n",
+        "x = (std::size_t)c;\n",
+        "x = (uint8_t)c;\n",
+        "x = (int)3;\n",
+        "x = (int)(y + 1);\n",
+        "return (int)x;\n",
+        "p = (char *) q;\n",
+    ],
+)
+def test_cpp_explicit_casts_recall(src: str):
+    assert _hits("explicit_casts", src) >= 1, src
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "void f(int) const;\n",
+        "void f(int) noexcept;\n",
+        "void f(void) override;\n",
+        "auto l = [x](int) mutable { return 1; };\n",
+        "int g(long long);\n",
+        "n = sizeof(size_t)(x);\n",
+        "std::vector<int> v;\n",
+    ],
+)
+def test_cpp_declarator_is_not_an_explicit_cast(src: str):
+    assert _hits("explicit_casts", src) == 0, src
+
+
+@pytest.mark.parametrize(
+    "src",
+    ['spdlog::info("x");\n', 'logger->info("x");\n', 'log->error("x");\n', 'glog::warn("x");\n'],
+)
+def test_cpp_telemetry_scope_and_arrow_accessors(src: str):
+    assert _hits("telemetry", src) >= 1, src
+
+
+@pytest.mark.parametrize("src", ['my_logger->info("x");\n', 'logger->information("x");\n', "double e = std::log(x);\n"])
+def test_cpp_telemetry_accessor_decoys(src: str):
+    assert _hits("telemetry", src) == 0, src

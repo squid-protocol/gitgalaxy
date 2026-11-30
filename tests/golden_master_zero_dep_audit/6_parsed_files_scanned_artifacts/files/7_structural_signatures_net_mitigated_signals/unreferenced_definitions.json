@@ -3046,8 +3046,8 @@
       "matlab/eeglab/eeglab.m": 2,
       "matlab/eeglab/eegobj.m": 1,
       "matlab/eeglab/pop_loadset.m": 0,
-      "matlab/eeglab/runica.m": 0,
-      "matlab/eeglab/supergui.m": 1
+      "matlab/eeglab/runica.m": 1,
+      "matlab/eeglab/supergui.m": 2
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": 0,
@@ -3445,8 +3445,6 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,

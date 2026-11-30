@@ -2304,6 +2304,17 @@ def _overloads(
             and d.path in visible_paths
             and not (d.shape == C_STATIC_SHAPE and d.path != src_path)
         ]
+    if lang == "cpp" and dst.owner_key:
+        # #9328: a class's members are defined in its header and again out of line in the header's own
+        # translation unit (`file::file(cstring_view, int)` in os.cc beside the inline ctors in os.h): one
+        # overload set, not two. The pair is the same owner class under the same file stem.
+        return [
+            d
+            for d in bucket.defs
+            if d.kind == "function"
+            and d.owner_key == dst.owner_key
+            and (d.path == dst.path or (d.stem == dst.stem and d.path != dst.path))
+        ]
     return [d for d in bucket.defs if d.kind == "function" and d.path == dst.path and d.owner_key == dst.owner_key]
 
 

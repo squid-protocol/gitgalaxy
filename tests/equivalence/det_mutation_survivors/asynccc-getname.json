@@ -12,6 +12,30 @@
  "case": "asynccc-getname",
  "survivors": [
   {
+   "id": "37a1ef78ed",
+   "op": "LIT",
+   "line": 33,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 33: COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "5ddbac27d2",
+   "op": "LIT",
+   "line": 35,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 35: PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "086dcd3227",
    "op": "NEG",
    "line": 92,
@@ -21,37 +45,222 @@
    "reason": "GetnameService.java line 92: the guard of the private store(String) helper, which has no caller in GetnameService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "9081ff899a",
+   "op": "DEL",
+   "line": 155,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 155: `calen = DetCics.eibCalen(task, 4);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "eef3d0108c",
+   "op": "CON",
+   "line": 155,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 155: `calen = DetCics.eibCalen(task, 4);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4a9ed69d87",
+   "op": "DEL",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 157: `calen = DetCics.eibCalen(task, 3);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c234afcc2d",
+   "op": "CON",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 157: `calen = DetCics.eibCalen(task, 3);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "31bce703e7",
+   "op": "DEL",
+   "line": 159,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 159: `calen = DetCics.eibCalen(task, 80);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9482b493c3",
+   "op": "CON",
+   "line": 159,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 159: `calen = DetCics.eibCalen(task, 80);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7a0dc5f979",
+   "op": "DEL",
+   "line": 161,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 161: `calen = DetCics.eibCalen(task, 8);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "bd6e64c219",
+   "op": "CON",
+   "line": 161,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 161: `calen = DetCics.eibCalen(task, 8);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5bc0a39b4f",
+   "op": "CON",
+   "line": 163,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 163: `calen = DetCics.eibCalen(task, 80);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f27c8f7aa9",
+   "op": "DEL",
+   "line": 163,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 163: `calen = DetCics.eibCalen(task, 80);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "622b3779a1",
+   "op": "DEL",
+   "line": 165,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 165: `calen = DetCics.eibCalen(task, 8);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d9913a4674",
+   "op": "CON",
+   "line": 165,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 165: `calen = DetCics.eibCalen(task, 8);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4d8681387b",
+   "op": "DEL",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 167: `calen = DetCics.eibCalen(task, 186);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "986f112766",
+   "op": "CON",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 167: `calen = DetCics.eibCalen(task, 186);` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "669c677f46",
    "op": "ROR",
-   "line": 204,
+   "line": 169,
    "before": "if (calen == 0 && task.linkArea() != null) {",
    "after": "if (calen != 0 && task.linkArea() != null) {",
    "verdict": "equivalent",
-   "reason": "GetnameService.java line 204: the mutant tests calen != 0 instead of calen == 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
+   "reason": "GetnameService.java line 169: the mutant tests calen != 0 instead of calen == 0 in front of `task.linkArea() != null`; task.linkArea() is null for every task of this estate (no program names COMMAREA; the callers pass a channel), so the && is false either way, and the one thing the branch would set, calen, only feeds the EIBCALEN store that nothing reads",
    "tried": [
-    "attack-a-account-0001",
-    "attack-a-terminal-0001",
-    "attack-b-no-channel",
-    "attack-b-send-text-invreq",
-    "channel-other",
-    "channel-short"
+    "empty-channel-container",
+    "get-container-fault"
    ]
   },
   {
    "id": "bf887d0988",
    "op": "CON",
-   "line": 204,
+   "line": 169,
    "before": "if (calen == 0 && task.linkArea() != null) {",
    "after": "if (calen == 1 && task.linkArea() != null) {",
    "verdict": "equivalent",
-   "reason": "GetnameService.java line 204: the mutant compares calen with 1 instead of 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
+   "reason": "GetnameService.java line 169: `if (calen == 0 && task.linkArea() != null) {` only feeds the local calen, which a store puts into EIBCALEN; the program (empty LINKAGE SECTION, no COMMAREA) never reads EIBCALEN, so the change is never seen (eib-calen-unread)",
    "tried": [
-    "attack-a-account-0001",
-    "attack-a-terminal-0001",
-    "attack-b-no-channel",
-    "attack-b-send-text-invreq",
-    "channel-other",
-    "channel-short"
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0e83ece875",
+   "op": "DEL",
+   "line": 170,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 170: the assignment sits under `calen == 0 && task.linkArea() != null` and feeds only the EIBCALEN store, which no program of the estate reads (GETNAME's LINKAGE SECTION is empty and its callers pass a channel, no COMMAREA); an empty-container and a PUT CONTAINER INVREQ task ended the same on the oracle",
+   "tried": [
+    "empty-channel-container",
+    "get-container-fault"
+   ]
+  },
+  {
+   "id": "0b8a7a5f94",
+   "op": "DEL",
+   "line": 179,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 179: caBack is assigned only `() -> { }` (lines 83 and 139) because GETNAME's LINKAGE SECTION is empty (no DFHCOMMAREA to copy back), so deleting its run() changes nothing; its callers ASYNCPNT / SEQPNT start it with RUN TRANSID GETN and a channel, none names COMMAREA; an empty-container and a PUT CONTAINER INVREQ task ended the same on the oracle",
+   "tried": [
+    "empty-channel-container",
+    "get-container-fault"
    ]
   },
   {
@@ -69,6 +278,19 @@
     "attack-b-send-text-invreq",
     "channel-other",
     "channel-short"
+   ]
+  },
+  {
+   "id": "a1bab9e75e",
+   "op": "DEL",
+   "line": 288,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "GetnameService.java line 288: caBack is assigned only `() -> { }` (lines 83 and 139) because GETNAME's LINKAGE SECTION is empty (no DFHCOMMAREA to copy back), so deleting its run() changes nothing; its callers ASYNCPNT / SEQPNT start it with RUN TRANSID GETN and a channel, none names COMMAREA; an empty-container and a PUT CONTAINER INVREQ task ended the same on the oracle",
+   "tried": [
+    "empty-channel-container",
+    "get-container-fault"
    ]
   }
  ]

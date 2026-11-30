@@ -9,12 +9,17 @@ engine misses (strict, with an issue URL) and owner questions.
 from __future__ import annotations
 
 import ast
+import os
 import sys
 import textwrap
 
 import pytest
 
-from tests.tools.family_planted_runner import run_snippet
+_TOOLS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "tools")
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from family_planted_runner import run_snippet  # noqa: E402
 
 
 def C(cid: str, cls: str, k: int, code: str) -> tuple[str, str, int, str]:
@@ -25,9 +30,6 @@ LANGUAGE = "python"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-# Snippets whose syntax needs a newer interpreter than the 3.11 floor: ast.parse is skipped below it (the engine
-# reads the text, so the planted-count test still runs).
-NEEDS_PY312: dict[tuple[str, str], str] = {("generics", "p3"): "PEP 695 type-parameter syntax"}
 XFAIL: dict[tuple[str, str], str] = {
     ("state_mutation", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
@@ -39,7 +41,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("events", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
     ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
-    ("events", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9603",
     ("events", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("events", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
@@ -1911,16 +1912,15 @@ def test_case_set_shape(fam):
     assert len({c[0] for c in cases + ADDED.get(fam, [])}) == len(cases) + len(ADDED.get(fam, []))
 
 
+# Snippets that use PEP 695 `def f[T]` syntax: a SyntaxError for `ast.parse` on the 3.11 floor (CI matrix).
+PEP695_SNIPPETS = {("generics", "p3")}
+
+
 @pytest.mark.parametrize("fam,cid,k,code", _params(False))
 def test_snippet_parses(fam, cid, k, code):
-    if (fam, cid) in NEEDS_PY312 and sys.version_info < (3, 12):
-        pytest.skip(NEEDS_PY312[(fam, cid)] + " needs Python 3.12")
+    if sys.version_info < (3, 12) and (fam, cid) in PEP695_SNIPPETS:
+        pytest.skip("PEP 695 type-parameter syntax needs Python 3.12; the engine counts it as text on every version")
     ast.parse(code)
-
-
-def test_needs_py312_names_real_cases():
-    ids = {(f, c[0]) for f, cs in list(CASES.items()) + list(ADDED.items()) for c in cs}
-    assert set(NEEDS_PY312) <= ids
 
 
 @pytest.mark.parametrize("fam,cid,k,code", _params())

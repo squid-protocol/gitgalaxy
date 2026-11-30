@@ -81,12 +81,12 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": "9 instances",
-      "lua/cosmopolitan/api.lua": "49 instances",
+      "lua/cosmopolitan/api.lua": "47 instances",
       "lua/cosmopolitan/calls.lua": "1 instances",
       "lua/cosmopolitan/closure.lua": "3 instances",
       "lua/cosmopolitan/coroutine.lua": "1 instances",
       "lua/cosmopolitan/db.lua": "3 instances",
-      "lua/cosmopolitan/errors.lua": "5 instances",
+      "lua/cosmopolitan/errors.lua": "2 instances",
       "lua/cosmopolitan/events.lua": "3 instances",
       "lua/cosmopolitan/files.lua": "11 instances",
       "lua/cosmopolitan/gc.lua": "79 instances",
@@ -94,7 +94,6 @@
       "lua/cosmopolitan/goto.lua": "1 instances",
       "lua/cosmopolitan/heavy.lua": "4 instances",
       "lua/cosmopolitan/locals.lua": "15 instances",
-      "lua/cosmopolitan/main.lua": "1 instances",
       "lua/cosmopolitan/nextvar.lua": "4 instances",
       "lua/cosmopolitan/sort.lua": "1 instances",
       "lua/cosmopolitan/tracegc.lua": "3 instances"
@@ -117,17 +116,17 @@
       "perl/bugzilla/Bug.pm": "1 instances"
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": "77 instances",
-      "perl/exiftool/exiftool": "184 instances"
+      "perl/exiftool/ExifTool.pm": "75 instances",
+      "perl/exiftool/exiftool": "112 instances"
     },
     "perl/mojo": {
-      "perl/mojo/WebSocket.pm": "4 instances"
+      "perl/mojo/WebSocket.pm": "3 instances"
     },
     "perl/spamassassin": {
       "perl/spamassassin/HTML.pm": "1 instances",
-      "perl/spamassassin/Message.pm": "7 instances",
+      "perl/spamassassin/Message.pm": "6 instances",
       "perl/spamassassin/PerMsgStatus.pm": "2 instances",
-      "perl/spamassassin/SpamAssassin.pm": "13 instances"
+      "perl/spamassassin/SpamAssassin.pm": "10 instances"
     },
     "php/guzzle": {
       "php/guzzle/Client.php": "7 instances",

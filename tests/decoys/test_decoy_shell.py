@@ -179,26 +179,25 @@ def test_shell_hash_inside_a_word_is_not_a_comment(family: str, prefix: str):
 
 
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
-def test_shell_here_document_body_is_a_string_and_counts_today(family: str):
-    """A here-document body is a string (strings count by design, #2535). Recorded, not endorsed."""
-    assert _hits(family, "cat <<EOF\n" + SHELL_FAMILIES[family] + "\nEOF\n") >= 1
-    assert _hits(family, "cat <<'EOF'\n" + SHELL_FAMILIES[family] + "\nEOF\n") >= 1
+def test_shell_here_document_body_is_a_string_and_is_masked(family: str):
+    """A here-document body is a string, and a keyword inside it does not count (the `outside_literals` default)."""
+    assert _hits(family, "cat <<EOF\n" + SHELL_FAMILIES[family] + "\nEOF\n") == 0
+    assert _hits(family, "cat <<'EOF'\n" + SHELL_FAMILIES[family] + "\nEOF\n") == 0
 
 
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
-def test_shell_colon_quote_pseudo_comment_counts_today(family: str):
-    """`: '...'` is the no-op builtin given a quoted string, not a comment: the engine counts it (recorded)."""
-    assert _hits(family, ": '\n" + SHELL_FAMILIES[family] + "\n'\n") >= 1
+def test_shell_colon_quote_pseudo_comment_is_a_masked_string(family: str):
+    """`: '...'` is the no-op builtin given a quoted string, not a comment: a string, so the keyword does not count."""
+    assert _hits(family, ": '\n" + SHELL_FAMILIES[family] + "\n'\n") == 0
 
 
 # ---------------------------------------------------------------------------------------------
 # G6: strings.
 # ---------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("family", sorted(SHELL_FAMILIES))
-def test_shell_keyword_in_a_string_counts_today(family: str):
-    """Recorded per family: line-anchored `retries=0` is not at a statement start inside quotes, the rest count."""
-    expected = 0 if family == "state_mutation" else 1
-    assert _hits(family, 'echo "' + SHELL_FAMILIES[family] + '"\n') == expected
+def test_shell_keyword_in_a_string_is_masked(family: str):
+    """A keyword inside a string does not count for any family (the `outside_literals` default)."""
+    assert _hits(family, 'echo "' + SHELL_FAMILIES[family] + '"\n') == 0
 
 
 _STRING_PREFIXES = [

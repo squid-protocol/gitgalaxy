@@ -378,7 +378,7 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         # Explicit hardware coordination to prevent race conditions (e.g., atomic instructions, memory barriers). [cite: 783]
         "sync_locks": re.compile(r"(?i)\b(?:lock|xchg|cmpxchg|stxr|ldxr|dmb|dsb|isb)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locking of data to prevent mutation (e.g., read-only data sections or constants). [cite: 784]
         "immutability_locks": re.compile(r"(?i)\bequ\b|\.(?:rodata|rdata)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)

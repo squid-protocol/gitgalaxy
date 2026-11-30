@@ -1594,7 +1594,7 @@
       "elixir/phoenix_framework/digester.ex": 0,
       "elixir/phoenix_framework/digester_compressor.ex": 0,
       "elixir/phoenix_framework/digester_gzip.ex": 0,
-      "elixir/phoenix_framework/endpoint.ex": 1,
+      "elixir/phoenix_framework/endpoint.ex": 0,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 0
     },
     "embedded_python": {
@@ -3445,10 +3445,8 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Security.psd1": 1,
-      "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 1,
+      "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility__Microsoft.PowerShell.Utility.psd1": 0,
       "powershell/core/Microsoft.WSMan.Management.psd1": 0,

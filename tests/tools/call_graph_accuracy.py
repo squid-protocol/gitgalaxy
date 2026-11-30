@@ -208,6 +208,7 @@ _LINE_SLACK = 3  # decorators/annotations/doc comments can move a start line
 CONTRACT_NON_CALLS: dict[str, frozenset[str]] = {
     "php": frozenset({"isset", "empty", "unset", "die", "exit", "array", "list"}),
     "csharp": frozenset({"nameof"}),
+    "matlab": frozenset({"error", "elseif", "parfor", "case", "spmd", "arguments"}),
     # #5640: shell control-flow keywords and builtins excluded by shell.py's `_calls_out_ignore`,
     # plus POSIX shell special builtins `:` / `[` / `.` (dot-sourcing).
     "shell": frozenset(
@@ -292,9 +293,18 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
     if node is None or depth > 8:
         return None
     # An IIFE (`func() { ... }()`), curried / multi-arg-list outer call (`f(a)(b)`), or computed
-    # subscript call (`obj[method](x)`) has no static callee name of its own (the inner call is
-    # visited independently). Walking its children would grab an argument or body identifier.
-    if node.type in ("func_literal", "call_expression", "call", "subscript_expression"):
+    # subscript / dynamic-field call (`obj[method](x)`, matlab `s.(field)(x)`) has no static callee
+    # name of its own (the inner call is visited independently). Walking its children would grab an
+    # argument or body identifier.
+    if node.type in (
+        "func_literal",
+        "function_definition",
+        "call_expression",
+        "call",
+        "function_call",
+        "subscript_expression",
+        "indirect_access",
+    ):
         return None
     if node.type == "generic_function":  # rust `collect::<Vec<_>>()`: the function, not the type
         return _leaf_name(node.child_by_field_name("function"), depth + 1)
@@ -328,7 +338,10 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
 
 
 def _is_subscript(node: Any) -> bool:
-    """swift parses `headers["k"]` as a call whose argument list opens with `[`: an index is no call (C3)."""
+    """swift parses `headers["k"]` as a call whose argument list opens with `[`, and tree-sitter-matlab
+    parses cell-array indexing `v{i}` / `g.params{:}` as a `function_call` delimited by `{`: an index is no call (C3)."""
+    if node.type == "function_call" and any(c.type == "{" for c in node.children):
+        return True
     suffix = next((c for c in node.named_children if c.type == "call_suffix"), None)
     args = suffix.named_children[0] if suffix is not None and suffix.named_children else None
     return args is not None and args.type == "value_arguments" and args.children[0].type == "["

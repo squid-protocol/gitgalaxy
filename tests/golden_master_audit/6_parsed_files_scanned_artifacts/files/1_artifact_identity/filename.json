@@ -3445,8 +3445,6 @@
       "powershell/core/LICENSE.txt": "LICENSE.txt",
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": "Microsoft.PowerShell.Diagnostics.psd1",
       "powershell/core/Microsoft.PowerShell.Host.psd1": "Microsoft.PowerShell.Host.psd1",
-      "powershell/core/Microsoft.PowerShell.Management.psd1": "Microsoft.PowerShell.Management.psd1",
-      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": "Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1",
       "powershell/core/Microsoft.PowerShell.Security.psd1": "Microsoft.PowerShell.Security.psd1",
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": "Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1",
       "powershell/core/Microsoft.PowerShell.Utility.psd1": "Microsoft.PowerShell.Utility.psd1",

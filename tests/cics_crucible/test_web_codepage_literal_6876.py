@@ -69,11 +69,36 @@ def test_the_identity_pair_is_accepted_on_both_translators(cmd):
 @pytest.mark.parametrize("cmd", [SEND, RECV], ids=["send", "receive"])
 @pytest.mark.parametrize("why", sorted(BAD))
 def test_every_other_pair_is_refused_by_name_on_both_translators(cmd, why):
+    if cmd is SEND and why == "charset alone":
+        pytest.skip("accepted on a WEB SEND of a FROM buffer (#8059), see below")
     text = cmd.format(BAD[why])
     with pytest.raises(CicsError, match="CODEPAGE|CHARACTERSET"):
         _det(f"WEB {text}")
     with pytest.raises(ec.Unsupported, match="CODEPAGE|CHARACTERSET"):
         _stub(text)
+
+
+def test_8059_charset_alone_on_a_from_send_takes_the_region_default_host_page():
+    """IBM (WEB SEND server): HOSTCODEPAGE omitted with FROM = the region's LOCALCCSID default (37), CHARACTERSET may stand
+    alone. ASSUMED identity (X38). Other values, NOSRVCONVERT (INVREQ 80), a DOCTOKEN body and RECEIVE stay refused."""
+    ok = SEND.format("CHARACTERSET('iso-8859-1')")
+    assert "task.web" in _det(f"WEB {ok}")
+    assert _stub(ok)
+    refused = [
+        SEND.format("CHARACTERSET('utf-8')"),
+        SEND.format("CHARACTERSET(X8)"),
+        SEND.format("HOSTCODEPAGE('037')"),
+        SEND.replace("SRVCONVERT", "NOSRVCONVERT").format("CHARACTERSET('iso-8859-1')"),
+        "SEND DOCTOKEN(X8) MEDIATYPE(X8) SRVCONVERT CHARACTERSET('iso-8859-1') RESP(R)",
+        RECV.format("CHARACTERSET('iso-8859-1')"),
+    ]
+    for text in refused:
+        with pytest.raises(CicsError):
+            _det(f"WEB {text}")
+        with pytest.raises(ec.Unsupported):
+            _stub(text)
+    assert code_page_pair_refusal({"CHARACTERSET": "'iso-8859-1'"}, "WEB SEND", True) is None
+    assert code_page_pair_refusal({"CHARACTERSET": "'iso-8859-1'"}, "WEB SEND")
 
 
 def test_the_pair_check_is_case_blind_on_the_values_only():

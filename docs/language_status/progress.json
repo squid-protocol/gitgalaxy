@@ -1,5 +1,5 @@
 {
- "commit": "cddcf9e39",
+ "commit": "07a850353",
  "components": {
   "capabilities": {
    "groups": [
@@ -726,14 +726,14 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 845,
+     "equivalent": 847,
      "l5": 0,
      "measured": 4,
-     "mutants": 2463,
+     "mutants": 2451,
      "programs": 7,
      "raw_pct": 50.1,
      "ready": 0,
-     "sampled": 2462,
+     "sampled": 2450,
      "sampled_pct": 100.0,
      "survived": 1172,
      "unreachable": 354
@@ -745,14 +745,14 @@
      "closed": 2,
      "closed_caught": 378,
      "closed_survived": 519,
-     "equivalent": 3990,
+     "equivalent": 3992,
      "l5": 2,
      "measured": 69,
-     "mutants": 37975,
+     "mutants": 37962,
      "programs": 139,
      "raw_pct": 29.7,
      "ready": 0,
-     "sampled": 23475,
+     "sampled": 23462,
      "sampled_pct": 61.8,
      "survived": 15726,
      "unreachable": 324
@@ -763,14 +763,14 @@
     "closed": 6,
     "closed_caught": 1294,
     "closed_survived": 991,
-    "equivalent": 7197,
+    "equivalent": 7199,
     "l5": 6,
     "measured": 73,
-    "mutants": 91158,
+    "mutants": 91146,
     "programs": 158,
     "raw_pct": 48.4,
     "ready": 0,
-    "sampled": 41828,
+    "sampled": 41816,
     "sampled_pct": 45.9,
     "survived": 20404,
     "unreachable": 1459
@@ -1089,15 +1089,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-11-29T23:32:02Z",
+  "as_of": "2026-11-30T01:06:15Z",
   "core": {
    "closed": 267,
    "open": 14,
    "total": 281
   },
   "core_last_window": {
-   "closed": 10,
-   "net_closed": 4,
+   "closed": 9,
+   "net_closed": 3,
    "opened": 6
   },
   "core_milestone": {
@@ -1113,7 +1113,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "24 days",
+  "eta": "33 days",
   "frontier": {
    "closed": 136,
    "found_last_window": 0,

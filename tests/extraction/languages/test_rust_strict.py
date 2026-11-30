@@ -366,6 +366,26 @@ def test_rust_explicit_casts_vs_pointers_no_false_collision():
     assert not explicit_casts.search(raw_ptr)
 
 
+def test_rust_explicit_casts_raw_pointer_cast_and_encapsulation_pub_in_path_9471():
+    """#9471: `as *const T` / `as *mut T` is a cast; `pub(in path)` is a restricted-visibility marker."""
+    casts = RUST_RULES["explicit_casts"]
+    for line in ("let p = x as *const u8;", "let p = x as *mut T;", "f(&mut v as *mut _)", "x as  *const u8"):
+        assert casts.search(line), line
+    for line in ("use a::b as c;", "<T as Trait>::f()", "let p: *const u8 = q;", "x as *constant", "alias *const u8"):
+        assert not casts.search(line), line
+    encap = RUST_RULES["encapsulation"]
+    for line in ("pub(in crate::a) fn f() {}", "pub(in super::b::c) struct S;", "pub(in  a) const X: u8 = 1;"):
+        assert encap.search(line), line
+    for line in (
+        "pub fn f() {}",
+        "pub(in) fn f() {}",
+        "my_pub(in a) fn f() {}",
+        "pub(inx) fn f() {}",
+        "pub(in a b) fn f() {}",
+    ):
+        assert not encap.search(line), line
+
+
 def test_rust_intentional_double_classification_sweep():
     """
     Ambiguity sweep finding: several rust constructs legitimately fire two

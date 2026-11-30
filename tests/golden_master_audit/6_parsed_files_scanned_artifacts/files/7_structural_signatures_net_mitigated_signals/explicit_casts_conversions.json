@@ -4120,8 +4120,8 @@
       "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 5,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
-      "rust/tokio/tokio_named_pipe.rs": 1,
-      "rust/tokio/tokio_udp.rs": 0
+      "rust/tokio/tokio_named_pipe.rs": 9,
+      "rust/tokio/tokio_udp.rs": 20
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 5
@@ -4131,7 +4131,7 @@
       "rust/wasmtime/wasmtime_instance.rs": 0,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 10,
       "rust/wasmtime/wasmtime_isle_parser.rs": 2,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 92
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 93
     },
     "scala": {
       "scala/SOURCES.md": 0

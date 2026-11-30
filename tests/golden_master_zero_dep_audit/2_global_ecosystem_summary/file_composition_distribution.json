@@ -13,10 +13,10 @@
     "Interface Declarations Files": "11.0% (462)",
     "Large Core Modules": "11.2% (473)",
     "Large Core Modules (2)": "8.6% (363)",
-    "Large Core Modules (3)": "9.9% (419)",
+    "Large Core Modules (3)": "10.0% (420)",
     "Many-Argument Workhorses Files": "2.9% (122)",
     "Parameter Forwarders Files": "5.0% (211)",
-    "State Mutators Files": "3.2% (133)",
+    "State Mutators Files": "3.1% (132)",
     "Type Conversions Files": "0.9% (39)"
   }
 }

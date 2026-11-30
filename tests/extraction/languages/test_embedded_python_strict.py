@@ -148,6 +148,8 @@ _EMBEDDED_PYTHON_SIMPLE_CASES = [
     ("io", "i2c = I2C(0, scl=Pin(9), sda=Pin(8))", "i2c = 0"),
     ("api", "def read_temperature():\n    pass", "def _read_temperature():"),
     ("state_mutation", "x = 1", "led.value == 1"),  # #2817: plain reassignment counts
+    ("state_mutation", "self.n = 1", "return self.value == by"),  # #9598
+    ("state_mutation", "cls.n = 1", "return cls.n==by"),  # #9598
     ("dead_code", "# def old_blink():", "# just a note"),
     ("doc", '"""Blink the onboard LED."""', "'a string'"),
     ("test", "def test_login():\n    assert True", "def foo():"),

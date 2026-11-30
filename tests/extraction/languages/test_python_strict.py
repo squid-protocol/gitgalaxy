@@ -38,6 +38,8 @@ _PY_SIMPLE_CASES = [
     ("io", "sys.stdin.read()", "sys.argv[0]"),
     ("io", "return input('name? ')", "user_input = 1"),  # #9621
     ("state_mutation", "x = 1", "foo(x=1)"),  # #2817: plain reassignment counts; kwarg does not
+    ("state_mutation", "self.n = 1", "return self.value == by"),  # #9598
+    ("state_mutation", "cls.n = 1", "return cls.n==by"),  # #9598
     ("dead_code", "# def old_unused_function():", "# just a note"),
     ("doc", '"""A module docstring."""', '"a regular string"'),
     ("concurrency", "async def f():\n    await g()", "def f(): g()"),
@@ -59,6 +61,8 @@ _PY_SIMPLE_CASES = [
     ("debug_prints", "print('debug value:', x)", "printer = print"),
     ("explicit_casts", "int('42')", "int_var = 42"),
     ("panics_and_aborts", "raise ValueError('bad state')", "ValueError('bad state')"),
+    ("panics_and_aborts", "os._exit(code)", "exit = rows[0]"),
+    ("panics_and_aborts", "sys.exit(1)", "quit = abort"),
     ("thread_sleeps", "time.sleep(1)", "time = sleep"),
     ("sync_locks", "lock = threading.Lock()", "locked = True"),
     ("immutability_locks", "x: Final[int] = 1", "finally: pass"),
@@ -776,3 +780,22 @@ def test_python_finally_is_not_a_safety_site_9625(src, safety_hits):
 
 def test_python_finally_stays_a_cleanup_site_9625():
     assert PY_RULES["cleanup"].search("try:\n    w()\nfinally:\n    d()")
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Sequence", "MutableSequence", "Iterable", "Iterator", "Generator", "AsyncIterable", "AsyncIterator",
+        "AsyncGenerator", "Awaitable", "Coroutine", "Collection", "Container", "Reversible", "AbstractSet",
+        "MutableSet", "MutableMapping", "FrozenSet", "Deque", "DefaultDict", "OrderedDict", "Counter", "ChainMap",
+        "KeysView", "ValuesView", "ItemsView", "Type", "ClassVar", "Final", "Literal", "Annotated", "Protocol",
+        "Concatenate", "TypeGuard", "ContextManager", "AsyncContextManager", "frozenset",
+    ],
+)  # fmt: skip
+def test_python_generics_typing_and_abc_names_count_9634(name):
+    assert len(PY_RULES["generics"].findall(f"def f(x: {name}[int]):\n    pass\n")) == 1
+
+
+@pytest.mark.parametrize("src", ["x = rows[0]", "y = Sequences[0]", "z = my_Type[1]"])
+def test_python_generics_non_generic_indexing_not_counted_9634(src):
+    assert not PY_RULES["generics"].search(src)

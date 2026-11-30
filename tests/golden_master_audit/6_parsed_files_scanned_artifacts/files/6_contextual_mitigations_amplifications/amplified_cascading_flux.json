@@ -480,9 +480,9 @@
       "cobol/zopeneditor-sample/SAM2.cbl": "32 instances"
     },
     "cpp/NVDA": {
-      "cpp/NVDA/__init__.py": "433 instances",
+      "cpp/NVDA/__init__.py": "409 instances",
       "cpp/NVDA/braille.py": "532 instances",
-      "cpp/NVDA/core.py": "63 instances",
+      "cpp/NVDA/core.py": "58 instances",
       "cpp/NVDA/ensureuv.ps1": "8 instances",
       "cpp/NVDA/espeak.py": "54 instances",
       "cpp/NVDA/inProcess.cpp": "12 instances",
@@ -665,7 +665,7 @@
       "embedded_python/meow_turtle/sensors.py": "74 instances",
       "embedded_python/meow_turtle/tester.py": "12 instances",
       "embedded_python/meow_turtle/tsl2591.py": "8 instances",
-      "embedded_python/meow_turtle/vibration_driver.py": "14 instances"
+      "embedded_python/meow_turtle/vibration_driver.py": "13 instances"
     },
     "erlang/cowboy_http_server": {
       "erlang/cowboy_http_server/cowboy_clock.erl": "1 instances",
@@ -696,7 +696,7 @@
       "fortran/wrf/module_initialize_real.F": "1820 instances",
       "fortran/wrf/module_physics_init.F": "455 instances",
       "fortran/wrf/module_sf_noahdrv.F": "725 instances",
-      "fortran/wrf/sourcetree.py": "50 instances",
+      "fortran/wrf/sourcetree.py": "49 instances",
       "fortran/wrf/wrf_timeseries.F": "200 instances"
     },
     "fortran/wrf_physics": {
@@ -1381,8 +1381,8 @@
       "powershell/runtime/processrc.ps1": "21 instances"
     },
     "python/airflow": {
-      "python/airflow/dag.py": "51 instances",
-      "python/airflow/s3.py": "167 instances",
+      "python/airflow/dag.py": "50 instances",
+      "python/airflow/s3.py": "166 instances",
       "python/airflow/scheduler_job_runner.py": "200 instances"
     },
     "python/airflow_ai_providers": {
@@ -1391,8 +1391,8 @@
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "4 instances"
     },
     "python/cython": {
-      "python/cython/MemoryView.pyx": "173 instances",
-      "python/cython/Nodes.py": "1460 instances"
+      "python/cython/MemoryView.pyx": "171 instances",
+      "python/cython/Nodes.py": "1430 instances"
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": "17 instances",
@@ -1412,7 +1412,7 @@
       "python/fastapi/tests/test_dependency_wrapped.py": "1 instances",
       "python/fastapi/tests/test_generate_unique_id_function.py": "1 instances",
       "python/fastapi/tests/test_include_router_defaults_overrides.py": "14 instances",
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "3 instances",
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "2 instances",
       "python/fastapi/tests/test_openapi_cache_root_path.py": "16 instances",
       "python/fastapi/tests/test_operations_signatures.py": "5 instances",
       "python/fastapi/tests/test_optional_file_list.py": "1 instances",
@@ -1453,7 +1453,7 @@
     "python/numpy": {
       "python/numpy/_linalg.py": "201 instances",
       "python/numpy/cfuncs.py": "35 instances",
-      "python/numpy/core.py": "790 instances",
+      "python/numpy/core.py": "786 instances",
       "python/numpy/crackfortran.py": "993 instances",
       "python/numpy/func2subr.py": "83 instances",
       "python/numpy/genapi.py": "103 instances",
@@ -1475,10 +1475,10 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "13 instances"
     },
     "python/twisted": {
-      "python/twisted/defer.py": "118 instances",
-      "python/twisted/http.py": "244 instances",
+      "python/twisted/defer.py": "117 instances",
+      "python/twisted/http.py": "238 instances",
       "python/twisted/reflect.py": "35 instances",
-      "python/twisted/transport.py": "127 instances"
+      "python/twisted/transport.py": "124 instances"
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": "3 instances",

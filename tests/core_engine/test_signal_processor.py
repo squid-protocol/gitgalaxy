@@ -1749,33 +1749,7 @@ def test_signal_processor_ecosystem_native_match_is_neutral(processor):
 # ==============================================================================
 # #1157: ARCHETYPE DIMENSION GUARD (no silent zip() truncation)
 # ==============================================================================
-def test_classify_archetype_dimension_mismatch_is_unclassified_and_warns(processor, caplog):
-    """A live vector whose width differs from a centroid must not be compared on a
-    truncated prefix -- it returns the exact Unclassified sentinel and warns."""
-    centroids = {"arch_a": [0.0, 0.0, 0.0], "arch_b": [9.0, 9.0, 9.0]}
-
-    with caplog.at_level(logging.WARNING, logger="processing"):
-        result = processor._classify_archetype([0.0, 0.0], centroids)
-
-    assert result == ("Unclassified", 0.0, {})
-    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
-    assert len(warnings) == 1
-    assert "mismatch" in warnings[0].getMessage().lower()
-
-
-def test_classify_archetype_dimension_mismatch_warns_once(processor, caplog):
-    """Thousands of functions hit the same drifted model; the warning must be
-    de-duplicated per (live length, centroid length, centroid name)."""
-    centroids = {"arch_a": [0.0, 0.0, 0.0]}
-
-    with caplog.at_level(logging.WARNING, logger="processing"):
-        first = processor._classify_archetype([1.0, 2.0], centroids)
-        second = processor._classify_archetype([3.0, 4.0], centroids)
-
-    assert first == ("Unclassified", 0.0, {})
-    assert second == ("Unclassified", 0.0, {})
-    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
-    assert len(warnings) == 1
+# [MARKER U2-TESTS]
 
 
 def test_classify_archetype_matching_dimensions_picks_nearest_centroid(processor):

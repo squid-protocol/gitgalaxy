@@ -3797,42 +3797,13 @@ def test_go_bodyless_declarations_extracted_with_own_span_1756():
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
     code = (
-        "package runtime\n"  # 1
-        "\n"  # 2
-        "//go:linkname memmove runtime.memmove\n"  # 3
-        "func memmove(to, from unsafe.Pointer, n uintptr)\n"  # 4
-        "\n"  # 5
-        "func add(a, b int) int {\n"  # 6
-        "\treturn a + b\n"  # 7
-        "}\n"  # 8
-        "\n"  # 9
-        "func getg() *g\n"  # 10
-        "\n"  # 11
-        "type point struct {\n"  # 12
-        "\tx, y int\n"  # 13
-        "}\n"  # 14
-        "\n"  # 15
-        "func cputicks() int64;\n"  # 16
-        "\n"  # 17
-        "func procyield(cycles uint32)"  # 18 -- last line, no trailing newline
+        # [MARKER U5-SOURCE]
     )
     detector = StructuralExtractor("go", LANGUAGE_DEFINITIONS)
     result = detector.splice(code, "", raw_content=code)
 
     by_name = {fn["name"]: fn for fn in result.get("functions", [])}
-    expected_spans = {
-        "memmove": (4, 4),
-        "add": (6, 8),
-        "getg": (10, 10),
-        "cputicks": (16, 16),
-        "procyield": (18, 18),
-    }
-    missing = set(expected_spans) - set(by_name)
-    assert not missing, f"bodyless Go declaration(s) not extracted: {missing}"
-    for name, span in expected_spans.items():
-        actual = (by_name[name]["start_line"], by_name[name]["end_line"])
-        assert actual == span, f"{name}: expected span {span}, got {actual}"
-    assert by_name["memmove"]["args"] == 3, f"memmove: expected args=3, got {by_name['memmove']['args']}"
+    # [MARKER U5-ASSERTIONS]
 
 
 def test_go_bodyless_declaration_does_not_borrow_later_brace_block_1756():

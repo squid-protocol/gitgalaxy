@@ -153,10 +153,7 @@ class SignalProcessor:
         arch_key = next((k for k in inference_model if k.startswith("ARCHETYPES_K")), None)
         self.GLOBAL_ARCHETYPES = inference_model.get(arch_key, {}) if arch_key else {}
 
-        # #1157: (live vector length, centroid length, centroid name) combinations
-        # already warned about by _classify_archetype, so a drifted model logs once
-        # per instance rather than once per classified function.
-        self._archetype_dim_mismatch_warned: set[tuple[int, int, str]] = set()
+        # [MARKER U2-INIT: per-instance state for the #1157 width guard, if any]
 
         # Fetch Structural Constants
         physics = getattr(config, "ENGINE_CONSTANTS", {})
@@ -212,22 +209,7 @@ class SignalProcessor:
             return best_match, 0.0, fingerprint
 
         for arch_name, centroid_vector in archetypes_dict.items():
-            # #1157: a live vector whose width differs from the trained centroid
-            # is schema drift. Comparing a truncated prefix yields a confidently
-            # wrong label, so refuse to classify at all and say so (once per
-            # distinct mismatch -- this runs for every function in a scan).
-            if len(scaled_vector) != len(centroid_vector):
-                mismatch_key = (len(scaled_vector), len(centroid_vector), arch_name)
-                if mismatch_key not in self._archetype_dim_mismatch_warned:
-                    self._archetype_dim_mismatch_warned.add(mismatch_key)
-                    self.logger.warning(
-                        "Archetype dimension mismatch: live feature vector has %d dimensions but "
-                        "centroid %r has %d; refusing to classify (Unclassified) instead of truncating.",
-                        len(scaled_vector),
-                        arch_name,
-                        len(centroid_vector),
-                    )
-                return "Unclassified", 0.0, {}
+            # [MARKER U2-GUARD]
 
             dist_sq = 0.0
             for live_value, centroid_value in zip(scaled_vector, centroid_vector, strict=True):

@@ -1,5 +1,0 @@
-rules:
-  cache-poisoning:
-    ignore:
-      # setup-node sets cache: false; zizmor still flags PyPI publish workflows.
-      - publish.yml

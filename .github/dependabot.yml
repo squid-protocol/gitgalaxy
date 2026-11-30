@@ -4,8 +4,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
     labels:
       - "github-actions"
     groups:
@@ -21,8 +19,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
     labels:
       - "python"
 
@@ -33,8 +29,6 @@ updates:
     directory: "/ci/requirements"
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 7
     labels:
       - "python"
     groups:

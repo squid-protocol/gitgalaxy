@@ -3,7 +3,7 @@ name: "CodeQL Security Scan"
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
-    branches: [main]
+    branches: [ "main" ]
     # #5132: on a PR only when engine code, a dependency pin or a workflow changes; the schedule below is the backstop
     # for everything else (tests, docs, site, corpora).
     paths:
@@ -17,9 +17,6 @@ on:
       - "tests/tools/codeql_new_alerts.py"  # the report step reads it
   schedule:
     - cron: '0 12 * * *'  # daily: a weekly scan let alerts land in batches, days after the PR that added them
-
-permissions:
-  contents: read
 
 concurrency:
   # One run per workflow per PR (or per ref outside a PR). Without this, a PR
@@ -52,8 +49,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
 
       - name: Initialize CodeQL
         env:

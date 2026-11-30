@@ -423,3 +423,46 @@ def test_a_gtest_name_is_read_from_its_own_line_after_non_ascii_text(tmp_path):
     )
     out = clang_callgraph.build(tmp_path, "cpp")
     assert "n" in {a[1] for a, _, _ in out["edges"]}
+
+
+@pytest.mark.parametrize(
+    ("spelling", "member_kind", "want"),
+    [
+        (
+            "format_string_checker<Char, NUM_ARGS, NUM_NAMED_ARGS, DYNAMIC_NAMES>",
+            True,
+            "format_string_checker",
+        ),  # ctor template
+        ("fstring<T...>", True, "fstring"),
+        ("buffer<T *, U>", True, "buffer"),
+        ("~S<C, N>", True, "~S"),
+        ("operator char *", True, "operator char*"),
+        ("operator const char *", True, "operator const char*"),
+        ("operator const char &", True, "operator const char&"),
+        ("operator bool", True, "operator bool"),
+        ("operator std::vector<int> *", True, "operator std::vector"),
+        ("operator<", True, "operator<"),  # a function template named by a symbol operator keeps its `<`
+        ("operator<<", True, "operator<<"),
+        ("operator()", True, "operator()"),
+        ("format<char>", False, "format<char>"),  # not a member kind: untouched
+    ],
+)
+def test_engine_member_name_strips_template_args_and_operator_spacing(spelling, member_kind, want):
+    assert clang_callgraph.engine_member_name(spelling, member_kind) == want
+
+
+@pytest.mark.skipif(clang_callgraph.libclang_version() is None, reason="libclang is not installed")
+def test_a_constructor_template_and_a_conversion_operator_are_named_as_the_engine_names_them(tmp_path):
+    (tmp_path / "t.cc").write_text(
+        "int helper() { return 1; }\n"
+        "template <typename C, int N> struct S {\n"
+        "  template <typename... T> S(T...) { helper(); }\n"
+        "  operator char*() const { helper(); return 0; }\n"
+        "};\n"
+        "int use() { S<char, 1> s(1); return 0; }\n",
+        encoding="utf-8",
+    )
+    out = clang_callgraph.build(tmp_path, "cpp")
+    callers = {a[1] for a, _, _ in out["edges"]}
+    assert "S" in callers and "operator char*" in callers
+    assert not any("<" in c or c.endswith(" *") for c in callers)

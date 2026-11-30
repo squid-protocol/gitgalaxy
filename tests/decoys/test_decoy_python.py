@@ -409,7 +409,26 @@ def test_python_scientific_library_left_boundary(src: str):
 
 @pytest.mark.parametrize(
     "src",
-    ["import a.numpy\n", "from scipy.linalg import x\n", "import x; import numpy\n", "import os\nimport pandas\n"],
+    [
+        "from scipy.linalg import x\n",
+        "import os, numpy\n",
+        "from numpy.random import default_rng\n",
+        "import x; import numpy\n",
+        "import os\nimport pandas\n",
+    ],
 )
 def test_python_scientific_left_boundary_keeps_real_imports(src: str):
     assert _hits("scientific", src) >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "import a.numpy\n",
+        "from airflow.providers.pandas import X\n",
+        "from myproj.models.scipy import Net\n",
+        "import myproj.matplotlib\n",
+    ],
+)
+def test_python_scientific_needs_top_level_package(src: str):
+    assert _hits("scientific", src) == 0

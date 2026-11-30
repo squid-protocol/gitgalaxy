@@ -20060,7 +20060,7 @@
         "focus@2091": "Compute Cores",
         "formatCellsForLog@2324": "Generic / Templated Code",
         "getControlFieldBraille@956": "Many-Argument Workhorses",
-        "getDisplayDrivers@4000": "Defensive Guards",
+        "getDisplayDrivers@4000": "Generic / Templated Code",
         "getDisplayList@516": "Defensive Guards",
         "getDisplayTextForIdentifier@3944": "Defensive Guards",
         "getFocusContextRegions@2204": "Many-Argument Workhorses",
@@ -44617,7 +44617,7 @@
         "main@8": "Generic / Templated Code"
       },
       "python/fastapi/fastapi/concurrency.py": {
-        "contextmanager_in_threadpool@18": "Defensive Guards"
+        "contextmanager_in_threadpool@18": "Generic / Templated Code"
       },
       "python/fastapi/fastapi/datastructures.py": {
         "Default@174": "Generic / Templated Code",
@@ -44644,7 +44644,7 @@
         "websocket_request_validation_exception_handler@29": "Generic / Templated Code"
       },
       "python/fastapi/fastapi/exceptions.py": {
-        "__init__@128": "Many-Argument Workhorses",
+        "__init__@128": "Generic / Templated Code",
         "__init__@175": "Stateful Encapsulated Methods",
         "__init__@213": "Generic / Templated Code",
         "__init__@225": "Generic / Templated Code",
@@ -44709,7 +44709,7 @@
         "_sync_stream_jsonl@641": "Encapsulated Accessors",
         "_wrap_gen_lifespan_context@192": "Generic / Templated Code",
         "add_api_route@1336": "Many-Argument Workhorses",
-        "add_api_websocket_route@1481": "Many-Argument Workhorses",
+        "add_api_websocket_route@1481": "Generic / Templated Code",
         "add_event_handler@4905": "Generic / Templated Code",
         "api_route@1419": "Many-Argument Workhorses",
         "app@110": "Generic / Templated Code",
@@ -44796,7 +44796,7 @@
         "get_query_param_required@182": "Annotated & Test Methods",
         "get_query_param_required_type@187": "Annotated & Test Methods",
         "get_query_type@158": "Annotated & Test Methods",
-        "get_query_type_frozenset@197": "Annotated & Test Methods",
+        "get_query_type_frozenset@197": "Generic / Templated Code",
         "get_query_type_int_default@170": "Annotated & Test Methods",
         "get_query_type_optional@163": "Annotated & Test Methods",
         "get_str_id@36": "Annotated & Test Methods",
@@ -44867,25 +44867,25 @@
       },
       "python/fastapi/tests/test_ambiguous_params.py": {
         "dep@34": "Interface Declarations",
-        "get2@50": "Annotated & Test Methods",
-        "get3@62": "Annotated & Test Methods",
-        "get@29": "Annotated & Test Methods",
-        "get@38": "Annotated & Test Methods",
-        "get_item@17": "Annotated & Test Methods",
+        "get2@50": "Generic / Templated Code",
+        "get3@62": "Generic / Templated Code",
+        "get@29": "Generic / Templated Code",
+        "get@38": "Generic / Templated Code",
+        "get_item@17": "Generic / Templated Code",
         "test_multiple_annotations@33": "Annotated & Test Methods",
         "test_no_annotated_defaults@11": "Annotated & Test Methods"
       },
       "python/fastapi/tests/test_annotated.py": {
-        "default@12": "Annotated & Test Methods",
-        "multiple@22": "Annotated & Test Methods",
-        "required@17": "Annotated & Test Methods",
-        "test@109": "Annotated & Test Methods",
-        "test@82": "Annotated & Test Methods",
+        "default@12": "Generic / Templated Code",
+        "multiple@22": "Generic / Templated Code",
+        "required@17": "Generic / Templated Code",
+        "test@109": "Generic / Templated Code",
+        "test@82": "Generic / Templated Code",
         "test_get@71": "Annotated & Test Methods",
         "test_multiple_path@77": "Annotated & Test Methods",
         "test_nested_router@103": "Annotated & Test Methods",
         "test_openapi_schema@121": "I/O & Config Routines",
-        "unrelated@27": "Annotated & Test Methods"
+        "unrelated@27": "Generic / Templated Code"
       },
       "python/fastapi/tests/test_application.py": {
         "test_enum_status_code_response@49": "Defensive Guards",
@@ -45219,10 +45219,10 @@
         "test_router_depends_q_foo_skip_100_limit_200@135": "Defensive Guards"
       },
       "python/fastapi/tests/test_dependency_paramless.py": {
-        "get_credentials@29": "Annotated & Test Methods",
+        "get_credentials@29": "Generic / Templated Code",
         "get_parameterless_with_scopes@39": "Annotated & Test Methods",
         "get_parameterless_without_scopes@47": "Annotated & Test Methods",
-        "process_auth@15": "Compute Cores",
+        "process_auth@15": "Generic / Templated Code",
         "test_call_get_parameterless_without_scopes_for_coverage@76": "Defensive Guards",
         "test_get_credentials@54": "Defensive Guards",
         "test_parameterless_with_scopes@60": "Defensive Guards",
@@ -45287,8 +45287,8 @@
         "async_gen_wrapper@38": "Annotated & Test Methods",
         "async_wrapped_dependency@194": "Annotated & Test Methods",
         "async_wrapped_dependency_async_wrapper@340": "Annotated & Test Methods",
-        "async_wrapped_gen_dependency@199": "Annotated & Test Methods",
-        "async_wrapped_gen_dependency_async_wrapper@345": "Annotated & Test Methods",
+        "async_wrapped_gen_dependency@199": "Generic / Templated Code",
+        "async_wrapped_gen_dependency_async_wrapper@345": "Generic / Templated Code",
         "gen_wrapper@29": "Annotated & Test Methods",
         "get_async_wrapped_dependency@214": "Annotated & Test Methods",
         "get_async_wrapped_dependency_async_wrapper@364": "Annotated & Test Methods",
@@ -45323,8 +45323,8 @@
         "test_class_dependency@446": "Annotated & Test Methods",
         "wrapped_dependency@184": "Annotated & Test Methods",
         "wrapped_dependency_async_wrapper@330": "Annotated & Test Methods",
-        "wrapped_gen_dependency@189": "Annotated & Test Methods",
-        "wrapped_gen_dependency_async_wrapper@335": "Annotated & Test Methods",
+        "wrapped_gen_dependency@189": "Generic / Templated Code",
+        "wrapped_gen_dependency_async_wrapper@335": "Generic / Templated Code",
         "wrapper@19": "Annotated & Test Methods",
         "wrapper@45": "Compute Cores"
       },
@@ -45494,8 +45494,8 @@
         "test_validator_is_cloned@60": "Defensive Guards"
       },
       "python/fastapi/tests/test_form_default.py": {
-        "post_multi_part@15": "Annotated & Test Methods",
-        "post_url_encoded@10": "Annotated & Test Methods",
+        "post_multi_part@15": "Generic / Templated Code",
+        "post_url_encoded@10": "Generic / Templated Code",
         "test_form_default_multi_part@31": "Defensive Guards",
         "test_form_default_url_encoded@25": "Defensive Guards"
       },
@@ -45508,8 +45508,8 @@
         "test_python_tuple_param_as_form@41": "Defensive Guards"
       },
       "python/fastapi/tests/test_forms_single_model.py": {
-        "post_form@25": "Annotated & Test Methods",
-        "post_form_extra_allow@30": "Annotated & Test Methods",
+        "post_form@25": "Generic / Templated Code",
+        "post_form_extra_allow@30": "Generic / Templated Code",
         "test_defaults@58": "Defensive Guards",
         "test_extra_param_list@129": "Defensive Guards",
         "test_extra_param_single@114": "Defensive Guards",
@@ -45518,7 +45518,7 @@
         "test_send_all_data@37": "I/O & Config Routines"
       },
       "python/fastapi/tests/test_forms_single_param.py": {
-        "post_form@11": "Annotated & Test Methods",
+        "post_form@11": "Generic / Templated Code",
         "test_openapi_schema@24": "I/O & Config Routines",
         "test_single_form_field@18": "Defensive Guards"
       },
@@ -46036,7 +46036,7 @@
       },
       "python/fastapi/tests/test_regex_deprecated_body.py": {
         "get_client@12": "Annotated & Test Methods",
-        "read_items@17": "Annotated & Test Methods",
+        "read_items@17": "Generic / Templated Code",
         "test_no_query@30": "Annotated & Test Methods",
         "test_openapi_schema@64": "I/O & Config Routines",
         "test_q_fixedquery@38": "Annotated & Test Methods",
@@ -46044,7 +46044,7 @@
       },
       "python/fastapi/tests/test_regex_deprecated_params.py": {
         "get_client@12": "Annotated & Test Methods",
-        "read_items@17": "Annotated & Test Methods",
+        "read_items@17": "Generic / Templated Code",
         "test_openapi_schema@64": "I/O & Config Routines",
         "test_query_params_str_validations_item_query_nonregexquery@46": "Annotated & Test Methods",
         "test_query_params_str_validations_no_query@30": "Annotated & Test Methods",
@@ -46144,13 +46144,13 @@
         "add_background_task@157": "Generic / Templated Code",
         "background_task@154": "Parameter Forwarders",
         "default_response@106": "Generic / Templated Code",
-        "endpoint@112": "Annotated & Test Methods",
-        "endpoint@136": "Annotated & Test Methods",
-        "endpoint@162": "Annotated & Test Methods",
-        "endpoint@23": "Annotated & Test Methods",
+        "endpoint@112": "Generic / Templated Code",
+        "endpoint@136": "Generic / Templated Code",
+        "endpoint@162": "Generic / Templated Code",
+        "endpoint@23": "Generic / Templated Code",
         "endpoint@43": "Annotated & Test Methods",
         "endpoint@59": "Annotated & Test Methods",
-        "endpoint@86": "Annotated & Test Methods",
+        "endpoint@86": "Generic / Templated Code",
         "extract_request_info@129": "Generic / Templated Code",
         "first_modifier@75": "Generic / Templated Code",
         "modify_response@18": "Generic / Templated Code",
@@ -46664,9 +46664,9 @@
         "app_fixture@14": "Generic / Templated Code",
         "call_counter_fixture@9": "Annotated & Test Methods",
         "client_fixture@35": "Annotated & Test Methods",
-        "endpoint@25": "Annotated & Test Methods",
+        "endpoint@25": "Generic / Templated Code",
         "get_db@15": "Interface Declarations",
-        "get_user@19": "Parameter Forwarders",
+        "get_user@19": "Generic / Templated Code",
         "test_security_scopes_dependency_called_once@39": "Defensive Guards"
       },
       "python/fastapi/tests/test_security_scopes_dont_propagate.py": {
@@ -46677,14 +46677,14 @@
         "test_security_scopes_dont_propagate@38": "Defensive Guards"
       },
       "python/fastapi/tests/test_security_scopes_sub_dependency.py": {
-        "app_fixture@23": "Parameter Forwarders",
+        "app_fixture@23": "Generic / Templated Code",
         "call_counts_fixture@13": "Annotated & Test Methods",
         "client_fixture@73": "Annotated & Test Methods",
-        "get_current_user@28": "Parameter Forwarders",
+        "get_current_user@28": "Generic / Templated Code",
         "get_db_session@24": "Interface Declarations",
-        "get_user_items@48": "Parameter Forwarders",
-        "get_user_me@39": "Parameter Forwarders",
-        "path_operation@60": "Parameter Forwarders",
+        "get_user_items@48": "Generic / Templated Code",
+        "get_user_me@39": "Generic / Templated Code",
+        "path_operation@60": "Generic / Templated Code",
         "test_security_scopes_sub_dependency_caching@77": "Defensive Guards"
       },
       "python/fastapi/tests/test_serialize_response.py": {
@@ -46745,15 +46745,15 @@
         "client_fixture@103": "Annotated & Test Methods",
         "slow_async_stream@275": "Annotated & Test Methods",
         "slow_sync_stream@284": "Annotated & Test Methods",
-        "sse_items@30": "Annotated & Test Methods",
+        "sse_items@30": "Generic / Templated Code",
         "sse_items_dict@52": "Annotated & Test Methods",
         "sse_items_event@58": "Annotated & Test Methods",
-        "sse_items_mixed@66": "Annotated & Test Methods",
+        "sse_items_mixed@66": "Generic / Templated Code",
         "sse_items_no_annotation@41": "Annotated & Test Methods",
-        "sse_items_post@78": "Annotated & Test Methods",
+        "sse_items_post@78": "Generic / Templated Code",
         "sse_items_raw@84": "Annotated & Test Methods",
         "sse_items_string@73": "Annotated & Test Methods",
-        "sse_items_sync@36": "Annotated & Test Methods",
+        "sse_items_sync@36": "Generic / Templated Code",
         "sse_items_sync_no_annotation@47": "Annotated & Test Methods",
         "stream_events@94": "Annotated & Test Methods",
         "test_async_generator_no_annotation@140": "Defensive Guards",
@@ -46809,14 +46809,14 @@
         "_run_asgi_and_cancel@41": "Stateful Encapsulated Methods",
         "receive@48": "Type Conversions",
         "send@53": "Generic / Templated Code",
-        "stream_jsonl@33": "Annotated & Test Methods",
-        "stream_raw@24": "Annotated & Test Methods",
+        "stream_jsonl@33": "Generic / Templated Code",
+        "stream_raw@24": "Generic / Templated Code",
         "test_jsonl_stream_cancellation@85": "Generic / Templated Code",
         "test_raw_stream_cancellation@77": "Generic / Templated Code"
       },
       "python/fastapi/tests/test_stream_json_validation_error.py": {
-        "stream_items_invalid@19": "Annotated & Test Methods",
-        "stream_items_invalid_sync@25": "Annotated & Test Methods",
+        "stream_items_invalid@19": "Generic / Templated Code",
+        "stream_items_invalid_sync@25": "Generic / Templated Code",
         "test_stream_json_validation_error_async@33": "Annotated & Test Methods",
         "test_stream_json_validation_error_sync@38": "Annotated & Test Methods"
       },
@@ -46869,7 +46869,7 @@
       },
       "python/fastapi/tests/test_stringified_annotations_simple.py": {
         "__call__@12": "Parameter Forwarders",
-        "call@23": "Annotated & Test Methods",
+        "call@23": "Generic / Templated Code",
         "test_stringified_annotations@17": "Annotated & Test Methods"
       },
       "python/fastapi/tests/test_swagger_ui_escape.py": {
@@ -46915,8 +46915,8 @@
         "test_discriminator_pydantic_v2@10": "I/O & Config Routines"
       },
       "python/fastapi/tests/test_union_body_discriminator_annotated.py": {
-        "client_fixture@13": "Defensive Guards",
-        "create_pet_annotated@41": "Annotated & Test Methods",
+        "client_fixture@13": "Generic / Templated Code",
+        "create_pet_annotated@41": "Generic / Templated Code",
         "create_pet_assignment@37": "Annotated & Test Methods",
         "get_pet_type@25": "Defensive Guards",
         "test_openapi_schema@60": "I/O & Config Routines",
@@ -46924,7 +46924,7 @@
         "test_union_body_discriminator_assignment@48": "Defensive Guards"
       },
       "python/fastapi/tests/test_union_forms.py": {
-        "post_union_form@22": "Annotated & Test Methods",
+        "post_union_form@22": "Generic / Templated Code",
         "test_empty_form@57": "Defensive Guards",
         "test_invalid_form_data@49": "Defensive Guards",
         "test_openapi_schema@62": "I/O & Config Routines",
@@ -46982,7 +46982,7 @@
         "test_vibe_raises@8": "Annotated & Test Methods"
       },
       "python/fastapi/tests/test_webhooks_security.py": {
-        "new_subscription@22": "Annotated & Test Methods",
+        "new_subscription@22": "Generic / Templated Code",
         "test_dummy_webhook@34": "Annotated & Test Methods",
         "test_openapi_schema@39": "I/O & Config Routines"
       },
@@ -47070,7 +47070,7 @@
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": {
         "__init__@50": "Many-Argument Workhorses",
-        "awrap_model_call@106": "Defensive Guards",
+        "awrap_model_call@106": "Generic / Templated Code",
         "wrap_model_call@72": "Defensive Guards"
       },
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": {
@@ -47797,7 +47797,7 @@
         "__init__@2380": "Generic / Templated Code",
         "__init__@2461": "Stateful Encapsulated Methods",
         "__init__@444": "Stateful Encapsulated Methods",
-        "__init_subclass__@1333": "Parameter Forwarders",
+        "__init_subclass__@1333": "Generic / Templated Code",
         "__iter__@1176": "Defensive Guards",
         "__repr__@1385": "Generic / Templated Code",
         "__str__@1159": "Compute Cores",

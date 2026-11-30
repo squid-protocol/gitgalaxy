@@ -221,7 +221,88 @@ TRAPS: dict[str, dict[str, str]] = {
         "unterminated quote is left as code": 'puts "abc\nputs 1',
         "a close not at a word boundary is not a close": 'puts "a"b\nputs ⟦"c"⟧',
     },
+    # batch 2, no tree-sitter oracle (owner 2026-11-30, policy (a)): traps from the IBM / SAP language references
+    "pli": {
+        "doubled quote and comment marker in a string": "X = ⟦'IT''S /* NOT */ IF'⟧; Y = 1;",
+        "double-quoted string": 'Z = ⟦"Q""X \'IF\'"⟧;',
+        "bit, hex and bit-hex suffixes are part of the literal": "F = ⟦'1'B⟧; H = ⟦'C1'X⟧; G = ⟦'0F'BX⟧; IF F THEN Y = 1;",
+        "a word after a string is not a suffix": "IF A = ⟦'X'⟧ THEN B = 1;",
+        "string marker in a comment": '⟦/* IT\'S "X" */⟧ IF A THEN B;',
+        "block comment over lines": "⟦/* A\n IF 'B' */⟧ X = 1;",
+        "picture and empty strings": "DCL N PIC ⟦'ZZ9'⟧; S = ⟦''⟧; IF S = ⟦''⟧ THEN T = 1;",
+        "unterminated string stays on its line": "S = ⟦'ABC⟧\nIF X THEN Y;",
+    },
+    "rexx": {
+        "doubled quotes in both quote kinds": "say ⟦'it''s'⟧ ⟦\"a\"\"b\"⟧ if",
+        "hex and binary strings": "x = ⟦'41'x⟧ ⟦'0101'B⟧ y",
+        "abuttal is not a suffix": "say ⟦'abc'⟧xyz ⟦'d'⟧x1",
+        "nested block comment": "⟦/* a /* b */ if */⟧ x = 1",
+        "comment marker in a string": "say ⟦'/* not a comment */'⟧ if",
+        "string marker in a comment": '⟦/* it\'s "x" */⟧ if a then b',
+        "one quote kind inside the other": "⟦\"Isredit Change '<X>' '\"⟧CSDNAME⟦\"' All\"⟧",
+        "TSO/E string continued by a trailing comma": "⟦'TBCREATE T KEYS(K),\n   NAMES(A,B) NOWRITE'⟧\nx = 1",
+        "a comma after the string continues the clause, not the string": "x = ⟦'a'⟧ ||,\n  ⟦'b'⟧",
+        "unterminated string stays on its line": "say ⟦'abc⟧\nif a then b",
+    },
+    "abap": {
+        "doubled quote in a text field": "lv = ⟦'it''s'⟧.",
+        "a double quote is a comment, never a string": "lv = 1. ⟦\" it's 'x'⟧",
+        "star comment only in column 1": "⟦* IF 'x'⟧\nlv = a * b.",
+        "string with a doubled backtick": "lv = ⟦`a``b IF`⟧.",
+        "string template keeps its holes": "lv = ⟦|a ⟧{ lv_x }⟦ b \\| c \\{ d|⟧.",
+        "comment marker inside a literal": "lv = ⟦'a \" b'⟧. ⟦\" c⟧",
+        "template hole over lines": "lv = ⟦|a ⟧{ lv_x\n }⟦ b|⟧.",
+        "unterminated literal stays on its line": "lv = ⟦'abc⟧\nIF a = b.",
+    },
+    "easytrieve": {
+        "doubled quote": "WS-S = ⟦'IT''S IF'⟧",
+        "comment is a star as the first non-blank": "⟦* IF 'X'⟧\n  ⟦* ELSE⟧\nA = B * C",
+        "hex literal, the prefix is code": "WS-H = X⟦'C1'⟧",
+        "comment marker in a string": "WS-S = ⟦'* NOT A COMMENT'⟧",
+        "string marker in a comment": "⟦* IT'S⟧\nIF A = B",
+        "unterminated string stays on its line": "WS-S = ⟦'ABC⟧\nIF A = B",
+    },
+    "clist": {
+        "doubled quote and comment marker in a quoted string": "SET &S = ⟦'IT''S /* X */'⟧",
+        "&STR is data, its variables stay code": "SET &A = ⟦&STR(IF (B) ⟧&VAR⟦ END)⟧",
+        "&NRSTR is data": "SET &A = ⟦&NRSTR(IF X)⟧ + 1",
+        "a comment with no close ends at its line": "⟦/* IF 'X'⟧\nIF &A = 1 THEN DO",
+        "string marker in a comment": "⟦/* IT'S */⟧ IF &A = 1",
+        "unterminated string stays on its line": "WRITE ⟦'ABC⟧\nIF &A = 1",
+    },
+    "hlasm": {
+        "constant, and a remark with a quote": "         DC    CL08⟦'IF  '⟧⟦                REMARK 'X'⟧",
+        "attribute references are code": "LABEL    MVC   A(L'B),=C⟦'00'⟧⟦           skip past ':'⟧",
+        "conditional assembly: blanks inside parentheses": "         AIF   (⟦'&X'⟧ EQ ⟦'Y'⟧).SKIP⟦      remark⟧",
+        "EXEC CICS operands hold blanks, no remark": "         EXEC CICS ABEND ABCODE(⟦'X'⟧) NOHANDLE",
+        "comment lines": "⟦* comment 'x⟧\n⟦.* macro comment⟧\n         MNOTE 8,⟦'IT''S'⟧",
+        "doubled quote and ampersand": "         MNOTE ⟦'A''B && C'⟧",
+        "a D-type float constant vs the D' attribute": "         LA    R1,D'X\n         DC    D⟦'1.5'⟧",
+        "string continued at column 72": None,  # built below: the columns must be exact
+        "operands continued after a comma": None,
+        "continued remark": None,
+        "unterminated string stays on its line": "         MNOTE ⟦'ABC⟧\n         BR    14",
+    },
 }
+
+
+def _col72(head: str) -> str:
+    """`head` (annotated) padded so the continuation indicator `X` lands in column 72; the indicator is blanked."""
+    visible = len(head.replace(OPEN, "").replace(CLOSE, ""))
+    return head + OPEN + " " * (71 - visible) + "X" + CLOSE
+
+
+TRAPS["hlasm"]["string continued at column 72"] = (
+    _col72("         MNOTE ⟦'" + "A" * 55 + "⟧").replace(CLOSE + OPEN, "")
+    + "\n⟦               BBB'⟧⟦ REM⟧\n         BR    14"
+)
+TRAPS["hlasm"]["operands continued after a comma"] = (
+    _col72("         MACRO A=⟦'1'⟧,⟦  remark⟧") + "\n               B=⟦'Q'⟧⟦ remark b⟧\n         BR    14"
+)
+TRAPS["hlasm"]["continued remark"] = (
+    _col72("         LA    R1,X⟦   first part of a remark⟧")
+    + "\n⟦                  and its second line⟧\n         BR    14"
+)
 
 
 def _cases() -> list[tuple[str, str, str]]:
@@ -465,3 +546,83 @@ def test_a_keyword_in_the_text_around_a_hole_still_does_not_count() -> None:
     assert _branch_hits("ruby", 's = "if #{x} then y end"\n') == 0
     assert _branch_hits("shell", 'echo "if $(x); then y; fi"\n') == 0
     assert _branch_hits("elixir", 's = "if #{x} do y end"\n') == 0
+
+
+# --- batch 2, no tree-sitter oracle (owner 2026-11-30, policy (a)): the shield inside the engine ---------------------------
+# Membership (`LITERAL_SHIELD_LANGS`) is decided with the rest of batch 2; these tests patch it in, the way
+# `tests/tools/literal_shield_oracle.py --ab` does, so they pin the shield's effect whatever the membership is.
+
+from gitgalaxy.core import detector  # noqa: E402
+
+# lang -> (family, a keyword of the family inside a string, the same construct as code)
+_ENGINE_B2: dict[str, tuple[str, str, str]] = {
+    "pli": ("branch", "S = 'IF X THEN Y = 1;';\n", "IF A THEN B = 1;\n"),
+    "rexx": ("branch", "s = 'if x then y'\n", "if a then b\n"),
+    "abap": ("pointers", "lv = 'TYPE REF TO data'.\n", "DATA lr TYPE REF TO data.\n"),
+    "easytrieve": ("branch", "WS-S = 'IF A = B'\n", "IF A = B\nEND-IF\n"),
+    "clist": ("branch", "SET &S = 'IF &A = 1 THEN DO'\n", "IF &A = 1 THEN DO\nEND\n"),
+}
+
+
+def _family_hits(lang: str, family: str, src: str) -> int:
+    ref = _PRISM.split_streams(src, lang)
+    res = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(
+        code_stream=ref["code_stream"], comment_stream=ref["comment_stream"], raw_content=src
+    )
+    return int((res.get("equations") or {}).get(family, 0))
+
+
+def _mask_in(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(se, "STRING_MASKED_LANGS", se.STRING_MASKED_LANGS | {lang})
+    monkeypatch.setattr(detector, "LITERAL_SHIELD_LANGS", detector.LITERAL_SHIELD_LANGS | {lang})
+
+
+@pytest.mark.parametrize("lang", sorted(_ENGINE_B2))
+def test_batch_two_a_keyword_in_a_string_stops_counting_once_masked(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    family, in_string, in_code = _ENGINE_B2[lang]
+    assert _family_hits(lang, family, in_string) >= 1  # today (not masked) the in-string keyword counts
+    _mask_in(lang, monkeypatch)
+    assert _family_hits(lang, family, in_string) == 0
+    assert _family_hits(lang, family, in_code) >= 1
+
+
+@pytest.mark.parametrize("lang", sorted(_ENGINE_B2))
+def test_batch_two_blank_nothing_mutant_keeps_the_hit(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    family, in_string, _ = _ENGINE_B2[lang]
+    _mask_in(lang, monkeypatch)
+    monkeypatch.setattr(ls, "shield_literals", lambda code, _lang: code)
+    assert _family_hits(lang, family, in_string) >= 1
+
+
+def test_batch_two_unterminated_literals_never_cascade() -> None:
+    tails = {
+        "pli": "S = 'ABC",
+        "rexx": "say 'abc",
+        "abap": "lv = 'abc",
+        "easytrieve": "WS-S = 'ABC",
+        "clist": "WRITE 'ABC",
+    }
+    for lang, head in tails.items():
+        src = head + "\nIF X THEN Y\nIF Z THEN W\n"
+        assert ls.shield_literals(src, lang).split("\n", 1)[1] == src.split("\n", 1)[1], lang
+    src = "         MNOTE 'ABC\n         BC    8,X\n"  # hlasm: a short line is never continued
+    assert ls.shield_literals(src, "hlasm").split("\n", 1)[1] == src.split("\n", 1)[1]
+
+
+def test_abap_template_holes_survive_the_shield() -> None:
+    out = ls.shield_literals("lv = |a { lo_x->run( ) } b { COND #( WHEN c = 1 THEN 2 ) } d|.\n", "abap")
+    assert "{ lo_x->run( ) }" in out and "{ COND #( WHEN c = 1 THEN 2 ) }" in out
+    assert "|" not in out and " b " not in out and " d" not in out  # the template text and its bars are blanked
+
+
+def test_hlasm_rules_start_in_column_one_so_the_default_filter_can_not_use_the_shield(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Why hlasm is held back: the shield blanks `'DC A(X)'` (and remarks), but the hlasm family rules are anchored
+    at the start of the statement, so a match that reaches into the string STARTS in code (`MNOTE`) and the
+    `outside_literals` filter (first character of the match) keeps it. When the hlasm rules or the filter change so
+    this hit drops, revisit the hold-back."""
+    src = "         MNOTE 'DC A(X)'\n"
+    assert "A(X)" not in ls.shield_literals(src, "hlasm")
+    _mask_in("hlasm", monkeypatch)
+    assert _family_hits("hlasm", "pointers", src) == 1

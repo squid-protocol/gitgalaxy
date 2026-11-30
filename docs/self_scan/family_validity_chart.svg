@@ -437,7 +437,7 @@
 <text class="numd" x="518.0" y="333">100</text>
 <rect x="540" y="320" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>javascript / telemetry: decoy test (spec-grade) with &#x27;logger.info(&quot;request served&quot;);&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="560.0" y="333">100</text>
-<rect x="582" y="320" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / telemetry: decoy test (spec-grade) with &#x27;Rails.logger.info(message)&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="582" y="320" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / telemetry: decoy test (spec-grade) with &#x27;Rails.logger.info(message)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="333">100</text>
 <text class="dim" x="644.0" y="333">·</text>
 <text class="dim" x="686.0" y="333">·</text>
@@ -959,7 +959,7 @@
 <text class="dim" x="476.0" y="533">·</text>
 <text class="dim" x="518.0" y="533">·</text>
 <text class="dim" x="560.0" y="533">·</text>
-<rect x="582" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / import: decoy test (spec-grade) with &#x27;require &#x27;json&#x27;&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="582" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / import: decoy test (spec-grade) with &#x27;require &#x27;json&#x27;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="533">100</text>
 <rect x="624" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>rust / import: decoy test (spec-grade) with &#x27;use std::collections::HashMap;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="644.0" y="533">100</text>
@@ -967,7 +967,7 @@
 <text class="numd" x="686.0" y="533">100</text>
 <rect x="708" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>java / import: decoy test (spec-grade) with &#x27;import java.util.List;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="728.0" y="533">100</text>
-<rect x="750" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / import: decoy test (spec-grade) with &#x27;local json = require(&#x27;json&#x27;)&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="750" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / import: decoy test (spec-grade) with &#x27;local json = require(&#x27;json&#x27;)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="770.0" y="533">100</text>
 <text class="dim" x="812.0" y="533">·</text>
 <rect x="834" y="520" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>cpp / import: decoy test (spec-grade) with &#x27;#include &lt;vector&gt;&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -1123,7 +1123,7 @@
 <text class="dim" x="686.0" y="613">·</text>
 <text class="dim" x="728.0" y="613">·</text>
 <text class="dim" x="770.0" y="613">·</text>
-<rect x="792" y="600" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / safety: decoy test (spec-grade) with &#x27;set -euo pipefail&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="792" y="600" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / safety: decoy test (spec-grade) with &#x27;set -euo pipefail&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="613">100</text>
 <text class="dim" x="854.0" y="613">·</text>
 <rect x="876" y="600" width="40" height="18" fill="#4f9be8"/>
@@ -1246,12 +1246,12 @@
 <text class="dim" x="476.0" y="673">·</text>
 <text class="dim" x="518.0" y="673">·</text>
 <text class="dim" x="560.0" y="673">·</text>
-<rect x="582" y="660" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / comprehensions: decoy test (spec-grade) with &#x27;items.map { |item| item.name }&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="582" y="660" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / comprehensions: decoy test (spec-grade) with &#x27;items.map { |item| item.name }&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="673">100</text>
 <text class="dim" x="644.0" y="673">·</text>
 <text class="dim" x="728.0" y="673">·</text>
 <text class="dim" x="770.0" y="673">·</text>
-<rect x="792" y="660" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / comprehensions: decoy test (spec-grade) with &#x27;for i in {1..5}; do&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="792" y="660" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / comprehensions: decoy test (spec-grade) with &#x27;for i in {1..5}; do&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="673">100</text>
 <text class="dim" x="854.0" y="673">·</text>
 <rect x="1002" y="660" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>postgresql / comprehensions: decoy test (spec-grade) with &#x27;OVER()&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -1367,7 +1367,7 @@
 <text class="dim" x="476.0" y="733">·</text>
 <text class="dim" x="518.0" y="733">·</text>
 <text class="dim" x="560.0" y="733">·</text>
-<rect x="582" y="720" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / auth_middleware: decoy test (spec-grade) with &#x27;before_action :authenticate_user!&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="582" y="720" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>ruby / auth_middleware: decoy test (spec-grade) with &#x27;before_action :authenticate_user!&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="602.0" y="733">100</text>
 <text class="dim" x="644.0" y="733">·</text>
 <text class="dim" x="686.0" y="733">·</text>
@@ -1407,7 +1407,7 @@
 <text class="dim" x="686.0" y="773">·</text>
 <text class="dim" x="728.0" y="773">·</text>
 <text class="dim" x="770.0" y="773">·</text>
-<rect x="792" y="760" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / dependency_injection: decoy test (spec-grade) with &#x27;target=${1:-production}&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="792" y="760" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / dependency_injection: decoy test (spec-grade) with &#x27;target=${1:-production}&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="773">100</text>
 <text class="dim" x="854.0" y="773">·</text>
 <rect x="1026" y="760" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>sqlite / dependency_injection: decoy test (spec-grade) with &#x27;sqlite3_load_extension&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -1551,7 +1551,7 @@
 <text class="dim" x="644.0" y="913">·</text>
 <text class="dim" x="686.0" y="913">·</text>
 <text class="dim" x="728.0" y="913">·</text>
-<rect x="750" y="900" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / immutability_locks: decoy test (spec-grade) with &#x27;local max_retries &lt;const&gt; = 3&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="750" y="900" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / immutability_locks: decoy test (spec-grade) with &#x27;local max_retries &lt;const&gt; = 3&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="770.0" y="913">100</text>
 <text class="dim" x="812.0" y="913">·</text>
 <text class="dim" x="854.0" y="913">·</text>
@@ -1757,7 +1757,7 @@
 <text class="dim" x="686.0" y="1133">·</text>
 <text class="dim" x="728.0" y="1133">·</text>
 <text class="dim" x="770.0" y="1133">·</text>
-<rect x="792" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / pointers: decoy test (spec-grade) with &#x27;declare -n ref=target&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="792" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>shell / pointers: decoy test (spec-grade) with &#x27;declare -n ref=target&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="812.0" y="1133">100</text>
 <text class="dim" x="854.0" y="1133">·</text>
 <rect x="918" y="1120" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>hlasm / pointers: decoy test (spec-grade) with &#x27;DC A(&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
@@ -1871,7 +1871,7 @@
 <text class="dim" x="644.0" y="1213">·</text>
 <text class="dim" x="686.0" y="1213">·</text>
 <text class="dim" x="728.0" y="1213">·</text>
-<rect x="750" y="1200" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / scientific: decoy test (spec-grade) with &#x27;local rounded = math.floor(value)&#x27;: in a comment ignored (pass); in a string literal counts; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
+<rect x="750" y="1200" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>lua / scientific: decoy test (spec-grade) with &#x27;local rounded = math.floor(value)&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="770.0" y="1213">100</text>
 <text class="dim" x="812.0" y="1213">·</text>
 <text class="dim" x="854.0" y="1213">·</text>

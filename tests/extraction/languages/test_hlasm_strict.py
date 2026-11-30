@@ -489,14 +489,15 @@ def test_hlasm_remarks_after_operands_do_not_fire_rules():
     assert not HLASM_RULES["concurrency"].search(line2)
 
 
-def test_hlasm_exec_cics_alternations_do_fire_mid_line():
-    # The one deliberate exception to statement anchoring: the CICS/SQL
-    # command surface matches at the translator level wherever it appears --
-    # which is also why a danger phrase inside a C'...' literal counts
-    # (gitgalaxy#2535; the rosetta shell's string decoy pins the same fact).
+def test_hlasm_exec_cics_inside_a_quoted_operand_does_not_fire():
+    # Owner 2026-11-29/30 reversed gitgalaxy#2535 (strings counted by design): `EXEC` counts only in operation
+    # position, so a danger phrase inside a C'...' literal is text, not a command.
     lit = "DECOY    DC    C'EXEC CICS ABEND decoy text'\n"
-    assert HLASM_RULES["high_risk_execution"].search(lit)
-    assert HLASM_RULES["panics_and_aborts"].search(lit), "EXEC CICS ABEND is the #2878 termination dual"
+    assert not HLASM_RULES["high_risk_execution"].search(lit)
+    assert not HLASM_RULES["panics_and_aborts"].search(lit)
+    stmt = "         EXEC CICS ABEND ABCODE('X')\n"
+    assert HLASM_RULES["high_risk_execution"].search(stmt)
+    assert HLASM_RULES["panics_and_aborts"].search(stmt), "EXEC CICS ABEND is the #2878 termination dual"
 
 
 def test_hlasm_abend_dual_is_deliberate():
@@ -1046,7 +1047,7 @@ def test_hlasm_debt_marker_must_be_on_the_comment_line():
 
 
 # #9422: the remarks field (after the first blank outside quotes) is a comment for every EXEC rule, not just
-# ssr_boundaries; a quoted operand still counts (#2535).
+# ssr_boundaries. Owner 2026-11-29/30 (#2535 reversed): a quoted operand does not count either.
 _EXEC_REMARK_RULES = {
     "events": "EXEC CICS SIGNAL EVENT(E1)",
     "listeners": "EXEC CICS RECEIVE INTO(X)",
@@ -1062,4 +1063,4 @@ def test_hlasm_exec_rule_counts_in_operation_not_in_remarks(rule: str, stmt: str
     assert len(pat.findall(f"         {stmt}\n")) == 1
     assert len(pat.findall(f"         LR    R1,R2      {stmt}\n")) == 0
     assert len(pat.findall(f"         WTO   'a b'   {stmt}\n")) == 0
-    assert len(pat.findall(f"         MVC   OUT,=C'{stmt}'\n")) == 1
+    assert len(pat.findall(f"         MVC   OUT,=C'{stmt}'\n")) == 0

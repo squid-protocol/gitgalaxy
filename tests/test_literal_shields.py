@@ -615,14 +615,52 @@ def test_abap_template_holes_survive_the_shield() -> None:
     assert "|" not in out and " b " not in out and " d" not in out  # the template text and its bars are blanked
 
 
-def test_hlasm_rules_start_in_column_one_so_the_default_filter_can_not_use_the_shield(
-    monkeypatch: pytest.MonkeyPatch,
+# hlasm. The rules count a statement keyword only in operation position and walk operands over WHOLE quoted strings, so
+# a keyword in a quoted operand or a remark never matches, masked or not (owner 2026-11-29/30). What a column-1
+# anchor can not see is a CONTINUATION line (column 16) that is the rest of a remark or of a quoted string: the
+# operation-position rules read its first word as an operation, and the shield is what blanks it.
+_HLASM_QUOTED_OR_REMARK: list[tuple[str, str, str]] = [
+    ("pointers", "         MNOTE 'DC A(X)'\n", "         DC    A(X)\n"),
+    ("pointers", "         MNOTE 'LA R1,=A(X)'\n", "         L     R1,=A(X)\n"),
+    ("ipc_rpc_bridges", "         MNOTE 'EXEC CICS LINK PROGRAM(X)'\n", "         EXEC CICS LINK PROGRAM(X)\n"),
+    ("ipc_rpc_bridges", "         LA    R1,0     EXEC CICS LINK PROGRAM(X)\n", "         EXEC CICS LINK PROGRAM(X)\n"),
+    ("pointers", "         LA    R1,0     uses =A(X) later\n", "         L     R1,=A(X)  remark\n"),
+]
+
+
+@pytest.mark.parametrize(
+    ("family", "hidden", "code"),
+    _HLASM_QUOTED_OR_REMARK,
+    ids=[f"{f}-{i}" for i, (f, _, _) in enumerate(_HLASM_QUOTED_OR_REMARK)],
+)
+@pytest.mark.parametrize("masked", [False, True])
+def test_hlasm_a_keyword_in_a_quoted_operand_or_remark_never_counts(
+    family: str, hidden: str, code: str, masked: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Why hlasm is held back: the shield blanks `'DC A(X)'` (and remarks), but the hlasm family rules are anchored
-    at the start of the statement, so a match that reaches into the string STARTS in code (`MNOTE`) and the
-    `outside_literals` filter (first character of the match) keeps it. When the hlasm rules or the filter change so
-    this hit drops, revisit the hold-back."""
-    src = "         MNOTE 'DC A(X)'\n"
-    assert "A(X)" not in ls.shield_literals(src, "hlasm")
+    if masked:
+        _mask_in("hlasm", monkeypatch)
+    assert _family_hits("hlasm", family, hidden) == 0
+    assert _family_hits("hlasm", family, code) == 1
+
+
+def _col72(text: str) -> str:
+    return text.ljust(71) + "X\n"
+
+
+_HLASM_CONTINUED = {
+    "remark": _col72("         LR    R1,R2      first part of the remark") + "               WTO   goes here\n",
+    "string": _col72("         MNOTE '" + "A" * 56) + "               WTO   inside the string'\n",
+}
+
+
+@pytest.mark.parametrize("kind", sorted(_HLASM_CONTINUED))
+def test_hlasm_a_continued_remark_or_string_is_blanked_by_the_shield(
+    kind: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src = _HLASM_CONTINUED[kind]
+    assert _family_hits("hlasm", "debug_prints", src) == 1  # not masked: `WTO` in column 16 reads as an operation
     _mask_in("hlasm", monkeypatch)
-    assert _family_hits("hlasm", "pointers", src) == 1
+    assert _family_hits("hlasm", "debug_prints", src) == 0
+    assert _family_hits("hlasm", "debug_prints", "         WTO   'HELLO'\n") == 1
+    monkeypatch.setattr(ls, "shield_literals", lambda c, _lang: c)  # the blank-nothing mutant
+    assert _family_hits("hlasm", "debug_prints", src) == 1

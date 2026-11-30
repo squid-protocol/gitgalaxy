@@ -102,9 +102,10 @@ def test_hlasm_trailing_remarks_field(family: str):
 @pytest.mark.parametrize(
     ("family", "string_src", "counts"),
     [
-        # G6: strings count by design (#2535) for the rules that are not column-anchored
-        ("pointers", "         MVC   OUT,=C'DC A(TARGET)'\n", True),
-        ("ssr_boundaries", "         MVC   OUT,=C'EXEC CICS WEB SEND'\n", True),
+        # G6: owner 2026-11-29/30 reversed #2535 -- a keyword inside a string literal is not a code hit; the hlasm
+        # rules no longer reach into quoted operands (the `EXEC` and `=A(` arms walk over whole quoted strings)
+        ("pointers", "         MVC   OUT,=C'DC A(TARGET)'\n", False),
+        ("ssr_boundaries", "         MVC   OUT,=C'EXEC CICS WEB SEND'\n", False),
         # bitwise_ops is anchored to the operation field, so a string never counts
         ("bitwise_ops", "         MVC   OUT,=C'NR R1,R2'\n", False),
     ],

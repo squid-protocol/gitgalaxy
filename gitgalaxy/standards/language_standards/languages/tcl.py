@@ -617,7 +617,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~|<<|>>"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(?:thread::mutex|thread::rwmutex|thread::cond)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Tcl lacks `const`, but setting a trace to prevent writes is the Tcl idiom for freezing.
         "immutability_locks": re.compile(r"\btrace[ \t]+add[ \t]+variable[ \t]+[" + ID_CONTINUE + r":]+[ \t]+write\b"),
         # 46. cleanup (Resource Cleanup / Teardown)

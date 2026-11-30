@@ -126,9 +126,7 @@ _REXX_SUFFIX = re.compile(r"(?i:[XB])(?![A-Za-z0-9_.!?@#$])")
 _REXX_CMD_BEFORE = re.compile(
     r"(?i)[ \t]*(?:[A-Za-z_.!?$#@][\w.!?$#@]*:[ \t]*)?(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$"
 )
-_REXX_CMD_AFTER_KW = re.compile(
-    r"(?i)\b(?:THEN|ELSE|OTHERWISE)[ \t]+(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$"
-)
+_REXX_CMD_AFTER_KW = re.compile(r"(?i)\b(?:THEN|ELSE|OTHERWISE)[ \t]+(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$")
 _REXX_CONT_LINES = 20  # a TSO/E string continued by a trailing comma: lines it may span
 _CLIST_STR = re.compile(r"&(?:NR)?STR\(", re.IGNORECASE)
 _CLIST_VAR = re.compile(r"&+[A-Za-z@#$][A-Za-z0-9@#$_]*")
@@ -278,7 +276,10 @@ class _Scanner:
             return i == 0 or s[i - 1] != "$"
         if ctx == "col1":  # abap `*` comment line: column 1 only
             return i == 0 or p == "\n"
-        if ctx in ("linestart", "lead"):  # a comment is a whole line (dockerfile) / the first non-blank of its line (easytrieve `*`)
+        if ctx in (
+            "linestart",
+            "lead",
+        ):  # a comment is a whole line (dockerfile) / the first non-blank of its line (easytrieve `*`)
             j = i - 1
             while j >= 0 and s[j] in _WS:
                 j -= 1
@@ -1872,7 +1873,9 @@ class _Scanner:
             if k >= 0 and s[k] == "," and self.mask[k] == MASK_CODE:
                 return None
         if not _REXX_CMD_BEFORE.match(s, a, i):
-            m = _REXX_CMD_AFTER_KW.search(s, a, i)  # `If RC = 0 Then "FREE ..."`: the keyword must be code, not string text
+            m = _REXX_CMD_AFTER_KW.search(
+                s, a, i
+            )  # `If RC = 0 Then "FREE ..."`: the keyword must be code, not string text
             if not m or self.mask[m.start()] != MASK_CODE:
                 return None
         j, q, lines = i, "", 0

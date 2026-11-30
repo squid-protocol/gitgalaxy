@@ -419,7 +419,7 @@ TRAPS: dict[str, dict[str, str]] = {
     "rexx": {
         "doubled quotes in both quote kinds": "say ⟦'it''s'⟧ ⟦\"a\"\"b\"⟧ if",
         "a clause that begins with a string is a host command (code)": (
-            "\"EXECIO * DISKW F (STEM L. FINIS\"\nIf RC = 0 Then \"FREE DD(X)\"\nAddress ISPEXEC 'CONTROL ERRORS RETURN'\n"
+            '"EXECIO * DISKW F (STEM L. FINIS"\nIf RC = 0 Then "FREE DD(X)"\nAddress ISPEXEC \'CONTROL ERRORS RETURN\'\n'
             "say ⟦'free if'⟧; 'ALLOC F(X)'\nif a = ⟦'b'⟧ then 'TBEND T'\nsay ⟦'x then'⟧ ⟦'y'⟧"
         ),
         "hex and binary strings": "x = ⟦'41'x⟧ ⟦'0101'B⟧ y",
@@ -1024,7 +1024,12 @@ def test_every_shielded_language_has_an_engine_check() -> None:
     """A member of `LITERAL_SHIELD_LANGS` with no in-the-engine check could ship a shield the engine never calls. nix is the
     exception: its only rule is `calls_out`, which the default never reaches (traps and the oracle pin its shield)."""
     checked = (
-        set(_BRANCH) | set(_BRANCH_HELDBACK) | set(_BRANCH_BATCH2) | set(_ENGINE_B2) | set(_ENGINE_REST) | {"hlasm", "nix"}
+        set(_BRANCH)
+        | set(_BRANCH_HELDBACK)
+        | set(_BRANCH_BATCH2)
+        | set(_ENGINE_B2)
+        | set(_ENGINE_REST)
+        | {"hlasm", "nix"}
     )
     assert set(se.LITERAL_SHIELD_LANGS) <= checked, sorted(set(se.LITERAL_SHIELD_LANGS) - checked)
 
@@ -1074,4 +1079,3 @@ def test_hcl_a_block_label_counts_and_the_same_name_in_a_value_does_not(family: 
 def test_batch_two_command_and_called_name_evidence_counts(lang: str, family: str, code: str, message: str) -> None:
     assert _family_hits(lang, family, code) >= 1
     assert _family_hits(lang, family, message) == 0
-

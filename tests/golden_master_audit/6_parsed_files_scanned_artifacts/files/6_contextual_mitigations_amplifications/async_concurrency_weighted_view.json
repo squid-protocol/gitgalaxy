@@ -225,7 +225,6 @@
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 6,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 25,
       "python/fastapi/tests/test_include_router_defaults_overrides.py": 52,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 19,
       "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": 6,
       "python/fastapi/tests/test_response_change_status_code.py": 8,
       "python/fastapi/tests/test_response_model_data_filter.py": 13,

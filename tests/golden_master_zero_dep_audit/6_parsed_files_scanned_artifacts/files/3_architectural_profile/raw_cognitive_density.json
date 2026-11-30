@@ -1205,7 +1205,7 @@
       "cpp/NVDA/braille.py": 1.046,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 0.715,
+      "cpp/NVDA/core.py": 0.679,
       "cpp/NVDA/ensureuv.ps1": 0.733,
       "cpp/NVDA/espeak.py": 1.325,
       "cpp/NVDA/inProcess.cpp": 0.706,
@@ -3565,7 +3565,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 1.131,
+      "python/airflow/dag.py": 1.093,
       "python/airflow/s3.py": 1.23,
       "python/airflow/scheduler_job_runner.py": 0.787
     },
@@ -3698,7 +3698,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 0.0,
       "python/fastapi/tests/test_json_type.py": 0.0,
       "python/fastapi/tests/test_jsonable_encoder.py": 0.677,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 1.76,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 0.74,
       "python/fastapi/tests/test_local_docs.py": 0.0,
       "python/fastapi/tests/test_multi_body_errors.py": 0.0,
       "python/fastapi/tests/test_multi_query_errors.py": 0.0,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0.85
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1.246,
+      "python/twisted/defer.py": 1.239,
       "python/twisted/http.py": 1.294,
       "python/twisted/reflect.py": 1.598,
       "python/twisted/transport.py": 0.887

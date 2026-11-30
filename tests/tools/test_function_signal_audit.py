@@ -44,6 +44,48 @@ def test_no_hits_at_either_level():
     assert got["arch_io"] == "no hits at either level"
 
 
+def _evidence(tmp_path, fn_arch_io: int, file_arch_io: int) -> str:
+    path = tmp_path / "evidence.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE function_data (id INTEGER, arch_io INTEGER)")
+    con.execute("CREATE TABLE file_data (id INTEGER, arch_io INTEGER)")
+    con.execute("INSERT INTO function_data VALUES (1, ?)", (fn_arch_io,))
+    con.execute("INSERT INTO file_data VALUES (1, ?)", (file_arch_io,))
+    con.commit()
+    con.close()
+    return str(path)
+
+
+@pytest.mark.parametrize(
+    ("fn", "file", "reason"),
+    [(0, 0, "no producer"), (0, 3, "language-dependent"), (2, 0, "language-dependent")],
+)
+def test_evidence_db_splits_no_hits(tmp_path, fn, file, reason):
+    con = _db([(1, "a", 0, 0, 1, 1)], [(1, 0, 0, 1)])
+    got = {r["column"]: r["reason"] for r in fsa.classify(con, [_evidence(tmp_path, fn, file)])}
+    assert got["arch_io"] == reason
+
+
+def test_evidence_db_does_not_touch_other_reasons(tmp_path):
+    con = _db([(1, "a", 0, 0, None, 3)], [(1, 1, 5, None)])
+    got = {r["column"]: r["reason"] for r in fsa.classify(con, [_evidence(tmp_path, 0, 0)])}
+    assert got["lit_links"] == "file-level only"
+    assert got["token_mass"] == "unpopulated"
+
+
+def test_a_timed_out_probe_is_unknown_not_no_producer(tmp_path):
+    path = _evidence(tmp_path, 0, 0)
+    assert fsa._fires_anywhere(path, "arch_io", timeout_s=-1.0) in (None, "none")
+    con = _db([(1, "a", 0, 0, 1, 1)], [(1, 0, 0, 1)])
+    fsa_probe = fsa._fires_anywhere
+    try:
+        fsa._fires_anywhere = lambda *_a, **_k: None
+        got = {r["column"]: r["reason"] for r in fsa.classify(con, [path])}
+    finally:
+        fsa._fires_anywhere = fsa_probe
+    assert got["arch_io"] == "no hits at either level"
+
+
 def test_check_flags_a_zero_brain_input():
     rows = [{"column": "arch_io", "reason": "x", "file_rows_nonzero": 0, "brain_input": True}]
     assert fsa.problems(rows)

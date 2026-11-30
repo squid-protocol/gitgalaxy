@@ -17,6 +17,8 @@ and says why, with the evidence beside each:
   * ``file-level only``   -- the same column is non-zero on file_data rows: a file-level rule.
   * ``no hits at either level`` -- zero on file_data too: language-dependent (the corpus has no
     such construct) or a signal with no producer; needs a multi-language scan to tell apart.
+  * ``language-dependent`` / ``no producer`` -- with ``--evidence-db`` (a multi-language scan DB), the
+    "no hits" rows split: it fires there (the corpus lacked the construct) or it is zero everywhere.
   * ``unpopulated``       -- NULL on every function row (token_mass: tiktoken's encoding absent).
 
 It also states whether each zero column is an input of the function archetype brain
@@ -34,6 +36,7 @@ from __future__ import annotations
 import argparse
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
@@ -60,8 +63,35 @@ def _nonzero(con: sqlite3.Connection, table: str, col: str) -> int:
     return con.execute(f'SELECT COUNT(*) FROM {table} WHERE COALESCE("{col}", 0) != 0').fetchone()[0]
 
 
-def classify(con: sqlite3.Connection) -> list[dict]:
-    """One row per always-zero function_data column, with its evidence and reason."""
+PROBE_TIMEOUT_S = 120.0
+
+
+def _fires_anywhere(path: str, col: str, timeout_s: float = PROBE_TIMEOUT_S) -> str | None:
+    """Where ``col`` is non-zero in an evidence DB: ``function``, ``file``, ``none``, or None (not probed/timed out)."""
+    econ = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        deadline = time.monotonic() + timeout_s
+        econ.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 100000)
+        found = "none"
+        try:
+            for table, label in (("function_data", "function"), ("file_data", "file")):
+                if col not in numeric_columns(econ, table):
+                    continue
+                if econ.execute(f'SELECT 1 FROM {table} WHERE COALESCE("{col}", 0) != 0 LIMIT 1').fetchone():
+                    return label
+        except sqlite3.OperationalError:
+            return None  # interrupted by the timeout: unknown, never "none"
+        return found
+    finally:
+        econ.close()
+
+
+def classify(con: sqlite3.Connection, evidence_dbs: list[str] | None = None) -> list[dict]:
+    """One row per always-zero function_data column, with its evidence and reason.
+
+    With ``evidence_dbs`` (multi-language scan DBs), a column that is zero at both levels in ``con`` is
+    split: ``language-dependent`` (fires in an evidence DB) or ``no producer`` (zero in all of them).
+    """
     fn_cols = numeric_columns(con, "function_data")
     file_cols = set(numeric_columns(con, "file_data"))
     brain = brain_input_columns()
@@ -77,12 +107,18 @@ def classify(con: sqlite3.Connection) -> list[dict]:
             reason = "file-level only"
         else:
             reason = "no hits at either level"
+            if evidence_dbs:
+                seen = [_fires_anywhere(db, col) for db in evidence_dbs]
+                if any(x in ("function", "file") for x in seen):
+                    reason = "language-dependent"
+                elif all(x == "none" for x in seen):
+                    reason = "no producer"
         out.append({"column": col, "reason": reason, "file_rows_nonzero": file_nz, "brain_input": col in brain})
     return out
 
 
-def render(con: sqlite3.Connection) -> str:
-    rows = classify(con)
+def render(con: sqlite3.Connection, evidence_dbs: list[str] | None = None) -> str:
+    rows = classify(con, evidence_dbs)
     n = con.execute("SELECT COUNT(*) FROM function_data").fetchone()[0]
     lines = [
         f"{len(rows)} of the numeric function_data columns are zero or NULL on all {n} function rows.",
@@ -108,13 +144,20 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cmd", choices=("report", "check"))
     parser.add_argument("--db", default=str(DEFAULT_DB))
+    parser.add_argument(
+        "--evidence-db",
+        action="append",
+        default=[],
+        help="multi-language scan DB (repeatable) used to split 'no hits at either level' into "
+        "'language-dependent' and 'no producer'",
+    )
     args = parser.parse_args(argv)
     con = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
     try:
         if args.cmd == "report":
-            sys.stdout.write(render(con))
+            sys.stdout.write(render(con, args.evidence_db))
             return 0
-        bad = problems(classify(con))
+        bad = problems(classify(con, args.evidence_db))
         for line in bad:
             print(line)
         return 1 if bad else 0

@@ -94,7 +94,7 @@ jobs:
         uses: ./
         with:
           tool: import-policy-gate
-          target: .
+          target: '.'
           version: local
 
   # ============================================================

@@ -1,12 +1,17 @@
 name: Muninn Security Scan
 
+# Runs the Muninn scanner aggregator (gitleaks, zizmor, actionlint, poutine, semgrep, osv-scanner, trivy, checkov;
+# configured in the root muninn.yml), uploads its SARIF to code scanning and comments on the PR.
+#
+# PRs: main only (#4520; main itself is covered by the weekly run), never a draft (#5104), and only when a file a
+# scanner reads changes (#5132; the weekly full-tree run is the backstop for tests/docs/site/corpora). `.claude/**` is
+# in the filter because the scanners read agent instructions closely.
+
 on:
-  # #4520: PRs to main with code changes only; main is covered by the weekly scan.
   pull_request:
+    branches:
+      - main
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
-    branches: [main]
-    # #5132: on a PR only when engine code, a dependency pin or a workflow changes; the schedule below is the backstop
-    # for everything else (tests, docs, site, corpora).
     paths:
       - "gitgalaxy/**"
       - ".github/**"
@@ -15,48 +20,42 @@ on:
       - "templates/requirements/**"
       - "requirements*.txt"
       - "action.yml"
-      - ".claude/**"  # agent instructions and skills are what Muninn reads most closely
+      - ".claude/**"
   schedule:
-    - cron: "17 5 * * 1"  # weekly, Monday
+    - cron: "17 5 * * 1"  # Mondays 05:17 UTC
   workflow_dispatch:
     inputs:
       scope:
-        description: "full = whole tree (default); pr = the PR's sparse paths, to compare findings on the same SHA (#5499)"
+        description: "full = the whole tree; pr = the PR's sparse paths (compare both on one SHA, #5499)"
         type: choice
-        options: [full, pr]
+        options:
+          - full
+          - pr
         default: full
 
 permissions:
   contents: read
 
 concurrency:
-  # One run per workflow per PR (or per ref outside a PR). Without this, a PR
-  # that picks up several labels in one `gh pr create` starts a separate,
-  # IDENTICAL run per label event on the same SHA (measured 2026-09-09: four
-  # Full Suite Gate runs and five rosetta-audit runs for one commit), and a
-  # re-push leaves the superseded run occupying the queue. cancel-in-progress
-  # is scoped to pull_request on purpose -- the push/schedule/tag runs are the
-  # ones that commit (docs, history charts, releases), and cancelling one
-  # mid-write is how you get a half-written commit.
+  # One run per workflow per PR (or per ref outside a PR); only a PR run is ever cancelled.
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   muninn:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
     permissions:
       contents: read
-      security-events: write
-      pull-requests: write
+      security-events: write  # SARIF upload
+      pull-requests: write  # PR comment
 
     steps:
-      # #5499: checkov (84% of the step) walks every file in the checkout and the action has no changed-files mode. On a
-      # PR check out only the paths this workflow's own filter triggers on, at their real paths so SARIF locations and
-      # `muninn.yml` suppressions still match. Schedule and dispatch take the full tree below: the backstop.
-      # Keep the list in step with `on.pull_request.paths`; the three root config files are read by the scanners.
-      - name: Checkout (PR, filtered paths only)
+      # #5499: checkov walks every checked-out file (~84% of scan time), so a PR checks out only what its path filter
+      # covers, plus the one manifest osv-scanner reads outside it (#6489) and the root scanner configs. Files stay at
+      # their real paths so SARIF locations and suppressions still match.
+      - name: Checkout (PR paths, sparse)
         if: ${{ github.event_name == 'pull_request' || inputs.scope == 'pr' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,39 +64,38 @@ jobs:
           sparse-checkout: |
             /gitgalaxy/
             /.github/
-            /.claude/
-            /ci/
-            /templates/
             /pyproject.toml
+            /ci/requirements/
+            /templates/requirements/
             /requirements*.txt
-            /tests/requirements-mypy.txt
             /action.yml
+            /.claude/
+            /tests/requirements-mypy.txt
             /muninn.yml
             /zizmor.yml
 
       - name: Checkout (full tree)
-        if: ${{ github.event_name != 'pull_request' && inputs.scope != 'pr' }}
+        if: ${{ github.event_name != 'pull_request' && inputs.scope != 'pr' }}  # schedule: scope is empty -> full tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # the ignore comment leads the trailing comment (zizmor's documented form); the version follows as its explanation
       - name: Run Muninn
-        # zizmor: ignore[github_action_from_unverified_creator_used]
-        uses: skaldlab/muninn@5f87b274fb62aa28e350f13dd43e6f3ad69b4a46 # v0.4.0
+        uses: skaldlab/muninn@5f87b274fb62aa28e350f13dd43e6f3ad69b4a46 # zizmor: ignore[github_action_from_unverified_creator_used] v0.4.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fail-on: info
           format: sarif,comment
 
-      - name: Upload SARIF
-        if: always() && hashFiles('muninn.sarif') != ''
+      - name: Upload SARIF to code scanning
+        if: ${{ always() && hashFiles('muninn.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
         with:
           sarif_file: muninn.sarif
 
-      # #5499: a dispatch keeps the SARIF so a `scope: full` and a `scope: pr` run on one SHA can be diffed with
-      # `tests/tools/muninn_scope_diff.py`.
-      - name: Keep SARIF (dispatch)
+      # #5499: keep the SARIF of a manual run so a full and a pr run can be compared (tests/tools/muninn_scope_diff.py)
+      - name: Keep the SARIF (manual runs)
         if: ${{ always() && github.event_name == 'workflow_dispatch' && hashFiles('muninn.sarif') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true  # advisory record (#8424)

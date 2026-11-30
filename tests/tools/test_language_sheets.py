@@ -341,6 +341,22 @@ def test_keyword_bar_fills_the_gaps_with_decoy_tested_families_in_grey():
     assert "not measured" in ls.render_matrix_svg(["zz"], stats)
 
 
+def test_matrix_legend_texts_do_not_overlap():
+    # #9617: the explanatory line ran under the "Answer key bar" legend at the same y.
+    stats = {name: {} for name in ls.STATS}
+    svg = ls.render_matrix_svg(["zz"], stats)
+    spans: dict[str, list[tuple[float, float, str]]] = {}
+    for x, y, text in re.findall(r'<text x="([\d.]+)" y="(\d+)" font-size="10.5"[^>]*>([^<]+)</text>', svg):
+        spans.setdefault(y, []).append((float(x), float(x) + 5.8 * len(text), text))
+    assert spans
+    for items in spans.values():
+        items.sort()
+        for (_, end, a), (nxt, _, b) in zip(items, items[1:], strict=False):
+            assert end <= nxt, f"legend text {a!r} runs into {b!r}"
+        assert items[-1][1] <= ls.WIDTH
+    assert ls.LEGEND_NOTE in svg
+
+
 # ----------------------------------------------------------------------------- hover cards
 
 SVG_NS = "{http://www.w3.org/2000/svg}"

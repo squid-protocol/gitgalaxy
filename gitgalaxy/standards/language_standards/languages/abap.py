@@ -303,7 +303,7 @@ DEFINITION: dict[str, Any] = {
         # never fire since real function-module names always continue
         # with more word characters (ENQUEUE_FOO).
         "sync_locks": re.compile(r"\b(?:ENQUEUE_|DEQUEUE_)", re.I),
-        # 45. immutability_locks (Immutability Constraints) Immutability (constants).
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability (constants).
         "immutability_locks": re.compile(
             r"\b(CONSTANTS|READ-ONLY)\b", re.I
         ),  # #2772 C2: FINAL locks a class against subclassing, not data against mutation

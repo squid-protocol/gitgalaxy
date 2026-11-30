@@ -253,8 +253,8 @@ def compare_text(parser: Any, lang: str, text: str) -> tuple[int, int, int, list
     runs: list[tuple[int, int, str]] = []
     cur: tuple[int, str] | None = None
     for i, (m, t) in enumerate(zip(mask, ts, strict=True)):
-        if m == literal_shields.MASK_HOLE or text[i].isspace():
-            kind = None  # a hole delimiter, or whitespace: blanking it changes nothing a rule can see
+        if text[i].isspace():
+            kind = None  # whitespace: blanking it changes nothing a rule can see
         else:
             mine = m in (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
             if mine and t:

@@ -72,7 +72,7 @@ def test_an_entry_for_a_family_the_default_never_reaches_fails():
 def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
     assert se.STRING_MASK_EXEMPT_FAMILIES <= fdr.NON_DECOY_FAMILIES
     # #9640: the debt and dead-code families are masked even though they read the comment surface
-    assert not {"dead_code", "planned_debt", "fragile_debt"} & se.STRING_MASK_EXEMPT_FAMILIES
+    assert not {"dead_code", "planned_debt", "fragile_debt", "structural_boundaries"} & se.STRING_MASK_EXEMPT_FAMILIES
 
 
 @pytest.mark.parametrize("family", ["planned_debt", "fragile_debt"])
@@ -99,6 +99,19 @@ def test_a_debt_marker_inside_a_string_is_not_a_hit_but_one_in_a_comment_is(lang
 def test_commented_out_code_inside_a_string_is_not_dead_code(lang, string_src, comment_src):
     assert _hits(lang, "dead_code", string_src) == 0
     assert _hits(lang, "dead_code", comment_src) >= 1
+
+
+@pytest.mark.parametrize(
+    ("lang", "string_src", "code_src"),
+    [
+        ("python", 'x = "def f(): return 1 from a"\n', "def f():\n    return 1\n"),
+        ("javascript", 'const a = "return await import";\n', "function f() { return 1; }\n"),
+        ("c", 'const char *s = "return struct";\n', "int f() { return 1; }\n"),
+    ],
+)
+def test_a_structural_keyword_inside_a_string_is_not_a_boundary_hit(lang, string_src, code_src):
+    assert _hits(lang, "structural_boundaries", string_src) == 0
+    assert _hits(lang, "structural_boundaries", code_src) >= 1
 
 
 # (language, rule) -> a snippet whose only evidence is a literal; removing the entry must zero it

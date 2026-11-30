@@ -1332,7 +1332,7 @@
         "verification": 55.29
       },
       "file_count": 16,
-      "total_mass": 21067.62
+      "total_mass": 21059.72
     },
     "cpp/mlir": {
       "avg_exposures": {
@@ -1978,7 +1978,7 @@
         "verification": 16.98
       },
       "file_count": 30,
-      "total_mass": 2728.18
+      "total_mass": 2726.88
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {
@@ -2453,7 +2453,7 @@
         "verification": 68.9
       },
       "file_count": 7,
-      "total_mass": 2407.26
+      "total_mass": 2405.76
     },
     "go/kubernetes_kubectl_tls": {
       "avg_exposures": {
@@ -2548,7 +2548,7 @@
         "verification": 2.08
       },
       "file_count": 10,
-      "total_mass": 303.34
+      "total_mass": 302.34
     },
     "groovy/gradle": {
       "avg_exposures": {
@@ -2624,7 +2624,7 @@
         "verification": 4.9
       },
       "file_count": 30,
-      "total_mass": 399.2
+      "total_mass": 396.2
     },
     "groovy/gradle_sample_task_classes": {
       "avg_exposures": {
@@ -3897,7 +3897,7 @@
         "verification": 2.22
       },
       "file_count": 17,
-      "total_mass": 336.0
+      "total_mass": 332.2
     },
     "kotlin/spring_boot_kotlin": {
       "avg_exposures": {
@@ -4980,7 +4980,7 @@
         "verification": 50.57
       },
       "file_count": 8,
-      "total_mass": 14051.32
+      "total_mass": 14050.32
     },
     "plaintext": {
       "avg_exposures": {
@@ -5588,7 +5588,7 @@
         "verification": 0.0
       },
       "file_count": 205,
-      "total_mass": 9722.66
+      "total_mass": 9334.56
     },
     "python/homeassistant_anthropic": {
       "avg_exposures": {
@@ -6196,7 +6196,7 @@
         "verification": 36.34
       },
       "file_count": 9,
-      "total_mass": 2875.22
+      "total_mass": 2874.42
     },
     "rust/syn": {
       "avg_exposures": {
@@ -6386,7 +6386,7 @@
         "verification": 68.57
       },
       "file_count": 7,
-      "total_mass": 24838.42
+      "total_mass": 24834.12
     },
     "scheme/racket_scheme": {
       "avg_exposures": {
@@ -8495,7 +8495,7 @@
         "verification": 12.12
       },
       "file_count": 8,
-      "total_mass": 8724.88
+      "total_mass": 8723.38
     }
   }
 }

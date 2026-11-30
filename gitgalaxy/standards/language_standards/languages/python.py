@@ -535,9 +535,10 @@ DEFINITION: dict[str, Any] = {
             # stays quote-free (the family's string shield drops one that begins inside a literal). A
             # continuation cannot cross `:` or `->`, so a `x: A | B | C` annotation chain is not read as a
             # value expression; the cost is an operator after a `:` on the same line (slice bound, lambda
-            # body) counting only when it is the first one.
+            # body) counting only when it is the first one; a continuation `|` followed by a `,` or `=` default is a
+            # parameter type-union chain (`a: A | B | C,`), as in the line prefix.
             r"|(?:(?<=[<&|^~])|(?<=>>))(?:(?!->)[^\"'\n:])*?"
-            r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
+            r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)(?![\w.\[\], \t|]*(?:,|=(?!=))))"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(

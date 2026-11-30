@@ -9,14 +9,14 @@
     "Callbacks & Closures": "2.0% (1220)",
     "Compute Cores": "10.1% (6262)",
     "Defensive Guards": "8.5% (5259)",
-    "Encapsulated Accessors": "4.5% (2807)",
-    "Generic / Templated Code": "5.7% (3516)",
+    "Encapsulated Accessors": "4.5% (2808)",
+    "Generic / Templated Code": "5.7% (3515)",
     "I/O & Config Routines": "14.9% (9280)",
     "Interface Declarations": "16.0% (9974)",
-    "Many-Argument Workhorses": "6.4% (3968)",
+    "Many-Argument Workhorses": "6.4% (3967)",
     "Parameter Forwarders": "12.8% (7960)",
     "State Mutators": "8.5% (5272)",
-    "Stateful Encapsulated Methods": "4.1% (2570)",
+    "Stateful Encapsulated Methods": "4.1% (2571)",
     "Type Conversions": "3.0% (1893)"
   }
 }

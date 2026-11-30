@@ -413,3 +413,69 @@ def test_python_scientific_library_left_boundary(src: str):
 )
 def test_python_scientific_left_boundary_keeps_real_imports(src: str):
     assert _hits("scientific", src) >= 1
+
+
+# --- recall gaps (#9479): annotated declarations, nested-paren call arguments, placeholder /proc paths ---
+
+
+@pytest.mark.parametrize("src", ["_cache: dict = {}\n", "self._x: int = 1\n", "_n: Final[int] = 3\n"])
+def test_python_encapsulation_annotated_declaration_fires(src: str):
+    assert _hits("encapsulation", src) >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "__all__: list = []\n",
+        "self.__dict__: dict = {}\n",
+        "_x: int\n",
+        "x: int = self._y\n",
+        "obj._x: int = 1\n",
+        "self._x: int == 1\n",
+    ],
+)
+def test_python_encapsulation_annotated_decoys(src: str):
+    assert _hits("encapsulation", src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'requests.post(build_url("x"), json={"telemetry": p})\n',
+        "httpx.post(f(a), data=metrics)\n",
+        'urllib.request.urlopen(build("x"), timeout=audit)\n',
+    ],
+)
+def test_python_exfiltration_nested_parens_fire(src: str):
+    assert _hits("exfiltration_camouflage", src) >= 1
+
+
+@pytest.mark.parametrize("src", ['requests.post(build_url("x"), json=payload)\n', "requests.post(f(a), data=blog)\n"])
+def test_python_exfiltration_nested_parens_without_keyword(src: str):
+    assert _hits("exfiltration_camouflage", src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'open(f"/proc/{pid}/mem", "rb")\n',
+        'open("/proc/%d/mem" % pid)\n',
+        'open("/proc/{}/mem".format(pid))\n',
+        'open("/proc/" + pid + "/mem")\n',
+    ],
+)
+def test_python_memory_scraping_placeholder_paths_fire(src: str):
+    assert _hits("memory_scraping", src) >= 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'open(f"/proc/{pid}/cmdline")\n',
+        'open("/proc/%d/status" % pid)\n',
+        'open("/proc/" + pid + "/maps")\n',
+        'open(f"/proc/{pid}/memory")\n',
+    ],
+)
+def test_python_memory_scraping_placeholder_decoys(src: str):
+    assert _hits("memory_scraping", src) == 0

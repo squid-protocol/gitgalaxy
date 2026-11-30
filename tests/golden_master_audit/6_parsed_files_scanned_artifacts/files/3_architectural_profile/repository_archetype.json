@@ -3614,7 +3614,7 @@
       "python/fastapi/fastapi/requests.py": "file_cluster_2",
       "python/fastapi/fastapi/responses.py": "file_cluster_5",
       "python/fastapi/fastapi/routing.py": "file_cluster_5",
-      "python/fastapi/fastapi/sse.py": "file_cluster_12",
+      "python/fastapi/fastapi/sse.py": "file_cluster_5",
       "python/fastapi/fastapi/staticfiles.py": "file_cluster_2",
       "python/fastapi/fastapi/templating.py": "file_cluster_2",
       "python/fastapi/fastapi/testclient.py": "file_cluster_2",

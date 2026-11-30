@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.426,
-      "cpp/NVDA/braille.py": 7.781,
+      "cpp/NVDA/__init__.py": 7.431,
+      "cpp/NVDA/braille.py": 7.772,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": 7.68,
@@ -3614,7 +3614,7 @@
       "python/fastapi/fastapi/requests.py": 4.783,
       "python/fastapi/fastapi/responses.py": 7.042,
       "python/fastapi/fastapi/routing.py": 9.053,
-      "python/fastapi/fastapi/sse.py": 7.692,
+      "python/fastapi/fastapi/sse.py": 7.71,
       "python/fastapi/fastapi/staticfiles.py": 4.853,
       "python/fastapi/fastapi/templating.py": 4.853,
       "python/fastapi/fastapi/testclient.py": 4.853,
@@ -3854,7 +3854,7 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 7.208,
       "python/numpy/cfuncs.py": 9.873,
-      "python/numpy/core.py": 8.003,
+      "python/numpy/core.py": 8.004,
       "python/numpy/crackfortran.py": 9.595,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 11.436,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.723
     },
     "python/twisted": {
-      "python/twisted/defer.py": 6.363,
+      "python/twisted/defer.py": 6.366,
       "python/twisted/http.py": 6.956,
       "python/twisted/reflect.py": 7.376,
       "python/twisted/transport.py": 6.537

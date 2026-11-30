@@ -1202,7 +1202,7 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
       "cpp/NVDA/__init__.py": 0.228,
-      "cpp/NVDA/braille.py": 0.295,
+      "cpp/NVDA/braille.py": 0.35,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": -0.26,
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 0.306,
-      "python/twisted/http.py": 0.22,
+      "python/twisted/http.py": 0.253,
       "python/twisted/reflect.py": -0.404,
       "python/twisted/transport.py": 0.304
     },

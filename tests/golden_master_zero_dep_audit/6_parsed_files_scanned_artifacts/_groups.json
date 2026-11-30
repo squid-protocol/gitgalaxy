@@ -2842,7 +2842,7 @@
     },
     "cpp/NVDA": {
       "Average Risk Exposures": {
-        "API Exposure": "15.68%",
+        "API Exposure": "15.63%",
         "Cognitive Load Exposure": "35.68%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "5.36%",
@@ -10664,7 +10664,7 @@
     },
     "python/fastapi/fastapi": {
       "Average Risk Exposures": {
-        "API Exposure": "24.94%",
+        "API Exposure": "24.64%",
         "Cognitive Load Exposure": "12.88%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "18.7%",
@@ -10681,11 +10681,11 @@
       "Directory Group Magnitude": 3610.0,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "8.7%",
-        "file_cluster_12": "13.0%",
+        "file_cluster_12": "8.7%",
         "file_cluster_14": "4.3%",
         "file_cluster_17": "4.3%",
         "file_cluster_2": "30.4%",
-        "file_cluster_5": "34.8%",
+        "file_cluster_5": "39.1%",
         "file_cluster_8": "4.3%"
       },
       "File Count": 23,
@@ -11066,7 +11066,7 @@
     },
     "python/numpy": {
       "Average Risk Exposures": {
-        "API Exposure": "14.06%",
+        "API Exposure": "14.04%",
         "Cognitive Load Exposure": "38.68%",
         "Commented Logic Exposure": "0.81%",
         "Concurrency Exposure": "0.0%",
@@ -11282,7 +11282,7 @@
     },
     "python/twisted": {
       "Average Risk Exposures": {
-        "API Exposure": "15.77%",
+        "API Exposure": "15.62%",
         "Cognitive Load Exposure": "42.23%",
         "Commented Logic Exposure": "1.23%",
         "Concurrency Exposure": "0.0%",

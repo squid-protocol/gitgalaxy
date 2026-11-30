@@ -4255,7 +4255,7 @@
       "shell/curl/make_gnv_curl_install.sh": 0,
       "shell/curl/shellcheck-ci.sh": 0,
       "shell/curl/shellcheck.sh": 0,
-      "shell/curl/test.sh": 0,
+      "shell/curl/test.sh": 1,
       "shell/curl/typos.sh": 0
     },
     "shell/darwin-xnu": {
@@ -4375,7 +4375,7 @@
       "shell/kubernetes/common.sh": 1,
       "shell/kubernetes/config-common.sh": 0,
       "shell/kubernetes/config-default.sh": 0,
-      "shell/kubernetes/configure-helper.sh": 1,
+      "shell/kubernetes/configure-helper.sh": 2,
       "shell/kubernetes/e2e-cluster-size.sh": 0,
       "shell/kubernetes/etcd.sh": 3,
       "shell/kubernetes/gen-swagger-docs.sh": 0,
@@ -4383,7 +4383,7 @@
       "shell/kubernetes/generate.sh": 0,
       "shell/kubernetes/iks__config-default.sh": 0,
       "shell/kubernetes/kube-addons-main.sh": 0,
-      "shell/kubernetes/log-dump.sh": 0,
+      "shell/kubernetes/log-dump.sh": 1,
       "shell/kubernetes/node-helper.sh": 0,
       "shell/kubernetes/pre-existing__config-default.sh": 0,
       "shell/kubernetes/pre-existing__util.sh": 0,

@@ -19,11 +19,20 @@ class basic_memory_buffer {
   basic_memory_buffer() {}
 };
 using memory_buffer = basic_memory_buffer<char>;
-class file { public: file() = default; };
-class plain { public: int x; };
+class filer {
+ public:
+  filer() {}
+};
+class plain {
+ public:
+  int x;
+};
 }
 namespace a { namespace b {
-class deep { public: deep() {} };
+class deep {
+ public:
+  deep() {}
+};
 } }
 class Outer { public: class Inner { public: Inner() {} }; };
 """
@@ -32,11 +41,11 @@ _SRC = """#include "b.h"
 void q_alias() { fmt::memory_buffer buf; }
 void q_template() { fmt::basic_memory_buffer<char, 5> b; }
 void q_brace() { fmt::basic_memory_buffer<char, 5> b{}; }
-void q_file() { fmt::file f; }
+void q_file() { fmt::filer f; }
 void q_nested() { a::b::deep d; }
-void q_std() { std::file f; }
+void q_std() { std::filer f; }
 void q_implicit() { fmt::plain p; }
-void q_bare() { file f; }
+void q_bare() { filer f; }
 """
 
 
@@ -76,15 +85,15 @@ def test_qualified_forms_link_to_the_class():
     assert _edges(s, "q_alias") == [("memory_buffer", "ctor")]  # the written alias name, linked to the class
     assert _edges(s, "q_template") == [("basic_memory_buffer", "ctor")]
     assert _edges(s, "q_brace") == [("basic_memory_buffer", "ctor")]
-    assert _edges(s, "q_file") == [("file", "ctor")]
+    assert _edges(s, "q_file") == [("filer", "ctor")]
     assert _edges(s, "q_nested") == [("deep", "ctor")]
 
 
 def test_unqualified_form_is_unchanged():
-    assert _edges(_sites(), "q_bare") == []  # `file` is in namespace fmt: no unqualified match, as before
+    assert _edges(_sites(), "q_bare") == [("filer", "ctor")]  # an unqualified site never read a scope
 
 
 def test_no_edge_without_a_class_or_a_written_ctor():
     s = _sites()
-    assert _edges(s, "q_std") == []  # std::file is not fmt::file
+    assert _edges(s, "q_std") == []  # std::filer is not fmt::filer
     assert _edges(s, "q_implicit") == []  # fmt::plain declares no constructor

@@ -724,7 +724,7 @@ def _cpp_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
     if arg in _CPP_WIDE_STRINGS or param in _CPP_WIDE_STRING_NAMES:
         # #9328: a wide literal fits its own string class or character pointer, `void*`, and not a narrow one
         own = _CPP_WIDE_STRINGS.get(arg, frozenset())
-        if param in own or param == arg or (arg in _CPP_WIDE_STRINGS and param == "void*"):
+        if param in own or (arg in _CPP_WIDE_STRINGS and param == "void*"):
             return True
         if arg in _CPP_WIDE_STRINGS or arg == "char*":
             return (

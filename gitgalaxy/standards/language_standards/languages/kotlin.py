@@ -313,7 +313,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
-            r"@Composable|Modifier|\b(Column|Row|Box|Text|Image|Button|Scaffold|LazyColumn|LazyRow|Surface|remember|mutableStateOf|findViewById|View|Activity|Fragment)\b"
+            r"@Composable|\bModifier\b|\b(Column|Row|Box|Text|Image|Button|Scaffold|LazyColumn|LazyRow|Surface|remember|mutableStateOf|findViewById|View|Activity|Fragment)\b"
         ),
         # 17. closures (Closures / Anonymous Functions)
         # OPTIMIZED: Removed overlapping whitespace quantifiers to fix ReDoS.
@@ -382,7 +382,7 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and optimization hooks.
         "reflection_metaprogramming": re.compile(
-            r"::class|javaClass|@JvmOverloads|@JvmStatic|@JvmField|@JvmName|\b(inline|crossinline|noinline|invoke|context|tailrec)\b"
+            r"::class|\bjavaClass\b|@JvmOverloads|@JvmStatic|@JvmField|@JvmName|\b(inline|crossinline|noinline|invoke|context|tailrec)\b"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?", re.M),
@@ -507,7 +507,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*Listener)\s*[\(\{]"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|mockk|spyK|fake\("),
+        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmockk\b|\bspyK\b|\bfake\("),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Kotlin Specifics) ---
         # auth_middleware (#3004): Spring's method-security annotations, Ktor's
         # Authentication plugin install and authenticate route block (guarded

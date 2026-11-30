@@ -175,6 +175,19 @@ _FAMILY_CASES = {
         ],
         ["val m = xs.find { it > 1 }", "val ok = s.matches(p)", "val r = RegexUtils.compile(p)"],
     ),
+    # ident_boundary: a keyword embedded in an identifier is not the construct.
+    "reflection_metaprogramming": (
+        ["val c = obj.javaClass", "val k = Foo::class", "@JvmStatic fun f() {}"],
+        ["val my_javaClass_val = 1", "val javaClassName = 2"],
+    ),
+    "test_skip": (
+        ["val m = mockk<Repo>()", "val s = spyK(x)", "val f = fake(1)", "@Ignore fun t() {}"],
+        ["val my_mockk_val = 1", "val mockkCount = 2", "val my_spyK_val = 3"],
+    ),
+    "ui_framework": (
+        ["val m = Modifier.padding(1.dp)", "@Composable fun A() {}"],
+        ["val my_Modifier_val = 1", "val ModifierCount = 2"],
+    ),
 }
 
 

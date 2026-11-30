@@ -266,6 +266,9 @@ DEFINITION: dict[str, Any] = {
         # remotely that long. Post-fix scaling is linear (~2x/doubling).
         "generics": re.compile(
             r"\b(?:List|Dict|Set|Tuple|Optional|Union|Any|Callable|Sequence|Iterable)\[[^\]]{0,300}\]"
+            # PEP 695 declaration-site type-parameter lists (#9609).
+            r"|\b(?:def|class)[ \t]+\w+[ \t]*\[[^\]]{1,200}\]|^[ \t]*type[ \t]+\w+[ \t]*\[[^\]]{1,200}\][ \t]*=",
+            re.M,
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # QUADRATIC BLOWUP FIX: the 3 negated-class quantifiers were

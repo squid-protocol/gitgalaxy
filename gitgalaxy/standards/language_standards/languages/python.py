@@ -397,6 +397,9 @@ DEFINITION: dict[str, Any] = {
         # 20. generics (Generics / Type Parameters). No bare `->` alternative: a return arrow is not a type-parameter list (#9610).
         "generics": re.compile(
             r"\b(List|Dict|Set|Tuple|Optional|Union|TypeVar|Generic|Any|Callable|Mapping|Sequence|MutableSequence|Iterable|Iterator|Generator|AsyncIterable|AsyncIterator|AsyncGenerator|Awaitable|Coroutine|Collection|Container|Reversible|AbstractSet|MutableSet|MutableMapping|FrozenSet|Deque|DefaultDict|OrderedDict|Counter|ChainMap|KeysView|ValuesView|ItemsView|Type|ClassVar|Final|Literal|Annotated|Protocol|Concatenate|TypeGuard|ContextManager|AsyncContextManager)\b\[[^\]]*\]|\b(list|dict|set|tuple|type|frozenset)\[[^\]]*\]"
+            # PEP 695 declaration-site type-parameter lists: `def f[T]`, `class C[T]`, `type A[T] = ...` (#9609).
+            r"|\b(?:def|class)[ \t]+\w+[ \t]*\[[^\]]{1,200}\]|^[ \t]*type[ \t]+\w+[ \t]*\[[^\]]{1,200}\][ \t]*=",
+            re.M,
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Was `\.(?:map|filter|reduce|...)\s*\(` -- JavaScript's Array-method

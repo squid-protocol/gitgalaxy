@@ -64,9 +64,9 @@ def test_an_entry_naming_a_family_that_does_not_exist_fails():
 
 
 def test_an_entry_for_a_family_the_default_never_reaches_fails():
-    problems = se.allowlist_problems({"doc": "x"}, {("tcl", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
+    problems = se.allowlist_problems({"doc": "x"}, {("clist", "branch"): "x"}, set(sc.CONTRACTS), _known_rules())
     assert "family 'doc' is already exempt from the default" in problems
-    assert "rule tcl::branch: tcl is not a string-masked language" in problems
+    assert "rule clist::branch: clist is not a string-masked language" in problems
 
 
 def test_the_exempt_families_are_decoy_runner_non_code_stream_families():
@@ -162,8 +162,8 @@ def test_an_explicit_scope_filter_wins_over_the_default(monkeypatch):
 
 
 def test_a_language_without_a_verified_shield_keeps_no_default():
-    ex = StructuralExtractor("tcl", LANGUAGE_DEFINITIONS)
-    assert ex._effective_scope_filters("tcl", ex._rules_of(LANGUAGE_DEFINITIONS["tcl"])) == {}
+    ex = StructuralExtractor("clist", LANGUAGE_DEFINITIONS)
+    assert ex._effective_scope_filters("clist", ex._rules_of(LANGUAGE_DEFINITIONS["clist"])) == {}
 
 
 # --- the per-shield traps: the keyword is in a literal, so it does not count -------------------

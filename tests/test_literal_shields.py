@@ -587,7 +587,7 @@ def _branch_hits(lang: str, src: str) -> int:
 
 
 def test_the_batch_one_languages_are_the_ones_with_a_verified_shield() -> None:
-    assert set(_BRANCH) == set(se.LITERAL_SHIELD_LANGS)
+    assert set(_BRANCH) <= set(se.LITERAL_SHIELD_LANGS)
     assert se.LITERAL_SHIELD_LANGS <= se.STRING_MASKED_LANGS
     assert se.LITERAL_SHIELD_LANGS <= set(ls.SPECS)
 
@@ -634,9 +634,9 @@ def test_prism_keeps_a_nested_interpolation_and_a_regex_hole_as_code(lang: str) 
     assert "# real comment" in ref["comment_stream"]
 
 
-def test_nim_crystal_and_tcl_are_held_back() -> None:
-    """Specced and trapped, but not shipped: weak oracle (nim, crystal) / ambiguous braced words (tcl)."""
-    for lang in ("nim", "crystal", "tcl"):
+def test_easytrieve_and_clist_are_held_back() -> None:
+    """Specced and trapped, but not shipped: no real source file to hand-read (owner policy (a), 2026-11-30)."""
+    for lang in ("easytrieve", "clist"):
         assert lang in ls.SPECS
         assert lang not in se.LITERAL_SHIELD_LANGS
         assert lang not in se.STRING_MASKED_LANGS
@@ -774,6 +774,8 @@ _HOLE_CASES: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = {
         "heredoc": ('$x = @"\na $(Get-Date) b\n"@\n', ("$(Get-Date)",)),
     },
     "elixir": {"#{": ('x = "a #{File.read!(p)} b"\n', ("#{File.read!(p)}",))},
+    "crystal": {"#{": ('x = "a #{File.read(p)} b"\n', ("#{File.read(p)}",))},
+    "abap": {"{": ("lv = |a { lines( lt ) } b|.\n", ("{ lines( lt ) }",))},
     "fsharp": {"{": ('let x = $"a {File.ReadAllText p} b {{lit}}"\n', ("{File.ReadAllText p}",))},
     "hcl": {
         "hcl": ('x = "a ${file(p)} b %{ if c }d%{ endif } e"\n', ("${file(p)}", "%{ if c }", "%{ endif }")),
@@ -802,6 +804,8 @@ def test_every_hole_form_of_a_shipped_language_is_covered(lang: str) -> None:
     covered = set(_HOLE_CASES.get(lang, {}))
     # fsharp builds its strings in `f_fs_strings` (hole "{"), ruby/perl/shell/powershell heredocs have their own entry
     assert _hole_kinds(lang) - {"{"} <= covered or lang == "fsharp", lang
+    if "{" in _hole_kinds(lang):
+        assert "{" in covered or lang == "fsharp", lang
     if lang in ("ruby", "shell", "perl", "powershell"):
         assert "heredoc" in covered
 
@@ -893,7 +897,10 @@ def _mask_in(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize("lang", sorted(_ENGINE_B2))
 def test_batch_two_a_keyword_in_a_string_stops_counting_once_masked(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
     family, in_string, in_code = _ENGINE_B2[lang]
-    assert _family_hits(lang, family, in_string) >= 1  # today (not masked) the in-string keyword counts
+    with monkeypatch.context() as m:  # not masked: the in-string keyword counts
+        m.setattr(se, "STRING_MASKED_LANGS", se.STRING_MASKED_LANGS - {lang})
+        m.setattr(detector, "LITERAL_SHIELD_LANGS", detector.LITERAL_SHIELD_LANGS - {lang})
+        assert _family_hits(lang, family, in_string) >= 1
     _mask_in(lang, monkeypatch)
     assert _family_hits(lang, family, in_string) == 0
     assert _family_hits(lang, family, in_code) >= 1
@@ -971,9 +978,45 @@ def test_hlasm_a_continued_remark_or_string_is_blanked_by_the_shield(
     kind: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     src = _HLASM_CONTINUED[kind]
-    assert _family_hits("hlasm", "debug_prints", src) == 1  # not masked: `WTO` in column 16 reads as an operation
+    with monkeypatch.context() as m:  # not masked: `WTO` in column 16 reads as an operation
+        m.setattr(se, "STRING_MASKED_LANGS", se.STRING_MASKED_LANGS - {"hlasm"})
+        m.setattr(detector, "LITERAL_SHIELD_LANGS", detector.LITERAL_SHIELD_LANGS - {"hlasm"})
+        assert _family_hits("hlasm", "debug_prints", src) == 1
     _mask_in("hlasm", monkeypatch)
     assert _family_hits("hlasm", "debug_prints", src) == 0
     assert _family_hits("hlasm", "debug_prints", "         WTO   'HELLO'\n") == 1
     monkeypatch.setattr(ls, "shield_literals", lambda c, _lang: c)  # the blank-nothing mutant
     assert _family_hits("hlasm", "debug_prints", src) == 1
+
+
+# --- batch 2 members whose engine check is not above: (family, a keyword of it inside a string, the same construct as code) ---
+_ENGINE_REST: dict[str, tuple[str, str, str]] = {
+    "cobol": ("branch", "       MOVE 'IF X THEN Y' TO A.\n", "       IF A = B\n           MOVE 1 TO C\n       END-IF.\n"),
+    "fortran": ("branch", "s = 'if (x) then'\n", "if (x) then\n  y = 1\nend if\n"),
+    "ada": ("branch", 'S : String := "if X then Y";\n', "if X then\n   Y;\nend if;\n"),
+    "hcl": ("branch", 'x = "a if b"\ny = "c ? d : e"\n', "x = a ? b : c\n"),
+    "css": ("branch", 'a { content: "@media screen and (min-width: 1px)"; }\n', "@media screen and (min-width: 1px) { a { color: red; } }\n"),
+    "yaml": ("branch", "a: 'if: x'\nb: \"if x\"\n", "if: x\n"),
+    "dockerfile": ("branch", "RUN echo 'if [ x ]; then y; fi'\n", "RUN if [ x ]; then y; fi\n"),
+    "makefile": ("io", 'all:\n\techo "cat /etc/passwd > out.txt"\n', "all:\n\tcat /etc/passwd > out.txt\n"),
+    "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("lang", sorted(_ENGINE_REST))
+def test_batch_two_shield_in_the_engine_rest(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    family, in_string, in_code = _ENGINE_REST[lang]
+    assert lang in se.LITERAL_SHIELD_LANGS
+    assert _family_hits(lang, family, in_string) == 0
+    assert _family_hits(lang, family, in_code) >= 1
+    monkeypatch.setattr(ls, "shield_literals", lambda c, _lang: c)  # the blank-nothing mutant
+    assert _family_hits(lang, family, in_string) >= 1
+
+
+def test_every_shielded_language_has_an_engine_check() -> None:
+    """A member of `LITERAL_SHIELD_LANGS` with no in-the-engine check could ship a shield the engine never calls. nix is the
+    exception: its only rule is `calls_out`, which the default never reaches (traps and the oracle pin its shield)."""
+    checked = (
+        set(_BRANCH) | set(_BRANCH_HELDBACK) | set(_BRANCH_BATCH2) | set(_ENGINE_B2) | set(_ENGINE_REST) | {"hlasm", "nix"}
+    )
+    assert set(se.LITERAL_SHIELD_LANGS) <= checked, sorted(set(se.LITERAL_SHIELD_LANGS) - checked)

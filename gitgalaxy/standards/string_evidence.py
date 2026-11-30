@@ -53,13 +53,18 @@ STRING_MASK_EXEMPT_PREFIXES: tuple[str, ...] = ("sec_",)
 # flip, one build per file segment). A language is added here only with that evidence.
 LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
     {
+        # batch 1 (2026-11-29)
         "elixir", "erlang", "fsharp", "haskell", "julia", "lua", "matlab", "ocaml",
         "perl", "powershell", "r", "ruby", "scheme", "shell",
+        # batch 2 (2026-11-30), tree-sitter agreement
+        "ada", "cobol", "css", "fortran", "hcl", "yaml",
+        # batch 2, no usable tree-sitter oracle (owner 2026-11-30, policy (a): traps + a 30-literal hand read)
+        "abap", "acs", "assembly", "crystal", "db2_sql", "dockerfile", "hlasm", "livecode", "makefile", "nim", "nix",
+        "pli", "postgresql", "rexx", "sqlite", "tcl", "yacc", "zscript",
     }
 )  # fmt: skip
-# HELD BACK (owner 2026-11-29; their specs and traps stay in `core/literal_shields.py`): nim and crystal, because
-# tree-sitter fails on 25 of 30 and 18 of 30 corpus files so the oracle is weak; tcl, because a braced word is code or
-# data and a lexer can not tell which. See docs/agents/literal-shield-validation.md.
+# HELD BACK (specs and traps stay in `core/literal_shields.py`): easytrieve and clist, because there is no real source
+# file we may read for the 30-literal hand read (owner policy (a), 2026-11-30). See docs/agents/literal-shield-validation.md.
 
 # The languages whose literal shield is verified for a family-wide default: the brace-sliced
 # languages (`_build_brace_safe_stream` knows their string, char, raw and template syntax), python
@@ -68,7 +73,7 @@ LITERAL_SHIELD_LANGS: frozenset[str] = frozenset(
 # `'Length` or a shell `#` as a literal, so it cannot be a default there.
 _BRACE_AND_PYTHON_LANGS: frozenset[str] = frozenset(
     {
-        "python",
+        "python", "embedded_python",
         "apex", "c", "cpp", "csharp", "dart", "go", "groovy", "java", "javascript", "kotlin",
         "objective-c", "php", "rust", "scala", "solidity", "swift", "typescript", "zig",
     }

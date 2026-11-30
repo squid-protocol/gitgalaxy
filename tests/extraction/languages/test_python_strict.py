@@ -38,6 +38,8 @@ _PY_SIMPLE_CASES = [
     ("io", "sys.stdin.read()", "sys.argv[0]"),
     ("io", "return input('name? ')", "user_input = 1"),  # #9621
     ("state_mutation", "x = 1", "foo(x=1)"),  # #2817: plain reassignment counts; kwarg does not
+    ("state_mutation", "self.n = 1", "return self.value == by"),  # #9598
+    ("state_mutation", "cls.n = 1", "return cls.n==by"),  # #9598
     ("dead_code", "# def old_unused_function():", "# just a note"),
     ("doc", '"""A module docstring."""', '"a regular string"'),
     ("concurrency", "async def f():\n    await g()", "def f(): g()"),

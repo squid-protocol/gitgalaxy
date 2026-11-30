@@ -1201,11 +1201,11 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 524,
+      "cpp/NVDA/__init__.py": 500,
       "cpp/NVDA/braille.py": 677,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 78,
+      "cpp/NVDA/core.py": 73,
       "cpp/NVDA/ensureuv.ps1": 11,
       "cpp/NVDA/espeak.py": 77,
       "cpp/NVDA/inProcess.cpp": 14,
@@ -1614,7 +1614,7 @@
       "embedded_python/meow_turtle/sensors.py": 118,
       "embedded_python/meow_turtle/tester.py": 15,
       "embedded_python/meow_turtle/tsl2591.py": 29,
-      "embedded_python/meow_turtle/vibration_driver.py": 15
+      "embedded_python/meow_turtle/vibration_driver.py": 14
     },
     "erlang": {
       "erlang/SOURCES.md": 0
@@ -1696,7 +1696,7 @@
       "fortran/wrf/regtest_hwrf.csh": 0,
       "fortran/wrf/regtest_nmmnest.csh": 0,
       "fortran/wrf/run_convert_e2c.ksh": 0,
-      "fortran/wrf/sourcetree.py": 76,
+      "fortran/wrf/sourcetree.py": 75,
       "fortran/wrf/wrf_timeseries.F": 359
     },
     "fortran/wrf_physics": {
@@ -3565,8 +3565,8 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 90,
-      "python/airflow/s3.py": 208,
+      "python/airflow/dag.py": 84,
+      "python/airflow/s3.py": 207,
       "python/airflow/scheduler_job_runner.py": 327
     },
     "python/airflow_ai_providers": {
@@ -3585,8 +3585,8 @@
       "python/cython/CodeGeneration.py": 2,
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
-      "python/cython/MemoryView.pyx": 202,
-      "python/cython/Nodes.py": 2012
+      "python/cython/MemoryView.pyx": 200,
+      "python/cython/Nodes.py": 1981
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 8,
@@ -3698,7 +3698,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 4,
       "python/fastapi/tests/test_json_type.py": 7,
       "python/fastapi/tests/test_jsonable_encoder.py": 42,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 6,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 5,
       "python/fastapi/tests/test_local_docs.py": 22,
       "python/fastapi/tests/test_multi_body_errors.py": 6,
       "python/fastapi/tests/test_multi_query_errors.py": 5,
@@ -3854,7 +3854,7 @@
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 236,
       "python/numpy/cfuncs.py": 161,
-      "python/numpy/core.py": 1023,
+      "python/numpy/core.py": 1019,
       "python/numpy/crackfortran.py": 1188,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 100,
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_umath_doc.py": 12,
       "python/numpy/lapack_litemodule.c": 9,
       "python/numpy/numpy_api.py": 12,
-      "python/numpy/symbolic.py": 283,
+      "python/numpy/symbolic.py": 282,
       "python/numpy/testutils.py": 27,
       "python/numpy/ufunc_docstrings.py": 6,
       "python/numpy/verify_c_api_version.py": 8
@@ -3896,10 +3896,10 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 22
     },
     "python/twisted": {
-      "python/twisted/defer.py": 194,
-      "python/twisted/http.py": 387,
+      "python/twisted/defer.py": 193,
+      "python/twisted/http.py": 381,
       "python/twisted/reflect.py": 50,
-      "python/twisted/transport.py": 314
+      "python/twisted/transport.py": 311
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 6,

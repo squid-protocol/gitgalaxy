@@ -171,3 +171,11 @@ def test_the_hub_column_and_panel_render(tmp_path):
     svg = gcc.render_svg(data, languages, hubs=hubs)
     assert "Hub agreement" in svg and "hubs 2 of 3 languages" in svg and ">overlap@10<" in svg
     assert "Hub agreement" not in gcc.render_svg(data, languages)  # without hubs the chart is as before
+
+
+def test_no_committed_validated_number_exceeds_100():
+    """#9616: a stale ledger count once pushed tcl to 121% and solidity to 106%."""
+    for panel, cells in (("imports", gcc.import_cells()), ("calls", gcc.call_cells())):
+        for lang, c in cells.items():
+            for name, v in (("precision", c.precision), ("recall", c.recall)):
+                assert v is None or 0 <= v <= 100, f"{panel} {lang} validated {name} {v}"

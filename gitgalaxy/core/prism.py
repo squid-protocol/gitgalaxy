@@ -998,8 +998,11 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             # `%r{^https?://#{DOMAIN}/}o` / `%Q{...}` literal cut the line there,
             # stranded the literal's tail, and left a following `"` unbalanced -- a
             # multi-line "string" that hid every `end` below it (brew's
-            # download_strategy.rb `fetch` ran 239 lines).
-            if token == "#" and lang_id == "ruby":  # noqa: S105
+            # download_strategy.rb `fetch` ran 239 lines). Crystal and elixir share ruby's `#{}`
+            # interpolation: a nested `"#{a}"` inside a hole, or a `#{}` inside a `/regex/` or `~r//`,
+            # cut the line the same way (crystal http/client.cr `"Basic #{enc("#{u}:#{p}")}"` left an
+            # open hole that blanked the next 51 lines under the literal shield, literal-shields batch 2).
+            if token == "#" and lang_id in ("ruby", "crystal", "elixir"):  # noqa: S105
                 alternatives.append(r"#(?!\{)")
                 continue
 

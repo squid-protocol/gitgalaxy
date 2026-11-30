@@ -192,6 +192,9 @@ LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
     "cobol": (".cbl", ".CBL", ".cob", ".cpy", ".CPY"), "fortran": (".f90", ".F", ".f", ".F90", ".for"), "ada": (".adb", ".ads"),
     "livecode": (".livecodescript", ".lcb", ".lc", ".livecode"),
     "sqlite": (".sql",), "postgresql": (".sql",), "db2_sql": (".sql", ".ddl"),
+    # batch 2, no tree-sitter grammar (owner 2026-11-30: traps + 30 hand-read literals, `literal_shield_sample.py`); `--ab` only.
+    # zscript / acs have no language-crucible dir: pass `--root` at a tree holding `zscript/` and `acs/` (GZDoom wadsrc .zs files).
+    "yacc": (".y", ".l"), "zscript": (".zs",), "acs": (".acs",),
 }  # fmt: skip
 
 
@@ -542,8 +545,7 @@ def decoy(lang: str, baseline_copy: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    # every language with corpus suffixes: `--ab` / `--decoy` also run for a language tree-sitter has no grammar for
-    ap.add_argument("--lang", nargs="+", default=sorted(TS), choices=sorted(LANG_SUFFIXES))
+    ap.add_argument("--lang", nargs="+", default=sorted(TS), choices=sorted(set(TS) | set(LANG_SUFFIXES)))
     ap.add_argument("--root", type=Path)
     ap.add_argument("--stream", choices=("raw", "code"), default="raw")
     ap.add_argument("--limit", type=int)
@@ -568,6 +570,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{lang}: files={r['files']} dropped_real={r['dropped_real']} dropped_mutant={r['dropped_mutant']} added_real={r['added_real']}",
                 flush=True,
             )
+        elif lang not in TS:
+            print(
+                f"{lang}: no tree-sitter grammar; use --ab, or tests/tools/literal_shield_sample.py for the hand-read",
+                flush=True,
+            )
+            continue
         else:
             r = agreement(lang, root, args.stream, args.limit)
             print(

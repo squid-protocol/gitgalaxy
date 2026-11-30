@@ -367,7 +367,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             r"\b(?:Lock|RLock|Semaphore|Event|Condition|allocate_lock)[ \t]*\("
         ),  # #8863: the constructor call, not the word in a log line
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

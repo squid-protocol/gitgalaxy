@@ -53,6 +53,8 @@ jobs:
       issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # #6278: no workflow-level `paths-ignore: docs/**` (it also skipped the tests that read docs); this step skips the
       # three gates when the PR changes only docs / agent config that hold no code or manifest (tests/tools/audit_skip_plan.py).

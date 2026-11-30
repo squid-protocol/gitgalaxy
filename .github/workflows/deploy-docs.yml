@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Allows you to manually trigger the build from the GitHub UI
 
 permissions:
-  contents: write
+  contents: read  # the deploy job grants itself contents: write to push the site
 
 concurrency:
   # One run per workflow per PR (or per ref outside a PR). Without this, a PR

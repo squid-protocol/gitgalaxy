@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "github-actions"
     groups:
@@ -19,6 +21,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "python"
 
@@ -29,6 +33,8 @@ updates:
     directory: "/ci/requirements"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "python"
     groups:

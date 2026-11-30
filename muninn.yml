@@ -1,0 +1,97 @@
+# Muninn configuration (read by .github/workflows/muninn.yml).
+version: 1
+
+# Any finding fails the scan.
+fail-on: info
+
+scanners:
+  gitleaks:
+    enabled: true
+  zizmor:
+    enabled: true
+  actionlint:
+    enabled: true
+  poutine:
+    enabled: true
+  semgrep:
+    enabled: true
+    rulesets:
+      - p/security-audit
+      - p/secrets
+  osv-scanner:
+    enabled: true
+  trivy:
+    enabled: true
+    ignore-unfixed: true  # skip vulnerabilities that have no fixed release yet
+  checkov:
+    enabled: true
+
+suppressions:
+  - id: tests/
+    reason: >-
+      The test suite carries deliberately malicious and vulnerable samples (tests/fixtures/ among them) so the
+      engine's own security scanners can be validated against them.
+    expires: ""
+
+  - id: .test_durations
+    rule-id: private-key
+    reason: >-
+      Test-timing data keyed by test id; a few test ids contain PEM header text. No key material is present.
+    expires: ""
+
+  - id: tests/core_engine/test_licensing.py
+    rule-id: generic-api-key
+    reason: Mock license keys used by the licensing tests.
+    expires: ""
+
+  - id: tests/security_auditing/test_security_lens.py
+    rule-id: generic-api-key
+    reason: Sample malicious code that the security lens is tested against.
+    expires: ""
+
+  - id: mkdocs.yml
+    rule-id: generic-api-key
+    reason: False positive on the navigation label "API Exposure".
+    expires: ""
+
+  - id: .github/workflows/publish.yml
+    tool: zizmor
+    rule-id: zizmor/cache-poisoning
+    reason: >-
+      The tag-triggered PyPI publish workflow uses no dependency cache; zizmor flags it regardless (also ignored in
+      zizmor.yml).
+    expires: ""
+
+  - id: muninn.json
+    reason: The scanner's own output file.
+    expires: ""
+
+  - id: muninn.sarif
+    reason: The scanner's own output file.
+    expires: ""
+
+  - id: .github/workflows/muninn.yml
+    rule-id: github_action_from_unverified_creator_used
+    reason: The Muninn action's Marketplace publisher is not a verified creator.
+    expires: ""
+
+  - id: .github/workflows/gitgalaxy.yml
+    tool: zizmor
+    rule-id: zizmor/artipacked
+    reason: >-
+      The architectural-report job must keep its checkout credentials to push the generated docs to main.
+    expires: ""
+
+  - id: .github/workflows/
+    tool: poutine
+    rule-id: untrusted-checkout
+    reason: >-
+      Several workflows intentionally check out with write credentials to commit generated docs and state.
+    expires: ""
+
+  - id: docs/language_status/dockerfile.md
+    tool: checkov
+    reason: >-
+      A Markdown coverage page with no code blocks. checkov's Dockerfile checks (CKV_DOCKER_2, CKV_DOCKER_3,
+      CKV_DOCKER_7) pick it up only because the filename contains "dockerfile", then read the prose as instructions.
+    expires: ""

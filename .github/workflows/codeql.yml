@@ -18,6 +18,9 @@ on:
   schedule:
     - cron: '0 12 * * *'  # daily: a weekly scan let alerts land in batches, days after the PR that added them
 
+permissions:
+  contents: read
+
 concurrency:
   # One run per workflow per PR (or per ref outside a PR). Without this, a PR
   # that picks up several labels in one `gh pr create` starts a separate,
@@ -49,6 +52,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Initialize CodeQL
         env:

@@ -36,6 +36,9 @@ dist/
 .coverage
 htmlcov/
 .mypy_cache/
+# Muninn security-scan output (.github/workflows/muninn.yml)
+muninn.json
+muninn.sarif
 
 # LOGS & DATABASES
 *.log

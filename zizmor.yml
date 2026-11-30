@@ -1,0 +1,6 @@
+# zizmor configuration (also read through Muninn).
+rules:
+  cache-poisoning:
+    ignore:
+      # The tag-triggered PyPI publish workflow uses no dependency cache.
+      - publish.yml

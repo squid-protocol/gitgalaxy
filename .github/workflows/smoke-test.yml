@@ -17,6 +17,9 @@ on:
     - cron: "23 4 * * *"  # nightly
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   # One run per workflow per PR (or per ref outside a PR). Without this, a PR
   # that picks up several labels in one `gh pr create` starts a separate,
@@ -66,6 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       pull-requests: read
       issues: read
     outputs:
@@ -77,6 +81,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 1
 
       # #6278 item 5: the newest nightly's coverage map (engine-coverage-map.yml); a miss plans without it (engine edits run full)
@@ -138,6 +143,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: write  # the Defer step cancels this run (2026-11-03 hourly cadence)
       pull-requests: read
     outputs:
@@ -148,6 +154,7 @@ jobs:
       - name: Checkout the gate script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: tests/tools/skip_tested_tree.py
           sparse-checkout-cone-mode: false
 
@@ -197,6 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: read  # the queued PR jobs (ci_layout.py --print-waiting)
     env:
       SUITE_MODE: ${{ needs.suite-plan.outputs.mode }}
@@ -209,6 +217,7 @@ jobs:
       - name: Check out the planner
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: |
             tests/tools/suite_shard_plan.py
             tests/tools/ci_shard_plan.py
@@ -269,6 +278,7 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # #5882: one commit. The sweep plan reads the PR's file list from the API, not a git diff. (The old
           # `event == 'pull_request' && 0 || 1` was always 1, as 0 is falsy: the plan could not diff and ran the sweeps.)
           fetch-depth: 1
@@ -463,6 +473,8 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #
@@ -499,6 +511,8 @@ jobs:
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download the parts' durations
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -533,10 +547,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       issues: write
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download the parts' test times
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

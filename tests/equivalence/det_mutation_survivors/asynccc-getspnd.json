@@ -12,13 +12,222 @@
  "case": "asynccc-getspnd",
  "survivors": [
   {
-   "id": "30428ca163",
-   "op": "NEG",
-   "line": 68,
-   "before": "if (CicsTask.undefinableFile(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name))) {",
-   "verdict": "unreachable",
-   "reason": "GetspndService.java line 68: the guard of the private store(String) helper, which has no caller in GetspndService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+   "id": "0bba9bac3d",
+   "op": "LIT",
+   "line": 33,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "219c5d96d6",
+   "op": "LIT",
+   "line": 35,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "37c8c5576a",
+   "op": "CON",
+   "line": 125,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3a4ac28ee0",
+   "op": "DEL",
+   "line": 125,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "a0ce1689de",
+   "op": "DEL",
+   "line": 127,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "ddc42d15c3",
+   "op": "CON",
+   "line": 127,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5dab3b1cc8",
+   "op": "CON",
+   "line": 129,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "853fbfabbb",
+   "op": "DEL",
+   "line": 129,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5d9c8c31ed",
+   "op": "CON",
+   "line": 131,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d8b258d604",
+   "op": "DEL",
+   "line": 131,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "145f346572",
+   "op": "CON",
+   "line": 133,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7f7a6dd992",
+   "op": "DEL",
+   "line": 133,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3c2c9639fe",
+   "op": "DEL",
+   "line": 135,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "55b648c8ce",
+   "op": "CON",
+   "line": 135,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "024b02ebc5",
+   "op": "DEL",
+   "line": 137,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c2ef927e51",
+   "op": "CON",
+   "line": 137,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b34678a0b5",
+   "op": "DEL",
+   "line": 140,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "case-gap",
+   "reason": "GetspndService.java line 140: the deleted assignment sits under `task.linkArea() != null`, which needs an entry with a COMMAREA; the case has commarea null and no named commarea fields, so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
+  },
+  {
+   "id": "964109b753",
+   "op": "DEL",
+   "line": 149,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "case-gap",
+   "reason": "GetspndService.java line 149: caBack.run() copies the COMMAREA back to the caller after the program ends; the case has commarea null and the harness cannot express an entry with an area (no named commarea fields), so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
   },
   {
    "id": "0876cd1329",
@@ -50,75 +259,82 @@
    ]
   },
   {
-   "id": "77473f2a5d",
-   "op": "DEL",
-   "line": 175,
-   "before": "calen = cx(task, task.linkArea().length);",
-   "after": "/* calen = cx(task, task.linkArea().length); */",
-   "verdict": "unreachable",
-   "reason": "GetspndService.java line 175: the assignment sits under `calen == 0 && task.linkArea() != null`, and task.linkArea() is null for every task of this estate (no program in the corpus names COMMAREA; CSSTATUS's LINK GETPOL / LINK GETSPND carry none; the other tasks start by RUN TRANSID), so the deleted statement never runs and EIBCALEN, its only target, is read by no program of the estate",
+   "id": "19975ff13b",
+   "op": "LIT",
+   "line": 239,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"XELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "GetspndService.java line 239: the `what` text of delayOrInvreq() is read only to build the refusal for a DELAY that is not a length of time; this DELAY is FOR SECONDS with the literal 2, in range, so the text is never used. Attacked with DELAY EXPIRED and INVREQ RESP2 22 faults: survived",
    "tried": [
-    "attack-a-account-0001",
-    "attack-a-delay-then-return",
-    "attack-a-terminal-0001",
-    "attack-b-delay-invreq",
-    "attack-b-delay-invreq-2",
-    "attack-b-send-text-invreq"
+    "delay-expired",
+    "delay-invreq-22"
    ]
   },
   {
-   "id": "0d8a30cf46",
-   "op": "NEG",
-   "line": 271,
-   "before": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (!(planned1[0] == 0)) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetspndService.java line 271: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "1dfc0b5cd6",
+   "id": "28024f1bfb",
    "op": "CON",
-   "line": 271,
-   "before": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[0] == 1) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetspndService.java line 271: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
+   "line": 239,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "after": "if (planned1[0] == 1) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "verdict": "harness-gap",
+   "reason": "GetspndService.java line 239: `planned1[0] == 1` instead of `== 0` stops the DELAY from running on a normal answer; a DELAY moves the task clock (X4), which a parent that LINKs or RUNs this program can read through child completion time, and the proof does not compare the clock. DELAY EXPIRED and INVREQ RESP2 22 faults did not separate it",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
   },
   {
-   "id": "5bc0f4de40",
+   "id": "3c0b2da8f7",
    "op": "CON",
-   "line": 271,
-   "before": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetspndService.java line 271: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
+   "line": 239,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "verdict": "harness-gap",
+   "reason": "GetspndService.java line 239: the DELAY runs 3 seconds instead of 2: the length only moves the task clock (X4), which a parent LINKing or RUNning this program can read, and the proof does not compare it. DELAY EXPIRED and INVREQ RESP2 22 faults did not separate it",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
   },
   {
-   "id": "858377d742",
-   "op": "ROR",
-   "line": 271,
-   "before": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[0] != 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetspndService.java line 271: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "8d9430c01c",
+   "id": "91adf345db",
    "op": "CON",
-   "line": 271,
-   "before": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[1] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "planned1[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
+   "line": 239,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
+   "verdict": "case-gap",
+   "reason": "GetspndService.java line 239: the range argument of delayOrInvreq() is 3 instead of 2 seconds; the DELAY's literal 2 passes either range, and an input that tells them apart needs a DELAY the program does not issue, so no input of this case separates it; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
   },
   {
-   "id": "b878f46d5b",
-   "op": "LIT",
-   "line": 271,
-   "before": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
-   "after": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), \"XELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetspndService.java line 271: the `what` text of delay() is read only to build the refusal for a DELAY that is not a length of time; this DELAY is FOR SECONDS with a literal in range, so the text is never used"
+   "id": "a01fd3d224",
+   "op": "CON",
+   "line": 239,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "after": "if (planned1[1] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(2), null), CicsTask.delayRange(null, null, null, Long.valueOf(2), null), \"DELAY out of range\");",
+   "verdict": "harness-gap",
+   "reason": "GetspndService.java line 239: `planned1[1] == 0` instead of `planned1[0] == 0`: differs when RESP2 is 0 with a nonzero RESP (EXPIRED) and the DELAY then runs; the run only moves the task clock (X4), which the proof does not compare. The DELAY EXPIRED fault reached it and survived",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
+  },
+  {
+   "id": "d0a87b11ac",
+   "op": "DEL",
+   "line": 247,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "case-gap",
+   "reason": "GetspndService.java line 247: caBack.run() copies the COMMAREA back to the caller after the program ends; the case has commarea null and the harness cannot express an entry with an area (no named commarea fields), so an input that enters with one is missing; DELAY EXPIRED and INVREQ RESP2 22 faults survived",
+   "tried": [
+    "delay-expired",
+    "delay-invreq-22"
+   ]
   },
   {
    "id": "89626a94bb",

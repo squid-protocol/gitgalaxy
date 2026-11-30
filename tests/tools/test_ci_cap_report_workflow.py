@@ -26,6 +26,7 @@ def test_the_report_runs_both_tools_and_stays_red_when_either_finds_a_tight_cap(
     assert "tests/tools/ci_cap_headroom.py" in runs and "tests/tools/gate_leg_margin.py" in runs
     tools = [s for s in steps if "ci_cap_headroom" in str(s.get("run")) or "gate_leg_margin" in str(s.get("run"))]
     assert all(s.get("continue-on-error") for s in tools), "one tool's finding must not hide the other's"
+    assert "--replan" in next(s for s in steps if s.get("id") == "gate")["run"], "#9660: pre-floor runs are replanned"
     last = steps[-1]
     assert "steps.literal.outcome" in last["if"] and "steps.gate.outcome" in last["if"] and "exit 1" in last["run"]
 

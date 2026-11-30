@@ -101,3 +101,23 @@ def test_a_step_cut_at_its_cap_is_an_observation_and_unmeasured_runs_do_not_coun
     monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]] * 3 + [[early]] * 2)
     assert glm.main(["--runs", "5"]) == 1
     assert "UNCONFIRMED: 3 of 5 scheduled runs measured (5 sampled)" in capsys.readouterr().out
+
+
+def test_replan_judges_a_pre_epoch_run_against_the_cap_the_planner_writes_today():
+    """#9660: ubuntu 3.11 part 2 ran 18.1 min under a 21 min cap before the planner floored its caps."""
+    old = _job(UBU, 18.1)  # completed 2026-11-21, before PLAN_FLOOR_EPOCH
+    assert glm.tight(glm.margins([[old]], ""), 3) == [("ubuntu-latest", "3.11", 1)]
+    rows = glm.margins([[old]], "", replan=True)
+    assert glm.tight(rows, 3) == []
+    assert rows[("ubuntu-latest", "3.11", 1)][0] == 23  # ceil(18.1 + 3 + 1)
+
+
+def test_replan_keeps_the_recorded_cap_of_a_post_epoch_run():
+    job = _job(UBU, 18.1)
+    job["completed_at"] = "2026-12-01T00:30:00Z"
+    assert glm.tight(glm.margins([[job]], "", replan=True), 3) == [("ubuntu-latest", "3.11", 1)]
+
+
+def test_replan_cannot_lift_a_cap_past_the_ceiling():
+    job = _job("full-suite-matrix (windows-latest, 3.12, 1, 3, true, 33, 30)", 31)
+    assert glm.tight(glm.margins([[job]], "", replan=True), 3) == [("windows-latest", "3.12", 1)]

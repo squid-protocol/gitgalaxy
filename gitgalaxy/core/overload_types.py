@@ -345,10 +345,27 @@ def _closes_at_end(text: str, open_at: int) -> bool:
     return False
 
 
+_CPP_WIDE_PREFIX = {"L": "wchar_t*", "u": "char16_t*", "U": "char32_t*"}
+# #9328: the string classes (normalized, template arguments dropped) that hold each wide character type
+_CPP_WIDE_STRINGS = {
+    "wchar_t*": frozenset({"wformat_string", "wstring_view", "wstring"}),
+    "char16_t*": frozenset({"u16string_view", "u16string"}),
+    "char32_t*": frozenset({"u32string_view", "u32string"}),
+}
+_CPP_CAST = re.compile(
+    r"(?:static|reinterpret|const)_cast[ \t]*<(?P<t>[^<>()]{1,120}(?:<[^<>]{0,100}>)?[^<>()]{0,40})>[ \t]*\("
+)
+_CPP_MOVE = re.compile(r"(?:std::)?(?:move|forward(?:<[^<>()]{0,100}>)?)[ \t]*\([ \t]*(?P<n>" + _IDENT + r")[ \t]*\)\Z")
+_CPP_ADDR = re.compile(r"&[ \t]*(?P<n>" + _IDENT + r")\Z")
+
+
 def _literal(a: str, lang: str) -> str | None:
     """The type of a literal, "" for one this scan does not type, None when `a` is no literal."""
     if lang == "cpp":
-        if a[0] == '"' or a.startswith(('u"', 'U"', 'L"', 'u8"', 'R"')):
+        # #9328: a wide / unicode literal is a pointer to its own character type, never `char*`
+        if a[0] in _CPP_WIDE_PREFIX and a[1:2] == '"' and a.endswith('"'):
+            return _CPP_WIDE_PREFIX[a[0]]
+        if a[0] == '"' or a.startswith(('u8"', 'R"')):
             return "char*"
         if a[0] == "'" and len(a) >= 3 and a.endswith("'"):
             return "char"
@@ -406,6 +423,18 @@ def arg_type(
     lit = _literal(a, lang)
     if lit is not None:
         return lit
+    if lang == "cpp":
+        # #9328: `std::move(x)` / `std::forward<T>(x)` have x's type; `static_cast<T>(e)` has T; `&x` is a pointer to x's
+        m = _CPP_MOVE.match(a)
+        if m is not None:
+            return (local if m.group("n") in local else fields).get(m.group("n")) or ""
+        m = _CPP_CAST.match(a)
+        if m is not None and _closes_at_end(a, m.end() - 1):
+            return normalize(m.group("t"), lang)
+        m = _CPP_ADDR.match(a)
+        if m is not None:
+            t = (local if m.group("n") in local else fields).get(m.group("n")) or ""
+            return t + "*" if t and not t.endswith("*") else ""
     if lang == "csharp":
         m = _CS_NEW.match(a)
         if m is not None and _closes_at_end(a, m.start("open")):
@@ -677,6 +706,10 @@ def _kt_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
 _CPP_STRING_TYPES = frozenset({"string", "string_view", "basic_string_view", "format_string", "basic_format_string"})
 
 
+_CPP_WIDE_STRING_NAMES = frozenset(n for v in _CPP_WIDE_STRINGS.values() for n in v) | frozenset(_CPP_WIDE_STRINGS)
+_CPP_NARROW_STRINGS = frozenset({"string", "string_view", "format_string", "char*"})
+
+
 def _cpp_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
     if not arg:
         return True if _is_type_var(param) else None
@@ -688,6 +721,22 @@ def _cpp_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
         return None if _is_type_var(arg) else True
     if _is_type_var(arg):
         return None
+    if arg in _CPP_WIDE_STRINGS or param in _CPP_WIDE_STRING_NAMES:
+        # #9328: a wide literal fits its own string class or character pointer, `void*`, and not a narrow one
+        own = _CPP_WIDE_STRINGS.get(arg, frozenset())
+        if param in own or param == arg or (arg in _CPP_WIDE_STRINGS and param == "void*"):
+            return True
+        if arg in _CPP_WIDE_STRINGS or arg == "char*":
+            return (
+                False
+                if (
+                    param in _CPP_NARROW_STRINGS
+                    or param in _CPP_WIDE_STRING_NAMES
+                    or param.endswith("*")
+                    or param in _CPP_PRIMS
+                )
+                else None
+            )
     if arg == "char*":
         if param in _CPP_STRING_TYPES or param in ("char*", "void*", "bool"):
             return True if param != "bool" else None

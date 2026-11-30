@@ -33,6 +33,10 @@ STALE = "immutability_locks (Immutability Constraints)"
         "css",
         "dart",
         "dockerfile",
+        "objectivec",
+        "perl",
+        "php",
+        "powershell",
     ],
 )
 def test_immutability_comment_uses_the_display_name(stem):

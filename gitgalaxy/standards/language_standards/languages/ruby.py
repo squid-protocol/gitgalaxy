@@ -474,7 +474,7 @@ DEFINITION: dict[str, Any] = {
         # Visibility modifiers in Ruby.
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
+        "listeners": re.compile(r"\.subscribe\(|\.on\(|\baddEventListener\b"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(skip|xit|xdescribe|mock|stub|double)\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Ruby Specifics) ---

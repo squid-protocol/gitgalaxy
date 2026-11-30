@@ -82,6 +82,11 @@ CASES = [
             "list.select(&:ok?)",
         ],
     ),
+    (
+        "listeners",
+        ["bus.subscribe(topic)", "emitter.on(:ready)", "el.addEventListener('click', f)"],
+        ["my_addEventListener_val", "addEventListenerCount = 1", "list.subscribers.count"],
+    ),
 ]
 
 

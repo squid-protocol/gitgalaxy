@@ -52,7 +52,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 **Safety & risk**
 | Key | What it captures for Python |
 |---|---|
-| `safety` | `try except except* finally assert isinstance issubclass hasattr getattr dataclass BaseModel Field TypeGuard override` |
+| `safety` | `try except except* finally assert faulthandler.enable() signal.alarm(n) setitimer(ITIMER_REAL) isinstance issubclass hasattr getattr dataclass BaseModel Field TypeGuard override` |
 | `safety_bypasses` | Bare `pass`, bare/untyped `except:`/`except Exception`, wildcard `from x import *`, `# type: ignore`, `Any`/`cast`, empty `[]`/`{}` literal init |
 | `high_risk_execution` | `eval exec subprocess.call/Popen/run os.system pickle.loads yaml.unsafe_load shell=True` |
 | `io` | `open requests httpx aiohttp boto3 os. sys. pathlib socket sqlalchemy psycopg2 asyncpg` |

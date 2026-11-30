@@ -307,6 +307,15 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w])(?:requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\.\w+[ \t]*\("
             r"|\bos\.(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
             r"|\bsys\.(?:stdin|stdout|stderr)\b"
+            # #9593: stdlib / common network clients are a socket fetch: `urllib.request.urlopen(url)`,
+            # urllib3 pools, http.client / ftplib / smtplib / poplib / imaplib / telnetlib connections,
+            # xmlrpc proxies, websockets.connect, and the bare `urlopen(` / `urlretrieve(` after a from-import
+            # (not `x.urlopen(`, `def urlopen(`, `urllib.parse.*` or an import line).
+            r"|(?<![.\w])urllib\.request\.(?:urlopen|urlretrieve|Request)[ \t]*\("
+            r"|(?<![.\w])urllib3\.(?:PoolManager|HTTPS?ConnectionPool|ProxyManager|request)[ \t]*\("
+            r"|(?<![.\w])http\.client\.HTTPS?Connection[ \t]*\("
+            r"|(?<![.\w])(?:ftplib\.FTP(?:_TLS)?|smtplib\.(?:SMTP(?:_SSL)?|LMTP)|poplib\.POP3(?:_SSL)?|imaplib\.IMAP4(?:_SSL)?|telnetlib\.Telnet|xmlrpc\.client\.ServerProxy|websockets\.(?:connect|serve))[ \t]*\("
+            r"|(?<![.\w])(?<!def )(?:urlopen|urlretrieve)[ \t]*\("
             # #9621: stdin is I/O (owner ruling 2026-11-29): the builtin `input(`, py2 `raw_input(`, `getpass.getpass(`;
             # not `x.input(`, `my_input(`, `def input(` or `inputs(`.
             r"|(?<![.\w])(?<!def )(?:raw_input|input|getpass\.getpass)[ \t]*\("

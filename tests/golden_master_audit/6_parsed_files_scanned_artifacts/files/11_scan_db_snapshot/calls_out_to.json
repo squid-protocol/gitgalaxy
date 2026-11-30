@@ -63806,7 +63806,6 @@
           "get_accessibility_element"
         ],
         "Node::get_groups@2517": [
-          "ERR_THREAD_GUARD",
           "push_back"
         ],
         "Node::get_internal_mode@1659": [],

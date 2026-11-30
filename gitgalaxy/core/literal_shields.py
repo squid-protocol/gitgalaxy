@@ -1606,8 +1606,31 @@ class _Scanner:
         s = self.s
         if s[i] not in "\"'" or not self.yaml_scalar_start(i):
             return None
+        if self.yaml_in_program_key(i):  # `run: 'chmod 777 x'` is an embedded shell program, like a `run: |` body
+            return None
         q = Q('"', maxlines=60) if s[i] == '"' else Q("'", esc=None, doubled=True, maxlines=60)
         return self.read_quote(i, q)
+
+    def yaml_in_program_key(self, i: int) -> bool:
+        """The quote at `i` is a value (or a flow/list entry) of an embedded-program key (`run`, `script`, ...)."""
+        s = self.s
+        lb = self.line_begin(i)
+        head = s[lb:i]
+        if _YAML_PROGRAM_SAME_LINE.match(head):
+            return True
+        if not _YAML_ENTRY_HEAD.match(head):
+            return False
+        ind = self.indent_of(lb)  # `- 'cmd'` under `script:`: the nearest less-indented line is the key
+        k = lb
+        while k > 0:
+            pb = self.line_begin(k - 1)
+            line = s[pb : k - 1]
+            if line.strip() and not line.lstrip().startswith("#"):
+                pi = self.indent_of(pb)
+                if pi < ind or (pi == ind and not line.lstrip().startswith("-")):
+                    return bool(_YAML_PROGRAM_KEY_LINE.match(line))
+            k = pb
+        return False
 
     def yaml_scalar_start(self, i: int) -> bool:
         """A node can start at `i`: at a line start, after `: `, a `- ` / `? ` indicator, a `!tag` / `&anchor`, or after
@@ -2113,6 +2136,12 @@ class _Scanner:
 _HCL_HEREDOC = re.compile(r"<<(-?)([A-Za-z_][\w-]*)[ \t]*(?=\r?\n)")
 _HCL_LABEL_BEFORE = re.compile(r'[ \t]*[A-Za-z_][\w-]*(?:[ \t]+(?:"[^"\n\\$%]*"|[A-Za-z_][\w-]*))*[ \t]+$')
 _HCL_LABEL_REST = re.compile(r'("[^"\n\\$%]*")(?:[ \t]+(?:"[^"\n\\$%]*"|[A-Za-z_][\w-]*))*[ \t]*\{')
+_YAML_PROGRAM_KEYS = r"(?:run|script|command|commands|before_script|after_script|entrypoint)"
+_YAML_PROGRAM_SAME_LINE = re.compile(
+    r"^[ \t]*(?:-[ \t]+)*" + _YAML_PROGRAM_KEYS + r"[ \t]*:[ \t]*(?:[!&]\S+[ \t]+)*(?:\[[^\]]*)?$"
+)
+_YAML_PROGRAM_KEY_LINE = re.compile(r"^[ \t]*(?:-[ \t]+)*" + _YAML_PROGRAM_KEYS + r"[ \t]*:[ \t]*(?:#.*)?$")
+_YAML_ENTRY_HEAD = re.compile(r"^[ \t]*-[ \t]+$")
 _YAML_BLOCK_HDR = re.compile(r"[|>](?:[1-9][-+]?|[-+][1-9]?)?[ \t]*(?:#[^\n]*)?\n")
 _YAML_PROP_BEFORE = re.compile(r"(?:^|[ \t\[{,:-])([!&][\w!:/.<>%-]*)$")  # a `!tag` / `&anchor` right before the node
 _DOCKER_RUN_PREFIX = re.compile(r"[ \t]*RUN(?:[ \t]+--\S+)*[ \t]*$", re.I)

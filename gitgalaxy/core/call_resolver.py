@@ -1190,7 +1190,8 @@ def _constructor_of(
 
     One in the class's own file, else one beside it with the same stem (a C++
     `foo.h` class, its `Foo::Foo` in `foo.cpp`), or in C++ a same-stem `.cc`/`.cpp`
-    implementation file that `#include`s the class's header (`include/fmt/os.h` -> `src/os.cc`).
+    implementation file that `#include`s the class's header (`include/fmt/os.h` -> `src/os.cc`), or (#9328) the
+    only out-of-line definition, in a file of any stem that includes the header or is included by it.
     """
     leaf = _leaf(cls.name)[0]
     names = _CONSTRUCTOR_NAMES.get(lang) or ((leaf,) if lang in _CLASS_NAMED_CONSTRUCTOR_LANGS else ())
@@ -1211,6 +1212,12 @@ def _constructor_of(
             for d in defs:
                 if d.stem == cls.stem and cls.path in imports.get(d.path, ()):
                     return d
+        # #9328: the one out-of-line `Class::Class` of a class sits in a file that includes the class's header or is
+        # included by it, whatever its stem (fmt's `utf8_to_utf16` in format-inl.h, the class in format.h)
+        if lang == "cpp" and imports and len(defs) == 1:
+            d = defs[0]
+            if cls.path in imports.get(d.path, ()) or d.path in imports.get(cls.path, ()):
+                return d
     return None
 
 

@@ -9383,7 +9383,7 @@
       "cpp/godot/editor_node.h": "429094f2b570",
       "cpp/godot/gdscript_vm.cpp": "2d3e21f9e0f5",
       "cpp/godot/main.cpp": "49b5edd0f29d",
-      "cpp/godot/node.cpp": "ee11065be655",
+      "cpp/godot/node.cpp": "c74e7821fa7a",
       "cpp/godot/node.h": "1e757be8b15b",
       "cpp/godot/object.cpp": "f2f3cab44781",
       "cpp/godot/object.h": "caf64bb71598",

@@ -265,7 +265,7 @@ DEFINITION: dict[str, Any] = {
         # Bounded to {0,300}; real generic parameter lists don't get
         # remotely that long. Post-fix scaling is linear (~2x/doubling).
         "generics": re.compile(
-            r"\b(?:List|Dict|Set|Tuple|Optional|Union|Any|Callable|Sequence|Iterable)\[[^\]]{0,300}\]|->"
+            r"\b(?:List|Dict|Set|Tuple|Optional|Union|Any|Callable|Sequence|Iterable)\[[^\]]{0,300}\]"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # QUADRATIC BLOWUP FIX: the 3 negated-class quantifiers were

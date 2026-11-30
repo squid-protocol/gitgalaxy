@@ -30,6 +30,34 @@
    "reason": "GOTO is OR-ed into a paragraph's return only by a GO TO; GETSCODE has none (p0 returns 1, p1 always throws Goback), so no GOTO bit is ever set or tested differently"
   },
   {
+   "id": "e028c4ca91",
+   "op": "LIT",
+   "line": 40,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "Line 40 is the COBOLRT_VERSION string emitted by program.py as metadata; nothing in the service, the runtime or the harness reads it (grep of gitgalaxy/tools/cobol_to_java and tests/tools finds only the emitter). Attacked with raw and link-area non-ASCII entries and a typed non-ASCII SORTCODE: all equal.",
+   "tried": [
+    "dto-sortcode-nonascii",
+    "raw-high-bytes-6",
+    "raw-link-high-bytes-6"
+   ]
+  },
+  {
+   "id": "d0cca0a9ab",
+   "op": "LIT",
+   "line": 42,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "Line 42 is the CobolProfile constant of the generated service (code page name IBM037). The service text reads PROFILE nowhere and no harness or runtime file reads it by name; the record charset comes from CobolRecords.charset(). Attacked with raw and link-area entries of non-ASCII bytes (C1C2C3F1F2F3, no 0x85) and a typed non-ASCII SORTCODE: all equal.",
+   "tried": [
+    "dto-sortcode-nonascii",
+    "raw-high-bytes-6",
+    "raw-link-high-bytes-6"
+   ]
+  },
+  {
    "id": "594534e221",
    "op": "LIT",
    "line": 44,
@@ -634,6 +662,36 @@
    "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
   },
   {
+   "id": "f3cc924b64",
+   "op": "CON",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "calen = DetCics.eibCalen(task, 7);",
+   "verdict": "equivalent",
+   "reason": "Line 173 sets the EIBCALEN default (6, the whole area) for a typed-DTO entry; the harness refuses any commarea_length above the 6-byte area, and the program never reads EIBCALEN (it only MOVEs a literal and RETURNs), so 6 vs 7 can only show in the stored EIBCALEN field, which nothing compares and which no exactCommarea truncation (calen < 6) sees. Attacked with typed DTO entries at EIBCALEN 1, 5, 6 and the default, an over-long SORTCODE, plus the case's eibcalen-zero/short/full and raw-entry scenarios: all equal. A calen of 7 on a typed entry was refused by the oracle.",
+   "tried": [
+    "dto-calen-1",
+    "dto-calen-5",
+    "dto-calen-6-letters",
+    "dto-long-sortcode"
+   ]
+  },
+  {
+   "id": "2edb411b11",
+   "op": "DEL",
+   "line": 194,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "Line 194 installs the short-COMMAREA wrapper (exactCommarea and calen < 6) that restores the whole area after the truncated run. GETSCODE names DFHCOMMAREA only as the receiving item of MOVE LITERAL-SORTCODE TO SORTCODE OF DFHCOMMAREA, which the program itself writes before EXEC CICS RETURN, so what the write-back returns to the caller is the program's own result. The restore of the whole bytes then typed.run() equals typed.run() alone for every length the harness can supply. Attacked with typed DTO entries at EIBCALEN 1 and 5 beside the case's eibcalen-zero/short and entry-only-3 scenarios: all equal.",
+   "tried": [
+    "dto-calen-1",
+    "dto-calen-5",
+    "dto-calen-6-letters",
+    "dto-long-sortcode"
+   ]
+  },
+  {
    "id": "e7db03c99c",
    "op": "DEL",
    "line": 196,
@@ -803,6 +861,21 @@
    "after": "calen = cx(task, 7);",
    "verdict": "equivalent",
    "reason": "cx() answers the scenario's stated EIBCALEN when it has one; the default only reaches EIBCALEN (never read by the program) or a cut at the record's width plus one that the program's MOVE still fits"
+  },
+  {
+   "id": "387c5a37f0",
+   "op": "DEL",
+   "line": 214,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 214 is the write-back after the main perform when the task has not ended. The A010 paragraph ends in EXEC CICS RETURN, which ends the task, so the guarded statement is not reached on any input; were it reached, GETSCODE names DFHCOMMAREA only as the receiving item of MOVE LITERAL-SORTCODE TO SORTCODE OF DFHCOMMAREA, which the program itself writes before EXEC CICS RETURN, so what the write-back returns to the caller is the program's own result. Attacked with typed DTO entries (EIBCALEN 1, 5, 6, over-long SORTCODE) and the case's raw, link-bytes, tail and entry-only scenarios: all equal.",
+   "tried": [
+    "dto-calen-1",
+    "dto-calen-5",
+    "dto-calen-6-letters",
+    "dto-long-sortcode"
+   ]
   },
   {
    "id": "bdc7f67fcd",

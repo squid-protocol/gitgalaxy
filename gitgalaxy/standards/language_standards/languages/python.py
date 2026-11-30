@@ -393,7 +393,7 @@ DEFINITION: dict[str, Any] = {
         "decorators": re.compile(r"^[ \t]*@[\w.]+", re.M),
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(
-            r"\b(List|Dict|Set|Tuple|Optional|Union|TypeVar|Generic|Any|Callable|Mapping)\b\[[^\]]*\]|\b(list|dict|set|tuple|type)\[[^\]]*\]|->"
+            r"\b(List|Dict|Set|Tuple|Optional|Union|TypeVar|Generic|Any|Callable|Mapping|Sequence|MutableSequence|Iterable|Iterator|Generator|AsyncIterable|AsyncIterator|AsyncGenerator|Awaitable|Coroutine|Collection|Container|Reversible|AbstractSet|MutableSet|MutableMapping|FrozenSet|Deque|DefaultDict|OrderedDict|Counter|ChainMap|KeysView|ValuesView|ItemsView|Type|ClassVar|Final|Literal|Annotated|Protocol|Concatenate|TypeGuard|ContextManager|AsyncContextManager)\b\[[^\]]*\]|\b(list|dict|set|tuple|type|frozenset)\[[^\]]*\]|->"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Was `\.(?:map|filter|reduce|...)\s*\(` -- JavaScript's Array-method

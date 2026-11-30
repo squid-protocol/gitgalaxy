@@ -778,3 +778,22 @@ def test_python_finally_is_not_a_safety_site_9625(src, safety_hits):
 
 def test_python_finally_stays_a_cleanup_site_9625():
     assert PY_RULES["cleanup"].search("try:\n    w()\nfinally:\n    d()")
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Sequence", "MutableSequence", "Iterable", "Iterator", "Generator", "AsyncIterable", "AsyncIterator",
+        "AsyncGenerator", "Awaitable", "Coroutine", "Collection", "Container", "Reversible", "AbstractSet",
+        "MutableSet", "MutableMapping", "FrozenSet", "Deque", "DefaultDict", "OrderedDict", "Counter", "ChainMap",
+        "KeysView", "ValuesView", "ItemsView", "Type", "ClassVar", "Final", "Literal", "Annotated", "Protocol",
+        "Concatenate", "TypeGuard", "ContextManager", "AsyncContextManager", "frozenset",
+    ],
+)  # fmt: skip
+def test_python_generics_typing_and_abc_names_count_9634(name):
+    assert len(PY_RULES["generics"].findall(f"def f(x: {name}[int]):\n    pass\n")) == 1
+
+
+@pytest.mark.parametrize("src", ["x = rows[0]", "y = Sequences[0]", "z = my_Type[1]"])
+def test_python_generics_non_generic_indexing_not_counted_9634(src):
+    assert not PY_RULES["generics"].search(src)

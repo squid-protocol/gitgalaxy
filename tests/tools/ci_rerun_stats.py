@@ -27,6 +27,9 @@ DB2_START_CAUSES = (
     ("No such container", "db2_start_not_created"),
     (" Exited (", "db2_start_exited"),  # `docker ps -a` shows the container stopped
 )
+# #9696: Maven Central throttling the runner (equivalence-e2e `db2`): the Db2 e2e test step names "Db2", but its
+# failure was Central answering 429 to the generated port's Maven build, not a Db2 start.
+MAVEN_THROTTLED_MARKER = "status code: 429"
 TIMEOUT_SLACK_S = 30  # a job cancelled this close to its cap (or over) hit timeout-minutes, not a person
 
 
@@ -71,9 +74,10 @@ def db2_start_cause(log: str) -> str:
 def classify(
     jobs: list[dict], timeout_minutes: dict[str, int] | None = None, logs: dict[str, str] | None = None
 ) -> str:
-    """One cause for a failed attempt: timeout | superseded | registry_pull | db2_start (or a db2_start_* sub-cause) | ratchet | artifact_missing | test_failure | other | none.
+    """One cause for a failed attempt: timeout | superseded | registry_pull | db2_start (or a db2_start_* sub-cause) | ratchet | artifact_missing | maven_throttled | test_failure | other | none.
 
-    `logs` maps a job name to its log text; only a failed Db2 step consults it (registry_pull vs db2_start, see db2_start_cause)."""
+    `logs` maps a job name to its log text; a failed Db2 step consults it (registry_pull vs db2_start, see
+    db2_start_cause), and so does a failed test step (maven_throttled vs test_failure, #9696)."""
     timeout_minutes = timeout_minutes or {}
     logs = logs or {}
     bad = [j for j in jobs if j.get("conclusion") in ("failure", "cancelled", "timed_out")]
@@ -93,14 +97,18 @@ def classify(
             if step.get("conclusion") != "failure":
                 continue
             name = step.get("name", "").lower()
-            if "db2" in name:
+            is_test = "tests" in name or "pytest" in name
+            if "db2" in name and not is_test:  # #9696: "The Db2 e2e tests ..." is a test step, not a Db2 start
                 return db2_start_cause(logs.get(job.get("name", ""), ""))
             if "ratchet" in name:
                 return "ratchet"
             if name.startswith("download"):
                 return "artifact_missing"  # the producing job skipped or failed (#5177 publish-history)
-            if "tests" in name or "pytest" in name:
-                return "test_failure"  # a real failure, or main moved under a stale PR (#5173): check the test, not a retry
+            if is_test:
+                if MAVEN_THROTTLED_MARKER in logs.get(job.get("name", ""), ""):
+                    return "maven_throttled"  # #9696: Central's 429, an external cause a later rerun cures
+                # a real failure, or main moved under a stale PR (#5173): check the test, not a retry
+                return "test_failure"
     return "other"
 
 

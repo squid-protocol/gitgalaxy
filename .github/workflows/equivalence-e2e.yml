@@ -483,25 +483,42 @@ jobs:
           sudo rm -rf /usr/lib/jvm/java-17-openjdk-amd64
           sudo ln -s "$JAVA_HOME" /usr/lib/jvm/java-17-openjdk-amd64
 
+      # #9696: this job's own key. The cics-crucible-m2 entry it used to hit exactly is saved by jobs that never build a
+      # Db2 port, so it never held IBM's JDBC driver (jcc) and every run fetched it from Central -- which throttles a
+      # shared runner (429) past the in-test retry and failed 8 Db2 tests at once (run 46331970422).
       - name: Cache Maven dependencies
         id: maven_dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: cics-crucible-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: equivalence-db2-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'tests/tools/equivalence_db2.py') }}
           restore-keys: |
+            equivalence-db2-m2-
             cics-crucible-m2-
             det-sweep-m2-
             java-compile-m2-
 
       # #8723: Central throttled the runner past the in-test -U retry (#8375) and a shard failed on the Spring Boot parent POM.
-      # Fetch it once, retried with backoff, before any test runs; a cache hit already holds it.
-      - name: Fetch the Spring Boot parent POM, retried (#8723)
-        if: steps.maven_dependencies.outputs.cache-hit != 'true'
+      # #9696: also IBM's jcc driver the Db2 ports add, and on every run (an exact hit of another job's key missed jcc):
+      # each artifact already in the local repository costs nothing; a missing one is fetched once, retried with backoff.
+      # #8215: a restored artifact whose `_remote.repositories` names another job's repository reads "present, but
+      # unavailable" and sends Maven back to Central (the parent POM did so on an exact hit); without the file it is local.
+      - name: Fetch the Spring Boot parent POM and the Db2 JDBC driver, retried (#8723, #9696)
         run: |
+          find ~/.m2/repository \( -name '*.lastUpdated' -o -name '_remote.repositories' \) -delete 2>/dev/null || true
           version=$(PYTHONPATH=. python3 -c "from gitgalaxy.tools.cobol_to_java.java_target import SpringBoot; print(SpringBoot().version)")
-          find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
-          tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
+          jcc=$(sed -n 's/^JCC = ("\([^"]*\)", "\([^"]*\)", "\([^"]*\)")$/\1:\2:\3/p' tests/tools/equivalence_db2.py)
+          if [ -z "$version" ] || [ -z "$jcc" ]; then echo "::error::could not read the Spring Boot or jcc version"; exit 1; fi
+          IFS=: read -r jg ja jv <<< "$jcc"
+          parent=~/.m2/repository/org/springframework/boot/spring-boot-starter-parent/${version}/spring-boot-starter-parent-${version}.pom
+          driver=~/.m2/repository/${jg//.//}/${ja}/${jv}/${ja}-${jv}.jar
+          if [ ! -f "$parent" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
+          fi
+          if [ ! -f "$driver" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=${jcc}"
+          fi
+          ls -l "$parent" "$driver"
 
       - name: Cache the GnuCOBOL oracle image
         id: image
@@ -555,7 +572,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: cics-crucible-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: equivalence-db2-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'tests/tools/equivalence_db2.py') }}
 
       # #6675: main only (a PR's save is scoped to its ref, which nothing else reads); only on a miss
       - name: Save the GnuCOBOL oracle image to the cache

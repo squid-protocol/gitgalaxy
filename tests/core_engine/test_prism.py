@@ -293,6 +293,51 @@ def test_prism_positional_abap_quote_inside_string_literal_is_shielded(prism_eng
     assert "trailing comment" in lits
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        '    ri_html->add( |<td class="num" line-num="{ <ls_line>-new_num }"></td>| ).',  # `"` in template text
+        '    rv = |say \\| "hi" \\{ x|.',  # escaped `|` and `{` in template text
+        "    rv = `he said \"hi\"` && 'it''s \"x\"'.",  # backtick string and a doubled-quote text field
+    ],
+)
+def test_prism_positional_abap_quote_inside_a_string_template_is_not_a_comment(prism_engine, line):
+    """A `"` in a `|...|` string template's text (or a `` `...` `` string) is a character, not the inline comment
+    marker: abapGit's `|<td class="num" line-num="{ <ls_diff_line>-new_num }">|` lines were cut at `class=`, losing
+    the hole's field symbol and the statement period."""
+    code, lits = prism_engine._strip_positional_comments(line + ' " real comment', abap_mode=True)
+    assert code.rstrip() == line
+    assert lits.strip() == '" real comment'
+
+
+def test_prism_positional_abap_template_hole_spans_lines(prism_engine):
+    """A template's `{ }` hole is code and may continue onto the next line: a `"` there is a comment again, and the
+    template's text resumes after the hole closes on the later line."""
+    src = (
+        '    lv = |{ is_x-name " first part\n'
+        '            } <b "y">|.\n'
+        '    lv2 = 1. " end\n'
+        "* full-line comment with |\n"
+        "    lv3 = 'a'. \" c"
+    )
+    code, lits = prism_engine._strip_positional_comments(src, abap_mode=True)
+    lines = code.split("\n")
+    assert lines[0].rstrip() == "    lv = |{ is_x-name"
+    assert lines[1].rstrip() == '            } <b "y">|.'
+    assert lines[2].rstrip() == "    lv2 = 1."
+    assert lines[3] == ""
+    assert lines[4].rstrip() == "    lv3 = 'a'."
+    assert "first part" in lits and '" end' in lits and "full-line comment" in lits
+
+
+def test_prism_positional_abap_template_text_does_not_run_past_its_line(prism_engine):
+    """An unclosed `|` (template text can not span lines) does not swallow the next line's comment."""
+    code, lits = prism_engine._strip_positional_comments('    lv = |open "x\n    lv2 = 2. " c', abap_mode=True)
+    assert code.split("\n")[0].rstrip() == '    lv = |open "x'
+    assert code.split("\n")[1].rstrip() == "    lv2 = 2."
+    assert '" c' in lits
+
+
 # ==============================================================================
 # TEST 5: HARDENED PYTHON DOCSTRINGS
 # ==============================================================================

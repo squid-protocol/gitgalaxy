@@ -178,13 +178,8 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         # "Android/*"`, swallowed ~17 handlers). Single-line, no-escape.
         self.MULTI_STYLE_LIVE_LITERAL_MASK_PATTERN = r'("[^"\r\n]*")'
 
-        # #259: ABAP's `"` is a comment delimiter, never a string quote -- ABAP
-        # string literals are `'...'` and string templates use backtick. Masking
-        # with the shared SHIELD_PATTERN's `"..."` branch in _strip_positional_
-        # comments would swallow an ABAP comment that happens to contain an inner
-        # `"..."` pair as if it were a live literal, so ABAP's positional stripper
-        # masks single-quote / backtick literals only.
-        self.ABAP_LITERAL_MASK_PATTERN = r"((?<!\\)'(?:\\.|[^'\\])*'|(?<!\\)`(?:\\.|[^`\\])*`)"
+        # #259: ABAP's `"` is a comment delimiter, never a string quote (its literals are `'...'`, `` `...` `` and
+        # `|...|` templates); ABAP's inline split is `_abap_comment_start`, not a masking regex.
 
         # #1271: detects a quote that opens but never closes before end-of-
         # line -- a backslash-newline-continued literal (legal in both Ruby
@@ -1264,6 +1259,10 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                     for ln, f in zip(text.split("\n"), formats, strict=True)
                 ]
 
+        # ABAP string templates (`|...{ expr }...|`): the `{ }` hole of a template may run onto later lines,
+        # so the scanner's state (the template/hole stack) is carried from one line to the next.
+        abap_stack: list[str] = []
+
         for n, line in enumerate(text.split("\n")):
             # 1. Legacy Column-1 (Fortran/COBOL) or Column-7 (COBOL only) anchors
             # (Fixed Form). Column 7 is COBOL's indicator area ('*' = comment) --
@@ -1302,12 +1301,24 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             # a real inline-comment marker, truncating the statement mid-literal
             # and leaving code_stream with a dangling unterminated quote. Every
             # other stripping path in this file already shields this way; this one
-            # didn't. ABAP masks single-quote/backtick only (its `"` is the
-            # comment delimiter, not a quote -- see ABAP_LITERAL_MASK_PATTERN).
+            # didn't. ABAP takes its own path above (`_abap_comment_start`: its `"`
+            # is the comment delimiter, and a `|...|` template's hole can span lines).
             # A literal continued onto a later line via a fixed-form column-7 `-`
             # indicator is out of scope: masking is deliberately line-bounded, so
             # a delimiter in the continuation half stays unshielded (#1184).
-            mask_pat = self.ABAP_LITERAL_MASK_PATTERN if abap_mode else self.LITERAL_MASK_PATTERN
+            if abap_mode:
+                # A `"` inside a `'...'` text field, a `` `...` `` string or the text of a `|...|` template is a
+                # character, not the inline comment marker; inside a template's `{ }` hole the code rules apply
+                # again (#9640 follow-up: a `"` in `|... "{ x }"|` used to cut the line, dropping the hole's code).
+                cut = self._abap_comment_start(line, abap_stack)
+                if cut < 0:
+                    code.append(line)
+                    lits.append("")
+                else:
+                    code.append(line[:cut])
+                    lits.append(line[cut:])
+                continue
+            mask_pat = self.LITERAL_MASK_PATTERN
             masked_line, masked_lits = self._mask_line_literals(line, mask_pat)
 
             if "*>" in masked_line:
@@ -1334,6 +1345,53 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 lits.append("")
 
         return "\n".join(code), "\n".join(lits)
+
+    @staticmethod
+    def _abap_comment_start(line: str, stack: list[str]) -> int:
+        """Index of the `"` that starts an ABAP inline comment on `line`, or -1.
+
+        `stack` is the open template / hole nesting carried in from the previous line and updated in place:
+        "|" = inside a template's text, "{" = inside a `{ }` hole (code). ABAP rules (SAP keyword documentation,
+        "Literals" and "String Templates"): a text field `'...'` doubles `''`, a string `` `...` `` doubles
+        ` `` `, neither spans a line; a template's text escapes `\\|`, `\\{`, `\\}`, `\\\\` and ends at the line
+        end (only a hole may continue onto the next line); a `"` is a comment only in code. An unterminated
+        `'`/`` ` `` is left as code (the old masking regex did the same), so a later `"` still cuts."""
+        i, n = 0, len(line)
+        while i < n:
+            ch = line[i]
+            if stack and stack[-1] == "|":  # template text
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == "{":
+                    stack.append("{")
+                elif ch == "|":
+                    stack.pop()
+                i += 1
+                continue
+            # code (top level or inside a hole)
+            if ch == '"':
+                return i
+            if ch in "'`":
+                j = line.find(ch, i + 1)
+                while j != -1 and j + 1 < n and line[j + 1] == ch:  # doubled delimiter
+                    j = line.find(ch, j + 2)
+                if j != -1:
+                    i = j + 1
+                    continue
+            elif ch == "|":
+                stack.append("|")
+            elif ch == "}" and stack and stack[-1] == "{":
+                stack.pop()
+            elif ch == "{" and stack:
+                stack.append("{")  # a brace inside a hole (rare; keeps the nesting honest)
+            i += 1
+        # a template's text never continues onto the next line: drop text levels left open at the line end
+        while stack and stack[-1] == "|":
+            stack.pop()
+        if len(stack) > 12:  # a runaway hole stack is not ABAP; start the next line clean
+            stack.clear()
+        return -1
 
     def _guard_metadata_signal(self, content: str, lang_id: str = "") -> tuple[str, str]:
         """Protects shebangs and preprocessor headers from the stripping engine."""

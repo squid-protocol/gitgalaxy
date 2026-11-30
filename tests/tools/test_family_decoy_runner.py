@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import family_decoy_runner as fdr
 import family_validity_chart as fvc
 
+from gitgalaxy.standards.string_evidence import READS_STRINGS_RULES
+
 
 def test_scrape_candidates_normalizes_boundaries_whitespace_and_alternations():
     cands = fdr.scrape_candidates(r"\bBIT(?:AND|OR)[ \t]*\(|\bDELETE[ \t]+FROM\b", "bitwise_ops")
@@ -43,6 +45,16 @@ def test_run_decoys_stringless_language_sets_string_counts_none():
     assert "hlasm" in results
     assert len(results["hlasm"]) >= 20
     assert all(d["string_counts"] is None for d in results["hlasm"].values())
+
+
+def test_g6a_subtracts_the_string_templates_own_code_hits():
+    """G6a counts only what the keyword INSIDE the string adds: python's template `s = "{kw}"` is itself an
+    assignment, so `state_mutation` fires once with any string (SENTINEL_NOOP too) and must read `false` in a
+    string-masked language, while a family the template's code does not fire stays measured on the keyword."""
+    results, _ = fdr.run_decoys(["python"])
+    assert results["python"]["state_mutation"]["string_counts"] is False
+    reads_strings = {f for (lang, f) in READS_STRINGS_RULES if lang == "python"}
+    assert [f for f, d in results["python"].items() if d["string_counts"] and f not in reads_strings] == []
 
 
 def test_audit_superficial_distinguishes_legacy_and_sop001_entries(tmp_path):

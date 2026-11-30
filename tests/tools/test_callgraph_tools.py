@@ -308,6 +308,35 @@ def test_a_qualified_reference_callee_is_matched_by_its_bare_name(scanned, tmp_p
 
 
 @pytest.mark.parametrize(
+    ("callee", "line", "expected"),
+    [
+        ("operator int", "time.tm_year = static_cast<int>(y) - 1900;", True),
+        ("operator unsigned int", "auto m = static_cast<unsigned>(m);", True),
+        ("operator int", "int x = v.operator int();", False),  # spelled: an extractor can name it
+        ("helper", "helper(1);", False),
+    ],
+)
+def test_implicit_conversion_needs_a_conversion_operator_with_no_operator_text(callee, line, expected):
+    assert callgraph_triage._is_implicit_conversion(callee, line) is expected
+
+
+def test_a_conversion_operator_edge_with_no_call_text_is_its_own_bucket(scanned, tmp_path, monkeypatch):
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", "operator int", 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", "operator int", 1], 8]],  # line 8 is `helper(1);`
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, "typescript", _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo("typescript", "tiny", repo)
+    assert {b: len(v) for b, v in result["recall"].items()} == {"not_extracted/implicit_conversion": 1}
+
+
+@pytest.mark.parametrize(
     ("line", "name", "shape"),
     [
         ("requestedCases.push(...parseCaseValue(value));", "parseCaseValue", ("spread", "")),

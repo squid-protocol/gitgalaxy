@@ -1202,10 +1202,10 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
       "cpp/NVDA/__init__.py": 7.426,
-      "cpp/NVDA/braille.py": 7.786,
+      "cpp/NVDA/braille.py": 7.781,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 7.682,
+      "cpp/NVDA/core.py": 7.68,
       "cpp/NVDA/ensureuv.ps1": 8.623,
       "cpp/NVDA/espeak.py": 7.443,
       "cpp/NVDA/inProcess.cpp": 4.987,
@@ -1602,7 +1602,7 @@
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": 6.491,
-      "embedded_python/meow_turtle/app.py": 9.404,
+      "embedded_python/meow_turtle/app.py": 9.405,
       "embedded_python/meow_turtle/bldc_driver.py": 8.514,
       "embedded_python/meow_turtle/boot.py": 9.562,
       "embedded_python/meow_turtle/diagnostics.py": 6.979,
@@ -1612,7 +1612,7 @@
       "embedded_python/meow_turtle/ota.py": 8.374,
       "embedded_python/meow_turtle/pio_programs.py": 6.563,
       "embedded_python/meow_turtle/sensors.py": 7.915,
-      "embedded_python/meow_turtle/tester.py": 9.074,
+      "embedded_python/meow_turtle/tester.py": 9.106,
       "embedded_python/meow_turtle/tsl2591.py": 6.983,
       "embedded_python/meow_turtle/vibration_driver.py": 9.219
     },
@@ -3585,7 +3585,7 @@
       "python/cython/CodeGeneration.py": 6.445,
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": 6.749,
-      "python/cython/MemoryView.pyx": 6.876,
+      "python/cython/MemoryView.pyx": 6.874,
       "python/cython/Nodes.py": 6.968
     },
     "python/django_db_tests": {
@@ -3653,11 +3653,11 @@
       "python/fastapi/tests/test_default_response_class_router.py": 6.601,
       "python/fastapi/tests/test_dependencies_utils.py": 8.454,
       "python/fastapi/tests/test_dependency_after_yield_raise.py": 9.021,
-      "python/fastapi/tests/test_dependency_after_yield_streaming.py": 7.884,
-      "python/fastapi/tests/test_dependency_after_yield_websockets.py": 7.013,
+      "python/fastapi/tests/test_dependency_after_yield_streaming.py": 7.864,
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": 6.977,
       "python/fastapi/tests/test_dependency_cache.py": 7.647,
       "python/fastapi/tests/test_dependency_class.py": 6.943,
-      "python/fastapi/tests/test_dependency_contextmanager.py": 7.807,
+      "python/fastapi/tests/test_dependency_contextmanager.py": 7.792,
       "python/fastapi/tests/test_dependency_contextvars.py": 7.566,
       "python/fastapi/tests/test_dependency_duplicates.py": 6.609,
       "python/fastapi/tests/test_dependency_overrides.py": 6.924,
@@ -3666,7 +3666,7 @@
       "python/fastapi/tests/test_dependency_pep695.py": 7.43,
       "python/fastapi/tests/test_dependency_security_overrides.py": 7.233,
       "python/fastapi/tests/test_dependency_wrapped.py": 7.536,
-      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 8.045,
+      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 8.025,
       "python/fastapi/tests/test_dependency_yield_scope.py": 7.384,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 7.582,
       "python/fastapi/tests/test_depends_hashable.py": 6.964,
@@ -3868,7 +3868,7 @@
       "python/numpy/symbolic.py": 6.013,
       "python/numpy/testutils.py": 6.391,
       "python/numpy/ufunc_docstrings.py": 6.588,
-      "python/numpy/verify_c_api_version.py": 7.141
+      "python/numpy/verify_c_api_version.py": 7.079
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5.073
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.723
     },
     "python/twisted": {
-      "python/twisted/defer.py": 6.365,
+      "python/twisted/defer.py": 6.363,
       "python/twisted/http.py": 6.956,
       "python/twisted/reflect.py": 7.376,
       "python/twisted/transport.py": 6.537

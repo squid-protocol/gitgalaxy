@@ -3848,14 +3848,14 @@
       },
       "cpp/NVDA/braille.py": {
         "Compute Cores": 20,
-        "Defensive Guards": 17,
+        "Defensive Guards": 16,
         "Encapsulated Accessors": 48,
         "Generic / Templated Code": 7,
         "I/O & Config Routines": 2,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 22,
-        "Stateful Encapsulated Methods": 45,
+        "Stateful Encapsulated Methods": 46,
         "Type Conversions": 1
       },
       "cpp/NVDA/contributors.txt": {},

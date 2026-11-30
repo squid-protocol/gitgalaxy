@@ -14,7 +14,7 @@ LANGS = pathlib.Path(__file__).resolve().parents[2] / "gitgalaxy" / "standards" 
 STALE = "immutability_locks (Immutability Constraints)"
 
 
-@pytest.mark.parametrize("stem", ["c", "cpp", "python", "javascript", "java", "kotlin", "csharp", "typescript"])
+@pytest.mark.parametrize("stem", ["c", "cpp", "python", "javascript", "java", "kotlin", "csharp", "typescript", "abap", "agc_assembly", "apex", "assembly"])
 def test_immutability_comment_uses_the_display_name(stem):
     name = SIGNAL_DISPLAY_NAMES["immutability_locks"][1]
     text = (LANGS / f"{stem}.py").read_text(encoding="utf-8")

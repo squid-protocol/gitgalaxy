@@ -3821,18 +3821,18 @@
       "cpp/NVDA/__init__.py": {
         "Compute Cores": 9,
         "Defensive Guards": 7,
-        "Encapsulated Accessors": 57,
+        "Encapsulated Accessors": 58,
         "Generic / Templated Code": 4,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 15,
-        "Stateful Encapsulated Methods": 44,
+        "Stateful Encapsulated Methods": 43,
         "Type Conversions": 1
       },
       "cpp/NVDA/braille.py": {
         "Compute Cores": 20,
-        "Defensive Guards": 16,
-        "Encapsulated Accessors": 49,
-        "Generic / Templated Code": 6,
+        "Defensive Guards": 15,
+        "Encapsulated Accessors": 48,
+        "Generic / Templated Code": 8,
         "I/O & Config Routines": 2,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 6,
@@ -11392,10 +11392,10 @@
       },
       "python/cython/MemoryView.pyx": {
         "Annotated & Test Methods": 14,
-        "Compute Cores": 8,
+        "Compute Cores": 7,
         "Defensive Guards": 10,
         "Many-Argument Workhorses": 15,
-        "Parameter Forwarders": 20,
+        "Parameter Forwarders": 21,
         "State Mutators": 11,
         "Stateful Encapsulated Methods": 2,
         "Type Conversions": 4
@@ -11445,7 +11445,7 @@
         "Generic / Templated Code": 1
       },
       "python/fastapi/fastapi/concurrency.py": {
-        "Defensive Guards": 1
+        "Generic / Templated Code": 1
       },
       "python/fastapi/fastapi/datastructures.py": {
         "Encapsulated Accessors": 1,
@@ -11462,8 +11462,8 @@
         "Generic / Templated Code": 3
       },
       "python/fastapi/fastapi/exceptions.py": {
-        "Generic / Templated Code": 5,
-        "Many-Argument Workhorses": 2,
+        "Generic / Templated Code": 6,
+        "Many-Argument Workhorses": 1,
         "Stateful Encapsulated Methods": 2
       },
       "python/fastapi/fastapi/logger.py": {},
@@ -11481,9 +11481,9 @@
       "python/fastapi/fastapi/routing.py": {
         "Defensive Guards": 2,
         "Encapsulated Accessors": 8,
-        "Generic / Templated Code": 26,
+        "Generic / Templated Code": 27,
         "I/O & Config Routines": 1,
-        "Many-Argument Workhorses": 17,
+        "Many-Argument Workhorses": 16,
         "Stateful Encapsulated Methods": 11
       },
       "python/fastapi/fastapi/sse.py": {
@@ -11505,8 +11505,8 @@
     "python/fastapi/tests": {
       "python/fastapi/tests/__init__.py": {},
       "python/fastapi/tests/main.py": {
-        "Annotated & Test Methods": 35,
-        "Generic / Templated Code": 2,
+        "Annotated & Test Methods": 34,
+        "Generic / Templated Code": 3,
         "Interface Declarations": 1
       },
       "python/fastapi/tests/test_additional_properties.py": {
@@ -11557,11 +11557,13 @@
         "Generic / Templated Code": 1
       },
       "python/fastapi/tests/test_ambiguous_params.py": {
-        "Annotated & Test Methods": 7,
+        "Annotated & Test Methods": 2,
+        "Generic / Templated Code": 5,
         "Interface Declarations": 1
       },
       "python/fastapi/tests/test_annotated.py": {
-        "Annotated & Test Methods": 9,
+        "Annotated & Test Methods": 3,
+        "Generic / Templated Code": 6,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_application.py": {
@@ -11684,9 +11686,9 @@
         "Parameter Forwarders": 4
       },
       "python/fastapi/tests/test_dependency_paramless.py": {
-        "Annotated & Test Methods": 3,
-        "Compute Cores": 1,
-        "Defensive Guards": 4
+        "Annotated & Test Methods": 2,
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 2
       },
       "python/fastapi/tests/test_dependency_partial.py": {
         "Annotated & Test Methods": 1,
@@ -11703,8 +11705,9 @@
         "Parameter Forwarders": 2
       },
       "python/fastapi/tests/test_dependency_wrapped.py": {
-        "Annotated & Test Methods": 49,
+        "Annotated & Test Methods": 45,
         "Compute Cores": 2,
+        "Generic / Templated Code": 4,
         "Parameter Forwarders": 5
       },
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": {
@@ -11787,8 +11790,8 @@
         "Parameter Forwarders": 1
       },
       "python/fastapi/tests/test_form_default.py": {
-        "Annotated & Test Methods": 2,
-        "Defensive Guards": 2
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 2
       },
       "python/fastapi/tests/test_forms_from_non_typing_sequences.py": {
         "Annotated & Test Methods": 3,
@@ -11796,13 +11799,13 @@
         "Type Conversions": 1
       },
       "python/fastapi/tests/test_forms_single_model.py": {
-        "Annotated & Test Methods": 2,
         "Defensive Guards": 3,
+        "Generic / Templated Code": 2,
         "I/O & Config Routines": 3
       },
       "python/fastapi/tests/test_forms_single_param.py": {
-        "Annotated & Test Methods": 1,
         "Defensive Guards": 1,
+        "Generic / Templated Code": 1,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_generate_unique_id_function.py": {
@@ -11995,11 +11998,13 @@
         "Generic / Templated Code": 2
       },
       "python/fastapi/tests/test_regex_deprecated_body.py": {
-        "Annotated & Test Methods": 5,
+        "Annotated & Test Methods": 4,
+        "Generic / Templated Code": 1,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_regex_deprecated_params.py": {
-        "Annotated & Test Methods": 5,
+        "Annotated & Test Methods": 4,
+        "Generic / Templated Code": 1,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_repeated_cookie_headers.py": {
@@ -12057,8 +12062,8 @@
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_response_dependency.py": {
-        "Annotated & Test Methods": 14,
-        "Generic / Templated Code": 7,
+        "Annotated & Test Methods": 9,
+        "Generic / Templated Code": 12,
         "Parameter Forwarders": 1
       },
       "python/fastapi/tests/test_response_model_as_return_annotation.py": {
@@ -12312,11 +12317,10 @@
         "Parameter Forwarders": 1
       },
       "python/fastapi/tests/test_security_scopes.py": {
-        "Annotated & Test Methods": 3,
+        "Annotated & Test Methods": 2,
         "Defensive Guards": 1,
-        "Generic / Templated Code": 1,
-        "Interface Declarations": 1,
-        "Parameter Forwarders": 1
+        "Generic / Templated Code": 3,
+        "Interface Declarations": 1
       },
       "python/fastapi/tests/test_security_scopes_dont_propagate.py": {
         "Defensive Guards": 1,
@@ -12326,8 +12330,8 @@
       "python/fastapi/tests/test_security_scopes_sub_dependency.py": {
         "Annotated & Test Methods": 2,
         "Defensive Guards": 1,
-        "Interface Declarations": 1,
-        "Parameter Forwarders": 5
+        "Generic / Templated Code": 5,
+        "Interface Declarations": 1
       },
       "python/fastapi/tests/test_serialize_response.py": {
         "Annotated & Test Methods": 3,
@@ -12349,8 +12353,9 @@
         "Defensive Guards": 5
       },
       "python/fastapi/tests/test_sse.py": {
-        "Annotated & Test Methods": 18,
-        "Defensive Guards": 14
+        "Annotated & Test Methods": 14,
+        "Defensive Guards": 14,
+        "Generic / Templated Code": 4
       },
       "python/fastapi/tests/test_starlette_exception.py": {
         "Annotated & Test Methods": 4,
@@ -12366,13 +12371,13 @@
         "Defensive Guards": 2
       },
       "python/fastapi/tests/test_stream_cancellation.py": {
-        "Annotated & Test Methods": 2,
-        "Generic / Templated Code": 3,
+        "Generic / Templated Code": 5,
         "Stateful Encapsulated Methods": 1,
         "Type Conversions": 1
       },
       "python/fastapi/tests/test_stream_json_validation_error.py": {
-        "Annotated & Test Methods": 4
+        "Annotated & Test Methods": 2,
+        "Generic / Templated Code": 2
       },
       "python/fastapi/tests/test_strict_content_type_app_level.py": {
         "Annotated & Test Methods": 2,
@@ -12395,7 +12400,8 @@
         "Generic / Templated Code": 2
       },
       "python/fastapi/tests/test_stringified_annotations_simple.py": {
-        "Annotated & Test Methods": 2,
+        "Annotated & Test Methods": 1,
+        "Generic / Templated Code": 1,
         "Parameter Forwarders": 1
       },
       "python/fastapi/tests/test_swagger_ui_escape.py": {
@@ -12429,13 +12435,14 @@
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_union_body_discriminator_annotated.py": {
-        "Annotated & Test Methods": 2,
-        "Defensive Guards": 4,
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 2,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_union_forms.py": {
-        "Annotated & Test Methods": 1,
         "Defensive Guards": 4,
+        "Generic / Templated Code": 1,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_union_inherited_body.py": {
@@ -12460,7 +12467,8 @@
         "Annotated & Test Methods": 2
       },
       "python/fastapi/tests/test_webhooks_security.py": {
-        "Annotated & Test Methods": 2,
+        "Annotated & Test Methods": 1,
+        "Generic / Templated Code": 1,
         "I/O & Config Routines": 1
       },
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": {
@@ -12511,7 +12519,8 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": {
-        "Defensive Guards": 2,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 1
       },
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": {
@@ -12600,9 +12609,9 @@
       },
       "python/numpy/generate_umath.py": {
         "Annotated & Test Methods": 1,
-        "Compute Cores": 4,
+        "Compute Cores": 3,
         "Defensive Guards": 1,
-        "I/O & Config Routines": 2,
+        "I/O & Config Routines": 3,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 3,
         "Stateful Encapsulated Methods": 1
@@ -12691,10 +12700,9 @@
         "Compute Cores": 4,
         "Defensive Guards": 8,
         "Encapsulated Accessors": 6,
-        "Generic / Templated Code": 70,
+        "Generic / Templated Code": 71,
         "I/O & Config Routines": 1,
         "Many-Argument Workhorses": 7,
-        "Parameter Forwarders": 1,
         "Stateful Encapsulated Methods": 18,
         "Type Conversions": 1
       },
@@ -12706,9 +12714,9 @@
         "Generic / Templated Code": 12,
         "I/O & Config Routines": 1,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 6,
+        "Many-Argument Workhorses": 7,
         "Parameter Forwarders": 44,
-        "Stateful Encapsulated Methods": 31,
+        "Stateful Encapsulated Methods": 30,
         "Type Conversions": 3
       },
       "python/twisted/reflect.py": {

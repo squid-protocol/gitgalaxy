@@ -416,3 +416,32 @@ def test_typescript_regex_literal_shapes_keep_the_rest_of_the_line(src: str):
 @pytest.mark.parametrize("src", ["x = a / b / c; // logger.info('x')\n", "x = a /* c */ / d; // logger.info('x')\n"])
 def test_typescript_division_before_comment_still_strips_the_comment(src: str):
     assert _hits("telemetry", src) == 0
+
+
+# --- recall gaps closed from #9478 ---
+
+
+@pytest.mark.parametrize("interp", ["python3", "python3.11", "python2"])
+def test_typescript_rce_funnel_python_version_suffix(interp: str):
+    assert _hits("rce_funnel", f'child_process.spawn("{interp}", ["x.py"]);\n') >= 1
+
+
+@pytest.mark.parametrize("interp", ["pythonista", "python3x"])
+def test_typescript_rce_funnel_python_suffix_is_not_a_word_prefix(interp: str):
+    assert _hits("rce_funnel", f'child_process.spawn("{interp}");\n') == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'fetch(buildUrl("x"), { telemetry: p });\n',
+        "axios.post(urlFor(id), { metrics: m });\n",
+        'fetch(base(), { headers: h("k") }, audit);\n',
+    ],
+)
+def test_typescript_exfiltration_keyword_after_nested_parens(src: str):
+    assert _hits("exfiltration_camouflage", src) >= 1
+
+
+def test_typescript_exfiltration_nested_parens_without_keyword_stay_zero():
+    assert _hits("exfiltration_camouflage", 'fetch(buildUrl("x"), { body: p });\n') == 0

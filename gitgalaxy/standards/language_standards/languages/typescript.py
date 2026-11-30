@@ -1003,7 +1003,7 @@ DEFINITION: dict[str, Any] = {
         "system_config_mutation": None,
         # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
         "rce_funnel": re.compile(
-            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python|bash|sh|bun|node)\b"
+            r"(?<![\w$])child_process\.(?:spawn|exec|execSync)\s*\(\s*['\"](?:python\d*(?:\.\d+)*|bash|sh|bun|node)\b"
         ),
         # BUG FIX (Rule 11, nested-delimiter coverage): the flat `[^)]*`
         # broke on one level of nested parens before the camouflage

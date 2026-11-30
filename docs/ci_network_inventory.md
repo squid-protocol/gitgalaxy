@@ -24,8 +24,8 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | artifact-download | 0 | 9 | 0 | 10 | 0 |
 | cache | 0 | 60 | 0 | 93 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 80 | 0 |
-| tool-entry | 0 | 0 | 54 | 0 | 0 |
-| **total** | 131 | 84 | 54 | 209 | 20 |
+| tool-entry | 0 | 0 | 55 | 0 | 0 |
+| **total** | 131 | 84 | 55 | 209 | 20 |
 
 ## Bare steps (the shrink-only backlog)
 

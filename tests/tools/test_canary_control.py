@@ -428,3 +428,25 @@ def test_tick_settles_before_it_decides(monkeypatch):
     cc.tick(now=NOW)
     lists = [c for c in calls if c[:2] == ("pr", "list")]
     assert "--search" not in lists[0] and "--search" in lists[1]  # results() listed the open PRs first
+
+
+def test_on_the_canary_pr_its_own_planted_files_are_not_a_problem(tmp_path, monkeypatch):
+    """#9657: the full suite runs on the canary PR, where every planted file exists with the planted text; only a file
+    with other content (one the canary would overwrite) is flagged."""
+    monkeypatch.setattr(cc, "REPO", tmp_path)
+    cc.plant(tmp_path, cc.CLEAN_SET)
+    cc.plant(tmp_path, cc.DEFECTS)
+    assert cc.problems(cc.CLEAN_SET, clean=True) == []
+    assert cc.problems() == []
+    first = cc.CLEAN_SET[0]
+    (tmp_path / first.path).write_text("something else\n", encoding="utf-8")
+    assert cc.problems(cc.CLEAN_SET, clean=True) == [
+        f"{first.key}: {first.path} already exists (a defect is a new file)"
+    ]
+
+
+def test_the_clean_probe_module_needs_no_package_readme_row():
+    """#9657: doc-refs-audit wants a gitgalaxy/README.md row for every public module; the clean probe is private."""
+    for d in cc.CLEAN_SET:
+        if d.path.startswith("gitgalaxy/") and d.path.endswith(".py"):
+            assert d.path.rsplit("/", 1)[-1].startswith("_"), d.path

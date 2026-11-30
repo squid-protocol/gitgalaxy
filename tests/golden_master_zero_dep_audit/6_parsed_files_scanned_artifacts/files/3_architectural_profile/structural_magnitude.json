@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 1.66,
-      "cpp/NVDA/__init__.py": 2884.52,
-      "cpp/NVDA/braille.py": 3595.94,
+      "cpp/NVDA/__init__.py": 2786.62,
+      "cpp/NVDA/braille.py": 3557.74,
       "cpp/NVDA/contributors.txt": 4.86,
       "cpp/NVDA/copying.txt": 20.68,
-      "cpp/NVDA/core.py": 520.42,
+      "cpp/NVDA/core.py": 504.02,
       "cpp/NVDA/ensureuv.ps1": 54.6,
-      "cpp/NVDA/espeak.py": 331.58,
+      "cpp/NVDA/espeak.py": 326.48,
       "cpp/NVDA/inProcess.cpp": 124.76,
       "cpp/NVDA/nvdaControllerInternal.cpp": 30.12,
       "cpp/NVDA/readme.md": 1.0,
@@ -1601,20 +1601,20 @@
       "embedded_python/SOURCES.md": 1.0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 558.18,
-      "embedded_python/meow_turtle/app.py": 1304.0,
-      "embedded_python/meow_turtle/bldc_driver.py": 93.74,
-      "embedded_python/meow_turtle/boot.py": 315.78,
+      "embedded_python/meow_turtle/actuators.py": 552.78,
+      "embedded_python/meow_turtle/app.py": 1295.0,
+      "embedded_python/meow_turtle/bldc_driver.py": 88.54,
+      "embedded_python/meow_turtle/boot.py": 311.78,
       "embedded_python/meow_turtle/diagnostics.py": 85.34,
       "embedded_python/meow_turtle/logging.py": 88.52,
       "embedded_python/meow_turtle/meowprotocol.py": 191.84,
       "embedded_python/meow_turtle/mpu6050.py": 77.1,
       "embedded_python/meow_turtle/ota.py": 124.76,
       "embedded_python/meow_turtle/pio_programs.py": 6.46,
-      "embedded_python/meow_turtle/sensors.py": 483.78,
+      "embedded_python/meow_turtle/sensors.py": 476.08,
       "embedded_python/meow_turtle/tester.py": 79.38,
       "embedded_python/meow_turtle/tsl2591.py": 85.78,
-      "embedded_python/meow_turtle/vibration_driver.py": 86.86
+      "embedded_python/meow_turtle/vibration_driver.py": 83.86
     },
     "erlang": {
       "erlang/SOURCES.md": 1.0
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 1.0,
       "fortran/wrf/cleanCMake.sh": 58.3,
-      "fortran/wrf/configure_reader.py": 578.4,
+      "fortran/wrf/configure_reader.py": 561.8,
       "fortran/wrf/gen_be_wrapper.ksh": 68.94,
       "fortran/wrf/module_configure.F": 529.48,
       "fortran/wrf/module_domain.F": 2820.6,
@@ -1696,7 +1696,7 @@
       "fortran/wrf/regtest_hwrf.csh": 2130.3,
       "fortran/wrf/regtest_nmmnest.csh": 2020.78,
       "fortran/wrf/run_convert_e2c.ksh": 30.24,
-      "fortran/wrf/sourcetree.py": 349.12,
+      "fortran/wrf/sourcetree.py": 346.12,
       "fortran/wrf/wrf_timeseries.F": 1062.28
     },
     "fortran/wrf_physics": {
@@ -3565,14 +3565,14 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 1.0,
-      "python/airflow/dag.py": 414.98,
-      "python/airflow/s3.py": 1431.02,
-      "python/airflow/scheduler_job_runner.py": 1795.12
+      "python/airflow/dag.py": 405.28,
+      "python/airflow/s3.py": 1415.02,
+      "python/airflow/scheduler_job_runner.py": 1761.22
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 1.0,
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 225.02,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 183.34,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 180.34,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": 66.96,
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 24.28
     },
@@ -3585,8 +3585,8 @@
       "python/cython/CodeGeneration.py": 11.06,
       "python/cython/LICENSE.txt": 3.54,
       "python/cython/MemoryView.pxd": 48.08,
-      "python/cython/MemoryView.pyx": 1214.88,
-      "python/cython/Nodes.py": 11679.66
+      "python/cython/MemoryView.pyx": 1197.78,
+      "python/cython/Nodes.py": 11527.96
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 25.5,
@@ -3600,20 +3600,20 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 16.42,
       "python/fastapi/fastapi/__main__.py": 11.04,
-      "python/fastapi/fastapi/applications.py": 533.56,
+      "python/fastapi/fastapi/applications.py": 519.96,
       "python/fastapi/fastapi/background.py": 6.66,
       "python/fastapi/fastapi/cli.py": 9.5,
       "python/fastapi/fastapi/concurrency.py": 29.02,
       "python/fastapi/fastapi/datastructures.py": 51.88,
       "python/fastapi/fastapi/encoders.py": 178.94,
       "python/fastapi/fastapi/exception_handlers.py": 23.46,
-      "python/fastapi/fastapi/exceptions.py": 66.82,
+      "python/fastapi/fastapi/exceptions.py": 65.32,
       "python/fastapi/fastapi/logger.py": 12.04,
       "python/fastapi/fastapi/param_functions.py": 195.98,
       "python/fastapi/fastapi/params.py": 294.86,
       "python/fastapi/fastapi/requests.py": 11.04,
       "python/fastapi/fastapi/responses.py": 10.84,
-      "python/fastapi/fastapi/routing.py": 1959.8,
+      "python/fastapi/fastapi/routing.py": 1927.2,
       "python/fastapi/fastapi/sse.py": 63.14,
       "python/fastapi/fastapi/staticfiles.py": 10.52,
       "python/fastapi/fastapi/templating.py": 10.52,
@@ -3698,7 +3698,7 @@
       "python/fastapi/tests/test_invalid_sequence_param.py": 33.34,
       "python/fastapi/tests/test_json_type.py": 31.06,
       "python/fastapi/tests/test_jsonable_encoder.py": 141.78,
-      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 48.04,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 30.04,
       "python/fastapi/tests/test_local_docs.py": 35.82,
       "python/fastapi/tests/test_multi_body_errors.py": 26.76,
       "python/fastapi/tests/test_multi_query_errors.py": 19.92,
@@ -3841,7 +3841,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 54.76,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 106.84,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 102.84,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 44.04
     },
     "python/micropython_usb_tls": {
@@ -3852,20 +3852,20 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 1.0,
       "python/numpy/__init__.py": 10.52,
-      "python/numpy/_linalg.py": 1382.3,
+      "python/numpy/_linalg.py": 1336.0,
       "python/numpy/cfuncs.py": 324.74,
-      "python/numpy/core.py": 5335.4,
-      "python/numpy/crackfortran.py": 5563.16,
+      "python/numpy/core.py": 5266.7,
+      "python/numpy/crackfortran.py": 5544.96,
       "python/numpy/cversions.txt": 1.76,
       "python/numpy/func2subr.py": 486.1,
       "python/numpy/genapi.py": 598.16,
-      "python/numpy/generate_numpy_api.py": 124.32,
+      "python/numpy/generate_numpy_api.py": 122.62,
       "python/numpy/generate_ufunc_api.py": 81.24,
-      "python/numpy/generate_umath.py": 620.82,
+      "python/numpy/generate_umath.py": 615.22,
       "python/numpy/generate_umath_doc.py": 26.66,
       "python/numpy/lapack_litemodule.c": 99.9,
       "python/numpy/numpy_api.py": 21.92,
-      "python/numpy/symbolic.py": 1775.4,
+      "python/numpy/symbolic.py": 1752.2,
       "python/numpy/testutils.py": 220.22,
       "python/numpy/ufunc_docstrings.py": 37.7,
       "python/numpy/verify_c_api_version.py": 22.36
@@ -3884,7 +3884,7 @@
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": 13.68,
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 36.64
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 33.84
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 500.0,
@@ -3896,10 +3896,10 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 63.76
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1138.32,
-      "python/twisted/http.py": 1879.16,
+      "python/twisted/defer.py": 1135.32,
+      "python/twisted/http.py": 1856.86,
       "python/twisted/reflect.py": 353.1,
-      "python/twisted/transport.py": 1081.4
+      "python/twisted/transport.py": 1067.0
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 21.24,

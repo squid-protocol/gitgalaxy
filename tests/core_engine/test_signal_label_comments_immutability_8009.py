@@ -33,6 +33,10 @@ STALE = "immutability_locks (Immutability Constraints)"
         "css",
         "dart",
         "dockerfile",
+        "embedded_python",
+        "fortran",
+        "go",
+        "groovy",
     ],
 )
 def test_immutability_comment_uses_the_display_name(stem):

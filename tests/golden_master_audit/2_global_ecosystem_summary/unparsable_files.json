@@ -4,7 +4,7 @@
     "unparsable_files"
   ],
   "value": {
-    "ambig_file_count": 436,
+    "ambig_file_count": 434,
     "binary": 0,
     "composition_by_extension_and_reason": {
       ".ads": {
@@ -85,10 +85,6 @@
       },
       ".ps1": {
         "Unsupported Format (.undeterminable)": 1
-      },
-      ".psd1": {
-        "Zero-Density Threshold (LOC: 60, Signals: 0)": 1,
-        "Zero-Density Threshold (LOC: 74, Signals: 0)": 1
       },
       ".py": {
         "Blocked (Saturation: Line 96 exceeds 500 chars)": 1

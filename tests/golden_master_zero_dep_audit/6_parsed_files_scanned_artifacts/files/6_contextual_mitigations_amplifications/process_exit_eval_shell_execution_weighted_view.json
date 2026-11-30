@@ -95,7 +95,8 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 0,
-      "lua/cosmopolitan/api.lua": 5,
+      "lua/cosmopolitan/api.lua": 7,
+      "lua/cosmopolitan/attrib.lua": 0,
       "lua/cosmopolitan/big.lua": 0,
       "lua/cosmopolitan/bitwise.lua": 0,
       "lua/cosmopolitan/calls.lua": 2,
@@ -108,13 +109,13 @@
       "lua/cosmopolitan/heavy.lua": 1,
       "lua/cosmopolitan/literals.lua": 0,
       "lua/cosmopolitan/locals.lua": 2,
-      "lua/cosmopolitan/main.lua": 2,
+      "lua/cosmopolitan/main.lua": 3,
       "lua/cosmopolitan/math.lua": 0,
       "lua/cosmopolitan/nextvar.lua": 0,
       "lua/cosmopolitan/strings.lua": 0
     },
     "lua/freebsd-src": {
-      "lua/freebsd-src/config.lua": 10
+      "lua/freebsd-src/config.lua": 17
     },
     "lua/redis": {
       "lua/redis/luac.lua": 0
@@ -144,26 +145,31 @@
       "powershell/PowerToys/Get-GitHubPrFilePatch.ps1": 0,
       "powershell/PowerToys/Get-GitHubRawFile.ps1": 0,
       "powershell/PowerToys/Update-WinMdCache.ps1": 4,
+      "powershell/PowerToys/UpdateVersions.ps1": 4,
       "powershell/PowerToys/collect-or-apply-milestones.ps1": 3
     },
     "powershell/core": {
       "powershell/core/PowerShell__build.psm1": 4,
+      "powershell/core/RegisterManifest.ps1": 2,
       "powershell/core/Run-AttackSurfaceAnalyzer.ps1": 6,
       "powershell/core/analyze-pr-test-failures.ps1": 3,
-      "powershell/core/build.psm1": 4
+      "powershell/core/build.psm1": 4,
+      "powershell/core/packaging.psm1": 0
     },
     "powershell/nvda": {
       "powershell/nvda/ensureuv.ps1": 1,
       "powershell/nvda/installNVDA.ps1": 0
     },
     "powershell/roslyn": {
-      "powershell/roslyn/build-utils.ps1": 0,
-      "powershell/roslyn/build.ps1": 7,
+      "powershell/roslyn/Get-CIStatus.ps1": 9,
+      "powershell/roslyn/Get-CodeflowStatus.ps1": 1,
+      "powershell/roslyn/build-utils.ps1": 2,
+      "powershell/roslyn/build.ps1": 8,
       "powershell/roslyn/check-for-loc-changes.ps1": 0,
       "powershell/roslyn/cleanup_perf.ps1": 0,
-      "powershell/roslyn/common__build.ps1": 0,
+      "powershell/roslyn/common__build.ps1": 1,
       "powershell/roslyn/configure-sdl-tool.ps1": 0,
-      "powershell/roslyn/execute-all-sdl-tools.ps1": 1,
+      "powershell/roslyn/execute-all-sdl-tools.ps1": 3,
       "powershell/roslyn/install-tool.ps1": 4,
       "powershell/roslyn/mark-shipped.ps1": 0,
       "powershell/roslyn/nuget-verification.ps1": 1
@@ -199,7 +205,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": 5
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 20
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 10
     },
     "ruby/rails": {
       "ruby/rails/Rakefile": 3
@@ -228,7 +234,19 @@
       "shell/brew/download_strategy.rb": 5
     },
     "shell/kubernetes": {
-      "shell/kubernetes/iks__config-default.sh": 1
+      "shell/kubernetes/configure-helper.sh": 4,
+      "shell/kubernetes/etcd.sh": 0,
+      "shell/kubernetes/iks__config-default.sh": 0,
+      "shell/kubernetes/log-dump.sh": 5
+    },
+    "shell/linux": {
+      "shell/linux/deflate_xip_data.sh": 0
+    },
+    "shell/moby": {
+      "shell/moby/dockerd-rootless-setuptool.sh": 5
+    },
+    "shell/serenity": {
+      "shell/serenity/analyze-qemu-coverage.sh": 0
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/Proxy.sol": 0

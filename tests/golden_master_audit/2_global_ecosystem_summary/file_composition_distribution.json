@@ -5,18 +5,18 @@
   ],
   "value": {
     "Callbacks & Closures Files": "1.1% (45)",
-    "Compute Cores Files": "2.5% (106)",
+    "Compute Cores Files": "2.5% (104)",
     "Data / Markup / Trivial": "19.4% (817)",
-    "Declarative / Non-Code": "19.6% (827)",
+    "Declarative / Non-Code": "19.6% (828)",
     "Encapsulated Accessors Files": "2.3% (96)",
     "Generic / Templated Code Files": "2.5% (106)",
     "Interface Declarations Files": "11.0% (463)",
-    "Large Core Modules": "11.1% (468)",
-    "Large Core Modules (2)": "8.7% (365)",
-    "Large Core Modules (3)": "9.9% (418)",
-    "Many-Argument Workhorses Files": "2.9% (122)",
-    "Parameter Forwarders Files": "5.0% (212)",
-    "State Mutators Files": "3.1% (130)",
+    "Large Core Modules": "11.2% (471)",
+    "Large Core Modules (2)": "8.8% (370)",
+    "Large Core Modules (3)": "9.8% (413)",
+    "Many-Argument Workhorses Files": "2.9% (123)",
+    "Parameter Forwarders Files": "5.0% (210)",
+    "State Mutators Files": "3.1% (131)",
     "Type Conversions Files": "0.9% (39)"
   }
 }

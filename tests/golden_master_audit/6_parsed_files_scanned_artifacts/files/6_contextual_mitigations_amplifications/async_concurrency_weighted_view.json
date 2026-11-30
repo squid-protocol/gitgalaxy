@@ -75,6 +75,9 @@
       "dockerfile/moby/builder/dockerfile/builder.go": 7,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 49
     },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/agent.ex": 158
+    },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": 74
     },
@@ -159,11 +162,11 @@
     "lua/cosmopolitan": {
       "lua/cosmopolitan/big.lua": 19,
       "lua/cosmopolitan/calls.lua": 6,
-      "lua/cosmopolitan/coroutine.lua": 682,
-      "lua/cosmopolitan/cstack.lua": 50,
-      "lua/cosmopolitan/db.lua": 87,
-      "lua/cosmopolitan/errors.lua": 14,
-      "lua/cosmopolitan/files.lua": 6,
+      "lua/cosmopolitan/coroutine.lua": 689,
+      "lua/cosmopolitan/cstack.lua": 56,
+      "lua/cosmopolitan/db.lua": 93,
+      "lua/cosmopolitan/errors.lua": 20,
+      "lua/cosmopolitan/files.lua": 18,
       "lua/cosmopolitan/gc.lua": 50,
       "lua/cosmopolitan/gengc.lua": 30,
       "lua/cosmopolitan/locals.lua": 130,
@@ -195,8 +198,15 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 27
     },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": 10
+    },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": 20
+      "perl/mojo/IOLoop.pm": 89,
+      "perl/mojo/Promise.pm": 115
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": 240
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 13
@@ -265,9 +275,10 @@
       "shell/freebsd-src/dd2_test.sh": 24,
       "shell/freebsd-src/dtest.sh": 12,
       "shell/freebsd-src/pgrep-_f_test.sh": 6,
-      "shell/freebsd-src/pwait_test.sh": 90
+      "shell/freebsd-src/pwait_test.sh": 91
     },
     "shell/haiku": {
+      "shell/haiku/HardwareChecker.sh": 13,
       "shell/haiku/catmerge.sh": 14
     },
     "shell/kubernetes": {
@@ -280,6 +291,9 @@
     "shell/moby": {
       "shell/moby/support.sh": 6,
       "shell/moby/validate-swagger-gen.sh": 6
+    },
+    "shell/reactos": {
+      "shell/reactos/remaster.sh": 6
     },
     "shell/serenity": {
       "shell/serenity/builtin.sh": 12

@@ -1569,7 +1569,7 @@
       "elixir/elixir_stdlib/calendar.ex": 1,
       "elixir/elixir_stdlib/calendar_date.ex": 0,
       "elixir/elixir_stdlib/calendar_date_range.ex": 0,
-      "elixir/elixir_stdlib/calendar_duration.ex": 0,
+      "elixir/elixir_stdlib/calendar_duration.ex": 1,
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": 0,
       "elixir/elixir_stdlib/calendar_time.ex": 0,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 0,
@@ -1583,7 +1583,7 @@
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
-      "elixir/phoenix_framework/channel.ex": 0,
+      "elixir/phoenix_framework/channel.ex": 2,
       "elixir/phoenix_framework/channel_server.ex": 0,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 2,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 1,
@@ -2155,12 +2155,12 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 15,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 3,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 43,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 3,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 5,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 13,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 16,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 1,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 0,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 14,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 15,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 13
     },
     "haskell/xmonad_core": {
@@ -2644,7 +2644,7 @@
       "julia/dataframes_jl/DataFrames.jl": 0,
       "julia/dataframes_jl/LICENSE.md": 0,
       "julia/dataframes_jl/abstractdataframe_io.jl": 4,
-      "julia/dataframes_jl/abstractdataframe_iteration.jl": 11,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 15,
       "julia/dataframes_jl/abstractdataframe_prettytables.jl": 0,
       "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": 0,
       "julia/dataframes_jl/abstractdataframe_reshape.jl": 4,
@@ -2661,7 +2661,7 @@
       "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 4,
       "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 4,
       "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 1,
-      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 20,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 25,
       "julia/dataframes_jl/groupeddataframe_show.jl": 0,
       "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 6,
       "julia/dataframes_jl/groupeddataframe_utils.jl": 9,
@@ -2829,7 +2829,7 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 1,
-      "lua/cosmopolitan/api.lua": 5,
+      "lua/cosmopolitan/api.lua": 9,
       "lua/cosmopolitan/attrib.lua": 3,
       "lua/cosmopolitan/big.lua": 1,
       "lua/cosmopolitan/binarytrees.lua": 0,
@@ -2841,11 +2841,11 @@
       "lua/cosmopolitan/closure.lua": 1,
       "lua/cosmopolitan/code.lua": 0,
       "lua/cosmopolitan/constructs.lua": 7,
-      "lua/cosmopolitan/coroutine.lua": 1,
+      "lua/cosmopolitan/coroutine.lua": 2,
       "lua/cosmopolitan/crashreport.lua": 0,
       "lua/cosmopolitan/cstack.lua": 0,
-      "lua/cosmopolitan/db.lua": 11,
-      "lua/cosmopolitan/errors.lua": 1,
+      "lua/cosmopolitan/db.lua": 13,
+      "lua/cosmopolitan/errors.lua": 2,
       "lua/cosmopolitan/events.lua": 7,
       "lua/cosmopolitan/fetch.lua": 1,
       "lua/cosmopolitan/files.lua": 1,
@@ -2862,14 +2862,14 @@
       "lua/cosmopolitan/math.lua": 5,
       "lua/cosmopolitan/maxmind.lua": 1,
       "lua/cosmopolitan/mymodule.lua": 0,
-      "lua/cosmopolitan/nextvar.lua": 42,
+      "lua/cosmopolitan/nextvar.lua": 44,
       "lua/cosmopolitan/opensource.lua": 0,
       "lua/cosmopolitan/pm.lua": 11,
       "lua/cosmopolitan/printpayload.lua": 0,
       "lua/cosmopolitan/redbean-form.lua": 1,
       "lua/cosmopolitan/sort.lua": 5,
       "lua/cosmopolitan/strings.lua": 2,
-      "lua/cosmopolitan/tpack.lua": 2,
+      "lua/cosmopolitan/tpack.lua": 6,
       "lua/cosmopolitan/tracegc.lua": 0
     },
     "lua/darwin-xnu": {
@@ -3043,7 +3043,7 @@
     "matlab/eeglab": {
       "matlab/eeglab/README.md": 0,
       "matlab/eeglab/eeg_eval.m": 0,
-      "matlab/eeglab/eeglab.m": 10,
+      "matlab/eeglab/eeglab.m": 23,
       "matlab/eeglab/eegobj.m": 0,
       "matlab/eeglab/pop_loadset.m": 0,
       "matlab/eeglab/runica.m": 0,
@@ -3236,39 +3236,39 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0,
-      "perl/ack3_tests/file-permission.t": 1
+      "perl/ack3_tests/file-permission.t": 2
     },
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 4,
-      "perl/bugzilla/Bug.pm": 91,
+      "perl/bugzilla/Bug.pm": 92,
       "perl/bugzilla/CGI.pm": 5,
-      "perl/bugzilla/DB.pm": 24,
-      "perl/bugzilla/Requirements.pm": 11
+      "perl/bugzilla/DB.pm": 29,
+      "perl/bugzilla/Requirements.pm": 12
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 33,
+      "perl/exiftool/ExifTool.pm": 57,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 18
+      "perl/exiftool/exiftool": 266
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": 0,
+      "perl/mojo/IOLoop.pm": 6,
       "perl/mojo/Makefile.PL": 0,
-      "perl/mojo/Promise.pm": 18,
-      "perl/mojo/Template.pm": 3,
-      "perl/mojo/WebSocket.pm": 3
+      "perl/mojo/Promise.pm": 33,
+      "perl/mojo/Template.pm": 8,
+      "perl/mojo/WebSocket.pm": 11
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 7,
+      "perl/spamassassin/AsyncLoop.pm": 15,
       "perl/spamassassin/Bayes.pm": 0,
-      "perl/spamassassin/HTML.pm": 7,
-      "perl/spamassassin/Makefile.PL": 0,
-      "perl/spamassassin/Message.pm": 3,
-      "perl/spamassassin/Parser.pm": 9,
-      "perl/spamassassin/PerMsgStatus.pm": 13,
-      "perl/spamassassin/SpamAssassin.pm": 5
+      "perl/spamassassin/HTML.pm": 9,
+      "perl/spamassassin/Makefile.PL": 1,
+      "perl/spamassassin/Message.pm": 10,
+      "perl/spamassassin/Parser.pm": 11,
+      "perl/spamassassin/PerMsgStatus.pm": 76,
+      "perl/spamassassin/SpamAssassin.pm": 25
     },
     "php": {
       "php/SOURCES.md": 0
@@ -3445,6 +3445,8 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,
@@ -3466,7 +3468,7 @@
       "powershell/core/nanoserver.tests.ps1": 0,
       "powershell/core/package-validation.tests.ps1": 0,
       "powershell/core/packaging.psd1": 0,
-      "powershell/core/packaging.psm1": 27,
+      "powershell/core/packaging.psm1": 33,
       "powershell/core/packaging.tests.ps1": 0,
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": 0,
       "powershell/core/process-pester-results.ps1": 1,
@@ -3493,7 +3495,7 @@
     "powershell/roslyn": {
       "powershell/roslyn/CommonLibrary.psm1": 0,
       "powershell/roslyn/CreateAndUploadNugetZip.ps1": 0,
-      "powershell/roslyn/Get-CIStatus.ps1": 33,
+      "powershell/roslyn/Get-CIStatus.ps1": 35,
       "powershell/roslyn/Get-CodeflowStatus.ps1": 6,
       "powershell/roslyn/License.txt": 0,
       "powershell/roslyn/PSScriptAnalyzerSettings.psd1": 0,
@@ -4180,7 +4182,7 @@
       "scheme/racket/eval.c": 0,
       "scheme/racket/fun.c": 0,
       "scheme/racket/io.ss": 2,
-      "scheme/racket/schemify.rkt": 0,
+      "scheme/racket/schemify.rkt": 1,
       "scheme/racket/thread.rkt": 1
     },
     "scheme/racket_scheme": {

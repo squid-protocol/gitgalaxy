@@ -100,13 +100,13 @@
     },
     "matlab/eeglab": {
       "matlab/eeglab/eeglab.m": {
-        "Literal Sites": 0,
+        "Literal Sites": 4,
         "Wrapped Sites": 17
       }
     },
     "perl/exiftool": {
       "perl/exiftool/exiftool": {
-        "Literal Sites": 2,
+        "Literal Sites": 6,
         "Wrapped Sites": 2
       }
     },

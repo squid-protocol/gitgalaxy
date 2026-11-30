@@ -75,6 +75,9 @@
       "dockerfile/moby/builder/dockerfile/builder.go": "1 instances",
       "dockerfile/moby/builder/dockerfile/containerbackend.go": "8 instances"
     },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/agent.ex": "17 instances"
+    },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": "10 instances"
     },
@@ -159,11 +162,11 @@
     "lua/cosmopolitan": {
       "lua/cosmopolitan/big.lua": "3 instances",
       "lua/cosmopolitan/calls.lua": "1 instances",
-      "lua/cosmopolitan/coroutine.lua": "102 instances",
-      "lua/cosmopolitan/cstack.lua": "8 instances",
-      "lua/cosmopolitan/db.lua": "13 instances",
-      "lua/cosmopolitan/errors.lua": "2 instances",
-      "lua/cosmopolitan/files.lua": "1 instances",
+      "lua/cosmopolitan/coroutine.lua": "103 instances",
+      "lua/cosmopolitan/cstack.lua": "9 instances",
+      "lua/cosmopolitan/db.lua": "14 instances",
+      "lua/cosmopolitan/errors.lua": "3 instances",
+      "lua/cosmopolitan/files.lua": "3 instances",
       "lua/cosmopolitan/gc.lua": "8 instances",
       "lua/cosmopolitan/gengc.lua": "5 instances",
       "lua/cosmopolitan/locals.lua": "19 instances",
@@ -195,8 +198,15 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "4 instances"
     },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "1 instances"
+    },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": "2 instances"
+      "perl/mojo/IOLoop.pm": "3 instances",
+      "perl/mojo/Promise.pm": "13 instances"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "38 instances"
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": "2 instances"
@@ -268,6 +278,7 @@
       "shell/freebsd-src/pwait_test.sh": "14 instances"
     },
     "shell/haiku": {
+      "shell/haiku/HardwareChecker.sh": "1 instances",
       "shell/haiku/catmerge.sh": "2 instances"
     },
     "shell/kubernetes": {
@@ -280,6 +291,9 @@
     "shell/moby": {
       "shell/moby/support.sh": "1 instances",
       "shell/moby/validate-swagger-gen.sh": "1 instances"
+    },
+    "shell/reactos": {
+      "shell/reactos/remaster.sh": "1 instances"
     },
     "shell/serenity": {
       "shell/serenity/builtin.sh": "2 instances"

@@ -429,3 +429,30 @@ def test_the_gate_workflow_plans_with_history_and_checks_out_what_it_reads():
         assert (
             f"tests/tools/{f}" in text.split("Plan the legs for this trigger")[0]
         )  # in the plan job's sparse checkout
+
+
+# #9660: a planned step cap must clear the measured worst wall by what gate_leg_margin demands, for every leg.
+@pytest.mark.parametrize("worst", [5, 12, 18, 19, 22, 26])
+@pytest.mark.parametrize("os_name,py", [(o, p) for o, p, _s in plan.LEGS])
+def test_every_planned_step_cap_clears_the_measured_worst_by_the_checked_margin(durations, os_name, py, worst):
+    import gate_leg_margin as glm
+
+    n0 = _leg(plan.gate_plan(durations), os_name, py)["splits"]
+    hist = plan.leg_walls(_runs(os_name, py, n0, [worst - 1, worst, worst - 1], step_cap=40))
+    got = _leg(plan.gate_plan(durations, history=hist), os_name, py)
+    if got["splits"] != n0:  # measured slow: rebalanced to more parts, which have no history yet
+        return
+    assert not glm.tight({(os_name, py, 2): (got["step_timeout"], worst, 3)}, plan.GATE_MIN_MARGIN_MIN)
+    if worst == 18:  # the 2026-11-29 case (18.1 min) planned step 21
+        assert got["step_timeout"] >= 22
+
+
+def test_the_table_fallback_also_keeps_the_margin(durations):
+    for (os_name, py), seen in plan.SLOWEST_SEEN_MIN.items():
+        got = _leg(plan.gate_plan(durations), os_name, py)
+        assert got["step_timeout"] >= seen + plan.GATE_MIN_MARGIN_MIN or got["timeout"] == plan.GATE_TIMEOUT_CEILING
+
+
+def test_the_margin_constant_matches_the_checkers_default():
+    src = (ROOT / "tests" / "tools" / "gate_leg_margin.py").read_text(encoding="utf-8")
+    assert f'"--min-margin", type=float, default={float(plan.GATE_MIN_MARGIN_MIN)}' in src

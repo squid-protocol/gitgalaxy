@@ -1245,7 +1245,7 @@
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 0,
-      "cpp/powertoys/logger.cpp": 0,
+      "cpp/powertoys/logger.cpp": 1,
       "cpp/powertoys/main.cpp": 0,
       "cpp/powertoys/powertoy_module.h": 0
     },
@@ -3246,17 +3246,17 @@
       "perl/bugzilla/Requirements.pm": 0
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 80,
+      "perl/exiftool/ExifTool.pm": 81,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 0
+      "perl/exiftool/exiftool": 1
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
-      "perl/mojo/Makefile.PL": 0,
-      "perl/mojo/Promise.pm": 1,
+      "perl/mojo/Makefile.PL": 1,
+      "perl/mojo/Promise.pm": 2,
       "perl/mojo/Template.pm": 2,
       "perl/mojo/WebSocket.pm": 0
     },
@@ -3444,11 +3444,13 @@
       "powershell/core/InstallPSCorePolicyDefinitions.ps1": 4,
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Host.psd1": 1,
+      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Utility__Microsoft.PowerShell.Utility.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Utility.psd1": 4,
+      "powershell/core/Microsoft.PowerShell.Utility__Microsoft.PowerShell.Utility.psd1": 4,
       "powershell/core/Microsoft.WSMan.Management.psd1": 0,
       "powershell/core/PSDiagnostics.psd1": 0,
       "powershell/core/Parse-MarkdownLink.ps1": 4,
@@ -3466,7 +3468,7 @@
       "powershell/core/nanoserver.tests.ps1": 1,
       "powershell/core/package-validation.tests.ps1": 4,
       "powershell/core/packaging.psd1": 0,
-      "powershell/core/packaging.psm1": 183,
+      "powershell/core/packaging.psm1": 239,
       "powershell/core/packaging.tests.ps1": 0,
       "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": 4,
       "powershell/core/process-pester-results.ps1": 1,
@@ -4315,7 +4317,7 @@
       "shell/freebsd_sysbuild/sysbuild.sh": 0
     },
     "shell/haiku": {
-      "shell/haiku/HardwareChecker.sh": 1,
+      "shell/haiku/HardwareChecker.sh": 4,
       "shell/haiku/License.md": 0,
       "shell/haiku/ValidatePeopleEmails.sh": 0,
       "shell/haiku/bootstrap.sh": 0,
@@ -4346,7 +4348,7 @@
       "shell/illumos-gate/amt.sh": 0,
       "shell/illumos-gate/arch.sh": 0,
       "shell/illumos-gate/audio_clean.sh": 0,
-      "shell/illumos-gate/audit_warn.sh": 0,
+      "shell/illumos-gate/audit_warn.sh": 1,
       "shell/illumos-gate/batch.sh": 0,
       "shell/illumos-gate/clear.sh": 0,
       "shell/illumos-gate/devlink.tab.sh": 0,

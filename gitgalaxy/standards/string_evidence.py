@@ -21,8 +21,9 @@ from __future__ import annotations
 # Families whose rules never see a code stream keyword equation: they read the comment surface
 # (doc, ownership, spec_exposure), a security string
 # (hardcoded_secrets), a unit boundary rather than a count (calls_out, args, func_start,
-# class_start, structural_boundaries) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
-# tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `dead_code`,
+# class_start) or markdown prose (lit_*). Mirrors NON_DECOY_FAMILIES in
+# tests/tools/family_decoy_runner.py, which the test pins as a superset of this set. `structural_boundaries`
+# (a keyword tally: `def`, `from`, `with` in a string is prose), `dead_code`,
 # `planned_debt` and `fragile_debt` are NOT here (#9640): they are comment-stream families, but
 # `coding_analysis` also runs their rules over the code stream, where a marker inside a string literal
 # (`"TODO"`, `#if defined` in an embedded C template) is not a comment. `doc`, `ownership` and
@@ -36,7 +37,6 @@ STRING_MASK_EXEMPT_FAMILIES: frozenset[str] = frozenset(
         "args",
         "func_start",
         "class_start",
-        "structural_boundaries",
         "hardcoded_secrets",
         "lit_code_blocks",
         "lit_diagrams",

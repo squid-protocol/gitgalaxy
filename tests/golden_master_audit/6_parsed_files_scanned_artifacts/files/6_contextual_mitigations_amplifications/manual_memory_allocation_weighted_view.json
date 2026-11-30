@@ -94,6 +94,7 @@
       "lua/cosmopolitan/goto.lua": 0,
       "lua/cosmopolitan/heavy.lua": 0,
       "lua/cosmopolitan/locals.lua": 0,
+      "lua/cosmopolitan/main.lua": 0,
       "lua/cosmopolitan/nextvar.lua": 2,
       "lua/cosmopolitan/sort.lua": 0,
       "lua/cosmopolitan/tracegc.lua": 0
@@ -116,17 +117,17 @@
       "perl/bugzilla/Bug.pm": 83
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 124,
-      "perl/exiftool/exiftool": 5
+      "perl/exiftool/ExifTool.pm": 157,
+      "perl/exiftool/exiftool": 21
     },
     "perl/mojo": {
       "perl/mojo/WebSocket.pm": 1
     },
     "perl/spamassassin": {
       "perl/spamassassin/HTML.pm": 1,
-      "perl/spamassassin/Message.pm": 3,
-      "perl/spamassassin/PerMsgStatus.pm": 24,
-      "perl/spamassassin/SpamAssassin.pm": 2
+      "perl/spamassassin/Message.pm": 5,
+      "perl/spamassassin/PerMsgStatus.pm": 29,
+      "perl/spamassassin/SpamAssassin.pm": 6
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 4,

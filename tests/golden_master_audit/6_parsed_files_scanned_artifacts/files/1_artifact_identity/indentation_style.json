@@ -3445,6 +3445,8 @@
       "powershell/core/LICENSE.txt": "Neutral / No Indentation",
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": "Neutral / No Indentation",
       "powershell/core/Microsoft.PowerShell.Host.psd1": "Neutral / No Indentation",
+      "powershell/core/Microsoft.PowerShell.Management.psd1": "Spaces",
+      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": "Spaces",
       "powershell/core/Microsoft.PowerShell.Security.psd1": "Neutral / No Indentation",
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": "Neutral / No Indentation",
       "powershell/core/Microsoft.PowerShell.Utility.psd1": "Spaces",

@@ -1008,7 +1008,6 @@
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": "None Detected",
-      "elixir/elixir_stdlib/agent.ex": "None Detected",
       "elixir/elixir_stdlib/agent_server.ex": "None Detected",
       "elixir/elixir_stdlib/application.ex": "None Detected",
       "elixir/elixir_stdlib/atom.ex": "None Detected",
@@ -1031,7 +1030,6 @@
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": "None Detected",
-      "elixir/phoenix_framework/channel.ex": "None Detected",
       "elixir/phoenix_framework/channel_server.ex": "None Detected",
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": "None Detected",
       "elixir/phoenix_framework/code_reloader_proxy.ex": "None Detected",
@@ -2239,6 +2237,7 @@
       "ocaml/janestreet_base/LICENSE.md": "None Detected",
       "ocaml/janestreet_base/applicative.mli": "None Detected",
       "ocaml/janestreet_base/applicative_intf.ml": "None Detected",
+      "ocaml/janestreet_base/array.ml": "None Detected",
       "ocaml/janestreet_base/array.mli": "None Detected",
       "ocaml/janestreet_base/array0.mli": "None Detected",
       "ocaml/janestreet_base/array_intf.ml": "None Detected",
@@ -2370,6 +2369,8 @@
       "powershell/core/LICENSE.txt": "None Detected",
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": "None Detected",
       "powershell/core/Microsoft.PowerShell.Host.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Management.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": "None Detected",
       "powershell/core/Microsoft.PowerShell.Security.psd1": "None Detected",
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": "None Detected",
       "powershell/core/Microsoft.PowerShell.Utility.psd1": "None Detected",
@@ -2714,7 +2715,6 @@
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": "None Detected",
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "None Detected",
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "None Detected",
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "None Detected",
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "None Detected",
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "None Detected",
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": "None Detected",
@@ -2897,7 +2897,6 @@
       "shell/haiku/License.md": "None Detected",
       "shell/haiku/colorgrep.sh": "None Detected",
       "shell/haiku/convert.sh": "None Detected",
-      "shell/haiku/create_project_file.sh": "None Detected",
       "shell/haiku/default_deskbar_items.sh": "None Detected",
       "shell/haiku/gen-bepo.sh": "None Detected",
       "shell/haiku/generate_ids_from_drivers.sh": "None Detected",
@@ -3138,7 +3137,6 @@
       "swift/SOURCES.md": "None Detected"
     },
     "swift/alamofire": {
-      "swift/alamofire/Alamofire.podspec": "None Detected",
       "swift/alamofire/Package.swift": "None Detected",
       "swift/alamofire/Response.swift": "None Detected"
     },

@@ -1590,11 +1590,11 @@
       "elixir/phoenix_framework/code_reloader_server.ex": 0,
       "elixir/phoenix_framework/config.ex": 0,
       "elixir/phoenix_framework/controller_pipeline.ex": 0,
-      "elixir/phoenix_framework/debug.ex": 0,
+      "elixir/phoenix_framework/debug.ex": 2,
       "elixir/phoenix_framework/digester.ex": 0,
       "elixir/phoenix_framework/digester_compressor.ex": 0,
       "elixir/phoenix_framework/digester_gzip.ex": 0,
-      "elixir/phoenix_framework/endpoint.ex": 0,
+      "elixir/phoenix_framework/endpoint.ex": 4,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 0
     },
     "embedded_python": {
@@ -3043,15 +3043,15 @@
     "matlab/eeglab": {
       "matlab/eeglab/README.md": 0,
       "matlab/eeglab/eeg_eval.m": 0,
-      "matlab/eeglab/eeglab.m": 5,
+      "matlab/eeglab/eeglab.m": 9,
       "matlab/eeglab/eegobj.m": 0,
       "matlab/eeglab/pop_loadset.m": 1,
       "matlab/eeglab/runica.m": 11,
-      "matlab/eeglab/supergui.m": 7
+      "matlab/eeglab/supergui.m": 8
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": 0,
-      "matlab/fieldtrip_core/ft_analysispipeline.m": 2,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 3,
       "matlab/fieldtrip_core/ft_annotate.m": 0,
       "matlab/fieldtrip_core/ft_anonymizedata.m": 8,
       "matlab/fieldtrip_core/ft_appenddata.m": 0,
@@ -3065,7 +3065,7 @@
     "matlab/fieldtrip_plotting_utils": {
       "matlab/fieldtrip_plotting_utils/COPYING": 0,
       "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 0,
-      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 3,
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 0,
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 7,
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 0,
@@ -3243,21 +3243,21 @@
       "perl/bugzilla/Bug.pm": 0,
       "perl/bugzilla/CGI.pm": 0,
       "perl/bugzilla/DB.pm": 0,
-      "perl/bugzilla/Requirements.pm": 0
+      "perl/bugzilla/Requirements.pm": 4
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 0,
+      "perl/exiftool/ExifTool.pm": 16,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 0,
-      "perl/exiftool/exiftool": 0
+      "perl/exiftool/exiftool": 6
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
       "perl/mojo/Makefile.PL": 0,
       "perl/mojo/Promise.pm": 0,
-      "perl/mojo/Template.pm": 3,
+      "perl/mojo/Template.pm": 147,
       "perl/mojo/WebSocket.pm": 0
     },
     "perl/spamassassin": {
@@ -3265,9 +3265,9 @@
       "perl/spamassassin/Bayes.pm": 0,
       "perl/spamassassin/HTML.pm": 0,
       "perl/spamassassin/Makefile.PL": 0,
-      "perl/spamassassin/Message.pm": 0,
+      "perl/spamassassin/Message.pm": 1,
       "perl/spamassassin/Parser.pm": 0,
-      "perl/spamassassin/PerMsgStatus.pm": 0,
+      "perl/spamassassin/PerMsgStatus.pm": 5,
       "perl/spamassassin/SpamAssassin.pm": 0
     },
     "php": {
@@ -3445,10 +3445,12 @@
       "powershell/core/LICENSE.txt": 0,
       "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Host.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Management.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Management__Microsoft.PowerShell.Management.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": 0,
       "powershell/core/Microsoft.PowerShell.Utility.psd1": 0,
-      "powershell/core/Microsoft.PowerShell.Utility__Microsoft.PowerShell.Utility.psd1": 0,
+      "powershell/core/Microsoft.PowerShell.Utility__Microsoft.PowerShell.Utility.psd1": 1,
       "powershell/core/Microsoft.WSMan.Management.psd1": 0,
       "powershell/core/PSDiagnostics.psd1": 0,
       "powershell/core/Parse-MarkdownLink.ps1": 0,
@@ -4424,7 +4426,7 @@
       "shell/moby/check-config.sh": 0,
       "shell/moby/cli.sh": 0,
       "shell/moby/dev.sh": 0,
-      "shell/moby/dockerd-rootless-setuptool.sh": 0,
+      "shell/moby/dockerd-rootless-setuptool.sh": 12,
       "shell/moby/dockerd-rootless.sh": 0,
       "shell/moby/dockerize-disk.sh": 0,
       "shell/moby/download-frozen-image-v2.sh": 0,
@@ -4444,7 +4446,7 @@
       "shell/reactos/autogen.sh": 0,
       "shell/reactos/check_code_format.sh": 0,
       "shell/reactos/codespell_changed_files.sh": 0,
-      "shell/reactos/codespell_check.sh": 2,
+      "shell/reactos/codespell_check.sh": 4,
       "shell/reactos/configure.sh": 0,
       "shell/reactos/do_code_format.sh": 0,
       "shell/reactos/dos2unix.sh": 0,

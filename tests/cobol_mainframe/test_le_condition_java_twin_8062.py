@@ -1,0 +1,237 @@
+"""#8062 (register L8): the det runtime's Java twin of the LE condition model, cobolrt/le/Ceecond.java, against the oracle's
+model, tests/equivalence/le_conditions/ceecond.c.
+
+The scenarios are the ones test_le_condition_oracle_8062.py drives through a C driver; here the same argument vectors also
+go through a Java probe that stands in for the translated program (it states the live frames, hands a handler per
+PROCEDURE-POINTER, reads the feedback code). Each row's stdout, exit code (98 = refused by name) and refusal text must be
+equal on both sides; a scenario the C side answers is additionally pinned to IBM's documented token (the C test pins the
+rest). The Java side is not yet reached by the det translator: CEEHDLR / CEEHDLU / CEESGL stay refused in `det/dyncall.py`
+until `SET ... TO ENTRY` and the call sites exist (L8, Remaining slices)."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tests" / "tools"))
+sys.path.insert(0, str(HERE))
+from javac_server import javac as javac_run  # noqa: E402 -- a javac that stays up: no JVM start a compile
+from test_le_condition_oracle_8062 import CC, DRIVER, MODEL, tok  # noqa: E402 -- the C driver and IBM's token layout
+
+RT = ROOT / "gitgalaxy/tools/cobol_to_java/det/cobolrt"
+CEE000, CEE069 = "00" * 12, tok(0, 201)
+
+# the C driver's scenario vectors (argv after the program name)
+SCENARIOS = [
+    ["no-frames"],
+    ["signal", "h1=10"],
+    ["signal"],
+    *[[f"fc-sev{s}"] for s in range(5)],
+    ["frames", "h1=10"],
+    ["frames", "h3=21", "h1=10"],
+    ["frames", "h3=10"],
+    ["frame-gone"],
+    ["twice"],
+    ["null-entry"],
+    ["unregister"],
+    ["unregister-other-frame"],
+    ["hdlu-no-fc"],
+    ["hdlr-no-fc-dup"],
+    ["hdlr-no-fc"],
+    *[[f"nofc-sev{s}"] for s in range(4)],
+    ["mismatch"],
+    ["nested", "h1=77"],
+    *[["signal", f"h2={c}"] for c in ("30", "31", "32", "60", "11", "-1")],
+]
+
+PROBE = r"""
+package p;
+import p.cobolrt.*;
+import p.cobolrt.le.Ceecond;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+public class Probe {
+    static final Object A = new Object(), B = new Object();
+    static Object[] live;
+    static final int[] answer = new int[8];
+    static Ceecond le;
+    static StringBuilder out;
+
+    static Field item(Storage s) { return Field.alphanumeric(s, 0, s.bytes.length, false); }
+    static String hex(byte[] b) { StringBuilder h = new StringBuilder(); for (byte x : b) h.append(String.format("%02X", x & 0xff)); return h.toString(); }
+
+    static Ceecond.Handler h(int id) {
+        return (c, t, rc, nc) -> {
+            out.append(String.format("h%d preset=%d token=%s\n", id, rc[0], hex(t)));
+            out.append("ctok=" + hex(c) + "\n");
+            if (answer[id] != 0) rc[0] = answer[id];
+            if (answer[id] == 77) { Storage s = new Storage(12); System.arraycopy(c, 0, s.bytes, 0, 12); le.sgl(item(s), item(new Storage(12))); }
+        };
+    }
+
+    static Storage cond(int sev, int msg) {
+        Storage s = new Storage(12);
+        s.bytes[1] = (byte) sev; s.bytes[2] = (byte) (msg >> 8); s.bytes[3] = (byte) msg; s.bytes[4] = (byte) (0x40 | (sev << 3));
+        s.bytes[5] = 'U'; s.bytes[6] = 'S'; s.bytes[7] = 'R';
+        return s;
+    }
+
+    static int run(String[] argv) {
+        Arrays.fill(answer, 0);
+        for (int i = 1; i < argv.length; i++) answer[argv[i].charAt(1) - '0'] = Integer.parseInt(argv[i].substring(argv[i].indexOf('=') + 1));
+        String s = argv[0];
+        Storage fcs = new Storage(12), toks = new Storage(4);
+        toks.bytes[3] = 7;
+        Field fc = item(fcs), tok = item(toks);
+        Ceecond.Handler p1 = h(1), p2 = h(2), p3 = h(3);
+        le = new Ceecond(s.equals("no-frames") ? null : () -> live);
+        live = new Object[] {A};
+        try {
+            switch (s) {
+                case "no-frames": le.hdlr(p1, tok, fc); return 0;
+                case "signal": le.hdlr(p1, tok, fc); le.hdlr(p2, tok, fc); le.sgl(item(cond(3, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "frames":
+                    le.hdlr(p1, tok, fc); live = new Object[] {B, A}; le.hdlr(p2, tok, fc); le.hdlr(p3, tok, fc);
+                    le.sgl(item(cond(2, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "frame-gone":
+                    live = new Object[] {B, A}; le.hdlr(p2, tok, fc); live = new Object[] {A};
+                    le.sgl(item(cond(3, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "twice":
+                    le.hdlr(p1, tok, fc); out.append("fc1=" + hex(fcs.bytes) + "\n"); le.hdlr(p1, tok, fc); out.append("fc2=" + hex(fcs.bytes) + "\n");
+                    le.sgl(item(cond(1, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "null-entry": le.hdlr(null, tok, fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "unregister":
+                    le.hdlu(p1, fc); out.append("fc1=" + hex(fcs.bytes) + "\n"); le.hdlr(p1, tok, fc); le.hdlu(p1, fc); out.append("fc2=" + hex(fcs.bytes) + "\n");
+                    le.sgl(item(cond(3, 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "unregister-other-frame":
+                    le.hdlr(p1, tok, fc); live = new Object[] {B, A}; le.hdlu(p1, fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0;
+                case "hdlu-no-fc": le.hdlu(p1, null); return 0;
+                case "hdlr-no-fc-dup": le.hdlr(p1, tok, null); le.hdlr(p1, tok, null); return 0;
+                case "hdlr-no-fc": le.hdlr(p1, tok, null); out.append("ok\n"); return 0;
+                case "mismatch": { Storage c = cond(3, 9); c.bytes[1] = 1; le.sgl(item(c), fc); return 0; }
+                case "nested": le.hdlr(p1, tok, fc); le.sgl(item(cond(1, 9)), fc); return 0;
+                default:
+                    if (s.startsWith("nofc-sev")) { le.sgl(item(cond(s.charAt(8) - '0', 9)), null); out.append("resumed\n"); return 0; }
+                    if (s.startsWith("fc-sev")) { le.sgl(item(cond(s.charAt(6) - '0', 9)), fc); out.append("fc=" + hex(fcs.bytes) + "\n"); return 0; }
+                    return 2;
+            }
+        } catch (UnsupportedOperationException e) {
+            err = e.getMessage();
+            return 98;
+        }
+    }
+    static String err = "";
+
+    public static void main(String[] a) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        PrintStream o = new PrintStream(System.out, false, "UTF-8");
+        for (String line; (line = in.readLine()) != null; ) {
+            out = new StringBuilder(); err = "";
+            int rc = run(line.split(" "));
+            o.print(out); o.print("@@rc=" + rc + "\n@@err=" + err + "\n");
+        }
+        o.flush();
+    }
+}
+"""
+
+
+def _jdk() -> Path | None:
+    home = os.environ.get("JDK_17") or os.environ.get("JAVA_HOME")
+    return Path(home) / "bin" if home and (Path(home) / "bin/javac").is_file() else None
+
+
+pytestmark = [
+    pytest.mark.skipif(CC is None or sys.platform == "win32", reason="needs a C compiler (gcc / cc)"),
+    pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)"),
+]
+
+
+def _c(exe: Path, args: list[str]) -> list[str]:
+    p = subprocess.run([str(exe), *args], capture_output=True, text=True, timeout=30)
+    err = p.stderr.strip()
+    return [*p.stdout.splitlines(), f"@@rc={p.returncode}", f"@@err={err}"]
+
+
+@pytest.fixture(scope="module")
+def both(tmp_path_factory):
+    d = tmp_path_factory.mktemp("ceecond_twin")
+    (d / "driver.c").write_text(DRIVER, encoding="utf-8")
+    subprocess.run(  # noqa: S603
+        [CC, "-std=c99", "-Wall", "-Werror", "-o", str(d / "driver"), str(d / "driver.c"), str(MODEL)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    pkg = d / "src/p/cobolrt"
+    (pkg / "le").mkdir(parents=True)
+    for f in RT.glob("*.java"):
+        (pkg / f.name).write_text(f.read_text(encoding="utf-8").replace("__PACKAGE__", "p"), encoding="utf-8")
+    twin = RT / "le" / "Ceecond.java"
+    (pkg / "le" / twin.name).write_text(twin.read_text(encoding="utf-8").replace("__PACKAGE__", "p"), encoding="utf-8")
+    (d / "src/p/Probe.java").write_text(PROBE, encoding="utf-8")
+    jdk = _jdk()
+    assert jdk is not None
+    javac_run(
+        [
+            str(jdk / "javac"),
+            "-encoding",
+            "UTF-8",
+            "-nowarn",
+            "-d",
+            str(d / "classes"),
+            *map(str, (d / "src").rglob("*.java")),
+        ],
+        check=True,
+    )
+    feed = "".join(" ".join(a) + "\n" for a in SCENARIOS)
+    got = subprocess.run(  # noqa: S603
+        [str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(d / "classes"), "p.Probe"],
+        input=feed,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout.splitlines()
+    rows: list[list[str]] = [[]]
+    for ln in got:
+        rows[-1].append(ln)
+        if ln.startswith("@@err="):
+            rows.append([])
+    assert rows.pop() == [] and len(rows) == len(SCENARIOS)
+    return d / "driver", dict(zip(map(tuple, SCENARIOS), rows, strict=True))
+
+
+@pytest.mark.parametrize("args", SCENARIOS, ids=lambda a: " ".join(a))
+def test_the_java_twin_is_the_oracle_model_row_for_row(both, args):
+    exe, java = both
+    assert java[tuple(args)] == _c(exe, args)
+
+
+def test_the_twin_gives_ibms_documented_answers(both):
+    _, java = both
+    assert java[("fc-sev3",)][0] == f"fc={CEE069}"  # Table 34: unhandled, with an fc: CEE069 and resume
+    assert java[("signal", "h1=10")][-3] == f"fc={CEE000}"  # resumed by a handler (assumed CEE000, L8)
+    assert java[("twice",)][0] == f"fc1={CEE000}" and java[("twice",)][1] == f"fc2={tok(1, 256)}"  # CEE080
+    assert java[("null-entry",)][0] == f"fc={tok(3, 257)}"  # CEE081
+    assert java[("unregister",)][0] == f"fc1={tok(1, 252)}"  # CEE07S
+    assert java[("nofc-sev3",)][-2:] == [
+        "@@rc=98",
+        "@@err=CEESGL: an unhandled condition promoted to T_I_U (thread termination) is not modelled",
+    ]
+
+
+def test_the_twin_is_not_reached_by_the_translator_yet():
+    """The three services stay refused by name until the call sites and SET ... TO ENTRY exist: the twin is no proof."""
+    from gitgalaxy.tools.cobol_to_java.det import dyncall
+
+    assert all(n in dyncall.REFUSED_BY_NAME for n in ("CEEHDLR", "CEEHDLU", "CEESGL"))
+    assert "Ceecond" not in (ROOT / "gitgalaxy/tools/cobol_to_java/det/cics_common.py").read_text(encoding="utf-8")

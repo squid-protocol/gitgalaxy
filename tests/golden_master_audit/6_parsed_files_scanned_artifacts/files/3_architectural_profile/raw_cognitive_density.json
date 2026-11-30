@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 1.359,
-      "cpp/NVDA/braille.py": 1.046,
+      "cpp/NVDA/__init__.py": 1.351,
+      "cpp/NVDA/braille.py": 1.037,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 0.679,
+      "cpp/NVDA/core.py": 0.678,
       "cpp/NVDA/ensureuv.ps1": 0.733,
-      "cpp/NVDA/espeak.py": 1.325,
+      "cpp/NVDA/espeak.py": 1.31,
       "cpp/NVDA/inProcess.cpp": 0.706,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0.0,
       "cpp/NVDA/readme.md": 0.0,
@@ -1601,17 +1601,17 @@
       "embedded_python/SOURCES.md": 0.0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 1.256,
-      "embedded_python/meow_turtle/app.py": 1.521,
-      "embedded_python/meow_turtle/bldc_driver.py": 0.978,
-      "embedded_python/meow_turtle/boot.py": 1.314,
+      "embedded_python/meow_turtle/actuators.py": 1.247,
+      "embedded_python/meow_turtle/app.py": 1.514,
+      "embedded_python/meow_turtle/bldc_driver.py": 0.925,
+      "embedded_python/meow_turtle/boot.py": 1.292,
       "embedded_python/meow_turtle/diagnostics.py": 1.247,
       "embedded_python/meow_turtle/logging.py": 2.674,
       "embedded_python/meow_turtle/meowprotocol.py": 0.955,
       "embedded_python/meow_turtle/mpu6050.py": 0.779,
       "embedded_python/meow_turtle/ota.py": 0.876,
       "embedded_python/meow_turtle/pio_programs.py": 0.0,
-      "embedded_python/meow_turtle/sensors.py": 1.24,
+      "embedded_python/meow_turtle/sensors.py": 1.223,
       "embedded_python/meow_turtle/tester.py": 0.97,
       "embedded_python/meow_turtle/tsl2591.py": 1.145,
       "embedded_python/meow_turtle/vibration_driver.py": 0.958
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0.0,
       "fortran/wrf/cleanCMake.sh": 0.917,
-      "fortran/wrf/configure_reader.py": 1.04,
+      "fortran/wrf/configure_reader.py": 1.016,
       "fortran/wrf/gen_be_wrapper.ksh": 0.435,
       "fortran/wrf/module_configure.F": 1.405,
       "fortran/wrf/module_domain.F": 0.904,
@@ -3565,14 +3565,14 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 1.093,
-      "python/airflow/s3.py": 1.23,
-      "python/airflow/scheduler_job_runner.py": 0.787
+      "python/airflow/dag.py": 1.089,
+      "python/airflow/s3.py": 1.226,
+      "python/airflow/scheduler_job_runner.py": 0.78
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 0.872,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 0.794,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 0.787,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": 0.608,
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 0.61
     },
@@ -3585,8 +3585,8 @@
       "python/cython/CodeGeneration.py": 0.0,
       "python/cython/LICENSE.txt": 0.0,
       "python/cython/MemoryView.pxd": 0.0,
-      "python/cython/MemoryView.pyx": 0.98,
-      "python/cython/Nodes.py": 1.476
+      "python/cython/MemoryView.pyx": 0.975,
+      "python/cython/Nodes.py": 1.47
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0.476,
@@ -3600,20 +3600,20 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0.0,
       "python/fastapi/fastapi/__main__.py": 0.0,
-      "python/fastapi/fastapi/applications.py": 0.22,
+      "python/fastapi/fastapi/applications.py": 0.218,
       "python/fastapi/fastapi/background.py": 0.0,
       "python/fastapi/fastapi/cli.py": 0.26,
       "python/fastapi/fastapi/concurrency.py": 1.3,
       "python/fastapi/fastapi/datastructures.py": 0.537,
       "python/fastapi/fastapi/encoders.py": 0.467,
       "python/fastapi/fastapi/exception_handlers.py": 0.78,
-      "python/fastapi/fastapi/exceptions.py": 0.486,
+      "python/fastapi/fastapi/exceptions.py": 0.475,
       "python/fastapi/fastapi/logger.py": 0.0,
       "python/fastapi/fastapi/param_functions.py": 0.0,
       "python/fastapi/fastapi/params.py": 0.32,
       "python/fastapi/fastapi/requests.py": 0.0,
       "python/fastapi/fastapi/responses.py": 0.0,
-      "python/fastapi/fastapi/routing.py": 1.007,
+      "python/fastapi/fastapi/routing.py": 1.003,
       "python/fastapi/fastapi/sse.py": 0.57,
       "python/fastapi/fastapi/staticfiles.py": 0.0,
       "python/fastapi/fastapi/templating.py": 0.0,
@@ -3841,7 +3841,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 1.254,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 1.394,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 1.371,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 1.785
     },
     "python/micropython_usb_tls": {
@@ -3852,20 +3852,20 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 1.384,
+      "python/numpy/_linalg.py": 1.359,
       "python/numpy/cfuncs.py": 0.923,
-      "python/numpy/core.py": 1.127,
-      "python/numpy/crackfortran.py": 1.517,
+      "python/numpy/core.py": 1.119,
+      "python/numpy/crackfortran.py": 1.512,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 1.111,
       "python/numpy/genapi.py": 1.266,
-      "python/numpy/generate_numpy_api.py": 0.865,
+      "python/numpy/generate_numpy_api.py": 0.854,
       "python/numpy/generate_ufunc_api.py": 0.831,
-      "python/numpy/generate_umath.py": 0.588,
+      "python/numpy/generate_umath.py": 0.586,
       "python/numpy/generate_umath_doc.py": 0.68,
       "python/numpy/lapack_litemodule.c": 0.283,
       "python/numpy/numpy_api.py": 0.0,
-      "python/numpy/symbolic.py": 1.563,
+      "python/numpy/symbolic.py": 1.547,
       "python/numpy/testutils.py": 1.358,
       "python/numpy/ufunc_docstrings.py": 0.125,
       "python/numpy/verify_c_api_version.py": 0.64
@@ -3884,7 +3884,7 @@
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": 0.16,
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 0.435
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 0.419
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 0.0,
@@ -3897,9 +3897,9 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 1.239,
-      "python/twisted/http.py": 1.294,
+      "python/twisted/http.py": 1.292,
       "python/twisted/reflect.py": 1.598,
-      "python/twisted/transport.py": 0.887
+      "python/twisted/transport.py": 0.884
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": 0.0,

@@ -1382,7 +1382,7 @@
     },
     "python/airflow": {
       "python/airflow/dag.py": "50 instances",
-      "python/airflow/s3.py": "166 instances",
+      "python/airflow/s3.py": "165 instances",
       "python/airflow/scheduler_job_runner.py": "200 instances"
     },
     "python/airflow_ai_providers": {
@@ -1451,7 +1451,7 @@
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": "6 instances"
     },
     "python/numpy": {
-      "python/numpy/_linalg.py": "201 instances",
+      "python/numpy/_linalg.py": "197 instances",
       "python/numpy/cfuncs.py": "35 instances",
       "python/numpy/core.py": "786 instances",
       "python/numpy/crackfortran.py": "993 instances",

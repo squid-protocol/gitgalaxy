@@ -3821,11 +3821,11 @@
       "cpp/NVDA/__init__.py": {
         "Compute Cores": 9,
         "Defensive Guards": 7,
-        "Encapsulated Accessors": 57,
+        "Encapsulated Accessors": 58,
         "Generic / Templated Code": 4,
         "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 15,
-        "Stateful Encapsulated Methods": 44,
+        "Stateful Encapsulated Methods": 43,
         "Type Conversions": 1
       },
       "cpp/NVDA/braille.py": {
@@ -11392,10 +11392,10 @@
       },
       "python/cython/MemoryView.pyx": {
         "Annotated & Test Methods": 14,
-        "Compute Cores": 8,
+        "Compute Cores": 7,
         "Defensive Guards": 10,
         "Many-Argument Workhorses": 15,
-        "Parameter Forwarders": 20,
+        "Parameter Forwarders": 21,
         "State Mutators": 11,
         "Stateful Encapsulated Methods": 2,
         "Type Conversions": 4
@@ -12609,9 +12609,9 @@
       },
       "python/numpy/generate_umath.py": {
         "Annotated & Test Methods": 1,
-        "Compute Cores": 4,
+        "Compute Cores": 3,
         "Defensive Guards": 1,
-        "I/O & Config Routines": 2,
+        "I/O & Config Routines": 3,
         "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 3,
         "Stateful Encapsulated Methods": 1

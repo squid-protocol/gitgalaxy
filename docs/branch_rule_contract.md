@@ -97,6 +97,8 @@ python f-string `{...}`) is code: the filter keeps the hole's text, so its `?` c
 or bare `/.../` regex literal, is not code, so `(?:a|b)` and `"dbi:mysql:host"` count nothing. A ternary counts once, at
 its `?`; a `:` is never a decision. Pins: `tests/extraction/languages/test_perl_branch_literals_8908.py`.
 
+**Python's ternary (#9624).** `a if c else b` is one decision, counted at its `if`; `else` counts only as an arm opener (`else` then `:`: if, for, while, try), never as the ternary's else. Pins: `tests/extraction/languages/test_python_strict.py` (`_BRANCH_COUNT_CASES`), python and embedded_python.
+
 **Rust's `?` (#8868).** The try operator is a conditional early return (Ok continues, Err leaves; it desugars to a `match`), so it is a decision and counts; corollary 3 excludes only unconditional transfers. A `?Sized` bound and a `?` in a literal do not count. The Rust oracle reads `try_expression` as a branch.
 
 **Java's `:` and `?`.** A ternary is one decision, counted at its `?` (the

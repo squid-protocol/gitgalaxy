@@ -19828,7 +19828,7 @@
         "_getTextWithFieldsForUIARange@720": "Many-Argument Workhorses",
         "_getTextWithFields_text@654": "Many-Argument Workhorses",
         "_getUIACacheablePropertyValue@1149": "Stateful Encapsulated Methods",
-        "_getUIAPattern@1599": "Stateful Encapsulated Methods",
+        "_getUIAPattern@1599": "Encapsulated Accessors",
         "_get_NVDAObjectAtStart@541": "Encapsulated Accessors",
         "_get_TextInfo@1742": "Stateful Encapsulated Methods",
         "_get_TextInfo@2770": "Encapsulated Accessors",
@@ -44021,7 +44021,7 @@
         "_slice_assign_scalar@1405": "Many-Argument Workhorses",
         "_unellipsify@755": "Defensive Guards",
         "_unellipsify_index_tuple@710": "Many-Argument Workhorses",
-        "abs_py_ssize_t@1094": "Compute Cores",
+        "abs_py_ssize_t@1094": "Parameter Forwarders",
         "array_cwrapper@284": "Many-Argument Workhorses",
         "assert_direct_dimensions@788": "Compute Cores",
         "assign_item_from_object@535": "Defensive Guards",
@@ -47616,7 +47616,7 @@
         "main@1669": "I/O & Config Routines",
         "make_arrays@1440": "Compute Cores",
         "make_code@1634": "Compute Cores",
-        "make_ufuncs@1540": "Compute Cores"
+        "make_ufuncs@1540": "I/O & Config Routines"
       },
       "python/numpy/generate_umath_doc.py": {
         "main@35": "Interface Declarations",

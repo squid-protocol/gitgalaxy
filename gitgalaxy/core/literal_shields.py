@@ -1,0 +1,1411 @@
+"""Per-language string-literal shields (owner decision 2026-11-29, batch 1 of "mask string literals by default").
+
+`outside_literals` (#4136) compares a match against a shielded copy of the code stream in which every
+string, character, regex and heredoc literal (and every comment) is blanked, interpolation holes kept as
+code. Python and the brace languages use `detector._build_brace_safe_stream` /
+`_build_indentation_safe_stream`; those are shaped for C-like and python syntax and misread other
+languages' literals (a lisp `'x`, a lua `#t`, a shell `#`, a ruby `%w[]`, a haskell `foldl'`).
+This module holds one verified literal spec PER LANGUAGE and one scanner that runs it.
+
+    shield_literals(code, lang) -> str            same length as `code`; literal and comment characters
+                                                  -> space (newlines kept); interpolation-hole code kept
+    literal_mask(code, lang) -> bytearray | None  per character: MASK_* below (None for a language with no spec)
+
+The spec table `SPECS` is data: comment markers, quote forms (open, close, escape, doubled-quote escape,
+interpolation hole), and the names of the language's context-sensitive forms (`features`: heredocs,
+ruby `%w`, perl `q//`, the apostrophe/prime/transpose ambiguity, ...). Each feature is one method of
+`_Scanner`; `tests/test_literal_shields.py` pins every one with traps written from the language's own spec.
+
+Rules shared by every language (they are what keeps a wrong guess local):
+  * an unterminated literal or block comment ends at the end of its OPENING LINE, never later: it can not
+    swallow the rest of the file;
+  * a context-sensitive opener that is not clearly a literal (division vs regex, modulo vs `%w`, transpose
+    vs string, prime vs char) is left as code;
+  * the scan is one linear pass; the caller builds the shielded copy once per file segment.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+
+MASK_CODE = 0
+MASK_DELIM = 1  # opening/closing delimiter, prefix, flags
+MASK_STRING = 2  # literal interior
+MASK_COMMENT = 3
+MASK_HOLE = 4  # the `#{` / `}` around an interpolation hole (blanked, text is not literal content)
+
+_WS = " \t"
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_PAIRS = {"(": ")", "[": "]", "{": "}", "<": ">"}
+
+
+@dataclass(frozen=True)
+class Q:
+    """One delimited literal form."""
+
+    open: str
+    close: str | None = None  # default: same as open
+    esc: str | None = "\\"  # backslash escapes the next character
+    doubled: bool = False  # a doubled close delimiter is an escaped quote (`''`, `""`)
+    multiline: bool = True
+    hole: str | None = None  # interpolation opener: "#{", "${", "$(", "{", "$"
+    nest: bool = False  # bracket pairs nest (`%q(a(b)c)`)
+    maxlines: int = 0  # a literal that runs past this many lines is not one (a mis-read `/`); 0 = no limit
+    after: str | None = None  # characters allowed right after the close (tcl: a quoted word ends at a word boundary)
+    zskip: bool = False  # lua `\\z`: skips the whitespace (newlines too) after it
+
+    @property
+    def end(self) -> str:
+        return self.close if self.close is not None else self.open
+
+
+@dataclass(frozen=True)
+class LitSpec:
+    quotes: tuple[Q, ...] = ()
+    # (marker, context): context None = anywhere, "word" = at a word start (shell, powershell), "cmd" = tcl
+    line_comments: tuple[tuple[str, str | None], ...] = ()
+    block_comments: tuple[tuple[str, str, bool], ...] = ()  # open, close, nested
+    features: tuple[str, ...] = ()  # context-sensitive forms, in priority order
+    code_backslash: bool = False  # a backslash in code escapes the next character (shell, perl, tcl)
+    comment_strings: bool = False  # strings inside block comments are lexed (ocaml, fsharp)
+    triggers: str = ""  # extra regex alternatives that can start a literal at a word
+
+
+@dataclass
+class _Heredoc:
+    ident: str
+    indent: bool  # terminator may be indented (`<<-`, `<<~`)
+    interp: bool
+    hole: str | None
+    end_literal: bool = True  # the terminator line is part of the literal (tree-sitter: ruby, perl yes, shell no)
+
+
+# interpolation hole openers per hole kind (`Q.hole`); a hole is code, the text around it is the literal
+HOLES: dict[str, tuple[str, ...]] = {
+    "#{": ("#{",),  # ruby, crystal, elixir
+    "shell": ("$(", "${", "`"),  # `$((..))` is `$(` + a paren
+    "perl": ("${", "@{"),
+    "ps": ("$(",),
+    "jl": ("$(", "$"),  # `$name` is a hole whose text is just the name
+    "{": ("{",),  # f# / nim interpolation (`{{` is a literal brace)
+    "[": ("[",),  # tcl command substitution
+}
+
+HOLE_DEPTH = 12  # holes nested deeper than this are literal text
+HOLE_SPAN = 4000  # an interpolation hole that does not close within this many characters is not one
+
+# --- helpers ---------------------------------------------------------------------------------------------
+
+_RUBY_KW = frozenset(
+    {"if", "unless", "while", "until", "when", "and", "or", "not", "return", "elsif", "case", "then", "do", "puts", "print",
+     "p", "yield", "in", "else", "begin", "rescue", "ensure"}
+)  # fmt: skip
+_PERL_KW = frozenset(
+    {"if", "unless", "while", "until", "and", "or", "not", "return", "split", "grep", "map", "join", "x", "lt", "gt", "le",
+     "ge", "eq", "ne", "cmp", "print", "push", "unshift", "when", "elsif", "foreach", "for", "else", "ref", "scalar",
+     "defined", "lc", "uc", "die", "warn"}
+)  # fmt: skip
+_CHAR = re.compile(r"'(?:\\(?:u\{[0-9a-fA-F ]+\}|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|[0-7]{1,3}|o[0-7]+|.)|[^'\\\n])'")
+_HS_CHAR = re.compile(r"'(?:\\(?:\^[@-_]|[0-9]+|x[0-9a-fA-F]+|o[0-7]+|[A-Z]+|.)|[^'\\\n])'")
+_PERL_SIMPLE_BLOCK = re.compile(r"[$@]\{\s*\^?\w+\s*\}")
+_FLAG_RE = re.compile(r"[A-Za-z]*")
+_WORD_BEFORE = re.compile(r"[A-Za-z0-9_?!]+$")
+
+
+class _Scanner:
+    def __init__(self, code: str, lang: str, spec: LitSpec):
+        self.s = code
+        self.n = len(code)
+        self.lang = lang
+        self.spec = spec
+        self.mask = bytearray(self.n)
+        self.pending: list[_Heredoc] = []
+        self.noheredoc = 0
+        self.halt = False
+        self._handlers: list[Callable[[int], int | None]] = [
+            getattr(self, "f_" + f) for f in spec.features if not f.startswith("line_")
+        ]
+        self._line_hooks: list[Callable[[int], int | None]] = [
+            getattr(self, "l_" + f[5:]) for f in spec.features if f.startswith("line_")
+        ]
+        self._rx = self._trigger_rx(False)
+        self._rx_hole = self._trigger_rx(True)
+        self._last: dict[str, int] = {}
+        self._no_end: dict[tuple[str, bool], int] = {}  # (terminator, indented) -> a position after which none exists
+        self.steps = 0
+        self.hole_depth = 0
+        self.max_steps = 6 * self.n + 100_000  # a hard bound on the work, whatever the input (see `scan`)
+
+    # ---- driver -------------------------------------------------------------------------------------------
+
+    def _trigger_rx(self, with_brackets: bool) -> re.Pattern[str]:
+        sp = self.spec
+        alts: list[str] = [r"\n"]
+        if with_brackets:
+            alts.append(r"[{}()\[\]`]")
+        alts += [re.escape(q.open) for q in sp.quotes]
+        alts += [re.escape(m) for m, _c in sp.line_comments]
+        alts += [re.escape(o) for o, _c, _n in sp.block_comments]
+        if sp.code_backslash:
+            alts.append(r"\\")
+        alts += [_FEATURE_TRIGGERS[f] for f in sp.features if _FEATURE_TRIGGERS.get(f)]
+        return re.compile("|".join(alts))
+
+    def run(self) -> bytearray:
+        self.line_start(0)
+        self.scan(0, None)
+        return self.mask
+
+    def mark(self, a: int, b: int, v: int) -> None:
+        if b > a:
+            self.mask[a:b] = bytes([v]) * (b - a)
+
+    def scan(self, i: int, closer: str | None, limit: int | None = None) -> int:
+        """Scan code from `i`; with `closer`, stop at its matching close bracket and return its index
+        (-1 when it is not found before `limit`)."""
+        s = self.s
+        n = self.n if limit is None else limit
+        opener = {")": "(", "}": "{", "]": "["}.get(closer or "", "")
+        depth = 0
+        rx = self._rx_hole if closer is not None else self._rx
+        while i < n and not self.halt:
+            self.steps += 1
+            if self.steps > self.max_steps:
+                self.halt = True  # an adversarial input: stop, what is left stays code (nothing more is blanked)
+                break
+            m = rx.search(s, i, n)
+            if m is None:
+                break
+            i = m.start()
+            c = s[i]
+            if c == "\n":
+                if self.pending:
+                    i = self.flush_heredocs(i)
+                else:
+                    i += 1
+                nxt = self.line_start(i) if i < n else None
+                i = nxt if nxt is not None else i
+                continue
+            j = self.try_literal(i)
+            if j is not None:
+                i = j
+                continue
+            if closer is not None:
+                if c == opener:
+                    depth += 1
+                elif c == closer:
+                    if depth == 0:
+                        return i
+                    depth -= 1
+            i += 1
+        return -1 if closer is not None else n
+
+    def try_literal(self, i: int) -> int | None:
+        s = self.s
+        sp = self.spec
+        for h in self._handlers:
+            r = h(i)
+            if r is not None:
+                return r
+        for o, c, nested in sp.block_comments:
+            if s.startswith(o, i):
+                return self.block_comment(i, o, c, nested)
+        for marker, ctx in sp.line_comments:
+            if s.startswith(marker, i) and self.comment_ctx(i, ctx):
+                return self.line_comment(i)
+        for q in sp.quotes:
+            if s.startswith(q.open, i):
+                r = self.read_quote(i, q)
+                if r is not None:
+                    return r
+        if sp.code_backslash and s[i] == "\\":
+            return i + 2
+        return None
+
+    def line_start(self, i: int) -> int | None:
+        """Hook run at the start of every physical line (pod, `=begin`, `%{`)."""
+        for f in self._line_hooks:
+            r = f(i)
+            if r is not None:
+                return r
+        return None
+
+    # ---- comments -----------------------------------------------------------------------------------------
+
+    def eol(self, i: int) -> int:
+        j = self.s.find("\n", i)
+        return self.n if j < 0 else j
+
+    def comment_ctx(self, i: int, ctx: str | None) -> bool:
+        if ctx is None:
+            return True
+        s = self.s
+        p = s[i - 1] if i else "\n"
+        if ctx == "word":
+            return p in " \t\n\r;|&()" or i == 0
+        if ctx == "cmd":  # tcl: a comment starts where a command could
+            j = i - 1
+            while j >= 0 and s[j] in _WS:
+                j -= 1
+            return j < 0 or s[j] in "\n;{["
+        if ctx == "dashrun":  # haskell: `--` not part of an operator such as `-->` or `|--`
+            j = i
+            while j < self.n and s[j] == "-":
+                j += 1
+            nxt = s[j] if j < self.n else "\n"
+            before = s[i - 1] if i else " "
+            sym = "!#$%&*+./<=>?@\\^|~:"
+            return nxt not in sym and before not in sym
+        return True
+
+    def line_comment(self, i: int) -> int:
+        e = self.eol(i)
+        self.mark(i, e, MASK_COMMENT)
+        return e
+
+    def block_comment(self, i: int, o: str, c: str, nested: bool) -> int | None:
+        s = self.s
+        j = i + len(o)
+        depth = 1
+        while j < self.n and not self.halt:
+            self.steps += 1
+            if self.steps > self.max_steps:
+                self.halt = True
+                break
+            if self.spec.comment_strings and s[j] in "\"'":
+                j = self._comment_literal(j)
+                continue
+            if nested and s.startswith(o, j):
+                depth += 1
+                j += len(o)
+                continue
+            if s.startswith(c, j):
+                depth -= 1
+                j += len(c)
+                if depth == 0:
+                    self.mark(i, j, MASK_COMMENT)
+                    return j
+                continue
+            j += 1
+        e = self.eol(i)  # unterminated: this line only
+        self.mark(i, e, MASK_COMMENT)
+        return e
+
+    def _comment_literal(self, j: int) -> int:
+        """Inside an ocaml / f# comment a string (`"*)"`) or char (`'"'`) is lexed, so it can not close the comment."""
+        s = self.s
+        if s[j] == "'":
+            m = re.compile(r"'(?:\\.[^']{0,3}|[^'\\\n])'").match(s, j)
+            return m.end() if m else j + 1
+        k = j + 1
+        while k < self.n and s[k] not in '"\n':
+            k += 2 if s[k] == "\\" else 1
+        return k + 1 if k < self.n and s[k] == '"' else j + 1
+
+    # ---- generic delimited literal ------------------------------------------------------------------------
+
+    def match_hole(self, j: int, key: str) -> str | None:
+        """The hole opener of kind `key` starting at `j`, or None (`$name` needs a name; `{{` is a literal brace)."""
+        s = self.s
+        for o in HOLES[key]:
+            if s.startswith(o, j):
+                if o == "$":
+                    return o if _IDENT.match(s, j + 1) else None
+                if o == "{" and s.startswith("{{", j):
+                    return None
+                if key == "perl" and _PERL_SIMPLE_BLOCK.match(s, j):
+                    return None  # `${name}` / `@{name}` is a plain variable, no code to keep
+                return o
+        return None
+
+    def read_quote(self, i: int, q: Q, open_len: int | None = None, *, strict: bool = False) -> int | None:
+        """Read the literal opened at `i` and mark it. Unterminated: ends at the end of the opening line
+        (`strict`: None instead, so the caller can fall back to code)."""
+        s, n = self.s, self.n
+        ol = len(q.open) if open_len is None else open_len
+        end = q.end
+        j = i + ol
+        last = self._last.get(end)
+        if last is None:
+            last = self._last[end] = s.rfind(end)
+        if last < j:  # no closing delimiter anywhere after the opener
+            return None if strict else self._unterminated(i, ol)
+        depth = 0
+        opener = q.open[-1] if q.nest else ""
+        spans: list[tuple[int, int]] = []
+        start = hi = j
+        nl = 0
+        while j < n and not self.halt:
+            self.steps += 1
+            if self.steps > self.max_steps:
+                self.halt = True
+                break
+            c = s[j]
+            if q.esc is not None and c == q.esc:
+                j += 2
+                if q.zskip and s[j - 1 : j] == "z":
+                    while j < n and s[j] in " \t\r\n":
+                        j += 1
+                continue
+            if q.doubled and s.startswith(end + end, j):
+                j += 2 * len(end)
+                continue
+            if q.nest and c == opener and opener != end:
+                depth += 1
+            elif s.startswith(end, j):
+                if depth:
+                    depth -= 1
+                    j += len(end)
+                    continue
+                if q.after is not None and s[j + len(end) : j + len(end) + 1] not in ("", *q.after):
+                    break  # `"a"b`: not a quoted word, so this `"` did not open one
+                spans.append((start, j))
+                self.mark(i, i + ol, MASK_DELIM)
+                for a, b in spans:
+                    self.mark(a, b, MASK_STRING)
+                self.mark(j, j + len(end), MASK_DELIM)
+                return j + len(end)
+            elif q.hole is not None:
+                if q.hole == "{" and s.startswith("{{", j):
+                    j += 2
+                    continue
+                o = self.match_hole(j, q.hole)
+                if o is not None:
+                    r = self.read_hole(j, o)
+                    if r is not None:
+                        spans.append((start, j))
+                        hi = max(hi, r)
+                        start = j = r
+                        continue
+            if c == "\n":
+                if not q.multiline:
+                    break
+                if q.maxlines:
+                    nl += 1
+                    if nl > q.maxlines:
+                        break
+            j += 1
+        # unterminated: undo what a hole scanned, then end at the opening line (later lines are scanned afresh)
+        self.mark(i, hi, MASK_CODE)
+        return None if strict else self._unterminated(i, ol)
+
+    def _unterminated(self, i: int, ol: int) -> int:
+        e = self.eol(i + ol)
+        self.mark(i, i + ol, MASK_DELIM)
+        self.mark(i + ol, e, MASK_STRING)
+        return e
+
+    def read_hole(self, j: int, opener: str) -> int | None:
+        """The hole opened at `j`: mark its delimiters, scan its code. Returns the index after it, or None when
+        it does not close within `HOLE_SPAN` characters (then its `#{` is just literal text)."""
+        s = self.s
+        if opener == "$":  # a variable reference `$name`: the text is the name
+            m = _IDENT.match(s, j + 1)
+            self.mark(j, j + 1, MASK_HOLE)
+            return m.end() if m else j + 1
+        if self.hole_depth >= HOLE_DEPTH:
+            return None
+        k = j + len(opener)
+        closer = "`" if opener == "`" else {"{": "}", "(": ")", "[": "]"}[opener[-1]]
+        saved = self.noheredoc
+        if s.startswith("$((", j):
+            self.noheredoc += 1
+        self.hole_depth += 1
+        e = self.scan(k, closer, min(self.n, k + HOLE_SPAN))
+        self.hole_depth -= 1
+        self.noheredoc = saved
+        if e < 0:  # not closed: forget what the attempt marked
+            self.mark(j, min(self.n, k + HOLE_SPAN), MASK_CODE)
+            return None
+        self.mark(j, k, MASK_HOLE)
+        self.mark(e, e + 1, MASK_HOLE)
+        return e + 1
+
+    # ---- heredocs -----------------------------------------------------------------------------------------
+
+    def flush_heredocs(self, nl: int) -> int:
+        """At the newline `nl` ending a line that opened heredocs: read each body in order."""
+        s, n = self.s, self.n
+        cur = nl + 1
+        pend, self.pending = self.pending, []
+        for h in pend:
+            k = cur
+            found = tstart = -1
+            failed_at = self._no_end.get((h.ident, h.indent))
+            if failed_at is not None and cur >= failed_at:
+                continue  # a heredoc with this terminator already found none after an earlier point
+            while k < n:
+                e = self.eol(k)
+                line = s[k:e].rstrip("\r")
+                if line == h.ident or (h.indent and line.strip() == h.ident):
+                    found, tstart = e, k
+                    break
+                k = e + 1
+            if found < 0:
+                self._no_end[(h.ident, h.indent)] = cur
+                continue  # no terminator: nothing is blanked, no cascade
+            self.mark(cur - 1, cur, MASK_STRING)  # the newline that opens the body counts (tree-sitter does)
+            self.mark_body(cur, found if h.end_literal else tstart, h.hole if h.interp else None)
+            cur = min(found + 1, n)
+        return cur
+
+    def mark_body(self, a: int, b: int, key: str | None, esc: str = "\\") -> None:
+        """Mark [a, b) as literal interior, leaving the interpolation holes of kind `key` as code."""
+        if key is None:
+            self.mark(a, b, MASK_STRING)
+            return
+        j = seg = a
+        while j < b:
+            if self.s[j] == esc:
+                j += 2
+                continue
+            o = self.match_hole(j, key)
+            if o is None:
+                j += 1
+                continue
+            r = self.read_hole(j, o)
+            if r is None:
+                j += len(o)
+                continue
+            self.mark(seg, j, MASK_STRING)
+            j = seg = max(r, j + len(o))
+        self.mark(seg, b, MASK_STRING)
+
+    def add_heredoc(self, h: _Heredoc) -> None:
+        if not self.noheredoc:
+            self.pending.append(h)
+
+    # ---- context helpers ----------------------------------------------------------------------------------
+
+    def prev_sig(self, i: int) -> int:
+        s = self.s
+        j = i - 1
+        while j >= 0 and s[j] in _WS:
+            j -= 1
+        return j
+
+    def value_before(self, i: int, kw: frozenset[str] = frozenset(), *, spaced_cmd: bool = True) -> bool:
+        """True when what precedes `i` ends a value (so `/`, `%`, `'` are operators, not literal openers)."""
+        s = self.s
+        j = self.prev_sig(i)
+        if j < 0 or s[j] == "\n":
+            return False
+        p = s[j]
+        if p in ")]}\"'`":
+            return True
+        if p in "?!" and not (j and (s[j - 1].isalnum() or s[j - 1] == "_")):
+            return False  # `!%w[a]`, `?` ternary: an operator, not a method-name suffix
+        if p.isalnum() or p in "_?!$@":
+            m = _WORD_BEFORE.search(s, max(0, j - 40), j + 1)
+            w = m.group(0) if m else ""
+            k = j - len(w)
+            if k >= 0 and s[k] in "$@%&" and self.lang == "perl":
+                return True  # a perl variable
+            if k >= 0 and s[k] in ".:" and self.lang in ("ruby", "crystal"):
+                return True
+            if w in kw:
+                return False
+            # `puts /x/`, `puts %w[a]`: a command call with an argument
+            return not (spaced_cmd and j < i - 1 and i + 1 < self.n and s[i + 1] not in " \t\n=")
+        return False
+
+    def shift_before(self, i: int) -> bool:
+        """perl: `$x <<EOT` / `1<<FLAG` is a shift; `print <<EOT` / `= <<EOT` is a heredoc."""
+        s = self.s
+        j = self.prev_sig(i)
+        if j < 0 or s[j] == "\n":
+            return False
+        p = s[j]
+        if p in ")]}" or p.isdigit():
+            return True
+        if p.isalnum() or p == "_":
+            m = _WORD_BEFORE.search(s, max(0, j - 40), j + 1)
+            k = j - len(m.group(0)) if m else j
+            return k >= 0 and s[k] in "$@%&"
+        return False
+
+    def adjacent_value(self, i: int, extra: str = "") -> bool:
+        p = self.s[i - 1] if i else " "
+        return p.isalnum() or p in "_'" + extra
+
+    # ================== features ===========================================================================
+
+    # ---- ruby / crystal ----
+
+    def f_ruby_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "?" or i + 2 >= self.n or self.value_before(i, _RUBY_KW, spaced_cmd=False):
+            return None
+        c = s[i + 1]
+        if c in " \t\n":
+            return None
+        if c == "\\":
+            m = re.compile(r"\\(?:u[0-9a-fA-F]{4}|u\{[0-9a-fA-F ]+\}|x[0-9a-fA-F]{1,2}|[0-7]{1,3}|.)").match(s, i + 1)
+            if not m:
+                return None
+            e = m.end()
+        else:
+            if s[i + 2].isalnum() or s[i + 2] == "_":
+                return None
+            e = i + 2
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, e, MASK_STRING)
+        return e
+
+    def f_ruby_gvar(self, i: int) -> int | None:
+        s = self.s
+        if s[i] == "$" and i + 1 < self.n and s[i + 1] in "\"'`/;,":
+            return i + 2
+        return None
+
+    def f_ruby_symbol(self, i: int) -> int | None:
+        s = self.s
+        if s[i] == ":" and i + 1 < self.n and s[i + 1] in "\"'" and (i == 0 or s[i - 1] != ":"):
+            q = Q('"', hole="#{") if s[i + 1] == '"' else Q("'")
+            r = self.read_quote(i + 1, q)
+            if r is not None:
+                self.mark(i, i + 1, MASK_DELIM)
+            return r
+        return None
+
+    def f_ruby_percent(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "%" or i + 1 >= self.n:
+            return None
+        c1 = s[i + 1]
+        if c1 in "qQwWiIrsx" and i + 2 < self.n and not (s[i + 2].isalnum() or s[i + 2] in " \t\n"):
+            kind, d, ol = c1, s[i + 2], 3
+        elif not (c1.isalnum() or c1 in " \t\n=") and c1 not in "%":
+            kind, d, ol = "Q", c1, 2
+        else:
+            return None
+        if d in ")]}>" or (i and s[i - 1] == "{"):  # a closer can not open; `{% ... %}` is a crystal macro tag
+            return None
+        if self.value_before(i, _RUBY_KW):
+            return None
+        interp = kind in "QWIrx"
+        close = _PAIRS.get(d, d)
+        q = Q(d if ol == 2 else s[i : i + 3], close, "\\", hole="#{" if interp else None, nest=d in _PAIRS)
+        r = self.read_quote(i, q, ol, strict=True)
+        if r is None:
+            return None
+        if kind == "r":
+            r = self.regex_flags(r)
+        return r
+
+    def regex_flags(self, r: int) -> int:
+        m = re.compile(r"[a-z]*").match(self.s, r)
+        end = m.end() if m else r  # `[a-z]*` always matches (possibly empty); the guard is for the type checker
+        self.mark(r, end, MASK_DELIM)
+        return end
+
+    def f_ruby_regex(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "/" or self.value_before(i, _RUBY_KW):
+            return None
+        if i + 1 < self.n and s[i + 1] in " =" and self.value_before(i, _RUBY_KW, spaced_cmd=False):
+            return None
+        q = Q("/", maxlines=40, hole="#{")
+        r = self.read_quote(i, q, strict=True)
+        if r is None:
+            return None
+        return self.regex_flags(r)
+
+    def f_ruby_heredoc(self, i: int) -> int | None:
+        s = self.s
+        if not s.startswith("<<", i) or s.startswith("<<<", i):
+            return None
+        m = re.compile(r"<<([~-]?)(?:([\"'`])([^\"'`\n]+)\2|([A-Za-z_]\w*))").match(s, i)
+        if not m:
+            return None
+        flag, quote, qid, bare = m.group(1), m.group(2), m.group(3), m.group(4)
+        if self.lang == "crystal" and not flag:
+            return None
+        if bare and not flag and not re.fullmatch(r"[A-Z_][A-Z0-9_]*", bare):
+            return None
+        if not flag and not quote and i and s[i - 1] not in " \t\n(,=[{|&" and s[i - 1].isalnum():
+            return None
+        if self.prev_word(i) == "class":
+            return None
+        ident = qid or bare
+        self.add_heredoc(_Heredoc(ident, bool(flag), quote != "'", "#{"))
+        return m.end()
+
+    def prev_word(self, i: int) -> str:
+        j = self.prev_sig(i)
+        m = _WORD_BEFORE.search(self.s, max(0, j - 20), j + 1) if j >= 0 else None
+        return m.group(0) if m else ""
+
+    def l_ruby_begin(self, i: int) -> int | None:
+        s = self.s
+        if s.startswith("=begin", i) and (i + 6 >= self.n or s[i + 6] in " \t\r\n"):
+            k = s.find("\n=end", i)
+            if k < 0:
+                e = self.eol(i)
+                self.mark(i, e, MASK_COMMENT)
+                return e
+            e = self.eol(k + 1)
+            self.mark(i, e, MASK_COMMENT)
+            return e
+        return None
+
+    def l_pod(self, i: int) -> int | None:
+        """Perl pod: `=word` at the start of a line through the `=cut` line."""
+        s = self.s
+        if i < self.n and s[i] == "=" and i + 1 < self.n and s[i + 1].isalpha():
+            m = re.compile(r"^=cut\b.*$", re.M).search(s, i + 1)
+            if m is None:
+                e = self.eol(i)
+                self.mark(i, e, MASK_COMMENT)
+                return e
+            self.mark(i, m.end(), MASK_COMMENT)
+            return m.end()
+        return None
+
+    def l_data_end(self, i: int) -> int | None:
+        s = self.s
+        if s.startswith("__END__", i) or s.startswith("__DATA__", i):
+            self.halt = True
+        return None
+
+    # ---- shell ----
+
+    def f_shell_heredoc(self, i: int) -> int | None:
+        s = self.s
+        if not s.startswith("<<", i) or s.startswith("<<<", i) or self.noheredoc:
+            return None
+        if i and s[i - 1] == "<":
+            return None
+        m = re.compile(
+            r"<<(-?)[ \t]*(?:'([^'\n]+)'|\"([^\"\n]+)\"|\\([^\s;&|<>()'\"\\$]+)|([^\s;&|<>()'\"\\$0-9-][^\s;&|<>()'\"\\]*))"
+        ).match(s, i)
+        if not m:
+            return None
+        ident = m.group(2) or m.group(3) or m.group(4) or m.group(5)
+        quoted = bool(m.group(2) or m.group(3) or m.group(4))
+        self.add_heredoc(_Heredoc(ident, bool(m.group(1)), not quoted, "shell", end_literal=False))
+        return m.end()
+
+    def f_shell_dollar(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "$" or i + 1 >= self.n:
+            return None
+        c = s[i + 1]
+        if c == "'":
+            q = Q("$'", "'")
+            return self.read_quote(i, q, 2)
+        if c == '"':
+            return self.read_quote(i, Q('$"', '"', hole="shell"), 2)
+        if c in "#?$!@*-" or c.isdigit():
+            return i + 2
+        if s.startswith("$((", i):  # arithmetic expansion in code: a `<<` in it is a shift, never a heredoc
+            self.noheredoc += 1
+            e = self.scan(i + 3, ")", min(self.n, i + 3 + HOLE_SPAN))
+            self.noheredoc -= 1
+            if e < 0:
+                return i + 3
+            return e + 2 if s[e + 1 : e + 2] == ")" else e + 1
+        return None
+
+    # ---- perl ----
+
+    def f_perl_sigil(self, i: int) -> int | None:
+        """`$#`, `$"`, `$'`, `$/`, `$;` ...: special variables whose second character is not a delimiter."""
+        s = self.s
+        if s[i] == "$" and i + 1 < self.n and s[i + 1] in "#'\"`/\\;,.&!@+-<>()]|?^0123456789":
+            return i + 2
+        return None
+
+    def f_perl_quotelike(self, i: int) -> int | None:
+        s = self.s
+        m = re.compile(r"(?:qq|qw|qx|qr|q|m|s|tr|y)(?![\w])").match(s, i)
+        if not m:
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_$@%&*:" or (s[i - 1] == ">" and i > 1 and s[i - 2] == "-")):
+            return None
+        if i and s[i - 1] == "-":
+            return None
+        if self.prev_word(i) == "sub":
+            return None
+        op = m.group(0)
+        k = m.end()
+        while k < self.n and s[k] in _WS:
+            k += 1
+        if k >= self.n:
+            return None
+        d = s[k]
+        spaced = k > m.end()
+        if d in ",;)" or d.isspace() or d.isalnum() or d == "_" or (d == "#" and spaced):
+            return None
+        if d in "=}]>":  # `s => 1`, `{s}`, a comparison: not a quote-like operator
+            return None
+        two = op in ("s", "tr", "y")
+        interp = op in ("qq", "qr", "m", "s", "qx") and d != "'"
+        hole = "perl" if interp else None
+        close = _PAIRS.get(d, d)
+        q1 = Q(d, close, "\\", hole=hole, nest=d in _PAIRS)
+        r = self.read_quote(i, q1, k + 1 - i, strict=True)
+        if r is None:
+            return None
+        self.mark(i, k, MASK_DELIM)
+        flags_at = r
+        if two:
+            if d in _PAIRS:
+                p = r
+                while p < self.n and s[p] in " \t\r\n":
+                    p += 1
+                if p >= self.n or s[p] in "\n":
+                    return None
+                d2 = s[p]
+                close2 = _PAIRS.get(d2, d2)
+                q2 = Q(d2, close2, "\\", hole="perl" if interp else None, nest=d2 in _PAIRS)
+                r2 = self.read_quote(p, q2, strict=True)
+                if r2 is None:
+                    return None
+                flags_at = r2
+            else:
+                # `s/a/b/`: the middle delimiter closed part 1 and opens part 2 (same delimiter)
+                q2 = Q(d, d, "\\", hole=hole)
+                self.mark(r - 1, r, MASK_DELIM)
+                r2 = self.read_quote(r - 1, q2, 1, strict=True)
+                if r2 is None:
+                    return None
+                flags_at = r2
+        m2 = _FLAG_RE.match(s, flags_at)
+        end2 = m2.end() if m2 else flags_at  # the flag pattern always matches (possibly empty)
+        self.mark(flags_at, end2, MASK_DELIM)
+        return end2
+
+    def f_perl_regex(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "/":
+            return None
+        j = self.prev_sig(i)
+        if self.value_before(i, _PERL_KW, spaced_cmd=False) or (j >= 0 and s[j] == "}"):
+            for op in ("//=", "//", "/="):  # defined-or, divide-assign: consumed whole so `//` is never read as a regex
+                if s.startswith(op, i):
+                    return i + len(op)
+            return None
+        r = self.read_quote(i, Q("/", "/", "\\", maxlines=40, hole="perl"), strict=True)
+        if r is None:
+            return None
+        return self.regex_flags(r)
+
+    def f_perl_heredoc(self, i: int) -> int | None:
+        s = self.s
+        if not s.startswith("<<", i) or s.startswith("<<<", i):
+            return None
+        m = re.compile(r"<<(~?)(?:\"([^\"\n]+)\"|'([^'\n]+)'|([A-Za-z_]\w*))").match(s, i)
+        if not m:
+            return None
+        if m.group(4) and not m.group(1) and self.shift_before(i):
+            return None
+        ident = m.group(2) or m.group(3) or m.group(4)
+        self.add_heredoc(_Heredoc(ident, bool(m.group(1)), not m.group(3), "perl"))
+        return m.end()
+
+    # ---- julia ----
+
+    def f_julia_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "'":
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_)]}'.!"):
+            return None  # adjoint / transpose
+        m = _CHAR.match(s, i)
+        if not m:
+            return None
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, m.end() - 1, MASK_STRING)
+        self.mark(m.end() - 1, m.end(), MASK_DELIM)
+        return m.end()
+
+    def f_julia_string(self, i: int) -> int | None:
+        s = self.s
+        # prefixed string / command literal: `r"..."`, `raw"..."`, `md"""..."""`, `b"..."`
+        m = re.compile(r'([A-Za-z_][A-Za-z0-9_]*)(?=["`])').match(s, i)
+        if m and (i == 0 or not (s[i - 1].isalnum() or s[i - 1] in "_")):
+            k = m.end()
+            if s.startswith('"""', k):
+                r = self.read_quote(k, Q('"""', esc="\\"), strict=False)
+            elif s[k] == '"':
+                r = self.read_quote(k, Q('"', esc="\\", multiline=True), strict=False)
+            else:
+                r = self.read_quote(k, Q("`", esc="\\"), strict=False)
+            if r is not None:
+                self.mark(i, k, MASK_DELIM)
+            return r
+        return None
+
+    # ---- powershell ----
+
+    def f_ps_here(self, i: int) -> int | None:
+        s = self.s
+        for op, cl, interp in (("@'", "'@", False), ('@"', '"@', True)):
+            if s.startswith(op, i):
+                m = re.compile(r"[ \t]*\r?\n").match(s, i + 2)
+                if not m:
+                    return None
+                body = m.end()
+                k = body
+                failed_at = self._no_end.get((cl, True))
+                if failed_at is not None and body >= failed_at:
+                    k = self.n + 1
+                while k <= self.n:
+                    e = self.eol(k)
+                    if s.startswith(cl, k):
+                        self.mark(i, i + 2, MASK_DELIM)
+                        self.mark_body(i + 2, k, "ps" if interp else None, "`")
+                        self.mark(k, k + 2, MASK_DELIM)
+                        return k + 2
+                    if e >= self.n:
+                        break
+                    k = e + 1
+                self._no_end[(cl, True)] = body
+                e = self.eol(i)
+                self.mark(i, e, MASK_STRING)
+                return e
+        return None
+
+    # ---- elixir ----
+
+    def f_ex_sigil(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "~":
+            return None
+        m = re.compile(r"~([A-Za-z]+)(\"\"\"|'''|[/|\"'(\[{<])").match(s, i)
+        if not m:
+            return None
+        name, d = m.group(1), m.group(2)
+        interp = name[0].islower()
+        if len(d) == 3:
+            r = self._ex_heredoc(i, d, m.end(), interp)
+        else:
+            q = Q(d, _PAIRS.get(d, d), "\\", hole="#{" if interp else None, nest=d in _PAIRS)
+            r = self.read_quote(i, q, m.end() - i, strict=True)
+        if r is None:
+            return None
+        self.mark(i, i + 1 + len(name), MASK_DELIM)
+        m2 = re.compile(r"[a-zA-Z]*").match(s, r)
+        end2 = m2.end() if m2 else r  # always matches (possibly empty)
+        self.mark(r, end2, MASK_DELIM)
+        return end2
+
+    def _ex_heredoc(self, i: int, d: str, after: int, interp: bool) -> int | None:
+        r = self.read_quote(i, Q(d, hole="#{" if interp else None), after - i)
+        return r
+
+    def f_ex_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "?" or i + 1 >= self.n:
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_?!"):
+            return None
+        c = s[i + 1]
+        if c in " \t\n":
+            return None
+        e = i + 3 if c == "\\" else i + 2
+        if c == "\\" and i + 2 >= self.n:
+            return None
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, e, MASK_STRING)
+        return e
+
+    def f_ex_atom(self, i: int) -> int | None:
+        s = self.s
+        if s[i] == ":" and i + 1 < self.n and s[i + 1] in "\"'" and (i == 0 or s[i - 1] != ":"):
+            q = Q(s[i + 1], hole="#{")
+            r = self.read_quote(i + 1, q)
+            if r is not None:
+                self.mark(i, i + 1, MASK_DELIM)
+            return r
+        return None
+
+    # ---- erlang ----
+
+    def f_erl_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "$" or i + 1 >= self.n:
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] == "_"):
+            return None
+        e = i + 3 if s[i + 1] == "\\" else i + 2
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, min(e, self.n), MASK_STRING)
+        return min(e, self.n)
+
+    def f_erl_atom(self, i: int) -> int | None:
+        """A quoted atom `'it''s'`/`'a b'` is an identifier, not a string: skipped so its quote
+        characters and `%` never open a literal or comment, but left as code."""
+        s = self.s
+        if s[i] != "'":
+            return None
+        j = i + 1
+        while j < self.n and s[j] != "\n":
+            if s[j] == "\\":
+                j += 2
+                continue
+            if s[j] == "'":
+                return j + 1
+            j += 1
+        return i + 1
+
+    # ---- haskell ----
+
+    def f_hs_pragma(self, i: int) -> int | None:
+        """`{-# LANGUAGE ... #-}` is a pragma, not a comment: the `decorators` rule reads it, so it stays code."""
+        return i + 3 if self.s.startswith("{-#", i) else None
+
+    def f_hs_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "'":
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_'"):
+            return None  # a prime in an identifier (`foldl'`) or a promoted/TH quote after a name
+        m = _HS_CHAR.match(s, i)
+        if not m:
+            return None
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, m.end() - 1, MASK_STRING)
+        self.mark(m.end() - 1, m.end(), MASK_DELIM)
+        return m.end()
+
+    def f_hs_string(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != '"':
+            return None
+        j = i + 1
+        while j < self.n:
+            c = s[j]
+            if c == "\\":
+                if j + 1 < self.n and s[j + 1] in " \t\r\n":  # string gap: `\<white>\`
+                    k = j + 1
+                    while k < self.n and s[k] in " \t\r\n":
+                        k += 1
+                    if k < self.n and s[k] == "\\":
+                        j = k + 1
+                        continue
+                j += 2
+                continue
+            if c == '"':
+                self.mark(i, i + 1, MASK_DELIM)
+                self.mark(i + 1, j, MASK_STRING)
+                self.mark(j, j + 1, MASK_DELIM)
+                return j + 1
+            if c == "\n":
+                break
+            j += 1
+        e = self.eol(i)
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, e, MASK_STRING)
+        return e
+
+    # ---- ocaml / fsharp ----
+
+    def f_ml_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "'":
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_'"):
+            return None
+        m = re.compile(
+            r"'(?:\\(?:[\\\"'ntbr ]|[0-9]{3}|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4})|[^'\\\n])'"
+        ).match(s, i)
+        if not m:
+            return None
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, m.end() - 1, MASK_STRING)
+        self.mark(m.end() - 1, m.end(), MASK_DELIM)
+        return m.end()
+
+    def f_ml_quoted(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "{":
+            return None
+        m = re.compile(r"\{([a-z_]*)\|").match(s, i)
+        if not m:
+            return None
+        close = "|" + m.group(1) + "}"
+        k = s.find(close, m.end())
+        if k < 0:
+            return None
+        self.mark(i, m.end(), MASK_DELIM)
+        self.mark(m.end(), k, MASK_STRING)
+        self.mark(k, k + len(close), MASK_DELIM)
+        return k + len(close)
+
+    def f_fs_strings(self, i: int) -> int | None:
+        s = self.s
+        m = re.compile(r'(\$@|@\$|\$|@)?("""|")').match(s, i)
+        if not m or (i and (s[i - 1].isalnum() or s[i - 1] in "_")):
+            return None
+        pre, d = m.group(1) or "", m.group(2)
+        interp = "$" in pre
+        verbatim = "@" in pre
+        if d == '"""':
+            q = Q('"""', esc=None, hole="{" if interp else None)
+        elif verbatim:
+            q = Q('"', esc=None, doubled=True, hole="{" if interp else None)
+        else:
+            q = Q('"', esc="\\", hole="{" if interp else None)
+        r = self.read_quote(i, q, m.end() - i)
+        if r is not None:
+            self.mark(i, i + len(pre), MASK_DELIM)
+            if r < self.n and s[r : r + 1] == "B" and not (r + 1 < self.n and s[r + 1].isalnum()):
+                self.mark(r, r + 1, MASK_DELIM)
+                r += 1
+        return r
+
+    def f_fs_op(self, i: int) -> int | None:
+        if self.s.startswith("(*)", i):
+            return i + 3
+        return None
+
+    # ---- scheme ----
+
+    def f_scm_char(self, i: int) -> int | None:
+        s = self.s
+        if s.startswith("#\\", i) and i + 2 < self.n:
+            e = i + 3
+            if s[i + 2].isalnum():
+                while e < self.n and (s[e].isalnum() or s[e] in "-_+"):
+                    e += 1
+            self.mark(i, i + 2, MASK_DELIM)
+            self.mark(i + 2, e, MASK_STRING)
+            return e
+        return None
+
+    def f_scm_bar(self, i: int) -> int | None:
+        s = self.s
+        if s[i] == "|" and not (i and s[i - 1] == "#"):
+            j = i + 1
+            while j < self.n and s[j] not in "|\n":
+                if s[j] == "\\":
+                    j += 1
+                j += 1
+            return j + 1 if j < self.n and s[j] == "|" else i + 1
+        return None
+
+    # ---- matlab ----
+
+    def f_ml_ellipsis(self, i: int) -> int | None:
+        if self.s.startswith("...", i):
+            return self.line_comment(i)
+        return None
+
+    def f_mat_quote(self, i: int) -> int | None:
+        s = self.s
+        c = s[i]
+        if c == "'":
+            if i and (s[i - 1].isalnum() or s[i - 1] in "_)]}'."):
+                return None  # transpose
+            return self.read_quote(i, Q("'", esc=None, doubled=True, multiline=False))
+        if c == '"':
+            return self.read_quote(i, Q('"', esc=None, doubled=True, multiline=False))
+        return None
+
+    def l_mat_block(self, i: int) -> int | None:
+        s = self.s
+        e = self.eol(i)
+        if s[i:e].strip() in ("%{", "#{"):
+            depth = 0
+            k = i
+            while k < self.n:
+                e2 = self.eol(k)
+                t = s[k:e2].strip()
+                if t in ("%{", "#{"):
+                    depth += 1
+                elif t in ("%}", "#}"):
+                    depth -= 1
+                    if depth == 0:
+                        self.mark(i, e2, MASK_COMMENT)
+                        return e2
+                k = e2 + 1
+            self.mark(i, e, MASK_COMMENT)
+            return e
+        return None
+
+    # ---- nim ----
+
+    def f_nim_string(self, i: int) -> int | None:
+        s = self.s
+        m = re.compile(r'(?:([A-Za-z_][A-Za-z0-9_]*)|(&))?(""")|(?:([A-Za-z_][A-Za-z0-9_]*)|(&))?(")').match(s, i)
+        if not m:
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_"):
+            return None
+        ident = m.group(1) or m.group(2) or m.group(4) or m.group(5) or ""
+        triple = m.group(3) is not None
+        k = i + len(ident)
+        interp = ident in ("fmt", "&")
+        hole = "{" if interp else None
+        if triple:
+            e = s.find('"""', k + 3)
+            if e < 0:
+                return None
+            while e + 3 < self.n and s[e + 3] == '"':
+                e += 1
+            self.mark(i, k + 3, MASK_DELIM)
+            self.mark(k + 3, e, MASK_STRING)
+            self.mark(e, e + 3, MASK_DELIM)
+            return e + 3
+        raw = bool(ident) and not interp
+        q = Q('"', esc=None if raw else "\\", doubled=raw, multiline=False, hole=hole)
+        r = self.read_quote(k, q)
+        if r is not None:
+            self.mark(i, k, MASK_DELIM)
+        return r
+
+    def f_nim_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "'":
+            return None
+        if i and (s[i - 1].isalnum() or s[i - 1] in "_`"):
+            return None
+        m = _CHAR.match(s, i)
+        if not m:
+            return None
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, m.end() - 1, MASK_STRING)
+        self.mark(m.end() - 1, m.end(), MASK_DELIM)
+        return m.end()
+
+    def f_backtick_ident(self, i: int) -> int | None:
+        """`` `name` `` is an identifier (nim, r): skipped, left as code."""
+        s = self.s
+        if s[i] != "`":
+            return None
+        j = s.find("`", i + 1, self.eol(i))
+        return j + 1 if j > 0 else i + 1
+
+    # ---- crystal ----
+
+    def f_cr_char(self, i: int) -> int | None:
+        s = self.s
+        if s[i] != "'":
+            return None
+        m = _CHAR.match(s, i)
+        if not m:
+            return None
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, m.end() - 1, MASK_STRING)
+        self.mark(m.end() - 1, m.end(), MASK_DELIM)
+        return m.end()
+
+    # ---- lua ----
+
+    def f_lua_long(self, i: int) -> int | None:
+        """`[[...]]` / `[==[...]==]` long strings and `--[[...]]` / `--[==[...]==]` long comments."""
+        s = self.s
+        comment = s.startswith("--", i)
+        k = i + 2 if comment else i
+        m = re.compile(r"\[(=*)\[").match(s, k)
+        if not m:
+            return None
+        close = "]" + m.group(1) + "]"
+        e = s.find(close, m.end())
+        if e < 0:  # unterminated: this line only
+            e2 = self.eol(i)
+            self.mark(i, e2, MASK_COMMENT if comment else MASK_STRING)
+            return e2
+        if comment:
+            self.mark(i, e + len(close), MASK_COMMENT)
+        else:
+            self.mark(i, m.end(), MASK_DELIM)
+            self.mark(m.end(), e, MASK_STRING)
+            self.mark(e, e + len(close), MASK_DELIM)
+        return e + len(close)
+
+    # ---- r ----
+
+    def f_r_raw(self, i: int) -> int | None:
+        s = self.s
+        m = re.compile(r"[rR](\"|')(-*)([(\[{])").match(s, i)
+        if not m or (i and (s[i - 1].isalnum() or s[i - 1] in "_.")):
+            return None
+        quote, dashes, br = m.groups()
+        close = _PAIRS[br] + dashes + quote
+        k = s.find(close, m.end())
+        if k < 0:
+            return None
+        self.mark(i, m.end(), MASK_DELIM)
+        self.mark(m.end(), k, MASK_STRING)
+        self.mark(k, k + len(close), MASK_DELIM)
+        return k + len(close)
+
+    # ---- tcl ----
+
+    def f_tcl_quote(self, i: int) -> int | None:
+        """A double quote opens a quoted word only at the start of a word; in the middle of one it is a character."""
+        s = self.s
+        if s[i] != '"' or (i and s[i - 1] not in " \t\n;{["):
+            return None
+        return self.read_quote(i, Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}"), strict=True)
+
+
+_FEATURE_TRIGGERS = {
+    "ruby_char": r"\?",
+    "ruby_gvar": r"\$",
+    "ruby_symbol": r":",
+    "ruby_percent": r"%",
+    "ruby_regex": r"/",
+    "ruby_heredoc": r"<<",
+    "shell_heredoc": r"<<",
+    "shell_dollar": r"\$",
+    "perl_sigil": r"\$",
+    "perl_quotelike": r"\b(?:qq|qw|qx|qr|q|m|s|tr|y)\b",
+    "perl_regex": r"/",
+    "perl_heredoc": r"<<",
+    "julia_char": r"'",
+    "julia_string": r"\b[A-Za-z_][A-Za-z0-9_]*(?=[\"`])",
+    "ps_here": r"@['\"]",
+    "ex_sigil": r"~",
+    "ex_char": r"\?",
+    "ex_atom": r":",
+    "erl_char": r"\$",
+    "erl_atom": r"'",
+    "hs_pragma": r"\{-#",
+    "hs_char": r"'",
+    "hs_string": r'"',
+    "ml_char": r"'",
+    "ml_quoted": r"\{",
+    "fs_strings": r'[$@]*"',
+    "fs_op": r"\(\*\)",
+    "scm_char": r"#\\",
+    "scm_bar": r"\|",
+    "ml_ellipsis": r"\.\.\.",
+    "mat_quote": r"['\"]",
+    "nim_string": r'\b[A-Za-z_][A-Za-z0-9_]*(?=")|&?"',
+    "nim_char": r"'",
+    "backtick_ident": r"`",
+    "cr_char": r"'",
+    "r_raw": r"\b[rR](?=[\"'])",
+    "tcl_quote": r'"',
+    "lua_long": r"--\[=*\[|\[=*\[",
+    "line_ruby_begin": "",
+}
+
+_DQ_HOLE = "#{"
+
+SPECS: dict[str, LitSpec] = {
+    "ruby": LitSpec(
+        quotes=(Q('"', hole="#{"), Q("'"), Q("`", hole="#{")),
+        line_comments=(("#", None),),
+        features=(
+            "ruby_gvar",
+            "ruby_char",
+            "ruby_symbol",
+            "ruby_percent",
+            "ruby_heredoc",
+            "ruby_regex",
+            "line_ruby_begin",
+        ),
+    ),
+    "crystal": LitSpec(
+        quotes=(Q('"', hole="#{"), Q("`", hole="#{")),
+        line_comments=(("#", None),),
+        features=("ruby_symbol", "cr_char", "ruby_percent", "ruby_heredoc", "ruby_regex"),
+    ),
+    "shell": LitSpec(
+        quotes=(Q('"', hole="shell"), Q("'", esc=None)),
+        line_comments=(("#", "word"),),
+        features=("shell_dollar", "shell_heredoc"),
+        code_backslash=True,
+    ),
+    "perl": LitSpec(
+        quotes=(Q('"', hole="perl"), Q("'"), Q("`", hole="perl")),
+        line_comments=(("#", None),),
+        features=("perl_sigil", "perl_quotelike", "perl_heredoc", "perl_regex", "line_pod", "line_data_end"),
+        code_backslash=True,
+    ),
+    "r": LitSpec(
+        quotes=(Q('"'), Q("'")),
+        line_comments=(("#", None),),
+        features=("r_raw", "backtick_ident"),
+    ),
+    "julia": LitSpec(
+        quotes=(Q('"""', hole="jl"), Q('"', hole="jl"), Q("`", hole="jl")),
+        line_comments=(("#", None),),
+        block_comments=(("#=", "=#", True),),
+        features=("julia_char", "julia_string"),
+    ),
+    "lua": LitSpec(
+        quotes=(Q('"', multiline=False, zskip=True), Q("'", multiline=False, zskip=True)),
+        line_comments=(("--", None),),
+        features=("lua_long",),
+    ),
+    "powershell": LitSpec(
+        quotes=(Q('"', esc="`", doubled=True, hole="ps"), Q("'", esc=None, doubled=True)),
+        line_comments=(("#", "word"),),
+        block_comments=(("<#", "#>", False),),
+        features=("ps_here",),
+    ),
+    "elixir": LitSpec(
+        quotes=(Q('"""', hole="#{"), Q("'''", hole="#{"), Q('"', hole="#{"), Q("'", hole="#{")),
+        line_comments=(("#", None),),
+        features=("ex_sigil", "ex_char", "ex_atom"),
+    ),
+    "erlang": LitSpec(quotes=(Q('"'),), line_comments=(("%", None),), features=("erl_char", "erl_atom")),
+    "haskell": LitSpec(
+        line_comments=(("--", "dashrun"),),
+        block_comments=(("{-", "-}", True),),
+        features=("hs_pragma", "hs_char", "hs_string"),
+    ),
+    "ocaml": LitSpec(
+        quotes=(Q('"'),),
+        block_comments=(("(*", "*)", True),),
+        features=("ml_char", "ml_quoted"),
+        comment_strings=True,
+    ),
+    "fsharp": LitSpec(
+        quotes=(),
+        line_comments=(("//", None),),
+        block_comments=(("(*", "*)", True),),
+        features=("fs_op", "fs_strings", "ml_char"),
+        comment_strings=True,
+    ),
+    "scheme": LitSpec(
+        quotes=(Q('"'),),
+        line_comments=((";", None),),
+        block_comments=(("#|", "|#", True),),
+        features=("scm_char", "scm_bar"),
+    ),
+    "matlab": LitSpec(
+        line_comments=(("%", None),),
+        features=("ml_ellipsis", "mat_quote", "line_mat_block"),
+    ),
+    "nim": LitSpec(
+        line_comments=(("#", None),),
+        block_comments=(("#[", "]#", True),),
+        features=("nim_string", "nim_char", "backtick_ident"),
+    ),
+    "tcl": LitSpec(line_comments=(("#", "cmd"),), features=("tcl_quote",), code_backslash=True),
+}
+
+
+def literal_mask(code: str, lang: str) -> bytearray | None:
+    """Per-character class (MASK_*) of `code` under `lang`'s literal spec; None when the language has no spec."""
+    spec = SPECS.get(lang)
+    if spec is None:
+        return None
+    return _Scanner(code, lang, spec).run()
+
+
+_BLANK = {MASK_DELIM, MASK_STRING, MASK_COMMENT, MASK_HOLE}
+
+
+def shield_literals(code: str, lang: str) -> str:
+    """`code` with every literal and comment character blanked (newlines kept, same length), interpolation-hole
+    code kept. Languages with no spec come back unchanged."""
+    mask = literal_mask(code, lang)
+    if mask is None:
+        return code
+    if not any(mask):
+        return code
+    out = list(code)
+    for k, v in enumerate(mask):
+        if v and out[k] not in "\n\r":
+            out[k] = " "
+    return "".join(out)

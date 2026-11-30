@@ -221,6 +221,38 @@ TRAPS: dict[str, dict[str, str]] = {
         "unterminated quote is left as code": 'puts "abc\nputs 1',
         "a close not at a word boundary is not a close": 'puts "a"b\nputs ⟦"c"⟧',
     },
+    "cobol": {
+        "doubled quotes and an inline comment marker in a literal": "       DISPLAY ⟦'IT''S *> NOT'⟧ ⟦\"A \"\"IF\"\" B\"⟧ X. ⟦*> c 'd'⟧",
+        "other quote kind inside a literal": '       MOVE ⟦"DON\'T IF"⟧ TO A. MOVE ⟦\'SAY "IF"\'⟧ TO B.',
+        "hex, national and null-terminated prefixes belong to the literal": "       MOVE ⟦X'FF'⟧ TO A. MOVE ⟦N'IF'⟧ TO B. MOVE ⟦NX'00'⟧ TO C. MOVE ⟦z'IF'⟧ TO D.",
+        "a hyphenated name ending in X is not a prefix": "       MOVE WS-X ⟦'IF'⟧ TO B.",
+        "string marker in a comment": '       ⟦*> DON\'T "QUOTE"⟧\n           IF A = B',
+        "fixed-format comment line, column 7": "⟦000100* IT'S \"IF\" A COMMENT⟧\n000200     IF A = B\n⟦      / PAGE 'X'⟧",
+        "continuation: each line ends the literal, the next re-opens it": '           VALUE ⟦"ABC        ⟧\n      -    ⟦"DEF IF"⟧.\n           IF X',
+        "EXEC SQL quotes": "           EXEC SQL SELECT A FROM T WHERE B = ⟦'IF''X'⟧ END-EXEC.",
+        "CALL target literal": "           CALL ⟦'PROG'⟧ USING A.",
+        "pseudo-text is code": "       COPY X REPLACING ==IF== BY ==WHEN==.",
+        "unterminated literal stays on its line": "           DISPLAY ⟦'ABC⟧\n           IF A = B",
+    },
+    "fortran": {
+        "doubled quotes and a comment marker in a literal": "s = ⟦'it''s ! not'⟧ // ⟦\"a \"\"if\"\" b\"⟧ ⟦! c 'd'⟧",
+        "no backslash escape": "s = ⟦'a\\'⟧ // x",
+        "concatenation is not a comment": "s = a // ⟦'if'⟧ // b",
+        "free-form continuation inside a literal": "s = ⟦'abc&⟧\n     ⟦&def if'⟧ // x\ny = 1",
+        "kind prefix belongs to the literal": "s = ⟦ck_'if'⟧ // ⟦1_\"x\"⟧",
+        "string marker in a comment": '⟦! don\'t "quote"⟧\nif (x) then',
+        "line without a trailing & ends an unterminated literal": "s = ⟦'abc⟧\nif (x) then",
+        "other quote kind inside a literal": 'print *, ⟦"don\'t if"⟧, ⟦\'say "if"\'⟧',
+    },
+    "ada": {
+        "doubled quotes and a comment marker in a string": 'X := ⟦"a ""if"" -- b"⟧ & Y; ⟦-- c "d"⟧',
+        "char literals, including the quote character": "C := ⟦'x'⟧; Q := ⟦'''⟧; D := ⟦'\"'⟧; E := ⟦'-'⟧;",
+        "attribute ticks are code": "N := X'Length + A(I)'First + Y.all'Access;",
+        "qualified expression: tick then a char literal": "C := Character'(⟦'x'⟧); S := String'(⟦\"if\"⟧);",
+        "char after a reserved word": "when ⟦'a'⟧ => null; if C in ⟦'0'⟧ .. ⟦'9'⟧ then",
+        "string marker in a comment": '⟦-- don\'t "quote"⟧\nif X then',
+        "unterminated string stays on its line": 'X := ⟦"abc⟧\nif Y then',
+    },
 }
 
 
@@ -252,8 +284,8 @@ def test_shield_keeps_length_and_newlines() -> None:
 
 
 def test_a_language_with_no_spec_is_returned_unchanged() -> None:
-    assert ls.shield_literals('x = "a"', "cobol") == 'x = "a"'
-    assert ls.literal_mask('x = "a"', "cobol") is None
+    assert ls.shield_literals('x = "a"', "plaintext") == 'x = "a"'
+    assert ls.literal_mask('x = "a"', "plaintext") is None
 
 
 def test_unterminated_literals_never_cascade() -> None:
@@ -266,6 +298,9 @@ def test_unterminated_literals_never_cascade() -> None:
         "lua": "x = [[abc",
         "elixir": 'x = "abc',
         "haskell": 'x = "abc',
+        "cobol": "           DISPLAY 'ABC",
+        "fortran": "s = 'abc",
+        "ada": 'X := "abc',
     }
     for lang, head in tails.items():
         src = head + "\nif x then y end\nwhile z do w end\n"

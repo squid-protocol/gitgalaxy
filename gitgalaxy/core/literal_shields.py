@@ -153,8 +153,8 @@ class _Scanner:
         return re.compile("|".join(alts))
 
     def run(self) -> bytearray:
-        self.line_start(0)
-        self.scan(0, None)
+        first = self.line_start(0)  # a hook that consumed line 1 (a comment line) says where scanning resumes
+        self.scan(first if first is not None else 0, None)
         return self.mask
 
     def mark(self, a: int, b: int, v: int) -> None:
@@ -1242,6 +1242,110 @@ class _Scanner:
             return None
         return self.read_quote(i, Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}"), strict=True)
 
+    # ---- cobol / fortran / ada (batch 2) ----
+
+    def l_cobol_fixed_comment(self, i: int) -> int | None:
+        """Fixed-format COBOL: a `*` or `/` in the indicator area (column 7) makes the whole line a comment. Prism has
+        already removed these lines from the code stream; on raw text the sequence area (columns 1-6) is anything."""
+        s = self.s
+        k = i + 6
+        if k >= self.n or s[k] not in "*/" or "\n" in s[i:k] or s.startswith("*>", k):
+            return None  # (`*>` in column 7 is a free-format inline comment: the `*>` marker handles it)
+        e = self.eol(i)
+        self.mark(i, e, MASK_COMMENT)
+        return e
+
+    def f_cobol_prefix(self, i: int) -> int | None:
+        """`X'FF'`, `N'..'`, `NX'..'`, `Z'..'`, `G'..'`, `B'..'`, `U'..'`: the prefix belongs to the literal, which is the
+        ordinary doubled-quote, one-line form."""
+        s = self.s
+        m = _COBOL_PREFIX.match(s, i)
+        if not m or (i and (s[i - 1].isalnum() or s[i - 1] in "-_")):
+            return None
+        r = self.read_quote(m.end(), Q(s[m.end()], esc=None, doubled=True, multiline=False))
+        if r is None:
+            return None
+        self.mark(i, m.end(), MASK_DELIM)
+        return r
+
+    def f_f90_quote(self, i: int) -> int | None:
+        """A Fortran character literal: `'..'` / `".."` with the delimiter doubled to escape it (no backslash escape), an
+        optional kind prefix (`ck_'abc'`), and free-form continuation: a `&` that ends the line continues the literal
+        on the next line after an optional leading `&`. Any other line end ends an unterminated literal."""
+        s, n = self.s, self.n
+        a = i
+        m = _F90_KIND.match(s, i)
+        if m:
+            if i and (s[i - 1].isalnum() or s[i - 1] in "_%"):
+                return None
+            i = m.end()
+        if i >= n or s[i] not in "'\"":
+            return None
+        qc = s[i]
+        j = i + 1
+        spans: list[tuple[int, int]] = []
+        start = j
+        while j < n:
+            self.steps += 1
+            c = s[j]
+            if c == qc:
+                if s.startswith(qc + qc, j):
+                    j += 2
+                    continue
+                spans.append((start, j))
+                self.mark(a, i + 1, MASK_DELIM)
+                for x, y in spans:
+                    self.mark(x, y, MASK_STRING)
+                self.mark(j, j + 1, MASK_DELIM)
+                return j + 1
+            if c == "\n":
+                k = j - 1
+                while k > start and s[k] in " \t\r":
+                    k -= 1
+                if k >= start and s[k] == "&" and len(spans) < 255:
+                    spans.append((start, j))
+                    j += 1
+                    while j < n and s[j] in " \t\r":
+                        j += 1
+                    start = j  # the leading `&` of the continuation line is part of the literal
+                    if j < n and s[j] == "&":
+                        j += 1
+                    continue
+                break
+            j += 1
+        e = self.eol(i)
+        self.mark(a, i + 1, MASK_DELIM)
+        self.mark(i + 1, e, MASK_STRING)
+        return e
+
+    def f_ada_char(self, i: int) -> int | None:
+        """An Ada apostrophe is a character literal (`'x'`, the quote character itself) or an attribute /
+        qualified-expression tick (`X'Length`, `T'(..)`, `F(x)'Img`). It is a tick right after a name (not a reserved
+        word, except `all`), a `)` or a string; otherwise a char literal when exactly one character and a quote follow."""
+        s = self.s
+        if s[i] != "'":
+            return None
+        j = i - 1
+        while j >= 0 and s[j] in " \t":
+            j -= 1
+        if j >= 0:
+            p = s[j]
+            if p in ')"':
+                return None
+            if p.isalnum() or p == "_":
+                k = j
+                while k >= 0 and (s[k].isalnum() or s[k] == "_"):
+                    k -= 1
+                word = s[k + 1 : j + 1].lower()
+                if word not in _ADA_RESERVED or word == "all":
+                    return None
+        if i + 2 < self.n and s[i + 2] == "'" and s[i + 1] != "\n":
+            self.mark(i, i + 1, MASK_DELIM)
+            self.mark(i + 1, i + 2, MASK_STRING)
+            self.mark(i + 2, i + 3, MASK_DELIM)
+            return i + 3
+        return None
+
 
 _FEATURE_TRIGGERS = {
     "ruby_char": r"\?",
@@ -1283,7 +1387,21 @@ _FEATURE_TRIGGERS = {
     "tcl_quote": r'"',
     "lua_long": r"--\[=*\[|\[=*\[",
     "line_ruby_begin": "",
+    "cobol_prefix": r"(?i:\b(?:NX|[XNZGBU]X?)(?=['\"]))",
+    "f90_quote": r"\b[A-Za-z0-9_]+_(?=['\"])|['\"]",
+    "ada_char": r"'",
 }
+
+_COBOL_PREFIX = re.compile(r"(?i:NX|[XNZGBU]X?)(?=['\"])")
+_F90_KIND = re.compile(r"[A-Za-z0-9_]+_(?=['\"])")
+_ADA_RESERVED = frozenset(
+    {"abort", "abs", "abstract", "accept", "access", "aliased", "all", "and", "array", "at", "begin", "body", "case",
+     "constant", "declare", "delay", "delta", "digits", "do", "else", "elsif", "end", "entry", "exception", "exit", "for",
+     "function", "generic", "goto", "if", "in", "interface", "is", "limited", "loop", "mod", "new", "not", "null", "of",
+     "or", "others", "out", "overriding", "package", "pragma", "private", "procedure", "protected", "raise", "range",
+     "record", "rem", "renames", "requeue", "return", "reverse", "select", "separate", "some", "subtype", "synchronized",
+     "tagged", "task", "terminate", "then", "type", "until", "use", "when", "while", "with", "xor"}
+)  # fmt: skip
 
 _DQ_HOLE = "#{"
 
@@ -1380,6 +1498,18 @@ SPECS: dict[str, LitSpec] = {
         features=("nim_string", "nim_char", "backtick_ident"),
     ),
     "tcl": LitSpec(line_comments=(("#", "cmd"),), features=("tcl_quote",), code_backslash=True),
+    # batch 2 (2026-11-30)
+    "cobol": LitSpec(
+        quotes=(Q("'", esc=None, doubled=True, multiline=False), Q('"', esc=None, doubled=True, multiline=False)),
+        line_comments=(("*>", None),),
+        features=("cobol_prefix", "line_cobol_fixed_comment"),
+    ),
+    "fortran": LitSpec(line_comments=(("!", None),), features=("f90_quote",)),
+    "ada": LitSpec(
+        quotes=(Q('"', esc=None, doubled=True, multiline=False),),
+        line_comments=(("--", None),),
+        features=("ada_char",),
+    ),
 }
 
 

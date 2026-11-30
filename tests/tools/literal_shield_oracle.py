@@ -28,6 +28,7 @@ import json
 import re
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -141,6 +142,9 @@ TS: dict[str, tuple[str, frozenset[str], frozenset[str]]] = {
         frozenset({"interpolation"}),
     ),
     "tcl": ("tcl", frozenset({"quoted_word"}), frozenset({"command_substitution"})),
+    "cobol": ("cobol", frozenset({"string", "x_string", "n_string", "h_string"}), frozenset()),
+    "fortran": ("fortran", frozenset({"string_literal"}), frozenset()),
+    "ada": ("ada", frozenset({"string_literal", "character_literal"}), frozenset()),
 }
 # Files where the disagreement was read by hand and tree-sitter is the one that is wrong (kept in every number above; the
 # "excl_reviewed" figure leaves them out so a reader can see what the rest looks like). path suffix -> why.
@@ -151,13 +155,28 @@ TS_DEFECTS: dict[str, dict[str, str]] = {
         "linux/multisound.sh": "does not see the heredoc body after `<< 'SHAR_EOF' > file &&`",
         "curl/appveyor.sh": "does not see `'Release'` inside `[[ x = *'Release'* ]]` as a quoted string",
     },
+    "fortran": {"wrf_physics/phys_module_firebrand_spotting_mpi.F": 'the file name of an `INCLUDE "mpif.h"` line is a character literal (Fortran 2018 6.4); the grammar has no string node there'},
     "haskell": {"xmonad_core/src_XMonad_Core.hs": "does not see the string in the `#else` branch of a CPP `#if`, nor the one in a `{-# DEPRECATED ... #-}` pragma"},
+}  # fmt: skip
+# Files tree-sitter never finishes parsing (the grammar's external scanner loops; its progress callback is never called,
+# so the parse can not be interrupted in-process). Skipped by the agreement run and counted as `files_ts_hang`; the
+# shield's literals in them were read by hand instead. Found with a per-file 20 s subprocess timeout on both packs.
+TS_HANGS: dict[str, tuple[str, ...]] = {
+    "cobol": tuple(
+        f"cobol/cobrix/{n}"
+        for n in (
+            "companies_copybook.cpy", "copybook_codec.cob", "multisegment.cob", "raw_file.cob", "test11_copybook.cob",
+            "test13b_vrl_file_headers.cob", "test14_copybook.cob", "test15_copybook.cob", "test1_copybook.cob",
+            "test1a_copybook.cob", "test2_copybook.cob", "test4_copybook.cob", "test5_copybook.cob", "test5d_copybook.cob",
+        )
+    ),
 }  # fmt: skip
 LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
     "ruby": (".rb",), "shell": (".sh", ".sh_2", ".bash"), "perl": (".pm", ".pl", ".PL", ".t"), "r": (".R", ".r"),
     "julia": (".jl",), "lua": (".lua",), "powershell": (".ps1", ".psm1", ".psd1"), "elixir": (".ex", ".exs"),
     "erlang": (".erl", ".hrl"), "haskell": (".hs",), "ocaml": (".ml", ".mli"), "fsharp": (".fs", ".fsx", ".fsi"),
     "scheme": (".ss", ".rkt", ".scm"), "matlab": (".m",), "nim": (".nim",), "crystal": (".cr",), "tcl": (".tcl", ".test"),
+    "cobol": (".cbl", ".CBL", ".cob", ".cpy", ".CPY"), "fortran": (".f90", ".F", ".f", ".F90", ".for"), "ada": (".adb", ".ads"),
 }  # fmt: skip
 
 
@@ -244,8 +263,47 @@ def _perl_block_holes(data: bytes, marks: bytearray, a: int, b: int) -> None:
         marks[j - 1 : j] = b"\x00"
 
 
-def compare_text(parser: Any, lang: str, text: str) -> tuple[int, int, int, list[tuple[int, int, str]], bool]:
-    """(both, shield-only, ts-only, runs) for one text; `runs` are the disagreement runs (start, end, 'fp'|'fn')."""
+def _cobol_continued_literal_lines(text: str) -> list[int]:
+    """0/1 per character: 1 on a line that is part of a continued COBOL literal (a `-` in the indicator area, column 7, and
+    the last code line before it). tree-sitter-cobol gives such a literal no string node except its final segment."""
+    out = [0] * len(text)
+    lines = text.split("\n")
+    starts, pos = [], 0
+    for ln in lines:
+        starts.append(pos)
+        pos += len(ln) + 1
+    hit: set[int] = set()
+    for k, ln in enumerate(lines):
+        if len(ln) > 6 and ln[6] == "-":
+            hit.add(k)
+            j = k - 1
+            while j >= 0 and (len(lines[j]) < 7 or lines[j][6] in "*/" or not lines[j][7:].strip()):
+                j -= 1
+            if j >= 0:
+                hit.add(j)
+    for k in hit:
+        out[starts[k] : starts[k] + len(lines[k])] = [1] * len(lines[k])
+    return out
+
+
+# lang -> (why, per-character 0/1 of the text a reviewed tree-sitter defect CLASS covers). Read by hand: the shield is right
+# there. The `agreement_error_free_excl_defect_lines` figure leaves those characters out (every other figure keeps them).
+TS_DEFECT_LINES: dict[str, tuple[str, Callable[[str], list[int]]]] = {
+    "cobol": (
+        (
+            "a nonnumeric literal continued onto the next line (`-` in column 7, ISO 1989 continuation): tree-sitter-cobol "
+            "makes only the final segment a string node; the opening segment and every middle one get none"
+        ),
+        _cobol_continued_literal_lines,
+    ),
+}
+
+
+def compare_text(
+    parser: Any, lang: str, text: str, skip: list[int] | None = None
+) -> tuple[int, int, int, list[tuple[int, int, str]], bool]:
+    """(both, shield-only, ts-only, runs) for one text; `runs` are the disagreement runs (start, end, 'fp'|'fn').
+    `skip`: per character, 1 = leave out of the comparison (a reviewed tree-sitter defect class, `TS_DEFECT_LINES`)."""
     mask = literal_shields.literal_mask(text, lang)
     assert mask is not None
     ts, ts_error = ts_literal_chars(parser, lang, text)
@@ -253,7 +311,7 @@ def compare_text(parser: Any, lang: str, text: str) -> tuple[int, int, int, list
     runs: list[tuple[int, int, str]] = []
     cur: tuple[int, str] | None = None
     for i, (m, t) in enumerate(zip(mask, ts, strict=True)):
-        if text[i].isspace():
+        if text[i].isspace() or (skip is not None and skip[i]):
             kind = None  # whitespace: blanking it changes nothing a rule can see
         else:
             mine = m in (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
@@ -291,11 +349,19 @@ def agreement(lang: str, root: Path, stream: str = "raw", limit: int | None = No
     dis: list[dict[str, Any]] = []
     t0 = time.time()
     for path in files:
+        if any(str(path).endswith(h) for h in TS_HANGS.get(lang, ())):
+            tot.update(
+                ts_hang_files=1
+            )  # tree-sitter never returns on it: no oracle for this file (shield read by hand)
+            continue
         text = read_source(path).text
         if stream == "code":
             text = prism.split_streams(text, lang)["code_stream"]
         both, fp, fn, runs, ts_error = compare_text(parser, lang, text)
         tot.update(both=both, fp=fp, fn=fn, files=1)
+        if lang in TS_DEFECT_LINES and not ts_error:
+            xb, xfp, xfn, _r, _e = compare_text(parser, lang, text, TS_DEFECT_LINES[lang][1](text))
+            tot.update(x_both=xb, x_fp=xfp, x_fn=xfn)
         if ts_error:
             tot.update(err_files=1, err_both=both, err_fp=fp, err_fn=fn)
         rel = str(path.relative_to(root))
@@ -338,9 +404,17 @@ def agreement(lang: str, root: Path, stream: str = "raw", limit: int | None = No
         "false_negative_bytes": tot["fn"],
         "agreement": (tot["both"] / union) if union else 1.0,
         "files_ts_parse_error": tot["err_files"],
+        "files_ts_hang": tot["ts_hang_files"],
         "agreement_excl_reviewed": (kb / (kb + kfp + kfn)) if (kb + kfp + kfn) else 1.0,
         "reviewed_ts_defects": skip,
         "agreement_error_free_files": (clean[0] / clean_union) if clean_union else 1.0,
+        "agreement_error_free_excl_defect_lines": (
+            tot["x_both"] / (tot["x_both"] + tot["x_fp"] + tot["x_fn"])
+            if lang in TS_DEFECT_LINES and tot["x_both"] + tot["x_fp"] + tot["x_fn"]
+            else None
+        ),
+        "error_free_excl_defect_lines_fp_fn": (tot["x_fp"], tot["x_fn"]) if lang in TS_DEFECT_LINES else None,
+        "reviewed_ts_defect_lines": TS_DEFECT_LINES[lang][0] if lang in TS_DEFECT_LINES else None,
         "error_free_fp_bytes": clean[1],
         "error_free_fn_bytes": clean[2],
         "worst_files": per_file[:5],
@@ -481,7 +555,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             r = agreement(lang, root, args.stream, args.limit)
             print(
-                f"{lang}[{args.stream}]: files={r['files']} (ts parse errors in {r['files_ts_parse_error']}) agree={r['agreement']:.4%} error-free-files agree={r['agreement_error_free_files']:.4%} excl-reviewed-ts-defects agree={r['agreement_excl_reviewed']:.4%} (fp={r['error_free_fp_bytes']} fn={r['error_free_fn_bytes']}) all-files fp={r['false_positive_bytes']} fn={r['false_negative_bytes']} both={r['bytes_both']} files<99%={r['files_below_99']} {r['seconds']}s",
+                f"{lang}[{args.stream}]: files={r['files']} (ts parse errors in {r['files_ts_parse_error']}, ts hangs skipped {r['files_ts_hang']}) agree={r['agreement']:.4%} error-free-files agree={r['agreement_error_free_files']:.4%} excl-reviewed-ts-defects agree={r['agreement_excl_reviewed']:.4%} (fp={r['error_free_fp_bytes']} fn={r['error_free_fn_bytes']}) all-files fp={r['false_positive_bytes']} fn={r['false_negative_bytes']} both={r['bytes_both']} files<99%={r['files_below_99']} {r['seconds']}s"
+                + (
+                    f" error-free excl reviewed defect lines agree={r['agreement_error_free_excl_defect_lines']:.4%} (fp, fn={r['error_free_excl_defect_lines_fp_fn']})"
+                    if r.get("agreement_error_free_excl_defect_lines") is not None
+                    else ""
+                ),
                 flush=True,
             )
         out.append(r)

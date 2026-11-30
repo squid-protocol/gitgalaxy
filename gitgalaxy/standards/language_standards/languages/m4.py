@@ -256,7 +256,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": None,
         # 44. sync_locks
         "sync_locks": None,
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # M4 macros are mutable by design.
         # 46. cleanup (Resource Cleanup / Teardown)
         # Macro unloading and Autotest tear-downs.

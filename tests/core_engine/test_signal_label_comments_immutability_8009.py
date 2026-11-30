@@ -37,6 +37,10 @@ STALE = "immutability_locks (Immutability Constraints)"
         "fortran",
         "go",
         "groovy",
+        "html",
+        "lua",
+        "m4",
+        "matlab",
     ],
 )
 def test_immutability_comment_uses_the_display_name(stem):

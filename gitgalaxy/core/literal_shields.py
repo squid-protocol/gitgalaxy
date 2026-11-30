@@ -80,6 +80,7 @@ class _Heredoc:
     interp: bool
     hole: str | None
     end_literal: bool = True  # the terminator line is part of the literal (tree-sitter: ruby, perl yes, shell no)
+    esc: str | None = "\\"  # escape character inside the body (an hcl heredoc has none)
 
 
 # interpolation hole openers per hole kind (`Q.hole`); a hole is code, the text around it is the literal
@@ -91,7 +92,12 @@ HOLES: dict[str, tuple[str, ...]] = {
     "jl": ("$(", "$"),  # `$name` is a hole whose text is just the name
     "{": ("{",),  # f# / nim interpolation (`{{` is a literal brace)
     "[": ("[",),  # tcl command substitution
+    "hcl": ("${", "%{"),  # template interpolation and directive; `$${` / `%%{` are escapes (literal text)
+    "nix": ("${",),  # `$${` is literal text
+    "make": ("$(", "${"),  # a make reference: make expands it before the shell ever sees the quote
 }
+
+YAML_BLOCK_SCALAR_IS_LITERAL = False  # a `run: |` body is an embedded program: code, not a yaml literal
 
 HOLE_DEPTH = 12  # holes nested deeper than this are literal text
 HOLE_SPAN = 4000  # an interpolation hole that does not close within this many characters is not one
@@ -136,6 +142,9 @@ class _Scanner:
         self._no_end: dict[tuple[str, bool], int] = {}  # (terminator, indented) -> a position after which none exists
         self.steps = 0
         self.hole_depth = 0
+        self._flow_end = -1  # yaml: the close of the flow collection the scan is in (-1: none)
+        self._docker_ps = False  # dockerfile: a `SHELL ["powershell", ...]` is in force
+        self._logical: dict[int, int] = {}  # physical line start -> logical line start (`logical_line_begin`)
         self.max_steps = 6 * self.n + 100_000  # a hard bound on the work, whatever the input (see `scan`)
 
     # ---- driver -------------------------------------------------------------------------------------------
@@ -252,6 +261,17 @@ class _Scanner:
             return j < 0 or s[j] in "\n;{["
         if ctx == "nodollar":  # livecode: `$#` is the server's argument count, not a comment
             return i == 0 or s[i - 1] != "$"
+        if ctx == "linestart":  # dockerfile: a comment is a whole line
+            j = i - 1
+            while j >= 0 and s[j] in _WS:
+                j -= 1
+            return j < 0 or s[j] == "\n"
+        if ctx == "ws":  # yaml: `#` starts a comment only after whitespace (`a#b` belongs to a plain scalar)
+            return i == 0 or p in " \t\n\r"
+        if ctx == "make":  # make: anywhere unless `\#`; on a recipe line the text is the shell's (a word start)
+            if self.recipe_line(i):
+                return p in " \t\n\r;|&()" or i == 0
+            return p != "\\"
         if ctx == "dashrun":  # haskell: `--` not part of an operator such as `-->` or `|--`
             j = i
             while j < self.n and s[j] == "-":
@@ -317,6 +337,8 @@ class _Scanner:
                     return o if _IDENT.match(s, j + 1) else None
                 if o == "{" and s.startswith("{{", j):
                     return None
+                if key in ("hcl", "nix") and j and s[j - 1] == o[0]:
+                    return None  # `$${` / `%%{`: an escaped opener, literal text
                 if key == "perl" and _PERL_SIMPLE_BLOCK.match(s, j):
                     return None  # `${name}` / `@{name}` is a plain variable, no code to keep
                 return o
@@ -448,18 +470,18 @@ class _Scanner:
                 self._no_end[(h.ident, h.indent)] = cur
                 continue  # no terminator: nothing is blanked, no cascade
             self.mark(cur - 1, cur, MASK_STRING)  # the newline that opens the body counts (tree-sitter does)
-            self.mark_body(cur, found if h.end_literal else tstart, h.hole if h.interp else None)
+            self.mark_body(cur, found if h.end_literal else tstart, h.hole if h.interp else None, h.esc)
             cur = min(found + 1, n)
         return cur
 
-    def mark_body(self, a: int, b: int, key: str | None, esc: str = "\\") -> None:
+    def mark_body(self, a: int, b: int, key: str | None, esc: str | None = "\\") -> None:
         """Mark [a, b) as literal interior, leaving the interpolation holes of kind `key` as code."""
         if key is None:
             self.mark(a, b, MASK_STRING)
             return
         j = seg = a
         while j < b:
-            if self.s[j] == esc:
+            if esc is not None and self.s[j] == esc:
                 j += 2
                 continue
             o = self.match_hole(j, key)
@@ -1519,6 +1541,272 @@ class _Scanner:
             return i + 3
         return None
 
+    # ---- batch 2: configuration and build languages ----
+
+    def line_begin(self, i: int) -> int:
+        k = self.s.rfind("\n", 0, i)
+        return k + 1
+
+    def indent_of(self, a: int) -> int:
+        """Columns of leading blanks of the line starting at `a`."""
+        j = a
+        while j < self.n and self.s[j] in _WS:
+            j += 1
+        return j - a
+
+    def f_hcl_heredoc(self, i: int) -> int | None:
+        """`<<EOT` / `<<-EOT` ... `EOT`: the body is a template (holes are code). tree-sitter's heredoc node runs from the
+        `<<` to the terminator, so the opener is a delimiter here (ruby's opener stays code)."""
+        m = _HCL_HEREDOC.match(self.s, i)
+        if not m:
+            return None
+        self.add_heredoc(_Heredoc(m.group(2), True, True, "hcl", esc=None))
+        self.mark(i, m.end(), MASK_DELIM)
+        return m.end()
+
+    def f_yaml_quote(self, i: int) -> int | None:
+        """A quoted scalar opens only where a scalar can start: after `: `, a `- ` entry, `[`, `{`, `,`, `? `, a tag or
+        anchor, or at the start of a line (a quoted key). `don't` in a plain scalar, or `== 'push'` inside a plain `if:`
+        expression, is part of that plain scalar."""
+        s = self.s
+        if s[i] not in "\"'" or not self.yaml_scalar_start(i):
+            return None
+        q = Q('"', maxlines=60) if s[i] == '"' else Q("'", esc=None, doubled=True, maxlines=60)
+        return self.read_quote(i, q)
+
+    def yaml_scalar_start(self, i: int) -> bool:
+        """A node can start at `i`: at a line start, after `: `, a `- ` / `? ` indicator, a `!tag` / `&anchor`, or after
+        `[`, `{`, `,` INSIDE a flow collection (in a plain scalar such as `if: contains(a, 'b')` they are text)."""
+        s = self.s
+        j = self.prev_sig(i)
+        if j < 0 or s[j] == "\n":
+            return True
+        c = s[j]
+        if c == ":":
+            # `a:'b'` is one plain scalar in block context; `{"a":"b"}` (JSON style) is two nodes
+            return j < i - 1 or i < self._flow_end
+        if c in "-?":
+            return (j == 0 or s[j - 1] in " \t\n") and j < i - 1
+        if c in ",[{":
+            return i < self._flow_end
+        m = _YAML_PROP_BEFORE.search(s, max(0, j - 200), j + 1)
+        if not m or m.start(1) >= i or j >= i - 1:
+            return False  # `!=` in `${{ a != 'b' }}` is an operator inside a plain scalar, not a tag
+        return self.yaml_scalar_start(m.start(1))  # the tag / anchor must itself start the node
+
+    def f_yaml_flow(self, i: int) -> int | None:
+        """`[` / `{` where a node can start opens a flow collection: remember where it closes (quotes skipped), so a
+        `,` / `[` / `{` before a quote counts only inside one. Never consumes anything."""
+        s, n = self.s, self.n
+        if s[i] not in "[{" or i < self._flow_end or not self.yaml_scalar_start(i):
+            return None
+        depth = 0
+        j = i
+        lim = min(n, i + 20_000)
+        while j < lim:
+            self.steps += 1
+            c = s[j]
+            if c in "[{":
+                depth += 1
+            elif c in "]}":
+                depth -= 1
+                if depth == 0:
+                    self._flow_end = j
+                    return None
+            elif c in "\"'" and (s[j - 1] in " \t\n[{,:" if j else True):
+                k = j + 1
+                while k < lim and s[k] != c:
+                    k += 2 if (c == '"' and s[k] == "\\") else 1
+                j = k
+            elif c == "#" and s[j - 1] in " \t\n":
+                j = self.eol(j)
+                continue
+            j += 1
+        self._flow_end = self.eol(i)  # not closed: a flow collection on this line only
+        return None
+
+    def f_yaml_block(self, i: int) -> int | None:
+        """A `|` / `>` block scalar: its body is the lines indented deeper than the line holding the header. The body is
+        an EMBEDDED PROGRAM or text (a GitHub Actions `run: |` is shell), so it is left as code and never lexed as yaml
+        (a quote inside it is not a yaml scalar)."""
+        s = self.s
+        m = _YAML_BLOCK_HDR.match(s, i)
+        if not m:
+            return None
+        j = self.prev_sig(i)
+        if j < 0 or s[j] not in ":-?":
+            m2 = _YAML_PROP_BEFORE.search(s, max(0, j - 200), j + 1) if j >= 0 else None
+            if not m2:
+                return None
+        if s[j] in "-?" and not (j == 0 or s[j - 1] in " \t\n"):
+            return None
+        base = self.indent_of(self.line_begin(i))
+        k = m.end()  # the newline ending the header line
+        end = k
+        while k < self.n:
+            a = k + 1
+            e = self.eol(a)
+            line = s[a:e]
+            if line.strip():
+                if self.indent_of(a) <= base:
+                    break
+                end = e
+            k = e
+            if e >= self.n:
+                break
+        hdr_end = m.end() - len(m.group(0)) + len(m.group(0).rstrip("\n"))
+        if YAML_BLOCK_SCALAR_IS_LITERAL:  # measured alternative, off (literal-shield-validation.md)
+            self.mark(i, hdr_end, MASK_DELIM)
+            self.mark(hdr_end, end, MASK_STRING)
+        return end
+
+    def f_nix_indented(self, i: int) -> int | None:
+        """`''...''`: escapes `'''` (two quotes), `''$` (a dollar), `''\\x`; `${...}` is a hole. An identifier may end in
+        `'` (`foo'`), so `''` right after one is not an opener."""
+        s, n = self.s, self.n
+        if not s.startswith("''", i) or (i and (s[i - 1].isalnum() or s[i - 1] in "_'-")):
+            return None
+        j = i + 2
+        spans: list[tuple[int, int]] = []
+        start = j
+        while j < n and not self.halt:
+            self.steps += 1
+            if self.steps > self.max_steps:
+                self.halt = True
+                break
+            if s.startswith("''", j):
+                if s.startswith("'''", j) or s.startswith("''$", j):
+                    j += 3
+                    continue
+                if s.startswith("''\\", j):
+                    j += 4
+                    continue
+                spans.append((start, j))
+                self.mark(i, i + 2, MASK_DELIM)
+                for a, b in spans:
+                    self.mark(a, b, MASK_STRING)
+                self.mark(j, j + 2, MASK_DELIM)
+                return j + 2
+            o = self.match_hole(j, "nix")
+            if o is not None:
+                r = self.read_hole(j, o)
+                if r is not None:
+                    spans.append((start, j))
+                    start = j = r
+                    continue
+            j += 1
+        self.mark(i, j, MASK_CODE)
+        return self._unterminated(i, 2)
+
+    def f_docker_heredoc(self, i: int) -> int | None:
+        """`RUN <<EOT` makes the heredoc body the PROGRAM the step runs (shell code, its own quotes are literals);
+        `COPY <<EOF file` or `cat <<EOF` inside a RUN makes it data (a shell heredoc)."""
+        s = self.s
+        if not s.startswith("<<", i) or s.startswith("<<<", i) or self._docker_ps:
+            return None
+        a = self.logical_line_begin(i)
+        # `RUN [--flag ...] <<EOT`: the prefix is short (a longer one is not a bare RUN plus flags; bounding it keeps
+        # a long continued instruction from making every `<<` re-read it)
+        if i - a <= 4000 and _DOCKER_RUN_PREFIX.match(re.sub(r"[\\`][ \t]*\r?\n", " ", s[a:i])):
+            m = re.compile(r"<<-?[ \t]*([\"']?)[A-Za-z_][\w.-]*\1").match(s, i)
+            return m.end() if m else None  # the body is scanned on as code
+        return self.f_shell_heredoc(i)
+
+    def logical_line_begin(self, i: int, escapes: str = "\\`") -> int:
+        """The start of the logical line holding `i`: a physical line ending in one of `escapes` (dockerfile `\\` or
+        `` ` ``, make `\\`) continues onto the next. Memoised per physical line, so the scan stays linear."""
+        s = self.s
+        a = self.line_begin(i)
+        walked: list[int] = []
+        while a not in self._logical:
+            walked.append(a)
+            if a < 2:
+                break
+            k = a - 2  # the character before the newline ending the previous line
+            while k >= 0 and s[k] in " \t\r":
+                k -= 1
+            if k < 0 or s[k] not in escapes:
+                break
+            a = self.line_begin(k)
+        top = self._logical.get(a, a)
+        for w in walked:
+            self._logical[w] = top
+        return top
+
+    def l_docker_shell(self, i: int) -> int | None:
+        """`SHELL ["powershell", ...]` / `["pwsh", ...]`: from here on a RUN step is PowerShell (`` ` `` escapes, `""`
+        doubles); any other SHELL switches back."""
+        m = _DOCKER_SHELL.match(self.s, i)
+        if m:
+            self._docker_ps = bool(m.group(1))
+        return None
+
+    def f_docker_quote(self, i: int) -> int | None:
+        s = self.s
+        if s[i] not in "\"'":
+            return None
+        if self._docker_ps:
+            if s[i] == '"':
+                return self.read_quote(i, Q('"', esc="`", doubled=True, hole="ps"))
+            return self.read_quote(i, Q("'", esc=None, doubled=True))
+        if s[i] == '"':
+            return self.read_quote(i, Q('"', hole="shell"))
+        return self.read_quote(i, Q("'", esc=None))
+
+    def f_docker_dollar(self, i: int) -> int | None:
+        return None if self._docker_ps else self.f_shell_dollar(i)
+
+    def recipe_line(self, i: int) -> bool:
+        """make: the logical line holding `i` is a recipe line (starts with a TAB, or continues one with `\\`)."""
+        return self.s[self.logical_line_begin(i, "\\")] == "\t"
+
+    def f_make_quote(self, i: int) -> int | None:
+        """make itself has no strings: a quoted value is text that a shell (a recipe, `$(shell)`, a `-D` flag) or a
+        conditional (`ifeq "a" "b"`) reads as a string. On a recipe line it is the shell's quote. Elsewhere it is a
+        one-line literal that make's comment still ends (`X = "a # b"` is `"a ` plus a comment), and an apostrophe
+        after a word (`$(error don't)`) is text. `$(VAR)` / `${VAR}` inside a quote (single quotes too: make expands
+        them first) is code; a quote after a backslash (`-DV=\\"1\\"`) is an escaped character."""
+        s = self.s
+        if s[i] not in "\"'" or (i and s[i - 1] == "\\"):
+            return None
+        if self.recipe_line(i):
+            if s[i] == '"':
+                return self.read_quote(i, Q('"', hole="make", multiline=False))
+            return self.read_quote(i, Q("'", esc=None, hole="make", multiline=False))
+        if s[i] == "'" and i and (s[i - 1].isalnum() or s[i - 1] == "_"):
+            return None
+        e = self.eol(i)
+        h = i + 1
+        while True:
+            h = s.find("#", h, e)
+            if h < 0 or s[h - 1] != "\\":
+                break
+            h += 1
+        stop = e if h < 0 else h
+        r = self.read_quote(i, Q(s[i], esc=None, hole="make", multiline=False), strict=True)
+        if r is not None and r <= stop:
+            return r
+        if r is not None:
+            self.mark(i, r, MASK_CODE)  # the close lies past make's comment: undo, the literal ends at the `#`
+        self.mark(i, i + 1, MASK_DELIM)
+        self.mark(i + 1, stop, MASK_STRING)
+        return stop
+
+    def f_asm_quote(self, i: int) -> int | None:
+        """`'...'` closed on the same line (nasm string, `'a'` char). A quote right after a letter or digit is an
+        apostrophe (`don't` in a `!` comment); gas `'c` with no closing quote stays code."""
+        s = self.s
+        if s[i] != "'" or (i and (s[i - 1].isalnum() or s[i - 1] == "_")):
+            return None
+        return self.read_quote(i, Q("'", esc=None, doubled=True, multiline=False), strict=True)
+
+
+_HCL_HEREDOC = re.compile(r"<<(-?)([A-Za-z_][\w-]*)[ \t]*(?=\r?\n)")
+_YAML_BLOCK_HDR = re.compile(r"[|>](?:[1-9][-+]?|[-+][1-9]?)?[ \t]*(?:#[^\n]*)?\n")
+_YAML_PROP_BEFORE = re.compile(r"(?:^|[ \t\[{,:-])([!&][\w!:/.<>%-]*)$")  # a `!tag` / `&anchor` right before the node
+_DOCKER_RUN_PREFIX = re.compile(r"[ \t]*RUN(?:[ \t]+--\S+)*[ \t]*$", re.I)
+_DOCKER_SHELL = re.compile(r"[ \t]*SHELL[ \t]*\[[ \t]*\"(?:(?:[^\"]*[\\/])?(powershell|pwsh)(?:\.exe)?|[^\"]*)\"", re.I)
+
 
 _FEATURE_TRIGGERS = {
     "ruby_char": r"\?",
@@ -1566,6 +1854,17 @@ _FEATURE_TRIGGERS = {
     "cobol_prefix": r"(?i:\b(?:NX|[XNZGBU]X?)(?=['\"]))",
     "f90_quote": r"\b[A-Za-z0-9_]+_(?=['\"])|['\"]",
     "ada_char": r"'",
+    "hcl_heredoc": r"<<",
+    "yaml_quote": r"[\"']",
+    "yaml_flow": r"[\[{]",
+    "yaml_block": r"[|>]",
+    "nix_indented": r"''",
+    "docker_heredoc": r"<<",
+    "docker_quote": r"[\"']",
+    "docker_dollar": r"\$",
+    "line_docker_shell": "",
+    "make_quote": r"[\"']",
+    "asm_quote": r"'",
 }
 
 _COBOL_PREFIX = re.compile(r"(?i:NX|[XNZGBU]X?)(?=['\"])")
@@ -1738,6 +2037,37 @@ SPECS: dict[str, LitSpec] = {
         quotes=(Q('"', multiline=False), Q("'", multiline=False)),
         line_comments=(("//", None),),
         block_comments=(("/*", "*/", False),),
+    ),
+    # ---- batch 2 (configuration and build languages) ----
+    "hcl": LitSpec(
+        quotes=(Q('"', hole="hcl", multiline=False),),
+        line_comments=(("#", None), ("//", None)),
+        block_comments=(("/*", "*/", False),),
+        features=("hcl_heredoc",),
+    ),
+    "css": LitSpec(
+        quotes=(Q('"', multiline=False), Q("'", multiline=False)),
+        block_comments=(("/*", "*/", False),),
+    ),
+    "yaml": LitSpec(line_comments=(("#", "ws"),), features=("yaml_block", "yaml_flow", "yaml_quote")),
+    "nix": LitSpec(
+        quotes=(Q('"', hole="nix"),),
+        line_comments=(("#", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("nix_indented",),
+    ),
+    "dockerfile": LitSpec(
+        line_comments=(("#", "linestart"),),
+        features=("docker_dollar", "docker_heredoc", "docker_quote", "line_docker_shell"),
+        code_backslash=True,
+    ),
+    "makefile": LitSpec(line_comments=(("#", "make"),), features=("make_quote",)),
+    "assembly": LitSpec(
+        quotes=(Q('"', multiline=False),),
+        # the comment markers prism strips (`;`, `#`), plus `//` (arm / aarch64 gas); a `#` mid-line is an arm immediate
+        line_comments=((";", None), ("//", None), ("#", "linestart")),
+        block_comments=(("/*", "*/", False),),
+        features=("asm_quote",),
     ),
 }
 

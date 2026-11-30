@@ -326,6 +326,82 @@ TRAPS: dict[str, dict[str, str]] = {
         "the server's $# is not a comment": "repeat with x = 1 to $# - 1\nif x <= $# then y",
         "unterminated string stays on its line": 'put ⟦"abc⟧\nif x then y',
     },
+    # ---- batch 2: configuration and build languages ----
+    "hcl": {
+        "escaped quote and comment markers in a string": 'x = ⟦"a \\" # b // c"⟧ ⟦# d "e"⟧',
+        "template holes stay code, strings inside them are literals": (
+            'x = ⟦"a ⟧${var.b ? ⟦"c"⟧ : ⟦"d"⟧}⟦ e ⟧%{ if f }⟦g⟧%{ endif }⟦"⟧'
+        ),
+        "escaped template openers are literal text": 'x = ⟦"$${a} %%{b}"⟧',
+        "heredoc: opener and terminator are delimiters, holes code": "x = ⟦<<-EOT⟧\n⟦  if ⟧${a}\n⟦  EOT⟧\ny = 1",
+        "a backslash in a heredoc is not an escape": "x = ⟦<<EOT⟧\n⟦a \\⟧${b}\n⟦EOT⟧\nz = 2",
+        "string marker in a comment": '⟦// it\'s "x"⟧\n⟦/* "y" */⟧ z = 1',
+        "unterminated string stays on its line": 'x = ⟦"abc⟧\ny = if_z',
+    },
+    "css": {
+        "escaped quote and comment marker in a string": 'a { content: ⟦"a \\" /* b"⟧; } ⟦/* c "d" */⟧',
+        "single quote with an escape": "a::after { content: ⟦'it\\'s'⟧ }",
+        "an unquoted url is code": 'a { background: url(x.png); b: url(⟦"y.png"⟧) }',
+        "string marker in a comment": '⟦/* don\'t "x" */⟧ a { }',
+        "an escaped newline continues the string": 'a { content: ⟦"a\\\nb"⟧ }',
+        "unterminated string stays on its line": 'a { content: ⟦"abc⟧\n  color: red; }',
+    },
+    "yaml": {
+        "escapes, doubled quotes and a comment marker in a scalar": 'a: ⟦"q\\" # x"⟧ ⟦# real "y"⟧\nb: ⟦\'it\'\'s # z\'⟧',
+        "an apostrophe in a plain scalar is text": "msg: don't do it\nb: ⟦'x'⟧",
+        "quotes inside a plain scalar expression are text": "if: ${{ github.event_name != 'push' && contains(a, 'b') }}",
+        "flow collection entries": 'on: [⟦"push"⟧, ⟦\'pr\'⟧, plain]\nm: {⟦"a"⟧: ⟦"b"⟧, c: d}',
+        "a block scalar is an embedded program, left as code": 'run: |\n  echo "if x" # y\n  z \'w\'\nnext: ⟦"v"⟧',
+        "a comment needs whitespace before it": "url: http://x/#frag ⟦# c⟧",
+        "quoted key, tag and anchor": '⟦"key"⟧: !!str ⟦"v"⟧\n- &a ⟦\'w\'⟧',
+        "string marker in a comment": '⟦# it\'s "x"⟧\na: 1',
+        "unterminated quote stays on its line": 'a: ⟦"abc⟧\nb: if_x',
+    },
+    "nix": {
+        "escaped quote and comment marker in a string": 'x = ⟦"a \\" # b"⟧; ⟦# c "d"⟧',
+        "holes stay code, strings inside them are literals": 'x = ⟦"a ⟧${f ⟦"b"⟧}⟦ c"⟧;',
+        "indented string escapes and hole": "x = ⟦''\n  if ''${a} '''q''' ⟧${b}⟦\n''⟧;",
+        "an identifier may end in primes": "x'' = 1; y = ⟦''a''⟧;",
+        "an escaped hole opener is literal text": 'x = ⟦"$${a}"⟧;',
+        "string marker in a comment": '⟦/* "x" */⟧ y = 1; ⟦# it\'s⟧',
+        "unterminated string stays on its line": 'x = ⟦"abc⟧\ny = if_z;',
+    },
+    "dockerfile": {
+        "escapes and a comment marker in a string": 'RUN echo ⟦"a \\" # b"⟧ && ⟦\'c # d\'⟧',
+        "a comment is a whole line": '⟦# it\'s "x"⟧\nRUN echo a#b ⟦"c"⟧',
+        "shell holes stay code": 'RUN echo ⟦"a ⟧$(date) ${X}⟦ b"⟧',
+        "a RUN heredoc is the program, a COPY heredoc is data": (
+            'RUN <<EOT\n  echo ⟦"if"⟧\nEOT\nCOPY <<EOF /f\n⟦if x⟧\nEOF\n'
+        ),
+        "a RUN heredoc after flags on a continuation line": "RUN --mount=type=cache \\\n  <<EOT\n  echo ⟦'x'⟧\nEOT\n",
+        "after SHELL powershell a RUN step is PowerShell": (
+            'SHELL [⟦"powershell"⟧, ⟦"-Command"⟧]\nRUN $x = ⟦"a `"q`" ""b"" "⟧; $y = ⟦\'it\'\'s\'⟧'
+        ),
+        "JSON form": 'CMD [⟦"sh"⟧, ⟦"-c"⟧, ⟦"if x; then y; fi"⟧]',
+        "unterminated string stays on its line": 'RUN echo ⟦"abc⟧\nRUN if_x',
+    },
+    "makefile": {
+        "recipe quotes with an escape and a comment marker": 'all:\n\techo ⟦"a \\" # b"⟧ ⟦\'c\'⟧',
+        "make references are code, in single quotes too": "all:\n\techo ⟦\"a ⟧$(CC)⟦ b ⟧${X}⟦\"⟧ ⟦'⟧$(Y)⟦'⟧",
+        "outside a recipe make's comment still ends a quote": "X = ⟦\"a # b\"⟧\nY := ⟦'if'⟧ ⟦# c⟧",
+        "an apostrophe after a word and an escaped quote are text": '$(error don\'t do if)\nCFLAGS += -DV=\\"1\\" -DW=⟦"if"⟧',
+        "a conditional's quoted operands": 'ifeq ⟦"⟧$(X)⟦"⟧ ⟦"if"⟧\nendif',
+        "an escaped hash is not a comment": "X = a\\#b ⟦# c⟧",
+        "a shell comment in a recipe starts at a word": 'all:\n\techo a#b ⟦# c "d"⟧',
+        "a doubled dollar passes a command substitution to the shell": 'all:\n\techo ⟦"$⟧$(date)⟦"⟧',
+        "a continued recipe line is still a recipe": 'all:\n\techo ⟦"a"⟧ \\\n  ⟦"b"⟧',
+        "string marker in a comment": '⟦# it\'s "x"⟧\nall:',
+        "unterminated string stays on its line": 'all:\n\techo ⟦"abc⟧\n\tif_x',
+    },
+    "assembly": {
+        "escape and a comment marker in a string": 'msg: .ascii ⟦"a \\" ; b"⟧ ⟦; c "d"⟧',
+        "char and string literals, doubled quote": "mov al, ⟦'A'⟧\n cmp al, ⟦'it''s'⟧",
+        "a gas char constant with no close stays code, a mid-line # is an immediate": "movb $'A, %al\n mov r0, #1",
+        "string marker in a comment": 'nop ⟦// it\'s "x"⟧\n⟦/* "y" */⟧ nop',
+        "a # at a line start is a comment": '⟦#include "x.h"⟧\n mov r0, #1',
+        "an apostrophe in a word does not open a literal": "! don't touch\n mov eax, 1",
+        "unterminated string stays on its line": '.ascii ⟦"abc⟧\n mov eax, 1',
+    },
 }
 
 
@@ -378,6 +454,13 @@ def test_unterminated_literals_never_cascade() -> None:
         "postgresql": "SELECT E'abc\\'",
         "db2_sql": "SET S = 'abc''",
         "livecode": 'put "abc',
+        "hcl": 'x = "abc',
+        "css": 'a { content: "abc',
+        "yaml": "a: 'abc",
+        "nix": "x = ''abc",
+        "dockerfile": "RUN echo 'abc",
+        "makefile": '\techo "abc',
+        "assembly": ".ascii 'abc",
     }
     for lang, head in tails.items():
         src = head + "\nif x then y end\nwhile z do w end\n"
@@ -611,6 +694,21 @@ _HOLE_CASES: dict[str, dict[str, tuple[str, tuple[str, ...]]]] = {
     },
     "elixir": {"#{": ('x = "a #{File.read!(p)} b"\n', ("#{File.read!(p)}",))},
     "fsharp": {"{": ('let x = $"a {File.ReadAllText p} b {{lit}}"\n', ("{File.ReadAllText p}",))},
+    "hcl": {
+        "hcl": ('x = "a ${file(p)} b %{ if c }d%{ endif } e"\n', ("${file(p)}", "%{ if c }", "%{ endif }")),
+        "heredoc": ("x = <<EOT\na ${timestamp()} b\nEOT\n", ("${timestamp()}",)),
+    },
+    "nix": {
+        "nix": ('x = "a ${builtins.readFile p} b";\n', ("${builtins.readFile p}",)),
+        "indented": ("x = ''\n  a ${builtins.readFile p} b\n'';\n", ("${builtins.readFile p}",)),
+    },
+    "dockerfile": {
+        "shell": ('RUN echo "a $(date) b ${X:-y} c `uname` d"\n', ("$(date)", "${X:-y}", "`uname`")),
+        "ps": ('SHELL ["pwsh", "-c"]\nRUN $x = "a $(Get-Date) b"\n', ("$(Get-Date)",)),
+    },
+    "makefile": {
+        "make": ("all:\n\techo \"a $(shell date) b ${X} c\" '$(Y)'\n", ("$(shell date)", "${X}", "$(Y)")),
+    },
 }
 
 

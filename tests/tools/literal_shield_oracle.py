@@ -151,6 +151,34 @@ TS: dict[str, tuple[str, frozenset[str], frozenset[str]]] = {
     "sqlite": ("sql", frozenset({"literal"}), frozenset()),
     "postgresql": ("sql", frozenset({"literal"}), frozenset()),
     "db2_sql": ("sql", frozenset({"literal"}), frozenset()),
+    # ---- batch 2 ----
+    "hcl": (
+        "hcl",
+        frozenset({"string_lit", "quoted_template", "heredoc_template"}),
+        frozenset(
+            {
+                "template_interpolation",
+                "template_if_intro",
+                "template_else_intro",
+                "template_if_end",
+                "template_for_start",
+                "template_for_end",
+            }
+        ),
+    ),
+    "css": ("css", frozenset({"string_value"}), frozenset()),
+    # a block scalar (`run: |`) is NOT compared: it is an embedded program, left as code on purpose (literal-shield-validation.md)
+    "yaml": ("yaml", frozenset({"single_quote_scalar", "double_quote_scalar"}), frozenset()),
+    "nix": ("nix", frozenset({"string_expression", "indented_string_expression"}), frozenset({"interpolation"})),
+    # weak oracles (owner 2026-11-30: traps + a 30-literal hand-read decide): tree-sitter-dockerfile does not lex the shell
+    # of a RUN step, tree-sitter-make has no string node at all, tree-sitter-asm fails on most of the corpus
+    "dockerfile": (
+        "dockerfile",
+        frozenset({"double_quoted_string", "single_quoted_string", "json_string", "heredoc_block"}),
+        frozenset({"expansion"}),
+    ),
+    "makefile": ("make", frozenset(), frozenset()),
+    "assembly": ("asm", frozenset({"string"}), frozenset()),
 }
 # lang -> the text a node of `TS[lang][1]` must start with to count as a literal (grammars whose literal node is wider)
 _SQL_STRING_NODE = re.compile(rb"(?:[Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])?'")
@@ -195,7 +223,11 @@ LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
     # batch 2, no tree-sitter grammar (owner 2026-11-30: traps + 30 hand-read literals, `literal_shield_sample.py`); `--ab` only.
     # zscript / acs have no language-crucible dir: pass `--root` at a tree holding `zscript/` and `acs/` (GZDoom wadsrc .zs files).
     "yacc": (".y", ".l"), "zscript": (".zs",), "acs": (".acs",),
+    "hcl": (".tf",), "css": (".css",), "yaml": (".yml", ".yaml"), "nix": (".nix",), "dockerfile": (".Dockerfile",),
+    "makefile": (".mk",), "assembly": (".S", ".s", ".asm", ".inc"),
 }  # fmt: skip
+# file NAMES (no suffix) that belong to a language: `Makefile`, `ports_unix_Makefile`, `Dockerfile`
+LANG_NAME_ENDS: dict[str, tuple[str, ...]] = {"makefile": ("Makefile", "makefile"), "dockerfile": ("Dockerfile",)}
 
 
 def default_root() -> Path:
@@ -212,7 +244,9 @@ def corpus_files(root: Path, lang: str) -> list[Path]:
     return sorted(
         p
         for p in (root / lang).rglob("*")
-        if p.is_file() and p.suffix in LANG_SUFFIXES[lang] and p.stat().st_size <= MAX_BYTES
+        if p.is_file()
+        and (p.suffix in LANG_SUFFIXES[lang] or p.name.endswith(LANG_NAME_ENDS.get(lang, ("\0",))))
+        and p.stat().st_size <= MAX_BYTES
     )
 
 

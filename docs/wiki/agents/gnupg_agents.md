@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `agent/agent.h` & `g10/main.h` (Severe Blind Bottlenecks - Huge blast radius with high Documentation Risk. Modifications here cascade across the entire compilation unit).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY & EXPLOIT CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY & EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the `common/` and `agent/` directories (`iobuf.c`, `tlv-parser.c`, `agent.h`) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Because this software processes untrusted, adversarial cryptographic payloads, any modifications to parsing (e.g., OpenPGP packets, X.509 certs) must be mathematically proven to prevent Buffer Overflows, Use-After-Free (UAF), or out-of-bounds reads.

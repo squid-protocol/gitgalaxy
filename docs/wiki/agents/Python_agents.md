@@ -15,7 +15,7 @@ You are operating within the `Python` repository (TheAlgorithms/Python), a compr
 * **Algorithmic Complexity:** By definition, this repository implements complex computer science concepts. Expected extreme recursive time complexities (O(2^N)) are heavily concentrated in tree traversal and backtracking algorithms (e.g., `backtracking/crossword_puzzle_solver.py`, `data_structures/binary_tree/red_black_tree.py`, `data_structures/trie/radix_tree.py`). Ensure recursive implementations are bounded or documented with maximum depth constraints to prevent stack overflows.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH ALGORITHMIC EXPLOIT CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts.
+**Status: SECURE PERIMETER (WITH ALGORITHMIC EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files implementing custom cryptographic algorithms (`ciphers/xor_cipher.py`, `ciphers/base64_cipher.py`) and cellular automata (`cellular_automata/wa_tor.py`) exhibit exposure for Exploit Generation. These algorithms are intended strictly for educational purposes. Do not deploy these custom cipher implementations in production environments, as they lack side-channel resistance and rigorous cryptographic hardening.

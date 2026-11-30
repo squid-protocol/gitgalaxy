@@ -213,13 +213,10 @@ Repeated ad hoc file drops like this (`scratch_func.py`, `pr_groovy_body.txt`, `
   it for a future cleanup pass.
 
 ## CI Ruff Audit
-The `ruff-audit.yml` CI job enforces a STRICT EXACT MATCH against `tests/ruff_audit_baseline.json`. 
-Since #3384 its keys are content-based, not line numbers (e.g. `"gitgalaxy/recorders/gpu_recorder.py: C414 @2c826ccd023d#0"`:
-file, rule code, a hash of the whitespace-stripped flagged line, and an occurrence index -- see `tests/lint_baseline.py`).
-Adding or removing lines elsewhere in a file no longer changes the baseline, so there is nothing to regenerate for a pure line shift.
-Editing a flagged line itself, or adding another identical violating line, IS a new key and fails the audit. If that's pre-existing
-debt you deliberately carry (or you fixed findings), regenerate with `python tests/ruff_audit.py --write-baseline`
-(`tests/mypy_audit.py` uses the same scheme and flag).
+`ruff-audit.yml` is a REGRESSION gate: `python tests/ruff_audit.py --ci` fails only on findings not already in
+`tests/ruff_audit_baseline.json` (keys are content-based, #3384); a baselined finding you fixed is printed as an FYI and
+does not fail. Details and the `--write-baseline` rules: `CLAUDE.md` "Baseline-gated audits" and
+`docs/agents/baseline-audits.md`.
 
 ## 11. Workflow Best Practices & Gotchas
 
@@ -233,3 +230,62 @@ For CI/CD triage and Dependabot management, do not try to guess the pipeline sta
 
 ### Zero-Tolerance Lossy Read Policy
 GitGalaxy enforces a zero-tolerance policy against lossy reads to protect legacy source integrity, which is strictly enforced by `tests/test_source_reads.py`. Never use `errors="ignore"` or `errors="replace"` in `.decode()` calls or file reads. Always use strict decoding wrapped in a `try...except UnicodeDecodeError` block to safely probe bytes without triggering the CI failure.
+
+## 12. Session rules for Antigravity
+
+These three lived in `.claude/rules/` until 2026-11-29. Antigravity never read that folder (only `.agents/skills` is
+linked for it), while Claude Code loaded them into every Claude session, where they did not apply. They are agy's rules,
+so they live here. Claude sessions and churn workers follow `CLAUDE.md` and `.claude/agents/gitgalaxy-pr-worker.md`.
+
+### Strategy first: plan, get approval, then execute
+
+When given a new issue or task, you **MUST NOT** begin modifying source code, updating test fixtures, or running heavy CI scripts until you have presented a strategy and received explicit user approval.
+
+#### 1. Investigation Phase
+* You may read files, grep the codebase, and read documentation to understand the problem.
+* You may run *read-only* local tests or parsers to reproduce the issue (keep these sandboxed to avoid permission spam).
+
+#### 2. Planning Phase
+* Once you understand the root cause, create a `fix_strategy.md` artifact.
+* The artifact MUST include:
+  1. **Root Cause**: Why is it failing?
+  2. **Proposed Fix**: The exact file(s) and lines you intend to change, and the logic of the change.
+  3. **Regression Strategy**: How you will prove the fix works (e.g., which specific test scripts you will run, and whether they require sandbox bypasses).
+* Set `RequestFeedback: true` on the artifact so the user can review it.
+
+#### 3. Execution Phase
+* **STOP** and wait for the user to approve the strategy.
+* Only *after* explicit approval may you proceed to checkout a branch, edit files, bypass sandboxes for CI runs, and create pull requests.
+* **CRITICAL**: Once the user approves the plan (e.g., "approve and proceed"), you MUST execute the entire approved plan **autonomously**. Do not pause to ask for permission for individual steps (like modifying code, running tests, or committing). Only pause and ask the user if you encounter an unexpected failure or if the plan requires a major deviation.
+
+### Keep commands simple so "Always Allow" holds
+
+**CRITICAL INSTRUCTION: Avoid Permission Spam.**
+
+The Antigravity terminal sandbox includes an "Always Allow" feature that auto-approves commands based on a prefix match of the binary (e.g., `git`, `gh`, `python3`, `find`, `ruff`, `printf`).
+
+However, complex shell syntax breaks this cache and forces the user to manually approve the command EVERY single time.
+
+**To avoid spamming the user with permission prompts, follow these rules for `run_command`:**
+1. **NEVER use chained commands** (`&&`, `||`, `;`) unless absolutely unavoidable. Run them as separate tool calls.
+2. **NEVER use pipes** (`|`). If you need to process output, save it to a file or process it in Python.
+3. **NEVER use command substitution** (`$(...)` or backticks).
+4. **Avoid inline environment variables** (`VAR=val cmd`). If you need them, use `RunPersistent=True` to create a terminal, `export` the variables in one call, and run the command in the next call.
+5. **Use direct binary invocations** (e.g., `.venv-zerodep/bin/python3 <your-script>`).
+
+By keeping commands clean and simple, you ensure the user's "Always Allow" selections are respected, vastly improving iteration speed.
+
+### After a push, watch CI and fix what fails
+
+**CRITICAL INSTRUCTION: Never push code and forget about it.**
+
+Whenever you push code to a branch, you MUST automatically monitor the GitHub Actions CI pipeline to ensure it passes. Do not rely on the user to tell you if the CI failed. 
+
+**Steps to follow after pushing code:**
+1. Spawn a background task using the `run_command` tool to run `gh pr checks --watch` (with `BypassSandbox: true` since it requires network access). 
+2. **CRITICAL**: Do NOT use `&&`, `|`, or other complex shell syntax when running this command. Use clean, direct binary invocations so the user can use the "Always Allow" feature without being spammed with permission prompts.
+3. Because it's running in the background, you and the user can continue conversing. When the CI pipeline finishes, the task will automatically complete and you will receive a notification with the results.
+4. If the background task output shows that any checks failed, you MUST automatically investigate the failures (e.g., using `gh run list` and `gh run view <id> --log-failed`) and attempt to fix them.
+5. Do not ask for permission to fix CI failures. Proceed immediately to resolving the issue.
+
+This ensures you act as an adaptive, self-healing agent that takes full ownership of the PR lifecycle without bothering the user with sandbox permissions.

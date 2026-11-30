@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `documentation/demos/visual-style/code.js` (Severe Blind Bottleneck - High blast radius flying blind with 100% Doc Risk).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH DOM CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH DOM CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **DOM/XSS Exposure:** Because Cytoscape handles user-provided data labels and SVG assets, ensure any modifications to DOM insertion (e.g., tooltips, HTML labels) strictly sanitize inputs to prevent Cross-Site Scripting (XSS).

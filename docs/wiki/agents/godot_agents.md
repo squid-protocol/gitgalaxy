@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `core/typedefs.h` & `core/object/object.h` (Severe Blind Bottlenecks - Huge blast radius with high Documentation Risk. Modifications here trigger massive engine rebuilds and potential ABI breaks).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY & C++ CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY & C++ CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the rendering drivers (`rendering_device_driver_vulkan.cpp`, `rendering_device_driver_d3d12.cpp`) and core IO (`input_event_codec.cpp`) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to vertex buffers, Vulkan command pools, or variant marshalling must be mathematically proven to prevent Use-After-Free (UAF), buffer overflows, or graphics driver crashes.

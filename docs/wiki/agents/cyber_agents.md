@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/stdx/time.zig` (Severe Blind Bottleneck - 32.7 Severity, flying blind with 100% Documentation Risk).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the core VM (`src/vm.c`, `src/builtins/core.zig`, `src/thread.zig`) inherently rely on raw memory manipulation and pointer casting. Any modifications to the heap allocator, stack management, or Garbage Collector (GC) must be rigorously bounded to prevent Use-After-Free (UAF), buffer overflows, or segmentation faults.

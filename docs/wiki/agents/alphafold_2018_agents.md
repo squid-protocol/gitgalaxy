@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `alphafold_casp13/two_dim_resnet.py` (Blind Bottleneck)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Systemic Risk (High):** The AI components inside this repository are deeply embedded with a massive Blast Radius (PageRank: 30.303). Hallucinations or incorrect tensor dimension adjustments here will cascade catastrophically across the computational graph, leading to Out-Of-Memory (OOM) errors or silent gradient failures.
 2. **Raw Memory / Compute:** While no explicit raw memory manipulation (like C-pointers) is present in the Python layer, you must treat all array resizing, reshaping, and broadcasting operations as highly sensitive memory operations.

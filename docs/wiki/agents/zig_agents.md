@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/link/Elf.zig` (High logic bomb risk. Complex binary format linking).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY & COMPTIME CAVEATS).** The GitGalaxy security scanning system you architected has audited the structural DNA and flagged 0 malicious artifacts.
+**Status: SECURE PERIMETER (WITH RAW MEMORY & COMPTIME CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430).
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within WebAssembly emission (`src/Wasm.zig`) and cryptographic libraries (`lib/std/crypto/poly1305.zig`) natively rely on raw pointer arithmetic and slice manipulation (10% Exposure). Any modifications to memory bounds, alignment, or buffer slicing must be mathematically proven to prevent Out-Of-Bounds reads/writes.

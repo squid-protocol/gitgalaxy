@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `AFNetworking/AFHTTPSessionManager.h` & `AFNetworking/AFURLResponseSerialization.h` (House of Cards - High inbound coupling)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. `AFNetworking/AFURLRequestSerialization.h` contains raw memory manipulation. Any `void *` or buffer pointer logic here must be heavily scrutinized for out-of-bounds access.
 2. The `Example/Certificates/` and `Tests/Resources/` directories contain hardcoded `.cer` payload artifacts. These are explicitly for testing SSL pinning and trust evaluation. DO NOT flag these as leaked secrets or attempt to remove/obfuscate them.

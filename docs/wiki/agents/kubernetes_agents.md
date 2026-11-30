@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `staging/src/k8s.io/code-generator/cmd/validation-gen/validators/testing.go` (Severe Blind Bottleneck - extremely high blast radius with 66% Doc Risk).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH CRITICAL EXPLOIT/INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH CRITICAL EXPLOIT/INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface & Weaponizable Injection:** Files managing pod execution, proxy upgrades, and authentication (`pod_workers.go`, `upgradeaware_test.go`, `authentication_test.go`) possess 100% Exposure for Exploit Generation and Weaponizable Injection. Because Kubernetes manages isolated container execution and request proxying, you MUST ensure that privilege escalation boundaries are never breached. Any modifications to API filters, impersonation handlers (`impersonation_test.go`), or proxy streams must rigorously sanitize headers and paths to prevent Server-Side Request Forgery (SSRF) and unauthenticated Remote Code Execution (RCE).

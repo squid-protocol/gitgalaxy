@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/multi_scalar.c` (High Volatility and Core Execution Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Files such as `src/aggregate.c`, `src/map_to_g2.c`, and the core point math headers (`src/point.h`, `src/fields.h`) rely heavily on raw memory manipulation and pointer arithmetic (e.g., `PAIRING_Aggregate_PK_in_G1`). Any modifications to memory buffers, byte alignments, or C-struct layouts here must be rigorously scrutinized for buffer overflows, side-channel leaks, or segmentation faults.

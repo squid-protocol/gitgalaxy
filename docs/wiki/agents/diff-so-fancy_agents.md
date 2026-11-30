@@ -20,7 +20,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `diff-so-fancy.plugin.zsh` (Shell script) - High Technical Debt (100%) and acts as a strict dependency for shell integrations.
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Input Sanitization Surface:** Because the tool processes arbitrary repository data, file paths, and git metadata via standard input, you MUST ensure that text bleaching (`bleach_text`) and line parsing (`strip_leading_indicators`) do not inadvertently evaluate shell commands or fail insecurely when encountering malicious or obfuscated ANSI escape sequences.

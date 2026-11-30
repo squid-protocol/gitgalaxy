@@ -279,7 +279,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?<= )&(?= )|(?<= )\|(?= )|<<|>>|\^|~"),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
         "sync_locks": re.compile(r"\b(Mutex|RwLock|Semaphore|lock|unlock)\b"),
-        # 45. immutability_locks (Immutability Constraints) Immutability.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": None,  # #2772 C1: `const` is zig's ordinary binding declaration for locals, imports and containers alike; there is no added lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(

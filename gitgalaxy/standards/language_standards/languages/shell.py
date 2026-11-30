@@ -630,7 +630,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(flock|mkdir|mkfifo|lockfile|sem)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"(?:^|[;&|]|\$\()[ \t]*(?:readonly[ \t]+[A-Za-z_]|declare[ \t]+-[a-zA-Z]*r|typeset[ \t]+-[a-zA-Z]*r)", re.M
         ),  # #2772 C3: command position only -- readonly='readonly' inside echo'd HTML strings is prose

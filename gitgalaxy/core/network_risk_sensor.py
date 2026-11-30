@@ -34,6 +34,7 @@ from gitgalaxy.core.graph_engine import (
     pagerank,
 )
 from gitgalaxy.core.invocation_resolver import PROGRAM_DECLARING_LANGUAGES
+from gitgalaxy.core.matlab_packages import MatlabPackages
 from gitgalaxy.core.package_self_reference import (
     Package,
     export_targets,
@@ -131,6 +132,9 @@ MODULE_TREE_LANGS = frozenset(
 # #3798: the languages whose import paths core/go_modules.py resolves.
 GO_MODULE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_go_modules")
+)
+MATLAB_PACKAGE_LANGS = frozenset(
+    lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_matlab_packages")
 )
 _CRATE_ROOT_DIRS = frozenset({"tests", "examples", "benches"})
 # #8161: languages whose system-header includes (`<errno.h>`, `<sys/time.h>`) resolve only on the repo's include
@@ -265,6 +269,7 @@ class NetworkRiskSensor:
         self._rust: RustModules | None = None
         # #3798: the Go module resolver of the latest _build_resolution_map, or None.
         self._go: GoModules | None = None
+        self._matlab: MatlabPackages | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -357,6 +362,11 @@ class NetworkRiskSensor:
         self._go = (
             GoModules(files, self._by_norm_path, self.root)
             if any(str(f.get("lang_id", "")).lower() in GO_MODULE_LANGS for f in files)
+            else None
+        )
+        self._matlab = (
+            MatlabPackages(files)
+            if any(str(f.get("lang_id", "")).lower() in MATLAB_PACKAGE_LANGS for f in files)
             else None
         )
         return resolution_map
@@ -536,6 +546,9 @@ class NetworkRiskSensor:
         # #3798: a Go import path is a module path: stdlib / external draw no edge.
         if src_def.get("imports_follow_go_modules"):
             return self._go.resolve(target_token) if self._go is not None else None
+
+        if src_def.get("imports_follow_matlab_packages"):
+            return self._matlab.resolve(target_token, curr_path) if self._matlab is not None else None
 
         # #6572: an Elixir module name (`MyApp.Accounts.User`) is the file lib/my_app/accounts/user.ex (Macro.underscore
         # per segment); stdlib / dependency modules have no such file and draw no edge.

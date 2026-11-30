@@ -98,6 +98,12 @@
         "Wrapped Sites": 6
       }
     },
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": {
+        "Literal Sites": 4,
+        "Wrapped Sites": 17
+      }
+    },
     "perl/exiftool": {
       "perl/exiftool/exiftool": {
         "Literal Sites": 2,

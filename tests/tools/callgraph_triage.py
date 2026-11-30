@@ -92,6 +92,12 @@ LEFT JOIN file_data dfd ON dfd.id = dfn.file_id
 """
 
 
+def _bare(name: str) -> str:
+    """A reference callee as the engine spells it: no `Cls::` prefix, no template arguments
+    (libclang names an out-of-class definition `Foo::bar`; the engine's call names are bare)."""
+    return re.sub(r"<[^<>]*>", "", name).rsplit("::", 1)[-1]
+
+
 def _in_string(text: str, name: str) -> bool:
     """`name(` occurs on the line only inside a quoted or template literal."""
     hits = [m.start() for m in re.finditer(rf"(?<![\w$]){re.escape(name)}\s*[(<]", text)]
@@ -187,19 +193,20 @@ def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dic
         site = (graph.sites.get((ks, kd)) or [None])[0]
         where = {"repo": name, "caller": f"{ks[0]}:{ks[1]}", "callee": f"{kd[0]}:{kd[1]}@{kd[2]}", "site": site}
         fn = engine.get(ks)
+        callee = _bare(kd[1])
         if fn is None:
             bucket = "caller_unmapped"
-        elif kd[1] not in fn[3]:
-            if kd[1] == ks[1]:
+        elif callee not in fn[3]:
+            if callee == _bare(ks[1]):
                 bucket = "not_extracted/same_name"
-            elif site and _in_string(src.line(ks[0], site), kd[1]):
+            elif site and _in_string(src.line(ks[0], site), callee):
                 bucket = "not_extracted/in_string"
             elif site and site > fn[2]:
                 bucket = "not_extracted/after_nested_def"
             else:
                 bucket = "not_extracted/other"
         else:
-            options = by_pair.get((ks, kd[1]), [])
+            options = by_pair.get((ks, callee), [])
             conf = [o for o in options if o[0] in cgr.CONFIDENT and o[2]]
             if conf:
                 bucket = "confident_other_target" if any(o[1] for o in conf) else "confident_unmapped_target"

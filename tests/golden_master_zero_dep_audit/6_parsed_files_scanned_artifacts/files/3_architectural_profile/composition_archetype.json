@@ -3051,7 +3051,7 @@
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": "Data / Markup / Trivial",
-      "matlab/fieldtrip_core/ft_analysispipeline.m": "Large Core Modules (2)",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "Many-Argument Workhorses Files",
       "matlab/fieldtrip_core/ft_annotate.m": "Many-Argument Workhorses Files",
       "matlab/fieldtrip_core/ft_anonymizedata.m": "Large Core Modules (3)",
       "matlab/fieldtrip_core/ft_appenddata.m": "Many-Argument Workhorses Files",
@@ -3064,7 +3064,7 @@
     },
     "matlab/fieldtrip_plotting_utils": {
       "matlab/fieldtrip_plotting_utils/COPYING": "Data / Markup / Trivial",
-      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "Large Core Modules",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "Many-Argument Workhorses Files",
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "Many-Argument Workhorses Files",
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "Many-Argument Workhorses Files",
       "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "Large Core Modules (3)",

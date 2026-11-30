@@ -281,7 +281,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"\b(MASK|AD|SU|MULT|DV)\b", re.I),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(INHINT|RELINT|LOCK|UNLOCK)\b", re.I),
-        # 45. immutability_locks (Immutability (const/readonly/final))
+        # 45. immutability_locks (Immutability Constraints)
         "immutability_locks": re.compile(r"\bFIXED\s+MEMORY\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

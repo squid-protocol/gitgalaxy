@@ -2416,7 +2416,7 @@
       "lua/SOURCES.md": "2c2eef14330f",
       "lua/cosmopolitan/all.lua": "f57dc16dacfc",
       "lua/cosmopolitan/api.lua": "7a4131c4d538",
-      "lua/cosmopolitan/attrib.lua": "2fe1334345c9",
+      "lua/cosmopolitan/attrib.lua": "a7e1686c9052",
       "lua/cosmopolitan/big.lua": "fd32c510f534",
       "lua/cosmopolitan/binarytrees.lua": "d298e103d040",
       "lua/cosmopolitan/bitwise.lua": "af3cc87fe4f4",
@@ -6537,7 +6537,7 @@
       "lua/SOURCES.md": "ff111c6ac112",
       "lua/cosmopolitan/all.lua": "5033fc613698",
       "lua/cosmopolitan/api.lua": "f905081d1001",
-      "lua/cosmopolitan/attrib.lua": "a885e81f93e0",
+      "lua/cosmopolitan/attrib.lua": "3cd4687cf00b",
       "lua/cosmopolitan/big.lua": "b71cbe6767a8",
       "lua/cosmopolitan/binarytrees.lua": "e9ae130bf417",
       "lua/cosmopolitan/bitwise.lua": "bb52d88640b9",
@@ -13155,7 +13155,7 @@
       "livecode/livecode/testlib.lcb": "cd7f890c0d66",
       "lua/cosmopolitan/all.lua": "28132a0fb015",
       "lua/cosmopolitan/api.lua": "2bf3fd830c72",
-      "lua/cosmopolitan/attrib.lua": "fc0af0560585",
+      "lua/cosmopolitan/attrib.lua": "56b9c706bfb2",
       "lua/cosmopolitan/big.lua": "ee2abae18261",
       "lua/cosmopolitan/bitwise.lua": "7f574310b23b",
       "lua/cosmopolitan/call-lua-module.lua": "00d51973a122",
@@ -14008,7 +14008,7 @@
       "Directory Groups": 447,
       "Functions": 66755,
       "Inbound Dependencies": 974,
-      "Outbound Dependencies": 13851
+      "Outbound Dependencies": 13858
     }
   }
 }

@@ -241,7 +241,12 @@ DEFINITION: dict[str, Any] = {
             r"\b(__index|__newindex|__call|__add|__sub|__mul|__div|__mod|__pow|__unm|__idiv|__band|__bor|__bxor|__bnot|__shl|__shr|__concat|__len|__eq|__lt|__le|__gc|__close|__mode)\b"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"\b(?:require|dofile)\b[ \t\n]*\(?[ \t\n]*['\"]", re.M),
+        # #9474: a protected loader call (`pcall(require, 'x')`, `xpcall(dofile, handler, 'x')`) binds the unit too.
+        "import": re.compile(
+            r"\b(?:require|dofile)\b[ \t\n]*\(?[ \t\n]*['\"]"
+            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (LUA) ]
@@ -262,7 +267,8 @@ DEFINITION: dict[str, Any] = {
             # parentheses: `require "math"` vs `require("math")`. The `\(?` safely
             # bridges both syntaxes.
             # =====================================================================
-            r"\b(?:require|dofile)[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]",
+            r"\b(?:require|dofile)[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]"
+            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"]",
             re.M,
         ),
         # 25. ownership: Authorship metadata in comments.

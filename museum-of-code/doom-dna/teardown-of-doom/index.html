@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="DOOM's DNA: 44+ DOOM ports, 9 permissive controls, and 5 held-out targets measured by call-graph geometry and structural fingerprints without reading identifiers.">
+        <meta name="description" content="The text edition of DOOM's DNA now lives one level up.">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -25,7 +25,7 @@
     
     
       
-        <title>DOOM's DNA: What Survives Translation, Porting, and Rewriting - GitGalaxy</title>
+        <title>DOOM's DNA (text edition moved) - GitGalaxy</title>
       
     
     
@@ -74,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dooms-dna-what-survives-translation-porting-and-rewriting" class="md-skip">
+        <a href="#dooms-dna" class="md-skip">
           Skip to content
         </a>
       
@@ -108,7 +108,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              DOOM's DNA: What Survives Translation, Porting, and Rewriting
+              DOOM's DNA (text edition moved)
             
           </span>
         </div>
@@ -1528,6 +1528,8 @@
       
         
       
+        
+      
     
     
     
@@ -1625,6 +1627,34 @@
     
   
     DOOM's DNA (text edition)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../teardown-of-doom-ports-long-form/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teardown of DOOM ports (long form)
   
 
     
@@ -12621,213 +12651,9 @@
   
 
 
-<h1 id="dooms-dna-what-survives-translation-porting-and-rewriting">DOOM's DNA: What Survives Translation, Porting, and Rewriting</h1>
-<p><em>By Joe Esquibel · November 2026 · Built with <a href="https://github.com/squid-protocol/gitgalaxy">GitGalaxy</a> &amp; <a href="https://github.com/squid-protocol/gitgalaxy-population-analyses">structural-fingerprint-scanner</a></em></p>
-<blockquote>
-<p><strong>Interactive Visualizers:</strong>
-* <strong><a href="../dna-tracks-mockup.html">Open the 16-Track Call-Graph DNA Gene Map →</a></strong> <em>(recalculated across all ports, pure call-graph communities, no filename rules)</em>
-* <strong><a href="../">Open the Legacy Function &amp; Tree Explorer →</a></strong></p>
-</blockquote>
-<hr />
-<h2 id="core-claims-modular-bullets-for-rearranging-with-infographics">Core Claims <em>(modular bullets for rearranging with infographics)</em></h2>
-<ul>
-<li><strong>Claim 1 — A function's structural shape + call-graph neighborhood acts like DNA, even with zero names read.</strong> Stripping every identifier, string, and comment, unsupervised <strong>Seed-and-Extend</strong> (<code>composition</code> mode + Fused Gromov–Wasserstein + <code>delta</code> offset + 3-hop call-graph extension) recovers <strong>65–95%</strong> of 1-to-1 functions across C ports (<code>mood</code> 95.3%, <code>puredoom</code> 89.0%, <code>doomgeneric</code> 84.9%, <code>sdl-doom</code> 82.3%, <code>doom-ascii</code> 80.8%, <code>doom-wasm</code> 78.8%, <code>chocolate-doom</code> 65.0%).</li>
-<li><strong>Claim 2 — Structural DNA survives cross-language translation.</strong> Even when ported to <strong>Go</strong> (<code>gore</code>, flat directory layout, <code>0.2%</code> filename-taxonomy match), Seed-and-Extend calibrates the <code>C → Go</code> translation vector <code>delta</code> and recovers <strong>426 / 561 (75.9%)</strong> exact 1-to-1 functions (<code>74 / 80 = 92.5%</code> on Tier-1 FGW seeds).</li>
-<li><strong>Claim 3 — True from-scratch rewrites and unrelated controls sit at ~0% noise.</strong> Across <strong>9</strong> controls (<code>lua</code> 0.0%, <code>quake</code> 0.6%, <code>quake2</code> 0.6%, plus Go <code>goom3d</code> / <code>bubbletea</code>, Rust <code>macroquad</code>, C raycasters, and Apache-2.0 COBOL <code>carddemo-cobol-ctrl</code>) and <strong>66</strong> cross-pair permutations of novel/from-scratch/agentic repos (<code>rust-doom</code>, <code>room4doom</code>, <code>helion</code>, <code>agentic-cobol-doom-cc</code>, <code>agentic-cobol-doom-codex</code>, <code>fps-cob</code>, <code>sqldoom</code>, <code>cssdoom</code>, <code>doomf77</code>, <code>fsharp-doom</code>), every non-DOOM pair scores <strong>0–1</strong> accidental name hits.</li>
-<li><strong>Claim 4 — Paradigm shifts erase call-graph DNA, even when ported from Chocolate Doom.</strong> In our preregistered held-out test (<code>DOOM-E5</code>), <code>cydoomgeneric</code> hit <strong>100.0%</strong> Tier-1 (<code>156/156</code>, <code>FGW_cost = 0.313</code>) against <code>doomgeneric</code>, whereas <code>iron-doom</code> (ported from Chocolate Doom into <strong>Bevy ECS</strong> in Rust) dropped to <strong>0.0%</strong> (<code>0/147</code>) — decoupling an imperative call graph into ECS systems erases structural lineage.</li>
-<li><strong>Claim 5 — Horizontal borrowing across separate branches is visible without names.</strong> Subtracting <code>linuxdoom</code> and sweeping cross-branch twins (<code>horizontal_transfers.py</code>) isolates Chocolate Doom's <code>textscreen</code> UI library inside <code>odamex</code> (178/212 T1 hits), <code>eternity</code> (210/276 T1 hits), <code>woof</code>, <code>nugget-doom</code>, and <code>prboom-plus</code>; <code>src/hexen</code> copied into <code>dsda-doom</code> (28 twins); MBF21 pointers shared between <code>dsda-doom</code> and <code>woof</code>/<code>nugget-doom</code>; <code>man</code> docgen copied into <code>woof</code>; and hidden ancestry (<code>doom-ios</code> embedding <code>prboom-plus</code>, <code>sdl-doom</code> matching <code>doomgeneric</code>/<code>doom-ascii</code>).</li>
-<li><strong>Claim 6 — The 16 subsystems don't need manual filename buckets.</strong> Community detection on <code>linuxdoom</code>'s call graph discovers 16 organic call-graph systems (<code>C01</code>–<code>C16</code>) directly from call edges, so single-header (<code>puredoom</code>) and flat-directory (<code>gore</code>) ports light up the exact systems they belong to instead of collapsing into <code>other %</code>.</li>
-</ul>
-<hr />
-<h2 id="visual-1-how-one-functions-structural-fingerprint-moves-across-ports">Visual 1: How One Function's Structural Fingerprint Moves Across Ports</h2>
-<p><img alt="Function-level structural fingerprint comparison across C and ported DOOM functions" src="../function-c.gif" /></p>
-<hr />
-<h2 id="visual-2-comparing-all-doom-ports-controls-side-by-side">Visual 2: Comparing All DOOM Ports &amp; Controls Side by Side</h2>
-<p><img alt="DOOM ports structural comparison across the corpus" src="../doom-ports.gif" /></p>
-<hr />
-<h2 id="visual-3-the-16-track-call-graph-dna-gene-map">Visual 3: The 16-Track Call-Graph DNA Gene Map</h2>
-<p>Instead of forcing code into manual filename buckets, we run greedy modularity on <code>linuxdoom</code>'s call graph to discover <strong>16 call-graph communities</strong> (<code>C01: P_Random / P_SetMobjState</code>, <code>C02: Z_Malloc / W_CacheLumpNum</code>, ..., <code>C16: Leaf / Misc Core</code>). Every port's functions—including horizontally borrowed libraries and port-unique code—are projected onto those 16 tracks:</p>
-<ul>
-<li><strong>Red (<code>linuxdoom</code>):</strong> vertical 1993 C core DNA recovered by Seed-and-Extend</li>
-<li><strong>Blue (<code>chocolate-doom</code>):</strong> <code>textscreen</code>, <code>src/hexen</code>, <code>man</code> docgen</li>
-<li><strong>Green (<code>prboom-plus</code>):</strong> <code>deh_*</code> / PrBoom / MBF21</li>
-<li><strong>Purple (<code>doomgeneric</code>):</strong> <code>DG_*</code> platform shim</li>
-<li><strong>Cyan (<code>woof</code>):</strong> MBF / WinMBF</li>
-<li><strong>Light Grey:</strong> functions unique to that port</li>
-</ul>
-<p><strong><a href="../dna-tracks-mockup.html">Launch the Interactive 16-Track DNA Gene Map →</a></strong> <em>(live recalculated data in <a href="../dna_tracks_data.json"><code>dna_tracks_data.json</code></a>)</em></p>
-<hr />
-<h2 id="summary-evidence-tables">Summary Evidence Tables</h2>
-<h3 id="a-seed-and-extend-recovery-vs-controls-linuxdoom-reference">A. Seed-and-Extend Recovery vs. Controls (<code>linuxdoom</code> Reference)</h3>
-<table>
-<thead>
-<tr>
-<th>Repo</th>
-<th>Language / Origin</th>
-<th style="text-align: right;">Functions</th>
-<th style="text-align: right;">Tier-1 Seeds (Name Prec.)</th>
-<th style="text-align: right;">After 3-Hop SE (Name Prec.)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>mood</code></td>
-<td>C + COBOL port</td>
-<td style="text-align: right;">1,859</td>
-<td style="text-align: right;">110 (<code>100.0%</code>)</td>
-<td style="text-align: right;">687 / 721 (<strong><code>95.3%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>puredoom</code></td>
-<td>C (single header)</td>
-<td style="text-align: right;">1,546</td>
-<td style="text-align: right;">98 (<code>100.0%</code>)</td>
-<td style="text-align: right;">590 / 663 (<strong><code>89.0%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>doomgeneric</code></td>
-<td>C</td>
-<td style="text-align: right;">1,192</td>
-<td style="text-align: right;">97 (<code>100.0%</code>)</td>
-<td style="text-align: right;">547 / 644 (<strong><code>84.9%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>sdl-doom</code></td>
-<td>C</td>
-<td style="text-align: right;">1,079</td>
-<td style="text-align: right;">99 (<code>100.0%</code>)</td>
-<td style="text-align: right;">535 / 650 (<strong><code>82.3%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>doom-ascii</code></td>
-<td>C</td>
-<td style="text-align: right;">1,019</td>
-<td style="text-align: right;">98 (<code>100.0%</code>)</td>
-<td style="text-align: right;">517 / 640 (<strong><code>80.8%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>doom-wasm</code></td>
-<td>C</td>
-<td style="text-align: right;">2,035</td>
-<td style="text-align: right;">95/96 (<code>99.0%</code>)</td>
-<td style="text-align: right;">505 / 641 (<strong><code>78.8%</code></strong>)</td>
-</tr>
-<tr>
-<td><strong><code>gore</code></strong></td>
-<td><strong>Go</strong> (flat dir)</td>
-<td style="text-align: right;">996</td>
-<td style="text-align: right;">74/80 (<strong><code>92.5%</code></strong>)</td>
-<td style="text-align: right;">426 / 561 (<strong><code>75.9%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>chocolate-doom</code></td>
-<td>C</td>
-<td style="text-align: right;">5,129</td>
-<td style="text-align: right;">95/103 (<code>92.2%</code>)</td>
-<td style="text-align: right;">433 / 666 (<strong><code>65.0%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>cydoomgeneric</code> <em>(E5)</em></td>
-<td>C + Python</td>
-<td style="text-align: right;">1,109</td>
-<td style="text-align: right;">91/92 (<code>98.9%</code>)</td>
-<td style="text-align: right;">287 / 620 (<strong><code>46.3%</code></strong>, <code>100%</code> T1 vs <code>doomgeneric</code>)</td>
-</tr>
-<tr>
-<td><code>iron-doom</code> <em>(E5)</em></td>
-<td>Rust (Bevy ECS port)</td>
-<td style="text-align: right;">319</td>
-<td style="text-align: right;">0/24 (<code>0.0%</code>)</td>
-<td style="text-align: right;">0 / 147 (<strong><code>0.0%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>rust-doom</code>, <code>room4doom</code>, <code>helion</code></td>
-<td>From-scratch</td>
-<td style="text-align: right;">582–8,386</td>
-<td style="text-align: right;">0 (<code>0.0%</code>)</td>
-<td style="text-align: right;">0 (<strong><code>0.0%</code></strong>)</td>
-</tr>
-<tr>
-<td><code>lua</code>, <code>quake</code>, <code>quake2</code>, <code>goom3d</code>, <code>bubbletea</code>, <code>macroquad</code>, <code>carddemo-cobol-ctrl</code></td>
-<td>Permissive controls</td>
-<td style="text-align: right;">55–5,289</td>
-<td style="text-align: right;">0–2 (<code>0–3.5%</code>)</td>
-<td style="text-align: right;">0–3 (<strong><code>0.0–0.6%</code></strong>)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="b-horizontal-transfers-hidden-lineage-horizontal_transferspy">B. Horizontal Transfers &amp; Hidden Lineage (<code>horizontal_transfers.py</code>)</h3>
-<table>
-<thead>
-<tr>
-<th>Pair</th>
-<th style="text-align: right;">Twins</th>
-<th style="text-align: right;">Exact Names</th>
-<th>Shared Module</th>
-<th>Finding</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>eternity</code> ↔ <code>chocolate-doom</code></td>
-<td style="text-align: right;">210 T1</td>
-<td style="text-align: right;">182 SE</td>
-<td><code>textscreen</code></td>
-<td>Horizontal borrow onto SMMU/MBF branch</td>
-</tr>
-<tr>
-<td><code>odamex</code> ↔ <code>chocolate-doom</code></td>
-<td style="text-align: right;">178 T1</td>
-<td style="text-align: right;">136 SE</td>
-<td><code>textscreen</code></td>
-<td>Horizontal borrow onto ZDoom branch</td>
-</tr>
-<tr>
-<td><code>doom-wasm</code> ↔ <code>woof</code></td>
-<td style="text-align: right;">67</td>
-<td style="text-align: right;">53</td>
-<td><code>textscreen</code></td>
-<td>Horizontal borrow onto MBF/WinMBF branch</td>
-</tr>
-<tr>
-<td><code>chocolate-doom</code> ↔ <code>dsda-doom</code></td>
-<td style="text-align: right;">39</td>
-<td style="text-align: right;">29</td>
-<td><code>src/hexen</code></td>
-<td>Hexen subsystem copied into PrBoom+ branch</td>
-</tr>
-<tr>
-<td><code>dsda-doom</code> ↔ <code>woof</code></td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">37</td>
-<td><code>prboom2/src &lt;-&gt; src</code></td>
-<td>Shared MBF21 action pointers</td>
-</tr>
-<tr>
-<td><code>chocolate-doom</code> ↔ <code>woof</code></td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">13</td>
-<td><code>man</code></td>
-<td>Shared docgen tooling</td>
-</tr>
-<tr>
-<td><code>doom-ios</code> ↔ <code>prboom-plus</code></td>
-<td style="text-align: right;">272</td>
-<td style="text-align: right;">257</td>
-<td><code>code/prboom</code></td>
-<td>Hidden PrBoom ancestry (declared <code>linuxdoom</code>)</td>
-</tr>
-<tr>
-<td><code>doomgeneric</code> ↔ <code>sdl-doom</code></td>
-<td style="text-align: right;">528</td>
-<td style="text-align: right;">521</td>
-<td><code>doomgeneric &lt;-&gt; src</code></td>
-<td>Shared Chocolate-derived minimal SDL base</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<p><a href="../"><img alt="The 44 programs in the study around linuxdoom" src="../collage.png" /></a></p>
+<h1 id="dooms-dna">DOOM's DNA</h1>
+<p>The text edition has moved: <strong><a href="../../teardown-of-doom/">DOOM's DNA: what survives when code is copied, translated and rebuilt</a></strong>.</p>
+<p>The interactive edition is <a href="../">here</a>, and the part-by-part subsystem map is <a href="../subsystem-map.html">here</a>.</p>
 
 
 

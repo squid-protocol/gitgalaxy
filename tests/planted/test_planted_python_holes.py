@@ -41,7 +41,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("events", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
     ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
-    ("events", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9603",
     ("events", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("events", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",

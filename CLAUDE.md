@@ -14,8 +14,8 @@ generation, dependency mapping, and 3D visualization. CLI entry points: `galaxys
 This engine is the hub of several sibling repos — the language-crucible benchmark corpus
 (pinned by CI), the keyword-rosetta cross-language control corpus (whose CI checks out THIS
 repo's main), gitgalaxy-raw-output (scan evidence), squid-telemetry, and population-analyses —
-plus local-only directories (the `gitgalaxy/data/` source pool; the stale `v1`–`v5`/`temp/`/
-`threat_hunter/` copies — only `v6` is live). **`docs/ecosystem.md` is the canonical map**: per-
+plus local-only directories (the `gitgalaxy/data/` source pool, and `v6`, the primary checkout, whose working tree
+lags `origin/main`: read committed files with `git show origin/main:<path>` and branch worktrees off `origin/main`). **`docs/ecosystem.md` is the canonical map**: per-
 repo purpose, where every skill lives, the cross-repo workflows and their merge order, and the
 PR convention — any PR in a cross-repo workflow must carry a "Cross-repo" note naming its
 companion PRs, which side merges first, and what re-runs after. Read it before a crucible pin
@@ -34,7 +34,7 @@ python tests/ruff_audit.py --ci                # baseline-gated lint (see "Basel
 python tests/mypy_audit.py --ci                # baseline-gated type check
 python tests/dead_key_audit.py --ci            # baseline-gated dead-config-key audit
 python tests/doc_refs_audit.py --ci            # baseline-gated stale paths/links/flags/modules in hand-written docs
-ruff format .                                  # zero-tolerance formatting (not baseline-gated)
+ruff format <changed files>                    # zero-tolerance formatting (not baseline-gated); never a bare `ruff format .`
 ```
 
 ## Working autonomously: commits & PRs to main
@@ -94,7 +94,7 @@ brain, or changing `SIGNAL_SCHEMA`, means a golden re-bless with the drift attri
 
 - **Before editing a file, even when the task names exact lines**, check its risk standing (brief Sections 7, 8, 11: `python tests/tools/generated_branch.py show docs/gitgalaxy_architecture_brief.md`, published daily to the `generated` branch and not in the checkout, or the self-scan DB) rather than guess how conservative to be. Query recipes, DB regen, and dependency caveats: `docs/agents/self-scan-orientation.md`.
 - Signal looks wrong for a file: check the engine's actual extraction first (`galaxyscope <path> --db-only --debug --output <scratch>`, grep `[WORKER-TRACE]`). Details, including the registry-declaration trap (a string value inside a language's `rules` is compiled to a regex; helper keys go at the TOP LEVEL of the definition) and scan non-determinism (`GALAXYSCOPE_MAX_WORKERS=1`): `docs/agents/detector-debugging.md`.
-- Adding or hardening a language: read `gitgalaxy/standards/how_to_add_a_language.md` directly (never paraphrase it); use the `harden-language-extraction` skill. Layout of strict/gauntlet tests: `docs/agents/language-signatures.md`.
+- Adding or hardening a language: read `gitgalaxy/standards/how_to_add_a_language.md` directly (never paraphrase it); use the `add-language` skill for a new language and `harden-language-extraction` for an existing one. Layout of strict/gauntlet tests: `docs/agents/language-signatures.md`.
 
 ## Baseline-gated audits (ruff / mypy / dead-key / doc-refs)
 
@@ -155,10 +155,13 @@ Any PR touching parsing logic (`detector.py`, `language_standards/`, `prism.py`,
 verified against `tests/golden_master_audit/` / `tests/golden_master_zero_dep_audit/` by the
 `crucible-audit` CI check. A failing diff is either a bug or an intentional improvement needing a re-bless.
 **Never hand-edit these fixtures** (they are directories of per-section JSON parts, #3384). Regenerate with
-`python tests/tools/crucible_check.py --update --yes` (both fixtures, own venvs, re-runs `pip install -e . --no-deps`);
+`tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes` (both fixtures, own CI-matched venvs, re-runs `pip install -e . --no-deps`; the lock keeps two blesses apart,
+`.claude/rules/golden-master-guidelines.md`);
 explain *why* output changed in the PR description. Call `update_golden_master.py` directly only from inside one
 mode's venv: from your default shell it silently updates just one fixture (#2547).
 
+- **Never `git stash` or `git clean` here** (owner rule; denied in `.claude/settings.json`): a stash in a shared
+  checkout strands another session's work, and `git clean -fdx` deletes `.crucible_venvs/`. Commit to a branch instead.
 - **Never reuse a shared/personal venv across worktrees** (its editable install points at one checkout: false "zero
   diff" locally, real drift in CI, #579/#723). Use `crucible_check.py`.
 - `crucible_check.py` output is capped (~28 of N differences shown): scoping a bless needs your own regenerate and
@@ -172,7 +175,7 @@ mode's venv: from your default shell it silently updates just one fixture (#2547
 ## Changing CI to make it faster or cheaper
 
 Read `docs/ci_experiments_log.md` first: what has been tried, measured and dropped (and why), so a dead end is not
-re-proposed. The pool of ~20 concurrent runners (as of 2026-10-24, `.claude/rules/ci-workflows.md`) is the limit, so judge a change by the **slot-minutes** it frees (a
+re-proposed. The pool of ~40 concurrent runners (as of 2026-11-22, was 20; shared by the whole account, `.claude/rules/ci-workflows.md`) is the limit, so judge a change by the **slot-minutes** it frees (a
 queued job holds no slot), not by how many runner requests it removes. Add an entry, with the measurement and its
 sample, in the PR that makes the change.
 

@@ -63,7 +63,8 @@ class Q:
 @dataclass(frozen=True)
 class LitSpec:
     quotes: tuple[Q, ...] = ()
-    # (marker, context): context None = anywhere, "word" = at a word start (shell, powershell), "cmd" = tcl
+    # (marker, context): context None = anywhere, "word" = at a word start (shell, powershell), "cmd" = tcl,
+    # "nodollar" = not right after a `$` (livecode `$#`)
     line_comments: tuple[tuple[str, str | None], ...] = ()
     block_comments: tuple[tuple[str, str, bool], ...] = ()  # open, close, nested
     features: tuple[str, ...] = ()  # context-sensitive forms, in priority order
@@ -249,6 +250,8 @@ class _Scanner:
             while j >= 0 and s[j] in _WS:
                 j -= 1
             return j < 0 or s[j] in "\n;{["
+        if ctx == "nodollar":  # livecode: `$#` is the server's argument count, not a comment
+            return i == 0 or s[i - 1] != "$"
         if ctx == "dashrun":  # haskell: `--` not part of an operator such as `-->` or `|--`
             j = i
             while j < self.n and s[j] == "-":
@@ -1233,6 +1236,52 @@ class _Scanner:
         self.mark(k, k + len(close), MASK_DELIM)
         return k + len(close)
 
+    # ---- sql (sqlite, postgresql, db2_sql) ----
+
+    def f_sql_prefixed(self, i: int) -> int | None:
+        """A prefixed string constant: `X'..'` / `B'..'` / `N'..'` / `G'..'` / `GX'..'` / `UX'..'` / `U&'..'` (doubled `''`
+        only) and postgres `E'..'`, the one form where a backslash escapes (`E'it\\'s'`). The prefix is part of the literal."""
+        s = self.s
+        m = _SQL_PREFIX.match(s, i)
+        if not m or (i and (s[i - 1].isalnum() or s[i - 1] in "_$")):
+            return None
+        esc = "\\" if m.group(1) in ("E", "e") else None
+        return self.read_quote(i, Q("'", esc=esc, doubled=True), open_len=m.end() - i)
+
+    def f_sql_ident(self, i: int) -> int | None:
+        """A quoted identifier `"name"` (`""` escapes a quote; sqlite also `` `name` ``) is a NAME, not a string: tree-sitter
+        reads an identifier and a rule hit in it is a hit on a table or column name. Skipped as code so a `'` or `--` inside
+        it can not open a literal or comment; an unclosed one is a plain character."""
+        s = self.s
+        q = s[i]
+        if q not in '"`':
+            return None
+        e = self.eol(i)  # linear: a failed scan ends at a run of `""` pairs, and the next quote closes at once
+        j = i + 1
+        while j < e:
+            if s[j] == q:
+                if s.startswith(q + q, j):
+                    j += 2
+                    continue
+                return j + 1
+            j += 1
+        return i + 1
+
+    def f_sql_bracket_ident(self, i: int) -> int | None:
+        """sqlite `[name]` (the MS Access / T-SQL quoting sqlite accepts): skipped as code, on one line."""
+        s = self.s
+        if s[i] != "[":
+            return None
+        e = self.eol(i)
+        # an earlier `[` on this line found no `]` before its end: neither will this one (keeps the scan linear)
+        if self._last.get("sql]") == e:
+            return i + 1
+        j = s.find("]", i + 1, e)
+        if j < 0:
+            self._last["sql]"] = e
+            return i + 1
+        return j + 1
+
     # ---- tcl ----
 
     def f_tcl_quote(self, i: int) -> int | None:
@@ -1386,6 +1435,9 @@ _FEATURE_TRIGGERS = {
     "r_raw": r"\b[rR](?=[\"'])",
     "tcl_quote": r'"',
     "lua_long": r"--\[=*\[|\[=*\[",
+    "sql_prefixed": r"\b(?:[Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])'",
+    "sql_ident": r'["`]',
+    "sql_bracket_ident": r"\[",
     "line_ruby_begin": "",
     "cobol_prefix": r"(?i:\b(?:NX|[XNZGBU]X?)(?=['\"]))",
     "f90_quote": r"\b[A-Za-z0-9_]+_(?=['\"])|['\"]",
@@ -1404,6 +1456,13 @@ _ADA_RESERVED = frozenset(
 )  # fmt: skip
 
 _DQ_HOLE = "#{"
+_SQL_PREFIX = re.compile(r"([Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])'")
+
+# SQL: a `'..'` string escapes a quote by doubling it (`''`); a backslash is an ordinary character (standard SQL, sqlite,
+# db2, postgres with standard_conforming_strings, its default since 9.1). A postgres dollar-quoted `$$..$$` / `$tag$..$tag$`
+# is NOT shielded: in the corpus it is a `CREATE FUNCTION ... AS $$` / `DO $$` body, i.e. PL/pgSQL code whose IF / LOOP /
+# EXCEPTION are real structure (its own `'..'` strings are shielded as usual).
+_SQL_QUOTE = Q("'", esc=None, doubled=True)
 
 SPECS: dict[str, LitSpec] = {
     "ruby": LitSpec(
@@ -1509,6 +1568,31 @@ SPECS: dict[str, LitSpec] = {
         quotes=(Q('"', esc=None, doubled=True, multiline=False),),
         line_comments=(("--", None),),
         features=("ada_char",),
+    ),
+    "sqlite": LitSpec(
+        quotes=(_SQL_QUOTE,),
+        line_comments=(("--", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("sql_prefixed", "sql_ident", "sql_bracket_ident"),
+    ),
+    "postgresql": LitSpec(
+        quotes=(_SQL_QUOTE,),
+        line_comments=(("--", None),),
+        block_comments=(("/*", "*/", True),),  # postgres block comments nest
+        features=("sql_prefixed", "sql_ident"),
+    ),
+    "db2_sql": LitSpec(
+        quotes=(_SQL_QUOTE,),
+        line_comments=(("--", None),),
+        block_comments=(("/*", "*/", False),),
+        features=("sql_prefixed", "sql_ident"),
+    ),
+    # LiveCode (script and builder): `"..."` has no escape character (`"\"` is a one-backslash string; a quote inside is
+    # spelled `quote`) and never spans a line; comments are `--`, `#`, `//` and `/* */` (#2419).
+    "livecode": LitSpec(
+        quotes=(Q('"', esc=None, multiline=False),),
+        line_comments=(("--", None), ("#", "nodollar"), ("//", None)),
+        block_comments=(("/*", "*/", False),),
     ),
 }
 

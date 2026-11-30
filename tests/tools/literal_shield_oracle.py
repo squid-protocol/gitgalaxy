@@ -145,6 +145,19 @@ TS: dict[str, tuple[str, frozenset[str], frozenset[str]]] = {
     "cobol": ("cobol", frozenset({"string", "x_string", "n_string", "h_string"}), frozenset()),
     "fortran": ("fortran", frozenset({"string_literal"}), frozenset()),
     "ada": ("ada", frozenset({"string_literal", "character_literal"}), frozenset()),
+    # tree-sitter-sql (one grammar for every dialect): a string constant is a `literal` node, as are numbers, NULL, TRUE and,
+    # in a select list, a `"quoted identifier"`; `TS_NODE_TEXT` keeps only the `literal`s that begin with a (prefixed) quote.
+    # A `$$` function body is parsed as statements (code), as the shield reads it.
+    "sqlite": ("sql", frozenset({"literal"}), frozenset()),
+    "postgresql": ("sql", frozenset({"literal"}), frozenset()),
+    "db2_sql": ("sql", frozenset({"literal"}), frozenset()),
+}
+# lang -> the text a node of `TS[lang][1]` must start with to count as a literal (grammars whose literal node is wider)
+_SQL_STRING_NODE = re.compile(rb"(?:[Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])?'")
+TS_NODE_TEXT: dict[str, re.Pattern[bytes]] = {
+    "sqlite": _SQL_STRING_NODE,
+    "postgresql": _SQL_STRING_NODE,
+    "db2_sql": _SQL_STRING_NODE,
 }
 # Files where the disagreement was read by hand and tree-sitter is the one that is wrong (kept in every number above; the
 # "excl_reviewed" figure leaves them out so a reader can see what the rest looks like). path suffix -> why.
@@ -177,6 +190,8 @@ LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
     "erlang": (".erl", ".hrl"), "haskell": (".hs",), "ocaml": (".ml", ".mli"), "fsharp": (".fs", ".fsx", ".fsi"),
     "scheme": (".ss", ".rkt", ".scm"), "matlab": (".m",), "nim": (".nim",), "crystal": (".cr",), "tcl": (".tcl", ".test"),
     "cobol": (".cbl", ".CBL", ".cob", ".cpy", ".CPY"), "fortran": (".f90", ".F", ".f", ".F90", ".for"), "ada": (".adb", ".ads"),
+    "livecode": (".livecodescript", ".lcb", ".lc", ".livecode"),
+    "sqlite": (".sql",), "postgresql": (".sql",), "db2_sql": (".sql", ".ddl"),
 }  # fmt: skip
 
 
@@ -209,7 +224,7 @@ def ts_literal_chars(parser: Any, lang: str, text: str) -> tuple[bytearray, bool
     nodes = []
     while stack:
         n = stack.pop()
-        if n.type in kinds:
+        if n.type in kinds and (lang not in TS_NODE_TEXT or TS_NODE_TEXT[lang].match(data, n.start_byte)):
             nodes.append(n)
         stack.extend(n.children)
     nodes.sort(key=lambda n: n.start_byte)
@@ -527,7 +542,8 @@ def decoy(lang: str, baseline_copy: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--lang", nargs="+", default=sorted(TS), choices=sorted(TS))
+    # every language with corpus suffixes: `--ab` / `--decoy` also run for a language tree-sitter has no grammar for
+    ap.add_argument("--lang", nargs="+", default=sorted(TS), choices=sorted(LANG_SUFFIXES))
     ap.add_argument("--root", type=Path)
     ap.add_argument("--stream", choices=("raw", "code"), default="raw")
     ap.add_argument("--limit", type=int)

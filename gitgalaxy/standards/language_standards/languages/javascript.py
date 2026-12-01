@@ -558,7 +558,13 @@ DEFINITION: dict[str, Any] = {
         # #9834: `abort() {` / `throw(e) {` is a method declaration (a real `throw` never takes `(...) {`).
         "panics_and_aborts": re.compile(r"\b(throw|abort|process\.exit)\b" + _NOT_DECL),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|delay|setTimeout|setInterval|setImmediate|Atomics\.wait)\b"),
+        # #9841: `delay` counts as a call (`await delay(100)`), not as a name. #9834: `sleep(ms) {` declares a method.
+        "thread_sleeps": re.compile(
+            r"\b(sleep|setTimeout|setInterval|setImmediate|Atomics\.wait)\b"
+            + _NOT_DECL
+            + r"|\bdelay[ \t]*\("
+            + _NOT_DECL_OPENED
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9342: a bitwise operator in operator position (the contract): binary `&` and `|` count, as do their compound forms
         # (`&=` `|=` `^=` `<<=` `>>=`); a regex literal's `^` anchor, `[^x]` class, `[<<]` or `a|b` alternation is not one.

@@ -40,8 +40,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("bitwise_ops", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("debug_prints", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
-    ("debug_prints", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
-    ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
     ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
     (
         "io",

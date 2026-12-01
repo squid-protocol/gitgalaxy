@@ -485,7 +485,18 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic proxies. A bare `ClassLoader` type name is not a call (#8862).
         "reflection_metaprogramming": re.compile(
-            r"\b(reflect\.|native|Class\.forName|Method\.invoke|Field\.setAccessible|Proxy\.newProxyInstance|ClassLoader\.|MethodHandles|VarHandle|Linker\.nativeLinker)\b|\.(?:getClassLoader|loadClass|defineClass)\(|@SneakyThrows"
+            # #9790 / #9791: reflection is done through instances (`m.invoke(o)`, `type.getDeclaredMethod(n)`, `f.setAccessible(true)`, `o.getClass()`,
+            # `c.getAnnotation(X.class)`, `ctor.newInstance()`), each call one site; a `Field`'s `f.set(o, v)` is read off a field-named receiver (`f`,
+            # `field`, `fooField`). The type name `MethodHandles` (a return type) is not a call. `getMethod(` needs an argument (`request.getMethod()`
+            # is HTTP), and a `*Factory.newInstance()` is an XML / service factory, not `Constructor.newInstance`.
+            r"\b(reflect\.|native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
+            r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
+            r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
+            r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass)[ \t]*\("
+            r"|\.[ \t]*(?:getMethod|getAnnotation|getAnnotationsByType)[ \t]*\([ \t]*[^) \t]"
+            r"|(?<!Factory)\.[ \t]*newInstance[ \t]*\(|\bgetClass[ \t]*\([ \t]*\)"
+            r"|\b(?:f|fld|field|\w+Field)\.[ \t]*(?:set\w*|get\w*)[ \t]*\([ \t]*[^) \t]"
+            r"|@SneakyThrows"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;", re.M),

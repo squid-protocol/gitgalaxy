@@ -46,15 +46,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "state_mutation",
         "a1",
     ): "owner-question: does assigning fields in a constructor (this.x = x) write into state that already exists?",
-    ("reflection_metaprogramming", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9791",
-    ("reflection_metaprogramming", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
     ("generics", "p8_oq"): "owner-question: does the diamond `new ArrayList<>()` count as a generic instantiation?",
     ("concurrency", "p8_oq"): "owner-question: is `new Thread(r).start()` one site or two",
     (
@@ -81,7 +72,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "p9_oq",
     ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf) count as cast sites",
     ("explicit_casts", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    ("reflection_metaprogramming", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
     ("explicit_casts", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
 }
 

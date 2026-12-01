@@ -3605,7 +3605,7 @@
       "python/fastapi/fastapi/cli.py": 0.26,
       "python/fastapi/fastapi/concurrency.py": 1.3,
       "python/fastapi/fastapi/datastructures.py": 0.537,
-      "python/fastapi/fastapi/encoders.py": 0.467,
+      "python/fastapi/fastapi/encoders.py": 0.486,
       "python/fastapi/fastapi/exception_handlers.py": 0.78,
       "python/fastapi/fastapi/exceptions.py": 0.475,
       "python/fastapi/fastapi/logger.py": 0.0,

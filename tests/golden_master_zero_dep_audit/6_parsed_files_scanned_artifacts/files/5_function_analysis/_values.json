@@ -567691,7 +567691,7 @@
           "Is Documented": 0,
           "Is Public": 1,
           "Lines of Code (LOC)": 236,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 112,
           "Structural Impact": 116.2
         },
@@ -579575,7 +579575,7 @@
           "Is Documented": 0,
           "Is Public": 1,
           "Lines of Code (LOC)": 41,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 27,
           "Structural Impact": 3.1
         },
@@ -579659,7 +579659,7 @@
           "Is Documented": 0,
           "Is Public": 1,
           "Lines of Code (LOC)": 7,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 33,
           "Structural Impact": 1.4
         },

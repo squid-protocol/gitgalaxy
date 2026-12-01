@@ -10666,10 +10666,10 @@
     "python/fastapi/fastapi": {
       "Average Risk Exposures": {
         "API Exposure": "24.64%",
-        "Cognitive Load Exposure": "12.86%",
+        "Cognitive Load Exposure": "12.89%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "18.7%",
-        "Documentation Exposure": "58.56%",
+        "Documentation Exposure": "58.68%",
         "Error & Exception Exposure": "44.04%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -10724,7 +10724,7 @@
         "Cognitive Load Exposure": "3.29%",
         "Commented Logic Exposure": "0.03%",
         "Concurrency Exposure": "22.05%",
-        "Documentation Exposure": "96.77%",
+        "Documentation Exposure": "96.78%",
         "Error & Exception Exposure": "45.01%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",

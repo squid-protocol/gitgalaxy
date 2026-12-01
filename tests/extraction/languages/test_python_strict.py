@@ -924,6 +924,38 @@ def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, sr
     assert len(rule.findall(src)) == count
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "a = vars(o)",
+        "b = dir(o)",
+        "x = dir()",
+        "delattr(o, 'x')",
+        "return vars (self)",
+        "def f(o):\n    return vars(o), dir(o)",
+    ],
+)
+def test_python_reflection_counts_introspection_builtins(code):
+    assert PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "x = obj.dir(1)",
+        "x = self.vars(a)",
+        "def dir(self):",
+        "x = my_dir(a)",
+        "x = dirs(a)",
+        "x = os.listdir(p)",
+        "vars = 3",
+        "x = mydelattr(o)",
+    ],
+)
+def test_python_reflection_ignores_introspection_lookalikes(code):
+    assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
 @pytest.mark.parametrize("lang", ["python", "embedded_python"])
 @pytest.mark.parametrize(
     ("src", "count"),

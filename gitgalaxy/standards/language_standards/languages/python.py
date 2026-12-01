@@ -452,6 +452,9 @@ DEFINITION: dict[str, Any] = {
         # Metaprogramming and class-level binding.
         "reflection_metaprogramming": re.compile(
             r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
+            # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
+            # hasattr is safety's and globals() is globals', so they stay there.
+            + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,

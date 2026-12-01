@@ -67,7 +67,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("safety_bypasses", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("safety_bypasses", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("safety_bypasses", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9608",
-    ("reflection_metaprogramming", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9626",
     ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("safety", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9599",
     (

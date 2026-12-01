@@ -51,3 +51,32 @@ def test_module_forms_count_once(name):
 )
 def test_non_regex_shapes_do_not_count(src):
     assert _n(src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "return self.index.search(key)",
+        "hit = table.search(key)",
+        "x = store.match(k)",
+        "x = get_index().search(k)",
+        "x = p.match(s)",
+    ],
+)
+def test_non_pattern_receivers_do_not_count_9591(src):
+    assert _n(src) == 0
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "PAT.match(s)",
+        "self._pat.match (s)",
+        "EMAIL_RE.search(x)",
+        "date_pattern.fullmatch(x)",
+        "emailRe.search(x)",
+        "self.compiled_re.match(x)",
+    ],
+)
+def test_pattern_named_receivers_count_9591(src):
+    assert _n(src) == 1

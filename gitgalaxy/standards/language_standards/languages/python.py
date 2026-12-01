@@ -657,7 +657,15 @@ DEFINITION: dict[str, Any] = {
         # `(?<!\bre)` keeps `re.search(` a single site, not module + method.
         "regex_execution": re.compile(
             r"\bre\.(?:compile|search|match|fullmatch|sub|subn|findall|finditer|split)\b"
-            r"|(?<!\bre)\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            # #9591: the method form counts only on a receiver that reads as a compiled pattern
+            # (a regex-named identifier: PAT, _re, email_regex, datePattern) or on
+            # `re.compile(...)` itself; `self.index.search(k)` / `table.match(x)` do not.
+            r"|(?i:\b_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat|patt|pattern|regexp?)s?(?:_[a-z0-9_]+)?)"
+            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat|Pattern|Regexp?)s?"
+            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
+            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
         ),
         # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);

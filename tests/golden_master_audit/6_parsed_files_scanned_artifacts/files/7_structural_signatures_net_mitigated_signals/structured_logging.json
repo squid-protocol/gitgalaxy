@@ -1485,7 +1485,7 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 0,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/builder.go": 0,
+      "dockerfile/moby/builder/dockerfile/builder.go": 5,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 0,
@@ -1493,7 +1493,7 @@
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 1,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 0,
+      "go/core/server.go": 8,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -1757,12 +1757,12 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
-      "go/kubernetes/generic.go": 0,
-      "go/kubernetes/kubelet.go": 0,
+      "go/kubernetes/generic.go": 8,
+      "go/kubernetes/kubelet.go": 1,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 0,
-      "go/kubernetes/replica_set.go": 0,
-      "go/kubernetes/scheduler.go": 0
+      "go/kubernetes/proxier.go": 58,
+      "go/kubernetes/replica_set.go": 5,
+      "go/kubernetes/scheduler.go": 1
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 0

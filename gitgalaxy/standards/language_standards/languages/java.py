@@ -516,7 +516,14 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@EventListener`/`@KafkaListener`/`@RabbitListener`/
         # `@JmsListener` all start with `@` -- same bug.
         "events": re.compile(
-            r"\b(?:ApplicationEvent|ApplicationEventPublisher|ApplicationListener|EventObject|publishEvent)\b"
+            # #9772 / #9774 / #9775: a publish call (`publisher.publishEvent(e)`, `bus.post(e)` on a bus-named receiver, `template.convertAndSend(...)`,
+            # `kt.send("topic", v)` whose first argument is a topic literal, `fireEvent` / `dispatchEvent`) or a broker client construction
+            # (`new KafkaProducer<>(props)`), not the type name `ApplicationEventPublisher` in a signature. `producer.send(new ProducerRecord(...))`
+            # is an owner question (one site or two) and stays uncounted; a bare `.send(` / `.post(` is too common (HTTP, sockets) to be an event.
+            r"\.[ \t]*(?:publishEvent|convertAndSend|fireEvent|dispatchEvent|publishEvents)[ \t]*\("
+            r"|\b\w*[Bb]us\.[ \t]*post[ \t]*\("
+            r"|\.[ \t]*send[ \t]*\([ \t]*\"[^\"\n]*\"[ \t]*,"
+            r"|\bnew[ \t]+(?:KafkaProducer|KafkaTemplate|RabbitTemplate|JmsTemplate|AmqpTemplate|ActiveMQConnectionFactory)\b"
             r"|@EventListener|@KafkaListener|@RabbitListener|@JmsListener"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
@@ -591,7 +598,13 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # BUG FIX: `@KafkaListener`/`@RabbitListener` start with `@` --
         # same leading-\b bug as dependency_injection above.
-        "listeners": re.compile(r"\b(?:on[A-Z]\w*|addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
+        # #9776 / #9778: an `add<Event>Listener(...)` registration (Swing / AWT / Beans) and a bus handler registration (`bus.register(this)`, `getDefault().register(this)`).
+        "listeners": re.compile(
+            # a handler method NAMED `onClick` / `onOrder` (declaration, `this::onClick` reference) registers nothing: only the `.onX(...)` call does
+            # (`@EventListener` binds a handler by annotation, a listener family hit like `@KafkaListener`).
+            r"\.[ \t]*on[A-Z]\w*[ \t]*\(|\b(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener|@EventListener|@JmsListener"
+            r"|\.[ \t]*add\w*Listener[ \t]*\(|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---

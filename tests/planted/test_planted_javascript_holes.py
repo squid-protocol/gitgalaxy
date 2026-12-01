@@ -2366,14 +2366,9 @@ ADDED.setdefault("safety_bypasses", []).append(
         """,
     )
 )
-XFAIL[("safety", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9849"
 XFAIL[("safety_bypasses", "a1")] = (
     "owner-question: is loose equality (== / !=) a safety bypass? the contract does not list it; the engine counts it"
 )
-
-XFAIL[("test", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9852"
-XFAIL[("listeners", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9854"
-XFAIL[("reflection_metaprogramming", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9855"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

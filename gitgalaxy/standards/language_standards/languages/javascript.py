@@ -98,6 +98,16 @@ DEFINITION: dict[str, Any] = {
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
+    # #9850: the lint and type-check pragmas live in comments, which are blanked before the code-stream rules run, so
+    # `safety_bypasses` also counts them on the raw text. The scan skips quoted strings and template literals; a
+    # comment counts when its text opens with the pragma (`// @ts-ignore`, `/* eslint-disable no-console */`).
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`"
+            r"|(?:(?P<blk>/\*)|//)[ \t*/]*(?P<hit>eslint-disable\b|@ts-(?:ignore|expect-error|nocheck)\b)?"
+            r"(?(blk)(?s:.*?)(?:\*/|\Z)|[^\n]*)"
+        ),
+    },
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -287,7 +297,13 @@ DEFINITION: dict[str, Any] = {
         # it, `===`/`!==` (strict equality/inequality -- explicitly SAFE
         # per this language's own `safety` rule) both still matched via
         # their trailing `==` substring at a shifted offset.
-        "safety_bypasses": re.compile(r"(?<![=!])==(?!=)|!=(?!=)|\b(with|void)\b|eslint-disable|@ts-nocheck"),
+        # #9851: an empty `catch` body (comments are already blanked, so a comment-only body is empty too) and a no-op
+        # `.catch(() => {})` swallow the error. #9850: the comment pragmas are counted from the raw text (`raw_directive_rules`).
+        "safety_bypasses": re.compile(
+            r"(?<![=!])==(?!=)|!=(?!=)|\b(with|void)\b|eslint-disable|@ts-nocheck"
+            r"|\bcatch\b[ \t\n]*(?:\([^()]*\))?[ \t\n]*\{[ \t\n]*\}"
+            r"|\.catch\([ \t\n]*(?:async[ \t\n]+)?(?:function[ \t\n]*\*?[ \t\n]*[\w$]*[ \t\n]*\([^()]*\)|\([^()]*\)[ \t\n]*=>|[\w$]+[ \t\n]*=>)[ \t\n]*\{[ \t\n]*\}[ \t\n]*\)"
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # #9849: `finally` is cleanup's (owner ruling). #9846: `assert(` is a runtime guard. #9847: the process-level failure handlers.
         # #9834: `try(x) {` / `assert(c) {` is a method declaration.

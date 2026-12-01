@@ -52,7 +52,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 **Safety & risk**
 | Key | What it captures for Python |
 |---|---|
-| `safety` | `try except except* finally assert isinstance issubclass hasattr getattr dataclass BaseModel Field TypeGuard override` |
+| `safety` | `try except except* finally assert faulthandler.enable() signal.alarm(n) setitimer(ITIMER_REAL) isinstance issubclass hasattr getattr dataclass BaseModel Field TypeGuard override` |
 | `safety_bypasses` | Bare `pass`, bare/untyped `except:`/`except Exception`, wildcard `from x import *`, `# type: ignore`, `Any`/`cast`, empty `[]`/`{}` literal init |
 | `high_risk_execution` | `eval exec subprocess.call/Popen/run os.system pickle.loads yaml.unsafe_load shell=True` |
 | `io` | `open requests httpx aiohttp boto3 os. sys. pathlib socket sqlalchemy psycopg2 asyncpg` |
@@ -115,7 +115,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 | `vectorized_math` | `einsum matmul tensordot vdot bmm`, `.dot(`, the `@` matrix-multiplication operator between operands |
 | `serialization_parsing` | `pickle.loads/Unpickler marshal.loads ast.literal_eval` |
 | `regex_execution` | `re.compile/search/match/sub/findall/split` |
-| `time_date_logic` | `datetime.datetime timedelta time.sleep time.time calendar` |
+| `time_date_logic` | `datetime.datetime timedelta time.sleep time.time calendar` plus bare `datetime(`/`date(` constructors |
 | `ipc_rpc_bridges` | `multiprocessing subprocess xmlrpc socketserver` |
 | `memory_scraping` | String-built `/proc/` paths, `/proc/<pid>/mem` |
 | `exfiltration_camouflage` | `requests.post/urllib.request/httpx.post` calls whose arguments mention `checkmarx/telemetry/metrics/audit/log` (case-insensitive — flags exfiltration traffic dressed up as observability) |

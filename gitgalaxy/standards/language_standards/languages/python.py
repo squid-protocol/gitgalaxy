@@ -265,12 +265,14 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         # C3: blanket except is safety_bypasses'; bare getattr is reflection_metaprogramming's. C1: dataclass/Field/TypeGuard/override are declaration/type-level.
         # #9625: `finally` is the opener of a guaranteed-teardown region, owned by `cleanup`; `try` counts once.
+        # #9622: an installed failure handler or watchdog is a safety site: `faulthandler.enable()` /
+        # `dump_traceback_later(`, `signal.alarm(n)` (n != 0: `alarm(0)` cancels one), `setitimer(ITIMER_REAL`.
+        # `signal.signal(SIGTERM, h)` is not one (owner ruling 2026-11-29).
         "safety": re.compile(
-            r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b|\bexcept\*?\s+(?!(?:Base)?Exception\b)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b"
+            r"|\bfaulthandler\s*\.\s*(?:enable|dump_traceback_later)\s*\("
+            r"|\bsignal\s*\.\s*(?:alarm\s*\(\s*[1-9A-Za-z_]|setitimer\s*\(\s*(?:signal\s*\.\s*)?ITIMER_REAL\b)"
+            r"|\bexcept\*?\s+(?!(?:Base)?Exception\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.
@@ -406,6 +408,9 @@ DEFINITION: dict[str, Any] = {
         # 20. generics (Generics / Type Parameters). No bare `->` alternative: a return arrow is not a type-parameter list (#9610).
         "generics": re.compile(
             r"\b(List|Dict|Set|Tuple|Optional|Union|TypeVar|Generic|Any|Callable|Mapping|Sequence|MutableSequence|Iterable|Iterator|Generator|AsyncIterable|AsyncIterator|AsyncGenerator|Awaitable|Coroutine|Collection|Container|Reversible|AbstractSet|MutableSet|MutableMapping|FrozenSet|Deque|DefaultDict|OrderedDict|Counter|ChainMap|KeysView|ValuesView|ItemsView|Type|ClassVar|Final|Literal|Annotated|Protocol|Concatenate|TypeGuard|ContextManager|AsyncContextManager)\b\[[^\]]*\]|\b(list|dict|set|tuple|type|frozenset)\[[^\]]*\]"
+            # PEP 695 declaration-site type-parameter lists: `def f[T]`, `class C[T]`, `type A[T] = ...` (#9609).
+            r"|\b(?:def|class)[ \t]+\w+[ \t]*\[[^\]]{1,200}\]|^[ \t]*type[ \t]+\w+[ \t]*\[[^\]]{1,200}\][ \t]*=",
+            re.M,
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Was `\.(?:map|filter|reduce|...)\s*\(` -- JavaScript's Array-method
@@ -642,6 +647,11 @@ DEFINITION: dict[str, Any] = {
             r"|(?:perf_counter|monotonic|process_time)(?:_ns)?(?=[ \t]*\()|time_ns(?=[ \t]*\())\b"
             r"|\.(?:strftime|strptime|isoformat|now|utcnow|today)[ \t]*\("
             r"|\b(?:gmtime|localtime|mktime)(?=[ \t]*\()"
+            # #9611: bare date/datetime constructors (not `.date()` methods or defs) and
+            # the datetime.date/time/timezone/combine and date.from* constructors.
+            r"|(?<![\w.])(?<!def )(?<!class )(?:datetime|date)(?=[ \t]*\()"
+            r"|\bdatetime\.(?:date|time|timezone|combine)(?=[ \t]*\()"
+            r"|\bdate\.(?:fromisoformat|fromordinal|fromtimestamp|today)\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg

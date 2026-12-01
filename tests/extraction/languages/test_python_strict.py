@@ -738,6 +738,15 @@ _TIME = "ti" + "me"
         "x = monotonic()",
         "x = process_time()",
         "x = time_ns()",
+        "a = datetime(2024, 1, 1)",
+        "b = date(2020, 1, 2)",
+        "b = date (2020, 1, 2)",
+        "b = datetime.date(2020, 1, 2)",
+        "b = datetime.time(1)",
+        "b = datetime.timezone(delta)",
+        "b = datetime.combine(d, t)",
+        "b = date.fromisoformat(s)",
+        "b = date.fromordinal(7)",
     ],
 )
 def test_python_time_date_logic_matches_clocks(code):
@@ -755,6 +764,12 @@ def test_python_time_date_logic_matches_clocks(code):
         "time_ns_label = 'x'",
         "x = sometime.perf_counters",
         "strftime_fmt = '%Y'",
+        "def date(x):",
+        "class datetime(Base):",
+        "x = dt.date()",
+        "x = mydate(1)",
+        "x = candidate(2)",
+        "date = 3",
     ],
 )
 def test_python_time_date_logic_ignores_non_clock_names(code):
@@ -897,3 +912,53 @@ def test_python_reflection_counts_introspection_builtins(code):
 )
 def test_python_reflection_ignores_introspection_lookalikes(code):
     assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def first[T](xs):\n    return xs[0]\n", 1),
+        ("async def first[T](xs):\n    pass\n", 1),
+        ("class Box[T]:\n    pass\n", 1),
+        ("class Box[T: int, *Ts, **P]:\n    pass\n", 1),
+        ("def f[T: (int, str)](x):\n    pass\n", 1),
+        ("def f[\n    T,\n    U,\n](x):\n    pass\n", 1),
+        ("type Alias[T] = int\n", 1),
+        ("def first[T](xs: List[T]):\n    pass\n", 2),
+        ("def f(x):\n    return xs[0]\n", 0),
+        ("type = 3\ntypes[0]\n", 0),
+        ("class Box:\n    pass\n", 0),
+    ],
+)
+def test_python_generics_pep695_type_parameter_lists_9609(lang, src, count):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
+    assert len(rule.findall(src)) == count
+
+
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def install():\n    faulthandler.enable()\n", 1),
+        ("faulthandler.enable(file=f, all_threads=True)", 1),
+        ("faulthandler . enable()", 1),
+        ("faulthandler.dump_traceback_later(5)", 1),
+        ("signal.alarm(30)", 1),
+        ("signal.alarm(timeout)", 1),
+        ("signal.setitimer(signal.ITIMER_REAL, 1.0)", 1),
+        ("signal.setitimer(ITIMER_REAL, 1.0)", 1),
+        ("signal.signal(signal.SIGTERM, h)", 0),
+        ("signal.signal(signal.SIGALRM, h)", 0),
+        ("signal.alarm(0)", 0),
+        ("faulthandler.is_enabled()", 0),
+        ("faulthandler.disable()", 0),
+        ("myfaulthandler.enable()", 0),
+        ("signal.setitimer(signal.ITIMER_VIRTUAL, 1)", 0),
+    ],
+)
+def test_python_failure_handler_watchdog_is_a_safety_site_9622(src, count):
+    assert len(PY_RULES["safety"].findall(src)) == count
+
+
+def test_python_failure_handler_watchdog_pathological_line_9622():
+    assert not PY_RULES["safety"].search("signal" + " ." * 20000 + "x")

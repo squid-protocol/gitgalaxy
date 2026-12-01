@@ -3574,7 +3574,7 @@
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 7.251,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 6.489,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": 7.113,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 6.405
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 6.476
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0.0,
@@ -3648,7 +3648,7 @@
       "python/fastapi/tests/test_custom_schema_fields.py": 6.664,
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": 7.228,
       "python/fastapi/tests/test_datastructures.py": 8.966,
-      "python/fastapi/tests/test_datetime_custom_encoder.py": 6.233,
+      "python/fastapi/tests/test_datetime_custom_encoder.py": 6.43,
       "python/fastapi/tests/test_default_response_class.py": 7.962,
       "python/fastapi/tests/test_default_response_class_router.py": 6.601,
       "python/fastapi/tests/test_dependencies_utils.py": 8.454,
@@ -3697,7 +3697,7 @@
       "python/fastapi/tests/test_invalid_path_param.py": 7.568,
       "python/fastapi/tests/test_invalid_sequence_param.py": 7.222,
       "python/fastapi/tests/test_json_type.py": 7.648,
-      "python/fastapi/tests/test_jsonable_encoder.py": 7.844,
+      "python/fastapi/tests/test_jsonable_encoder.py": 7.882,
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 7.852,
       "python/fastapi/tests/test_local_docs.py": 7.088,
       "python/fastapi/tests/test_multi_body_errors.py": 6.406,
@@ -3794,7 +3794,7 @@
       "python/fastapi/tests/test_security_scopes_dont_propagate.py": 7.178,
       "python/fastapi/tests/test_security_scopes_sub_dependency.py": 6.2,
       "python/fastapi/tests/test_serialize_response.py": 7.439,
-      "python/fastapi/tests/test_serialize_response_dataclass.py": 6.304,
+      "python/fastapi/tests/test_serialize_response_dataclass.py": 6.716,
       "python/fastapi/tests/test_serialize_response_model.py": 6.812,
       "python/fastapi/tests/test_skip_defaults.py": 7.593,
       "python/fastapi/tests/test_sse.py": 7.342,

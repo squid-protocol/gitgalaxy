@@ -41,8 +41,6 @@ LANGUAGE = "javascript"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("bitwise_ops", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9831",
-    ("branch", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9832",
     (
         "branch",
         "p8",
@@ -3666,8 +3664,6 @@ ADDED.setdefault("time_date_logic", []).append(
 XFAIL[("args", "a1")] = (
     "owner-question: args unit -- equations['args'] counts one hit per parameter list, the parser oracle counts parameters"
 )
-XFAIL[("bitwise_ops", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9864"
-XFAIL[("io", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9837"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

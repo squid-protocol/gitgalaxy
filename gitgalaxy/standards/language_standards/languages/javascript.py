@@ -574,7 +574,10 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=[\w$)\]])[ \t]*\^"
             r"|(?<=[\w$)\]])[ \t]*&(?!&)"
             r"|(?<=[\w$)\]])[ \t]*\|=|(?<=[\w$)\]])[ \t]+\|(?![|=])[ \t]|(?<=[\w$)\]])\|(?=\d)"
-            r"|(?<=[\s(=,&|^?:!{};+-])~"
+            r"|(?<=[\s(=,&|^?:!{};+~-])~"
+            # #9831: a `|` or `&` that opens a continuation line is the operator of the line above, when an operand that
+            # cannot be a type follows (`(`, a digit, `~`): a Flow union (`| string`, `| ReactNode`) also opens lines
+            r"|(?m:^)[ \t]*(?:\|(?![|=])|&(?![&=]))(?=[ \t]*[(\d~])"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(

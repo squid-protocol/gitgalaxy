@@ -61,8 +61,9 @@ DEFINITION: dict[str, Any] = {
     # line that is not a directive: a later `# syntax=` (or one inside a heredoc) stays at 0 hits.
     "raw_directive_rules": {
         "macros": re.compile(
-            r"(?P<hit>^[ \t]*#[ \t]*(?:syntax|escape)[ \t]*=)|(?s:^(?![ \t]*#[ \t]*(?:syntax|escape)[ \t]*=).*\Z)",
-            re.M | re.I,
+            r"(?P<hit>(?:\A|(?<=\n))[ \t]*#[ \t]*(?:syntax|escape)[ \t]*=)"
+            r"|(?:\A|\n)(?![ \t]*#[ \t]*(?:syntax|escape)[ \t]*=)(?s:.*)\Z",
+            re.I,
         ),
     },
     "rules": {

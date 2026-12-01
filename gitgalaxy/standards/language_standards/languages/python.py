@@ -557,9 +557,15 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
         ),  # #9594: `def exit(` declares
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #9592: timed waits (`ev.wait(timeout=2)`, `ev.wait(2.0)`, `t.join(timeout=1)`, `wait_for(.., timeout=)`),
+        # timer deferral (`threading.Timer(..)`, bare `Timer(..)`) and `loop.call_later` / `call_at`.
         "thread_sleeps": re.compile(
-            r"\b(?:time\.sleep|asyncio\.sleep|anyio\.sleep|Thread\.join)\b|(?<!def )\bsleep[ \t]*\("
-        ),  # #9594: `def sleep(` declares
+            r"\b(?:time\.sleep|asyncio\.sleep|anyio\.sleep|Thread\.join)\b|(?<!def )\bsleep[ \t]*\("  # #9594: `def sleep(` declares
+            r"|\.(?:wait|wait_for|join|acquire|result)[ \t]*\([^\n]{0,100}?\btimeout[ \t]*="
+            r"|\.(?:wait|join)[ \t]*\([ \t]*\d"
+            r"|\bthreading\.Timer\b|(?<!class )(?<!\.)\bTimer[ \t]*\("
+            r"|\.call_(?:later|at)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
         # `None |` type union is not a bitwise operator on values. Characters inside strings still

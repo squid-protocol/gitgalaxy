@@ -33,6 +33,8 @@ from gitgalaxy.core.call_resolver import (
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
+from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
+from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
 from gitgalaxy.core.fortran_calls import fortran_call_names
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
@@ -4751,6 +4753,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
 
@@ -8831,6 +8834,7 @@ class StructuralExtractor:
         self._c_local_macro_calls = (
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
+        self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
         self._kt_file_index = None
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
@@ -13928,6 +13932,8 @@ class StructuralExtractor:
                 if self.languages.get(self.primary_lang_id, {}).get("calls_out_function_refs"):
                     scanned = fortran_call_names(safe_block, rules.get("_calls_out_ignore") or frozenset())
                     raw_calls = scanned + [c for c in raw_calls if c not in scanned]
+            if self._det_dispatch:  # #8151: `perform(a, b)` calls the paragraphs a..b
+                raw_calls += [c for c in det_expand_perform(safe_block, self._det_dispatch) if c not in raw_calls]
 
         macro_calls = _C_REPO_MACRO_CALLS
         if _C_REPO_MACRO_CALLS and self._c_local_macro_calls and self.primary_lang_id == "c":

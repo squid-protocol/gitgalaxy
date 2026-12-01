@@ -63,6 +63,10 @@ def test_aliased_call_counts(family, code, k):
         ("thread_sleeps", "from time import sleep as nap\n\ndef nap(n):\n    return n\n\nx = nap(1)\n"),
         # a string and a comment
         ("thread_sleeps", "from time import sleep as nap\n\ndef f():\n    s = 'nap(1)'\n    # nap(2)\n"),
+        # a from-imported sqlalchemy name is not an I/O call
+        ("io", "from sqlalchemy import select as sel\n\ndef f():\n    return sel(1)\n"),
+        # an `import sqlalchemy as sa` expression builder is not an I/O call
+        ("io", "import sqlalchemy as sa\n\ndef f():\n    return sa.JSON()\n"),
         # pathlib is a value builder, not an I/O call
         ("io", "from pathlib import Path as P\n\ndef f(p):\n    return P(p)\n"),
         # a non-target member of a target module

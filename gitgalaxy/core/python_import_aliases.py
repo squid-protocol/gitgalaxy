@@ -41,6 +41,13 @@ SIGNAL_TARGETS: dict[str, frozenset[str]] = {
             "websockets.connect",
             "websockets.serve",
             "getpass.getpass",
+            "socket.socket",
+            "socket.create_connection",
+        }
+        | {
+            f"{m}.{v}"
+            for m in ("requests", "httpx")
+            for v in ("get", "post", "put", "delete", "head", "patch", "request")
         }
         | {
             f"os.{n}"
@@ -61,11 +68,9 @@ SIGNAL_TARGETS: dict[str, frozenset[str]] = {
     ),
 }
 
-# io: any call into these modules is an I/O call (`rq.get(...)` after `import requests as rq`). pathlib is left out:
+# io: any member call through a module binding is an I/O call (`rq.get(...)` after `import requests as rq`). pathlib is left out:
 # `Path(p)` builds a value, the read/write method after it is the I/O site.
-_IO_MODULES = frozenset(
-    {"requests", "httpx", "aiohttp", "boto3", "socket", "sqlalchemy", "psycopg2", "psycopg", "asyncpg"}
-)
+_IO_MODULES = frozenset({"requests", "httpx", "aiohttp", "boto3", "socket", "psycopg2", "psycopg", "asyncpg"})
 
 _DOTTED = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
 _IMPORT_LINE = re.compile(r"(?m)^[ \t]*import[ \t]+([^\n#;]{1,1000})")
@@ -96,11 +101,12 @@ def import_bindings(code: str) -> dict[str, str]:
     return out
 
 
-def _family(full: str) -> str | None:
+def _family(full: str, attrs: str) -> str | None:
     for fam, targets in SIGNAL_TARGETS.items():
         if full in targets:
             return fam
-    if "." in full and full.split(".", 1)[0] in _IO_MODULES:
+    # any member call through a MODULE binding (`rq.anything(`), never a from-imported name (`select(` from sqlalchemy)
+    if attrs and "." in full and full.split(".", 1)[0] in _IO_MODULES:
         return "io"
     return None
 
@@ -117,7 +123,7 @@ def alias_hits(code: str) -> dict[str, list[tuple[int, int]]]:
             continue
         call = re.compile(r"(?<![\w.'\"])" + re.escape(local) + r"((?:\.[A-Za-z_]\w*)*)[ \t]*\(")
         for m in call.finditer(code):
-            fam = _family(dotted + m.group(1))
+            fam = _family(dotted + m.group(1), m.group(1))
             if fam:
                 hits.setdefault(fam, []).append((m.start(), m.end()))
     return hits

@@ -145,35 +145,18 @@ XFAIL: dict[tuple[str, str], str] = {
     ("doc", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
     ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
     ("doc", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("panics_and_aborts", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9766",
-    ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9768",
-    ("panics_and_aborts", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9768",
-    ("regex_execution", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
     (
         "regex_execution",
         "p8_oq",
     ): "owner-question: does Matcher.find()/matcher() on an already-compiled Pattern count as a second regex site?",
-    ("regex_execution", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("thread_sleeps", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
     (
         "thread_sleeps",
         "p8_oq",
     ): "owner-question: does a timed Future.get(timeout, unit) block count as a thread sleep (timed wait)?",
-    ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("time_date_logic", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9765",
     (
         "time_date_logic",
         "p8_oq",
     ): "owner-question: in LocalDate.now().plusDays(3).format(f), is it one site (the clock read) or one per chained arithmetic/format call?",
-    ("time_date_logic", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9765",
     (
         "args",
         "r1",
@@ -181,8 +164,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("closures", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
     ("decorators", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
     ("doc", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
-    ("regex_execution", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("thread_sleeps", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

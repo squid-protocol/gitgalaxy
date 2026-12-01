@@ -882,6 +882,28 @@ def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, sr
     assert len(rule.findall(src)) == count
 
 
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def first[T](xs):\n    return xs[0]\n", 1),
+        ("async def first[T](xs):\n    pass\n", 1),
+        ("class Box[T]:\n    pass\n", 1),
+        ("class Box[T: int, *Ts, **P]:\n    pass\n", 1),
+        ("def f[T: (int, str)](x):\n    pass\n", 1),
+        ("def f[\n    T,\n    U,\n](x):\n    pass\n", 1),
+        ("type Alias[T] = int\n", 1),
+        ("def first[T](xs: List[T]):\n    pass\n", 2),
+        ("def f(x):\n    return xs[0]\n", 0),
+        ("type = 3\ntypes[0]\n", 0),
+        ("class Box:\n    pass\n", 0),
+    ],
+)
+def test_python_generics_pep695_type_parameter_lists_9609(lang, src, count):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
+    assert len(rule.findall(src)) == count
+
+
 @pytest.mark.parametrize(
     ("src", "count"),
     [

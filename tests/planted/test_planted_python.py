@@ -48,12 +48,10 @@ XFAIL: dict[tuple[str, str], str] = {
     ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("thread_sleeps", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
     ("thread_sleeps", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9590",
-    ("thread_sleeps", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("thread_sleeps", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("bitwise_ops", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("io", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
 }
 

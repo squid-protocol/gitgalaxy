@@ -127,13 +127,13 @@ _JAVA_SIMPLE_CASES = [
     ("cleanup", "conn.close();", "closeable.markUsed();"),
     ("closures", "list.forEach(x -> print(x));", "int x = list.get(0);"),
     ("comprehensions", "list.stream().map(x -> x);", "list.size();"),
-    ("concurrency", "Thread t = new Thread(runnable);", "Threading.configure();"),
+    ("concurrency", "CompletableFuture.runAsync(task);", "Thread t = new Thread(runnable);"),  # #9762: a type or constructor mention is not a hand-off (`new Thread` is an owner question)
     ("debug_prints", 'System.out.println("debug");', "System.out.write(bytes);"),
     ("decorators", "@Override", 'final String email = "user@example.com";'),
     ("dependency_injection", "@Autowired\nprivate Foo foo;", "@Deprecated\npublic void foo() {}"),
     ("doc", "/** A doc comment */", "/* A regular block comment */"),
     ("encapsulation", "private int x;", "public int x;"),
-    ("events", "ApplicationEvent event = new FooEvent();", "CustomEvent event = new FooEvent();"),
+    ("events", "publisher.publishEvent(event);", "ApplicationEvent event = new FooEvent();"),  # #9772: the type name is not a publish call
     ("explicit_casts", "(String) obj", "int result = (x + y);"),
     ("fragile_debt", "// HACK: workaround", "// HACKATHON: team building event"),
     ("func_start", "public void foo() {", "public class Foo {"),
@@ -150,7 +150,7 @@ _JAVA_SIMPLE_CASES = [
     ("panics_and_aborts", 'throw new RuntimeException("err");', "throwable.printStackTrace();"),
     ("planned_debt", "// TODO: refactor", "// TODONE: already implemented"),
     ("pointers", "MemorySegment segment = arena.allocate(8);", "MemoryMappedFile mmf = open(path);"),
-    ("reflection_metaprogramming", 'Class.forName("Foo");', "Class<?> clazz = obj.getClass();"),
+    ("reflection_metaprogramming", 'Class.forName("Foo");', "Class<?> clazz = Foo.class;"),  # #9790: `obj.getClass()` is a reflection call
     ("regex_execution", "Pattern.compile(regex);", "Pattern.quote(regex);"),
     ("safety", "try { risky(); } catch (Exception e) {}", "result = compute();"),
     ("safety_bypasses", "Object x = null;", "Object x = getValue();"),
@@ -302,8 +302,8 @@ _JAVA_DEEP_CASES = [
     # --- branch ---
     ("branch", "if(x) {", 'String shift = "yes";'),
     ("branch", "for (int i=0;i<10;i++)", "int form = 1;"),
-    ("branch", "yield value;", "yields_value();"),
-    ("branch", "when (true)", "whence();"),
+    ("branch", "case 1:", "yield value;"),  # #9796: `yield` ends an arm, it opens no choice
+    ("branch", "case Integer i when i > 3 -> 1;", "int e = when(v);"),  # #9796: `when` is the pattern guard only, not a method named `when`
     ("branch", "do {", "catch(Exception e)"),  # 2822 corollary 1
     ("short_circuit", "a && b", "int a = 1 & 2;"),  # 8867
     ("short_circuit", "a || b", "int a = 1 | 2;"),  # 8867
@@ -313,7 +313,7 @@ _JAVA_DEEP_CASES = [
     ("args", "private static final void myMethod(int a) {", "myMethod(a);"),
     ("args", "public MyClass() throws Exception {", "new MyClass();"),
     ("args", "(int x, int y) -> x + y", "int x = y - z;"),
-    ("args", "String::toLowerCase", "String toLowerCase;"),
+    ("args", "(String s) -> s.trim()", "String toLowerCase;"),  # #9786: a method reference `String::toLowerCase` declares nothing
     ("args", "public <T, U extends Comparable<U>> void multiGeneric(T a, U b) {", "return multiGeneric(a, b);"),
     # --- func_start ---
     ("func_start", "public void myFunc(int a) {", "new MyObject();"),

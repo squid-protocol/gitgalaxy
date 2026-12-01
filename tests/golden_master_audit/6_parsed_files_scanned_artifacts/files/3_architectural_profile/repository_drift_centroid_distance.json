@@ -3565,9 +3565,9 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 7.456,
+      "python/airflow/dag.py": 7.509,
       "python/airflow/s3.py": 6.972,
-      "python/airflow/scheduler_job_runner.py": 7.368
+      "python/airflow/scheduler_job_runner.py": 7.328
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3604,7 +3604,7 @@
       "python/fastapi/fastapi/background.py": 7.913,
       "python/fastapi/fastapi/cli.py": 5.961,
       "python/fastapi/fastapi/concurrency.py": 7.398,
-      "python/fastapi/fastapi/datastructures.py": 8.074,
+      "python/fastapi/fastapi/datastructures.py": 7.827,
       "python/fastapi/fastapi/encoders.py": 14.084,
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 8.229,
       "python/fastapi/fastapi/requests.py": 4.783,
       "python/fastapi/fastapi/responses.py": 7.102,
-      "python/fastapi/fastapi/routing.py": 9.237,
+      "python/fastapi/fastapi/routing.py": 9.241,
       "python/fastapi/fastapi/sse.py": 7.635,
       "python/fastapi/fastapi/staticfiles.py": 4.853,
       "python/fastapi/fastapi/templating.py": 4.853,
@@ -3842,7 +3842,7 @@
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 8.081,
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 8.057,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 7.817
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 7.426
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 6.999,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.723
     },
     "python/twisted": {
-      "python/twisted/defer.py": 6.561,
+      "python/twisted/defer.py": 6.554,
       "python/twisted/http.py": 6.37,
       "python/twisted/reflect.py": 7.181,
       "python/twisted/transport.py": 6.263

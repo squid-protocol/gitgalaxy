@@ -356,3 +356,41 @@ def test_matlab_cell_indexing_dynamic_field_and_error_are_not_calls():
         "end\n"
     )
     assert _calls("matlab", src) == {"run": {"isempty", "real_callee"}}
+
+
+@pytest.mark.parametrize(
+    ("lang", "src", "callee"),
+    [
+        ("javascript", "function run(xs) {\n  const f = () => { save(1); };\n}\n", None),
+        ("python", "def outer(x):\n    def inner():\n        save(x)\n    return inner\n", "nested-named-function"),
+    ],
+)
+def test_cause_family_splits_callbacks_from_named_nested_functions(lang, src, callee):
+    assert cga.cause_family("fp:inner-named-arrow_function") == "fp:callback-attribution"
+    assert cga.cause_family("fp:inner-named-lambda_expression") == "fp:callback-attribution"
+    assert cga.cause_family("fp:inner-named-closure_expression") == "fp:callback-attribution"
+    assert cga.cause_family("fp:inner-named-function") == "fp:callback-attribution"
+    assert cga.cause_family("fp:inner-named-function_definition") == "fp:nested-named-function"
+    assert cga.cause_family("fp:inner-named-method_declaration") == "fp:nested-named-function"
+    if callee:
+        fns = {n: node for n, _, _, node in cga.ts_functions(src.encode(), lang, audit)}
+        assert cga.cause_family(cga._cause("fp", "save", fns["outer"], lang, audit, False)[0]) == f"fp:{callee}"
+
+
+def test_cause_family_other_labels():
+    assert cga.cause_family("fp:not-a-call-in-ts:identifier<pair") == "fp:not-a-call-in-ts"
+    assert cga.cause_family("fp:ts-parse-error") == "fp:ts-parse-error"
+    assert cga.cause_family("fp:contract-non-call") == "fp:contract-non-call"
+    assert cga.cause_family("fn:call_expression/member_expression") == "fn:receiver-qualified-call"
+    assert cga.cause_family("fn:call/attribute+generic") == "fn:receiver-qualified-call+generic"
+    assert cga.cause_family("fn:call_expression/identifier+bang") == "fn:bare-name-call+bang"
+    assert cga.cause_family("fn:call_expression/-") == "fn:no-callee-field"
+    assert cga.cause_family("fn:call_expression/weird") == "fn:other-call-shape"
+    assert cga.cause_family("fn:engine-attributes-to-another-function") == "fn:engine-attributes-to-another-function"
+
+
+def test_buckets_report_families_that_sum_to_the_causes():
+    src = b"def outer(x):\n    def inner():\n        save(x)\n    return inner\n"
+    fns = {n: node for n, _, _, node in cga.ts_functions(src, "python", audit)}
+    label = cga._cause("fp", "save", fns["outer"], "python", audit, False)[0]
+    assert cga.cause_family(label) == "fp:nested-named-function"

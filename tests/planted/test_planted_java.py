@@ -125,7 +125,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("closures", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
     ("closures", "p9_oq"): "owner-question: does a method reference (String::length) open an anonymous callable?",
     ("closures", "p10_oq"): "owner-question: does an anonymous inner class count as an inline callback?",
-    ("debug_prints", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9802",
     ("decorators", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9801",
     ("decorators", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
     ("decorators", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
@@ -135,14 +134,12 @@ XFAIL: dict[tuple[str, str], str] = {
     ): "owner-question: does a type-use annotation inside a type argument (List<@NonNull String>) count as a declaration attribute?",
     ("decorators", "f7_oq"): "owner-question: is the @interface declaration of an annotation type a decorator hit?",
     ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
-    ("doc", "f1"): "https://github.com/squid-protocol/gitgalaxy/issues/9770",
     (
         "doc",
         "f2",
     ): "owner-question: does a bare @tag inside a plain /* */ block (not /**) count as a tagged documentation block?",
     ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
     ("doc", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
     ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
     ("doc", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
     (
@@ -163,7 +160,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
     ("closures", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
     ("decorators", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
-    ("doc", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

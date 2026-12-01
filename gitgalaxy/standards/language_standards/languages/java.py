@@ -416,8 +416,12 @@ DEFINITION: dict[str, Any] = {
         # Banner guard: `/****` (2+ extra stars) and one-line `/*** title ***/` boxes are not
         # doc blocks, but a `/***` + newline docblock (Magento style) is. `(?<!/)///(?!/)`
         # likewise drops `////` dividers. Same guard as c/cpp.
+        # #9770: a `//` line comment is never a documentation form, so a `/** ... */` or an `@param` written after `//` on its line is text (a `///` Markdown doc comment, JDK 23, is left to its owner question): the match
+        # may only start on a line before any `//` (the prefix is consumed, so a line holds one doc match). #9773: `/**/` is an empty plain block
+        # comment, not the start of a doc block (the `(?!/)`), so it no longer swallows the next `*/`.
         "doc": re.compile(
-            r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@see|@since|@apiNote|@implSpec|@Operation|@Schema"
+            r"^(?:(?!(?<!/)//(?!/))[^\n])*?(?:/\*\*(?!/|\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@see|@since|@apiNote|@implSpec|@Operation|@Schema)",
+            re.M,
         ),
         # 14. test (Testing & Assertions)
         # #2853 contract C1: `assert[...]{1,40}\(` (was `*`) requires >=1 char after
@@ -578,7 +582,8 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `\.printStackTrace\(\)` ends on `)` (non-word), so
         # the shared trailing \b could never fire. Never matched.
         "debug_prints": re.compile(
-            r"\b(?:System\.out\.(?:print|println|printf)|System\.err\.(?:print|println|printf))\b"
+            # #9802: `System.out.format(...)` is `printf`'s alias.
+            r"\b(?:System\.out\.(?:print|println|printf|format)|System\.err\.(?:print|println|printf|format))\b"
             r"|\.printStackTrace\(\)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)

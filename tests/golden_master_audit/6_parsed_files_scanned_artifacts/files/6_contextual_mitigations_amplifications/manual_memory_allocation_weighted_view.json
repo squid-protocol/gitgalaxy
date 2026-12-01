@@ -78,13 +78,13 @@
     },
     "go/core": {
       "go/core/proc.go": 12,
-      "go/core/server.go": 17
+      "go/core/server.go": 20
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 0
     },
     "go/kubernetes": {
-      "go/kubernetes/generic.go": 4,
+      "go/kubernetes/generic.go": 7,
       "go/kubernetes/proxier.go": 6,
       "go/kubernetes/replica_set.go": 5
     },

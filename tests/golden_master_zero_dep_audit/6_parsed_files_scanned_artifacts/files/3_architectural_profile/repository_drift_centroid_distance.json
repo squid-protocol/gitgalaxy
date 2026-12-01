@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 6.672,
       "go/core/mutex.go": 6.219,
       "go/core/proc.go": 7.857,
-      "go/core/server.go": 8.306,
+      "go/core/server.go": 8.279,
       "go/core/syscall_linux.go": 7.219,
       "go/core/value.go": 8.023
     },
@@ -1757,10 +1757,10 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 5.863,
-      "go/kubernetes/generic.go": 7.074,
+      "go/kubernetes/generic.go": 7.011,
       "go/kubernetes/kubelet.go": 6.428,
       "go/kubernetes/options.go": 5.644,
-      "go/kubernetes/proxier.go": 6.966,
+      "go/kubernetes/proxier.go": 6.965,
       "go/kubernetes/replica_set.go": 6.197,
       "go/kubernetes/scheduler.go": 7.029
     },

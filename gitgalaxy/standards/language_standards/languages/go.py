@@ -640,9 +640,9 @@ DEFINITION: dict[str, Any] = {
         # #9817: the `defer` statement opens a guaranteed-teardown region: one hit per defer, and `defer f.Close()` is
         # ONE site (the match takes the deferred Close/Stop/Cleanup with it). #9818: the builtins `close(ch)` and
         # `clear(m)`. #9811: a method DECLARED as Close/Stop/Cleanup is not a site (`func (c *Conn) Close()`).
-        # #2888 C5: Unlock/RUnlock are sync_locks' tokens (the release half of coordination)
+        # #2888 C5: Unlock/RUnlock are sync_locks' tokens, so `defer mu.Unlock()` is not a cleanup opener (the release half of coordination)
         "cleanup": re.compile(
-            r"\bdefer\b(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
+            r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
         ),

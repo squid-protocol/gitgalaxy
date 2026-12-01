@@ -1,5 +1,5 @@
 {
- "commit": "5e8afe9a3",
+ "commit": "1bf1b506b",
  "components": {
   "capabilities": {
    "groups": [
@@ -437,7 +437,7 @@
   },
   "crucibles": {
    "cics_crucible": {
-    "programs": 126,
+    "programs": 127,
     "ref": "v0.19.0 (d0e7ebe9)",
     "scenarios": 309
    },
@@ -1089,7 +1089,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-01T22:03:39Z",
+  "as_of": "2026-12-01T22:07:33Z",
   "core": {
    "closed": 267,
    "open": 14,

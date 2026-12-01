@@ -4897,7 +4897,7 @@
       "typescript/vscode/extHost.api.impl.ts": 11.38,
       "typescript/vscode/gulpfile.vscode.ts": 7.853,
       "typescript/vscode/instantiationService.ts": 7.452,
-      "typescript/vscode/ipc.ts": 6.624,
+      "typescript/vscode/ipc.ts": 6.523,
       "typescript/vscode/lifecycle.ts": 7.886,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 9.234

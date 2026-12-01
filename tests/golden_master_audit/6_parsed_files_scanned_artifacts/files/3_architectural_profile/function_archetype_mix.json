@@ -15475,13 +15475,14 @@
         "Stateful Encapsulated Methods": 7
       },
       "typescript/vscode/ipc.ts": {
+        "Annotated & Test Methods": 1,
         "Callbacks & Closures": 9,
         "Compute Cores": 14,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 12,
         "Generic / Templated Code": 27,
         "I/O & Config Routines": 3,
-        "Interface Declarations": 5,
+        "Interface Declarations": 4,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 9,
         "State Mutators": 2,

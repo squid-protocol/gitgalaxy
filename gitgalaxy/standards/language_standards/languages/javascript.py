@@ -409,7 +409,7 @@ DEFINITION: dict[str, Any] = {
         # safety's (C1). The `(?<!\.)\b(?:it|test)\s*\(` half is already
         # contract-shaped. (`\bcy\.` anchored so it can't match `transparency.`.)
         "test": re.compile(
-            r"\b(?:jest|mocha|vitest|beforeEach|afterEach)\b|\bcy\.|(?<!\.)\b(?:describe|it|test)\s*\(|\bexpect\s*\(|\bassert\s*\."
+            r"\b(?:jest|mocha|vitest|beforeEach|afterEach|beforeAll|afterAll)\b|\bcy\.|(?<!\.)\b(?:describe|it|test)(?:\.only)?\s*\(|\bexpect\s*\(|\bassert\s*\."
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

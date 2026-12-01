@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": "Encapsulated Accessors Files",
       "groovy/spock/SpecParser.java": "Encapsulated Accessors Files",
       "groovy/spock/SpecRewriter.java": "Encapsulated Accessors Files",
-      "groovy/spock/SpockTransform.java": "Large Core Modules (2)"
+      "groovy/spock/SpockTransform.java": "Large Core Modules (3)"
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": "Callbacks & Closures Files",

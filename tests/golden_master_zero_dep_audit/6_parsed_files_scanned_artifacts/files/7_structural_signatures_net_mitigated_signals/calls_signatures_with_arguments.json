@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 26,
       "groovy/spock/SpecParser.java": 19,
-      "groovy/spock/SpecRewriter.java": 64,
+      "groovy/spock/SpecRewriter.java": 59,
       "groovy/spock/SpockTransform.java": 5
     },
     "groovy/spock_core_groovy": {
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 12
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 57,
+      "java/springboot/AutoConfigurationImportSelector.java": 48,
       "java/springboot/Binder.java": 58,
       "java/springboot/JarLauncher.java": 3,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 16,
-      "java/springboot/ServletWebServerApplicationContext.java": 20,
-      "java/springboot/SpringApplication.java": 152,
-      "java/springboot/WebMvcAutoConfiguration.java": 78
+      "java/springboot/ServletWebServerApplicationContext.java": 19,
+      "java/springboot/SpringApplication.java": 147,
+      "java/springboot/WebMvcAutoConfiguration.java": 55
     },
     "javascript": {
       "javascript/SOURCES.md": 0

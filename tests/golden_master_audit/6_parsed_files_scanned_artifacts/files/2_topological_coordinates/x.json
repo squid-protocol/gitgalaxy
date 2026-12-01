@@ -23,14 +23,14 @@
       "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": -2945.39
     },
     "abap/abapGit": {
-      "abap/abapGit/package.devc.xml": -5865.07,
-      "abap/abapGit/zabapgit.prog.abap": -5788.44,
-      "abap/abapGit/zcl_abapgit_ajson.clas.abap": -5936.31,
-      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": -5550.77,
-      "abap/abapGit/zcl_abapgit_http_client.clas.abap": -6106.99,
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": -5598.81,
-      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": -5330.45,
-      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": -5214.9
+      "abap/abapGit/package.devc.xml": -10865.46,
+      "abap/abapGit/zabapgit.prog.abap": -10788.83,
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": -10936.7,
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": -10551.16,
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": -11107.38,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": -10599.2,
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": -10330.84,
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": -10215.29
     },
     "abap/abapgit_objects_core": {
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": 9253.95,
@@ -1555,7 +1555,7 @@
       "dockerfile/moby/test_targets/windows.Dockerfile": 13714.97
     },
     "elixir": {
-      "elixir/SOURCES.md": -6720.95
+      "elixir/SOURCES.md": -6721.27
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": -7903.46,
@@ -1820,9 +1820,9 @@
       "groovy/godot_android_gradle/java_settings.gradle": -1510.78
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": -8462.24,
-      "groovy/gradle/DefaultProject.java": -8212.86,
-      "groovy/gradle/DefaultTask.java": -8127.86
+      "groovy/gradle/DefaultPluginManager.java": -8463.13,
+      "groovy/gradle/DefaultProject.java": -8212.63,
+      "groovy/gradle/DefaultTask.java": -8127.67
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 387.88,
@@ -2008,7 +2008,7 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 2002.61
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": -11824.13,
+      "groovy/spock/DeepBlockRewriter.java": -11824.09,
       "groovy/spock/SpecParser.java": -11517.46,
       "groovy/spock/SpecRewriter.java": -11618.28,
       "groovy/spock/SpockTransform.java": -11358.21
@@ -2121,7 +2121,7 @@
       "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": 3150.96
     },
     "haskell": {
-      "haskell/SOURCES.md": 9093.65
+      "haskell/SOURCES.md": 9090.5
     },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": -4504.51,
@@ -2325,18 +2325,18 @@
       "html/polyglot_vscode/vscode_builtin.html": -9704.7
     },
     "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": -5239.05,
-      "html/revealjs_decks/auto-animate.html": -5616.04,
-      "html/revealjs_decks/barebones.html": -5795.74,
-      "html/revealjs_decks/demo.html": -5470.37,
-      "html/revealjs_decks/math.html": -5380.63
+      "html/revealjs_decks/500-slides.html": -5239.43,
+      "html/revealjs_decks/auto-animate.html": -5616.42,
+      "html/revealjs_decks/barebones.html": -5796.11,
+      "html/revealjs_decks/demo.html": -5470.75,
+      "html/revealjs_decks/math.html": -5381.01
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -11507.03,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -11300.96,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -11946.34,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -11512.57,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": -11709.0
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -11507.37,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -11301.3,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -11946.68,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -11512.91,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": -11709.34
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 11239.82,
@@ -2356,25 +2356,25 @@
       "java/SOURCES.md": 6745.91
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4784.52
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4784.64
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": -11581.13,
       "java/jenkins_cli/SetBuildDescriptionCommand.java": -11345.34
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": 8588.09,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8743.94
+      "java/selenium_grid_session_queue/NOTICE": 8791.37,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8945.36
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": -10317.45,
-      "java/springboot/Binder.java": -10914.43,
-      "java/springboot/JarLauncher.java": -10784.91,
-      "java/springboot/LICENSE.txt": -10929.08,
-      "java/springboot/OnClassCondition.java": -11154.62,
-      "java/springboot/ServletWebServerApplicationContext.java": -10139.09,
-      "java/springboot/SpringApplication.java": -10627.75,
-      "java/springboot/WebMvcAutoConfiguration.java": -10595.37
+      "java/springboot/AutoConfigurationImportSelector.java": -5317.13,
+      "java/springboot/Binder.java": -5914.47,
+      "java/springboot/JarLauncher.java": -5784.88,
+      "java/springboot/LICENSE.txt": -5929.13,
+      "java/springboot/OnClassCondition.java": -6155.73,
+      "java/springboot/ServletWebServerApplicationContext.java": -5138.58,
+      "java/springboot/SpringApplication.java": -5627.6,
+      "java/springboot/WebMvcAutoConfiguration.java": -5595.18
     },
     "javascript": {
       "javascript/SOURCES.md": -9652.7
@@ -2957,8 +2957,8 @@
       "m4/SOURCES.md": 3318.22
     },
     "m4/curl": {
-      "m4/curl/COPYING": -6524.97,
-      "m4/curl/configure.ac": -6283.43
+      "m4/curl/COPYING": -6525.28,
+      "m4/curl/configure.ac": -6283.74
     },
     "m4/curl/m4": {
       "m4/curl/m4/curl-confopts.m4": -2070.43,
@@ -4041,8 +4041,8 @@
       "ruby/rails/routing.rb": 7749.1
     },
     "ruby/rails_http_token_auth": {
-      "ruby/rails_http_token_auth/MIT-LICENSE": 8770.33,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 9014.13
+      "ruby/rails_http_token_auth/MIT-LICENSE": 8567.14,
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 8810.94
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 2923.68,
@@ -4560,7 +4560,7 @@
       "sql/sqlite/dotcmd01.sql": 8017.17
     },
     "sql/sqlmap_postgresql": {
-      "sql/sqlmap_postgresql/dns_request.sql": -8819.89
+      "sql/sqlmap_postgresql/dns_request.sql": -8819.33
     },
     "sqlite": {
       "sqlite/SOURCES.md": -8846.23
@@ -4745,7 +4745,7 @@
       "tabular/csv_erp/test.translation.import.model1-translated.csv": 287.86
     },
     "tabular/devsecops_payloads": {
-      "tabular/devsecops_payloads/weaponized_export.csv": -5942.69
+      "tabular/devsecops_payloads/weaponized_export.csv": -5943.08
     },
     "tabular/tsv_genomics": {
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -12655.07
@@ -5002,7 +5002,7 @@
       "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": 3248.95
     },
     "yaml/ansible/yaml_parsing": {
-      "yaml/ansible/yaml_parsing/playbook.yml": -11923.38
+      "yaml/ansible/yaml_parsing/playbook.yml": -11923.71
     },
     "yaml/ansible/yaml_parsing/tasks": {
       "yaml/ansible/yaml_parsing/tasks/main.yml": -742.07,
@@ -5054,7 +5054,7 @@
       "yaml/vscode_workflows/telemetry.yml": 6576.07
     },
     "zig": {
-      "zig/SOURCES.md": 4642.12
+      "zig/SOURCES.md": 4642.5
     },
     "zig/bun": {
       "zig/bun/LICENSE.md": -7872.35,

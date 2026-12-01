@@ -2367,7 +2367,7 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 1,
+      "java/springboot/AutoConfigurationImportSelector.java": 0,
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,

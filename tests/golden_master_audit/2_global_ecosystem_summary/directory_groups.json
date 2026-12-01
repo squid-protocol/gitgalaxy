@@ -2554,20 +2554,20 @@
       "avg_exposures": {
         "api_exposure": 10.33,
         "churn": 0.0,
-        "cognitive_load": 20.16,
-        "concurrency": 16.71,
+        "cognitive_load": 30.93,
+        "concurrency": 38.79,
         "dead_code": 1.76,
         "documentation": 98.74,
-        "safety_score": 57.57,
+        "safety_score": 57.42,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 58.62,
+        "state_flux": 58.1,
         "tech_debt": 82.0,
         "verification": 80.0
       },
       "file_count": 3,
-      "total_mass": 1061.08
+      "total_mass": 1076.08
     },
     "groovy/gradle_buildlogic_groovy": {
       "avg_exposures": {
@@ -2706,20 +2706,20 @@
       "avg_exposures": {
         "api_exposure": 2.99,
         "churn": 0.0,
-        "cognitive_load": 39.87,
+        "cognitive_load": 36.1,
         "concurrency": 0.0,
         "dead_code": 1.3,
         "documentation": 92.86,
-        "safety_score": 62.08,
+        "safety_score": 61.68,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 74.91,
+        "state_flux": 74.9,
         "tech_debt": 42.55,
         "verification": 60.61
       },
       "file_count": 4,
-      "total_mass": 810.52
+      "total_mass": 809.52
     },
     "groovy/spock_core_groovy": {
       "avg_exposures": {
@@ -3390,7 +3390,7 @@
       "avg_exposures": {
         "api_exposure": 9.23,
         "churn": 0.0,
-        "cognitive_load": 19.59,
+        "cognitive_load": 20.06,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
@@ -3403,7 +3403,7 @@
         "verification": 80.0
       },
       "file_count": 1,
-      "total_mass": 365.62
+      "total_mass": 375.32
     },
     "java/jenkins_cli": {
       "avg_exposures": {
@@ -3428,8 +3428,8 @@
       "avg_exposures": {
         "api_exposure": 3.38,
         "churn": 0.0,
-        "cognitive_load": 31.14,
-        "concurrency": 49.83,
+        "cognitive_load": 9.98,
+        "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
         "safety_score": 26.78,
@@ -3441,26 +3441,26 @@
         "verification": 1.19
       },
       "file_count": 2,
-      "total_mass": 81.14
+      "total_mass": 63.14
     },
     "java/springboot": {
       "avg_exposures": {
         "api_exposure": 4.16,
         "churn": 0.0,
-        "cognitive_load": 13.22,
-        "concurrency": 0.0,
+        "cognitive_load": 13.36,
+        "concurrency": 10.9,
         "dead_code": 0.0,
         "documentation": 59.57,
-        "safety_score": 48.81,
+        "safety_score": 49.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 55.97,
+        "state_flux": 55.25,
         "tech_debt": 55.1,
         "verification": 50.59
       },
       "file_count": 8,
-      "total_mass": 1614.74
+      "total_mass": 1637.74
     },
     "javascript": {
       "avg_exposures": {

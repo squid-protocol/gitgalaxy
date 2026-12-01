@@ -1549,10 +1549,10 @@
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 5.299
     },
     "dockerfile/moby/test_targets": {
-      "dockerfile/moby/test_targets/daemon.Dockerfile": 7.355,
-      "dockerfile/moby/test_targets/generate-files.Dockerfile": 6.466,
-      "dockerfile/moby/test_targets/syscall.Dockerfile": 8.555,
-      "dockerfile/moby/test_targets/windows.Dockerfile": 5.731
+      "dockerfile/moby/test_targets/daemon.Dockerfile": 7.348,
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": 6.524,
+      "dockerfile/moby/test_targets/syscall.Dockerfile": 8.736,
+      "dockerfile/moby/test_targets/windows.Dockerfile": 5.753
     },
     "elixir": {
       "elixir/SOURCES.md": 0.0
@@ -1820,9 +1820,9 @@
       "groovy/godot_android_gradle/java_settings.gradle": 2.944
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 6.146,
-      "groovy/gradle/DefaultProject.java": 7.089,
-      "groovy/gradle/DefaultTask.java": 6.537
+      "groovy/gradle/DefaultPluginManager.java": 6.18,
+      "groovy/gradle/DefaultProject.java": 7.063,
+      "groovy/gradle/DefaultTask.java": 6.517
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.971,
@@ -2008,10 +2008,10 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 3.549
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 7.675,
-      "groovy/spock/SpecParser.java": 7.238,
-      "groovy/spock/SpecRewriter.java": 6.911,
-      "groovy/spock/SpockTransform.java": 6.35
+      "groovy/spock/DeepBlockRewriter.java": 7.721,
+      "groovy/spock/SpecParser.java": 7.117,
+      "groovy/spock/SpecRewriter.java": 6.89,
+      "groovy/spock/SpockTransform.java": 6.778
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 7.948,
@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 6.656
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 6.911
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -2364,17 +2364,17 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0.0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.611
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.494
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 5.831,
-      "java/springboot/Binder.java": 7.291,
+      "java/springboot/AutoConfigurationImportSelector.java": 5.82,
+      "java/springboot/Binder.java": 7.046,
       "java/springboot/JarLauncher.java": 5.506,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 6.432,
-      "java/springboot/ServletWebServerApplicationContext.java": 7.428,
-      "java/springboot/SpringApplication.java": 5.842,
-      "java/springboot/WebMvcAutoConfiguration.java": 6.303
+      "java/springboot/OnClassCondition.java": 6.381,
+      "java/springboot/ServletWebServerApplicationContext.java": 7.277,
+      "java/springboot/SpringApplication.java": 5.745,
+      "java/springboot/WebMvcAutoConfiguration.java": 6.279
     },
     "javascript": {
       "javascript/SOURCES.md": 0.0

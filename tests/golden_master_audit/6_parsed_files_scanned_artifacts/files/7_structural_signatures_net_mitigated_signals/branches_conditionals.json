@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 9
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 16
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0,

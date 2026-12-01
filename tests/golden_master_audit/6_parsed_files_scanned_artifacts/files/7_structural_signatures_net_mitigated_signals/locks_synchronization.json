@@ -2008,9 +2008,9 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 0
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 0,
+      "groovy/spock/DeepBlockRewriter.java": 4,
       "groovy/spock/SpecParser.java": 0,
-      "groovy/spock/SpecRewriter.java": 0,
+      "groovy/spock/SpecRewriter.java": 2,
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
@@ -2371,10 +2371,10 @@
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 0,
+      "java/springboot/OnClassCondition.java": 3,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
-      "java/springboot/SpringApplication.java": 3,
-      "java/springboot/WebMvcAutoConfiguration.java": 0
+      "java/springboot/SpringApplication.java": 0,
+      "java/springboot/WebMvcAutoConfiguration.java": 7
     },
     "javascript": {
       "javascript/SOURCES.md": 0

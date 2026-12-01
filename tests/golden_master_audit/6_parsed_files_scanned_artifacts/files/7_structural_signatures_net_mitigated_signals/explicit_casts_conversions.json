@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 0,
-      "groovy/gradle/DefaultProject.java": 8,
+      "groovy/gradle/DefaultProject.java": 6,
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2368,10 +2368,10 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 2,
-      "java/springboot/Binder.java": 2,
+      "java/springboot/Binder.java": 1,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 2,
+      "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
       "java/springboot/SpringApplication.java": 6,
       "java/springboot/WebMvcAutoConfiguration.java": 1

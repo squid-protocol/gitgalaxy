@@ -104,7 +104,8 @@
       "go/kubernetes/scheduler.go": "1 instances"
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultProject.java": "2 instances"
+      "groovy/gradle/DefaultPluginManager.java": "5 instances",
+      "groovy/gradle/DefaultProject.java": "1 instances"
     },
     "groovy/gradle_sample_task_classes": {
       "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": "1 instances"
@@ -122,8 +123,9 @@
       "html/vscode_webviews/github_auth_media_index.html": "1 instances",
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": "4 instances"
     },
-    "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "2 instances"
+    "java/springboot": {
+      "java/springboot/OnClassCondition.java": "1 instances",
+      "java/springboot/SpringApplication.java": "3 instances"
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": "2 instances",

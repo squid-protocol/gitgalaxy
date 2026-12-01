@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": "file_cluster_12",
       "groovy/spock/SpecParser.java": "file_cluster_12",
       "groovy/spock/SpecRewriter.java": "file_cluster_5",
-      "groovy/spock/SpockTransform.java": "file_cluster_5"
+      "groovy/spock/SpockTransform.java": "file_cluster_12"
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": "file_cluster_10",

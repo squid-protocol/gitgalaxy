@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 1,
-      "groovy/gradle/DefaultProject.java": 2,
+      "groovy/gradle/DefaultProject.java": 1,
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {

@@ -1821,8 +1821,8 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 26,
-      "groovy/gradle/DefaultProject.java": 266,
-      "groovy/gradle/DefaultTask.java": 62
+      "groovy/gradle/DefaultProject.java": 262,
+      "groovy/gradle/DefaultTask.java": 60
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1,
@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 8,
       "groovy/spock/SpecParser.java": 5,
-      "groovy/spock/SpecRewriter.java": 18,
+      "groovy/spock/SpecRewriter.java": 16,
       "groovy/spock/SpockTransform.java": 3
     },
     "groovy/spock_core_groovy": {
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 9
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 29,
-      "java/springboot/Binder.java": 52,
+      "java/springboot/AutoConfigurationImportSelector.java": 22,
+      "java/springboot/Binder.java": 20,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 30,
-      "java/springboot/ServletWebServerApplicationContext.java": 18,
-      "java/springboot/SpringApplication.java": 53,
-      "java/springboot/WebMvcAutoConfiguration.java": 89
+      "java/springboot/OnClassCondition.java": 11,
+      "java/springboot/ServletWebServerApplicationContext.java": 10,
+      "java/springboot/SpringApplication.java": 19,
+      "java/springboot/WebMvcAutoConfiguration.java": 78
     },
     "javascript": {
       "javascript/SOURCES.md": 0

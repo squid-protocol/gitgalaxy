@@ -4,10 +4,8 @@ Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 Covers all 28/28 code-stream keyword families defined in html.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
-Known engine leaks locked with strict xfail:
-- https://github.com/squid-protocol/gitgalaxy/issues/9556: `html.macros`
-  matches `<!--#include ... -->` SSI directives, which Prism.split_streams()
-  strips into `comment_stream` before StructuralExtractor runs on `code_stream`.
+`macros` (#9556): an SSI directive is an HTML comment, so it is counted on the raw text
+(`raw_directive_rules`). It has its own tests below, not the generic comment-form ones.
 """
 
 from __future__ import annotations
@@ -99,13 +97,24 @@ def test_html_multiline_comment_with_script_tag():
     assert _hits("debug_prints", "<!--\n<script>console.log(1);</script>\n-->\n") == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9556",
-)
 def test_html_macros_ssi_directive_positive_control():
-    """Req C: `<!--#include ... -->` is stripped into comment_stream by Prism."""
-    assert _hits("macros", HTML_FAMILIES["macros"] + "\n") >= 1
+    """Req C: `<!--#include ... -->` is counted on the raw text (#9556)."""
+    assert _hits("macros", HTML_FAMILIES["macros"] + "\n") == 1
+    assert _hits("macros", '<!--#include virtual="/a" -->\n<!--#echo var="X" -->\n<!--#if expr="1" -->\n') == 3
+    assert _hits("macros", "<!--#INCLUDE virtual='/a' -->\n") == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "<!-- regular comment -->\n",
+        "<!--#includes virtual='/a' -->\n",
+        "<!--#unknown -->\n",
+        "<p>#include</p>\n",
+    ],
+)
+def test_html_macros_non_ssi_is_not_counted(src: str):
+    assert _hits("macros", src) == 0
 
 
 @pytest.mark.parametrize(

@@ -6199,13 +6199,14 @@
       },
       "groovy/gradle/DefaultProject.java": {
         "Annotated & Test Methods": 155,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 18,
         "Generic / Templated Code": 35,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
         "State Mutators": 1,
-        "Type Conversions": 6
+        "Type Conversions": 5
       },
       "groovy/gradle/DefaultTask.java": {
         "Annotated & Test Methods": 41,
@@ -6655,8 +6656,7 @@
       },
       "groovy/spock/SpockTransform.java": {
         "Annotated & Test Methods": 1,
-        "Defensive Guards": 1,
-        "Generic / Templated Code": 1,
+        "Defensive Guards": 2,
         "Interface Declarations": 1,
         "Parameter Forwarders": 1
       }
@@ -7520,8 +7520,7 @@
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 7,
         "State Mutators": 2,
-        "Stateful Encapsulated Methods": 1,
-        "Type Conversions": 1
+        "Stateful Encapsulated Methods": 2
       }
     },
     "java/jenkins_cli": {
@@ -7543,22 +7542,21 @@
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": {
         "Annotated & Test Methods": 10,
-        "Defensive Guards": 1,
-        "Encapsulated Accessors": 19,
+        "Encapsulated Accessors": 20,
         "Generic / Templated Code": 7,
         "State Mutators": 1,
-        "Stateful Encapsulated Methods": 8,
-        "Type Conversions": 1
+        "Stateful Encapsulated Methods": 7,
+        "Type Conversions": 2
       },
       "java/springboot/Binder.java": {
         "Annotated & Test Methods": 4,
-        "Encapsulated Accessors": 8,
+        "Encapsulated Accessors": 7,
         "Generic / Templated Code": 18,
         "Interface Declarations": 5,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 2,
         "State Mutators": 1,
-        "Stateful Encapsulated Methods": 12
+        "Stateful Encapsulated Methods": 13
       },
       "java/springboot/JarLauncher.java": {
         "Encapsulated Accessors": 1,
@@ -7576,21 +7574,21 @@
         "Annotated & Test Methods": 5,
         "Callbacks & Closures": 1,
         "Defensive Guards": 1,
-        "Encapsulated Accessors": 6,
+        "Encapsulated Accessors": 7,
         "State Mutators": 3,
-        "Stateful Encapsulated Methods": 2
+        "Stateful Encapsulated Methods": 1
       },
       "java/springboot/SpringApplication.java": {
-        "Annotated & Test Methods": 15,
+        "Annotated & Test Methods": 7,
         "Callbacks & Closures": 2,
-        "Defensive Guards": 8,
-        "Encapsulated Accessors": 37,
-        "Generic / Templated Code": 23,
-        "Interface Declarations": 6,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 38,
+        "Generic / Templated Code": 24,
+        "Interface Declarations": 12,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 15,
-        "State Mutators": 4,
-        "Stateful Encapsulated Methods": 22,
+        "Parameter Forwarders": 20,
+        "State Mutators": 5,
+        "Stateful Encapsulated Methods": 21,
         "Type Conversions": 2
       },
       "java/springboot/WebMvcAutoConfiguration.java": {

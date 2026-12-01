@@ -738,6 +738,15 @@ _TIME = "ti" + "me"
         "x = monotonic()",
         "x = process_time()",
         "x = time_ns()",
+        "a = datetime(2024, 1, 1)",
+        "b = date(2020, 1, 2)",
+        "b = date (2020, 1, 2)",
+        "b = datetime.date(2020, 1, 2)",
+        "b = datetime.time(1)",
+        "b = datetime.timezone(delta)",
+        "b = datetime.combine(d, t)",
+        "b = date.fromisoformat(s)",
+        "b = date.fromordinal(7)",
     ],
 )
 def test_python_time_date_logic_matches_clocks(code):
@@ -755,6 +764,12 @@ def test_python_time_date_logic_matches_clocks(code):
         "time_ns_label = 'x'",
         "x = sometime.perf_counters",
         "strftime_fmt = '%Y'",
+        "def date(x):",
+        "class datetime(Base):",
+        "x = dt.date()",
+        "x = mydate(1)",
+        "x = candidate(2)",
+        "date = 3",
     ],
 )
 def test_python_time_date_logic_ignores_non_clock_names(code):

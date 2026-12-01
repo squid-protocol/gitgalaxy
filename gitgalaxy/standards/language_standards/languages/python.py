@@ -641,6 +641,11 @@ DEFINITION: dict[str, Any] = {
             r"|(?:perf_counter|monotonic|process_time)(?:_ns)?(?=[ \t]*\()|time_ns(?=[ \t]*\())\b"
             r"|\.(?:strftime|strptime|isoformat|now|utcnow|today)[ \t]*\("
             r"|\b(?:gmtime|localtime|mktime)(?=[ \t]*\()"
+            # #9611: bare date/datetime constructors (not `.date()` methods or defs) and
+            # the datetime.date/time/timezone/combine and date.from* constructors.
+            r"|(?<![\w.])(?<!def )(?<!class )(?:datetime|date)(?=[ \t]*\()"
+            r"|\bdatetime\.(?:date|time|timezone|combine)(?=[ \t]*\()"
+            r"|\bdate\.(?:fromisoformat|fromordinal|fromtimestamp|today)\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg

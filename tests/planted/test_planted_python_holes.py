@@ -38,12 +38,8 @@ XFAIL: dict[tuple[str, str], str] = {
     ("state_mutation", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("reflection_metaprogramming", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
     ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
-    ("events", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
-    ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
-    ("events", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
-    ("events", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
     ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9602",
     ("listeners", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9604",
     ("listeners", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
@@ -67,10 +63,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("safety_bypasses", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("safety_bypasses", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9608",
     ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    (
-        "events",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9601; https://github.com/squid-protocol/gitgalaxy/issues/9603",
     ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
     ("safety_bypasses", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
 }

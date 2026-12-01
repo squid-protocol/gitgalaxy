@@ -378,7 +378,7 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
         # Event sinks waiting for state broadcast.
-        "listeners": re.compile(r"\bhx-trigger|v-on:|@[a-z]+=|addEventListener|on[a-z]+=", re.I),
+        "listeners": re.compile(r"\b(?:hx-trigger|v-on:|addEventListener)\b|@[a-z]+=|\bon[a-z]+=", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(?:data-skip|data-ignore|mock-data|test-skip)\b", re.I),
     },

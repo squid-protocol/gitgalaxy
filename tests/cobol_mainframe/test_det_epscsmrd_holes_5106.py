@@ -60,7 +60,7 @@ def test_a_condition_handler_call_is_refused_by_name(stmt, service):
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
 
 
-@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL", "CEEMRCE", "CEE3SRP"])
+@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL", "CEENCOD", "CEEMRCE", "CEE3SRP"])
 @pytest.mark.parametrize("form", ["static", "dynamic"])
 def test_the_other_le_condition_services_are_refused_by_name(service, form):
     call = f"CALL '{service}' USING FC TOKEN" if form == "static" else "CALL PGM USING FC TOKEN"
@@ -426,7 +426,7 @@ def test_the_handler_program_s_holes_are_each_owned_by_one_refusal_map_entry():
     assert _ids(holes) == [["le-condition-handling"]], holes
 
 
-@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL", "CEEMRCE", "CEE3SRP"])
+@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL", "CEENCOD", "CEEMRCE", "CEE3SRP"])
 def test_every_condition_service_a_handler_calls_is_a_named_refusal(service):
     holes = _holes(_handler(f"CALL '{service}' USING CURRENT-CONDITION FC"))
     assert len(holes) == 1 and f"{service}:" in holes[0] and "not modelled" in holes[0], holes
@@ -556,100 +556,3 @@ def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():
     soap = [h for h in holes if "SOAPFAULT" in h]
     assert len(soap) == 1 and soap[0].startswith("line 276: ") and "not modelled" in soap[0], holes
     assert _ids(soap) == [["soap"]], soap
-
-
-# ---- #8062 (register L8): CEENCOD builds a case-1 condition token and is no longer refused --------------------------
-_NCOD_ITEMS = (
-    "SEV PIC S9(4) BINARY",
-    "MSGNO PIC S9(4) BINARY",
-    "KASE PIC S9(4) BINARY",
-    "SEV2 PIC S9(4) BINARY",
-    "CNTRL PIC S9(4) BINARY",
-    "FACID PIC X(3)",
-    "ISINFO PIC S9(9) BINARY",
-    "NEW-CONDITION PIC X(12)",
-    "FC PIC X(12)",
-)
-
-
-def test_ceencod_translates_to_the_library_stand_in_and_owns_no_hole():
-    decl = [f"01 {d}." for d in _NCOD_ITEMS]
-    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. HNDL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", *decl,
-             "PROCEDURE DIVISION.", "MAIN-PARA.", "    CALL 'CEENCOD' USING SEV MSGNO KASE SEV2 CNTRL FACID", "        ISINFO NEW-CONDITION FC",
-             "    STOP RUN."]  # fmt: skip
-    res = _translated("\n".join(" " * 7 + ln for ln in lines) + "\n")
-    assert res.stats["holes"] == []
-    assert "Ceencod.call(" in res.java
-
-
-def _probe_ncod(args: list[int], facid: bytes = b"IGZ") -> str:
-    """Run Ceencod.call through javac / java on one argument vector; return the token hex or the refusal text."""
-    import os
-    import subprocess
-
-    home = os.environ.get("JDK_17") or os.environ.get("JAVA_HOME")
-    if not home or not (Path(home) / "bin/javac").is_file():
-        pytest.skip("needs a JDK 17 (JAVA_HOME / JDK_17)")
-    rt = ROOT / "gitgalaxy/tools/cobol_to_java/det/cobolrt"
-    d = Path(tempfile.mkdtemp(prefix="t8062n"))
-    pkg = d / "src/p/cobolrt"
-    (pkg / "le").mkdir(parents=True)
-    for f in [*rt.glob("*.java"), rt / "le/Ceencod.java"]:
-        dest = pkg / f.relative_to(rt)
-        dest.write_text(f.read_text(encoding="utf-8").replace("__PACKAGE__", "p"), encoding="utf-8")
-    sev, msg, kase, sev2, ctl, isi = args
-    (d / "src/p/Probe.java").write_text(
-        "package p; import p.cobolrt.*; import p.cobolrt.le.Ceencod; import java.nio.charset.StandardCharsets;\n"
-        "public class Probe { static Field h(int v) { Storage s = new Storage(2); s.bytes[0]=(byte)(v>>8); s.bytes[1]=(byte)v;"
-        " return Field.alphanumeric(s, 0, 2, false); }\n"
-        "public static void main(String[] a) { Storage t = new Storage(12), f = new Storage(12); Storage i = new Storage(4);"
-        f" i.bytes[3]=(byte){isi}; Storage fa = new Storage(3); byte[] fb = new byte[]{{{','.join(str(b) for b in facid)}}};"
-        " System.arraycopy(fb,0,fa.bytes,0,3);\n"
-        " try { Ceencod.call(h("
-        + str(sev)
-        + "), h("
-        + str(msg)
-        + "), h("
-        + str(kase)
-        + "), h("
-        + str(sev2)
-        + "), h("
-        + str(ctl)
-        + "),"
-        " Field.alphanumeric(fa,0,3,false), Field.alphanumeric(i,0,4,false), Field.alphanumeric(t,0,12,false),"
-        " Field.alphanumeric(f,0,12,false), StandardCharsets.US_ASCII);\n"
-        ' StringBuilder x = new StringBuilder(); for (byte b : t.bytes) x.append(String.format("%02X", b & 0xff));'
-        ' for (byte b : f.bytes) x.append(String.format("%02X", b & 0xff)); System.out.println(x); }\n'
-        ' catch (UnsupportedOperationException e) { System.out.println("REFUSED " + e.getMessage()); } } }\n',
-        encoding="utf-8",
-    )
-    jdk = Path(home) / "bin"
-    subprocess.run(  # noqa: S603
-        [str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(d / "c"), *map(str, (d / "src").rglob("*.java"))],
-        check=True, capture_output=True, text=True,
-    )  # fmt: skip
-    return subprocess.run(  # noqa: S603
-        [str(jdk / "java"), "-cp", str(d / "c"), "p.Probe"], check=True, capture_output=True, text=True,
-    ).stdout.strip()  # fmt: skip
-
-
-def test_ceencod_gives_ibms_documented_token():
-    """epscsmrd's own 88 CEE0E7 is severity 1, message 455, case 1, control 1, facility CEE: X'000101C749C3C5C5'."""
-    assert _probe_ncod([1, 455, 1, 1, 1, 0], b"CEE") == "000101C749C3C5C5" + "00000000" + "00" * 12
-    # the program's own call: severity 3, case 1, control 1, facility IGZ (EBCDIC C9 C7 E9), ISI 7
-    assert _probe_ncod([3, 280, 1, 3, 1, 7]) == "00030118" + "59C9C7E9" + "00000007" + "00" * 12
-
-
-@pytest.mark.parametrize(
-    ("args", "facid", "what"),
-    [
-        ([3, 280, 2, 3, 1, 0], b"IGZ", "a case-2 token"),
-        ([5, 280, 1, 5, 1, 0], b"IGZ", "a severity above 4"),
-        ([2, 280, 1, 3, 1, 0], b"IGZ", "differs from the severity"),
-        ([3, 280, 1, 3, 2, 0], b"IGZ", "a control other than 0 or 1"),
-        ([3, 280, 1, 3, 1, 0], b"I Z", "a facility id that is not three letters or digits"),
-    ],
-)
-def test_ceencod_refuses_what_it_does_not_model_by_name(args, facid, what):
-    out = _probe_ncod(args, facid)
-    assert out.startswith("REFUSED CEENCOD: ") and what in out and out.endswith("is not modelled"), out

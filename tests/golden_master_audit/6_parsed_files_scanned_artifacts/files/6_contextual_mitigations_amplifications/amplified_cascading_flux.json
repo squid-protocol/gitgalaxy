@@ -480,11 +480,11 @@
       "cobol/zopeneditor-sample/SAM2.cbl": "32 instances"
     },
     "cpp/NVDA": {
-      "cpp/NVDA/__init__.py": "409 instances",
-      "cpp/NVDA/braille.py": "532 instances",
+      "cpp/NVDA/__init__.py": "412 instances",
+      "cpp/NVDA/braille.py": "557 instances",
       "cpp/NVDA/core.py": "58 instances",
       "cpp/NVDA/ensureuv.ps1": "8 instances",
-      "cpp/NVDA/espeak.py": "54 instances",
+      "cpp/NVDA/espeak.py": "57 instances",
       "cpp/NVDA/inProcess.cpp": "12 instances",
       "cpp/NVDA/storage.cpp": "197 instances"
     },
@@ -653,17 +653,17 @@
       "elixir/phoenix_framework/config.ex": "1 instances"
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": "91 instances",
-      "embedded_python/meow_turtle/app.py": "231 instances",
+      "embedded_python/meow_turtle/actuators.py": "93 instances",
+      "embedded_python/meow_turtle/app.py": "237 instances",
       "embedded_python/meow_turtle/bldc_driver.py": "14 instances",
-      "embedded_python/meow_turtle/boot.py": "34 instances",
+      "embedded_python/meow_turtle/boot.py": "37 instances",
       "embedded_python/meow_turtle/diagnostics.py": "10 instances",
       "embedded_python/meow_turtle/logging.py": "5 instances",
-      "embedded_python/meow_turtle/meowprotocol.py": "25 instances",
+      "embedded_python/meow_turtle/meowprotocol.py": "28 instances",
       "embedded_python/meow_turtle/mpu6050.py": "6 instances",
-      "embedded_python/meow_turtle/ota.py": "16 instances",
-      "embedded_python/meow_turtle/sensors.py": "74 instances",
-      "embedded_python/meow_turtle/tester.py": "12 instances",
+      "embedded_python/meow_turtle/ota.py": "17 instances",
+      "embedded_python/meow_turtle/sensors.py": "78 instances",
+      "embedded_python/meow_turtle/tester.py": "13 instances",
       "embedded_python/meow_turtle/tsl2591.py": "8 instances",
       "embedded_python/meow_turtle/vibration_driver.py": "13 instances"
     },
@@ -689,7 +689,7 @@
     },
     "fortran/wrf": {
       "fortran/wrf/cleanCMake.sh": "11 instances",
-      "fortran/wrf/configure_reader.py": "88 instances",
+      "fortran/wrf/configure_reader.py": "90 instances",
       "fortran/wrf/gen_be_wrapper.ksh": "3 instances",
       "fortran/wrf/module_configure.F": "59 instances",
       "fortran/wrf/module_domain.F": "330 instances",
@@ -1381,9 +1381,9 @@
       "powershell/runtime/processrc.ps1": "21 instances"
     },
     "python/airflow": {
-      "python/airflow/dag.py": "50 instances",
-      "python/airflow/s3.py": "165 instances",
-      "python/airflow/scheduler_job_runner.py": "200 instances"
+      "python/airflow/dag.py": "51 instances",
+      "python/airflow/s3.py": "167 instances",
+      "python/airflow/scheduler_job_runner.py": "207 instances"
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "2 instances",
@@ -1391,27 +1391,27 @@
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "4 instances"
     },
     "python/cython": {
-      "python/cython/MemoryView.pyx": "171 instances",
-      "python/cython/Nodes.py": "1430 instances"
+      "python/cython/MemoryView.pyx": "189 instances",
+      "python/cython/Nodes.py": "1455 instances"
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": "17 instances",
       "python/fastapi/fastapi/cli.py": "2 instances",
-      "python/fastapi/fastapi/encoders.py": "12 instances",
+      "python/fastapi/fastapi/encoders.py": "15 instances",
       "python/fastapi/fastapi/exception_handlers.py": "1 instances",
-      "python/fastapi/fastapi/exceptions.py": "2 instances",
+      "python/fastapi/fastapi/exceptions.py": "5 instances",
       "python/fastapi/fastapi/params.py": "18 instances",
       "python/fastapi/fastapi/routing.py": "139 instances",
       "python/fastapi/fastapi/sse.py": "8 instances",
       "python/fastapi/fastapi/utils.py": "4 instances"
     },
     "python/fastapi/tests": {
-      "python/fastapi/tests/test_custom_middleware_exception.py": "5 instances",
+      "python/fastapi/tests/test_custom_middleware_exception.py": "6 instances",
       "python/fastapi/tests/test_custom_route_class.py": "2 instances",
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": "2 instances",
       "python/fastapi/tests/test_dependency_wrapped.py": "1 instances",
       "python/fastapi/tests/test_generate_unique_id_function.py": "1 instances",
-      "python/fastapi/tests/test_include_router_defaults_overrides.py": "14 instances",
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": "26 instances",
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "2 instances",
       "python/fastapi/tests/test_openapi_cache_root_path.py": "16 instances",
       "python/fastapi/tests/test_operations_signatures.py": "5 instances",
@@ -1429,7 +1429,7 @@
       "python/fastapi/tests/test_sse.py": "15 instances",
       "python/fastapi/tests/test_starlette_exception.py": "3 instances",
       "python/fastapi/tests/test_stream_bare_type.py": "2 instances",
-      "python/fastapi/tests/test_stream_cancellation.py": "5 instances",
+      "python/fastapi/tests/test_stream_cancellation.py": "7 instances",
       "python/fastapi/tests/test_typing_python39.py": "1 instances",
       "python/fastapi/tests/utils.py": "1 instances"
     },
@@ -1451,18 +1451,18 @@
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": "6 instances"
     },
     "python/numpy": {
-      "python/numpy/_linalg.py": "197 instances",
+      "python/numpy/_linalg.py": "206 instances",
       "python/numpy/cfuncs.py": "35 instances",
-      "python/numpy/core.py": "786 instances",
-      "python/numpy/crackfortran.py": "993 instances",
+      "python/numpy/core.py": "810 instances",
+      "python/numpy/crackfortran.py": "1005 instances",
       "python/numpy/func2subr.py": "83 instances",
-      "python/numpy/genapi.py": "103 instances",
+      "python/numpy/genapi.py": "109 instances",
       "python/numpy/generate_numpy_api.py": "22 instances",
       "python/numpy/generate_ufunc_api.py": "15 instances",
-      "python/numpy/generate_umath.py": "105 instances",
+      "python/numpy/generate_umath.py": "106 instances",
       "python/numpy/generate_umath_doc.py": "2 instances",
       "python/numpy/lapack_litemodule.c": "3 instances",
-      "python/numpy/symbolic.py": "230 instances",
+      "python/numpy/symbolic.py": "251 instances",
       "python/numpy/testutils.py": "18 instances",
       "python/numpy/ufunc_docstrings.py": "4 instances",
       "python/numpy/verify_c_api_version.py": "1 instances"
@@ -1475,15 +1475,15 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "13 instances"
     },
     "python/twisted": {
-      "python/twisted/defer.py": "117 instances",
-      "python/twisted/http.py": "238 instances",
-      "python/twisted/reflect.py": "35 instances",
-      "python/twisted/transport.py": "124 instances"
+      "python/twisted/defer.py": "125 instances",
+      "python/twisted/http.py": "247 instances",
+      "python/twisted/reflect.py": "36 instances",
+      "python/twisted/transport.py": "126 instances"
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": "3 instances",
-      "python/wtfpython/mixed_tabs_and_spaces.py": "1 instances",
-      "python/wtfpython/notebook_generator.py": "75 instances",
+      "python/wtfpython/mixed_tabs_and_spaces.py": "2 instances",
+      "python/wtfpython/notebook_generator.py": "80 instances",
       "python/wtfpython/noxfile.py": "1 instances"
     },
     "r/dplyr_package": {

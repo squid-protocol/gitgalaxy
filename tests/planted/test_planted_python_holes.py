@@ -31,11 +31,7 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("state_mutation", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
-    ("state_mutation", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
-    # #9598 stopped counting `self.value == by`, which had hidden the uncounted `self.value += by` (5 by accident)
-    ("state_mutation", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     ("reflection_metaprogramming", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
     ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
     ("events", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",

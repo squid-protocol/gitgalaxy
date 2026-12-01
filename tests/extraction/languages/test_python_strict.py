@@ -1047,3 +1047,45 @@ def test_python_debug_prints_pprint_lookahead_is_linear_9586():
     rule = PY_RULES["debug_prints"]
     for payload in ("pprint(" + "(," * 20000, "traceback.print_exc(" + "a," * 50000 + "x", "pprint(a, " * 3000):
         assert_cpu_below(lambda p=payload: rule.search(p), 1.0, what="pprint lookahead")
+
+
+# #9596: augmented assignment rewrites existing state, so every operator on every lvalue form counts once.
+_AUG_OPS = ["+=", "-=", "*=", "/=", "//=", "%=", "**=", "@=", "&=", "|=", "^=", "<<=", ">>="]
+_AUG_LVALUES = ["total", "self.n", "d['n']", "a.b[c].d", "obj.items[i + 1]"]
+
+
+@pytest.mark.parametrize("lvalue", _AUG_LVALUES)
+@pytest.mark.parametrize("op", _AUG_OPS)
+def test_python_state_mutation_counts_augmented_assignment_9596(op, lvalue):
+    rule = PY_RULES["state_mutation"]
+    assert len(rule.findall(f"{lvalue} {op} x")) == 1
+    assert len(rule.findall(f"    {lvalue} {op} x")) == 1  # indented
+    assert len(rule.findall(f"y = 0; {lvalue} {op} x")) == 2  # after `;`
+    if lvalue in ("total", "d['n']"):
+        assert len(rule.findall(f"{lvalue}{op}1")) == 1  # no-space form
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x == 1",
+        "x != 1",
+        "x <= 1",
+        "x >= 1",
+        "x: int += 1",
+        "foo(x=1)",
+        "def f(x=1):\n    pass",
+        "foo(a, b=2)",
+        "a < b",
+        "a >> b",
+        "a ** b",
+        "x += 1,",
+        "foo(a, b +",
+    ],
+)
+def test_python_state_mutation_ignores_non_assignments_beside_augmented_9596(src):
+    assert not PY_RULES["state_mutation"].search(src), src
+
+
+def test_python_state_mutation_augmented_redos_immunity_9596():
+    assert_redos_immune(PY_RULES["state_mutation"], "x" + "[a" * 200 + " +")

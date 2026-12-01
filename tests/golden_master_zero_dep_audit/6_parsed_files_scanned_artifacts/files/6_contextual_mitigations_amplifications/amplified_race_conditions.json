@@ -219,6 +219,7 @@
     "python/fastapi/tests": {
       "python/fastapi/tests/test_custom_middleware_exception.py": "4 instances",
       "python/fastapi/tests/test_datastructures.py": "3 instances",
+      "python/fastapi/tests/test_dependency_cache.py": "1 instances",
       "python/fastapi/tests/test_dependency_contextmanager.py": "10 instances",
       "python/fastapi/tests/test_dependency_contextvars.py": "3 instances",
       "python/fastapi/tests/test_dependency_wrapped.py": "3 instances",

@@ -2496,7 +2496,6 @@
       "python/fastapi/tests/test_dependencies_utils.py": "None Detected",
       "python/fastapi/tests/test_dependency_after_yield_raise.py": "None Detected",
       "python/fastapi/tests/test_dependency_after_yield_streaming.py": "None Detected",
-      "python/fastapi/tests/test_dependency_cache.py": "None Detected",
       "python/fastapi/tests/test_dependency_class.py": "None Detected",
       "python/fastapi/tests/test_dependency_duplicates.py": "None Detected",
       "python/fastapi/tests/test_dependency_overrides.py": "None Detected",

@@ -363,6 +363,8 @@ DEFINITION: dict[str, Any] = {
             # guard drops a spaced kwarg on its own line (`x = 1,`); `x: int = 1` is
             # a declaration-with-initializer (the `:` breaks the lvalue) and is not a
             # write. Needs re.M for the `^` anchor.
+            # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
+            # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
             r"(?:^|;)[ \t]*["
             + ID_START
             + r"]["
@@ -371,7 +373,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]+=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            + r"]*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=)(?![=])(?![^\n(]{0,300},[ \t]*$)"
             r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\(",
             re.M,
         ),

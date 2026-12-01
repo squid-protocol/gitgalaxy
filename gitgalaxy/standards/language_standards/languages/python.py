@@ -525,6 +525,8 @@ DEFINITION: dict[str, Any] = {
             # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
             r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
             r"|\b(?:asyncio\.Event|EventDispatcher|emit|send)\b"
+            # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
+            r"|\.\s*(?:publish|dispatch)\s*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(

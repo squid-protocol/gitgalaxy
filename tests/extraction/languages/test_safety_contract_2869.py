@@ -123,14 +123,17 @@ CASES = {
         [
             "try {",
             "catch (Exception e) {",
-            "finally {",
             "assert x > 0;",
             "Objects.requireNonNull(x)",
             "instanceof String",
             "@Valid",
             "@NotNull",
+            "Optional.ofNullable(x).orElse(y)",  # #9777
+            "Preconditions.checkNotNull(x)",  # #9779
+            "Thread.setDefaultUncaughtExceptionHandler(h)",  # #9781
         ],
-        ["Optional<String> x", "@Immutable", "@Transactional"],
+        # #9783 (owner ruling): `finally` and a try-with-resources `try (` are teardown, cleanup's
+        ["Optional<String> x", "@Immutable", "@Transactional", "finally {", "try (var r = open()) {"],
     ),
     # --- C2: raising is not handling -----------------------------------------------
     "go": (

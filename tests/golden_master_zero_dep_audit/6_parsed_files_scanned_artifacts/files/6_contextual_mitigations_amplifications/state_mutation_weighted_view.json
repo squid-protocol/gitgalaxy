@@ -761,7 +761,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 53,
-      "groovy/gradle/DefaultProject.java": 75
+      "groovy/gradle/DefaultProject.java": 77
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 17,
@@ -798,7 +798,7 @@
       "groovy/retrofit_gradle/build.gradle": 16
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 60,
+      "groovy/spock/DeepBlockRewriter.java": 61,
       "groovy/spock/SpecParser.java": 73,
       "groovy/spock/SpecRewriter.java": 137
     },
@@ -869,11 +869,11 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 18
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 69,
-      "java/springboot/Binder.java": 52,
+      "java/springboot/AutoConfigurationImportSelector.java": 72,
+      "java/springboot/Binder.java": 56,
       "java/springboot/OnClassCondition.java": 19,
       "java/springboot/ServletWebServerApplicationContext.java": 13,
-      "java/springboot/SpringApplication.java": 155,
+      "java/springboot/SpringApplication.java": 162,
       "java/springboot/WebMvcAutoConfiguration.java": 53
     },
     "javascript/cesium_particle_emitters": {

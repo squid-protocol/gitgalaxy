@@ -323,7 +323,8 @@ SPECS: dict[str, Spec] = {
                 "SECONDS.sleep",
                 "MILLISECONDS.sleep",
             ),
-            "regex": ("Pattern.compile", "Pattern.matches"),
+            # #9763: `String.replaceAll` / `replaceFirst` / `split` each take a regular expression and evaluate it at the call
+            "regex": ("Pattern.compile", "Pattern.matches", "replaceAll", "replaceFirst", "split"),
             "time": (
                 "System.currentTimeMillis",
                 "System.nanoTime",
@@ -628,6 +629,12 @@ def _decorators(node, go: bool = False) -> list[str]:
         elif c.type == "formal_parameters":  # #8863: a TS parameter decorator (`@Inject() x`) sits inside the parameter
             for p in c.children:
                 out.extend(_text(d).split("(")[0] for d in p.children if d.type == "decorator")
+                # #9800: a Java parameter's annotation (`put(@NonNull String key)`) sits in the parameter's modifiers
+                for m in p.children:
+                    if m.type == "modifiers":
+                        out.extend(
+                            _text(x).split("(")[0] for x in m.children if x.type in ("marker_annotation", "annotation")
+                        )
     prev = node.prev_named_sibling
     while prev is not None and (prev.type in ("attribute_item", "decorator") or "comment" in prev.type):
         if prev.type in ("attribute_item", "decorator"):

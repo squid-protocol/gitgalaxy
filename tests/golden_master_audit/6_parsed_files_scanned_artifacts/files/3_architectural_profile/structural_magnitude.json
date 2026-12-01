@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 1.0,
-      "javascript/jquery/ajax.js": 856.7,
+      "javascript/jquery/ajax.js": 859.7,
       "javascript/jquery/buildFragment.js": 134.28,
       "javascript/jquery/core.js": 313.26,
       "javascript/jquery/css.js": 382.76,
@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 71.2,
       "javascript/react/ReactFiberBeginWork.js": 2361.84,
-      "javascript/react/ReactFiberWorkLoop.js": 3048.62,
-      "javascript/react/ReactFlightServer.js": 4453.8,
+      "javascript/react/ReactFiberWorkLoop.js": 3026.12,
+      "javascript/react/ReactFlightServer.js": 4451.3,
       "javascript/react/ReactSymbols.js": 37.4,
       "javascript/react/build.js": 468.56
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 40.46
+      "javascript/react_error_codes/extract-errors.js": 39.46
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 489.06,

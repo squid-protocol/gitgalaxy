@@ -2407,18 +2407,18 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 10,
-      "javascript/react/ReactFiberWorkLoop.js": 48,
-      "javascript/react/ReactFlightServer.js": 133,
+      "javascript/react/ReactFiberBeginWork.js": 15,
+      "javascript/react/ReactFiberWorkLoop.js": 49,
+      "javascript/react/ReactFlightServer.js": 154,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 4
+      "javascript/react/build.js": 6
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
-      "javascript/threejs/Editor.js": 0,
+      "javascript/threejs/Editor.js": 1,
       "javascript/threejs/GLTFLoader.js": 3,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,

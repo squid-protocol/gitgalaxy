@@ -7691,11 +7691,11 @@
       "javascript/react/ReactFiberWorkLoop.js": {
         "Callbacks & Closures": 1,
         "Compute Cores": 8,
-        "Defensive Guards": 52,
+        "Defensive Guards": 51,
         "I/O & Config Routines": 12,
         "Interface Declarations": 12,
         "Many-Argument Workhorses": 21,
-        "State Mutators": 17
+        "State Mutators": 18
       },
       "javascript/react/ReactFlightServer.js": {
         "Callbacks & Closures": 11,

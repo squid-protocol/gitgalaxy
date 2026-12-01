@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 0.53,
-      "groovy/gradle/DefaultProject.java": 1.709,
+      "groovy/gradle/DefaultProject.java": 1.723,
       "groovy/gradle/DefaultTask.java": 0.097
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": -0.458,
       "groovy/spock/SpecParser.java": -0.696,
       "groovy/spock/SpecRewriter.java": 0.581,
-      "groovy/spock/SpockTransform.java": 0.241
+      "groovy/spock/SpockTransform.java": 0.696
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": -0.495,
@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 0.93
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 0.579
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -2367,13 +2367,13 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0.91
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 0.704,
-      "java/springboot/Binder.java": 1.11,
+      "java/springboot/AutoConfigurationImportSelector.java": 0.736,
+      "java/springboot/Binder.java": 1.248,
       "java/springboot/JarLauncher.java": 3.007,
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": -0.151,
-      "java/springboot/ServletWebServerApplicationContext.java": 0.908,
-      "java/springboot/SpringApplication.java": 0.824,
+      "java/springboot/ServletWebServerApplicationContext.java": 1.148,
+      "java/springboot/SpringApplication.java": 0.934,
       "java/springboot/WebMvcAutoConfiguration.java": 1.352
     },
     "javascript": {

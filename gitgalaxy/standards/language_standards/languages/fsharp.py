@@ -74,9 +74,8 @@ DEFINITION: dict[str, Any] = {
         re.M,
     ),
     "shebangs": [],
-    # F# uses `//` line comments and nested `(* *)` blocks. No family has the `(*` `*)` pair yet, so `//` is
-    # stripped and a `(* *)` block stays in the code stream (docs/language_status/fsharp.md, limitations).
-    "lexical_family": "recursive_block",
+    # F# uses `//` line comments and nested `(* *)` blocks: the `recursive_block_fsharp` family (#9558).
+    "lexical_family": "recursive_block_fsharp",
     "rules": {
         "calls_out": CALLS_OUT_C_STYLE,
         # Keywords that take a parenthesised operand: never calls.

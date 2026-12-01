@@ -66,6 +66,11 @@ DEFINITION: dict[str, Any] = {
     # not a rule (the #2806 language_lens pre-compiler trap).
     "invocation_model": "positional",
     "lexical_family": "block_exclusive",
+    # #9556: an SSI directive is an HTML comment, blanked before the code-stream rules run, so `macros` also
+    # counts it on the raw text (the same directive list as the code-stream rule).
+    "raw_directive_rules": {
+        "macros": re.compile(r"(?P<hit><!--#[ \t]*(?:include|exec|echo|config|if|else|endif)\b)", re.I),
+    },
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,

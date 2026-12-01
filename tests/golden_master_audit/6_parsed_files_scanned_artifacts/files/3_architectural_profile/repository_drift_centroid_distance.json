@@ -1549,10 +1549,10 @@
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 5.299
     },
     "dockerfile/moby/test_targets": {
-      "dockerfile/moby/test_targets/daemon.Dockerfile": 7.355,
-      "dockerfile/moby/test_targets/generate-files.Dockerfile": 6.466,
-      "dockerfile/moby/test_targets/syscall.Dockerfile": 8.555,
-      "dockerfile/moby/test_targets/windows.Dockerfile": 5.731
+      "dockerfile/moby/test_targets/daemon.Dockerfile": 7.348,
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": 6.524,
+      "dockerfile/moby/test_targets/syscall.Dockerfile": 8.736,
+      "dockerfile/moby/test_targets/windows.Dockerfile": 5.753
     },
     "elixir": {
       "elixir/SOURCES.md": 0.0

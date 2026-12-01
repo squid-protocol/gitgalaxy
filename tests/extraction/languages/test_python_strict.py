@@ -1129,3 +1129,27 @@ def test_python_state_mutation_ignores_non_assignments_beside_augmented_9596(src
 
 def test_python_state_mutation_augmented_redos_immunity_9596():
     assert_redos_immune(PY_RULES["state_mutation"], "x" + "[a" * 200 + " +")
+
+
+_DECLARED_NAMES_9594 = [
+    ("thread_sleeps", "sleep", "sleep(1)"),
+    ("events", "emit", "self.emit(record)"),
+    ("events", "send", "chan.send(m)"),
+    ("listeners", "subscribe", "hub.subscribe(topic)"),
+    ("listeners", "handler", "reg(handler)"),
+    ("listeners", "callback", "run(callback)"),
+    ("listeners", "on_event", "x.on_event(h)"),
+    ("listeners", "add_listener", "x.add_listener(h)"),
+    ("io", "open", "f = open(p)"),
+    ("panics_and_aborts", "exit", "exit(1)"),
+]
+
+
+@pytest.mark.parametrize("signature,name,call", _DECLARED_NAMES_9594)
+@pytest.mark.parametrize("prefix", ["", "async ", "    ", "    async "])
+def test_python_declaration_named_like_the_construct_is_not_a_hit_9594(signature, name, call, prefix):
+    """A `def <name>` declaration is not a call/registration; the same name used at a call site still counts."""
+    pattern = PY_RULES[signature]
+    declaration = f"{prefix}def {name}(self, x):\n{prefix}    pass\n"
+    assert not pattern.search(declaration), declaration
+    assert pattern.search(call), call

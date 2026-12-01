@@ -1,0 +1,123 @@
+"""Python calls through a name an import bound (#9590).
+
+The python rules for `regex_execution`, `thread_sleeps` and `io` are vocabularies of module-qualified spellings
+(`re.sub`, `time.sleep`, `urllib.request.urlopen`). A file's own import line picks other names:
+`from time import sleep as nap`, `import urllib.request as ur`, `from re import sub`. No static regex can know those
+names, so this module reads the segment's import lines, resolves each local name to its dotted target, and reports
+the call sites that reach a target of one of the families in `SIGNAL_TARGETS`.
+
+Bounded and linear: line-anchored import patterns over disjoint character classes, one call pattern per bound name.
+The detector adds the hits that the family's own rule did not already count (`alias_hits`).
+"""
+
+from __future__ import annotations
+
+import re
+
+# family -> exact dotted callables (the call is a site of the family)
+SIGNAL_TARGETS: dict[str, frozenset[str]] = {
+    "regex_execution": frozenset(
+        f"re.{n}" for n in ("compile", "search", "match", "fullmatch", "sub", "subn", "findall", "finditer", "split")
+    ),
+    "thread_sleeps": frozenset({"time.sleep", "asyncio.sleep", "anyio.sleep"}),
+    "io": frozenset(
+        {
+            "urllib.request.urlopen",
+            "urllib.request.urlretrieve",
+            "urllib.request.Request",
+            "http.client.HTTPConnection",
+            "http.client.HTTPSConnection",
+            "ftplib.FTP",
+            "ftplib.FTP_TLS",
+            "smtplib.SMTP",
+            "smtplib.SMTP_SSL",
+            "smtplib.LMTP",
+            "poplib.POP3",
+            "poplib.POP3_SSL",
+            "imaplib.IMAP4",
+            "imaplib.IMAP4_SSL",
+            "telnetlib.Telnet",
+            "xmlrpc.client.ServerProxy",
+            "websockets.connect",
+            "websockets.serve",
+            "getpass.getpass",
+        }
+        | {
+            f"os.{n}"
+            for n in (
+                "walk",
+                "listdir",
+                "scandir",
+                "remove",
+                "unlink",
+                "rename",
+                "replace",
+                "makedirs",
+                "mkdir",
+                "rmdir",
+                "removedirs",
+            )
+        }
+    ),
+}
+
+# io: any call into these modules is an I/O call (`rq.get(...)` after `import requests as rq`). pathlib is left out:
+# `Path(p)` builds a value, the read/write method after it is the I/O site.
+_IO_MODULES = frozenset(
+    {"requests", "httpx", "aiohttp", "boto3", "socket", "sqlalchemy", "psycopg2", "psycopg", "asyncpg"}
+)
+
+_DOTTED = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
+_IMPORT_LINE = re.compile(r"(?m)^[ \t]*import[ \t]+([^\n#;]{1,1000})")
+_FROM_LINE = re.compile(r"(?m)^[ \t]*from[ \t]+(" + _DOTTED + r")[ \t]+import[ \t]+(\([^)]{0,3000}\)|[^\n#;]{1,1000})")
+_AS_PAIR = re.compile(r"^(" + _DOTTED + r")(?:[ \t\r\n]+as[ \t\r\n]+([A-Za-z_]\w*))?$")
+
+_PREFILTER = re.compile(r"\bimport\b")
+
+
+def import_bindings(code: str) -> dict[str, str]:
+    """Local name -> dotted target for the renaming imports and from-imports of `code` (the last binding wins).
+    A plain `import a.b` binds `a` to itself, which the qualified rules already read, so it is not listed."""
+    out: dict[str, str] = {}
+    for m in _IMPORT_LINE.finditer(code):
+        for part in m.group(1).split(","):
+            pm = _AS_PAIR.match(part.strip())
+            if pm and pm.group(2):
+                out[pm.group(2)] = pm.group(1)
+    for m in _FROM_LINE.finditer(code):
+        module = m.group(1)
+        names = m.group(2).strip()
+        if names.startswith("("):
+            names = names[1:-1]
+        for part in names.split(","):
+            pm = _AS_PAIR.match(part.strip().replace("\n", " "))
+            if pm and "." not in pm.group(1):
+                out[pm.group(2) or pm.group(1)] = f"{module}.{pm.group(1)}"
+    return out
+
+
+def _family(full: str) -> str | None:
+    for fam, targets in SIGNAL_TARGETS.items():
+        if full in targets:
+            return fam
+    if "." in full and full.split(".", 1)[0] in _IO_MODULES:
+        return "io"
+    return None
+
+
+def alias_hits(code: str) -> dict[str, list[tuple[int, int]]]:
+    """`{family: [(start, end), ...]}`: calls of a bound name that resolve to a target of the family. A name the file
+    also `def`s or `class`es is the file's own and is skipped."""
+    if "import" not in code or not _PREFILTER.search(code):
+        return {}
+    bindings = import_bindings(code)
+    hits: dict[str, list[tuple[int, int]]] = {}
+    for local, dotted in bindings.items():
+        if re.search(r"\b(?:def|class)[ \t]+" + re.escape(local) + r"\b", code):
+            continue
+        call = re.compile(r"(?<![\w.'\"])" + re.escape(local) + r"((?:\.[A-Za-z_]\w*)*)[ \t]*\(")
+        for m in call.finditer(code):
+            fam = _family(dotted + m.group(1))
+            if fam:
+                hits.setdefault(fam, []).append((m.start(), m.end()))
+    return hits

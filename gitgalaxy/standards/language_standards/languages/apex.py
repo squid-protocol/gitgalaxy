@@ -184,7 +184,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(with\s+sharing|inherited\s+sharing|isAccessible|isCreateable|isUpdateable|isDeletable|StripInaccessible|try|catch|finally|LIMIT\s+\d+|Security\.stripInaccessible)\b|\?\.",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (without sharing, raw casting).
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: safety (without sharing, raw casting))
         # BUG FIX: `@SuppressWarnings` is `@`-prefixed -- the shared
         # leading \b could only fire when a word char immediately
         # preceded the `@`, never true for how annotations are actually

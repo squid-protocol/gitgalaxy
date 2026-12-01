@@ -35,7 +35,63 @@ LANGUAGE = "javascript"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    ("state_mutation", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9843",
+    ("cleanup", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9845",
+    ("cleanup", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9844",
+    ("cleanup", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9845",
+    ("cleanup", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9844",
+    ("cleanup", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9845",
+    (
+        "cleanup",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9844; https://github.com/squid-protocol/gitgalaxy/issues/9845",
+    ("safety", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9846",
+    ("safety", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9847",
+    ("safety", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9846",
+    ("safety", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9859",
+    ("safety", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
+    (
+        "safety",
+        "m1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9846; https://github.com/squid-protocol/gitgalaxy/issues/9847; https://github.com/squid-protocol/gitgalaxy/issues/9859",
+    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9846",
+    ("safety_bypasses", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    ("safety_bypasses", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    ("safety_bypasses", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9850",
+    ("safety_bypasses", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9850",
+    ("safety_bypasses", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    ("safety_bypasses", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    (
+        "safety_bypasses",
+        "m1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9850; https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    (
+        "safety_bypasses",
+        "m2",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9850; https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    ("safety_bypasses", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9851",
+    ("test", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9852",
+    ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9853",
+    ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9853",
+    ("events", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
+    (
+        "events",
+        "f5",
+    ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
+    (
+        "events",
+        "m1",
+    ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
+    ("listeners", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9854",
+    ("listeners", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9854",
+    ("listeners", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
+    ("reflection_metaprogramming", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9855",
+    ("reflection_metaprogramming", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9855",
+    ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9855",
+    ("reflection_metaprogramming", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9855",
+    ("reflection_metaprogramming", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9856",
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # state_mutation: a statement that writes a new value into state that already exists (re-assignment plain/compound/++,
@@ -2218,6 +2274,127 @@ CASES["reflection_metaprogramming"] = [
         """,
     ),
 ]
+
+
+# --- cases added after the first run (reported separately) ---
+ADDED.setdefault("state_mutation", []).append(
+    C(
+        "a1",
+        "A_inplace_sort_reverse",
+        2,
+        r"""
+        function f(list, cmp) {
+          list.sort(cmp);
+          list.reverse();
+        }
+        """,
+    )
+)
+ADDED.setdefault("cleanup", []).append(
+    C(
+        "a1",
+        "A_creation_and_query",
+        0,
+        r"""
+        function f(d, p) {
+          fs.mkdirSync(d);
+          return fs.existsSync(p);
+        }
+        """,
+    )
+)
+ADDED.setdefault("test", []).append(
+    C(
+        "a1",
+        "A_beforeAll_afterAll",
+        2,
+        r"""
+        function hooks() {
+          beforeAll(() => {});
+          afterAll(() => {});
+        }
+        """,
+    )
+)
+ADDED.setdefault("events", []).append(
+    C(
+        "a1",
+        "A_introspection_not_publish",
+        0,
+        r"""
+        function f(emitter) {
+          emitter.listenerCount("x");
+          return emitter.eventNames();
+        }
+        """,
+    )
+)
+ADDED.setdefault("listeners", []).append(
+    C(
+        "a1",
+        "A_prependListener",
+        1,
+        r"""
+        function f(emitter, fn) {
+          emitter.prependListener("x", fn);
+        }
+        """,
+    )
+)
+ADDED.setdefault("reflection_metaprogramming", []).append(
+    C(
+        "a1",
+        "A_setPrototypeOf_descriptor",
+        2,
+        r"""
+        function f(a, b, o, k) {
+          Object.setPrototypeOf(a, b);
+          return Object.getOwnPropertyDescriptor(o, k);
+        }
+        """,
+    )
+)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Cases added after the first run (reported separately, `added_after_run`).
+# ---------------------------------------------------------------------------------------------------------------------
+ADDED.setdefault("safety", []).append(
+    C(
+        "a1",
+        "A_finally_is_cleanup",
+        1,
+        r"""
+        function guarded(work, done) {
+          try {
+            work();
+          } finally {
+            done();
+          }
+        }
+        """,
+    )
+)
+ADDED.setdefault("safety_bypasses", []).append(
+    C(
+        "a1",
+        "A_loose_equality",
+        0,
+        r"""
+        function same(a, b) {
+          return a == b || a != b;
+        }
+        """,
+    )
+)
+XFAIL[("safety", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9849"
+XFAIL[("safety_bypasses", "a1")] = (
+    "owner-question: is loose equality (== / !=) a safety bypass? the contract does not list it; the engine counts it"
+)
+
+XFAIL[("test", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9852"
+XFAIL[("listeners", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9854"
+XFAIL[("reflection_metaprogramming", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9855"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

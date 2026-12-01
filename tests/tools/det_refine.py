@@ -108,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{record['case']}: {kept}/{len(record['steps'])} methods refactored and proven; lines {b['lines']} -> "
           f"{a['lines']}, Cobol.* calls {b['cobol_calls']} -> {a['cobol_calls']}, if(true) {b['if_true']} -> "
           f"{a['if_true']}, {record['seconds']} s")  # fmt: skip
+    lost = record["headers"]["lost"]
+    print(f"paragraph headers kept: {record['headers']['expected'] - len(lost)}/{record['headers']['expected']}")
+    if lost:
+        print(f"LOST the `/** PARAGRAPH. */` header of: {', '.join(lost)}", file=sys.stderr)
+        return 1
     return 0
 
 

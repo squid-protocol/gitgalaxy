@@ -188,7 +188,7 @@ def _echo_model(tmp_path: Path) -> str:
     script = tmp_path / "echo.py"
     script.write_text("import re, sys\nt = open(sys.argv[1]).read()\n"
                       "m = re.search(r'```java\\n(.*?)```', t, re.S)\n"
-                      "body = m.group(1).replace('*/\\n', '*/\\n    // refined\\n', 1)\n"
+                      "body = re.sub(r'(\\) \\{\\n)', r'\\1        // refined\\n', m.group(1), count=1)\n"
                       "print('```java\\n' + body + '```')\n")  # fmt: skip
     return f"{shlex.quote(sys.executable)} {shlex.quote(str(script))} {{prompt_file}}"
 

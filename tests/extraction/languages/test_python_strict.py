@@ -960,6 +960,40 @@ def test_python_reflection_ignores_introspection_lookalikes(code):
     assert not PY_RULES["reflection_metaprogramming"].search(code), code
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "cls = type(name, bases, ns)",
+        "return type(name, (base,), {})",
+        'K = type("K", (object,), dict(a=1))',
+        "k = type ('K', (A, B), {})",
+        "x = type(f(n), bases, {})",
+    ],
+)
+def test_python_reflection_counts_three_arg_type(code):
+    assert PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "t = type(x)",
+        "t = type(self)",
+        "t = type(f(a, b))",
+        "ok = type(x) == type(y)",
+        "ok = isinstance(x, type)",
+        "x = o.type(a, b, c)",
+        "def type(a, b, c):",
+        "x = mytype(a, b, c)",
+        "x = subtype(a, b, c)",
+        "type = 3",
+        "x: type = (a, b, c)",
+    ],
+)
+def test_python_reflection_ignores_one_arg_type_and_lookalikes(code):
+    assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
 @pytest.mark.parametrize("lang", ["python", "embedded_python"])
 @pytest.mark.parametrize(
     ("src", "count"),
@@ -1160,3 +1194,27 @@ def test_python_safety_bypasses_any_cast_typing_positions_9608(src):
 )
 def test_python_safety_bypasses_any_cast_identifiers_not_hits_9608(src):
     assert not PY_RULES["safety_bypasses"].search(src)
+
+
+_DECLARED_NAMES_9594 = [
+    ("thread_sleeps", "sleep", "sleep(1)"),
+    ("events", "emit", "self.emit(record)"),
+    ("events", "send", "chan.send(m)"),
+    ("listeners", "subscribe", "hub.subscribe(topic)"),
+    ("listeners", "handler", "reg(handler)"),
+    ("listeners", "callback", "run(callback)"),
+    ("listeners", "on_event", "x.on_event(h)"),
+    ("listeners", "add_listener", "x.add_listener(h)"),
+    ("io", "open", "f = open(p)"),
+    ("panics_and_aborts", "exit", "exit(1)"),
+]
+
+
+@pytest.mark.parametrize("signature,name,call", _DECLARED_NAMES_9594)
+@pytest.mark.parametrize("prefix", ["", "async ", "    ", "    async "])
+def test_python_declaration_named_like_the_construct_is_not_a_hit_9594(signature, name, call, prefix):
+    """A `def <name>` declaration is not a call/registration; the same name used at a call site still counts."""
+    pattern = PY_RULES[signature]
+    declaration = f"{prefix}def {name}(self, x):\n{prefix}    pass\n"
+    assert not pattern.search(declaration), declaration
+    assert pattern.search(call), call

@@ -865,3 +865,31 @@ def test_python_generics_non_generic_indexing_not_counted_9634(src):
 def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, src, count):
     rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
     assert len(rule.findall(src)) == count
+
+
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def install():\n    faulthandler.enable()\n", 1),
+        ("faulthandler.enable(file=f, all_threads=True)", 1),
+        ("faulthandler . enable()", 1),
+        ("faulthandler.dump_traceback_later(5)", 1),
+        ("signal.alarm(30)", 1),
+        ("signal.alarm(timeout)", 1),
+        ("signal.setitimer(signal.ITIMER_REAL, 1.0)", 1),
+        ("signal.setitimer(ITIMER_REAL, 1.0)", 1),
+        ("signal.signal(signal.SIGTERM, h)", 0),
+        ("signal.signal(signal.SIGALRM, h)", 0),
+        ("signal.alarm(0)", 0),
+        ("faulthandler.is_enabled()", 0),
+        ("faulthandler.disable()", 0),
+        ("myfaulthandler.enable()", 0),
+        ("signal.setitimer(signal.ITIMER_VIRTUAL, 1)", 0),
+    ],
+)
+def test_python_failure_handler_watchdog_is_a_safety_site_9622(src, count):
+    assert len(PY_RULES["safety"].findall(src)) == count
+
+
+def test_python_failure_handler_watchdog_pathological_line_9622():
+    assert not PY_RULES["safety"].search("signal" + " ." * 20000 + "x")

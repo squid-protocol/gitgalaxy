@@ -558,6 +558,11 @@ LEXICAL_FAMILY_HEURISTICS = {
         # token (so only two delimiters). Strings, `{id|...|id}` quoted strings and char literals
         # are shielded first. Examples: ocaml.
         "recursive_block_ml": {"delimiters": ["(*", "*)"]},
+        # 2f. Recursive Block, F# dialect (#9558)
+        # The ML `(* ... *)` nesting block plus F#'s `//` line comment (three delimiters, like the C-style
+        # family). Strings (`"..."`, `@"..."`, `"""..."""`) and char literals are shielded; `(*)` is an operator.
+        # Examples: fsharp.
+        "recursive_block_fsharp": {"delimiters": ["//", "(*", "*)"]},
         # 3. Line Exclusive
         # The language possesses no native multi-line block syntax. The engine ignores closing tags.
         # Examples: Python, Shell, Makefile, Ruby, Perl, Assembly.

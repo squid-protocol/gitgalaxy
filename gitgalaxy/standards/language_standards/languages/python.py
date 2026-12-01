@@ -265,12 +265,14 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         # C3: blanket except is safety_bypasses'; bare getattr is reflection_metaprogramming's. C1: dataclass/Field/TypeGuard/override are declaration/type-level.
         # #9625: `finally` is the opener of a guaranteed-teardown region, owned by `cleanup`; `try` counts once.
+        # #9622: an installed failure handler or watchdog is a safety site: `faulthandler.enable()` /
+        # `dump_traceback_later(`, `signal.alarm(n)` (n != 0: `alarm(0)` cancels one), `setitimer(ITIMER_REAL`.
+        # `signal.signal(SIGTERM, h)` is not one (owner ruling 2026-11-29).
         "safety": re.compile(
-            r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b|\bexcept\*?\s+(?!(?:Base)?Exception\b)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b"
+            r"|\bfaulthandler\s*\.\s*(?:enable|dump_traceback_later)\s*\("
+            r"|\bsignal\s*\.\s*(?:alarm\s*\(\s*[1-9A-Za-z_]|setitimer\s*\(\s*(?:signal\s*\.\s*)?ITIMER_REAL\b)"
+            r"|\bexcept\*?\s+(?!(?:Base)?Exception\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.
@@ -305,6 +307,15 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![.\w])(?:requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\.\w+[ \t]*\("
             r"|\bos\.(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
             r"|\bsys\.(?:stdin|stdout|stderr)\b"
+            # #9593: stdlib / common network clients are a socket fetch: `urllib.request.urlopen(url)`,
+            # urllib3 pools, http.client / ftplib / smtplib / poplib / imaplib / telnetlib connections,
+            # xmlrpc proxies, websockets.connect, and the bare `urlopen(` / `urlretrieve(` after a from-import
+            # (not `x.urlopen(`, `def urlopen(`, `urllib.parse.*` or an import line).
+            r"|(?<![.\w])urllib\.request\.(?:urlopen|urlretrieve|Request)[ \t]*\("
+            r"|(?<![.\w])urllib3\.(?:PoolManager|HTTPS?ConnectionPool|ProxyManager|request)[ \t]*\("
+            r"|(?<![.\w])http\.client\.HTTPS?Connection[ \t]*\("
+            r"|(?<![.\w])(?:ftplib\.FTP(?:_TLS)?|smtplib\.(?:SMTP(?:_SSL)?|LMTP)|poplib\.POP3(?:_SSL)?|imaplib\.IMAP4(?:_SSL)?|telnetlib\.Telnet|xmlrpc\.client\.ServerProxy|websockets\.(?:connect|serve))[ \t]*\("
+            r"|(?<![.\w])(?<!def )(?:urlopen|urlretrieve)[ \t]*\("
             # #9621: stdin is I/O (owner ruling 2026-11-29): the builtin `input(`, py2 `raw_input(`, `getpass.getpass(`;
             # not `x.input(`, `my_input(`, `def input(` or `inputs(`.
             r"|(?<![.\w])(?<!def )(?:raw_input|input|getpass\.getpass)[ \t]*\("
@@ -633,6 +644,11 @@ DEFINITION: dict[str, Any] = {
             r"|(?:perf_counter|monotonic|process_time)(?:_ns)?(?=[ \t]*\()|time_ns(?=[ \t]*\())\b"
             r"|\.(?:strftime|strptime|isoformat|now|utcnow|today)[ \t]*\("
             r"|\b(?:gmtime|localtime|mktime)(?=[ \t]*\()"
+            # #9611: bare date/datetime constructors (not `.date()` methods or defs) and
+            # the datetime.date/time/timezone/combine and date.from* constructors.
+            r"|(?<![\w.])(?<!def )(?<!class )(?:datetime|date)(?=[ \t]*\()"
+            r"|\bdatetime\.(?:date|time|timezone|combine)(?=[ \t]*\()"
+            r"|\bdate\.(?:fromisoformat|fromordinal|fromtimestamp|today)\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg

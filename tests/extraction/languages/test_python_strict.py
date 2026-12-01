@@ -635,8 +635,30 @@ _IO_POSITIVE = [
     "sys.stdin.read()",
     "sys.stdout.write(s)",
     "sys.stderr.write(s)",
+    # #9593: network clients
+    "urllib.request.urlopen(url)",
+    "urllib.request.urlretrieve(u, p)",
+    "urllib.request.Request(u)",
+    "urllib3.PoolManager()",
+    "http.client.HTTPSConnection(h)",
+    "ftplib.FTP(h)",
+    "smtplib.SMTP_SSL(h)",
+    "poplib.POP3(h)",
+    "imaplib.IMAP4_SSL(h)",
+    "telnetlib.Telnet(h)",
+    "xmlrpc.client.ServerProxy(u)",
+    "websockets.connect(u)",
+    "urlopen(url)",
+    "urlretrieve(u, p)",
 ]
 _IO_NEGATIVE = [
+    "urllib.parse.urlparse(u)",
+    "urllib.parse.quote(s)",
+    "my_urlopen(x)",
+    "x.urlopen(1)",
+    "def urlopen(u):",
+    "import urllib.request",
+    "from urllib.request import urlopen",
     "os.path.join(a, b)",
     "os.path.basename(a)",
     "sys.exit(2)",
@@ -666,6 +688,11 @@ def test_python_io_issue_reproduction_8860():
     assert io.search("def pather(p):\n    return Path(p).read_text()")
     assert not io.search("def ospath(a, b):\n    return os.path.join(a, b)")
     assert not io.search("def exiter():\n    sys.exit(2)")
+
+
+def test_python_io_urlopen_issue_reproduction_9593():
+    src = "import urllib.request\n\ndef fetch(url):\n    return urllib.request.urlopen(url)\n"
+    assert PY_RULES["io"].search(src)
 
 
 def test_python_io_redos_immunity_8860():
@@ -711,6 +738,15 @@ _TIME = "ti" + "me"
         "x = monotonic()",
         "x = process_time()",
         "x = time_ns()",
+        "a = datetime(2024, 1, 1)",
+        "b = date(2020, 1, 2)",
+        "b = date (2020, 1, 2)",
+        "b = datetime.date(2020, 1, 2)",
+        "b = datetime.time(1)",
+        "b = datetime.timezone(delta)",
+        "b = datetime.combine(d, t)",
+        "b = date.fromisoformat(s)",
+        "b = date.fromordinal(7)",
     ],
 )
 def test_python_time_date_logic_matches_clocks(code):
@@ -728,6 +764,12 @@ def test_python_time_date_logic_matches_clocks(code):
         "time_ns_label = 'x'",
         "x = sometime.perf_counters",
         "strftime_fmt = '%Y'",
+        "def date(x):",
+        "class datetime(Base):",
+        "x = dt.date()",
+        "x = mydate(1)",
+        "x = candidate(2)",
+        "date = 3",
     ],
 )
 def test_python_time_date_logic_ignores_non_clock_names(code):
@@ -860,3 +902,31 @@ def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, sr
 def test_python_generics_pep695_type_parameter_lists_9609(lang, src, count):
     rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
     assert len(rule.findall(src)) == count
+
+
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def install():\n    faulthandler.enable()\n", 1),
+        ("faulthandler.enable(file=f, all_threads=True)", 1),
+        ("faulthandler . enable()", 1),
+        ("faulthandler.dump_traceback_later(5)", 1),
+        ("signal.alarm(30)", 1),
+        ("signal.alarm(timeout)", 1),
+        ("signal.setitimer(signal.ITIMER_REAL, 1.0)", 1),
+        ("signal.setitimer(ITIMER_REAL, 1.0)", 1),
+        ("signal.signal(signal.SIGTERM, h)", 0),
+        ("signal.signal(signal.SIGALRM, h)", 0),
+        ("signal.alarm(0)", 0),
+        ("faulthandler.is_enabled()", 0),
+        ("faulthandler.disable()", 0),
+        ("myfaulthandler.enable()", 0),
+        ("signal.setitimer(signal.ITIMER_VIRTUAL, 1)", 0),
+    ],
+)
+def test_python_failure_handler_watchdog_is_a_safety_site_9622(src, count):
+    assert len(PY_RULES["safety"].findall(src)) == count
+
+
+def test_python_failure_handler_watchdog_pathological_line_9622():
+    assert not PY_RULES["safety"].search("signal" + " ." * 20000 + "x")

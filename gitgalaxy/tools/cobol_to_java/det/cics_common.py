@@ -141,6 +141,8 @@ LIBRARY = {
     "DSNTIAC": ("__PACKAGE__.cobolrt.le.Dsntiac.call", 5),
     # #5945 (register X47): zECS's store-clock wrapper; its 16 bytes are a stated input of the run ($GGC_ZUIDSTCK_TOD)
     "ZUIDSTCK": ("__PACKAGE__.cobolrt.le.Zuidstck.call", 1),
+    # #8062 (register L8): builds a case-1 condition token (pure; no frame is read) (no C twin yet: L8 Remaining slices)
+    "CEENCOD": ("__PACKAGE__.cobolrt.le.Ceencod.call", 9),
 }
 LIBRARY_RC = {"DSNTIAC"}  # the routines whose int result is the CALL's RETURN-CODE
 LIBRARY_CLOCK = {
@@ -162,7 +164,7 @@ LIBRARY_FLOATS = {
     "CEEGMTO": {2},
     "CEEUTCO": {2},
 }
-LIBRARY_CHARSET = {*LIBRARY_CLOCK, *LIBRARY_FLOATS, *LIBRARY_RC, "CEEDATE", "CEEQCEN", "CEESCEN"}
+LIBRARY_CHARSET = {*LIBRARY_CLOCK, *LIBRARY_FLOATS, *LIBRARY_RC, "CEEDATE", "CEEQCEN", "CEESCEN", "CEENCOD"}
 
 
 def _extents(it: L.Item) -> tuple[tuple[int, int], tuple[int, int], list[int]]:

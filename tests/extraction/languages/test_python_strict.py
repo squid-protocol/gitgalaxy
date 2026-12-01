@@ -1129,3 +1129,34 @@ def test_python_state_mutation_ignores_non_assignments_beside_augmented_9596(src
 
 def test_python_state_mutation_augmented_redos_immunity_9596():
     assert_redos_immune(PY_RULES["state_mutation"], "x" + "[a" * 200 + " +")
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x: Any = 1",
+        "def f() -> Any:\n    pass",
+        "d: Dict[str, Any] = {}",
+        "x: typing.Any",
+        "y = cast(int, v)",
+        "y = typing.cast(int, v)",
+        "from typing import Any, cast",
+    ],
+)
+def test_python_safety_bypasses_any_cast_typing_positions_9608(src):
+    assert PY_RULES["safety_bypasses"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def shadow(rows):\n    cast = rows[0]\n    return cast + 1",
+        "Any = 1",
+        "return Any + 1",
+        "v = self.cast",
+        "np.cast(x)",
+        "obj.Any",
+    ],
+)
+def test_python_safety_bypasses_any_cast_identifiers_not_hits_9608(src):
+    assert not PY_RULES["safety_bypasses"].search(src)

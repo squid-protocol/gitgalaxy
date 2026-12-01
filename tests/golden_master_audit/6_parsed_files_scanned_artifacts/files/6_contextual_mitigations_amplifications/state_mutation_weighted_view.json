@@ -480,11 +480,11 @@
       "cobol/zopeneditor-sample/SAM2.cbl": 98
     },
     "cpp/NVDA": {
-      "cpp/NVDA/__init__.py": 1318,
-      "cpp/NVDA/braille.py": 1741,
+      "cpp/NVDA/__init__.py": 1327,
+      "cpp/NVDA/braille.py": 1816,
       "cpp/NVDA/core.py": 189,
       "cpp/NVDA/ensureuv.ps1": 27,
-      "cpp/NVDA/espeak.py": 185,
+      "cpp/NVDA/espeak.py": 194,
       "cpp/NVDA/inProcess.cpp": 38,
       "cpp/NVDA/storage.cpp": 625
     },
@@ -653,17 +653,17 @@
       "elixir/phoenix_framework/config.ex": 9
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 306,
-      "embedded_python/meow_turtle/app.py": 800,
+      "embedded_python/meow_turtle/actuators.py": 312,
+      "embedded_python/meow_turtle/app.py": 818,
       "embedded_python/meow_turtle/bldc_driver.py": 49,
-      "embedded_python/meow_turtle/boot.py": 135,
+      "embedded_python/meow_turtle/boot.py": 144,
       "embedded_python/meow_turtle/diagnostics.py": 34,
       "embedded_python/meow_turtle/logging.py": 33,
-      "embedded_python/meow_turtle/meowprotocol.py": 110,
+      "embedded_python/meow_turtle/meowprotocol.py": 119,
       "embedded_python/meow_turtle/mpu6050.py": 46,
-      "embedded_python/meow_turtle/ota.py": 65,
-      "embedded_python/meow_turtle/sensors.py": 266,
-      "embedded_python/meow_turtle/tester.py": 39,
+      "embedded_python/meow_turtle/ota.py": 69,
+      "embedded_python/meow_turtle/sensors.py": 278,
+      "embedded_python/meow_turtle/tester.py": 42,
       "embedded_python/meow_turtle/tsl2591.py": 45,
       "embedded_python/meow_turtle/vibration_driver.py": 40
     },
@@ -689,7 +689,7 @@
     },
     "fortran/wrf": {
       "fortran/wrf/cleanCMake.sh": 37,
-      "fortran/wrf/configure_reader.py": 307,
+      "fortran/wrf/configure_reader.py": 314,
       "fortran/wrf/gen_be_wrapper.ksh": 9,
       "fortran/wrf/module_configure.F": 203,
       "fortran/wrf/module_domain.F": 1271,
@@ -1381,9 +1381,9 @@
       "powershell/runtime/processrc.ps1": 65
     },
     "python/airflow": {
-      "python/airflow/dag.py": 184,
-      "python/airflow/s3.py": 537,
-      "python/airflow/scheduler_job_runner.py": 727
+      "python/airflow/dag.py": 187,
+      "python/airflow/s3.py": 543,
+      "python/airflow/scheduler_job_runner.py": 759
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 64,
@@ -1391,27 +1391,27 @@
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 17
     },
     "python/cython": {
-      "python/cython/MemoryView.pyx": 542,
-      "python/cython/Nodes.py": 4841
+      "python/cython/MemoryView.pyx": 598,
+      "python/cython/Nodes.py": 4916
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": 76,
       "python/fastapi/fastapi/cli.py": 6,
-      "python/fastapi/fastapi/encoders.py": 42,
+      "python/fastapi/fastapi/encoders.py": 51,
       "python/fastapi/fastapi/exception_handlers.py": 3,
-      "python/fastapi/fastapi/exceptions.py": 15,
+      "python/fastapi/fastapi/exceptions.py": 24,
       "python/fastapi/fastapi/params.py": 72,
       "python/fastapi/fastapi/routing.py": 490,
       "python/fastapi/fastapi/sse.py": 25,
       "python/fastapi/fastapi/utils.py": 20
     },
     "python/fastapi/tests": {
-      "python/fastapi/tests/test_custom_middleware_exception.py": 25,
+      "python/fastapi/tests/test_custom_middleware_exception.py": 28,
       "python/fastapi/tests/test_custom_route_class.py": 16,
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": 16,
       "python/fastapi/tests/test_dependency_wrapped.py": 27,
       "python/fastapi/tests/test_generate_unique_id_function.py": 34,
-      "python/fastapi/tests/test_include_router_defaults_overrides.py": 70,
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": 106,
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 9,
       "python/fastapi/tests/test_openapi_cache_root_path.py": 54,
       "python/fastapi/tests/test_operations_signatures.py": 16,
@@ -1429,7 +1429,7 @@
       "python/fastapi/tests/test_sse.py": 63,
       "python/fastapi/tests/test_starlette_exception.py": 16,
       "python/fastapi/tests/test_stream_bare_type.py": 10,
-      "python/fastapi/tests/test_stream_cancellation.py": 18,
+      "python/fastapi/tests/test_stream_cancellation.py": 24,
       "python/fastapi/tests/test_typing_python39.py": 5,
       "python/fastapi/tests/utils.py": 5
     },
@@ -1451,18 +1451,18 @@
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 18
     },
     "python/numpy": {
-      "python/numpy/_linalg.py": 630,
+      "python/numpy/_linalg.py": 657,
       "python/numpy/cfuncs.py": 231,
-      "python/numpy/core.py": 2591,
-      "python/numpy/crackfortran.py": 3174,
+      "python/numpy/core.py": 2665,
+      "python/numpy/crackfortran.py": 3210,
       "python/numpy/func2subr.py": 266,
-      "python/numpy/genapi.py": 349,
+      "python/numpy/genapi.py": 367,
       "python/numpy/generate_numpy_api.py": 92,
       "python/numpy/generate_ufunc_api.py": 62,
-      "python/numpy/generate_umath.py": 382,
+      "python/numpy/generate_umath.py": 385,
       "python/numpy/generate_umath_doc.py": 16,
       "python/numpy/lapack_litemodule.c": 15,
-      "python/numpy/symbolic.py": 742,
+      "python/numpy/symbolic.py": 805,
       "python/numpy/testutils.py": 63,
       "python/numpy/ufunc_docstrings.py": 14,
       "python/numpy/verify_c_api_version.py": 10
@@ -1475,15 +1475,15 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 48
     },
     "python/twisted": {
-      "python/twisted/defer.py": 427,
-      "python/twisted/http.py": 857,
-      "python/twisted/reflect.py": 120,
-      "python/twisted/transport.py": 559
+      "python/twisted/defer.py": 453,
+      "python/twisted/http.py": 884,
+      "python/twisted/reflect.py": 123,
+      "python/twisted/transport.py": 567
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": 13,
-      "python/wtfpython/mixed_tabs_and_spaces.py": 3,
-      "python/wtfpython/notebook_generator.py": 240,
+      "python/wtfpython/mixed_tabs_and_spaces.py": 6,
+      "python/wtfpython/notebook_generator.py": 257,
       "python/wtfpython/noxfile.py": 4
     },
     "r/dplyr_package": {

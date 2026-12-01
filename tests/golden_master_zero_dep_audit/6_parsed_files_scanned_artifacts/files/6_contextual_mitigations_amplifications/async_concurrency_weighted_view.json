@@ -219,6 +219,7 @@
     "python/fastapi/tests": {
       "python/fastapi/tests/test_custom_middleware_exception.py": 25,
       "python/fastapi/tests/test_datastructures.py": 22,
+      "python/fastapi/tests/test_dependency_cache.py": 11,
       "python/fastapi/tests/test_dependency_contextmanager.py": 69,
       "python/fastapi/tests/test_dependency_contextvars.py": 18,
       "python/fastapi/tests/test_dependency_wrapped.py": 61,

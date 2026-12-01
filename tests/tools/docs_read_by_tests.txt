@@ -333,6 +333,8 @@ docs/args_rule_contract.md	gitgalaxy
 docs/bad.md	tests/tools/test_gate_controls_docs.py
 docs/benchmarks/det-refine-	tests/tools/cobolrt_api.py
 docs/benchmarks/det-refine-cbact02c/C.java	tests/cobol_mainframe
+docs/benchmarks/det-refine-cbact02c/Cbact02cService.refined.java/	tests/cobol_mainframe
+docs/benchmarks/det-refine-cbact02c/Cbact02cService.structured.java/	tests/cobol_mainframe
 docs/bias_data.json	tests/core_engine,tests/tools/fidelity_table.py,tests/tools/language_sheets.py
 docs/branch_rule_contract.md	gitgalaxy
 docs/calls_out_rule_contract.md	gitgalaxy

@@ -456,7 +456,11 @@ DEFINITION: dict[str, Any] = {
         "cryptography": JS_CRYPTOGRAPHY,
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         "reflection_metaprogramming": re.compile(
-            r"\b(arguments\.|prototype|__proto__|Object\.assign|Reflect|Proxy|Object\.defineProperty)\b|\.(?:bind|call|apply)\("
+            # #9855: the introspection calls (`getOwnPropertyNames`, `getPrototypeOf`, `setPrototypeOf`, descriptors).
+            # #9856: `Reflect.apply(...)` is ONE call: the `Reflect.<fn>` arm swallows its `.apply(`.
+            r"\b(?:arguments\.|prototype|__proto__|Proxy"
+            r"|Object\.(?:assign|defineProperty|defineProperties|getOwnPropertyNames|getOwnPropertyDescriptors?|getPrototypeOf|setPrototypeOf)"
+            r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": JS_LLM_API,

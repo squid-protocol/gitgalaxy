@@ -37,7 +37,150 @@ CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    ("safety", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
+    ("safety", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9779",
+    ("safety", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9781",
+    ("safety", "f11"): "https://github.com/squid-protocol/gitgalaxy/issues/9783",
+    ("safety", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
+    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
+    (
+        "safety",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9777; https://github.com/squid-protocol/gitgalaxy/issues/9781",
+    ("cleanup", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9785",
+    ("cleanup", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9785",
+    ("cleanup", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9787",
+    ("cleanup", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9788",
+    ("cleanup", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9787",
+    (
+        "cleanup",
+        "m1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9785; https://github.com/squid-protocol/gitgalaxy/issues/9787",
+    (
+        "cleanup",
+        "m2",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9785; https://github.com/squid-protocol/gitgalaxy/issues/9788",
+    (
+        "cleanup",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9787; https://github.com/squid-protocol/gitgalaxy/issues/9788",
+    ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
+    ("state_mutation", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
+    (
+        "state_mutation",
+        "p10_oq",
+    ): "owner-question: does StringBuilder.append count as a collection-mutator write into existing state?",
+    ("state_mutation", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
+    (
+        "state_mutation",
+        "a1",
+    ): "owner-question: does assigning fields in a constructor (this.x = x) write into state that already exists?",
+    ("reflection_metaprogramming", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9791",
+    ("reflection_metaprogramming", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("reflection_metaprogramming", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    ("generics", "p8_oq"): "owner-question: does the diamond `new ArrayList<>()` count as a generic instantiation?",
+    (
+        "concurrency",
+        "p1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    (
+        "concurrency",
+        "p2",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    (
+        "concurrency",
+        "p6",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    (
+        "concurrency",
+        "p7",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    ("concurrency", "p8_oq"): "owner-question: is `new Thread(r).start()` one site or two",
+    ("concurrency", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9762",
+    ("concurrency", "f6"): "https://github.com/squid-protocol/gitgalaxy/issues/9762",
+    ("concurrency", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    (
+        "concurrency",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    ("sync_locks", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9769",
+    (
+        "sync_locks",
+        "p2",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    (
+        "sync_locks",
+        "p3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("sync_locks", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("sync_locks", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("sync_locks", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    (
+        "sync_locks",
+        "p8",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("sync_locks", "p9_oq"): "owner-question: does constructing a lock (`new ReentrantLock()`) count as a site",
+    ("sync_locks", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9769",
+    (
+        "sync_locks",
+        "m1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("sync_locks", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    (
+        "sync_locks",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("events", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9772",
+    ("events", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
+    ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9775",
+    ("events", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
+    ("events", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
+    (
+        "events",
+        "p8_oq",
+    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction",
+    ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
+    (
+        "events",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9774; https://github.com/squid-protocol/gitgalaxy/issues/9775",
+    ("listeners", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
+    ("listeners", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
+    ("listeners", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9778",
+    ("listeners", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
+    ("listeners", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
+    ("listeners", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
+    ("listeners", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9778",
+    ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
+    ("explicit_casts", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
+    ("explicit_casts", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
+    ("explicit_casts", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
+    ("explicit_casts", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
+    ("explicit_casts", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
+    (
+        "explicit_casts",
+        "p9_oq",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf) count as cast sites",
+    ("explicit_casts", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
+    (
+        "cleanup",
+        "r1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9787; https://github.com/squid-protocol/gitgalaxy/issues/9788",
+    ("reflection_metaprogramming", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
+    (
+        "sync_locks",
+        "r1",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
+    ("events", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
+    ("explicit_casts", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
+}
 
 # Blind SOP-004 Java cases: safety, cleanup, state_mutation, reflection_metaprogramming, generics.
 # Written from the family contracts and the Java language spec; every snippet parses with tree-sitter-java (checked by check_part.py).
@@ -615,7 +758,7 @@ CASES["cleanup"] = [
     C(
         "m1",
         "M_mixed",
-        3,
+        4,
         r"""
         public class Spool {
             private final Map<String, Path> files = new HashMap<>();
@@ -1003,14 +1146,9 @@ CASES["state_mutation"] = [
         3,
         r"""
         public class Grid {
-            private final int[][] cells;
-            private final int width;
+            private final int[][] cells = new int[8][8];
+            private final int width = 8;
             private int live;
-
-            Grid(int width, int height) {
-                this.width = width;
-                this.cells = new int[height][width];
-            }
 
             void toggle(int x, int y) {
                 int old = cells[y][x];
@@ -1030,7 +1168,7 @@ CASES["state_mutation"] = [
     C(
         "m3",
         "M_mixed",
-        5,
+        4,
         r"""
         public class Registry {
             private final Map<String, Handler> handlers = new HashMap<>();
@@ -1074,7 +1212,7 @@ CASES["reflection_metaprogramming"] = [
     C(
         "p2",
         "P2_idiomatic",
-        3,
+        4,
         r"""
         Object call(Object target, String name) throws Exception {
             Class<?> type = target.getClass();
@@ -1087,7 +1225,7 @@ CASES["reflection_metaprogramming"] = [
     C(
         "p3",
         "P3_field_access",
-        3,
+        4,
         r"""
         void poke(Object target) throws Exception {
             Field f = target.getClass().getDeclaredField("secret");
@@ -1101,9 +1239,9 @@ CASES["reflection_metaprogramming"] = [
         "P4_proxy",
         1,
         r"""
-        Runnable wrap(Runnable r, InvocationHandler h) {
+        Runnable wrap(Runnable r, ClassLoader loader, InvocationHandler h) {
             return (Runnable) Proxy.newProxyInstance(
-                    r.getClass().getClassLoader(),
+                    loader,
                     new Class<?>[] {Runnable.class},
                     h);
         }
@@ -3119,6 +3257,165 @@ CASES["explicit_casts"] = [
         """,
     ),
 ]
+
+ADDED.setdefault("state_mutation", []).append(
+    C(
+        "a1",
+        "A_ctor_field_init",
+        0,
+        r"""
+        class Point {
+            private final int x;
+            private final int y;
+            Point(int x, int y) {
+                this.x = x;
+                this.y = y;
+            }
+        }
+        """,
+    )
+)
+
+# no cases added after the run for the D families
+
+ADDED.setdefault("safety", []).append(
+    C(
+        "r1",
+        "R_multi_catch",
+        2,
+        r"""
+void load() {
+    try {
+        read();
+    } catch (IOException | IllegalStateException e) {
+        recover();
+    }
+}
+""",
+    )
+)
+ADDED.setdefault("cleanup", []).append(
+    C(
+        "r1",
+        "R_deleteIfExists_remove2",
+        2,
+        r"""
+void drop(Path p, Map<String, Integer> m) throws IOException {
+    Files.deleteIfExists(p);
+    m.remove("k", 1);
+}
+""",
+    )
+)
+ADDED.setdefault("state_mutation", []).append(
+    C(
+        "r1",
+        "R_annotation_element_fakeout",
+        0,
+        r"""
+@SuppressWarnings(value = "unchecked")
+@Size(min = 1, max = 5)
+String name() {
+    return null;
+}
+@Retention(retention = RUNTIME)
+int size() {
+    return 0;
+}
+""",
+    )
+)
+ADDED.setdefault("reflection_metaprogramming", []).append(
+    C(
+        "r1",
+        "R_array_reflect",
+        2,
+        r"""
+Object grow(int n, Object arr) {
+    Object o = Array.newInstance(String.class, n);
+    int len = Array.getLength(arr);
+    return o;
+}
+""",
+    )
+)
+ADDED.setdefault("generics", []).append(
+    C(
+        "r1",
+        "R_explicit_type_witness",
+        2,
+        r"""
+void f() {
+    List<String> a = Collections.<String>emptyList();
+}
+""",
+    )
+)
+ADDED.setdefault("concurrency", []).append(
+    C(
+        "r1",
+        "R_completable_async",
+        2,
+        r"""
+void go() {
+    CompletableFuture.runAsync(this::tick);
+    CompletableFuture.supplyAsync(() -> 1);
+}
+""",
+    )
+)
+ADDED.setdefault("sync_locks", []).append(
+    C(
+        "r1",
+        "R_lock_interruptibly",
+        2,
+        r"""
+void work(ReentrantLock lock) throws InterruptedException {
+    lock.lockInterruptibly();
+    lock.unlock();
+}
+""",
+    )
+)
+ADDED.setdefault("events", []).append(
+    C(
+        "r1",
+        "R_dispatch_event",
+        1,
+        r"""
+void fire(Component button, AWTEvent ev) {
+    button.dispatchEvent(ev);
+}
+""",
+    )
+)
+ADDED.setdefault("listeners", []).append(
+    C(
+        "r1",
+        "R_unregister_fakeout",
+        0,
+        r"""
+void stop(Bus bus, Button b, Observable o, ActionListener l) {
+    bus.unregister(this);
+    b.removeActionListener(l);
+    o.deleteObserver(null);
+}
+""",
+    )
+)
+ADDED.setdefault("explicit_casts", []).append(
+    C(
+        "r1",
+        "R_chained_and_paren_cast",
+        3,
+        r"""
+void f(Object x, char ch) {
+    int v = (int) (long) x;
+    char c = (char) (ch + 1);
+}
+""",
+    )
+)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

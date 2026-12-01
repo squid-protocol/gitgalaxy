@@ -37,7 +37,153 @@ CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    (
+        "args",
+        "p1",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "p2",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "p3",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "p4",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "p5",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "p7",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "p10_oq",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f1",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f2",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f4",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f5",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f6",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f7",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "m1",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "m2",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "m3",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9784; owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    (
+        "args",
+        "f8",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9786; owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9792",
+    ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9793",
+    ("bitwise_ops", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9794",
+    ("branch", "p11_oq"): "owner-question: does a do-while loop count once (loop) or twice (do and while)?",
+    ("branch", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9795",
+    ("branch", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
+    ("closures", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
+    ("closures", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
+    ("closures", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
+    ("closures", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
+    ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9798",
+    ("closures", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
+    ("closures", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
+    ("closures", "p9_oq"): "owner-question: does a method reference (String::length) open an anonymous callable?",
+    ("closures", "p10_oq"): "owner-question: does an anonymous inner class count as an inline callback?",
+    ("debug_prints", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9802",
+    ("decorators", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9801",
+    ("decorators", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
+    ("decorators", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
+    (
+        "decorators",
+        "p10_oq",
+    ): "owner-question: does a type-use annotation inside a type argument (List<@NonNull String>) count as a declaration attribute?",
+    ("decorators", "f7_oq"): "owner-question: is the @interface declaration of an annotation type a decorator hit?",
+    ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
+    ("doc", "f1"): "https://github.com/squid-protocol/gitgalaxy/issues/9770",
+    (
+        "doc",
+        "f2",
+    ): "owner-question: does a bare @tag inside a plain /* */ block (not /**) count as a tagged documentation block?",
+    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
+    ("doc", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
+    ("doc", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
+    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
+    ("doc", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
+    ("panics_and_aborts", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9766",
+    ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9768",
+    ("panics_and_aborts", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9768",
+    ("regex_execution", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    ("regex_execution", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    ("regex_execution", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    (
+        "regex_execution",
+        "p8_oq",
+    ): "owner-question: does Matcher.find()/matcher() on an already-compiled Pattern count as a second regex site?",
+    ("regex_execution", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    ("regex_execution", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    ("thread_sleeps", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+    ("thread_sleeps", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+    ("thread_sleeps", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+    (
+        "thread_sleeps",
+        "p8_oq",
+    ): "owner-question: does a timed Future.get(timeout, unit) block count as a thread sleep (timed wait)?",
+    ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+    ("thread_sleeps", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+    ("thread_sleeps", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+    ("time_date_logic", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9765",
+    (
+        "time_date_logic",
+        "p8_oq",
+    ): "owner-question: in LocalDate.now().plusDays(3).format(f), is it one site (the clock read) or one per chained arithmetic/format call?",
+    ("time_date_logic", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9765",
+    (
+        "args",
+        "r1",
+    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    ("closures", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
+    ("decorators", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
+    ("doc", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
+    ("regex_execution", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
+    ("thread_sleeps", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # args: the parameters a callable declares (one hit per declared parameter). Not a call site, catch/for-each variable,
@@ -48,17 +194,17 @@ CASES["args"] = [
         "p1",
         "P1_minimal",
         2,
-        r'''
+        r"""
         int add(int a, int b) {
             return a + b;
         }
-        ''',
+        """,
     ),
     C(
         "p2",
         "P2_idiomatic",
         4,
-        r'''
+        r"""
         public Invoice createInvoice(Customer customer, List<LineItem> items, String currency, boolean taxable) {
             Invoice inv = new Invoice(customer);
             for (LineItem li : items) {
@@ -70,13 +216,13 @@ CASES["args"] = [
             }
             return inv;
         }
-        ''',
+        """,
     ),
     C(
         "p3",
         "P3_ctor_varargs",
         5,
-        r'''
+        r"""
         class User {
             private final String name;
             User(String name, int age, boolean admin) {
@@ -86,39 +232,39 @@ CASES["args"] = [
                 return String.join(sep, parts);
             }
         }
-        ''',
+        """,
     ),
     C(
         "p4",
         "P4_layout_multiline",
         3,
-        r'''
+        r"""
         void configure(
                 final int retries,
                 @NonNull String endpoint,
                 Map<String, List<Integer>> limits) {
             apply(retries);
         }
-        ''',
+        """,
     ),
     C(
         "p5",
         "P5_repeated",
         6,
-        r'''
+        r"""
         class Shapes {
             double zero() { return 0; }
             double one(double a) { return a; }
             double two(double a, double b) { return a * b; }
             double three(double a, double b, double c) { return a * b * c; }
         }
-        ''',
+        """,
     ),
     C(
         "p6",
         "P6_interface_abstract",
         4,
-        r'''
+        r"""
         interface Store {
             int size();
             void put(String key, int value);
@@ -127,13 +273,13 @@ CASES["args"] = [
                 return get(key) != null;
             }
         }
-        ''',
+        """,
     ),
     C(
         "p7",
         "P7_generic_main",
         3,
-        r'''
+        r"""
         class App {
             static <T extends Comparable<T>> T max(T a, T b) {
                 return a.compareTo(b) >= 0 ? a : b;
@@ -142,13 +288,13 @@ CASES["args"] = [
                 System.exit(0);
             }
         }
-        ''',
+        """,
     ),
     C(
         "p8",
         "P8_nested_class",
         2,
-        r'''
+        r"""
         void run(Runnable r) {
             class Inner {
                 void set(int v) {
@@ -157,34 +303,34 @@ CASES["args"] = [
             }
             new Inner().set(1);
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p9_oq: do a lambda's parameters count as a callable's declared parameters?
     C(
         "p9_oq",
         "P9_lambda_params",
         2,
-        r'''
+        r"""
         void go() {
             BinaryOperator<Integer> plus = (a, b) -> a + b;
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p10_oq: do record components (the canonical constructor's parameters) count?
     C(
         "p10_oq",
         "P10_record_components",
         2,
-        r'''
+        r"""
         record Point(int x, int y) {
         }
-        ''',
+        """,
     ),
     C(
         "f1",
         "F1_call_site",
         0,
-        r'''
+        r"""
         void run() {
             int a = 1;
             int b = 2;
@@ -193,18 +339,18 @@ CASES["args"] = [
             int m = Math.max(a, b);
             Thread t = new Thread(() -> { }, "worker");
         }
-        ''',
+        """,
     ),
     C(
         "f2",
         "F2_line_comment",
         0,
-        r'''
+        r"""
         void helper() {
             // void other(int a, int b)
             int x = 1; // static int sum(int p, int q)
         }
-        ''',
+        """,
     ),
     C(
         "f3",
@@ -224,7 +370,7 @@ CASES["args"] = [
         "f4",
         "F4_block_comment",
         0,
-        r'''
+        r"""
         /*
          * int combine(int first, int second)
          * void legacy(String a)
@@ -232,14 +378,15 @@ CASES["args"] = [
         void helper() {
             /* old: boolean test(Object o, int n) */
         }
-        ''',
+        """,
     ),
     C(
         "f5",
         "F5_near_miss_nonparam_parens",
         0,
-        r'''
-        void scan(List<String> names) throws Exception {
+        r"""
+        void scan() throws Exception {
+            List<String> names = load();
             try (Reader r = open()) {
                 r.read();
             } catch (IOException | RuntimeException e) {
@@ -252,13 +399,13 @@ CASES["args"] = [
             }
             synchronized (this) { }
         }
-        ''',
+        """,
     ),
     C(
         "f6",
         "F6_declarations",
         0,
-        r'''
+        r"""
         class Holder {
             private final Map<String, Integer> counts = new HashMap<>();
             static final int LIMIT = 10, FLOOR = 1;
@@ -269,13 +416,13 @@ CASES["args"] = [
                 int[] arr = {1, 2, 3};
             }
         }
-        ''',
+        """,
     ),
     C(
         "f7",
         "F7_annotation_args_javadoc",
         0,
-        r'''
+        r"""
         class Web {
             /**
              * @param id the identifier
@@ -285,13 +432,13 @@ CASES["args"] = [
             @SuppressWarnings({"unchecked", "rawtypes"})
             void handle() { }
         }
-        ''',
+        """,
     ),
     C(
         "f8",
         "F8_ctor_and_method_ref",
         0,
-        r'''
+        r"""
         class Child extends Base {
             Child() {
                 super(1, "x");
@@ -303,13 +450,13 @@ CASES["args"] = [
                 return new Base(2, "y");
             }
         }
-        ''',
+        """,
     ),
     C(
         "m1",
         "M_mixed",
         6,
-        r'''
+        r"""
         public class OrderService {
             private final Repo repo;
             public OrderService(Repo repo) {
@@ -332,13 +479,13 @@ CASES["args"] = [
                 return repo.find(sku).withQty(qty);
             }
         }
-        ''',
+        """,
     ),
     C(
         "m2",
         "M_mixed",
         5,
-        r'''
+        r"""
         public final class Strings {
             private Strings() { }
             public static String join(String sep, Object... parts) {
@@ -357,13 +504,13 @@ CASES["args"] = [
                 return cs == null || cs.toString().trim().isEmpty();
             }
         }
-        ''',
+        """,
     ),
     C(
         "m3",
         "M_mixed",
         7,
-        r'''
+        r"""
         interface Handler {
             void handle(Event event, Context ctx);
         }
@@ -387,7 +534,7 @@ CASES["args"] = [
                 new Dispatcher().dispatch("x", null);
             }
         }
-        ''',
+        """,
     ),
 ]
 
@@ -399,17 +546,17 @@ CASES["bitwise_ops"] = [
         "p1",
         "P1_minimal",
         1,
-        r'''
+        r"""
         int f(int a, int b) {
             return a & b;
         }
-        ''',
+        """,
     ),
     C(
         "p2",
         "P2_idiomatic_flags",
         6,
-        r'''
+        r"""
         final class Flags {
             static final int BOLD = 1 << 0;
             static final int ITALIC = 1 << 1;
@@ -423,26 +570,26 @@ CASES["bitwise_ops"] = [
                 return style & ~flag;
             }
         }
-        ''',
+        """,
     ),
     C(
         "p3",
         "P3_unsigned_shift_complement",
         3,
-        r'''
+        r"""
         int g(int h, int x, int y) {
             int a = h >>> 16;
             int b = x >> 3;
             int c = ~y;
             return a + b + c;
         }
-        ''',
+        """,
     ),
     C(
         "p4",
         "P4_layout",
         4,
-        r'''
+        r"""
         int pick(int[] arr, int i, int a, int b, int c) {
             int v = (a
                     | b
@@ -450,86 +597,86 @@ CASES["bitwise_ops"] = [
             IntUnaryOperator odd = x -> x & 1;
             return arr[i & 3] + v + odd.applyAsInt(i);
         }
-        ''',
+        """,
     ),
     C(
         "p5",
         "P5_repeated",
         5,
-        r'''
+        r"""
         int mix(int a, int b, int c, int d, int x) {
             int r = a & b | c ^ d;
             int s = x << 1 << 2;
             return r + s;
         }
-        ''',
+        """,
     ),
     C(
         "p6",
         "P6_qualified_operands",
         3,
-        r'''
+        r"""
         int parity(int x, byte b) {
             int p = Integer.bitCount(x) & 1;
             int u = (byte) (b & 0xFF);
             long m = Long.MAX_VALUE >>> 1;
             return p + u + (int) m;
         }
-        ''',
+        """,
     ),
     C(
         "p7",
         "P7_typed_operands",
         3,
-        r'''
+        r"""
         void convert(char ch, int x) {
             long m = 0xFFL << 8;
             char c = (char) (ch | 0x20);
             byte b = (byte) ~x;
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p8_oq: does `&` between two boolean operands (non-short-circuit logical and) count as bitwise?
     C(
         "p8_oq",
         "P8_boolean_and",
         1,
-        r'''
+        r"""
         boolean both(boolean a, boolean b) {
             boolean ok = a & b;
             return ok;
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p9_oq: do compound assignments (`|=`, `<<=`) count as bitwise operators?
     C(
         "p9_oq",
         "P9_compound_assign",
         2,
-        r'''
+        r"""
         int build(int flags) {
             flags |= 4;
             flags <<= 1;
             return flags;
         }
-        ''',
+        """,
     ),
     C(
         "f1",
         "F1_line_comment",
         0,
-        r'''
+        r"""
         int plain(int a) {
             // return a & b | c ^ d;
             return a + 1; // x << 2 and ~y
         }
-        ''',
+        """,
     ),
     C(
         "f2",
         "F2_block_comment",
         0,
-        r'''
+        r"""
         int plain(int a) {
             /*
              * mask = a & 0xFF;
@@ -537,7 +684,7 @@ CASES["bitwise_ops"] = [
              */
             return a + 1;
         }
-        ''',
+        """,
     ),
     C(
         "f3",
@@ -557,7 +704,7 @@ CASES["bitwise_ops"] = [
         "f4",
         "F4_identifier",
         0,
-        r'''
+        r"""
         int names() {
             int and = 1;
             int or = 2;
@@ -566,25 +713,25 @@ CASES["bitwise_ops"] = [
             int notMask = 5;
             return and + or + xor + shiftLeft + notMask;
         }
-        ''',
+        """,
     ),
     C(
         "f5",
         "F5_generics_and_type_bounds",
         0,
-        r'''
+        r"""
         class Box<T extends Number & Comparable<T>> {
             Map<String, Map<String, List<String>>> deep = new HashMap<>();
             List<List<Integer>> grid = new ArrayList<>();
             Runnable job = (Runnable & Serializable) () -> { };
         }
-        ''',
+        """,
     ),
     C(
         "f6",
         "F6_short_circuit_and_relational",
         0,
-        r'''
+        r"""
         boolean check(int a, int b, Object o) {
             boolean x = a > 0 && b > 0;
             boolean y = a != b || a <= b;
@@ -593,13 +740,13 @@ CASES["bitwise_ops"] = [
             b--;
             return x || y || z;
         }
-        ''',
+        """,
     ),
     C(
         "f7",
         "F7_javadoc",
         0,
-        r'''
+        r"""
         /**
          * Returns {@code a & b} or {@code a | b}; see {@code x << 2}.
          * @param a the first value
@@ -607,13 +754,13 @@ CASES["bitwise_ops"] = [
         int doc(int a) {
             return a + 2;
         }
-        ''',
+        """,
     ),
     C(
         "f8",
         "F8_char_literals",
         0,
-        r'''
+        r"""
         void chars() {
             char a = '&';
             char b = '|';
@@ -621,13 +768,13 @@ CASES["bitwise_ops"] = [
             char d = '~';
             char e = '<';
         }
-        ''',
+        """,
     ),
     C(
         "m1",
         "M_mixed",
         8,
-        r'''
+        r"""
         static int mix(int h, int len, byte[] data) {
             int out = h ^ len;
             for (int i = 0; i < data.length; i++) {
@@ -644,13 +791,13 @@ CASES["bitwise_ops"] = [
             }
             return out & mask;
         }
-        ''',
+        """,
     ),
     C(
         "m2",
         "M_mixed",
         8,
-        r'''
+        r"""
         final class Perms {
             static final int READ = 1 << 0;
             static final int WRITE = 1 << 1;
@@ -673,13 +820,13 @@ CASES["bitwise_ops"] = [
                 return p ^ bit;
             }
         }
-        ''',
+        """,
     ),
     C(
         "m3",
         "M_mixed",
         5,
-        r'''
+        r"""
         static long pack(int hi, int lo, Map<String, List<Integer>> extras) {
             Map<String, Map<String, List<Integer>>> deep = new HashMap<>();
             long out = ((long) hi << 32) | (lo & 0xFFFFFFFFL);
@@ -696,7 +843,7 @@ CASES["bitwise_ops"] = [
             String label = "tag " + tag + " out " + out;
             return out;
         }
-        ''',
+        """,
     ),
 ]
 
@@ -709,20 +856,20 @@ CASES["branch"] = [
         "p1",
         "P1_minimal",
         1,
-        r'''
+        r"""
         int sign(int x) {
             if (x < 0) {
                 return -1;
             }
             return 1;
         }
-        ''',
+        """,
     ),
     C(
         "p2",
         "P2_if_else_nested",
         4,
-        r'''
+        r"""
         String classify(Order order) {
             double total = order.total();
             String status;
@@ -738,13 +885,13 @@ CASES["branch"] = [
             order.setStatus(status);
             return status;
         }
-        ''',
+        """,
     ),
     C(
         "p3",
         "P3_switch_colon",
         4,
-        r'''
+        r"""
         String name(char c) {
             switch (c) {
                 case 'a':
@@ -755,13 +902,13 @@ CASES["branch"] = [
                     return "other";
             }
         }
-        ''',
+        """,
     ),
     C(
         "p4",
         "P4_switch_arrow_expression",
         4,
-        r'''
+        r"""
         int weight(Day day) {
             int n = switch (day) {
                 case MON, TUE -> 1;
@@ -770,23 +917,23 @@ CASES["branch"] = [
             };
             return n;
         }
-        ''',
+        """,
     ),
     C(
         "p5",
         "P5_ternary_nested",
         2,
-        r'''
+        r"""
         int rank(boolean a, boolean b) {
             return a ? (b ? 1 : 2) : 3;
         }
-        ''',
+        """,
     ),
     C(
         "p6",
         "P6_loops",
         3,
-        r'''
+        r"""
         int total(int[] xs, List<Integer> ys) {
             int t = 0;
             for (int i = 0; i < xs.length; i++) {
@@ -801,13 +948,13 @@ CASES["branch"] = [
             }
             return t;
         }
-        ''',
+        """,
     ),
     C(
         "p7",
         "P7_repeated",
         3,
-        r'''
+        r"""
         List<String> checks(boolean a, boolean b, boolean c) {
             List<String> out = new ArrayList<>();
             if (a) out.add("a");
@@ -815,26 +962,26 @@ CASES["branch"] = [
             if (c) out.add("c");
             return out;
         }
-        ''',
+        """,
     ),
     C(
         "p8",
         "P8_inside_lambda",
         1,
-        r'''
+        r"""
         void count(List<Integer> xs) {
             int[] cnt = new int[1];
             xs.forEach(v -> {
                 if (v > 0) cnt[0]++;
             });
         }
-        ''',
+        """,
     ),
     C(
         "p9",
         "P9_infinite_loops",
         3,
-        r'''
+        r"""
         void spin(Queue<Task> q, Flag done) {
             for (;;) {
                 if (done.isSet()) {
@@ -846,14 +993,14 @@ CASES["branch"] = [
                 break;
             }
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p10_oq: does `else if` count as else + if (two hits) or one arm; and does do-while's `while` count?
     C(
         "p10_oq",
         "P10_else_if_chain",
         4,
-        r'''
+        r"""
         int band(int n) {
             if (n > 100) {
                 return 3;
@@ -863,37 +1010,37 @@ CASES["branch"] = [
                 return 1;
             }
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p11_oq: a do-while loop is one loop (the `do`/`while` pair counts once)?
     C(
         "p11_oq",
         "P11_do_while",
         1,
-        r'''
+        r"""
         void drain(Queue<String> q) {
             do {
                 q.poll();
             } while (!q.isEmpty());
         }
-        ''',
+        """,
     ),
     C(
         "f1",
         "F1_line_comment",
         0,
-        r'''
+        r"""
         int one() {
             // if (x) { } else { } while (y) for (;;)
             return 1; // switch (z) { case 1: default: }
         }
-        ''',
+        """,
     ),
     C(
         "f2",
         "F2_block_comment",
         0,
-        r'''
+        r"""
         int one() {
             /*
              * if (a) {
@@ -903,7 +1050,7 @@ CASES["branch"] = [
              */
             return 1;
         }
-        ''',
+        """,
     ),
     C(
         "f3",
@@ -926,7 +1073,7 @@ CASES["branch"] = [
         "f4",
         "F4_identifier",
         0,
-        r'''
+        r"""
         int names() {
             int ifCount = 1;
             int elseValue = 2;
@@ -937,13 +1084,13 @@ CASES["branch"] = [
             int defaultValue = 7;
             return ifCount + elseValue + forEachCount + caseId + whileX + switchState + defaultValue;
         }
-        ''',
+        """,
     ),
     C(
         "f5",
         "F5_near_miss_handlers",
         0,
-        r'''
+        r"""
         void guard(Resource r) {
             try {
                 r.open();
@@ -957,38 +1104,38 @@ CASES["branch"] = [
                 break outer;
             }
         }
-        ''',
+        """,
     ),
     C(
         "f6",
         "F6_other_family",
         0,
-        r'''
+        r"""
         boolean both(boolean a, boolean b, boolean c, List<?> any, Map<?, String> m) {
             boolean x = a && b || c;
             boolean y = !a && (b || c);
             return x || y;
         }
-        ''',
+        """,
     ),
     C(
         "f7",
         "F7_interface_default_method",
         0,
-        r'''
+        r"""
         interface Greeter {
             String name();
             default String greet() {
                 return "hi " + name();
             }
         }
-        ''',
+        """,
     ),
     C(
         "f8",
         "F8_shadowing",
         0,
-        r'''
+        r"""
         class Rules {
             static int when(int a) { return a; }
             static int unless(int a) { return -a; }
@@ -997,13 +1144,13 @@ CASES["branch"] = [
                 return unless(elseBranch);
             }
         }
-        ''',
+        """,
     ),
     C(
         "f9",
         "F9_javadoc",
         0,
-        r'''
+        r"""
         /**
          * Chooses the arm: {@code if (a) { } else { }} or {@code switch (x) { case 1: }}.
          * Uses {@code cond ? a : b} and a while loop in the prose.
@@ -1011,13 +1158,13 @@ CASES["branch"] = [
         int pick(int a) {
             return a;
         }
-        ''',
+        """,
     ),
     C(
         "f10",
         "F10_char_and_split_string",
         0,
-        r'''
+        r"""
         String pieces() {
             char q = '?';
             char c = ':';
@@ -1026,13 +1173,13 @@ CASES["branch"] = [
                 "? x : y";
             return s + q + c;
         }
-        ''',
+        """,
     ),
     C(
         "m1",
         "M_mixed",
         3,
-        r'''
+        r"""
         static double shippingCost(Order order, boolean express) {
             // if the order is empty there is nothing to ship
             double base = 0.0;
@@ -1052,13 +1199,13 @@ CASES["branch"] = [
             }
             return express ? base * 2 : base;
         }
-        ''',
+        """,
     ),
     C(
         "m2",
         "M_mixed",
         6,
-        r'''
+        r"""
         static String describe(int code, List<String> tags) {
             StringBuilder sb = new StringBuilder();
             switch (code) {
@@ -1082,13 +1229,13 @@ CASES["branch"] = [
             assert sb.length() > 0 : "empty";
             return sb.toString();
         }
-        ''',
+        """,
     ),
     C(
         "m3",
         "M_mixed",
         5,
-        r'''
+        r"""
         static int score(Player p) {
             int base = p.level() * 10;
             if (p.isBanned()) {
@@ -1109,7 +1256,7 @@ CASES["branch"] = [
             }
             return tier * base;
         }
-        ''',
+        """,
     ),
 ]
 
@@ -1121,132 +1268,132 @@ CASES["closures"] = [
         "p1",
         "P1_minimal",
         1,
-        r'''
+        r"""
         void go() {
             Runnable r = () -> { };
         }
-        ''',
+        """,
     ),
     C(
         "p2",
         "P2_stream_chain",
         2,
-        r'''
+        r"""
         List<String> shout(List<String> names) {
             return names.stream()
                 .filter(n -> n.length() > 3)
                 .map(n -> n.toUpperCase())
                 .collect(Collectors.toList());
         }
-        ''',
+        """,
     ),
     C(
         "p3",
         "P3_typed_params",
         1,
-        r'''
+        r"""
         void go() {
             BinaryOperator<Integer> plus = (Integer a, Integer b) -> a + b;
         }
-        ''',
+        """,
     ),
     C(
         "p4",
         "P4_nested_curried",
         2,
-        r'''
+        r"""
         Function<Integer, Function<Integer, Integer>> adder() {
             return x -> y -> x + y;
         }
-        ''',
+        """,
     ),
     C(
         "p5",
         "P5_repeated_one_line",
         3,
-        r'''
+        r"""
         void go() {
             Comparator<String> c = (a, b) -> a.compareTo(b); Function<Integer, Integer> f = x -> x + 1;
             Supplier<List<String>> s = () -> {
                 return new ArrayList<>();
             };
         }
-        ''',
+        """,
     ),
     C(
         "p6",
         "P6_cast_target",
         1,
-        r'''
+        r"""
         Object make() {
             Object o = (Runnable) () -> { };
             return o;
         }
-        ''',
+        """,
     ),
     C(
         "p7",
         "P7_block_body_argument",
         1,
-        r'''
+        r"""
         void submit(ExecutorService pool, Job job) {
             pool.submit(() -> {
                 job.run();
                 job.close();
             });
         }
-        ''',
+        """,
     ),
     C(
         "p8",
         "P8_returns_lambda",
         1,
-        r'''
+        r"""
         Predicate<String> notBlank() {
             return s -> s != null && !s.isBlank();
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p9_oq: does a method reference (`String::length`) open an anonymous callable?
     C(
         "p9_oq",
         "P9_method_reference",
         1,
-        r'''
+        r"""
         List<Integer> lens(List<String> xs) {
             return xs.stream().map(String::length).collect(Collectors.toList());
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p10_oq: does an anonymous inner class (`new Runnable() { ... }`) count as an inline callback?
     C(
         "p10_oq",
         "P10_anonymous_class",
         1,
-        r'''
+        r"""
         Runnable task() {
             return new Runnable() {
                 public void run() { }
             };
         }
-        ''',
+        """,
     ),
     C(
         "f1",
         "F1_line_comment",
         0,
-        r'''
+        r"""
         int one() {
             // Runnable r = () -> { };
             return 1; // x -> x + 1
         }
-        ''',
+        """,
     ),
     C(
         "f2",
         "F2_block_comment",
         0,
-        r'''
+        r"""
         int one() {
             /*
              * list.forEach(v -> use(v));
@@ -1254,7 +1401,7 @@ CASES["closures"] = [
              */
             return 1;
         }
-        ''',
+        """,
     ),
     C(
         "f3",
@@ -1275,7 +1422,7 @@ CASES["closures"] = [
         "f4",
         "F4_identifier",
         0,
-        r'''
+        r"""
         int names() {
             int lambda = 1;
             int arrow = 2;
@@ -1283,13 +1430,13 @@ CASES["closures"] = [
             int arrowCount = lambdaOf(lambda);
             return lambda + arrow + minusGreater + arrowCount;
         }
-        ''',
+        """,
     ),
     C(
         "f5",
         "F5_switch_arrow_near_miss",
         0,
-        r'''
+        r"""
         String label(int code) {
             switch (code) {
                 case 0 -> System.gc();
@@ -1301,13 +1448,13 @@ CASES["closures"] = [
                 default -> "many";
             };
         }
-        ''',
+        """,
     ),
     C(
         "f6",
         "F6_decrement_compare",
         0,
-        r'''
+        r"""
         void countdown(int n) {
             while (n-- > 0) {
                 use(n);
@@ -1315,25 +1462,25 @@ CASES["closures"] = [
             int a = n - 1;
             boolean b = n > 1;
         }
-        ''',
+        """,
     ),
     C(
         "f7",
         "F7_javadoc",
         0,
-        r'''
+        r"""
         /**
          * Applies {@code x -> x + 1} to every item and then {@code () -> done}.
          * @param xs the items
          */
         void apply(List<Integer> xs) { }
-        ''',
+        """,
     ),
     C(
         "f8",
         "F8_shadowing_user_methods",
         0,
-        r'''
+        r"""
         class Mapper {
             <T> List<T> map(List<T> xs, UnaryOperator<T> f) { return xs; }
             <T> List<T> filter(List<T> xs, Predicate<T> p) { return xs; }
@@ -1341,13 +1488,13 @@ CASES["closures"] = [
                 return fn.hashCode();
             }
         }
-        ''',
+        """,
     ),
     C(
         "m1",
         "M_mixed",
         4,
-        r'''
+        r"""
         static List<String> topNames(List<User> users, int limit) {
             Comparator<User> byScore = (a, b) -> Integer.compare(b.score(), a.score());
             List<String> out = users.stream()
@@ -1366,13 +1513,13 @@ CASES["closures"] = [
             done.run();
             return out;
         }
-        ''',
+        """,
     ),
     C(
         "m2",
         "M_mixed",
         3,
-        r'''
+        r"""
         static void fanOut(ExecutorService pool, List<Job> jobs) throws InterruptedException {
             CountDownLatch latch = new CountDownLatch(jobs.size());
             for (Job job : jobs) {
@@ -1392,7 +1539,7 @@ CASES["closures"] = [
                 latch.await(1, TimeUnit.SECONDS);
             }
         }
-        ''',
+        """,
     ),
     C(
         "m3",
@@ -1428,17 +1575,17 @@ CASES["debug_prints"] = [
         "p1",
         "P1_minimal",
         1,
-        r'''
+        r"""
         void hello() {
             System.out.println("hi");
         }
-        ''',
+        """,
     ),
     C(
         "p2",
         "P2_idiomatic",
         2,
-        r'''
+        r"""
         int sum(int[] xs) {
             int total = 0;
             for (int x : xs) {
@@ -1450,81 +1597,81 @@ CASES["debug_prints"] = [
             }
             return total;
         }
-        ''',
+        """,
     ),
     C(
         "p3",
         "P3_stderr_and_print",
         3,
-        r'''
+        r"""
         void warn(String msg) {
             System.err.println("warning: " + msg);
             System.err.print("again: ");
             System.out.print(msg);
         }
-        ''',
+        """,
     ),
     C(
         "p4",
         "P4_layout",
         2,
-        r'''
+        r"""
         void show(List<String> xs, int n) {
             System.out.println(
                 "n = " + n
                     + " first = " + xs.get(0));
             xs.forEach(v -> System.out.println(v));
         }
-        ''',
+        """,
     ),
     C(
         "p5",
         "P5_repeated_one_line",
         3,
-        r'''
+        r"""
         void pair(int a, int b) {
             System.out.print(a); System.out.print(b);
             System.out.println(a + b);
         }
-        ''',
+        """,
     ),
     C(
         "p6",
         "P6_qualified",
         1,
-        r'''
+        r"""
         void fq() {
             java.lang.System.out.println("fully qualified");
         }
-        ''',
+        """,
     ),
     C(
         "p7",
         "P7_empty_println",
         1,
-        r'''
+        r"""
         void blank() {
             System.out.println();
         }
-        ''',
+        """,
     ),
     C(
         "p8",
         "P8_format",
         2,
-        r'''
+        r"""
         void table(String name, double v) {
             System.out.format("%s=%.2f%n", name, v);
             System.err.printf("%s done%n", name);
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p9_oq: does e.printStackTrace() (writes a trace to stderr) count as a debug print site?
     C(
         "p9_oq",
         "P9_print_stack_trace",
         1,
-        r'''
+        r"""
         void risky() {
             try {
                 work();
@@ -1532,24 +1679,24 @@ CASES["debug_prints"] = [
                 e.printStackTrace();
             }
         }
-        ''',
+        """,
     ),
     C(
         "f1",
         "F1_line_comment",
         0,
-        r'''
+        r"""
         int one() {
             // System.out.println("debug");
             return 1; // System.err.printf("x")
         }
-        ''',
+        """,
     ),
     C(
         "f2",
         "F2_block_comment",
         0,
-        r'''
+        r"""
         int one() {
             /*
              * System.out.println("a");
@@ -1557,7 +1704,7 @@ CASES["debug_prints"] = [
              */
             return 1;
         }
-        ''',
+        """,
     ),
     C(
         "f3",
@@ -1577,7 +1724,7 @@ CASES["debug_prints"] = [
         "f4",
         "F4_identifier",
         0,
-        r'''
+        r"""
         int names() {
             String printlnLabel = "x";
             int sysout = 1;
@@ -1585,13 +1732,13 @@ CASES["debug_prints"] = [
             int printCount = 2;
             return sysout + printCount + printlnLabel.length();
         }
-        ''',
+        """,
     ),
     C(
         "f5",
         "F5_near_miss_no_output",
         0,
-        r'''
+        r"""
         String build(int n) {
             String a = String.format("%d rows", n);
             StringBuilder sb = new StringBuilder();
@@ -1600,48 +1747,48 @@ CASES["debug_prints"] = [
             String sep = System.lineSeparator();
             return sb.toString() + home + sep;
         }
-        ''',
+        """,
     ),
     C(
         "f6",
         "F6_structured_logging",
         0,
-        r'''
+        r"""
         void track(Logger log, int id) {
             log.info("processing {}", id);
             log.error("failed {}", id);
             logger.debug("trace");
         }
-        ''',
+        """,
     ),
     C(
         "f7",
         "F7_file_writer_output",
         0,
-        r'''
+        r"""
         void save(PrintWriter file, String line) {
             file.println(line);
             file.printf("%s%n", line);
             file.flush();
         }
-        ''',
+        """,
     ),
     C(
         "f8",
         "F8_javadoc",
         0,
-        r'''
+        r"""
         /**
          * Writes with {@code System.out.println(x)} or {@code System.err.print(y)} in the old version.
          */
         void quiet() { }
-        ''',
+        """,
     ),
     C(
         "m1",
         "M_mixed",
         4,
-        r'''
+        r"""
         static void report(List<Row> rows, PrintWriter file) {
             System.out.println("rows: " + rows.size());
             for (Row r : rows) {
@@ -1659,13 +1806,13 @@ CASES["debug_prints"] = [
             System.out.println();
             file.flush();
         }
-        ''',
+        """,
     ),
     C(
         "m2",
         "M_mixed",
         3,
-        r'''
+        r"""
         static int fib(int n) {
             System.out.println("fib(" + n + ")");
             if (n < 2) {
@@ -1685,7 +1832,7 @@ CASES["debug_prints"] = [
             System.err.println(out);
             return b;
         }
-        ''',
+        """,
     ),
     C(
         "m3",
@@ -1721,20 +1868,20 @@ CASES["decorators"] = [
         "p1",
         "P1_minimal",
         1,
-        r'''
+        r"""
         class A {
             @Override
             public String toString() {
                 return "a";
             }
         }
-        ''',
+        """,
     ),
     C(
         "p2",
         "P2_idiomatic_spring",
         4,
-        r'''
+        r"""
         @Service
         public class UserService {
             @Autowired
@@ -1748,26 +1895,26 @@ CASES["decorators"] = [
                 return "UserService";
             }
         }
-        ''',
+        """,
     ),
     C(
         "p3",
         "P3_annotation_with_args",
         2,
-        r'''
+        r"""
         class B {
             @SuppressWarnings({"unchecked", "rawtypes"})
             void a() { }
             @Deprecated(since = "9", forRemoval = true)
             void b() { }
         }
-        ''',
+        """,
     ),
     C(
         "p4",
         "P4_layout",
         3,
-        r'''
+        r"""
         class C {
             @Override @Deprecated
             public void a() { }
@@ -1776,49 +1923,49 @@ CASES["decorators"] = [
                 delay = 10)
             public void b() { }
         }
-        ''',
+        """,
     ),
     C(
         "p5",
         "P5_stacked",
         3,
-        r'''
+        r"""
         class D {
             @Test
             @DisplayName("works")
             @Tag("fast")
             void works() { }
         }
-        ''',
+        """,
     ),
     C(
         "p6",
         "P6_qualified_name",
         2,
-        r'''
+        r"""
         class E {
             @java.lang.Override
             public int hashCode() { return 1; }
             @javax.annotation.Nullable
             String name;
         }
-        ''',
+        """,
     ),
     C(
         "p7",
         "P7_parameter_annotations",
         2,
-        r'''
+        r"""
         class F {
             void put(@NonNull String key, @Nullable String value) { }
         }
-        ''',
+        """,
     ),
     C(
         "p8",
         "P8_class_and_field",
         4,
-        r'''
+        r"""
         @Entity
         @Table(name = "accounts")
         class Account {
@@ -1827,52 +1974,52 @@ CASES["decorators"] = [
             @Column(name = "n")
             String n;
         }
-        ''',
+        """,
     ),
     C(
         "p9",
         "P9_local_variable",
         1,
-        r'''
+        r"""
         void g() {
             @SuppressWarnings("unused")
             int x = 0;
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION p10_oq: does a type-use annotation inside a type argument (List<@NonNull String>) count as a declaration attribute?
     C(
         "p10_oq",
         "P10_type_use",
         1,
-        r'''
+        r"""
         class G {
             List<@NonNull String> names;
         }
-        ''',
+        """,
     ),
     C(
         "f1",
         "F1_line_comment",
         0,
-        r'''
+        r"""
         class H {
             // @Override
             void a() { } // @Deprecated
         }
-        ''',
+        """,
     ),
     C(
         "f2",
         "F2_block_comment",
         0,
-        r'''
+        r"""
         class H {
             /* @Deprecated
                @SuppressWarnings("x") */
             void a() { }
         }
-        ''',
+        """,
     ),
     C(
         "f3",
@@ -1893,20 +2040,20 @@ CASES["decorators"] = [
         "f4",
         "F4_identifier",
         0,
-        r'''
+        r"""
         class J {
             String Override = "x";
             int deprecatedCount = 0;
             boolean testFlag;
             class Deprecated { }
         }
-        ''',
+        """,
     ),
     C(
         "f5",
         "F5_javadoc_tags",
         0,
-        r'''
+        r"""
         class K {
             /**
              * Looks up a value.
@@ -1917,35 +2064,35 @@ CASES["decorators"] = [
              */
             String find(String key) { return key; }
         }
-        ''',
+        """,
     ),
     C(
         "f6",
         "F6_char_literal",
         0,
-        r'''
+        r"""
         class L {
             char at = '@';
             char[] marks = {'@', '#'};
         }
-        ''',
+        """,
     ),
     # OWNER-QUESTION f7_oq: is the `@interface` declaration of an annotation type a decorator hit (it is not an attached annotation)?
     C(
         "f7_oq",
         "F7_annotation_type_declaration",
         0,
-        r'''
+        r"""
         @interface Marker {
             String value();
         }
-        ''',
+        """,
     ),
     C(
         "m1",
         "M_mixed",
         9,
-        r'''
+        r"""
         @RestController
         @RequestMapping("/orders")
         public class OrderController {
@@ -1967,13 +2114,13 @@ CASES["decorators"] = [
                 return "OrderController";
             }
         }
-        ''',
+        """,
     ),
     C(
         "m2",
         "M_mixed",
         4,
-        r'''
+        r"""
         public class Account implements Comparable<Account> {
             private long cents;
             /**
@@ -1996,13 +2143,13 @@ CASES["decorators"] = [
             }
             // @Override hashCode intentionally missing
         }
-        ''',
+        """,
     ),
     C(
         "m3",
         "M_mixed",
         7,
-        r'''
+        r"""
         class ParserTest {
             @BeforeEach
             void setUp() { }
@@ -2022,7 +2169,7 @@ CASES["decorators"] = [
             void flaky() { }
             // @Test void commented() {}
         }
-        ''',
+        """,
     ),
 ]
 
@@ -4188,6 +4335,228 @@ CASES["time_date_logic"] = [
         """,
     ),
 ]
+
+ADDED.setdefault("branch", []).append(
+    C(
+        "a1",
+        "A_switch_expression_yield",
+        3,
+        r"""
+        int weight(int n) {
+            return switch (n) {
+                case 1:
+                    yield 10;
+                default:
+                    yield 20;
+            };
+        }
+        """,
+    )
+)
+
+
+ADDED.setdefault("args", []).append(
+    C(
+        "r1",
+        "R_enum_constant_body",
+        4,
+        r"""
+enum Op {
+    ADD {
+        int apply(int a, int b) { return a + b; }
+    };
+    abstract int apply(int a, int b);
+}
+""",
+    )
+)
+ADDED.setdefault("bitwise_ops", []).append(
+    C(
+        "r1",
+        "R_field_init_and_index",
+        5,
+        r"""
+static final int MASK = ~0xFF;
+static final int[] TABLE = new int[1 << 3];
+int mix(int[] a, int[] b, int i, int j) {
+    int x = a[i & 3] ^ b[j | 1];
+    return x;
+}
+""",
+    )
+)
+ADDED.setdefault("branch", []).append(
+    C(
+        "r1",
+        "R_wildcard_fakeout",
+        0,
+        r"""
+double sum(List<? extends Number> xs) {
+    double t = 0;
+    return t;
+}
+void fill(List<? super Integer> out, Map<String, ?> m) {
+    out.add(1);
+}
+""",
+    )
+)
+ADDED.setdefault("closures", []).append(
+    C(
+        "r1",
+        "R_lambda_in_ternary",
+        2,
+        r"""
+Comparator<String> pick(boolean asc) {
+    Comparator<String> c = asc ? (a, b) -> a.compareTo(b) : (a, b) -> b.compareTo(a);
+    return c;
+}
+""",
+    )
+)
+ADDED.setdefault("debug_prints", []).append(
+    C(
+        "r1",
+        "R_static_init_and_switch_arrow",
+        3,
+        r"""
+static {
+    System.out.println("init");
+}
+void report(int n) {
+    switch (n) {
+        case 1 -> System.out.println("one");
+        default -> System.err.println("other");
+    }
+}
+""",
+    )
+)
+ADDED.setdefault("decorators", []).append(
+    C(
+        "r1",
+        "R_enum_constant_and_record_component",
+        3,
+        r"""
+enum Mode {
+    @Deprecated OLD,
+    NEW
+}
+record Range(@NotNull String name, @Min(0) int lo) {
+}
+""",
+    )
+)
+ADDED.setdefault("doc", []).append(
+    C(
+        "r1",
+        "R_empty_comment_fakeout",
+        0,
+        r"""
+void run() {
+    /**/
+    int x = 1;
+    /* * not a doc comment * */
+    int y = x + 1;
+    /*
+     * plain block
+     */
+}
+""",
+    )
+)
+ADDED.setdefault("io", []).append(
+    C(
+        "r1",
+        "R_in_memory_streams_fakeout",
+        0,
+        r"""
+byte[] copy(byte[] data) {
+    StringWriter sw = new StringWriter();
+    StringReader sr = new StringReader("abc");
+    ByteArrayInputStream in = new ByteArrayInputStream(data);
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    return out.toByteArray();
+}
+""",
+    )
+)
+ADDED.setdefault("panics_and_aborts", []).append(
+    C(
+        "r1",
+        "R_switch_arrow_throw",
+        2,
+        r"""
+int code(int n) {
+    return switch (n) {
+        case 0 -> 10;
+        case 1 -> throw new IllegalStateException();
+        default -> throw new IllegalArgumentException();
+    };
+}
+""",
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "r1",
+        "R_replaceFirst_matches_static",
+        3,
+        r"""
+boolean check(String s) {
+    String t = s.replaceFirst("a", "b");
+    boolean ok = t.matches("[a-z]+");
+    return ok && Pattern.matches("b+", t);
+}
+""",
+    )
+)
+ADDED.setdefault("short_circuit", []).append(
+    C(
+        "r1",
+        "R_conditions_field_return",
+        5,
+        r"""
+static final boolean B = A && !C;
+int scan(int n, boolean done, boolean x, boolean y, boolean z) {
+    for (int i = 0; i < n && !done; i++) {
+        n--;
+    }
+    while (x || y) {
+        x = false;
+    }
+    return (x || y && z) ? 1 : 0;
+}
+""",
+    )
+)
+ADDED.setdefault("thread_sleeps", []).append(
+    C(
+        "r1",
+        "R_sleep_duration_timed_join",
+        2,
+        r"""
+void pause(Thread t) throws InterruptedException {
+    Thread.sleep(Duration.ofMillis(5));
+    t.join(100);
+}
+""",
+    )
+)
+ADDED.setdefault("time_date_logic", []).append(
+    C(
+        "r1",
+        "R_millis_nanotime",
+        2,
+        r"""
+long elapsed() {
+    long a = System.currentTimeMillis();
+    long b = System.nanoTime();
+    return b - a;
+}
+""",
+    )
+)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

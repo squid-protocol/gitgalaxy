@@ -40,7 +40,14 @@ _PR_G2 = r"[(\[{](?:[^()\[\]{}]|" + _PR_G1 + r")*+[)\]}]"
 _PR_G3 = r"[(\[{](?:[^()\[\]{}]|" + _PR_G2 + r")*+[)\]}]"
 _PR_ARG = r"(?:[^()\[\]{},\"']|\"[^\"\n]*+\"|'[^'\n]*+'|" + _PR_G3 + r")*+"
 _PR_FILE_KW = r"(?:" + _PR_ARG + r",)*\s*file\s*=(?!=)(?!\s*(?:sys\.(?:__)?std(?:out|err)(?:__)?|None)\b)"
-_DEBUG_PRINTS = r"\bprint\s*\((?!" + _PR_FILE_KW + r")|\binput\s*\("
+# #9586: `pprint(x)` / `pprint.pprint(x)` / `pprint.pp(x)` dump an object and `traceback.print_*()` trace; `stream=` / `file=`
+# addressed forms (same lookahead, keyword swapped) write to a writer and are skipped.
+_PP_STREAM_KW = _PR_FILE_KW.replace(r"file\s*=", r"stream\s*=")
+_DEBUG_PRINTS = (
+    r"\bprint\s*\((?!" + _PR_FILE_KW + r")|\binput\s*\("
+    r"|\bpprint(?:\.pp)?\s*\((?!" + _PP_STREAM_KW + r")"
+    r"|\btraceback\.print_(?:exc|exception|stack|tb|last)\s*\((?!" + _PR_FILE_KW + r")"
+)
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -454,6 +461,9 @@ DEFINITION: dict[str, Any] = {
         # Metaprogramming and class-level binding.
         "reflection_metaprogramming": re.compile(
             r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
+            # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
+            # hasattr is safety's and globals() is globals', so they stay there.
+            + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,

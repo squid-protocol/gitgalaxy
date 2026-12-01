@@ -926,6 +926,38 @@ def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, sr
     assert len(rule.findall(src)) == count
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "a = vars(o)",
+        "b = dir(o)",
+        "x = dir()",
+        "delattr(o, 'x')",
+        "return vars (self)",
+        "def f(o):\n    return vars(o), dir(o)",
+    ],
+)
+def test_python_reflection_counts_introspection_builtins(code):
+    assert PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "x = obj.dir(1)",
+        "x = self.vars(a)",
+        "def dir(self):",
+        "x = my_dir(a)",
+        "x = dirs(a)",
+        "x = os.listdir(p)",
+        "vars = 3",
+        "x = mydelattr(o)",
+    ],
+)
+def test_python_reflection_ignores_introspection_lookalikes(code):
+    assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
 @pytest.mark.parametrize("lang", ["python", "embedded_python"])
 @pytest.mark.parametrize(
     ("src", "count"),
@@ -974,3 +1006,44 @@ def test_python_failure_handler_watchdog_is_a_safety_site_9622(src, count):
 
 def test_python_failure_handler_watchdog_pathological_line_9622():
     assert not PY_RULES["safety"].search("signal" + " ." * 20000 + "x")
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "pprint(obj)",
+        "pprint.pprint(obj)",
+        "pprint.pp(obj)",
+        "pprint(obj, stream=sys.stderr)",
+        "traceback.print_exc()",
+        "traceback.print_stack()",
+        "traceback.print_exception(e)",
+        "traceback.print_tb(tb)",
+        "traceback.print_exc(file=sys.stderr)",
+    ],
+)
+def test_python_debug_prints_counts_pprint_and_traceback_9586(code):
+    assert PY_RULES["debug_prints"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "pprint(obj, stream=fh)",
+        "traceback.print_exc(file=fh)",
+        "traceback.print_stack(file=self.log)",
+        "x = pformat(obj)",
+        "s = traceback.format_exc()",
+        "my_pprint(obj)",
+        "import pprint",
+        "from pprint import pprint",
+    ],
+)
+def test_python_debug_prints_skips_non_console_dumps_9586(code):
+    assert not PY_RULES["debug_prints"].search(code), code
+
+
+def test_python_debug_prints_pprint_lookahead_is_linear_9586():
+    rule = PY_RULES["debug_prints"]
+    for payload in ("pprint(" + "(," * 20000, "traceback.print_exc(" + "a," * 50000 + "x", "pprint(a, " * 3000):
+        assert_cpu_below(lambda p=payload: rule.search(p), 1.0, what="pprint lookahead")

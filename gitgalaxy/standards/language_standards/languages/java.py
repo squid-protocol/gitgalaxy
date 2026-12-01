@@ -117,8 +117,13 @@ DEFINITION: dict[str, Any] = {
         # ternary's own `:`, a `case`/`default` label's (the keyword counts the
         # arm), a statement label, the enhanced-for and assert separators. A
         # generic wildcard (`<?>`, `<? extends T>`, `Map<?, V>`) is a type.
+        # #9795: `default` is an arm only as a switch label (`default:` / `default ->`); an interface `default` method and an annotation element's
+        # `default 5` are modifiers. #9796: `yield` ends a switch-expression arm and opens no choice; `when` is the Java 21 pattern guard only (a
+        # `case T t when c ->` line), not a user method named `when`. Owner ruling: a `do ... while` loop counts ONCE, at its `do`: the closing
+        # `} while (...)` tail is not counted.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|while|do|yield|when)\b|\?(?![ \t]*(?:[>,]|extends\b|super\b))"
+            r"\b(if|else|switch|case|default(?=[ \t\n]*(?::|->))|for|(?<!\})(?<!\}[ \t])(?<!\}[ \t][ \t])while|do"
+            r"|when(?=[^;{}\n]*?(?:->|:(?!:))))\b|\?(?![ \t]*(?:[>,]|extends\b|super\b))"
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)

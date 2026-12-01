@@ -113,9 +113,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9792",
     ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9793",
     ("bitwise_ops", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9794",
-    ("branch", "p11_oq"): "owner-question: does a do-while loop count once (loop) or twice (do and while)?",
-    ("branch", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9795",
-    ("branch", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
     ("closures", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
     ("closures", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
     ("closures", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
@@ -133,7 +130,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "p10_oq",
     ): "owner-question: does a type-use annotation inside a type argument (List<@NonNull String>) count as a declaration attribute?",
     ("decorators", "f7_oq"): "owner-question: is the @interface declaration of an annotation type a decorator hit?",
-    ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
     (
         "doc",
         "f2",

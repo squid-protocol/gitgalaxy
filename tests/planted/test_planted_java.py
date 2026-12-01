@@ -109,10 +109,7 @@ XFAIL: dict[tuple[str, str], str] = {
     (
         "args",
         "f8",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9786; owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9792",
-    ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9793",
-    ("bitwise_ops", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9794",
+    ): "owner-question (#9786, the method-reference arm, is fixed): args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
     ("closures", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
     ("closures", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
     ("closures", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",

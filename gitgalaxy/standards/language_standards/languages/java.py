@@ -135,7 +135,7 @@ DEFINITION: dict[str, Any] = {
             # definitions from invocations.
             # Branch 1: Standard Methods MUST have a return type.
             # Branch 2: Constructors MUST be anchored to `{` or `throws`.
-            # Branch 3: Standard lambdas and method references `::`.
+            # Branch 3: Standard lambdas (a `::` method reference declares nothing, #9786).
             # QUADRATIC BLOWUP FIX: Branch 3's bare-identifier lambda form
             # (`[a-zA-Z_$][\w_$]*` with no \b anchor, unlike Branches 1/2
             # which are `^`-anchored) got retried at every position in a
@@ -190,7 +190,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*)[ \t\n]*(\([^)]*\))[ \t\n]*(?:throws[ \t\n]+[\w., \t\n]+)?[{]|"
             # 3. Lambdas & Method Refs
-            r"(\([^)]*\)|[" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})[ \t\n]*->|::"
+            # #9786: a method reference (`this::toString`) names an existing callable and declares nothing (args_rule_contract.md corollary 1): no `::` arm.
+            r"(\([^)]*\)|[" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})[ \t\n]*->"
             r")",
             re.M,
         ),
@@ -623,10 +624,15 @@ DEFINITION: dict[str, Any] = {
         # #8863: `&` / `|` (and `&=` / `|=`) between value operands. `&&` / `||`, a multi-catch (`catch (A | B e)`) and a generic
         # bound (`<T extends A & B>`) are not bitwise: the right operand must not be followed by `|`, `>` or `{`, or be a catch parameter.
         "bitwise_ops": re.compile(
+            # #9792: the operator may start a continuation line (`\n | b`), so the whitespace before it may hold a newline. #9793: the right operand
+            # may itself be followed by `|` / `&` (a chain `a | b | c` counts every operator); the multi-catch union is excluded as a whole instead
+            # (`catch (A | B | C e)`: types, then a parameter name, then `)`). #9794: the `&` of an intersection cast `(Runnable & Serializable) () -> {}`
+            # joins two types (a capitalised operand, a `)`, then an operand), as the generic bound `<T extends A & B>` does.
             r"<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~"
-            r"|(?:[" + ID_CONTINUE + r".]|[)\]])[ \t]+[&|]=?(?![&|=])(?=\s)"
-            r"(?![ \t]*[" + ID_CONTINUE + r".$]+(?:<[^>\n]*>)?[ \t]*[|>{])"
-            r"(?![ \t]*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\))"
+            r"|(?:[" + ID_CONTINUE + r".]|[)\]])\s+[&|]=?(?![&|=])(?=\s)"
+            r"(?![ \t]*[" + ID_CONTINUE + r".$]+(?:<[^>\n]*>)?[ \t]*[>{])"
+            r"(?![ \t]*(?:[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]*\|[ \t]*)*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\))"
+            r"(?![ \t]*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*(?:<[^>\n]*>)?[ \t]*\)[ \t]*(?:\(|(?!return\b|break\b|continue\b|throw\b)[A-Za-z_$]))"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(

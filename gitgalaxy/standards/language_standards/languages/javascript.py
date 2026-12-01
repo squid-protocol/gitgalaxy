@@ -119,7 +119,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES throw (bailout_hits).
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?\?|\?"),
+        # #9832: `do ... while` counts ONCE, at `do`: the closing `} while (...)` tail is recognised by the `}` before it (owner
+        # ruling, as java). #9833: a property named like a keyword (`config.default`, `obj.case`) is not a branch.
+        "branch": re.compile(
+            r"(?<![.$])\b(if|else|switch|case|default|for|(?<!\})(?<!\}[ \t])(?<!\}[ \t][ \t])while|do)\b|\?\?|\?"
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded to prevent ReDoS on massive positional/destructured sets.

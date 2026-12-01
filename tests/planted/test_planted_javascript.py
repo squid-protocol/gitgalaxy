@@ -47,8 +47,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "branch",
         "p8",
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
-    ("branch", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9833",
-    ("branch", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
     ("closures", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("debug_prints", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",

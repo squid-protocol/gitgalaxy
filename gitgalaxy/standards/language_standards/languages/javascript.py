@@ -551,7 +551,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|table|time)\b"),
+        "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|debug|table|time)\b"),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Number|String|Boolean|BigInt|Symbol|Array\.from)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

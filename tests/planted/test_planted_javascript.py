@@ -49,10 +49,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
     ("closures", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    ("debug_prints", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("doc", "f1"): "https://github.com/squid-protocol/gitgalaxy/issues/9858",
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
     (
         "args",

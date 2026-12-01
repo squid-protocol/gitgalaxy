@@ -5,8 +5,6 @@ Covers all 28/28 code-stream keyword families defined in html.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
 Known engine leaks locked with strict xfail:
-- https://github.com/squid-protocol/gitgalaxy/issues/9554: Multi-line HTML
-  `<!--\\n...\\n-->` comments leak into `code_stream` in Prism.split_streams().
 - https://github.com/squid-protocol/gitgalaxy/issues/9556: `html.macros`
   matches `<!--#include ... -->` SSI directives, which Prism.split_streams()
   strips into `comment_stream` before StructuralExtractor runs on `code_stream`.
@@ -96,10 +94,6 @@ def test_html_positive_control_and_single_line_comment_forms(family: str, stmt: 
     assert _hits(family, f"<p>ok</p> <!-- {stmt} -->\n") <= base_inline, f"G4 inline <!-- --> leak for html.{family}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9554",
-)
 def test_html_multiline_comment_with_script_tag():
     """Req A: Multi-line `<!--\\n<script>...</script>\\n-->` leaks via Prism polyglot splitter."""
     assert _hits("debug_prints", "<!--\n<script>console.log(1);</script>\n-->\n") == 0

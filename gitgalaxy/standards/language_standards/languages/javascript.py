@@ -286,6 +286,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
+        # #9849: `finally` is cleanup's (owner ruling). #9846: `assert(` is a runtime guard. #9847: the process-level failure handlers.
+        # #9834: `try(x) {` / `assert(c) {` is a method declaration.
         "safety": re.compile(
             r"\b(?:try(?![ \t]*\([^()\n]*\)[ \t]*\{)|catch|typeof|instanceof|Array\.isArray|Number\.(?:isFinite|isNaN)|Object\.hasOwn)\b|===|!==|\?\?|\?\."
             r"|\bassert[ \t]*\("
@@ -305,8 +307,6 @@ DEFINITION: dict[str, Any] = {
             r"|\.catch\([ \t\n]*(?:async[ \t\n]+)?(?:function[ \t\n]*\*?[ \t\n]*[\w$]*[ \t\n]*\([^()]*\)|\([^()]*\)[ \t\n]*=>|[\w$]+[ \t\n]*=>)[ \t\n]*\{[ \t\n]*\}[ \t\n]*\)"
         ),
         # 8. danger (High-Risk Execution / System Calls)
-        # #9849: `finally` is cleanup's (owner ruling). #9846: `assert(` is a runtime guard. #9847: the process-level failure handlers.
-        # #9834: `try(x) {` / `assert(c) {` is a method declaration.
         # Catastrophic vulnerabilities. EXCLUDES console.log (print_hits) and TODO (debt).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.

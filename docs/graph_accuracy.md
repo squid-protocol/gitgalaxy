@@ -297,7 +297,7 @@ The engine did not change.
 | `not_extracted/other` | 137 | 137 | open: macro aliases (`uv__stream_fd` -> `uv___stream_fd`) and `RB_GENERATE` tree functions |
 
 The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
-(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042).
+(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042; design: `docs/c_indirect_calls_design.md`).
 
 **Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
 takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch

@@ -1485,11 +1485,11 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 0,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/builder.go": 1,
+      "dockerfile/moby/builder/dockerfile/builder.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy.go": 3,
+      "dockerfile/moby/builder/dockerfile/copy.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
@@ -1747,10 +1747,10 @@
       "go/core/main.go": 0,
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 1,
-      "go/core/server.go": 4,
+      "go/core/proc.go": 0,
+      "go/core/server.go": 0,
       "go/core/syscall_linux.go": 0,
-      "go/core/value.go": 16
+      "go/core/value.go": 1
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 0

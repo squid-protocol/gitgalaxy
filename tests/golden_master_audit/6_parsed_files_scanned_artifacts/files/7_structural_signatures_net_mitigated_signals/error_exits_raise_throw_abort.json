@@ -1517,7 +1517,7 @@
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 0,
       "dockerfile/moby/builder/remotecontext/detect.go": 0,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 0,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 1,
       "dockerfile/moby/builder/remotecontext/filehash.go": 0,
       "dockerfile/moby/builder/remotecontext/git.go": 0,
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 0,
@@ -1744,7 +1744,7 @@
     },
     "go/core": {
       "go/core/PATENTS": 0,
-      "go/core/main.go": 2,
+      "go/core/main.go": 6,
       "go/core/mgc.go": 2,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 3,

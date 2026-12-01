@@ -32,7 +32,24 @@ DEFINITION: dict[str, Any] = {
             r"|(?P<hit>^//go:[a-z]\w*)|//[^\n]*",
             re.M,
         ),
+        "decorators": re.compile(
+            r"(?s:/\*.*?(?:\*/|\Z))|`[^`]*`|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
+            r"|(?P<hit>^[ \t]*//go:[a-z]\w*)|//[^\n]*",
+            re.M,
+        ),
     },
+    # #9806: a `//go:` directive line (noinline, nosplit, generate, embed, norace) is Go's attribute syntax: `decorators`
+    # reads it on the raw text, one per directive line (indented too: `//go:embed` inside a `var (` group). A trailing
+    # `//go:x`, a spaced `// go:x`, a block comment and a string are skipped.
+    # #9807 / #9808 / #9809: godoc's doc comment is the comment BLOCK directly above a top-level declaration (`func`,
+    # `type`, `var`, `const`, `package`; no blank line between), `//` lines or one `/* */`: one hit per block, read from
+    # the raw text so a `//` line inside a raw string is not one. The engine's `doc` rule (`// text` per line) still
+    # answers the rule-level tests; the file and function counts come from this scan (detector `_doc_block_end_lines`).
+    "doc_block_scan": re.compile(
+        r"(?P<hit>^//[^\n]*(?:\n//[^\n]*)*|^/\*(?:(?!\*/).)*?\*/[ \t]*)(?=\n(?:func|type|var|const|package)\b)"
+        r"|(?s:/\*.*?(?:\*/|\Z))|`[^`]*`|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|//[^\n]*",
+        re.M | re.S,
+    ),
     "exact_matches": [],
     "discriminators": [
         ".go",
@@ -282,6 +299,9 @@ DEFINITION: dict[str, Any] = {
         # go-doc-counts-every-line-comment, #9345).
         "doc": re.compile(r"^//[ \t]+\S", re.M),
         # 14. test (Testing & Assertions)
+        # #9861: a Test<Upper> name is a test declaration only with a testing parameter (`go test` ignores the rest) or as
+        # a suite method (a receiver); a call or a plain helper of that name is not. #9829: a helper that names the
+        # framework in its signature (`func newTempDir(tb testing.TB)`) is a hit, one per such function.
         "test": re.compile(
             r"\b(?:Test|Benchmark|Fuzz)["
             + CAPITAL
@@ -289,9 +309,15 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*(?!["
             + ID_CONTINUE
-            + r"])|t\.Run\b|\b(?:assert|require|mock)\.["
+            + r"])(?=[ \t]*\((?:[^()]|\([^()]*\)){0,300}\btesting\.)"
+            r"|(?<=\)[ \t])(?:Test|Benchmark|Fuzz)[" + CAPITAL + r"][" + ID_CONTINUE + r"]*(?=[ \t]*\()"
+            r"|^func[ \t]+(?:\([^)\n]{0,200}\)[ \t]+)?(?!(?:Test|Benchmark|Fuzz)["
+            + CAPITAL
+            + r"])["
             + ID_CONTINUE
-            + r"]+\("
+            + r"]+[ \t]*(?:\[[^\]\n]{0,200}\][ \t]*)?\((?:[^()]|\([^()]*\)){0,300}?\btesting\.(?:TB|T|B|F|M)\b"
+            r"|t\.Run\b|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
+            re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -306,6 +332,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]+|chan\s+|context\.(?:WithTimeout|WithCancel)|errgroup\.Group)\b"
             r"|select[ \t]*\{"
+            # #9816: `g.Go(func() error {...})` hands work to another goroutine (errgroup, WaitGroup.Go, pools)
+            r"|(?<=[\w)\]])\.Go[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Go is primarily backend; targets templates and web handlers.
@@ -328,8 +356,11 @@ DEFINITION: dict[str, Any] = {
         # (`func(x int) int {`) never matched either shape.
         # #8868: `func (s *S) Name() {` is a method DECLARATION (an identifier follows the receiver list), not a closure;
         # a literal has the parameter list straight after `func`, then at most a result type, then the body.
+        # #9805: a func TYPE is not a literal: a result type after a signature's `)` (`func f() func(int) int {`) and an
+        # element type after `]` (`map[string]func(int) int{`, `[]func(){...}`) are followed by a brace too, but a literal
+        # opens an expression (after `=`, `:`, `,`, `(`, `{`, `return`, `go`, `defer`), never directly after `)` or `]`.
         "closures": re.compile(
-            r"\bfunc[ \t]{0,4}\([^)]{0,300}\)[ \t]{0,4}(?:\([^)]{0,200}\)|[\w.*\[\]]{1,60})?[ \t]{0,4}\{"
+            r"(?<![\])][ \t])(?<![\])])\bfunc[ \t]{0,4}\([^)]{0,300}\)[ \t]{0,4}(?:\([^)]{0,200}\)|[\w.*\[\]]{1,60})?[ \t]{0,4}\{"
         ),
         # 18. globals (Global / Shared State)
         # BUG FIX (#2660): Anchored to true column-0 (no indentation) to prevent
@@ -388,14 +419,44 @@ DEFINITION: dict[str, Any] = {
         # immediately preceded the `~` -- never true for how this
         # constraint is actually written (always preceded by a space
         # or `|` inside the type-parameter brackets). Never matched.
+        # #9822: a declaration's type-parameter list counts whatever its constraint (`func Sum[N Number](`,
+        # `type Pair[K comparable, V any] struct`). #9823: so does an instantiation, an identifier glued to a bracketed
+        # list of TYPES (`Stack[int]{}`, `Map[int, string](..)`, `Pair[K, V]`, a receiver `(c *Cache[K, V])`): every
+        # element is a builtin type name or a capitalised (possibly qualified) type; an index expression carries a
+        # variable, a number or a string. #9824: the plain type `any` is `interface{}`, not a parameter list.
         "generics": re.compile(
-            r"\[(?:[^\[\]]|\[[^\[\]]*\])*(?:\b(?:any|comparable)\b|~["
+            r"\b(?:func[ \t]+(?:\([^)\n]{0,200}\)[ \t]+)?|type[ \t]+)["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*\[[ \t\n]*["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*(?:[ \t\n]*,[ \t\n]*["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*)*[ \t\n]+[\w~\[\(.]"
+            r"(?:[^\[\]]|\[[^\[\]]*\]){0,300}\]"
+            r"|\[(?:[^\[\]]|\[[^\[\]]*\])*(?:\b(?:any|comparable)\b|~["
             + ID_START
             + r"]["
             + ID_CONTINUE
             + r"]*(?!["
             + ID_CONTINUE
-            + r"]))(?:[^\[\]]|\[[^\[\]]*\])*\]|\bany\b"
+            + r"]))(?:[^\[\]]|\[[^\[\]]*\])*\]"
+            r"|(?<![\w.])(?!(?:map|chan|func)\b)["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*\[(?:[ \t]*(?:\*|\[\])*(?:(?:u?int(?:8|16|32|64)?|uintptr|float(?:32|64)|complex(?:64|128)|string|bool|byte|rune|error|any)|[A-Z]["
+            + ID_CONTINUE
+            + r"]*(?:\.["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*)?)[ \t]*(?:,|(?=\])))+\]"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Functional iteration helpers from the slices/maps packages.
@@ -404,7 +465,12 @@ DEFINITION: dict[str, Any] = {
         "scientific": re.compile(r"(?<![\w/.])(math\.|cmplx\.|rand\.|gonum\.)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection, CGO, and Unsafe triggers.
-        "reflection_metaprogramming": re.compile(r'import\s+"C"|\b(reflect\.|unsafe\.|cgo|go:linkname)\b'),
+        # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type
+        # names `reflect.Type` / `reflect.Value` / `reflect.Kind` in a signature or a `case reflect.Int:` are not. #9821: the
+        # calls on a reflect value (`v.NumField()`, `f.SetInt(7)`) are read by core/go_bound_calls.py.
+        "reflection_metaprogramming": re.compile(
+            r'import\s+"C"|\b(?:unsafe\.|cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
+        ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C1: the aliased single-line form (`import _ "embed"`,
         # `import f "fmt"`) binds a unit like the bare one; the group counts 1 (C2).
@@ -517,11 +583,20 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,  # Go handles ASM in separate .s files.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
+        # #9826: the standard `log` package's real call forms are Print / Printf / Println. #9828: a metric
+        # (`counter.Inc()`, `gauge.Dec()`, `hist.Observe(x)`) and a trace call (`tracer.Start(ctx, ..)`, `span.End()`,
+        # `span.SetAttributes(..)`). #9827: calls on a logger VALUE (`s.logger.Errorf`, `l.Info` on a `*zap.Logger`,
+        # `zap.L().Info`) are read by core/go_bound_calls.py.
         "telemetry": re.compile(
             r"\b(slog|logrus|zap|zerolog|log)\.(?:Info|Warn|Error|Debug|Trace)(?:f|ln)?\b|\btrace\.Span\b"
+            r"|\blog\.Print(?:f|ln)?\b"
+            r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
+            r"|\b\w*[Tt]racer\w*\.Start[ \t]*\("
+            r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"),
+        # #9811: `func println(...)` declares a function named like the builtin; it prints nothing
+        "debug_prints": re.compile(r"(?<!func )\b(fmt\.Print|fmt\.Println|fmt\.Printf|println|print)\b"),
         # # 40. explicit_casts (Explicit Type Casting)
         # Type assertions and conversions.
         "explicit_casts": re.compile(
@@ -530,30 +605,47 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*\)|\b(?:int|int8|int16|int32|int64|uint|uint8|uint16|uint32|uint64|float32|float64|byte|rune|uintptr|string)\s*\("
+            # #9825: a conversion to a well-known qualified type (a package function of the same capitalised shape cannot be
+            # told from a type by name alone, so the named types the standard library defines as conversions)
+            r"|\b(?:time\.(?:Duration|Month|Weekday)|net\.(?:IP|IPMask|HardwareAddr)|unsafe\.Pointer|os\.FileMode|fs\.FileMode"
+            r"|reflect\.Kind|json\.RawMessage|sort\.(?:IntSlice|StringSlice|Float64Slice)|http\.HandlerFunc|template\.(?:HTML|JS|URL))\s*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic/os.Exit/log.Fatal)
-        "panics_and_aborts": re.compile(r"\b(panic|os\.Exit|log\.Fatal)\b"),
+        # #9812: the formatted and line forms of log.Fatal, and log.Panic*, which logs and then panics
+        "panics_and_aborts": re.compile(r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?)\b"),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #9814: runtime.Gosched() yields the processor, it neither blocks nor delays
         # #8868: the timer constructors are timed waits too (thread_sleeps: "a sleep, a timed wait, a timeout-driven deferral")
         "thread_sleeps": re.compile(
-            r"\b(time\.Sleep|time\.After|time\.AfterFunc|time\.Tick|time\.NewTimer|time\.NewTicker|runtime\.Gosched)\b"
+            r"\b(time\.Sleep|time\.After|time\.AfterFunc|time\.Tick|time\.NewTimer|time\.NewTicker)\b"
         ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8863: `&` / `|` (and `&=` / `|=`) in operator position: an operand on both sides, spaced (`a & b`) or tight (`a&b`).
         # A unary `&x` / `return &T{}` has no operand before it, and `&&` / `||` are short_circuit's.
         "bitwise_ops": re.compile(
             r"<<|>>|\^|&\^"
-            r"|(?<=[\w)\]])[ \t]+[&|](?![&|^])=?[ \t]+(?=[\w(])"
+            # #9804: the right operand may open with the unary complement (`x &= ^m`, `x & ^m`): that `^` counts too
+            r"|(?<=[\w)\]])[ \t]+[&|](?![&|^])=?[ \t]+(?=[\w(^])"
             r"|(?<=[\w)\]])[&|](?![&|^=])(?=[\w(])"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(Mutex|RWMutex|Lock|Unlock|RLock|RUnlock|atomic\.|sync\.Map|sync\.Pool)\b"),
+        # #9819: TryLock / TryRLock acquire too. #9811: the DECLARATION of a method named like the construct
+        # (`func (g *Gate) Lock()`) is not a site: the name follows `func ` or a receiver's `) `.
+        "sync_locks": re.compile(
+            r"(?<!func )(?<!\) )\b(Mutex|RWMutex|Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)\b|\b(atomic\.|sync\.Map|sync\.Pool)\b"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bconst\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
+        # #9817: the `defer` statement opens a guaranteed-teardown region: one hit per defer, and `defer f.Close()` is
+        # ONE site (the match takes the deferred Close/Stop/Cleanup with it). #9818: the builtins `close(ch)` and
+        # `clear(m)`. #9811: a method DECLARED as Close/Stop/Cleanup is not a site (`func (c *Conn) Close()`).
+        # #2888 C5: Unlock/RUnlock are sync_locks' tokens, so `defer mu.Unlock()` is not a cleanup opener (the release half of coordination)
         "cleanup": re.compile(
-            r"\b(defer|Close|Stop|Cleanup)\b\s*\("
-        ),  # #2888 C5: Unlock/RUnlock are sync_locks\' tokens (the release half of coordination)
+            r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
+            r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
+            r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
+        ),
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # Unexported identifiers (lowercase) in Go are private/internal.
         # BUG FIX (two layered issues):
@@ -618,7 +710,16 @@ DEFINITION: dict[str, Any] = {
         "serialization_parsing": re.compile(
             r"\b(json\.Unmarshal|json\.Marshal|xml\.Unmarshal|xml\.Marshal|gob\.NewEncoder)\b"
         ),
-        "regex_execution": re.compile(r"\b(?:regexp\.Compile|regexp\.MustCompile)\b|\.MatchString\b"),
+        # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
+        # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression
+        # (`re`, `rx`, `reWord`, `wordRe`, ...) or straight after a Compile call.
+        "regex_execution": re.compile(
+            r"\b(?:regexp\.Compile|regexp\.MustCompile)\b|\.MatchString\b"
+            r"|\.(?:Find(?:All)?String(?:Index|Submatch(?:Index)?)?|FindAll(?:String)?Submatch(?:Index)?"
+            r"|ReplaceAll(?:Literal)?String|ReplaceAllStringFunc)[ \t]*\("
+            r"|(?<![\w.])(?:re|rx|regex|regexp|pattern|(?:re|rx|regex|regexp)[A-Z_\d]\w*|\w*(?:Re|RE|Rx|Regexp?|Pattern))\.Split[ \t]*\("
+            r"|\b(?:regexp\.(?:Must)?Compile)\([^()\n]{0,200}\)\.Split[ \t]*\("
+        ),
         # BUG FIX: `time\.Now\(\)` ends on `)` (non-word), so the
         # shared trailing \b could never fire (whatever follows a
         # function call -- `;`, a newline, another `.method()`, or end

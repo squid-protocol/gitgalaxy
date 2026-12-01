@@ -1750,7 +1750,7 @@
       "go/core/proc.go": 36,
       "go/core/server.go": 16,
       "go/core/syscall_linux.go": 0,
-      "go/core/value.go": 1
+      "go/core/value.go": 0
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 0
@@ -1758,7 +1758,7 @@
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 11,
       "go/kubernetes/generic.go": 2,
-      "go/kubernetes/kubelet.go": 5,
+      "go/kubernetes/kubelet.go": 4,
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 3,
       "go/kubernetes/replica_set.go": 15,

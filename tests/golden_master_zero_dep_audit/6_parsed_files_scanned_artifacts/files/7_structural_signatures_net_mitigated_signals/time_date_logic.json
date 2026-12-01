@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 0,
-      "go/core/server.go": 8,
+      "go/core/server.go": 15,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -1761,7 +1761,7 @@
       "go/kubernetes/kubelet.go": 1,
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 2,
-      "go/kubernetes/replica_set.go": 4,
+      "go/kubernetes/replica_set.go": 6,
       "go/kubernetes/scheduler.go": 2
     },
     "go/kubernetes_kubectl_tls": {

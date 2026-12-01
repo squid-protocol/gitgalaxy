@@ -10361,7 +10361,7 @@ class StructuralExtractor:
                     sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + go_pragmas
             elif lang_id in ("typescript", "javascript"):
                 # #9344: a member decorator sits on the line(s) above the member name, outside the unit span.
-                ts_decos = _ts_leading_decorators(self.raw_content_lines, current_line_count)
+                ts_decos = _ts_leading_decorators(getattr(self, "raw_content_lines", []), current_line_count)
                 if ts_decos:
                     sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + ts_decos
 

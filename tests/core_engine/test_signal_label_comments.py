@@ -198,6 +198,10 @@ def test_safety_bypasses_comments_use_the_display_name():
         "ruby",
         "kotlin",
         "php",
+        "abap",
+        "apex",
+        "dart",
+        "perl",
     ):
         text = (LANGS / f"{stem}.py").read_text(encoding="utf-8")
         assert f"safety_bypasses ({name}:" in text, stem

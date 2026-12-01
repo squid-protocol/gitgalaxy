@@ -419,7 +419,7 @@ DEFINITION: dict[str, Any] = {
             r"|@immutable|@mustCallSuper|\?\?|\?.",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing sound null safety or static analysis.
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: sound null safety or static analysis)
         "safety_bypasses": re.compile(
             r"!\s*[;,\n)\.\]]|\bdynamic\b|//\s*ignore(?:_for_file)?:\s*[" + ID_CONTINUE + r"]+"
         ),

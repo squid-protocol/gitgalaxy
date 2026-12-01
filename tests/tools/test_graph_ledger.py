@@ -184,3 +184,26 @@ def test_render_families_shares():
     assert "fp:callback-attribution: 5 (50%)" in out
     assert "fn:bare-name-call: 10 (100%)" in out
     assert gl.render_families({"go": {"fp": 1, "fn": 1}}, ("tp", "fp", "tp", "fn")) == ""
+
+
+def test_render_headlines_names_the_top_family_per_side():
+    counts = ("tp", "fp", "tp", "fn")
+    r = {
+        "javascript": {
+            "fp": 10,
+            "fn": 4,
+            "top_families": [
+                {"cause": "fp:callback-attribution", "count": 6},
+                {"cause": "fn:bare-name-call", "count": 1},
+                {"cause": "fp:not-a-call-in-ts", "count": 4},
+            ],
+        },
+        "go": {"fp": 0, "fn": 0, "top_families": [{"cause": "fp:x", "count": 0}]},  # zero totals: no line
+        "rust": {"fp": 3, "fn": 3},  # no families: no line
+    }
+    assert gl.render_headlines(r, counts) == [
+        "60% of javascript FPs are fp:callback-attribution",
+        "25% of javascript FNs are fn:bare-name-call",
+    ]
+    assert gl.render_families(r, counts).startswith("60% of javascript FPs")
+    assert gl.render_headlines({}, counts) == []

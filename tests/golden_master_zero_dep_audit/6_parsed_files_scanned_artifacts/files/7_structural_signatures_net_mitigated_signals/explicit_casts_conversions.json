@@ -1524,13 +1524,13 @@
       "dockerfile/moby/builder/remotecontext/mimetype.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 1,
       "dockerfile/moby/builder/remotecontext/remote.go": 1,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 15,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 16,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 1,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 1
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": 0,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 8
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 9
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 0,
@@ -1745,15 +1745,15 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 4,
-      "go/core/mgc.go": 41,
+      "go/core/mgc.go": 44,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 94,
-      "go/core/server.go": 31,
-      "go/core/syscall_linux.go": 72,
-      "go/core/value.go": 90
+      "go/core/proc.go": 140,
+      "go/core/server.go": 32,
+      "go/core/syscall_linux.go": 115,
+      "go/core/value.go": 155
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 16
+      "go/go_runtime_rand/rand.go": 17
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 7,
@@ -1761,8 +1761,8 @@
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 73,
-      "go/kubernetes/replica_set.go": 4,
-      "go/kubernetes/scheduler.go": 5
+      "go/kubernetes/replica_set.go": 6,
+      "go/kubernetes/scheduler.go": 7
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 4

@@ -145,9 +145,25 @@ def render_causes(results: dict[str, dict[str, Any]], counts: tuple[str, str, st
     return "\n".join(out)
 
 
-def render_families(results: dict[str, dict[str, Any]], counts: tuple[str, str, str, str]) -> str:
-    """Per language, the cause FAMILIES (`top_families`, same shape as `top_causes`) with their share of FP / FN."""
+def render_headlines(results: dict[str, dict[str, Any]], counts: tuple[str, str, str, str]) -> list[str]:
+    """One line per language and side: the largest shape family and its share ("62% of javascript FPs are
+    fp:callback-attribution"). A tie goes to the family listed first (`top_families` is count-ordered)."""
     out = []
+    for lang, r in results.items():
+        fams = r.get("top_families") or []
+        for side, key, prefix in (("FPs", counts[1], "fp:"), ("FNs", counts[3], "fn:")):
+            total = int(r.get(key, 0))
+            top = next((c for c in fams if c["cause"].startswith(prefix)), None)
+            if top is not None and total:
+                out.append(f"{100 * top['count'] / total:.0f}% of {lang} {side} are {top['cause']}")
+    return out
+
+
+def render_families(results: dict[str, dict[str, Any]], counts: tuple[str, str, str, str]) -> str:
+    """Per language, the cause FAMILIES (`top_families`, same shape as `top_causes`) with their share of FP / FN.
+    The largest family per side is restated first as a headline (#3641 step 1)."""
+    heads = render_headlines(results, counts)
+    out = ["\n".join(heads)] if heads else []
     for lang, r in results.items():
         if "top_families" not in r:
             continue

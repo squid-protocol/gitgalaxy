@@ -4881,9 +4881,8 @@
       "dockerfile/moby/builder/dockerfile/builder.go": {
         "Compute Cores": 2,
         "Defensive Guards": 2,
-        "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 3
+        "Parameter Forwarders": 4
       },
       "dockerfile/moby/builder/dockerfile/builder_unix.go": {
         "Parameter Forwarders": 1
@@ -5014,7 +5013,8 @@
         "Parameter Forwarders": 12
       },
       "dockerfile/moby/builder/dockerfile/utils_test.go": {
-        "Defensive Guards": 2
+        "Defensive Guards": 1,
+        "Type Conversions": 1
       }
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -5973,50 +5973,47 @@
         "State Mutators": 2
       },
       "go/core/proc.go": {
-        "Annotated & Test Methods": 38,
+        "Annotated & Test Methods": 37,
         "Callbacks & Closures": 2,
-        "Compute Cores": 28,
-        "Generic / Templated Code": 1,
+        "Compute Cores": 25,
         "I/O & Config Routines": 54,
         "Interface Declarations": 20,
         "Many-Argument Workhorses": 22,
-        "Parameter Forwarders": 7,
-        "State Mutators": 57,
-        "Type Conversions": 16
+        "Parameter Forwarders": 6,
+        "State Mutators": 55,
+        "Type Conversions": 24
       },
       "go/core/server.go": {
         "Callbacks & Closures": 2,
-        "Compute Cores": 29,
+        "Compute Cores": 30,
         "Defensive Guards": 11,
-        "Generic / Templated Code": 2,
         "I/O & Config Routines": 21,
         "Interface Declarations": 33,
-        "Many-Argument Workhorses": 7,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 20,
-        "State Mutators": 29,
+        "State Mutators": 31,
         "Type Conversions": 7
       },
       "go/core/syscall_linux.go": {
         "Annotated & Test Methods": 4,
-        "Compute Cores": 2,
+        "Compute Cores": 1,
         "Defensive Guards": 6,
         "I/O & Config Routines": 1,
-        "Interface Declarations": 9,
+        "Interface Declarations": 8,
         "Many-Argument Workhorses": 8,
-        "Parameter Forwarders": 51,
+        "Parameter Forwarders": 40,
         "State Mutators": 3,
-        "Type Conversions": 23
+        "Type Conversions": 36
       },
       "go/core/value.go": {
         "Annotated & Test Methods": 22,
-        "Compute Cores": 35,
-        "Generic / Templated Code": 9,
+        "Compute Cores": 33,
         "I/O & Config Routines": 14,
-        "Interface Declarations": 31,
-        "Many-Argument Workhorses": 9,
-        "Parameter Forwarders": 24,
-        "State Mutators": 23,
-        "Type Conversions": 25
+        "Interface Declarations": 29,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 23,
+        "State Mutators": 25,
+        "Type Conversions": 38
       }
     },
     "go/go_runtime_rand": {
@@ -15478,14 +15475,13 @@
         "Stateful Encapsulated Methods": 7
       },
       "typescript/vscode/ipc.ts": {
-        "Annotated & Test Methods": 1,
         "Callbacks & Closures": 9,
         "Compute Cores": 14,
         "Defensive Guards": 3,
         "Encapsulated Accessors": 12,
         "Generic / Templated Code": 27,
         "I/O & Config Routines": 3,
-        "Interface Declarations": 4,
+        "Interface Declarations": 5,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 9,
         "State Mutators": 2,

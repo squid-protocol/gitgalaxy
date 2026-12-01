@@ -1485,7 +1485,7 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 0.38,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 2.384,
-      "dockerfile/moby/builder/dockerfile/builder.go": 0.163,
+      "dockerfile/moby/builder/dockerfile/builder.go": 0.545,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0.0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 1.413,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 0.747,
@@ -1512,7 +1512,7 @@
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 3.028,
       "dockerfile/moby/builder/dockerfile/metrics.go": 2.853,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 2.546,
-      "dockerfile/moby/builder/dockerfile/utils_test.go": 1.869
+      "dockerfile/moby/builder/dockerfile/utils_test.go": 1.453
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": -0.054,
@@ -1747,10 +1747,10 @@
       "go/core/main.go": -0.068,
       "go/core/mgc.go": 1.616,
       "go/core/mutex.go": 0.192,
-      "go/core/proc.go": 0.443,
-      "go/core/server.go": -0.107,
-      "go/core/syscall_linux.go": 0.585,
-      "go/core/value.go": -0.622
+      "go/core/proc.go": 0.352,
+      "go/core/server.go": -0.038,
+      "go/core/syscall_linux.go": 0.164,
+      "go/core/value.go": -0.542
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1.815
@@ -4897,7 +4897,7 @@
       "typescript/vscode/extHost.api.impl.ts": 0.202,
       "typescript/vscode/gulpfile.vscode.ts": 0.966,
       "typescript/vscode/instantiationService.ts": -1.34,
-      "typescript/vscode/ipc.ts": -0.763,
+      "typescript/vscode/ipc.ts": -0.797,
       "typescript/vscode/lifecycle.ts": -0.795,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 0.907

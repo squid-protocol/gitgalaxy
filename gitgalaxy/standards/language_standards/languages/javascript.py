@@ -609,7 +609,13 @@ DEFINITION: dict[str, Any] = {
         # position -- not every usage of `this.#x`.
         "encapsulation": re.compile(r"(?:^[ \t]*|[{;,][ \t]*)(?:static[ \t]+)?#[a-zA-Z_$]\w*[ \t]*[=;(]", re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on|addEventListener|subscribe|watch|effect)\b"),
+        # #9854: Node's `once` / `addListener` / `prependListener` register too. #9834: `on(x) {` declares a method.
+        "listeners": re.compile(
+            r"\b(on|addEventListener|subscribe|watch|effect)\b"
+            + _NOT_DECL
+            + r"|\.(?:once|addListener|prependListener|prependOnceListener)[ \t]*\("
+            + _NOT_DECL_OPENED
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

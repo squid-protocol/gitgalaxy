@@ -55,6 +55,16 @@ DEFINITION: dict[str, Any] = {
     # `rules` into re.compile("positional") (the #2806 trap).
     "invocation_model": "positional",
     "lexical_family": "line_exclusive",
+    # #9556: `# syntax=` / `# escape=` is a comment line, blanked before the code-stream rules run, so `macros`
+    # also counts it on the raw text. Docker honors a parser directive only in the header block (before any
+    # blank line, other comment or instruction), so the second arm swallows the rest of the file from the first
+    # line that is not a directive: a later `# syntax=` (or one inside a heredoc) stays at 0 hits.
+    "raw_directive_rules": {
+        "macros": re.compile(
+            r"(?P<hit>^[ \t]*#[ \t]*(?:syntax|escape)[ \t]*=)|(?s:^(?![ \t]*#[ \t]*(?:syntax|escape)[ \t]*=).*\Z)",
+            re.M | re.I,
+        ),
+    },
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,

@@ -5,7 +5,7 @@
   ],
   "value": {
     "Galaxy Column Digests": {
-      "a_dists": "d53068865d59",
+      "a_dists": "0a82804d27af",
       "a_ids": "d65d8bb6cf0e",
       "author_distribution": "344d9a362c37",
       "c_ids": "218024e42e1c",
@@ -4108,7 +4108,7 @@
       "typescript/vscode/extHost.api.impl.ts": "d8e9ce93f1c2",
       "typescript/vscode/gulpfile.vscode.ts": "616cef865580",
       "typescript/vscode/instantiationService.ts": "72c8cbcd0646",
-      "typescript/vscode/ipc.ts": "192d91efcaeb",
+      "typescript/vscode/ipc.ts": "f32b1fa51fe1",
       "typescript/vscode/lifecycle.ts": "68cedf31a496",
       "typescript/vscode/package.json": "ebcdb73f8abc",
       "typescript/vscode/vscode.d.ts": "7099879d2b1f",
@@ -4250,7 +4250,7 @@
     "Galaxy Row Count": 4214,
     "Global Summary": {
       "File Composition Distribution": "cfd151d15787",
-      "Function Archetype Distribution": "d192b9fb1a4d",
+      "Function Archetype Distribution": "ef798d578957",
       "Global Architectural Fingerprint": "9f6434d31a13",
       "Repository Composition Archetype": "0108c50af9ef",
       "Repository Composition Fit (Z-Score)": "8aed642bf511",

@@ -53,6 +53,7 @@
       "cobol/gnucobol_internals/numeric.c": 0
     },
     "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 1,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
@@ -76,7 +77,16 @@
       "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 4
     },
     "go/core": {
-      "go/core/server.go": 23
+      "go/core/proc.go": 12,
+      "go/core/server.go": 17
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": 0
+    },
+    "go/kubernetes": {
+      "go/kubernetes/generic.go": 4,
+      "go/kubernetes/proxier.go": 6,
+      "go/kubernetes/replica_set.go": 5
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": 2,

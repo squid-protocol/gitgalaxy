@@ -637,8 +637,12 @@ DEFINITION: dict[str, Any] = {
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.
         "regex_execution": re.compile(
-            r"\bnew\s+RegExp\b"
-            r"|(?<!child_process)\.(?:match|matchAll|replace|replaceAll|search|split|exec|test)\s*\("
+            # #9839: `RegExp(p)` without `new` constructs the same regex. #9838: a method on a regex LITERAL is that
+            # literal's one site (the literal arm below counts it). #9840: `.match(` / `.search(` do not count on a
+            # route-table or search-index receiver (`router.match(path)`, `index.search(q)`).
+            r"\bnew\s+RegExp\b|(?<![\w$.])RegExp[ \t]*\("
+            r"|(?<!child_process)" + _NOT_AFTER_LITERAL + r"\.(?:matchAll|replace|replaceAll|split|exec|test)\s*\("
+            r"|" + _NOT_AFTER_LITERAL + _NOT_LOOKUP_RECEIVER + r"\.(?:match|search)[ \t]*\("
             r"|(?:[(,=:!&|?\[{]|\breturn)[ \t]*/(?![/*])"
             r"(?:[^/\n\\\[]|\\.|\[(?:[^\]\n\\]|\\.)*\])+/[dgimsuvy]*(?=[ \t]*(?:[.),;\]}]|$))",
             re.MULTILINE,

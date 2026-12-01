@@ -283,6 +283,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bfaulthandler\s*\.\s*(?:enable|dump_traceback_later)\s*\("
             r"|\bsignal\s*\.\s*(?:alarm\s*\(\s*[1-9A-Za-z_]|setitimer\s*\(\s*(?:signal\s*\.\s*)?ITIMER_REAL\b)"
             r"|\bexcept\*?\s+(?!(?:Base)?Exception\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            # #9599: a tuple-form typed handler `except (A, B) as e:` names types too; a lone parenthesised blanket stays bypass-owned.
+            r"|\bexcept\*?\s*\(\s*(?!(?:Base)?Exception\s*\))"
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.

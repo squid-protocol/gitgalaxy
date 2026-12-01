@@ -36,7 +36,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("state_mutation", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
     # #9598 stopped counting `self.value == by`, which had hidden the uncounted `self.value += by` (5 by accident)
     ("state_mutation", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9596",
-    ("safety", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9599",
     ("reflection_metaprogramming", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
     ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9600",
     ("events", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9601",
@@ -69,7 +68,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ("safety_bypasses", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9608",
     ("reflection_metaprogramming", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9626",
     ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("safety", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9599",
     (
         "events",
         "m3",

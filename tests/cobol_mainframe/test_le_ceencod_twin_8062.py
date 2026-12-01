@@ -200,7 +200,9 @@ def test_the_token_is_ibms_documented_layout(both):
 def test_what_is_not_modelled_is_refused_by_name(both, row, what):
     _, java = both
     rc, err = java[tuple(SCENARIOS[row])][-2:]
-    assert rc == "@@rc=98" and err.startswith("@@err=CEENCOD: ") and what in err and err.endswith("is not modelled"), err
+    assert rc == "@@rc=98" and err.startswith("@@err=CEENCOD: ") and what in err and err.endswith("is not modelled"), (
+        err
+    )
 
 
 def test_the_stand_in_is_not_reached_by_the_translator_yet():

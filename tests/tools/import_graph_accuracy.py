@@ -2755,6 +2755,33 @@ def import_cause(kind: str, truth: set[str], union: set[str], tokens: list[str],
     return "fp:target-not-imported"
 
 
+def import_shape(token: str | None) -> str:
+    """The syntactic shape a raw import token is spelled in (#3641 step 1), not what it names."""
+    if not token or not token.strip():
+        return "no-token"
+    t = token.strip().strip("'\"<>`")
+    if t.startswith(("./", "../", ".\\", "..\\")) or t in (".", ".."):
+        return "relative-path"
+    if "::" in t or "\\" in t or t.startswith(("pkg:", "package:")):
+        return "scoped-name"
+    if "/" in t:
+        return "path-with-dirs"
+    if t.startswith(".") or "." in t.rstrip("."):
+        return "dotted-module"
+    return "bare-name"
+
+
+def import_family(cause: str, truth: set[str], tokens: list[str]) -> str:
+    """`import_cause` label + the shape of the token that spells the missed/wrong file, e.g.
+    `fn:token-unresolved/relative-path`. A token matches a file when its tail is the file's stem;
+    no match (or no token) is `no-token`."""
+    stems = {_stem(p) for p in truth}
+    for tok in tokens:
+        if _token_tail(tok) in stems:
+            return f"{cause}/{import_shape(tok)}"
+    return f"{cause}/no-token"
+
+
 # ----------------------------------------------------------------------------- scoring
 
 
@@ -2832,7 +2859,17 @@ def score_group(
 ) -> dict[str, dict[str, Any]]:
     group = Group(langs, group_dir)
     per: dict[str, dict[str, Any]] = collections.defaultdict(
-        lambda: {"files": 0, "imports": 0, "found": 0, "edges": 0, "correct": 0, "fp": [], "fn": [], "causes": []}
+        lambda: {
+            "files": 0,
+            "imports": 0,
+            "found": 0,
+            "edges": 0,
+            "correct": 0,
+            "fp": [],
+            "fn": [],
+            "causes": [],
+            "shapes": [],
+        }
     )
     out_edges: dict[str, set[str]] = collections.defaultdict(set)
     for s, d in edges:
@@ -2860,14 +2897,18 @@ def score_group(
             else:
                 edge = f"{rel} -> {sorted(t)[0]}" + (f" (+{len(t) - 1})" if len(t) > 1 else "")
                 r["fn"].append(edge)
-                r["causes"].append((import_cause("fn", t, union, tokens, bool(mine)), rel, edge))
+                cause = import_cause("fn", t, union, tokens, bool(mine))
+                r["causes"].append((cause, rel, edge))
+                r["shapes"].append(import_family(cause, t, tokens))
         for d in mine:
             r["edges"] += 1
             if d in union:
                 r["correct"] += 1
             else:
                 r["fp"].append(f"{rel} -> {d}")
-                r["causes"].append((import_cause("fp", {d}, union, tokens, True), rel, f"{rel} -> {d}"))
+                cause = import_cause("fp", {d}, union, tokens, True)
+                r["causes"].append((cause, rel, f"{rel} -> {d}"))
+                r["shapes"].append(import_family(cause, {d}, tokens))
     for lang, r in per.items():
         hubs = hub_agreement(edges, truth_edges[lang], [p for p, lg in langs.items() if lg == lang])
         if hubs:
@@ -2975,6 +3016,9 @@ def measure(
             results[lang]["top_causes"] = [
                 {"cause": c, "count": k, "examples": examples[c]} for c, k in counts.most_common()
             ]
+            results[lang]["top_families"] = [
+                {"cause": c, "count": k} for c, k in collections.Counter(t["shapes"]).most_common()
+            ]
     return results
 
 
@@ -3066,6 +3110,7 @@ def main(argv: list[str] | None = None) -> int:
     print(table)
     if buckets:
         print(gl.render_causes(results, COUNTS))
+        print(gl.render_families(results, COUNTS))
         if a.ledger:
             if a.languages:
                 print("import_graph_accuracy: --ledger merges every language; run it without a language list")

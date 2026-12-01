@@ -277,7 +277,10 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         "safety": re.compile(
-            r"\b(try|catch|finally|typeof|instanceof|Array\.isArray|Number\.(?:isFinite|isNaN)|Object\.hasOwn)\b|===|!==|\?\?|\?\."
+            r"\b(?:try(?![ \t]*\([^()\n]*\)[ \t]*\{)|catch|typeof|instanceof|Array\.isArray|Number\.(?:isFinite|isNaN)|Object\.hasOwn)\b|===|!==|\?\?|\?\."
+            r"|\bassert[ \t]*\("
+            + _NOT_DECL_OPENED
+            + r"|\bprocess\.(?:on|once)\([ \t]*['\"](?:uncaughtException(?:Monitor)?|unhandledRejection)['\"]"
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Loose equality and bypasses. (?<![=!]) on the == branch: without
@@ -286,6 +289,8 @@ DEFINITION: dict[str, Any] = {
         # their trailing `==` substring at a shifted offset.
         "safety_bypasses": re.compile(r"(?<![=!])==(?!=)|!=(?!=)|\b(with|void)\b|eslint-disable|@ts-nocheck"),
         # 8. danger (High-Risk Execution / System Calls)
+        # #9849: `finally` is cleanup's (owner ruling). #9846: `assert(` is a runtime guard. #9847: the process-level failure handlers.
+        # #9834: `try(x) {` / `assert(c) {` is a method declaration.
         # Catastrophic vulnerabilities. EXCLUDES console.log (print_hits) and TODO (debt).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.

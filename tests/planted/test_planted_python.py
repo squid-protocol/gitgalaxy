@@ -41,11 +41,9 @@ XFAIL: dict[tuple[str, str], str] = {
     ("bitwise_ops", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("regex_execution", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
-    ("thread_sleeps", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("bitwise_ops", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("io", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

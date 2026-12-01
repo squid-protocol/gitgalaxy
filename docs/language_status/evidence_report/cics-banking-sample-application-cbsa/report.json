@@ -3672,10 +3672,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "f0fd8b53584831c3f0d144ceb776066ec94e333a",
+   "sha": "cb5688b87358144911adc0efa8156bb20f82e107",
    "translator": {
     "files": 190,
-    "sha256": "07bf1237996a6f67aa10d1e8bd5b42c98995329ae5a6b6e9b0ac21bc153b80ab"
+    "sha256": "c2bc23aefac7b0d3f99d312d369d266512f7af7baa08000bca57875919799536"
    }
   },
   "sweeps": {}
@@ -4320,7 +4320,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:c0f9357152ce142f6a70b808454d9453fbac0111a45a38adcd093b5809080c18",
+       "oracle_image": "sha256:c9677b69099b10bb628af2a2af1e07d1ecd2093a558473ee667a4aa4732c515b",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -5696,7 +5696,7 @@
        "fault_runs": 0,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:c0f9357152ce142f6a70b808454d9453fbac0111a45a38adcd093b5809080c18",
+       "oracle_image": "sha256:c9677b69099b10bb628af2a2af1e07d1ecd2093a558473ee667a4aa4732c515b",
        "oracle_matches_pin": true,
        "records_compared": 54,
        "records_equal": 54,
@@ -5808,7 +5808,7 @@
       "fault_runs": 0,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:c0f9357152ce142f6a70b808454d9453fbac0111a45a38adcd093b5809080c18",
+      "oracle_image": "sha256:c9677b69099b10bb628af2a2af1e07d1ecd2093a558473ee667a4aa4732c515b",
       "oracle_matches_pin": true,
       "records_compared": 54,
       "records_equal": 54,
@@ -21710,7 +21710,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:c0f9357152ce142f6a70b808454d9453fbac0111a45a38adcd093b5809080c18",
+       "oracle_image": "sha256:c9677b69099b10bb628af2a2af1e07d1ecd2093a558473ee667a4aa4732c515b",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -21771,7 +21771,7 @@
       "fault_runs": 12,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:c0f9357152ce142f6a70b808454d9453fbac0111a45a38adcd093b5809080c18",
+      "oracle_image": "sha256:c9677b69099b10bb628af2a2af1e07d1ecd2093a558473ee667a4aa4732c515b",
       "oracle_matches_pin": true,
       "records_compared": 73,
       "records_equal": 73,
@@ -24386,8 +24386,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha f0fd8b53584831c3f0d144ceb776066ec94e333a",
-   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha f0fd8b53584831c3f0d144ceb776066ec94e333a",
+   "python tests/tools/cics_census.py survey --baseline --sha cb5688b87358144911adc0efa8156bb20f82e107",
+   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha cb5688b87358144911adc0efa8156bb20f82e107",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cbsa-abndproc,cbsa-acctctrl,cbsa-acctctrl-count,cbsa-acctctrl-generated,cbsa-bankdata,cbsa-bnk1cac,cbsa-bnk1cac-generated,cbsa-bnk1cca,cbsa-bnk1cca-generated,cbsa-bnk1ccs,cbsa-bnk1ccs-generated,cbsa-bnk1cra,cbsa-bnk1cra-generated,cbsa-bnk1dac,cbsa-bnk1dac-generated,cbsa-bnk1dcs,cbsa-bnk1dcs-generated,cbsa-bnk1tfn,cbsa-bnk1tfn-generated,cbsa-bnk1uac,cbsa-bnk1uac-generated,cbsa-bnkmenu,cbsa-crdtagy1,cbsa-crdtagy2,cbsa-crdtagy3,cbsa-crdtagy4,cbsa-crdtagy5,cbsa-creacc,cbsa-creacc-generated,cbsa-crecust,cbsa-crecust-generated,cbsa-custctrl,cbsa-dbcrfun,cbsa-dbcrfun-generated,cbsa-delacc,cbsa-delacc-generated,cbsa-delcus,cbsa-delcus-generated,cbsa-getcompy,cbsa-getscode,cbsa-inqacc,cbsa-inqacc-generated,cbsa-inqacccu,cbsa-inqacccu-generated,cbsa-inqcust,cbsa-updacc,cbsa-updacc-beyond,cbsa-updacc-faults,cbsa-updacc-generated,cbsa-updcust,cbsa-xfrfun,cbsa-xfrfun-generated  # Db2 cases (41) need the Db2 container",
    "python tests/tools/evidence.py prove cbsa-inqacc cbsa-updacc cbsa-updacc-generated",
@@ -24405,20 +24405,20 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
-   "sha256:c0f9357152ce142f6a70b808454d9453fbac0111a45a38adcd093b5809080c18"
+   "sha256:c9677b69099b10bb628af2a2af1e07d1ecd2093a558473ee667a4aa4732c515b"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "f0fd8b53584831c3f0d144ceb776066ec94e333a",
+   "sha": "cb5688b87358144911adc0efa8156bb20f82e107",
    "translator": {
     "files": 190,
-    "sha256": "07bf1237996a6f67aa10d1e8bd5b42c98995329ae5a6b6e9b0ac21bc153b80ab"
+    "sha256": "c2bc23aefac7b0d3f99d312d369d266512f7af7baa08000bca57875919799536"
    }
   },
-  "translator_commit": "f0fd8b53584831c3f0d144ceb776066ec94e333a",
+  "translator_commit": "cb5688b87358144911adc0efa8156bb20f82e107",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24461,6 +24461,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "07bf1237996a6f67aa10d1e8bd5b42c98995329ae5a6b6e9b0ac21bc153b80ab"
+  "fingerprint": "c2bc23aefac7b0d3f99d312d369d266512f7af7baa08000bca57875919799536"
  }
 }

@@ -388,8 +388,13 @@ DEFINITION: dict[str, Any] = {
         # Banner guard: `/****` (2+ extra stars) and one-line `/*** title ***/` boxes are not
         # doc blocks, but a `/***` + newline docblock (Magento style) is. `(?<!/)///(?!/)`
         # likewise drops `////` dividers. Same guard as c/cpp.
+        # #9858: a line comment's text (`// @param x`, `// see the /** x */ block`) is not a doc comment: the match
+        # must sit on a line that does not open with `//` (the comment stream keeps one comment per line, delimiters
+        # included). The lazy prefix consumes the line up to the doc; `anchor` is where the doc itself starts, for the
+        # #9857 literal filter (`outside_literals_anchor`).
         "doc": re.compile(
-            r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@typedef|@type|@template"
+            r"(?m:^(?![ \t]*//)[^\n]*?)(?P<anchor>/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/"
+            r"|@param|@return|@throws|@deprecated|@typedef|@type|@template)"
         ),
         # 14. test (Testing & Assertions)
         # (?<!\.) on the it|test alternation: TypeScript's near-identical rule

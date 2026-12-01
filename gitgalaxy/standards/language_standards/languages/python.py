@@ -467,6 +467,9 @@ DEFINITION: dict[str, Any] = {
             # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
             # hasattr is safety's and globals() is globals', so they stay there.
             + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("
+            # #9600: dynamic class construction, the 3-arg `type(name, bases, ns)` only (two top-level commas on one
+            # line); `type(x)` is a type query. Args are one-level-paren-aware and the alternatives are disjoint.
+            + r"|(?<![\w.])(?<!def )(?<!class )type[ \t]*\((?:[^,()\n]|\([^()\n]*\))+,(?:[^,()\n]|\([^()\n]*\))+,"
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,

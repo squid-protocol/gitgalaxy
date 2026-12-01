@@ -38,40 +38,10 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
 XFAIL: dict[tuple[str, str], str] = {
-    ("safety", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
-    ("safety", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9779",
-    ("safety", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9781",
-    ("safety", "f11"): "https://github.com/squid-protocol/gitgalaxy/issues/9783",
-    ("safety", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
-    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
-    (
-        "safety",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9777; https://github.com/squid-protocol/gitgalaxy/issues/9781",
-    ("cleanup", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9785",
-    ("cleanup", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9785",
-    ("cleanup", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9787",
-    ("cleanup", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    ("cleanup", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9787",
-    (
-        "cleanup",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9785; https://github.com/squid-protocol/gitgalaxy/issues/9787",
-    (
-        "cleanup",
-        "m2",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9785; https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    (
-        "cleanup",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9787; https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
-    ("state_mutation", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
     (
         "state_mutation",
         "p10_oq",
     ): "owner-question: does StringBuilder.append count as a collection-mutator write into existing state?",
-    ("state_mutation", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
     (
         "state_mutation",
         "a1",
@@ -111,10 +81,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "p9_oq",
     ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf) count as cast sites",
     ("explicit_casts", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    (
-        "cleanup",
-        "r1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9787; https://github.com/squid-protocol/gitgalaxy/issues/9788",
     ("reflection_metaprogramming", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
     ("explicit_casts", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
 }

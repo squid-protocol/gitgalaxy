@@ -265,7 +265,12 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         # C1: Optional is a type name; @Immutable/@Transactional are not runtime validation.
         "safety": re.compile(
-            r"\b(try|catch|finally|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
+            # #9783 (owner ruling): the teardown forms -- the `try (...)` of a try-with-resources and `finally` -- are cleanup's, not safety's.
+            # #9777 / #9779 / #9781: `Optional.orElse` / `orElseGet` (a fallback), the other validation calls (`Preconditions.check*`,
+            # `Validate.*`, Spring's `Assert.notNull`...) and an installed uncaught-exception handler (a failure handler).
+            r"\b(try\b(?![ \t\n]*\()|catch|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
+            r"|\.[ \t]*(?:orElse|orElseGet|setDefaultUncaughtExceptionHandler|setUncaughtExceptionHandler)[ \t]*\("
+            r"|\b(?:Preconditions\.check\w+|Validate\.\w+|Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))[ \t]*\("
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         "safety_bypasses": re.compile(
@@ -377,7 +382,9 @@ DEFINITION: dict[str, Any] = {
             + r"]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(*]"
-            r"|\.(?:set[A-Z]\w*|add|addAll|put|putAll|remove|clear|replace|computeIfAbsent|merge|offer|poll|push|pop"
+            # #9789: `List.set(i, v)` / `AtomicX.set(v)` (the bare `set(`), and the Deque / putIfAbsent mutators.
+            r"|\.(?:set[A-Z]\w*|set|lazySet|add|addAll|addFirst|addLast|put|putAll|putIfAbsent|remove|removeFirst|removeLast|pollFirst|pollLast"
+            r"|offerFirst|offerLast|clear|replace|computeIfAbsent|merge|offer|poll|push|pop"
             r"|compareAndSet|getAndSet|incrementAndGet|decrementAndGet|addAndGet|getAndIncrement|getAndDecrement)\s*\(",
             re.M,
         ),
@@ -600,6 +607,12 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
+            # #9785 (owner ruling): the opener of a guaranteed-teardown region -- the `try (` of a try-with-resources and `finally`.
+            # #9787: removal of an entry from a live container (`m.remove(k)`, `l.clear()`, `it.remove()`; a METHOD DECLARED `remove` has no dot).
+            # #9788: removal of external state (`Files.delete`, `Files.deleteIfExists`, `file.delete()`, `deleteOnExit`).
+            r"|\btry[ \t\n]*\(|\bfinally\b"
+            r"|\.[ \t]*(?:remove|removeAll|removeIf|removeFirst|removeLast|removeFirstOccurrence|clear)[ \t]*\("
+            r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
         ),  # #2888 C1: `void close(ApplicationContext c) {` declares
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).

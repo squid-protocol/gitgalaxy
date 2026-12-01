@@ -838,6 +838,41 @@ def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewh
     return f"fn:{shape}{flags}", n
 
 
+# A function node type that is no named unit: a call inside one is a callback's, and C8 gives it to the
+# enclosing function (#3641). Substring match over every grammar's spelling (arrow_function, lambda_expression,
+# closure_expression, function_literal, anonymous_function, do_block, ...); `function` alone is the JS expression.
+_ANON_UNIT_HINTS = ("arrow", "lambda", "closure", "anonymous", "literal", "function_expression", "block")
+_RECEIVER_HINTS = ("member", "attribute", "field", "selector", "navigation", "scoped", "qualified", "dot", "access")
+_BARE_HINTS = ("identifier", "name", "simple")
+
+
+def cause_family(label: str) -> str:
+    """Group a `_cause` label into a named syntactic shape family (#3641 step 1), so a report can say
+    "N% of JS FPs are callback attribution" instead of listing one label per node type."""
+    kind, _, rest = label.partition(":")
+    if kind == "fp":
+        if rest.startswith("inner-named-"):
+            node = rest[len("inner-named-") :]
+            anon = node == "function" or any(h in node for h in _ANON_UNIT_HINTS)
+            return "fp:callback-attribution" if anon else "fp:nested-named-function"
+        if rest.startswith("not-a-call-in-ts"):
+            return "fp:not-a-call-in-ts"
+        return label
+    if rest.startswith("engine-attributes") or rest == "?":
+        return label
+    shape, plus, _ = rest.partition("+")
+    field = shape.partition("/")[2]
+    if field in ("-", ""):
+        fam = "no-callee-field"
+    elif any(h in field for h in _RECEIVER_HINTS):
+        fam = "receiver-qualified-call"
+    elif any(h in field for h in _BARE_HINTS):
+        fam = "bare-name-call"
+    else:
+        fam = "other-call-shape"
+    return f"fn:{fam}" + (("+" + rest.partition("+")[2]) if plus else "")
+
+
 def _example(src: bytes, path: str, node: Any) -> str:
     if node is None:
         return path
@@ -910,6 +945,10 @@ def measure(crucible: Path, samples: int = 0, buckets: int = 0) -> dict[str, dic
             results[lang]["top_causes"] = [
                 {"cause": c, "count": k, "examples": examples[c]} for c, k in causes.most_common()
             ]
+            fams: collections.Counter[str] = collections.Counter()
+            for c, k in causes.items():
+                fams[cause_family(c)] += k
+            results[lang]["top_families"] = [{"cause": c, "count": k} for c, k in fams.most_common()]
     return results
 
 
@@ -965,6 +1004,7 @@ def main(argv: list[str] | None = None) -> int:
     print(render(results))
     if buckets:
         print(gl.render_causes(results, COUNTS))
+        print(gl.render_families(results, COUNTS))
         if a.ledger:
             gl.merge(results, "call")
             print(f"\ncall_graph_accuracy: shapes merged into {LEDGER.relative_to(REPO_ROOT)}")

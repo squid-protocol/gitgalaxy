@@ -172,3 +172,15 @@ def test_a_stale_ledger_count_larger_than_the_baseline_side_raises(tmp_path):
     path.write_text(json.dumps({"entries": {g.shape_key: {"status": "validated", "credit_tools": ["gitgalaxy"]}}}))
     with pytest.raises(ValueError, match="stale"):
         gl.validated(results, "call", ("tp", "fp", "tp", "fn"), path)
+
+
+def test_render_families_shares():
+    r = _results("fp:x", 10)
+    r["go"]["top_families"] = [
+        {"cause": "fp:callback-attribution", "count": 5},
+        {"cause": "fn:bare-name-call", "count": 10},
+    ]
+    out = gl.render_families(r, ("tp", "fp", "tp", "fn"))
+    assert "fp:callback-attribution: 5 (50%)" in out
+    assert "fn:bare-name-call: 10 (100%)" in out
+    assert gl.render_families({"go": {"fp": 1, "fn": 1}}, ("tp", "fp", "tp", "fn")) == ""

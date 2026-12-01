@@ -639,8 +639,22 @@ DEFINITION: dict[str, Any] = {
             r"<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~"
             r"|(?:[" + ID_CONTINUE + r".]|[)\]])\s+[&|]=?(?![&|=])(?=\s)"
             r"(?![ \t]*[" + ID_CONTINUE + r".$]+(?:<[^>\n]*>)?[ \t]*[>{])"
-            r"(?![ \t]*(?:[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]*\|[ \t]*)*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\))"
-            r"(?![ \t]*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*(?:<[^>\n]*>)?[ \t]*\)[ \t]*(?:\(|(?!return\b|break\b|continue\b|throw\b)[A-Za-z_$]))"
+            r"(?![ \t]*(?:["
+            + CAPITAL
+            + r"]["
+            + ID_CONTINUE
+            + r".]*[ \t]*\|[ \t]*)*["
+            + CAPITAL
+            + r"]["
+            + ID_CONTINUE
+            + r".]*[ \t]+["
+            + ID_CONTINUE
+            + r"]+[ \t]*\))"
+            r"(?![ \t]*["
+            + CAPITAL
+            + r"]["
+            + ID_CONTINUE
+            + r".]*(?:<[^>\n]*>)?[ \t]*\)[ \t]*(?:\(|(?!return\b|break\b|continue\b|throw\b)[A-Za-z_$]))"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(

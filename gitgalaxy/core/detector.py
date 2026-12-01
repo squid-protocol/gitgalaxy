@@ -22,7 +22,7 @@ import re
 import time
 from typing import Any, ClassVar, TypedDict, cast
 
-from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, template_holes
+from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, python_import_aliases, template_holes
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
@@ -6897,6 +6897,21 @@ class StructuralExtractor:
                     self.logger.error(
                         f"[DIAGNOSTIC] Regex failure in rule '{rule_name}' for language '{seg_lang}': {e}"
                     )
+
+            # #9590: Python calls through a name an import bound (`from time import sleep as nap`)
+            if seg_lang == "python":
+                for fam, spans in python_import_aliases.alias_hits(seg_code).items():
+                    existing = sorted(spatial_map.get(fam, ()))
+                    fresh = []
+                    for a, b in spans:
+                        i = bisect.bisect_left(existing, a)
+                        if i < len(existing) and existing[i] < b:
+                            continue  # the family's own rule already counted this call
+                        fresh.append(a)
+                    if fresh and fam in counts:
+                        counts[fam] += len(fresh)
+                        spatial_map.setdefault(fam, []).extend(fresh)
+                        threat_locations.setdefault(fam, []).extend(_seg_line(i) for i in fresh)
 
             # ---> NEW: SPATIAL CORRELATION (Runs once per segment) <---
 

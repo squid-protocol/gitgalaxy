@@ -1,15 +1,15 @@
 {
-  "ambiguous_precision_pct": 54.0,
-  "confident_external": 183,
-  "confident_judged": 1923,
+  "ambiguous_precision_pct": 53.9,
+  "confident_external": 185,
+  "confident_judged": 1929,
   "confident_overload_blind_precision_pct": 99.3,
   "confident_precision_pct": 98.9,
   "confident_strict_precision_pct": 90.3,
   "confident_unmapped": 287,
   "confident_wrong_overload": 8,
   "pyan_edges": 3311,
-  "recall_overload_blind_pct": 57.9,
-  "recall_pct": 57.4,
+  "recall_overload_blind_pct": 58.1,
+  "recall_pct": 57.6,
   "reference_version": "18.1.1",
-  "resolution_recall_pct": 79.7
+  "resolution_recall_pct": 79.9
 }

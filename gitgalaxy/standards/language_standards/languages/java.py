@@ -418,7 +418,14 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(synchronized|Thread|Runnable|Future|CompletableFuture|ExecutorService|Semaphore|Atomic\w+|VirtualThread|StructuredTaskScope|ScopedValue|Mono|Flux|Publisher)\b|@(?:Async|Scheduled)"
+            # #9762 / #9767: a site that hands work off in its own call form (`pool.submit(task)`, `ex.execute(r)`, `invokeAll`, `schedule*`,
+            # `CompletableFuture.runAsync` / `supplyAsync`), not a type name in a signature (`ExecutorService`, `Runnable`, `Future`), `synchronized`
+            # (sync_locks') or `Thread.sleep` (thread_sleeps'). `execute` / `submit` need a non-empty argument that is not a string literal, so a
+            # user's own no-argument `job.execute()` and a JDBC `stmt.execute("...")` are not hand-offs. `new Thread(r).start()` is an owner question (one site or two).
+            r"\b(?:VirtualThread|StructuredTaskScope|ScopedValue|Mono|Flux|Publisher)\b|@(?:Async|Scheduled)"
+            r"|\.[ \t]*(?:execute|submit)[ \t]*\((?![ \t]*\))(?![ \t]*\")"
+            r"|\.[ \t]*(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|\bCompletableFuture\.(?:run|supply)Async\b|\bThread\.(?:ofVirtual|ofPlatform|startVirtualThread)\b"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the
@@ -563,8 +570,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|ReentrantLock|ReadWriteLock|Condition)\b",
-            re.I,
+            # #9769 / #9771: a `synchronized` region or method, a lock / unlock / acquire / release call and an atomic read-modify-write call, in call
+            # form. A variable or type named `lock` / `ReentrantLock` / `Semaphore`, and a method DECLARED `lock()` (a Door's own), are not primitives.
+            r"\bsynchronized\b"
+            r"|\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|acquire|acquireUninterruptibly|tryAcquire|release)[ \t]*\("
+            r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
+            r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(final|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"),

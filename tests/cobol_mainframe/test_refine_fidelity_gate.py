@@ -139,7 +139,8 @@ def _refine_with(tmp_path: Path, answers: list[str], guard: bool = False) -> tup
 
 
 _BODY = "private void check() {\n    if (a > 0) {\n        if (b > 0) {\n            x = 1;\n        }\n    }\n}\n"
-_GOOD = f"```java\n/** 1000-CHECK. */\n{_BODY.replace(chr(10) + '    if', chr(10) + '    // Does the check.\n    if', 1)}```"
+_NOTE = "\n    // Does the check.\n    if"
+_GOOD = "```java\n/** 1000-CHECK. */\n" + _BODY.replace("\n    if", _NOTE, 1) + "```"
 
 
 @pytest.mark.parametrize(

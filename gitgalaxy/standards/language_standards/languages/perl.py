@@ -239,7 +239,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:use\s+strict|use\s+warnings|use\s+v5\.\d+|croak|confess|try|catch|finally|defer|isa|DOES)\b"
             r"|\beval[ \t\n]*\{|->isa\b|->DOES\b"
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (no strict, string eval).
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: safety (no strict, string eval))
         # BUG FIX: the whole alternation used to be wrapped in \b(...)\b.
         # `eval\s+(?!\w|{)` and `goto\s+\&` both end on a non-word
         # character by construction (the negative lookahead guarantees

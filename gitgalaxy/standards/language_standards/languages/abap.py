@@ -108,7 +108,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(TRY|CATCH|CLEANUP|ASSERT|AUTHORITY-CHECK|IS\s+BOUND|IS\s+ASSIGNED|IS\s+NOT\s+INITIAL|FINAL|READ-ONLY)\b",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (casting/unchecked generics).
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: safety (casting/unchecked generics))
         "safety_bypasses": re.compile(
             r"\b(UNASSIGNED|TYPE\s+ANY|TYPE\s+REF\s+TO\s+DATA|IGNORE\s+ERRORS)\b|ASSIGN\s+[^\n;]+\s+TO\s+<[^>]+>\s+CASTING",
             re.I,

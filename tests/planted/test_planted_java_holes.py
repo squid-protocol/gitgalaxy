@@ -56,11 +56,7 @@ XFAIL: dict[tuple[str, str], str] = {
         "explicit_casts",
         "m2",
     ): "bad case, not an engine miss (#9780): the snippet holds three `(byte)` casts (`(byte) id`, `(byte) (stamp >>> ...)`, `(byte) name.charAt(i)`) but k=2; it read 2 only because the parenthesised operand was missed",
-    (
-        "concurrency",
-        "m2",
-    ): "bad case, not an engine miss (#9767): the snippet holds three `ex.execute(...)` calls but k=2; the engine now counts 3",
-    ("concurrency", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9767",
+    ("concurrency", "m2"): "bad case, not an engine miss (#9767 is fixed): the snippet holds three `ex.execute(...)` calls but k=2; the engine counts 3",
     ("sync_locks", "p9_oq"): "owner-question: does constructing a lock (`new ReentrantLock()`) count as a site",
     (
         "events",

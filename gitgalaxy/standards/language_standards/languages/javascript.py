@@ -648,7 +648,11 @@ DEFINITION: dict[str, Any] = {
             re.MULTILINE,
         ),
         "time_date_logic": re.compile(
-            r"\b(Date\.now|new\s+Date|performance\.now)\b"  # #8868: timers are thread_sleeps' timed waits, not clock values
+            # #8868: timers are thread_sleeps' timed waits, not clock values. #9842: Date.parse / Date.UTC, the formatters and the
+            # time-zone reads are date logic too.
+            r"\b(Date\.(?:now|parse|UTC)|new\s+Date|performance\.now)\b"
+            r"|\.(?:toISOString|toLocale(?:Date|Time)String|toUTCString|toDateString|toTimeString|toGMTString|getTimezoneOffset)\s*\("
+            r"|\bIntl\.DateTimeFormat\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"),
         # system_config_mutation (#3084): contract-level absence. runtime/app

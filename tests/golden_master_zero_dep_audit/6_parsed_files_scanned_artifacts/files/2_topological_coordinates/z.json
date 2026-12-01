@@ -1761,7 +1761,7 @@
       "go/kubernetes/kubelet.go": -4181.92,
       "go/kubernetes/options.go": -3315.06,
       "go/kubernetes/proxier.go": -3719.07,
-      "go/kubernetes/replica_set.go": -4357.55,
+      "go/kubernetes/replica_set.go": -4357.72,
       "go/kubernetes/scheduler.go": -3991.32
     },
     "go/kubernetes_kubectl_tls": {

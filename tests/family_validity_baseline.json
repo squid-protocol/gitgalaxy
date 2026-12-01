@@ -25522,32 +25522,32 @@
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_rare_forms": "pass",
-     "P4_compound_assign": "fail",
+     "P4_compound_assign": "pass",
      "P5_repeated": "pass",
      "P6_bit_test": "pass"
     },
     "extra": 0,
-    "hits": 34,
+    "hits": 35,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.898,
+     0.901,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.971,
+    "recall": 1.0,
     "recall_ci": [
-     0.855,
-     0.995
+     0.901,
+     1.0
     ],
-    "score": 0.971,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "branch": {
     "added_after_run": 1,
-    "case_set_sha256": "a4a7614f8e72707e6fc2b5edd5857c97cdded02e20f3a13d5738821914b17385",
+    "case_set_sha256": "184eec85dc451e36fb8602e4f52fd546e7c4240752e92cfab84785cffa891ffd",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -25564,26 +25564,26 @@
      "P4_loop_forms": "pass",
      "P5_select": "pass",
      "P6_type_switch": "pass",
-     "P7_else_if_chain": "fail",
+     "P7_else_if_chain": "pass",
      "P8_layout": "pass"
     },
-    "extra": 2,
-    "hits": 42,
+    "extra": 0,
+    "hits": 44,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
-    "precision": 0.955,
+    "precision": 1.0,
     "precision_ci": [
-     0.849,
-     0.987
+     0.92,
+     1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.916,
+     0.92,
      1.0
     ],
-    "score": 0.955,
+    "score": 1.0,
     "side": "P"
    },
    "cleanup": {
@@ -25597,33 +25597,33 @@
      "F5_unlock_is_sync_locks": "pass",
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
-     "F8_declaration_of_close": "fail",
+     "F8_declaration_of_close": "pass",
      "M_mixed": "fail",
      "P1_minimal": "pass",
-     "P2_defer_opener": "fail",
-     "P3_close_builtin": "fail",
+     "P2_defer_opener": "pass",
+     "P3_close_builtin": "pass",
      "P4_delete_and_clear": "fail",
      "P5_two_on_one_line": "pass",
-     "P6_defer_literal": "fail",
+     "P6_defer_literal": "pass",
      "P7_defer_close_one_statement": "pass"
     },
-    "extra": 1,
-    "hits": 7,
+    "extra": 0,
+    "hits": 13,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 7,
-    "precision": 0.875,
+    "precision": 1.0,
     "precision_ci": [
-     0.529,
-     0.978
+     0.772,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.438,
+    "recall": 0.812,
     "recall_ci": [
-     0.231,
-     0.668
+     0.57,
+     0.934
     ],
-    "score": 0.438,
+    "score": 0.812,
     "side": "R"
    },
    "closures": {
@@ -25639,22 +25639,22 @@
      "F7_raw_string": "pass",
      "F8_shadowing": "pass",
      "M_mixed": "pass",
-     "P1_minimal": "fail",
+     "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_go_defer_literals": "pass",
-     "P4_nested": "fail",
+     "P4_nested": "pass",
      "P5_two_on_one_line": "pass",
-     "P6_in_composite": "fail"
+     "P6_in_composite": "pass"
     },
-    "extra": 4,
+    "extra": 0,
     "hits": 20,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.833,
+    "precision": 1.0,
     "precision_ci": [
-     0.641,
-     0.933
+     0.839,
+     1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -25662,7 +25662,7 @@
      0.839,
      1.0
     ],
-    "score": 0.833,
+    "score": 1.0,
     "side": "P"
    },
    "concurrency": {
@@ -25677,32 +25677,32 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_goroutine_literal": "pass",
      "P3_method_goroutine": "pass",
      "P4_two_on_one_line": "pass",
-     "P5_errgroup": "fail",
+     "P5_errgroup": "pass",
      "P6_nested_in_select": "pass"
     },
     "extra": 0,
-    "hits": 14,
+    "hits": 16,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.785,
+     0.806,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.875,
+    "recall": 1.0,
     "recall_ci": [
-     0.64,
-     0.965
+     0.806,
+     1.0
     ],
-    "score": 0.875,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "debug_prints": {
     "added_after_run": 1,
@@ -25715,32 +25715,32 @@
      "F5_writer_and_format": "pass",
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
-     "F8_shadowing_declaration": "fail",
+     "F8_shadowing_declaration": "pass",
      "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_builtin_print": "pass",
      "P4_layout": "pass",
      "P5_two_on_one_line": "pass",
-     "P6_aliased_import": "fail"
+     "P6_aliased_import": "pass"
     },
-    "extra": 1,
-    "hits": 19,
+    "extra": 0,
+    "hits": 20,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.95,
+    "precision": 1.0,
     "precision_ci": [
-     0.764,
-     0.991
+     0.839,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.95,
+    "recall": 1.0,
     "recall_ci": [
-     0.764,
-     0.991
+     0.839,
+     1.0
     ],
-    "score": 0.95,
+    "score": 1.0,
     "side": "P"
    },
    "decorators": {
@@ -25755,68 +25755,68 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing": "pass",
-     "M_mixed": "fail",
-     "P1_minimal": "fail",
-     "P2_generate_above_type": "fail",
-     "P3_stacked": "fail",
-     "P4_embed_above_var": "fail",
-     "P5_repeated": "fail"
+     "M_mixed": "pass",
+     "P1_minimal": "pass",
+     "P2_generate_above_type": "pass",
+     "P3_stacked": "pass",
+     "P4_embed_above_var": "pass",
+     "P5_repeated": "pass"
     },
     "extra": 0,
-    "hits": 0,
+    "hits": 14,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 5,
-    "precision": null,
+    "precision": 1.0,
     "precision_ci": [
-     0.0,
+     0.785,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.0,
+    "recall": 1.0,
     "recall_ci": [
-     0.0,
-     0.215
+     0.785,
+     1.0
     ],
-    "score": 0.0,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "doc": {
     "added_after_run": 1,
     "case_set_sha256": "e7d6df7c8d32fb6313132342917efd4a03bfd597649eb65057d1034233edb5e7",
     "classes": {
-     "F1_trailing_comment": "fail",
-     "F2_comment_in_body": "fail",
+     "F1_trailing_comment": "pass",
+     "F2_comment_in_body": "pass",
      "F3_string": "pass",
-     "F4_detached_by_blank_line": "fail",
-     "F5_comment_below": "fail",
-     "F6_other_family": "fail",
-     "F7_raw_string": "fail",
-     "M_mixed": "fail",
+     "F4_detached_by_blank_line": "pass",
+     "F5_comment_below": "pass",
+     "F6_other_family": "pass",
+     "F7_raw_string": "pass",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_multiline_block": "fail",
-     "P3_slash_star": "fail",
+     "P2_multiline_block": "pass",
+     "P3_slash_star": "pass",
      "P4_several_declarations": "pass",
      "P5_package_doc": "pass",
      "P6_deprecated_notice": "pass"
     },
-    "extra": 20,
-    "hits": 13,
+    "extra": 0,
+    "hits": 14,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.394,
+    "precision": 1.0,
     "precision_ci": [
-     0.247,
-     0.563
+     0.785,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.929,
+    "recall": 1.0,
     "recall_ci": [
-     0.685,
-     0.987
+     0.785,
+     1.0
     ],
-    "score": 0.394,
+    "score": 1.0,
     "side": "P"
    },
    "explicit_casts": {
@@ -25831,33 +25831,33 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic_mean": "pass",
      "P3_string_and_bytes": "pass",
      "P4_nested": "pass",
      "P5_two_on_one_line": "pass",
-     "P6_qualified_types": "fail",
-     "P7_unsafe_pointer": "fail"
+     "P6_qualified_types": "pass",
+     "P7_unsafe_pointer": "pass"
     },
     "extra": 0,
-    "hits": 18,
+    "hits": 22,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 7,
     "precision": 1.0,
     "precision_ci": [
-     0.824,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.818,
+    "recall": 1.0,
     "recall_ci": [
-     0.615,
-     0.927
+     0.851,
+     1.0
     ],
-    "score": 0.818,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "generics": {
     "added_after_run": 1,
@@ -25870,33 +25870,33 @@
      "F5_index_array_map_types": "pass",
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
-     "F8_non_generic_lookalikes": "fail",
-     "M_mixed": "fail",
+     "F8_non_generic_lookalikes": "pass",
+     "M_mixed": "pass",
      "P1_generic_func": "pass",
      "P2_generic_type": "pass",
      "P3_multi_param_constraints": "pass",
-     "P4_explicit_instantiation": "fail",
-     "P5_constraint_interface": "fail",
-     "P6_generic_type_with_constraint": "fail"
+     "P4_explicit_instantiation": "pass",
+     "P5_constraint_interface": "pass",
+     "P6_generic_type_with_constraint": "pass"
     },
-    "extra": 1,
-    "hits": 9,
+    "extra": 0,
+    "hits": 20,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.9,
+    "precision": 1.0,
     "precision_ci": [
-     0.596,
-     0.982
+     0.839,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.45,
+    "recall": 1.0,
     "recall_ci": [
-     0.258,
-     0.658
+     0.839,
+     1.0
     ],
-    "score": 0.45,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "io": {
     "added_after_run": 1,
@@ -25916,26 +25916,26 @@
      "P3_network": "pass",
      "P4_filesystem_calls": "pass",
      "P5_repeated": "pass",
-     "P6_aliased_import": "fail"
+     "P6_aliased_import": "pass"
     },
     "extra": 0,
-    "hits": 19,
+    "hits": 20,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.832,
+     0.839,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.95,
+    "recall": 1.0,
     "recall_ci": [
-     0.764,
-     0.991
+     0.839,
+     1.0
     ],
-    "score": 0.95,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "panics_and_aborts": {
     "added_after_run": 1,
@@ -25949,31 +25949,31 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_process_exit": "pass",
-     "P3_log_fatal": "fail",
+     "P3_log_fatal": "pass",
      "P4_layout": "pass",
      "P5_two_on_one_line": "pass",
      "P6_log_panic_goexit": "fail"
     },
     "extra": 0,
-    "hits": 12,
+    "hits": 15,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.757,
+     0.796,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.75,
+    "recall": 0.938,
     "recall_ci": [
-     0.505,
-     0.898
+     0.717,
+     0.989
     ],
-    "score": 0.75,
+    "score": 0.938,
     "side": "R"
    },
    "reflection_metaprogramming": {
@@ -25988,32 +25988,32 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
-     "P1_minimal": "fail",
+     "M_mixed": "pass",
+     "P1_minimal": "pass",
      "P2_valueof_and_typeof": "pass",
      "P3_deepequal": "pass",
      "P4_constructor_multiline": "pass",
      "P5_two_on_one_line": "pass",
-     "P6_value_methods": "fail"
+     "P6_value_methods": "pass"
     },
-    "extra": 1,
-    "hits": 13,
+    "extra": 0,
+    "hits": 20,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.929,
+    "precision": 1.0,
     "precision_ci": [
-     0.685,
-     0.987
+     0.839,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.65,
+    "recall": 1.0,
     "recall_ci": [
-     0.433,
-     0.819
+     0.839,
+     1.0
     ],
-    "score": 0.65,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "regex_execution": {
     "added_after_run": 1,
@@ -26027,32 +26027,32 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_compile_then_match": "pass",
      "P3_package_level_forms": "pass",
-     "P4_replace_and_split": "fail",
+     "P4_replace_and_split": "pass",
      "P5_package_var_block": "pass",
-     "P6_find_family": "fail"
+     "P6_find_family": "pass"
     },
     "extra": 0,
-    "hits": 13,
+    "hits": 22,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.772,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.591,
+    "recall": 1.0,
     "recall_ci": [
-     0.387,
-     0.767
+     0.851,
+     1.0
     ],
-    "score": 0.591,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "short_circuit": {
     "added_after_run": 1,
@@ -26144,32 +26144,32 @@
      "F5_waits_and_channels": "pass",
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
-     "F8_shadowing_declaration": "fail",
+     "F8_shadowing_declaration": "pass",
      "M_mixed": "pass",
      "P1_lock_unlock": "pass",
      "P2_defer_unlock": "pass",
      "P3_read_write_lock": "pass",
      "P4_atomic_operations": "pass",
      "P5_two_on_one_line": "pass",
-     "P6_try_lock": "fail"
+     "P6_try_lock": "pass"
     },
-    "extra": 2,
-    "hits": 20,
+    "extra": 0,
+    "hits": 21,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.909,
+    "precision": 1.0,
     "precision_ci": [
-     0.722,
-     0.975
+     0.845,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.952,
+    "recall": 1.0,
     "recall_ci": [
-     0.773,
-     0.992
+     0.845,
+     1.0
     ],
-    "score": 0.909,
+    "score": 1.0,
     "side": "P"
    },
    "telemetry": {
@@ -26184,32 +26184,32 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
-     "P1_log_package": "fail",
+     "M_mixed": "pass",
+     "P1_log_package": "pass",
      "P2_slog": "pass",
-     "P3_logger_method": "fail",
-     "P4_metrics": "fail",
-     "P5_tracing": "fail",
-     "P6_two_on_one_line": "fail"
+     "P3_logger_method": "pass",
+     "P4_metrics": "pass",
+     "P5_tracing": "pass",
+     "P6_two_on_one_line": "pass"
     },
     "extra": 0,
-    "hits": 2,
+    "hits": 17,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.342,
+     0.816,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.118,
+    "recall": 1.0,
     "recall_ci": [
-     0.033,
-     0.343
+     0.816,
+     1.0
     ],
-    "score": 0.118,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "test": {
     "added_after_run": 1,
@@ -26230,26 +26230,26 @@
      "P4_benchmark": "pass",
      "P5_two_on_one_line": "pass",
      "P6_test_main": "pass",
-     "P7_framework_named_in_helper": "fail"
+     "P7_framework_named_in_helper": "pass"
     },
     "extra": 0,
-    "hits": 20,
+    "hits": 21,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 7,
     "precision": 1.0,
     "precision_ci": [
-     0.839,
+     0.845,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.952,
+    "recall": 1.0,
     "recall_ci": [
-     0.773,
-     0.992
+     0.845,
+     1.0
     ],
-    "score": 0.952,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "thread_sleeps": {
     "added_after_run": 1,
@@ -26259,36 +26259,36 @@
      "F2_block_comment": "pass",
      "F3_string": "pass",
      "F4_identifier": "pass",
-     "F5_waits_that_do_not_sleep": "fail",
+     "F5_waits_that_do_not_sleep": "pass",
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_retry_backoff": "pass",
      "P3_timer_channel": "pass",
      "P4_timer_and_ticker": "pass",
      "P5_two_on_one_line": "pass",
      "P6_deferred_call": "pass",
-     "P7_aliased_import": "fail"
+     "P7_aliased_import": "pass"
     },
-    "extra": 2,
-    "hits": 15,
+    "extra": 0,
+    "hits": 16,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 7,
-    "precision": 0.882,
+    "precision": 1.0,
     "precision_ci": [
-     0.657,
-     0.967
+     0.806,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.938,
+    "recall": 1.0,
     "recall_ci": [
-     0.717,
-     0.989
+     0.806,
+     1.0
     ],
-    "score": 0.882,
+    "score": 1.0,
     "side": "P"
    },
    "time_date_logic": {
@@ -26303,33 +26303,33 @@
      "F6_other_family": "pass",
      "F7_raw_string": "pass",
      "F8_shadowing_declaration": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_elapsed": "pass",
      "P3_calendar_constructor": "pass",
-     "P4_format_and_zone": "fail",
+     "P4_format_and_zone": "pass",
      "P5_two_on_one_line": "pass",
      "P6_parse": "pass",
-     "P7_duration_arithmetic": "fail"
+     "P7_duration_arithmetic": "pass"
     },
     "extra": 0,
-    "hits": 17,
+    "hits": 23,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 7,
     "precision": 1.0,
     "precision_ci": [
-     0.816,
+     0.857,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.739,
+    "recall": 1.0,
     "recall_ci": [
-     0.535,
-     0.875
+     0.857,
+     1.0
     ],
-    "score": 0.739,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    }
   },
   "java": {

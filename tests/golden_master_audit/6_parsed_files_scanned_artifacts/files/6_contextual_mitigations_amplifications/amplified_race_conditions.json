@@ -100,7 +100,7 @@
       "go/kubernetes/csi_plugin.go": "2 instances",
       "go/kubernetes/generic.go": "3 instances",
       "go/kubernetes/kubelet.go": "2 instances",
-      "go/kubernetes/replica_set.go": "3 instances",
+      "go/kubernetes/replica_set.go": "4 instances",
       "go/kubernetes/scheduler.go": "1 instances"
     },
     "groovy/gradle": {

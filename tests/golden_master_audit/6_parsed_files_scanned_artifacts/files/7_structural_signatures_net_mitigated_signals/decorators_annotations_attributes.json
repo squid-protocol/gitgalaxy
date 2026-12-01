@@ -1486,19 +1486,19 @@
       "dockerfile/moby/builder/dockerfile/buildargs.go": 0,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
       "dockerfile/moby/builder/dockerfile/builder.go": 0,
-      "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": 1,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 0,
       "dockerfile/moby/builder/dockerfile/copy.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": 1,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 1,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 1,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 1,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 0,
@@ -1509,7 +1509,7 @@
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 1,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 0,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 0
@@ -1745,22 +1745,22 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 0,
-      "go/core/mgc.go": 0,
+      "go/core/mgc.go": 9,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 0,
-      "go/core/server.go": 0,
-      "go/core/syscall_linux.go": 0,
-      "go/core/value.go": 0
+      "go/core/proc.go": 120,
+      "go/core/server.go": 1,
+      "go/core/syscall_linux.go": 21,
+      "go/core/value.go": 31
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 0
+      "go/go_runtime_rand/rand.go": 16
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
       "go/kubernetes/generic.go": 0,
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 0,
+      "go/kubernetes/proxier.go": 1,
       "go/kubernetes/replica_set.go": 0,
       "go/kubernetes/scheduler.go": 0
     },

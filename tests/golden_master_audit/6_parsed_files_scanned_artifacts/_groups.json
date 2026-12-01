@@ -3970,11 +3970,11 @@
     "dockerfile/moby/builder/dockerfile": {
       "Average Risk Exposures": {
         "API Exposure": "2.89%",
-        "Cognitive Load Exposure": "12.39%",
+        "Cognitive Load Exposure": "16.44%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "5.7%",
-        "Documentation Exposure": "66.73%",
-        "Error & Exception Exposure": "33.46%",
+        "Documentation Exposure": "69.94%",
+        "Error & Exception Exposure": "33.9%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -3987,7 +3987,8 @@
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_11": "10.0%",
         "file_cluster_12": "10.0%",
-        "file_cluster_15": "40.0%",
+        "file_cluster_13": "3.3%",
+        "file_cluster_15": "36.7%",
         "file_cluster_16": "3.3%",
         "file_cluster_2": "16.7%",
         "file_cluster_4": "13.3%",
@@ -4030,11 +4031,11 @@
     "dockerfile/moby/builder/remotecontext": {
       "Average Risk Exposures": {
         "API Exposure": "3.36%",
-        "Cognitive Load Exposure": "8.74%",
+        "Cognitive Load Exposure": "10.64%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "50.36%",
-        "Error & Exception Exposure": "35.23%",
+        "Documentation Exposure": "51.93%",
+        "Error & Exception Exposure": "35.46%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4071,11 +4072,11 @@
     "dockerfile/moby/builder/remotecontext/git": {
       "Average Risk Exposures": {
         "API Exposure": "3.64%",
-        "Cognitive Load Exposure": "17.24%",
+        "Cognitive Load Exposure": "24.72%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "69.23%",
-        "Error & Exception Exposure": "52.49%",
+        "Documentation Exposure": "73.08%",
+        "Error & Exception Exposure": "53.41%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4098,11 +4099,11 @@
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "Average Risk Exposures": {
         "API Exposure": "5.16%",
-        "Cognitive Load Exposure": "16.75%",
+        "Cognitive Load Exposure": "19.92%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "1.34%",
-        "Documentation Exposure": "28.63%",
-        "Error & Exception Exposure": "43.31%",
+        "Documentation Exposure": "29.05%",
+        "Error & Exception Exposure": "43.75%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.0%",
         "Specification Exposure": "0.0%",
@@ -4801,11 +4802,11 @@
     "go/core": {
       "Average Risk Exposures": {
         "API Exposure": "3.69%",
-        "Cognitive Load Exposure": "31.13%",
+        "Cognitive Load Exposure": "41.09%",
         "Commented Logic Exposure": "1.82%",
         "Concurrency Exposure": "2.82%",
-        "Documentation Exposure": "26.91%",
-        "Error & Exception Exposure": "47.89%",
+        "Documentation Exposure": "29.66%",
+        "Error & Exception Exposure": "50.86%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -4840,8 +4841,8 @@
         "Cognitive Load Exposure": "40.85%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "22.22%",
-        "Error & Exception Exposure": "58.55%",
+        "Documentation Exposure": "27.78%",
+        "Error & Exception Exposure": "63.4%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4852,7 +4853,7 @@
       },
       "Directory Group Magnitude": 114.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "file_cluster_13": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -4862,11 +4863,11 @@
     "go/kubernetes": {
       "Average Risk Exposures": {
         "API Exposure": "4.92%",
-        "Cognitive Load Exposure": "16.22%",
+        "Cognitive Load Exposure": "22.5%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "28.03%",
-        "Documentation Exposure": "24.25%",
-        "Error & Exception Exposure": "45.38%",
+        "Concurrency Exposure": "30.21%",
+        "Documentation Exposure": "27.11%",
+        "Error & Exception Exposure": "46.8%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4875,7 +4876,7 @@
         "Testing Exposure": "68.9%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2405.76,
+      "Directory Group Magnitude": 2411.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_15": "28.6%",
         "file_cluster_2": "14.3%",
@@ -4896,11 +4897,11 @@
     "go/kubernetes_kubectl_tls": {
       "Average Risk Exposures": {
         "API Exposure": "0.43%",
-        "Cognitive Load Exposure": "6.6%",
+        "Cognitive Load Exposure": "7.0%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "100.0%",
-        "Error & Exception Exposure": "49.95%",
+        "Error & Exception Exposure": "49.48%",
         "Hardcoded Payload Artifacts": "100.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",

@@ -465,10 +465,15 @@ DEFINITION: dict[str, Any] = {
         # #8863: an anonymous callable only -- a lambda `x ->` / `(a, b) ->` / `() ->`. A method reference (`Foo::bar`) names an
         # existing callable, a switch arm (`case A ->`, `default ->`) is a branch, and an annotation string (`@Contract("_ -> !null")`)
         # is text, so none counts. The arrow must follow `(`, `,`, `=`, `?`, `:`, `&&`, `||`, `->`, `return` or a line start, on a
-        # line that is not a `case` / `default` label or an annotation. One count per line: the line prefix is consumed.
+        # line that is not a `case` / `default` label or an annotation (#9797: each lambda of a line counts, see the pattern).
         "closures": re.compile(
-            r"^(?![ \t]*(?:case\b|default\b|@))[^\n]{0,300}?"
-            r"(?:[(,=?:]|\breturn\b|&&|\|\||->|^)[ \t]*(?:[" + ID_CONTINUE + r"]+|\([^()\n]{0,200}\))[ \t]*->",
+            # #9797: every lambda on a line counts, not one per line: a match ends at its arrow, and the next one starts right after it (`(?<=->)`), so
+            # `x -> y -> z`, `a ? (p) -> 1 : (q) -> 2` and two statements on a line are each counted. #9798: a cast target `(Runnable) () -> {}` follows a `)`.
+            # #9799: the line prefix steps over string and char literals as whole units, so a boundary character or arrow INSIDE a string
+            # (`"usage: x -> y"`) is never taken for the lambda's own.
+            r"(?:^(?![ \t]*(?:case\b|default\b|@))|(?<=->))"
+            r"(?:\"(?:[^\"\\\n]|\\.)*\"|'(?:\\[^'\n]*|[^'\\\n])'|[^\n\"']){0,400}?"
+            r"(?:[(,=?:)]|\breturn\b|&&|\|\||->|(?<=->)|^)[ \t]*(?:[" + ID_CONTINUE + r"]+|\([^()\n]{0,200}\))[ \t]*->",
             re.M,
         ),
         # 18. globals (Global / Shared State)
@@ -488,7 +493,10 @@ DEFINITION: dict[str, Any] = {
             r"|@(?:Value|ConfigurationProperties)"
         ),
         # 19. decorators (Decorators / Annotations)
-        "decorators": re.compile(r"^[ \t]*@[\w.]+(?:\([^)]*\))?", re.M),
+        # #9800 / #9801: every annotation counts, not only the first on a line: a second one after a space (`@Override @Deprecated`) and a method / constructor
+        # parameter or record component (`put(@NonNull String key, @Nullable String value)`, after `(` or `,`). A `@` after a word character (an address in
+        # text) or after `<` (a type-use annotation, an owner question) is not one.
+        "decorators": re.compile(r"(?:^[ \t]*|(?<=[ \t(,]))@[\w.]+(?:\([^)]*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(r"<\s*[A-Z?][^>]*>"),
         # 21. comprehensions (Iterators / Comprehensions)

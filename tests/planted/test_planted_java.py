@@ -110,18 +110,8 @@ XFAIL: dict[tuple[str, str], str] = {
         "args",
         "f8",
     ): "owner-question (#9786, the method-reference arm, is fixed): args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    ("closures", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9798",
-    ("closures", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
-    ("closures", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
     ("closures", "p9_oq"): "owner-question: does a method reference (String::length) open an anonymous callable?",
     ("closures", "p10_oq"): "owner-question: does an anonymous inner class count as an inline callback?",
-    ("decorators", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9801",
-    ("decorators", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
-    ("decorators", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
     (
         "decorators",
         "p10_oq",
@@ -151,8 +141,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "args",
         "r1",
     ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    ("closures", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("decorators", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

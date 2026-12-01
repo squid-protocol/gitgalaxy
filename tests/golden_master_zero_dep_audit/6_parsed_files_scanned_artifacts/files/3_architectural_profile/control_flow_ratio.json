@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": "0.0%",
-      "cpp/NVDA/__init__.py": "23.7%",
-      "cpp/NVDA/braille.py": "26.6%",
+      "cpp/NVDA/__init__.py": "23.2%",
+      "cpp/NVDA/braille.py": "25.7%",
       "cpp/NVDA/contributors.txt": "0.0%",
       "cpp/NVDA/copying.txt": "0.0%",
-      "cpp/NVDA/core.py": "13.6%",
+      "cpp/NVDA/core.py": "13.4%",
       "cpp/NVDA/ensureuv.ps1": "17.1%",
-      "cpp/NVDA/espeak.py": "17.5%",
+      "cpp/NVDA/espeak.py": "16.4%",
       "cpp/NVDA/inProcess.cpp": "17.6%",
       "cpp/NVDA/nvdaControllerInternal.cpp": "0.0%",
       "cpp/NVDA/readme.md": "0.0%",
@@ -1601,17 +1601,17 @@
       "embedded_python/SOURCES.md": "0.0%"
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": "28.7%",
-      "embedded_python/meow_turtle/app.py": "25.9%",
-      "embedded_python/meow_turtle/bldc_driver.py": "22.8%",
-      "embedded_python/meow_turtle/boot.py": "20.3%",
+      "embedded_python/meow_turtle/actuators.py": "27.7%",
+      "embedded_python/meow_turtle/app.py": "25.4%",
+      "embedded_python/meow_turtle/bldc_driver.py": "17.5%",
+      "embedded_python/meow_turtle/boot.py": "19.2%",
       "embedded_python/meow_turtle/diagnostics.py": "13.4%",
       "embedded_python/meow_turtle/logging.py": "7.8%",
       "embedded_python/meow_turtle/meowprotocol.py": "20.5%",
       "embedded_python/meow_turtle/mpu6050.py": "2.9%",
       "embedded_python/meow_turtle/ota.py": "12.6%",
       "embedded_python/meow_turtle/pio_programs.py": "0.0%",
-      "embedded_python/meow_turtle/sensors.py": "27.2%",
+      "embedded_python/meow_turtle/sensors.py": "25.5%",
       "embedded_python/meow_turtle/tester.py": "22.4%",
       "embedded_python/meow_turtle/tsl2591.py": "6.8%",
       "embedded_python/meow_turtle/vibration_driver.py": "20.8%"
@@ -1685,7 +1685,7 @@
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": "0.0%",
       "fortran/wrf/cleanCMake.sh": "16.7%",
-      "fortran/wrf/configure_reader.py": "27.8%",
+      "fortran/wrf/configure_reader.py": "25.4%",
       "fortran/wrf/gen_be_wrapper.ksh": "14.5%",
       "fortran/wrf/module_configure.F": "24.0%",
       "fortran/wrf/module_domain.F": "15.4%",
@@ -3565,14 +3565,14 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": "0.0%",
-      "python/airflow/dag.py": "10.0%",
-      "python/airflow/s3.py": "17.3%",
-      "python/airflow/scheduler_job_runner.py": "15.0%"
+      "python/airflow/dag.py": "9.8%",
+      "python/airflow/s3.py": "17.0%",
+      "python/airflow/scheduler_job_runner.py": "14.4%"
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": "0.0%",
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "4.7%",
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "7.9%",
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "7.5%",
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": "1.5%",
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "3.4%"
     },
@@ -3585,8 +3585,8 @@
       "python/cython/CodeGeneration.py": "0.0%",
       "python/cython/LICENSE.txt": "0.0%",
       "python/cython/MemoryView.pxd": "0.0%",
-      "python/cython/MemoryView.pyx": "20.2%",
-      "python/cython/Nodes.py": "30.9%"
+      "python/cython/MemoryView.pyx": "19.6%",
+      "python/cython/Nodes.py": "30.5%"
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": "2.2%",
@@ -3600,20 +3600,20 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": "0.0%",
       "python/fastapi/fastapi/__main__.py": "0.0%",
-      "python/fastapi/fastapi/applications.py": "1.4%",
+      "python/fastapi/fastapi/applications.py": "1.3%",
       "python/fastapi/fastapi/background.py": "0.0%",
       "python/fastapi/fastapi/cli.py": "10.0%",
       "python/fastapi/fastapi/concurrency.py": "6.5%",
       "python/fastapi/fastapi/datastructures.py": "2.4%",
       "python/fastapi/fastapi/encoders.py": "14.0%",
       "python/fastapi/fastapi/exception_handlers.py": "3.6%",
-      "python/fastapi/fastapi/exceptions.py": "8.1%",
+      "python/fastapi/fastapi/exceptions.py": "7.2%",
       "python/fastapi/fastapi/logger.py": "0.0%",
       "python/fastapi/fastapi/param_functions.py": "0.0%",
       "python/fastapi/fastapi/params.py": "2.8%",
       "python/fastapi/fastapi/requests.py": "0.0%",
       "python/fastapi/fastapi/responses.py": "0.0%",
-      "python/fastapi/fastapi/routing.py": "7.2%",
+      "python/fastapi/fastapi/routing.py": "6.8%",
       "python/fastapi/fastapi/sse.py": "10.3%",
       "python/fastapi/fastapi/staticfiles.py": "0.0%",
       "python/fastapi/fastapi/templating.py": "0.0%",
@@ -3841,7 +3841,7 @@
     },
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "9.5%",
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "19.5%",
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "17.2%",
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "2.4%"
     },
     "python/micropython_usb_tls": {
@@ -3852,20 +3852,20 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": "0.0%",
       "python/numpy/__init__.py": "0.0%",
-      "python/numpy/_linalg.py": "24.0%",
+      "python/numpy/_linalg.py": "21.7%",
       "python/numpy/cfuncs.py": "17.3%",
-      "python/numpy/core.py": "25.5%",
-      "python/numpy/crackfortran.py": "37.0%",
+      "python/numpy/core.py": "24.7%",
+      "python/numpy/crackfortran.py": "36.7%",
       "python/numpy/cversions.txt": "0.0%",
       "python/numpy/func2subr.py": "36.1%",
       "python/numpy/genapi.py": "16.4%",
-      "python/numpy/generate_numpy_api.py": "11.5%",
+      "python/numpy/generate_numpy_api.py": "10.4%",
       "python/numpy/generate_ufunc_api.py": "8.1%",
-      "python/numpy/generate_umath.py": "5.5%",
+      "python/numpy/generate_umath.py": "5.2%",
       "python/numpy/generate_umath_doc.py": "5.3%",
       "python/numpy/lapack_litemodule.c": "4.7%",
       "python/numpy/numpy_api.py": "0.0%",
-      "python/numpy/symbolic.py": "36.2%",
+      "python/numpy/symbolic.py": "35.3%",
       "python/numpy/testutils.py": "25.3%",
       "python/numpy/ufunc_docstrings.py": "2.5%",
       "python/numpy/verify_c_api_version.py": "5.3%"
@@ -3884,7 +3884,7 @@
     },
     "python/tensorflow_ml_ops": {
       "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": "5.1%",
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": "4.8%"
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": "3.2%"
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": "0.0%",
@@ -3897,9 +3897,9 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": "12.3%",
-      "python/twisted/http.py": "17.8%",
+      "python/twisted/http.py": "17.6%",
       "python/twisted/reflect.py": "19.3%",
-      "python/twisted/transport.py": "12.7%"
+      "python/twisted/transport.py": "12.4%"
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": "0.0%",

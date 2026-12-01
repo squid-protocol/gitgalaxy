@@ -94,6 +94,10 @@ Python also records the code a module runs at import (`app = FastAPI()`,
 `__global_context__` unit: a synthetic caller with no weight, persisted in
 `synthetic_unit_data` so a delta scan resolves it like a fresh scan.
 
+C has neither a file-scope unit nor `reference` rows, so calls through function pointers and the dispatch tables that
+fill them leave no edge. The proposed design (file-scope `reference` rows, `dispatch` candidates, a pointer-variable
+guard) is `docs/c_indirect_calls_design.md` (#9042).
+
 ## What the call graph adds to a parser
 
 A parser such as tree-sitter reports syntax: there is a call named `post` here. It does

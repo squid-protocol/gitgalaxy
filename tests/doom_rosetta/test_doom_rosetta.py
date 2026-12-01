@@ -86,6 +86,15 @@ def test_workflow_paths_cover_the_check_imports():
     assert not missing, f"add to doom-rosetta.yml's pull_request paths: {missing}"
 
 
+def test_workflow_paths_cover_every_engine_package_the_golden_measures():
+    # #9744: gitgalaxy/security changed the SARIF counts (a BITWISE_OPS finding in eternity) with no doom-rosetta run,
+    # so main went red for every later PR; the golden holds SARIF counts by rule, so each package feeding them is listed
+    block = WORKFLOW.read_text().split("    paths:\n", 1)[1].split("  schedule:", 1)[0]
+    globs = set(re.findall(r'^\s+- "([^"#]+)"', block, re.M))
+    needed = {f"gitgalaxy/{d}/**" for d in ("core", "standards", "metrics", "security", "recorders")}
+    assert needed <= globs, f"add to doom-rosetta.yml's pull_request paths: {sorted(needed - globs)}"
+
+
 def test_a_job_that_installs_ctags_runs_on_a_pinned_image():
     # ctags is the oracle: `ubuntu-latest` moved noble -> resolute (ctags 5.9 -> 6.2.1) and every golden diff went red (#8158)
     offenders = []

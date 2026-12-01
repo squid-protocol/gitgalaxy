@@ -24,6 +24,7 @@ NESTED_FAMILIES = (
     "recursive_block_lisp",
     "recursive_block_rexx",
     "recursive_block_ml",
+    "recursive_block_fsharp",
 )
 
 
@@ -73,7 +74,9 @@ class NestedComments:
         # own comment for why each alternative exists, why lisp's char
         # literal must be tried first, and why rexx swaps the quote branches.
         lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
-        if family == "recursive_block_ml":
+        if family == "recursive_block_fsharp":
+            combined_pattern = self._fsharp_combined_pattern(s_line)
+        elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
         elif family == "recursive_block_rexx":
             combined_pattern = re.compile(
@@ -136,6 +139,23 @@ class NestedComments:
             pos = b
         out.append(self._blank_preserve_newlines(text[pos:]))
         return "".join(out)
+
+    @staticmethod
+    def _fsharp_combined_pattern(s_line: str) -> "re.Pattern[str]":
+        """Literal shield for F#'s `//` line comments and nested `(* ... *)` blocks (#9558).
+
+        Claimed atomically, leftmost first: a triple-quoted string, a verbatim `@"..."` string (a quote is
+        doubled, a backslash is literal), a regular string (backslash escapes, may span lines), a char literal
+        (`'a` type variables and `'T` generics are not), the `(*)` multiplication operator (kept as code, not a
+        comment opener), then the `//` line comment. Bounded quantifiers only (the ReDoS discipline)."""
+        return re.compile(
+            r'"""(?:(?!""").){0,20000}"""'
+            r'|@"(?:""|[^"]){0,20000}"'
+            r'|(?<!\\)"(?:\\.|[^"\\]){0,20000}"'
+            r"|'(?:\\(?:u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|U[0-9a-fA-F]{8}|[0-9]{3}|.)|[^'\\\n])'"
+            r"|\(\*\)" + rf"|{re.escape(s_line)}[^\n]*",
+            re.S,
+        )
 
     @staticmethod
     def _ml_combined_pattern() -> "re.Pattern[str]":
@@ -227,7 +247,9 @@ class NestedComments:
         # so an English apostrophe inside a comment can cascade at most to its
         # own line's end (the #1302 discipline); the backtick branch is
         # dropped (no backtick syntax in REXX).
-        if family == "recursive_block_ml":
+        if family == "recursive_block_fsharp":
+            combined_pattern = self._fsharp_combined_pattern(s_line)
+        elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
         elif family == "recursive_block_rexx":
             combined_pattern = re.compile(

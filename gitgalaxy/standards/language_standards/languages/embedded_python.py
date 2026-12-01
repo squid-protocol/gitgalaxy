@@ -104,7 +104,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES raise (bailout_hits).
         "branch": re.compile(
-            r"\b(if|elif|else|for|while)\b"
+            r"\b(?:if|elif|for|while)\b|\belse\b(?=[ \t]*:)"  # #9624: ternary `else` is not a decision
             # #8034: `match`/`case` are soft keywords: count only the statement (line start, a subject,
             # a `:` on the line), never `re.match(...)`, `x.case`, `match = ...` or `match.group(1)`.
             + r"|(?m:^[ \t]*(?:match|case)\b(?![ \t]*[=:.,)\]])(?=[^\n]*:))"
@@ -196,7 +196,9 @@ DEFINITION: dict[str, Any] = {
             #     write forms; require empty parens so a parameterised `.on(evt, cb)`
             #     -- an event SUBSCRIPTION owned by `events`/`listeners` -- does not
             #     read as a mutation.
-            r"(?:^|;)[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]+=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
+            # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
+            r"(?:^|;)[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=)(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
             r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,
@@ -265,7 +267,10 @@ DEFINITION: dict[str, Any] = {
         # Bounded to {0,300}; real generic parameter lists don't get
         # remotely that long. Post-fix scaling is linear (~2x/doubling).
         "generics": re.compile(
-            r"\b(?:List|Dict|Set|Tuple|Optional|Union|Any|Callable|Sequence|Iterable)\[[^\]]{0,300}\]|->"
+            r"\b(?:List|Dict|Set|Tuple|Optional|Union|Any|Callable|Sequence|Iterable)\[[^\]]{0,300}\]"
+            # PEP 695 declaration-site type-parameter lists (#9609).
+            r"|\b(?:def|class)[ \t]+\w+[ \t]*\[[^\]]{1,200}\]|^[ \t]*type[ \t]+\w+[ \t]*\[[^\]]{1,200}\][ \t]*=",
+            re.M,
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # QUADRATIC BLOWUP FIX: the 3 negated-class quantifiers were

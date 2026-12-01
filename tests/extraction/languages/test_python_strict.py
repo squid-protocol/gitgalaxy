@@ -20,6 +20,7 @@ if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _timing import assert_cpu_below  # noqa: E402
 
 # ==============================================================================
 # PYTHON: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #606)
@@ -30,6 +31,8 @@ _PY_SIMPLE_CASES = [
     # (signature, positive snippet, text expected to NOT match / None to skip)
     ("branch", "if x:\n    pass", "raise ValueError('x')"),
     ("safety", "try:\n    f()\nexcept ValueError:\n    g()", "f()"),
+    ("safety", "try:\n    f()\nexcept (KeyError, ValueError) as e:\n    g()", "except (Exception):\n    g()"),
+    ("safety", "except* (A, B):\n    g()", "except:\n    g()"),
     ("safety_bypasses", "except Exception:\n    log(e)", "except ValueError:\n    log(e)"),
     ("high_risk_execution", "eval(user_input)", "print('safe')"),
     ("io", "with open('f.txt') as f:\n    pass", "opened = True"),
@@ -61,7 +64,11 @@ _PY_SIMPLE_CASES = [
     ("debug_prints", "print('debug value:', x)", "printer = print"),
     ("explicit_casts", "int('42')", "int_var = 42"),
     ("panics_and_aborts", "raise ValueError('bad state')", "ValueError('bad state')"),
+    ("panics_and_aborts", "os._exit(code)", "exit = rows[0]"),
+    ("panics_and_aborts", "sys.exit(1)", "quit = abort"),
     ("thread_sleeps", "time.sleep(1)", "time = sleep"),
+    ("thread_sleeps", "event.wait(timeout=2.0)", "event.wait()"),
+    ("thread_sleeps", "threading.Timer(3.0, cb).start()", "class Timer(Base): pass"),
     ("sync_locks", "lock = threading.Lock()", "locked = True"),
     ("immutability_locks", "x: Final[int] = 1", "finally: pass"),
     ("cleanup", "conn.close()", "closed = True"),
@@ -451,6 +458,23 @@ _BRANCH_COUNT_CASES = [
     ("x.case(1)", 0),
     ("x = {'match': 1}", 0),
     ("def case_func():", 0),
+    # #9624: a ternary is one decision (its `if`); an arm-opening `else:` still counts
+    ("return xs[0] if xs else None", 1),
+    ("x = a if c else b if d else e", 2),
+    ("f = lambda v: v if v else 0", 1),
+    ("ys = [a if c else b for a in xs]", 2),  # ternary + comprehension for
+    ("g(a if c else b, d if e else f)", 2),
+    ("if c:\n    pass\nelse:\n    pass", 2),
+    ("if c:\n    pass\nelse :\n    pass", 2),
+    ("if c:\n    pass\nelif d:\n    pass\nelse:\n    pass", 3),
+    ("for i in xs:\n    pass\nelse:\n    pass", 2),
+    ("while c:\n    pass\nelse:\n    pass", 2),
+    ("try:\n    pass\nexcept E:\n    pass\nelse:\n    pass", 1),
+    ("x = a if c else b  # else:", 2),  # comment text is shielded by the real extractor, not a bare regex
+    (
+        "def pick(xs):\n    n = xs[0] if xs else None\n    while n:\n        n = 0\n    for i in xs:\n        pass",
+        3,
+    ),
     # the aperture._has_generator_banner shape from the issue
     (
         "for raw in head_lines:\n"
@@ -645,8 +669,30 @@ _IO_POSITIVE = [
     "sys.stdin.read()",
     "sys.stdout.write(s)",
     "sys.stderr.write(s)",
+    # #9593: network clients
+    "urllib.request.urlopen(url)",
+    "urllib.request.urlretrieve(u, p)",
+    "urllib.request.Request(u)",
+    "urllib3.PoolManager()",
+    "http.client.HTTPSConnection(h)",
+    "ftplib.FTP(h)",
+    "smtplib.SMTP_SSL(h)",
+    "poplib.POP3(h)",
+    "imaplib.IMAP4_SSL(h)",
+    "telnetlib.Telnet(h)",
+    "xmlrpc.client.ServerProxy(u)",
+    "websockets.connect(u)",
+    "urlopen(url)",
+    "urlretrieve(u, p)",
 ]
 _IO_NEGATIVE = [
+    "urllib.parse.urlparse(u)",
+    "urllib.parse.quote(s)",
+    "my_urlopen(x)",
+    "x.urlopen(1)",
+    "def urlopen(u):",
+    "import urllib.request",
+    "from urllib.request import urlopen",
     "os.path.join(a, b)",
     "os.path.basename(a)",
     "sys.exit(2)",
@@ -676,6 +722,11 @@ def test_python_io_issue_reproduction_8860():
     assert io.search("def pather(p):\n    return Path(p).read_text()")
     assert not io.search("def ospath(a, b):\n    return os.path.join(a, b)")
     assert not io.search("def exiter():\n    sys.exit(2)")
+
+
+def test_python_io_urlopen_issue_reproduction_9593():
+    src = "import urllib.request\n\ndef fetch(url):\n    return urllib.request.urlopen(url)\n"
+    assert PY_RULES["io"].search(src)
 
 
 def test_python_io_redos_immunity_8860():
@@ -721,6 +772,15 @@ _TIME = "ti" + "me"
         "x = monotonic()",
         "x = process_time()",
         "x = time_ns()",
+        "a = datetime(2024, 1, 1)",
+        "b = date(2020, 1, 2)",
+        "b = date (2020, 1, 2)",
+        "b = datetime.date(2020, 1, 2)",
+        "b = datetime.time(1)",
+        "b = datetime.timezone(delta)",
+        "b = datetime.combine(d, t)",
+        "b = date.fromisoformat(s)",
+        "b = date.fromordinal(7)",
     ],
 )
 def test_python_time_date_logic_matches_clocks(code):
@@ -738,10 +798,57 @@ def test_python_time_date_logic_matches_clocks(code):
         "time_ns_label = 'x'",
         "x = sometime.perf_counters",
         "strftime_fmt = '%Y'",
+        "def date(x):",
+        "class datetime(Base):",
+        "x = dt.date()",
+        "x = mydate(1)",
+        "x = candidate(2)",
+        "date = 3",
     ],
 )
 def test_python_time_date_logic_ignores_non_clock_names(code):
     assert not PY_RULES["time_date_logic"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "print(x, file=fh)",
+        "print(x, file = fh)",
+        "print(x, end='', file=out)",
+        "print(\n    row,\n    file=fh,\n)",
+        "print(g(a, b), [1, 2], {'k': 1}, file=self.log)",
+        "print('a, b', file=f)",
+    ],
+)
+def test_python_debug_prints_skips_file_addressed_print_9587(code):
+    """#9587: print(..., file=<writer>) writes to a file, not the console."""
+    assert not PY_RULES["debug_prints"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "print(x)",
+        "print(x, file=sys.stderr)",
+        "print(x, file=sys.stdout)",
+        "print(x, file=None)",
+        "print(f(file=1))",
+        "print(file == y)",
+        "print(file)",
+        "print('x, file=fh')",
+        "print(x, end='')",
+    ],
+)
+def test_python_debug_prints_still_counts_console_prints_9587(code):
+    assert PY_RULES["debug_prints"].search(code), code
+
+
+def test_python_debug_prints_file_lookahead_is_linear_9587():
+    rule = PY_RULES["debug_prints"]
+    # Each payload would be exponential/quadratic-heavy if the argument walk were ambiguous.
+    for payload in ("print(" + "(," * 20000, "print(" + "a," * 50000 + "x", "print(" + "(" * 5000, "print(a, " * 3000):
+        assert_cpu_below(lambda p=payload: rule.search(p), 1.0, what="debug_prints lookahead")
 
 
 @pytest.mark.parametrize("decorator", ["@staticmethod", "@classmethod", "@property"])
@@ -807,3 +914,305 @@ def test_python_finally_is_not_a_safety_site_9625(src, safety_hits):
 
 def test_python_finally_stays_a_cleanup_site_9625():
     assert PY_RULES["cleanup"].search("try:\n    w()\nfinally:\n    d()")
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Sequence", "MutableSequence", "Iterable", "Iterator", "Generator", "AsyncIterable", "AsyncIterator",
+        "AsyncGenerator", "Awaitable", "Coroutine", "Collection", "Container", "Reversible", "AbstractSet",
+        "MutableSet", "MutableMapping", "FrozenSet", "Deque", "DefaultDict", "OrderedDict", "Counter", "ChainMap",
+        "KeysView", "ValuesView", "ItemsView", "Type", "ClassVar", "Final", "Literal", "Annotated", "Protocol",
+        "Concatenate", "TypeGuard", "ContextManager", "AsyncContextManager", "frozenset",
+    ],
+)  # fmt: skip
+def test_python_generics_typing_and_abc_names_count_9634(name):
+    assert len(PY_RULES["generics"].findall(f"def f(x: {name}[int]):\n    pass\n")) == 1
+
+
+@pytest.mark.parametrize("src", ["x = rows[0]", "y = Sequences[0]", "z = my_Type[1]"])
+def test_python_generics_non_generic_indexing_not_counted_9634(src):
+    assert not PY_RULES["generics"].search(src)
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def f() -> int:\n    return 0\n", 0),
+        ("def f() -> None:\n    pass\n", 0),
+        ("def f() -> 'Foo':\n    pass\n", 0),
+        ("def f() -> Foo:\n    pass\n", 0),
+        ("async def f() -> int:\n    return 0\n", 0),
+        ("def f(\n    a,\n    b,\n) -> int:\n    return 0\n", 0),
+        ("# a -> b\nx = 1\n", 0),
+        ("def f() -> List[K]:\n    pass\n", 1),
+        ("def f() -> Dict[str, int]:\n    pass\n", 1),
+        ("def f() -> Optional[X]:\n    pass\n", 1),
+        ("def f(x: List[int]) -> None: ...", 1),
+    ],
+)
+def test_python_generics_return_arrow_is_not_a_type_parameter_list_9610(lang, src, count):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
+    assert len(rule.findall(src)) == count
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "a = vars(o)",
+        "b = dir(o)",
+        "x = dir()",
+        "delattr(o, 'x')",
+        "return vars (self)",
+        "def f(o):\n    return vars(o), dir(o)",
+    ],
+)
+def test_python_reflection_counts_introspection_builtins(code):
+    assert PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "x = obj.dir(1)",
+        "x = self.vars(a)",
+        "def dir(self):",
+        "x = my_dir(a)",
+        "x = dirs(a)",
+        "x = os.listdir(p)",
+        "vars = 3",
+        "x = mydelattr(o)",
+    ],
+)
+def test_python_reflection_ignores_introspection_lookalikes(code):
+    assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "cls = type(name, bases, ns)",
+        "return type(name, (base,), {})",
+        'K = type("K", (object,), dict(a=1))',
+        "k = type ('K', (A, B), {})",
+        "x = type(f(n), bases, {})",
+    ],
+)
+def test_python_reflection_counts_three_arg_type(code):
+    assert PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "t = type(x)",
+        "t = type(self)",
+        "t = type(f(a, b))",
+        "ok = type(x) == type(y)",
+        "ok = isinstance(x, type)",
+        "x = o.type(a, b, c)",
+        "def type(a, b, c):",
+        "x = mytype(a, b, c)",
+        "x = subtype(a, b, c)",
+        "type = 3",
+        "x: type = (a, b, c)",
+    ],
+)
+def test_python_reflection_ignores_one_arg_type_and_lookalikes(code):
+    assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def first[T](xs):\n    return xs[0]\n", 1),
+        ("async def first[T](xs):\n    pass\n", 1),
+        ("class Box[T]:\n    pass\n", 1),
+        ("class Box[T: int, *Ts, **P]:\n    pass\n", 1),
+        ("def f[T: (int, str)](x):\n    pass\n", 1),
+        ("def f[\n    T,\n    U,\n](x):\n    pass\n", 1),
+        ("type Alias[T] = int\n", 1),
+        ("def first[T](xs: List[T]):\n    pass\n", 2),
+        ("def f(x):\n    return xs[0]\n", 0),
+        ("type = 3\ntypes[0]\n", 0),
+        ("class Box:\n    pass\n", 0),
+    ],
+)
+def test_python_generics_pep695_type_parameter_lists_9609(lang, src, count):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["generics"]
+    assert len(rule.findall(src)) == count
+
+
+@pytest.mark.parametrize(
+    ("src", "count"),
+    [
+        ("def install():\n    faulthandler.enable()\n", 1),
+        ("faulthandler.enable(file=f, all_threads=True)", 1),
+        ("faulthandler . enable()", 1),
+        ("faulthandler.dump_traceback_later(5)", 1),
+        ("signal.alarm(30)", 1),
+        ("signal.alarm(timeout)", 1),
+        ("signal.setitimer(signal.ITIMER_REAL, 1.0)", 1),
+        ("signal.setitimer(ITIMER_REAL, 1.0)", 1),
+        ("signal.signal(signal.SIGTERM, h)", 0),
+        ("signal.signal(signal.SIGALRM, h)", 0),
+        ("signal.alarm(0)", 0),
+        ("faulthandler.is_enabled()", 0),
+        ("faulthandler.disable()", 0),
+        ("myfaulthandler.enable()", 0),
+        ("signal.setitimer(signal.ITIMER_VIRTUAL, 1)", 0),
+    ],
+)
+def test_python_failure_handler_watchdog_is_a_safety_site_9622(src, count):
+    assert len(PY_RULES["safety"].findall(src)) == count
+
+
+def test_python_failure_handler_watchdog_pathological_line_9622():
+    assert not PY_RULES["safety"].search("signal" + " ." * 20000 + "x")
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "pprint(obj)",
+        "pprint.pprint(obj)",
+        "pprint.pp(obj)",
+        "pprint(obj, stream=sys.stderr)",
+        "traceback.print_exc()",
+        "traceback.print_stack()",
+        "traceback.print_exception(e)",
+        "traceback.print_tb(tb)",
+        "traceback.print_exc(file=sys.stderr)",
+    ],
+)
+def test_python_debug_prints_counts_pprint_and_traceback_9586(code):
+    assert PY_RULES["debug_prints"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "pprint(obj, stream=fh)",
+        "traceback.print_exc(file=fh)",
+        "traceback.print_stack(file=self.log)",
+        "x = pformat(obj)",
+        "s = traceback.format_exc()",
+        "my_pprint(obj)",
+        "import pprint",
+        "from pprint import pprint",
+    ],
+)
+def test_python_debug_prints_skips_non_console_dumps_9586(code):
+    assert not PY_RULES["debug_prints"].search(code), code
+
+
+def test_python_debug_prints_pprint_lookahead_is_linear_9586():
+    rule = PY_RULES["debug_prints"]
+    for payload in ("pprint(" + "(," * 20000, "traceback.print_exc(" + "a," * 50000 + "x", "pprint(a, " * 3000):
+        assert_cpu_below(lambda p=payload: rule.search(p), 1.0, what="pprint lookahead")
+
+
+@pytest.mark.parametrize(
+    ("src", "n"),
+    [
+        ("bus.publish('a', e)", 1),
+        ("self.bus.publish('a', e)", 1),
+        ("d.dispatch(e)", 1),
+        ("d . dispatch (e)", 1),
+        ("d.dispatch(\n    e,\n)", 1),
+        ("d\n.publish(e)", 1),
+        ("bus.publish('a'); bus.publish('b')", 2),
+        ("bus.publish(x)\nd.dispatch(x)", 2),
+    ],
+)
+def test_python_events_counts_publish_and_dispatch_calls_9601(src, n):
+    assert len(PY_RULES["events"].findall(src)) == n
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def publish(self, e): pass",
+        "def dispatch(self, e): pass",
+        "publisher_id = 1",
+        "published = True",
+        "dispatcher_count = 2",
+        "x = bus.publish",
+        "from x import publish",
+    ],
+)
+def test_python_events_ignores_non_call_publish_dispatch_9601(src):
+    assert not PY_RULES["events"].search(src)
+
+
+def test_python_events_publish_dispatch_redos_9601():
+    evil = "a" + " " * 50000 + ".publish" + " " * 50000
+    PY_RULES["events"].search(evil)
+
+
+# #9596: augmented assignment rewrites existing state, so every operator on every lvalue form counts once.
+_AUG_OPS = ["+=", "-=", "*=", "/=", "//=", "%=", "**=", "@=", "&=", "|=", "^=", "<<=", ">>="]
+_AUG_LVALUES = ["total", "self.n", "d['n']", "a.b[c].d", "obj.items[i + 1]"]
+
+
+@pytest.mark.parametrize("lvalue", _AUG_LVALUES)
+@pytest.mark.parametrize("op", _AUG_OPS)
+def test_python_state_mutation_counts_augmented_assignment_9596(op, lvalue):
+    rule = PY_RULES["state_mutation"]
+    assert len(rule.findall(f"{lvalue} {op} x")) == 1
+    assert len(rule.findall(f"    {lvalue} {op} x")) == 1  # indented
+    assert len(rule.findall(f"y = 0; {lvalue} {op} x")) == 2  # after `;`
+    if lvalue in ("total", "d['n']"):
+        assert len(rule.findall(f"{lvalue}{op}1")) == 1  # no-space form
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x == 1",
+        "x != 1",
+        "x <= 1",
+        "x >= 1",
+        "x: int += 1",
+        "foo(x=1)",
+        "def f(x=1):\n    pass",
+        "foo(a, b=2)",
+        "a < b",
+        "a >> b",
+        "a ** b",
+        "x += 1,",
+        "foo(a, b +",
+    ],
+)
+def test_python_state_mutation_ignores_non_assignments_beside_augmented_9596(src):
+    assert not PY_RULES["state_mutation"].search(src), src
+
+
+def test_python_state_mutation_augmented_redos_immunity_9596():
+    assert_redos_immune(PY_RULES["state_mutation"], "x" + "[a" * 200 + " +")
+
+
+_DECLARED_NAMES_9594 = [
+    ("thread_sleeps", "sleep", "sleep(1)"),
+    ("events", "emit", "self.emit(record)"),
+    ("events", "send", "chan.send(m)"),
+    ("listeners", "subscribe", "hub.subscribe(topic)"),
+    ("listeners", "handler", "reg(handler)"),
+    ("listeners", "callback", "run(callback)"),
+    ("listeners", "on_event", "x.on_event(h)"),
+    ("listeners", "add_listener", "x.add_listener(h)"),
+    ("io", "open", "f = open(p)"),
+    ("panics_and_aborts", "exit", "exit(1)"),
+]
+
+
+@pytest.mark.parametrize("signature,name,call", _DECLARED_NAMES_9594)
+@pytest.mark.parametrize("prefix", ["", "async ", "    ", "    async "])
+def test_python_declaration_named_like_the_construct_is_not_a_hit_9594(signature, name, call, prefix):
+    """A `def <name>` declaration is not a call/registration; the same name used at a call site still counts."""
+    pattern = PY_RULES[signature]
+    declaration = f"{prefix}def {name}(self, x):\n{prefix}    pass\n"
+    assert not pattern.search(declaration), declaration
+    assert pattern.search(call), call

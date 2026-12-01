@@ -524,3 +524,45 @@ def test_embedded_python_finally_is_cleanup_not_safety_9625():
     src = "try:\n    w()\nfinally:\n    d()"
     assert len(EP_RULES["safety"].findall(src)) == 1
     assert EP_RULES["cleanup"].search(src)
+
+
+# #9596: augmented assignment rewrites existing state, so every operator on every lvalue form counts once.
+_AUG_OPS = ["+=", "-=", "*=", "/=", "//=", "%=", "**=", "@=", "&=", "|=", "^=", "<<=", ">>="]
+_AUG_LVALUES = ["total", "self.n", "d['n']", "a.b[c].d", "obj.items[i + 1]"]
+
+
+@pytest.mark.parametrize("lvalue", _AUG_LVALUES)
+@pytest.mark.parametrize("op", _AUG_OPS)
+def test_embedded_python_state_mutation_counts_augmented_assignment_9596(op, lvalue):
+    rule = EP_RULES["state_mutation"]
+    assert len(rule.findall(f"{lvalue} {op} x")) == 1
+    assert len(rule.findall(f"    {lvalue} {op} x")) == 1  # indented
+    assert len(rule.findall(f"y = 0; {lvalue} {op} x")) == 2  # after `;`
+    if lvalue in ("total", "d['n']"):
+        assert len(rule.findall(f"{lvalue}{op}1")) == 1  # no-space form
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x == 1",
+        "x != 1",
+        "x <= 1",
+        "x >= 1",
+        "x: int += 1",
+        "foo(x=1)",
+        "def f(x=1):\n    pass",
+        "foo(a, b=2)",
+        "a < b",
+        "a >> b",
+        "a ** b",
+        "x += 1,",
+        "foo(a, b +",
+    ],
+)
+def test_embedded_python_state_mutation_ignores_non_assignments_beside_augmented_9596(src):
+    assert not EP_RULES["state_mutation"].search(src), src
+
+
+def test_embedded_python_state_mutation_augmented_redos_immunity_9596():
+    assert_redos_immune(EP_RULES["state_mutation"], "x" + "[a" * 200 + " +")

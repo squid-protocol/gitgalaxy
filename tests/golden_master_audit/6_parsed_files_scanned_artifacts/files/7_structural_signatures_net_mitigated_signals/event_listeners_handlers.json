@@ -2261,51 +2261,51 @@
     "html/angular_adev_templates": {
       "html/angular_adev_templates/api-reference-list.component.html": 0,
       "html/angular_adev_templates/app.component.html": 0,
-      "html/angular_adev_templates/navigation.component.html": 1,
-      "html/angular_adev_templates/playground.component.html": 1,
+      "html/angular_adev_templates/navigation.component.html": 0,
+      "html/angular_adev_templates/playground.component.html": 0,
       "html/angular_adev_templates/update.component.html": 0
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": 1,
-      "html/baseline/control_standard.html": 1
+      "html/baseline/control_standard.html": 0
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": 2,
-      "html/cesium_sandcastle/HelloWorld.html": 2,
+      "html/cesium_sandcastle/CesiumViewer_index.html": 0,
+      "html/cesium_sandcastle/HelloWorld.html": 0,
       "html/cesium_sandcastle/LICENSE.md": 0,
-      "html/cesium_sandcastle/bucket.html": 2,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 4
+      "html/cesium_sandcastle/bucket.html": 0,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 0
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0,
-      "html/cpython_jinja/download.html": 10,
-      "html/cpython_jinja/layout.html": 1,
-      "html/cpython_jinja/search.html": 11
+      "html/cpython_jinja/download.html": 0,
+      "html/cpython_jinja/layout.html": 0,
+      "html/cpython_jinja/search.html": 0
     },
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": 0,
-      "html/html5_boilerplate/dist_404.html": 1,
-      "html/html5_boilerplate/dist_index.html": 8,
-      "html/html5_boilerplate/src_404.html": 1,
-      "html/html5_boilerplate/src_index.html": 8
+      "html/html5_boilerplate/dist_404.html": 0,
+      "html/html5_boilerplate/dist_index.html": 0,
+      "html/html5_boilerplate/src_404.html": 0,
+      "html/html5_boilerplate/src_index.html": 0
     },
     "html/jquery_test_fixtures": {
       "html/jquery_test_fixtures/LICENSE.txt": 0,
-      "html/jquery_test_fixtures/csp-nonce.html": 4,
+      "html/jquery_test_fixtures/csp-nonce.html": 0,
       "html/jquery_test_fixtures/iframe.html": 0,
       "html/jquery_test_fixtures/name.html": 0,
-      "html/jquery_test_fixtures/qunit-fixture.html": 1,
-      "html/jquery_test_fixtures/table.html": 2,
+      "html/jquery_test_fixtures/qunit-fixture.html": 0,
+      "html/jquery_test_fixtures/table.html": 1,
       "html/jquery_test_fixtures/trusted-html.html": 0
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0,
       "html/odoo_mako/mako_footer.html": 0,
       "html/odoo_mako/mako_header.html": 0,
-      "html/odoo_mako/status_display.html": 2
+      "html/odoo_mako/status_display.html": 0
     },
     "html/playwright_dom_fixtures": {
-      "html/playwright_dom_fixtures/csp.html": 1,
+      "html/playwright_dom_fixtures/csp.html": 0,
       "html/playwright_dom_fixtures/dynamic-oopif.html": 1,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 1,
@@ -2318,33 +2318,33 @@
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": 0,
-      "html/polyglot_odoo/database_manager.qweb.html": 4
+      "html/polyglot_odoo/database_manager.qweb.html": 0
     },
     "html/polyglot_vscode": {
       "html/polyglot_vscode/LICENSE.txt": 0,
-      "html/polyglot_vscode/vscode_builtin.html": 1
+      "html/polyglot_vscode/vscode_builtin.html": 0
     },
     "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": 1,
-      "html/revealjs_decks/auto-animate.html": 3,
+      "html/revealjs_decks/500-slides.html": 0,
+      "html/revealjs_decks/auto-animate.html": 2,
       "html/revealjs_decks/barebones.html": 0,
-      "html/revealjs_decks/demo.html": 18,
-      "html/revealjs_decks/math.html": 1
+      "html/revealjs_decks/demo.html": 13,
+      "html/revealjs_decks/math.html": 0
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 2,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 2,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 2,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 4,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 2
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 1,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 1,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 1,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 3,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 1
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
-      "html/vscode_webviews/build_builtin_index.html": 1,
-      "html/vscode_webviews/github_auth_media_index.html": 1,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1,
-      "html/vscode_webviews/webview_pre_index.html": 1,
-      "html/vscode_webviews/workbench.html": 4
+      "html/vscode_webviews/build_builtin_index.html": 0,
+      "html/vscode_webviews/github_auth_media_index.html": 0,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0,
+      "html/vscode_webviews/webview_pre_index.html": 0,
+      "html/vscode_webviews/workbench.html": 0
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0,
@@ -3600,7 +3600,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0,
       "python/fastapi/fastapi/__main__.py": 0,
-      "python/fastapi/fastapi/applications.py": 3,
+      "python/fastapi/fastapi/applications.py": 2,
       "python/fastapi/fastapi/background.py": 0,
       "python/fastapi/fastapi/cli.py": 0,
       "python/fastapi/fastapi/concurrency.py": 0,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
-      "python/fastapi/fastapi/routing.py": 13,
+      "python/fastapi/fastapi/routing.py": 12,
       "python/fastapi/fastapi/sse.py": 0,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 40,
+      "python/twisted/defer.py": 39,
       "python/twisted/http.py": 1,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0
@@ -5105,7 +5105,7 @@
       "zig/zls/analysis.zig": 0,
       "zig/zls/ast.zig": 0,
       "zig/zls/config_gen.zig": 0,
-      "zig/zls/langref.html.in": 2,
+      "zig/zls/langref.html.in": 0,
       "zig/zls/print_ast.zig": 0
     }
   },

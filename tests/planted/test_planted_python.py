@@ -35,31 +35,10 @@ CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
     ("bitwise_ops", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("debug_prints", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
-    ("debug_prints", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
-    ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9587",
-    ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
-    ("io", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9593",
-    (
-        "io",
-        "p6",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9590; https://github.com/squid-protocol/gitgalaxy/issues/9593",
-    ("panics_and_aborts", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9588",
-    ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9589",
-    ("regex_execution", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9590",
     ("regex_execution", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
-    ("thread_sleeps", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
-    ("thread_sleeps", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9590",
-    ("thread_sleeps", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
-    ("thread_sleeps", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
-    ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9624",
-    ("io", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9594",
-    ("time_date_logic", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9611",
-    ("debug_prints", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9586",
-    ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9592",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

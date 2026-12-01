@@ -320,7 +320,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"<<|>>|\^|~|(?<!&)&(?!&)|(?<!\|)\|(?!\|)"),
         # 44. sync_locks (Resource Management & Stability) Native Reentrancy guards.
         "sync_locks": re.compile(r"\b(nonReentrant)\b"),
-        # 45. immutability_locks (Immutability Constraints) Gas-saving immutability constraints.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Gas-saving immutability constraints.
         "immutability_locks": re.compile(
             r"\b(constant|immutable)\b"
         ),  # #2772 C2: view/pure are purity annotations on functions, not locks on data

@@ -708,7 +708,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # sync_locks: Barricades preventing races.
         "sync_locks": re.compile(r"\b(takeMVar|putMVar|readMVar|swapMVar|atomically|STM|Mutex|lock|unlock)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772: haskell bindings are immutable by default -- the guarantee is ambient, not site-shaped (the old rule counted monadic `return`). Stated absence, the io/solidity precedent.
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(hClose|close|free|bracket|finally|onException)\b"),

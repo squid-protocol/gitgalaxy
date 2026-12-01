@@ -710,10 +710,19 @@ _CPP_WIDE_STRING_NAMES = frozenset(n for v in _CPP_WIDE_STRINGS.values() for n i
 _CPP_NARROW_STRINGS = frozenset({"string", "string_view", "format_string", "char*"})
 
 
+# #9328: the conventional names of a character type's template parameter (`basic_string_view<Char>`)
+_CPP_CHAR_TPARAMS = frozenset({"Char", "CharT", "Ch", "CharType", "Char_T"})
+_CPP_CHAR_LITERALS = frozenset({"char*", "wchar_t*", "char16_t*", "char32_t*"})
+
+
 def _cpp_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
     if not arg:
         return True if _is_type_var(param) else None
     if param == arg:
+        return True
+    if arg in _CPP_CHAR_LITERALS and param.endswith("*") and param[:-1] in _CPP_CHAR_TPARAMS:
+        # #9328: a string literal binds `const Char*` of a char-type template parameter (`string_view("x")` takes the
+        # `basic_string_view(const Char*)` ctor, not the `const S&` template, which SFINAE removes)
         return True
     if arg == "nullptr":
         return param.endswith("*")

@@ -145,6 +145,21 @@ def render_causes(results: dict[str, dict[str, Any]], counts: tuple[str, str, st
     return "\n".join(out)
 
 
+def render_families(results: dict[str, dict[str, Any]], counts: tuple[str, str, str, str]) -> str:
+    """Per language, the cause FAMILIES (`top_families`, same shape as `top_causes`) with their share of FP / FN."""
+    out = []
+    for lang, r in results.items():
+        if "top_families" not in r:
+            continue
+        fp, fn = int(r[counts[1]]), int(r[counts[3]])
+        out.append(f"\n### {lang} shape families  (FP {fp}, FN {fn})")
+        for c in r["top_families"]:
+            total = fp if c["cause"].startswith("fp:") else fn
+            share = f"{100 * c['count'] / total:.0f}%" if total else "-"
+            out.append(f"- {c['cause']}: {c['count']} ({share})")
+    return "\n".join(out)
+
+
 def render_validated(results: dict[str, dict[str, Any]], v: dict[str, dict[str, Any]]) -> str:
     lines = [
         "| language | raw precision | raw recall | validated precision | validated recall | open shapes | open |",

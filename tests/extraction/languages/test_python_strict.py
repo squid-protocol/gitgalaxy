@@ -960,6 +960,40 @@ def test_python_reflection_ignores_introspection_lookalikes(code):
     assert not PY_RULES["reflection_metaprogramming"].search(code), code
 
 
+@pytest.mark.parametrize(
+    "code",
+    [
+        "cls = type(name, bases, ns)",
+        "return type(name, (base,), {})",
+        'K = type("K", (object,), dict(a=1))',
+        "k = type ('K', (A, B), {})",
+        "x = type(f(n), bases, {})",
+    ],
+)
+def test_python_reflection_counts_three_arg_type(code):
+    assert PY_RULES["reflection_metaprogramming"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "t = type(x)",
+        "t = type(self)",
+        "t = type(f(a, b))",
+        "ok = type(x) == type(y)",
+        "ok = isinstance(x, type)",
+        "x = o.type(a, b, c)",
+        "def type(a, b, c):",
+        "x = mytype(a, b, c)",
+        "x = subtype(a, b, c)",
+        "type = 3",
+        "x: type = (a, b, c)",
+    ],
+)
+def test_python_reflection_ignores_one_arg_type_and_lookalikes(code):
+    assert not PY_RULES["reflection_metaprogramming"].search(code), code
+
+
 @pytest.mark.parametrize("lang", ["python", "embedded_python"])
 @pytest.mark.parametrize(
     ("src", "count"),

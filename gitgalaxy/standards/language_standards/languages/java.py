@@ -27,6 +27,13 @@ def _not_after_keywords(*keywords: str) -> str:
     return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
 
 
+# #9780 / #9782: the type inside a cast's parentheses -- a primitive, or a (package-qualified) capitalised name, with optional type arguments and array brackets.
+_JAVA_CAST_TYPE = (
+    r"(?:int|long|short|byte|char|float|double|boolean|(?:[a-z]\w*\.)*[A-Z][A-Za-z0-9_]*(?:\.[A-Z][A-Za-z0-9_]*)*"
+    r"(?:<[^()<>]*(?:<[^()<>]*>[^()<>]*)*>)?)(?:\s*\[\s*\])*"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -576,8 +583,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
+            # #9780 / #9782: a cast whose operand is parenthesised (`(int) (a * b)`, `(Runnable) () -> {}`) and a cast to a generic, array, qualified or
+            # intersection type (`(Map<String, Object>) o`, `(int[]) o`, `(a.B) o`, `(Runnable & Serializable) o`). The operand is looked at, not consumed,
+            # so the inner cast of `(int) (long) x` is its own site.
             _not_after_keywords("if", "while", "for", "switch", "catch", "synchronized", "try")
-            + r"\(\s*(?:int|long|short|byte|char|float|double|boolean|[A-Z][A-Za-z0-9_]*)\s*\)\s*[a-zA-Z_$]"
+            + r"\(\s*(?:"
+            + _JAVA_CAST_TYPE
+            + r")(?:\s*&\s*(?:"
+            + _JAVA_CAST_TYPE
+            + r"))*\s*\)\s*(?=[a-zA-Z_$(])"
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored

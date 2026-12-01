@@ -53,6 +53,10 @@ XFAIL: dict[tuple[str, str], str] = {
         "p9_oq",
     ): "owner-question: does awaiting a result (`future.get()`) count as a concurrency site? (it only read 1 through the `Future` type name, #9762)",
     (
+        "explicit_casts",
+        "m2",
+    ): "bad case, not an engine miss (#9780): the snippet holds three `(byte)` casts (`(byte) id`, `(byte) (stamp >>> ...)`, `(byte) name.charAt(i)`) but k=2; it read 2 only because the parenthesised operand was missed",
+    (
         "concurrency",
         "m2",
     ): "bad case, not an engine miss (#9767): the snippet holds three `ex.execute(...)` calls but k=2; the engine now counts 3",
@@ -62,17 +66,10 @@ XFAIL: dict[tuple[str, str], str] = {
         "events",
         "p8_oq",
     ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction",
-    ("explicit_casts", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    ("explicit_casts", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    ("explicit_casts", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
-    ("explicit_casts", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
-    ("explicit_casts", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
     (
         "explicit_casts",
         "p9_oq",
     ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf) count as cast sites",
-    ("explicit_casts", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    ("explicit_casts", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
 }
 
 # Blind SOP-004 Java cases: safety, cleanup, state_mutation, reflection_metaprogramming, generics.

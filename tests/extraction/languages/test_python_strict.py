@@ -1047,3 +1047,41 @@ def test_python_debug_prints_pprint_lookahead_is_linear_9586():
     rule = PY_RULES["debug_prints"]
     for payload in ("pprint(" + "(," * 20000, "traceback.print_exc(" + "a," * 50000 + "x", "pprint(a, " * 3000):
         assert_cpu_below(lambda p=payload: rule.search(p), 1.0, what="pprint lookahead")
+
+
+@pytest.mark.parametrize(
+    ("src", "n"),
+    [
+        ("bus.publish('a', e)", 1),
+        ("self.bus.publish('a', e)", 1),
+        ("d.dispatch(e)", 1),
+        ("d . dispatch (e)", 1),
+        ("d.dispatch(\n    e,\n)", 1),
+        ("d\n.publish(e)", 1),
+        ("bus.publish('a'); bus.publish('b')", 2),
+        ("bus.publish(x)\nd.dispatch(x)", 2),
+    ],
+)
+def test_python_events_counts_publish_and_dispatch_calls_9601(src, n):
+    assert len(PY_RULES["events"].findall(src)) == n
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def publish(self, e): pass",
+        "def dispatch(self, e): pass",
+        "publisher_id = 1",
+        "published = True",
+        "dispatcher_count = 2",
+        "x = bus.publish",
+        "from x import publish",
+    ],
+)
+def test_python_events_ignores_non_call_publish_dispatch_9601(src):
+    assert not PY_RULES["events"].search(src)
+
+
+def test_python_events_publish_dispatch_redos_9601():
+    evil = "a" + " " * 50000 + ".publish" + " " * 50000
+    PY_RULES["events"].search(evil)

@@ -36,19 +36,6 @@ LANGUAGE = "javascript"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("state_mutation", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9843",
-    ("cleanup", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9845",
-    ("cleanup", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9844",
-    ("cleanup", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9845",
-    ("cleanup", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9844",
-    ("cleanup", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9845",
-    (
-        "cleanup",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9844; https://github.com/squid-protocol/gitgalaxy/issues/9845",
-    ("safety", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9846",
-    ("safety", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9847",
-    ("safety", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9846",
     ("safety", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9859",
     (
         "safety",

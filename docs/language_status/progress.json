@@ -1,5 +1,5 @@
 {
- "commit": "1bf1b506b",
+ "commit": "e783806e8",
  "components": {
   "capabilities": {
    "groups": [
@@ -1089,15 +1089,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-01T22:07:33Z",
+  "as_of": "2026-12-01T23:08:45Z",
   "core": {
    "closed": 267,
    "open": 14,
    "total": 281
   },
   "core_last_window": {
-   "closed": 5,
-   "net_closed": 1,
+   "closed": 4,
+   "net_closed": 0,
    "opened": 4
   },
   "core_milestone": {
@@ -1113,7 +1113,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "98 days",
+  "eta": "not converging",
   "frontier": {
    "closed": 136,
    "found_last_window": 0,

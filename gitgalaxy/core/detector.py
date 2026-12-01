@@ -12362,14 +12362,14 @@ class StructuralExtractor:
             kept = [m for m in matches if self._starts_in_code(m, safe, code)]
             if not kept:
                 return kept
-            spans = cache.get("js_class_member_spans")
-            if spans is None:
-                spans = cache["js_class_member_spans"] = self._js_class_member_spans(safe)
-            starts = [a for a, _ in spans]
+            if "js_class_member_spans" not in cache:
+                cache["js_class_member_spans"] = self._js_class_member_spans(safe)
+            member_spans: list[tuple[int, int]] = cache["js_class_member_spans"]
+            starts = [a for a, _ in member_spans]
             out: list[re.Match[str]] = []
             for m in kept:
                 i = bisect.bisect_right(starts, m.start()) - 1
-                direct = i >= 0 and m.start() < spans[i][1]
+                direct = i >= 0 and m.start() < member_spans[i][1]
                 if direct and m.group(0)[:1].isalpha() and _JS_METHOD_HEAD_RE.match(code, m.end()):
                     continue
                 out.append(m)

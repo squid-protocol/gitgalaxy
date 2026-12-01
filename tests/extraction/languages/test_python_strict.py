@@ -67,6 +67,8 @@ _PY_SIMPLE_CASES = [
     ("panics_and_aborts", "os._exit(code)", "exit = rows[0]"),
     ("panics_and_aborts", "sys.exit(1)", "quit = abort"),
     ("thread_sleeps", "time.sleep(1)", "time = sleep"),
+    ("thread_sleeps", "event.wait(timeout=2.0)", "event.wait()"),
+    ("thread_sleeps", "threading.Timer(3.0, cb).start()", "class Timer(Base): pass"),
     ("sync_locks", "lock = threading.Lock()", "locked = True"),
     ("immutability_locks", "x: Final[int] = 1", "finally: pass"),
     ("cleanup", "conn.close()", "closed = True"),

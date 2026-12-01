@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 167,
-      "cpp/NVDA/braille.py": 79,
+      "cpp/NVDA/__init__.py": 169,
+      "cpp/NVDA/braille.py": 86,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 31,
@@ -3586,7 +3586,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 2,
       "python/cython/MemoryView.pyx": 30,
-      "python/cython/Nodes.py": 117
+      "python/cython/Nodes.py": 118
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3836,7 +3836,7 @@
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0,
       "python/homeassistant_ble_integrations/aranet___init__.py": 1,
-      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 6,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 7,
       "python/homeassistant_ble_integrations/utils.py": 1
     },
     "python/langchain_agents": {
@@ -3854,8 +3854,8 @@
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 12,
       "python/numpy/cfuncs.py": 4,
-      "python/numpy/core.py": 133,
-      "python/numpy/crackfortran.py": 59,
+      "python/numpy/core.py": 142,
+      "python/numpy/crackfortran.py": 62,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 2,
       "python/numpy/genapi.py": 6,
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 42,
-      "python/twisted/http.py": 44,
+      "python/twisted/http.py": 45,
       "python/twisted/reflect.py": 20,
       "python/twisted/transport.py": 12
     },

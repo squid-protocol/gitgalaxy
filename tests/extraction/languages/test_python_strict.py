@@ -31,6 +31,8 @@ _PY_SIMPLE_CASES = [
     # (signature, positive snippet, text expected to NOT match / None to skip)
     ("branch", "if x:\n    pass", "raise ValueError('x')"),
     ("safety", "try:\n    f()\nexcept ValueError:\n    g()", "f()"),
+    ("safety", "try:\n    f()\nexcept (KeyError, ValueError) as e:\n    g()", "except (Exception):\n    g()"),
+    ("safety", "except* (A, B):\n    g()", "except:\n    g()"),
     ("safety_bypasses", "except Exception:\n    log(e)", "except ValueError:\n    log(e)"),
     ("high_risk_execution", "eval(user_input)", "print('safe')"),
     ("io", "with open('f.txt') as f:\n    pass", "opened = True"),

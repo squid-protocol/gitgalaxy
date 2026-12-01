@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.54,
-      "cpp/NVDA/braille.py": 7.611,
+      "cpp/NVDA/__init__.py": 7.542,
+      "cpp/NVDA/braille.py": 7.616,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
       "cpp/NVDA/core.py": 7.161,
@@ -3836,7 +3836,7 @@
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0.0,
       "python/homeassistant_ble_integrations/aranet___init__.py": 7.378,
-      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 6.868,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 6.885,
       "python/homeassistant_ble_integrations/utils.py": 7.471
     },
     "python/langchain_agents": {
@@ -3854,8 +3854,8 @@
       "python/numpy/__init__.py": 0.0,
       "python/numpy/_linalg.py": 7.221,
       "python/numpy/cfuncs.py": 9.724,
-      "python/numpy/core.py": 8.009,
-      "python/numpy/crackfortran.py": 9.589,
+      "python/numpy/core.py": 8.014,
+      "python/numpy/crackfortran.py": 9.59,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 11.436,
       "python/numpy/genapi.py": 6.294,
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 6.564,
-      "python/twisted/http.py": 6.369,
+      "python/twisted/http.py": 6.37,
       "python/twisted/reflect.py": 7.181,
       "python/twisted/transport.py": 6.262
     },

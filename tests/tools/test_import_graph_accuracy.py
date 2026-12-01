@@ -1081,3 +1081,49 @@ def test_r_source_by_path_and_library_by_local_package(tmp_path):
     # the importing file is never its own target
     assert iga.r_imports(b"library(mypkg)\n", "R/a.R", g) == [{"R/b.R"}]
     assert iga.r_imports(b'source("helper.R")\n', "tests/helper.R", g) == [set()]
+
+
+@pytest.mark.parametrize(
+    ("token", "shape"),
+    [
+        ("./a", "relative-path"),
+        ("../x/y.js", "relative-path"),
+        ("..", "relative-path"),
+        ("lodash/fp", "path-with-dirs"),
+        ("'util/x.h'", "path-with-dirs"),
+        ("A::B", "scoped-name"),
+        ("A\\B", "scoped-name"),
+        ("package:x/y.dart", "scoped-name"),
+        ("a.b.Foo", "dotted-module"),
+        (".foo", "dotted-module"),
+        ("os", "bare-name"),
+        ("", "no-token"),
+        (None, "no-token"),
+    ],
+)
+def test_import_shape_names_the_spelling(token, shape):
+    assert iga.import_shape(token) == shape
+
+
+def test_import_family_uses_the_token_that_spells_the_file():
+    f = iga.import_family("fn:token-unresolved", {"src/foo.js"}, ["os", "../foo.js"])
+    assert f == "fn:token-unresolved/relative-path"
+    assert iga.import_family("fp:target-not-imported", {"a/b.py"}, ["os"]) == "fp:target-not-imported/no-token"
+    assert iga.import_family("fn:capture-none-in-file", {"a/b.py"}, []) == "fn:capture-none-in-file/no-token"
+
+
+def test_score_group_families_cover_every_fp_and_fn(tmp_path):
+    files = {
+        "pkg/__init__.py": "",
+        "pkg/a.py": "import pkg.beta\nimport pkg.gamma\n",
+        "pkg/beta.py": "",
+        "pkg/gamma.py": "",
+    }
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    langs = {rel: "python" for rel in files}
+    edges = {("pkg/a.py", "pkg/beta.py"), ("pkg/a.py", "pkg/__init__.py")}
+    r = iga.score_group(tmp_path, langs, edges, ("python",), raw={"pkg/a.py": ["pkg.beta", "pkg.gamma"]})["python"]
+    assert len(r["shapes"]) == len(r["causes"]) == len(r["fp"]) + len(r["fn"])
+    assert "fn:token-unresolved/dotted-module" in r["shapes"]

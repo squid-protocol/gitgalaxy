@@ -2261,51 +2261,51 @@
     "html/angular_adev_templates": {
       "html/angular_adev_templates/api-reference-list.component.html": 4.648,
       "html/angular_adev_templates/app.component.html": 5.152,
-      "html/angular_adev_templates/navigation.component.html": 4.883,
-      "html/angular_adev_templates/playground.component.html": 4.791,
+      "html/angular_adev_templates/navigation.component.html": 4.881,
+      "html/angular_adev_templates/playground.component.html": 4.566,
       "html/angular_adev_templates/update.component.html": 4.61
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": 5.352,
-      "html/baseline/control_standard.html": 4.217
+      "html/baseline/control_standard.html": 3.791
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": 5.154,
-      "html/cesium_sandcastle/HelloWorld.html": 5.562,
+      "html/cesium_sandcastle/CesiumViewer_index.html": 4.587,
+      "html/cesium_sandcastle/HelloWorld.html": 5.211,
       "html/cesium_sandcastle/LICENSE.md": 0.0,
-      "html/cesium_sandcastle/bucket.html": 5.112,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 6.17
+      "html/cesium_sandcastle/bucket.html": 4.454,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 5.883
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0.0,
-      "html/cpython_jinja/download.html": 6.837,
-      "html/cpython_jinja/layout.html": 7.96,
-      "html/cpython_jinja/search.html": 6.765
+      "html/cpython_jinja/download.html": 6.289,
+      "html/cpython_jinja/layout.html": 7.881,
+      "html/cpython_jinja/search.html": 5.703
     },
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": 0.0,
-      "html/html5_boilerplate/dist_404.html": 6.615,
-      "html/html5_boilerplate/dist_index.html": 5.899,
-      "html/html5_boilerplate/src_404.html": 6.615,
-      "html/html5_boilerplate/src_index.html": 5.899
+      "html/html5_boilerplate/dist_404.html": 6.54,
+      "html/html5_boilerplate/dist_index.html": 4.79,
+      "html/html5_boilerplate/src_404.html": 6.54,
+      "html/html5_boilerplate/src_index.html": 4.79
     },
     "html/jquery_test_fixtures": {
       "html/jquery_test_fixtures/LICENSE.txt": 0.0,
-      "html/jquery_test_fixtures/csp-nonce.html": 5.291,
+      "html/jquery_test_fixtures/csp-nonce.html": 4.032,
       "html/jquery_test_fixtures/iframe.html": 2.991,
       "html/jquery_test_fixtures/name.html": 4.526,
-      "html/jquery_test_fixtures/qunit-fixture.html": 5.793,
-      "html/jquery_test_fixtures/table.html": 6.237,
+      "html/jquery_test_fixtures/qunit-fixture.html": 5.79,
+      "html/jquery_test_fixtures/table.html": 6.123,
       "html/jquery_test_fixtures/trusted-html.html": 5.418
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
       "html/odoo_mako/mako_footer.html": 3.624,
       "html/odoo_mako/mako_header.html": 3.557,
-      "html/odoo_mako/status_display.html": 5.772
+      "html/odoo_mako/status_display.html": 5.169
     },
     "html/playwright_dom_fixtures": {
-      "html/playwright_dom_fixtures/csp.html": 7.209,
+      "html/playwright_dom_fixtures/csp.html": 6.064,
       "html/playwright_dom_fixtures/dynamic-oopif.html": 7.502,
       "html/playwright_dom_fixtures/headings.html": 2.886,
       "html/playwright_dom_fixtures/historyapi.html": 5.741,
@@ -2318,33 +2318,33 @@
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": 0.0,
-      "html/polyglot_odoo/database_manager.qweb.html": 5.809
+      "html/polyglot_odoo/database_manager.qweb.html": 5.759
     },
     "html/polyglot_vscode": {
       "html/polyglot_vscode/LICENSE.txt": 0.0,
-      "html/polyglot_vscode/vscode_builtin.html": 2.921
+      "html/polyglot_vscode/vscode_builtin.html": 2.607
     },
     "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": 3.986,
-      "html/revealjs_decks/auto-animate.html": 4.804,
+      "html/revealjs_decks/500-slides.html": 3.984,
+      "html/revealjs_decks/auto-animate.html": 4.793,
       "html/revealjs_decks/barebones.html": 3.976,
-      "html/revealjs_decks/demo.html": 5.162,
-      "html/revealjs_decks/math.html": 3.567
+      "html/revealjs_decks/demo.html": 5.111,
+      "html/revealjs_decks/math.html": 3.541
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.928,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.895,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.929,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.138,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.93
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.886,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.861,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.888,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.108,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.89
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
-      "html/vscode_webviews/build_builtin_index.html": 2.921,
-      "html/vscode_webviews/github_auth_media_index.html": 6.146,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.926,
-      "html/vscode_webviews/webview_pre_index.html": 2.921,
-      "html/vscode_webviews/workbench.html": 6.427
+      "html/vscode_webviews/build_builtin_index.html": 2.607,
+      "html/vscode_webviews/github_auth_media_index.html": 6.089,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.921,
+      "html/vscode_webviews/webview_pre_index.html": 2.607,
+      "html/vscode_webviews/workbench.html": 5.878
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0.0,
@@ -4897,7 +4897,7 @@
       "typescript/vscode/extHost.api.impl.ts": 11.38,
       "typescript/vscode/gulpfile.vscode.ts": 7.853,
       "typescript/vscode/instantiationService.ts": 7.452,
-      "typescript/vscode/ipc.ts": 6.523,
+      "typescript/vscode/ipc.ts": 6.624,
       "typescript/vscode/lifecycle.ts": 7.886,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 9.234

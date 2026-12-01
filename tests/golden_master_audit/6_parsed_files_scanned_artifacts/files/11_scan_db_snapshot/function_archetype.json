@@ -63071,7 +63071,7 @@
         "logWithColors@1274": "Many-Argument Workhorses",
         "onBuffer@730": "Stateful Encapsulated Methods",
         "onDidAddConnection@919": "Generic / Templated Code",
-        "onDidInitializePromise@763": "Annotated & Test Methods",
+        "onDidInitializePromise@763": "Interface Declarations",
         "onDidRemoveConnection@927": "Callbacks & Closures",
         "onDidRemoveLastListener@677": "I/O & Config Routines",
         "onDidRemoveLastListener@945": "Defensive Guards",

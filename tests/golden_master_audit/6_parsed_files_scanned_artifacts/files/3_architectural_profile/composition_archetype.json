@@ -1512,7 +1512,7 @@
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "Large Core Modules",
       "dockerfile/moby/builder/dockerfile/metrics.go": "Large Core Modules",
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "Parameter Forwarders Files",
-      "dockerfile/moby/builder/dockerfile/utils_test.go": "Large Core Modules (2)"
+      "dockerfile/moby/builder/dockerfile/utils_test.go": "Type Conversions Files"
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": "Large Core Modules (2)",
@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": "Encapsulated Accessors Files",
       "groovy/spock/SpecParser.java": "Encapsulated Accessors Files",
       "groovy/spock/SpecRewriter.java": "Encapsulated Accessors Files",
-      "groovy/spock/SpockTransform.java": "Large Core Modules (2)"
+      "groovy/spock/SpockTransform.java": "Large Core Modules (3)"
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": "Callbacks & Closures Files",

@@ -1549,10 +1549,10 @@
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 0
     },
     "dockerfile/moby/test_targets": {
-      "dockerfile/moby/test_targets/daemon.Dockerfile": 0,
-      "dockerfile/moby/test_targets/generate-files.Dockerfile": 0,
-      "dockerfile/moby/test_targets/syscall.Dockerfile": 0,
-      "dockerfile/moby/test_targets/windows.Dockerfile": 0
+      "dockerfile/moby/test_targets/daemon.Dockerfile": 1,
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": 1,
+      "dockerfile/moby/test_targets/syscall.Dockerfile": 1,
+      "dockerfile/moby/test_targets/windows.Dockerfile": 1
     },
     "elixir": {
       "elixir/SOURCES.md": 0

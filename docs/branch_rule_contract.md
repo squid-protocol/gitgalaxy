@@ -140,7 +140,8 @@ depth-0 `:` ends its pattern (an enum `case a, b(x: Int)` is a declaration), and
   matching corollary 3. Python already carried `break`/`continue` in its
   boundaries, so it needed no move. **Still deferred:** the two-keyword loop
   headers (C-family `do…while` counts 2; ada `while … loop` counts 2), which the
-  regex slicer cannot collapse with the condition sitting between the keywords.
+  regex slicer cannot collapse with the condition sitting between the keywords. Java is the exception: by owner ruling a `do … while` counts ONCE, at its `do`,
+  because its closing `} while (…)` tail is recognisable by the `}` before it (#9795/#9796 planted run).
 - **Two DOOM-study disagreements closed (#6097).** Scheme counts each `case` clause head (`[(1 2) ...]`, a bracketed
   datum list: a lone symbol, or literals first) as one arm, as C counts each `case X:` (a `cond` clause is still not
   counted, nor a paren-style `((1 2) ...)` clause: Scheme `cond`/`case` clause arms are an open sibling gap). Dart's

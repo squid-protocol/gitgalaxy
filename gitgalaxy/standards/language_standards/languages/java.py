@@ -27,6 +27,13 @@ def _not_after_keywords(*keywords: str) -> str:
     return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
 
 
+# #9780 / #9782: the type inside a cast's parentheses -- a primitive, or a (package-qualified) capitalised name, with optional type arguments and array brackets.
+_JAVA_CAST_TYPE = (
+    r"(?:int|long|short|byte|char|float|double|boolean|(?:[a-z]\w*\.)*[A-Z][A-Za-z0-9_]*(?:\.[A-Z][A-Za-z0-9_]*)*"
+    r"(?:<[^()<>]*(?:<[^()<>]*>[^()<>]*)*>)?)(?:\s*\[\s*\])*"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -110,8 +117,13 @@ DEFINITION: dict[str, Any] = {
         # ternary's own `:`, a `case`/`default` label's (the keyword counts the
         # arm), a statement label, the enhanced-for and assert separators. A
         # generic wildcard (`<?>`, `<? extends T>`, `Map<?, V>`) is a type.
+        # #9795: `default` is an arm only as a switch label (`default:` / `default ->`); an interface `default` method and an annotation element's
+        # `default 5` are modifiers. #9796: `yield` ends a switch-expression arm and opens no choice; `when` is the Java 21 pattern guard only (a
+        # `case T t when c ->` line), not a user method named `when`. Owner ruling: a `do ... while` loop counts ONCE, at its `do`: the closing
+        # `} while (...)` tail is not counted.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|while|do|yield|when)\b|\?(?![ \t]*(?:[>,]|extends\b|super\b))"
+            r"\b(if|else|switch|case|default(?=[ \t\n]*(?::|->))|for|(?<!\})(?<!\}[ \t])(?<!\}[ \t][ \t])while|do"
+            r"|when(?=[^;{}\n]*?(?:->|:(?!:))))\b|\?(?![ \t]*(?:[>,]|extends\b|super\b))"
         ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
@@ -123,7 +135,7 @@ DEFINITION: dict[str, Any] = {
             # definitions from invocations.
             # Branch 1: Standard Methods MUST have a return type.
             # Branch 2: Constructors MUST be anchored to `{` or `throws`.
-            # Branch 3: Standard lambdas and method references `::`.
+            # Branch 3: Standard lambdas (a `::` method reference declares nothing, #9786).
             # QUADRATIC BLOWUP FIX: Branch 3's bare-identifier lambda form
             # (`[a-zA-Z_$][\w_$]*` with no \b anchor, unlike Branches 1/2
             # which are `^`-anchored) got retried at every position in a
@@ -178,7 +190,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*)[ \t\n]*(\([^)]*\))[ \t\n]*(?:throws[ \t\n]+[\w., \t\n]+)?[{]|"
             # 3. Lambdas & Method Refs
-            r"(\([^)]*\)|[" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})[ \t\n]*->|::"
+            # #9786: a method reference (`this::toString`) names an existing callable and declares nothing (args_rule_contract.md corollary 1): no `::` arm.
+            r"(\([^)]*\)|[" + ID_START + r"$][" + ID_CONTINUE + r"$]{0,100})[ \t\n]*->"
             r")",
             re.M,
         ),
@@ -265,7 +278,12 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         # C1: Optional is a type name; @Immutable/@Transactional are not runtime validation.
         "safety": re.compile(
-            r"\b(try|catch|finally|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
+            # #9783 (owner ruling): the teardown forms -- the `try (...)` of a try-with-resources and `finally` -- are cleanup's, not safety's.
+            # #9777 / #9779 / #9781: `Optional.orElse` / `orElseGet` (a fallback), the other validation calls (`Preconditions.check*`,
+            # `Validate.*`, Spring's `Assert.notNull`...) and an installed uncaught-exception handler (a failure handler).
+            r"\b(try\b(?![ \t\n]*\()|catch|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
+            r"|\.[ \t]*(?:orElse|orElseGet|setDefaultUncaughtExceptionHandler|setUncaughtExceptionHandler)[ \t]*\("
+            r"|\b(?:Preconditions\.check\w+|Validate\.\w+|Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))[ \t]*\("
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         "safety_bypasses": re.compile(
@@ -377,7 +395,9 @@ DEFINITION: dict[str, Any] = {
             + r"]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(*]"
-            r"|\.(?:set[A-Z]\w*|add|addAll|put|putAll|remove|clear|replace|computeIfAbsent|merge|offer|poll|push|pop"
+            # #9789: `List.set(i, v)` / `AtomicX.set(v)` (the bare `set(`), and the Deque / putIfAbsent mutators.
+            r"|\.(?:set[A-Z]\w*|set|lazySet|add|addAll|addFirst|addLast|put|putAll|putIfAbsent|remove|removeFirst|removeLast|pollFirst|pollLast"
+            r"|offerFirst|offerLast|clear|replace|computeIfAbsent|merge|offer|poll|push|pop"
             r"|compareAndSet|getAndSet|incrementAndGet|decrementAndGet|addAndGet|getAndIncrement|getAndDecrement)\s*\(",
             re.M,
         ),
@@ -402,8 +422,12 @@ DEFINITION: dict[str, Any] = {
         # Banner guard: `/****` (2+ extra stars) and one-line `/*** title ***/` boxes are not
         # doc blocks, but a `/***` + newline docblock (Magento style) is. `(?<!/)///(?!/)`
         # likewise drops `////` dividers. Same guard as c/cpp.
+        # #9770: a `//` line comment is never a documentation form, so a `/** ... */` or an `@param` written after `//` on its line is text (a `///` Markdown doc comment, JDK 23, is left to its owner question): the match
+        # may only start on a line before any `//` (the prefix is consumed, so a line holds one doc match). #9773: `/**/` is an empty plain block
+        # comment, not the start of a doc block (the `(?!/)`), so it no longer swallows the next `*/`.
         "doc": re.compile(
-            r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@see|@since|@apiNote|@implSpec|@Operation|@Schema"
+            r"^(?:(?!(?<!/)//(?!/))[^\n])*?(?:/\*\*(?!/|\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@see|@since|@apiNote|@implSpec|@Operation|@Schema)",
+            re.M,
         ),
         # 14. test (Testing & Assertions)
         # #2853 contract C1: `assert[...]{1,40}\(` (was `*`) requires >=1 char after
@@ -418,7 +442,14 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(synchronized|Thread|Runnable|Future|CompletableFuture|ExecutorService|Semaphore|Atomic\w+|VirtualThread|StructuredTaskScope|ScopedValue|Mono|Flux|Publisher)\b|@(?:Async|Scheduled)"
+            # #9762 / #9767: a site that hands work off in its own call form (`pool.submit(task)`, `ex.execute(r)`, `invokeAll`, `schedule*`,
+            # `CompletableFuture.runAsync` / `supplyAsync`), not a type name in a signature (`ExecutorService`, `Runnable`, `Future`), `synchronized`
+            # (sync_locks') or `Thread.sleep` (thread_sleeps'). `execute` / `submit` need a non-empty argument that is not a string literal, so a
+            # user's own no-argument `job.execute()` and a JDBC `stmt.execute("...")` are not hand-offs. `new Thread(r).start()` is an owner question (one site or two).
+            r"\b(?:VirtualThread|StructuredTaskScope|ScopedValue|Mono|Flux|Publisher)\b|@(?:Async|Scheduled)"
+            r"|\.[ \t]*(?:execute|submit)[ \t]*\((?![ \t]*\))(?![ \t]*\")"
+            r"|\.[ \t]*(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|\bCompletableFuture\.(?:run|supply)Async\b|\bThread\.(?:ofVirtual|ofPlatform|startVirtualThread)\b"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the
@@ -434,10 +465,15 @@ DEFINITION: dict[str, Any] = {
         # #8863: an anonymous callable only -- a lambda `x ->` / `(a, b) ->` / `() ->`. A method reference (`Foo::bar`) names an
         # existing callable, a switch arm (`case A ->`, `default ->`) is a branch, and an annotation string (`@Contract("_ -> !null")`)
         # is text, so none counts. The arrow must follow `(`, `,`, `=`, `?`, `:`, `&&`, `||`, `->`, `return` or a line start, on a
-        # line that is not a `case` / `default` label or an annotation. One count per line: the line prefix is consumed.
+        # line that is not a `case` / `default` label or an annotation (#9797: each lambda of a line counts, see the pattern).
         "closures": re.compile(
-            r"^(?![ \t]*(?:case\b|default\b|@))[^\n]{0,300}?"
-            r"(?:[(,=?:]|\breturn\b|&&|\|\||->|^)[ \t]*(?:[" + ID_CONTINUE + r"]+|\([^()\n]{0,200}\))[ \t]*->",
+            # #9797: every lambda on a line counts, not one per line: a match ends at its arrow, and the next one starts right after it (`(?<=->)`), so
+            # `x -> y -> z`, `a ? (p) -> 1 : (q) -> 2` and two statements on a line are each counted. #9798: a cast target `(Runnable) () -> {}` follows a `)`.
+            # #9799: the line prefix steps over string and char literals as whole units, so a boundary character or arrow INSIDE a string
+            # (`"usage: x -> y"`) is never taken for the lambda's own.
+            r"(?:^(?![ \t]*(?:case\b|default\b|@))|(?<=->))"
+            r"(?:\"(?:[^\"\\\n]|\\.)*\"|'(?:\\[^'\n]*|[^'\\\n])'|[^\n\"']){0,400}?"
+            r"(?:[(,=?:)]|\breturn\b|&&|\|\||->|(?<=->)|^)[ \t]*(?:[" + ID_CONTINUE + r"]+|\([^()\n]{0,200}\))[ \t]*->",
             re.M,
         ),
         # 18. globals (Global / Shared State)
@@ -457,7 +493,10 @@ DEFINITION: dict[str, Any] = {
             r"|@(?:Value|ConfigurationProperties)"
         ),
         # 19. decorators (Decorators / Annotations)
-        "decorators": re.compile(r"^[ \t]*@[\w.]+(?:\([^)]*\))?", re.M),
+        # #9800 / #9801: every annotation counts, not only the first on a line: a second one after a space (`@Override @Deprecated`) and a method / constructor
+        # parameter or record component (`put(@NonNull String key, @Nullable String value)`, after `(` or `,`). A `@` after a word character (an address in
+        # text) or after `<` (a type-use annotation, an owner question) is not one.
+        "decorators": re.compile(r"(?:^[ \t]*|(?<=[ \t(,]))@[\w.]+(?:\([^)]*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(r"<\s*[A-Z?][^>]*>"),
         # 21. comprehensions (Iterators / Comprehensions)
@@ -471,7 +510,18 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic proxies. A bare `ClassLoader` type name is not a call (#8862).
         "reflection_metaprogramming": re.compile(
-            r"\b(reflect\.|native|Class\.forName|Method\.invoke|Field\.setAccessible|Proxy\.newProxyInstance|ClassLoader\.|MethodHandles|VarHandle|Linker\.nativeLinker)\b|\.(?:getClassLoader|loadClass|defineClass)\(|@SneakyThrows"
+            # #9790 / #9791: reflection is done through instances (`m.invoke(o)`, `type.getDeclaredMethod(n)`, `f.setAccessible(true)`, `o.getClass()`,
+            # `c.getAnnotation(X.class)`, `ctor.newInstance()`), each call one site; a `Field`'s `f.set(o, v)` is read off a field-named receiver (`f`,
+            # `field`, `fooField`). The type name `MethodHandles` (a return type) is not a call. `getMethod(` needs an argument (`request.getMethod()`
+            # is HTTP), and a `*Factory.newInstance()` is an XML / service factory, not `Constructor.newInstance`.
+            r"\b(reflect\.|native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
+            r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
+            r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
+            r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass)[ \t]*\("
+            r"|\.[ \t]*(?:getMethod|getAnnotation|getAnnotationsByType)[ \t]*\([ \t]*[^) \t]"
+            r"|(?<!Factory)\.[ \t]*newInstance[ \t]*\(|\bgetClass[ \t]*\([ \t]*\)"
+            r"|\b(?:f|fld|field|\w+Field)\.[ \t]*(?:set\w*|get\w*)[ \t]*\([ \t]*[^) \t]"
+            r"|@SneakyThrows"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;", re.M),
@@ -509,7 +559,14 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `@EventListener`/`@KafkaListener`/`@RabbitListener`/
         # `@JmsListener` all start with `@` -- same bug.
         "events": re.compile(
-            r"\b(?:ApplicationEvent|ApplicationEventPublisher|ApplicationListener|EventObject|publishEvent)\b"
+            # #9772 / #9774 / #9775: a publish call (`publisher.publishEvent(e)`, `bus.post(e)` on a bus-named receiver, `template.convertAndSend(...)`,
+            # `kt.send("topic", v)` whose first argument is a topic literal, `fireEvent` / `dispatchEvent`) or a broker client construction
+            # (`new KafkaProducer<>(props)`), not the type name `ApplicationEventPublisher` in a signature. `producer.send(new ProducerRecord(...))`
+            # is an owner question (one site or two) and stays uncounted; a bare `.send(` / `.post(` is too common (HTTP, sockets) to be an event.
+            r"\.[ \t]*(?:publishEvent|convertAndSend|fireEvent|dispatchEvent|publishEvents)[ \t]*\("
+            r"|\b\w*[Bb]us\.[ \t]*post[ \t]*\("
+            r"|\.[ \t]*send[ \t]*\([ \t]*\"[^\"\n]*\"[ \t]*,"
+            r"|\bnew[ \t]+(?:KafkaProducer|KafkaTemplate|RabbitTemplate|JmsTemplate|AmqpTemplate|ActiveMQConnectionFactory)\b"
             r"|@EventListener|@KafkaListener|@RabbitListener|@JmsListener"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
@@ -539,38 +596,86 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `\.printStackTrace\(\)` ends on `)` (non-word), so
         # the shared trailing \b could never fire. Never matched.
         "debug_prints": re.compile(
-            r"\b(?:System\.out\.(?:print|println|printf)|System\.err\.(?:print|println|printf))\b"
+            # #9802: `System.out.format(...)` is `printf`'s alias.
+            r"\b(?:System\.out\.(?:print|println|printf|format)|System\.err\.(?:print|println|printf|format))\b"
             r"|\.printStackTrace\(\)"
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
+            # #9780 / #9782: a cast whose operand is parenthesised (`(int) (a * b)`, `(Runnable) () -> {}`) and a cast to a generic, array, qualified or
+            # intersection type (`(Map<String, Object>) o`, `(int[]) o`, `(a.B) o`, `(Runnable & Serializable) o`). The operand is looked at, not consumed,
+            # so the inner cast of `(int) (long) x` is its own site.
             _not_after_keywords("if", "while", "for", "switch", "catch", "synchronized", "try")
-            + r"\(\s*(?:int|long|short|byte|char|float|double|boolean|[A-Z][A-Za-z0-9_]*)\s*\)\s*[a-zA-Z_$]"
+            + r"\(\s*(?:"
+            + _JAVA_CAST_TYPE
+            + r")(?:\s*&\s*(?:"
+            + _JAVA_CAST_TYPE
+            + r"))*\s*\)\s*(?=[a-zA-Z_$(])"
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
-        "panics_and_aborts": re.compile(r"\b(throw|abort|System\.exit|halt)\b"),
+        # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored
+        # (a method DECLARED `halt()` / `abort(...)`, or any unrelated call of that name, is not a process abort); the process-ending forms are named in full.
+        "panics_and_aborts": re.compile(
+            r"\b(throw|System\.exit)\b|\bRuntime[ \t]*\.[ \t]*getRuntime\(\)[ \t]*\.[ \t]*(?:exit|halt)\b"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay|CountDownLatch\.await)\b"),
+        # #9764: also a timed `wait(ms)` (a bare `wait()` waits without a timeout), `LockSupport.park*`, and a `ScheduledExecutorService.schedule*` deferral, a timed `Thread.join(ms)`.
+        # `Future.get(timeout, unit)` is an owner question and stays uncounted.
+        "thread_sleeps": re.compile(
+            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay|CountDownLatch\.await)\b"
+            r"|\b(?<!void )wait[ \t]*\([ \t]*[^ \t)]|\bLockSupport\.park\w*\b"
+            r"|\.[ \t]*join[ \t]*\([ \t]*(?:\d[\d_]*[lL]?|\w+|\w+(?:\.\w+)*\([ \t]*\d[\d_]*[lL]?[ \t]*\))[ \t]*\)"
+            r"|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8866: a ">>" closing a generic list is not a shift
         # #8863: `&` / `|` (and `&=` / `|=`) between value operands. `&&` / `||`, a multi-catch (`catch (A | B e)`) and a generic
         # bound (`<T extends A & B>`) are not bitwise: the right operand must not be followed by `|`, `>` or `{`, or be a catch parameter.
         "bitwise_ops": re.compile(
+            # #9792: the operator may start a continuation line (`\n | b`), so the whitespace before it may hold a newline. #9793: the right operand
+            # may itself be followed by `|` / `&` (a chain `a | b | c` counts every operator); the multi-catch union is excluded as a whole instead
+            # (`catch (A | B | C e)`: types, then a parameter name, then `)`). #9794: the `&` of an intersection cast `(Runnable & Serializable) () -> {}`
+            # joins two types (a capitalised operand, a `)`, then an operand), as the generic bound `<T extends A & B>` does.
             r"<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~"
-            r"|(?:[" + ID_CONTINUE + r".]|[)\]])[ \t]+[&|]=?(?![&|=])(?=\s)"
-            r"(?![ \t]*[" + ID_CONTINUE + r".$]+(?:<[^>\n]*>)?[ \t]*[|>{])"
-            r"(?![ \t]*[" + CAPITAL + r"][" + ID_CONTINUE + r".]*[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\))"
+            r"|(?:[" + ID_CONTINUE + r".]|[)\]])\s+[&|]=?(?![&|=])(?=\s)"
+            r"(?![ \t]*[" + ID_CONTINUE + r".$]+(?:<[^>\n]*>)?[ \t]*[>{])"
+            r"(?![ \t]*(?:["
+            + CAPITAL
+            + r"]["
+            + ID_CONTINUE
+            + r".]*[ \t]*\|[ \t]*)*["
+            + CAPITAL
+            + r"]["
+            + ID_CONTINUE
+            + r".]*[ \t]+["
+            + ID_CONTINUE
+            + r"]+[ \t]*\))"
+            r"(?![ \t]*["
+            + CAPITAL
+            + r"]["
+            + ID_CONTINUE
+            + r".]*(?:<[^>\n]*>)?[ \t]*\)[ \t]*(?:\(|(?!return\b|break\b|continue\b|throw\b)[A-Za-z_$]))"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|ReentrantLock|ReadWriteLock|Condition)\b",
-            re.I,
+            # #9769 / #9771: a `synchronized` region or method, a lock / unlock / acquire / release call and an atomic read-modify-write call, in call
+            # form. A variable or type named `lock` / `ReentrantLock` / `Semaphore`, and a method DECLARED `lock()` (a Door's own), are not primitives.
+            r"\bsynchronized\b"
+            r"|\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|acquire|acquireUninterruptibly|tryAcquire|release)[ \t]*\("
+            r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
+            r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(final|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
+            # #9785 (owner ruling): the opener of a guaranteed-teardown region -- the `try (` of a try-with-resources and `finally`.
+            # #9787: removal of an entry from a live container (`m.remove(k)`, `l.clear()`, `it.remove()`; a METHOD DECLARED `remove` has no dot).
+            # #9788: removal of external state (`Files.delete`, `Files.deleteIfExists`, `file.delete()`, `deleteOnExit`).
+            r"|\btry[ \t\n]*\(|\bfinally\b"
+            r"|\.[ \t]*(?:remove|removeAll|removeIf|removeFirst|removeLast|removeFirstOccurrence|clear)[ \t]*\("
+            r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
         ),  # #2888 C1: `void close(ApplicationContext c) {` declares
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).
@@ -580,7 +685,13 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # BUG FIX: `@KafkaListener`/`@RabbitListener` start with `@` --
         # same leading-\b bug as dependency_injection above.
-        "listeners": re.compile(r"\b(?:on[A-Z]\w*|addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
+        # #9776 / #9778: an `add<Event>Listener(...)` registration (Swing / AWT / Beans) and a bus handler registration (`bus.register(this)`, `getDefault().register(this)`).
+        "listeners": re.compile(
+            # a handler method NAMED `onClick` / `onOrder` (declaration, `this::onClick` reference) registers nothing: only the `.onX(...)` call does
+            # (`@EventListener` binds a handler by annotation, a listener family hit like `@KafkaListener`).
+            r"\.[ \t]*on[A-Z]\w*[ \t]*\(|\b(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener|@EventListener|@JmsListener"
+            r"|\.[ \t]*add\w*Listener[ \t]*\(|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---
@@ -602,13 +713,15 @@ DEFINITION: dict[str, Any] = {
         # `matcher.matches()`, `"a".matches(re)`, `  .matches(re)`). A `.matches(` on a constant or type member (`ClassNameFilter.MISSING.matches(...)`) is a
         # predicate, not a regex site; `Pattern.quote` only escapes text, and `Matcher.find` never named a matcher variable.
         "regex_execution": re.compile(
-            r"\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
+            # #9763: `String.replaceAll` / `replaceFirst` / `split` each take a regular expression and evaluate it at the call.
+            r"\.[ \t]*(?:replaceAll|replaceFirst|split)[ \t]*\("
+            r"|\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
         ),
         "time_date_logic": re.compile(
             # #8863: a static clock / duration / formatter member, `new Date(` / `new SimpleDateFormat(`, and the tick counters, not a bare
             # `Duration` in a signature or a local declaration (`Duration timeout = cfg.getTimeout();` computes nothing).
             r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock|ChronoUnit|DateTimeFormatter"
-            r"|Calendar|Date|TimeUnit)\.[A-Za-z]"
+            r"|Calendar|Date|TimeUnit|ZoneId|ZoneOffset)\.[A-Za-z]"
             r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:Date|SimpleDateFormat|GregorianCalendar)\b"
         ),
         # The det port's CICS program control (cobol.py's EXEC CICS LINK / XCTL / RETURN). Not `task.start(`:

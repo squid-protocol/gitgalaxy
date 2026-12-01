@@ -80,16 +80,21 @@ def test_every_other_pair_is_refused_by_name_on_both_translators(cmd, why):
 
 def test_8059_charset_alone_on_a_from_send_takes_the_region_default_host_page():
     """IBM (WEB SEND server): HOSTCODEPAGE omitted with FROM = the region's LOCALCCSID default (37), CHARACTERSET may stand
-    alone. ASSUMED identity (X38). Other values, NOSRVCONVERT (INVREQ 80), a DOCTOKEN body and RECEIVE stay refused."""
+    alone. ASSUMED identity (X38). Other values, NOSRVCONVERT (INVREQ 80), a CONTAINER body and RECEIVE stay refused. DOCTOKEN too (ASSUMED: the document is in the region default, X37)."""
     ok = SEND.format("CHARACTERSET('iso-8859-1')")
     assert "task.web" in _det(f"WEB {ok}")
     assert _stub(ok)
+    doc = "SEND DOCTOKEN(X8) MEDIATYPE(X8) SRVCONVERT CHARACTERSET('iso-8859-1') RESP(R)"  # GTWDOCS, GTWNFS
+    assert "task.webSendDocument" in _det(f"WEB {doc}")
+    assert _stub(doc)
     refused = [
         SEND.format("CHARACTERSET('utf-8')"),
         SEND.format("CHARACTERSET(X8)"),
         SEND.format("HOSTCODEPAGE('037')"),
         SEND.replace("SRVCONVERT", "NOSRVCONVERT").format("CHARACTERSET('iso-8859-1')"),
-        "SEND DOCTOKEN(X8) MEDIATYPE(X8) SRVCONVERT CHARACTERSET('iso-8859-1') RESP(R)",
+        "SEND DOCTOKEN(X8) MEDIATYPE(X8) SRVCONVERT CHARACTERSET('utf-8') RESP(R)",
+        "SEND DOCTOKEN(X8) MEDIATYPE(X8) NOSRVCONVERT CHARACTERSET('iso-8859-1') RESP(R)",
+        "SEND CONTAINER(X8) MEDIATYPE(X8) SRVCONVERT CHARACTERSET('iso-8859-1') RESP(R)",
         RECV.format("CHARACTERSET('iso-8859-1')"),
     ]
     for text in refused:

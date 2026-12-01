@@ -22,7 +22,14 @@ import re
 import time
 from typing import Any, ClassVar, TypedDict, cast
 
-from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, python_import_aliases, template_holes
+from gitgalaxy.core import (
+    csharp_interpolation,
+    go_bound_calls,
+    literal_shields,
+    overload_types,
+    python_import_aliases,
+    template_holes,
+)
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
@@ -33,6 +40,8 @@ from gitgalaxy.core.call_resolver import (
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
+from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
+from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
 from gitgalaxy.core.fortran_calls import fortran_call_names
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
@@ -2860,6 +2869,7 @@ def _haskell_leading_pragmas(code: str, def_idx: int, rule: "re.Pattern[str] | N
 
 
 _GO_PRAGMA_LINE = re.compile(r"//go:[a-z]\w*")
+_GO_DOC_PROSE_LINE = re.compile(r"^//[ \t]+\S", re.M)
 
 
 def _go_leading_pragmas(raw_lines: list[str], func_line: int) -> int:
@@ -4751,6 +4761,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
 
@@ -5104,7 +5115,11 @@ class StructuralExtractor:
             doc_positional_end_lines: list[int] = []
             _primary_rules = self._rules_of(self.languages.get(self.primary_lang_id, {}))
             _doc_pattern = _primary_rules.get("doc")
-            if _doc_pattern is not None:
+            # #9807: a language that reads a doc comment as a BLOCK directly above a declaration (Go) counts it from the raw text
+            _doc_block_lines = self._doc_block_end_lines(self.primary_lang_id)
+            if _doc_block_lines is not None:
+                doc_positional_end_lines = _doc_block_lines
+            elif _doc_pattern is not None:
                 _doc_end_lines: set[int] = set()
                 for _doc_stream in (positional_comment_stream, code_stream):
                     if not _doc_stream:
@@ -5138,6 +5153,8 @@ class StructuralExtractor:
                     _c_pat = _primary_rules.get(_c_rule)
                     if _c_pat is None:
                         continue
+                    if _c_rule == "doc" and _doc_block_lines is not None:
+                        continue  # the block scan's end lines are attached below
                     _c_key = self.CORE_MAPPING.get(_c_rule, _c_rule)
                     try:
                         _c_matches = (
@@ -5194,6 +5211,11 @@ class StructuralExtractor:
                 ghost_meta["parent_entity"] = ", ".join(list(dict.fromkeys(extracted_parents))[:3])
 
             equations = self.comment_analysis(comment_stream, self.primary_lang_id, equations)
+            if _doc_block_lines is not None:
+                # #9807: the file-level doc count is the block scan's, not the comment stream's line count
+                equations[self.CORE_MAPPING.get("doc", "doc")] = len(_doc_block_lines)
+                if _doc_block_lines:
+                    comment_positional_lines[self.CORE_MAPPING.get("doc", "doc")] = list(_doc_block_lines)
 
             functions, sum_fxn_impact = self._function_slice(
                 segments,
@@ -6899,8 +6921,16 @@ class StructuralExtractor:
                     )
 
             # #9590: Python calls through a name an import bound (`from time import sleep as nap`)
+            # #9810: Go's twin, plus method calls on typed values (`t.In(loc)`, `f.SetInt(7)`, `l.Info("up")`)
+            extra_spans: dict[str, list[tuple[int, int]]] = {}
             if seg_lang == "python":
-                for fam, spans in python_import_aliases.alias_hits(seg_code).items():
+                extra_spans = python_import_aliases.alias_hits(seg_code)
+            elif seg_lang == "go":
+                extra_spans = go_bound_calls.extra_hits(
+                    seg_code, self._outside_literals_stream(seg_lang, "debug_prints", seg_code, scope_cache), rules
+                )
+            if extra_spans:
+                for fam, spans in extra_spans.items():
                     existing = sorted(spatial_map.get(fam, ()))
                     fresh = []
                     for a, b in spans:
@@ -8831,6 +8861,7 @@ class StructuralExtractor:
         self._c_local_macro_calls = (
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
+        self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
         self._kt_file_index = None
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
@@ -10336,6 +10367,28 @@ class StructuralExtractor:
             sum_fxn_impact += mag
 
         return satellites, sum_fxn_impact
+
+    def _doc_block_end_lines(self, lang_id: str | None) -> list[int] | None:
+        """End lines (1-based) of the doc blocks of a language that declares `doc_block_scan`, else None (#9807).
+
+        The scan walks the raw text, skipping strings, rune literals and comments that are not doc, and yields one
+        `hit` per comment block directly above a top-level declaration (no blank line between). A `//` block counts
+        only when one of its lines carries prose (`// text`): a block of `//go:` / `// +build` directives is not
+        documentation. The line is the block's last, which is where the declaration's header window starts."""
+        scan = self.languages.get(lang_id or "", {}).get("doc_block_scan")
+        if scan is None or not self.raw_content_lines:
+            return None
+        raw_text = "\n".join(self.raw_content_lines)
+        nl = [i for i, ch in enumerate(raw_text) if ch == "\n"]
+        lines: list[int] = []
+        for m in scan.finditer(raw_text):
+            hit = m.group("hit")
+            if not hit:
+                continue
+            if hit.startswith("//") and not _GO_DOC_PROSE_LINE.search(hit):
+                continue
+            lines.append(bisect.bisect_left(nl, m.end("hit") - 1) + 1)
+        return lines
 
     def _build_indentation_safe_stream(
         self, code: str, lang_id: str | None = None, keep_interpolations: bool = False
@@ -13928,6 +13981,8 @@ class StructuralExtractor:
                 if self.languages.get(self.primary_lang_id, {}).get("calls_out_function_refs"):
                     scanned = fortran_call_names(safe_block, rules.get("_calls_out_ignore") or frozenset())
                     raw_calls = scanned + [c for c in raw_calls if c not in scanned]
+            if self._det_dispatch:  # #8151: `perform(a, b)` calls the paragraphs a..b
+                raw_calls += [c for c in det_expand_perform(safe_block, self._det_dispatch) if c not in raw_calls]
 
         macro_calls = _C_REPO_MACRO_CALLS
         if _C_REPO_MACRO_CALLS and self._c_local_macro_calls and self.primary_lang_id == "c":

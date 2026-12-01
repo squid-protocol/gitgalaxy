@@ -66,10 +66,13 @@ def _quoted(v: str) -> str | None:
     return None
 
 
-def _send_region_default(opts: dict) -> bool:
-    """#8059: a WEB SEND of a FROM buffer with SRVCONVERT / CHARACTERSET (never NOSRVCONVERT, IBM INVREQ RESP2 80) may leave
-    HOSTCODEPAGE out: the region's LOCALCCSID default applies. A DOCTOKEN / CONTAINER body has its own recorded code page."""
-    return "FROM" in opts and "NOSRVCONVERT" not in opts
+def send_region_default(opts: dict) -> bool:
+    """#8059: a WEB SEND of a FROM buffer or a DOCTOKEN document with SRVCONVERT / CHARACTERSET (never NOSRVCONVERT, IBM
+    INVREQ RESP2 80) may leave HOSTCODEPAGE out. FROM: IBM's LOCALCCSID default applies. DOCTOKEN: IBM says not to specify it,
+    CICS reads the host code pages the document domain recorded; the model's documents are all created without HOSTCODEPAGE
+    (DOCUMENT CREATE / INSERT refuse it), and IBM does not state that default, so it is ASSUMED the region's (register X37).
+    A CONTAINER body is not covered: IBM names no default for it."""
+    return ("FROM" in opts or "DOCTOKEN" in opts) and "NOSRVCONVERT" not in opts
 
 
 def _pair(opts: dict) -> dict:
@@ -285,7 +288,7 @@ class WebCommands:
             raise CicsError(_requires(key, "STATUSLEN", "STATUSTEXT"))
         if "DOCSTATUS" in opts and "DOCTOKEN" not in opts:
             raise CicsError(_requires(key, "DOCSTATUS", "DOCTOKEN"))
-        if (why := code_page_pair_refusal(_pair(opts), key, _send_region_default(opts))) is not None:
+        if (why := code_page_pair_refusal(_pair(opts), key, send_region_default(opts))) is not None:
             raise CicsError(why)
 
         def text(o: str) -> str:

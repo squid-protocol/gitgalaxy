@@ -11,7 +11,12 @@ from typing import Any
 
 import equivalence_cics as ec
 
-from gitgalaxy.tools.cobol_to_java.det.cics_web import METHOD_WORDS, code_page_pair_refusal, code_page_read_refusal
+from gitgalaxy.tools.cobol_to_java.det.cics_web import (
+    METHOD_WORDS,
+    code_page_pair_refusal,
+    code_page_read_refusal,
+    send_region_default,
+)
 from gitgalaxy.tools.cobol_to_java.det.cvda import CVDA
 
 _HTTP_PEER_KEYS = {"scheme", "host", "port", "urimap", "path", "exchanges"}
@@ -213,7 +218,7 @@ def _web_send(opts: dict[str, str | None], labels: list[str] | None) -> list[str
         raise ec.Unsupported(_web_requires(key, "STATUSLEN", "STATUSTEXT"), [key])
     if "DOCSTATUS" in opts and "DOCTOKEN" not in opts:
         raise ec.Unsupported(_web_requires(key, "DOCSTATUS", "DOCTOKEN"), [key])
-    if (why := code_page_pair_refusal(opts, key, "FROM" in opts and "NOSRVCONVERT" not in opts)) is not None:
+    if (why := code_page_pair_refusal(opts, key, send_region_default(opts))) is not None:
         raise ec.Unsupported(why, [key])
     for o in (
         "FROMLENGTH",

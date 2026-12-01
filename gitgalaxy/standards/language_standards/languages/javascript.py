@@ -321,6 +321,8 @@ DEFINITION: dict[str, Any] = {
             # `path` matched probeIo's parameter, bare https matched string URLs.
             # database/sql dropped: everyday words, nothing plants them.
             r"\b(fetch|axios|fs|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|child_process)\b"
+            # #9837: a WebSocket connection and the beacon API are network I/O
+            r"|\bnew\s+WebSocket\b|\bsendBeacon\s*\("
             r"|\bhttps?\.(?:get|request|createServer|Agent|globalAgent)\b"
             r"|\brequire\(\s*['\"](?:https?|path|net|dgram|dns|tls)['\"]\s*\)"
             r"|\bpath\.(?:join|resolve|basename|dirname|extname|sep)\b"

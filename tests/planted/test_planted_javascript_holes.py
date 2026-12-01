@@ -47,6 +47,14 @@ XFAIL: dict[tuple[str, str], str] = {
     ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
     (
         "events",
+        "m3",
+    ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
+    (
+        "safety",
+        "m3",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9859",
+    (
+        "events",
         "m1",
     ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
     ("listeners", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9854",

@@ -523,7 +523,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(getServerSideProps|getStaticProps|getInitialProps|renderToString|hydrateRoot)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(emit|on|once|off|dispatchEvent|EventEmitter|EventTarget)\b"),
+        # #9853: BroadcastChannel and postMessage send messages. #9834: `emit(x) {` declares a method.
+        "events": re.compile(
+            r"\b(emit|on|once|off|dispatchEvent|EventEmitter|EventTarget)\b"
+            + _NOT_DECL
+            + r"|\bnew\s+BroadcastChannel\b"
+            r"|\bpostMessage[ \t]*\(" + _NOT_DECL_OPENED
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(Inject|Injectable|Container|resolve|register|inversify)\b"),
         # 34. macros

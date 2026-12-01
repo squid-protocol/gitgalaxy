@@ -4081,7 +4081,7 @@
       "typescript/vscode/extHost.api.impl.ts": "19cfe68805bf",
       "typescript/vscode/gulpfile.vscode.ts": "9ab120abc474",
       "typescript/vscode/instantiationService.ts": "f73e9c124a7c",
-      "typescript/vscode/ipc.ts": "ae4923619097",
+      "typescript/vscode/ipc.ts": "d6e731299a7d",
       "typescript/vscode/lifecycle.ts": "d81382cfa2b5",
       "typescript/vscode/package.json": "7e81973f66e9",
       "typescript/vscode/vscode.d.ts": "4b8b42440261",

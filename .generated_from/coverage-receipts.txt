@@ -1,2 +1,2 @@
-Generated output only, never edit by hand. Source: main @ cb5688b87358144911adc0efa8156bb20f82e107
+Generated output only, never edit by hand. Source: main @ ce1bff9ee8baf6cfd70a077182a7759aa68c1bc1
 Writer: coverage-receipts

@@ -49,6 +49,14 @@ STALE = "immutability_locks (Immutability Constraints)"
         "lua",
         "m4",
         "matlab",
+        "swift",
+        "tcl",
+        "sqlite",
+        "haskell",
+        "livecode",
+        "zig",
+        "shell",
+        "solidity",
     ],
 )
 def test_immutability_comment_uses_the_display_name(stem):

@@ -512,13 +512,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -565,10 +567,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:index_constraint<index_constraint",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. The sampled names are the inner call in the same discriminant constraint, `Base_Path (Context)`, `Deploy_Path (Context)`, `Path (This)`; Base_Path and Deploy_Path are functions (alire-publish.adb:102, :122). tree-sitter's index_constraint reading hides them."
     },
     "ada/call/not-a-call-in-ts:index_constraint<object_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -663,8 +665,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 33,
@@ -711,10 +713,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:object_declaration<non_empty_declarative_part",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. The sampled names are type marks in an object declaration, e.g. `Guard : Directories.Guard (...)` (alire-publish.adb:1070, alire-roots.adb:732) and `Type_Def : Config_Type_Definition (...)` (alire-properties-configurations.adb:652); the identifier before the parenthesised constraint is the subtype, not a callee. Engine defect: a subtype with a constraint is read as a call; no credit."
     },
     "ada/call/not-a-call-in-ts:parameter_specification<formal_part/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -725,8 +727,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -773,10 +775,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:parameter_specification<formal_part",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. The sampled names are parameter names and types in a formal part (`function Short_Commit (Commit : String)` alire-origins.adb:854, `Base : Release;` alire-releases.adb:496, `Message : String` test_try_map_to_result.adb:51). A declaration is not a call. Engine defect; no credit."
     },
     "ada/call/not-a-call-in-ts:pragma_g<handled_sequence_of_statements/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -863,8 +865,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 26,
@@ -911,10 +913,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:pragma_g<non_empty_declarative_part",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 26 sampled names are pragma names (`pragma Unreferenced (This);`, `pragma Compile_Time_Error (...)` alire-directories.adb:621). A pragma is a compiler directive, not a call. Engine defect: pragma identifiers counted as callees; no credit."
     },
     "ada/call/not-a-call-in-ts:procedure_specification<subprogram_body/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -925,8 +927,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -973,10 +975,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:procedure_specification<subprogram_body",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 7 sampled callees are the word `procedure` (alire-conditional_trees.adb:369, :649, :662, :676; alire-directories.adb:966; alire-roots.adb:2137), the keyword of a nested procedure specification. Engine defect: keyword counted as a callee; no credit."
     },
     "ada/call/not-a-call-in-ts:range_attribute_designator<range_g/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1012,13 +1014,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 30,
@@ -1065,10 +1069,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:selected_component<index_constraint",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `Guard : Directories.Guard (Directories.Enter (Base_Path (Context)))` (alire-publish.adb:1070, alire-roots.adb:675, :946, :1965) puts `Directories.Enter (...)` in the discriminant constraint of Guard, an expression position; `Enter` takes an argument list there and can only be a function call (alire-directories.adb:480 reads `This.Enter`, the discriminant). tree-sitter parses the constraint as an index_constraint and drops the nested call. The declaration of Enter is in alire-directories.ads, which the crucible does not carry, so it is read from the call shape and the discriminant use."
     },
     "ada/call/not-a-call-in-ts:selected_component<object_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1247,8 +1251,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 140,
@@ -1295,22 +1299,24 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. alire-conditional_trees.adb `Has_Element` is a one-line expression function (lines 609-610, `is (Vectors.Has_Element (...));`) with no `end`; GitGalaxy attributes Append (line 130, 139, 143) and Iterate, which sit in other subprograms, to it. The engine's span for an expression function runs on past its closing `;`. Engine defect; no credit."
     },
     "ada/call/procedure_call_statement/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 52,
@@ -1357,22 +1363,24 @@
         }
       ],
       "metric": "procedure_call_statement/identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed real calls. Every sampled example is a bare identifier statement that is a parameterless procedure call (`Report_Remaining;` alire-directories.adb:364, `Git_Archive;` and `Tar_Archive;` alire-publish.adb:761/763, `Backup_Upstream_Manifest;` alire-releases.adb:383). An identifier alone as a statement can only be a call in Ada. Engine defect: parameterless procedure calls are not captured."
     },
     "ada/call/procedure_call_statement/selected_component/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 100,
@@ -1419,10 +1427,10 @@
         }
       ],
       "metric": "procedure_call_statement/selected_component",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed real calls. Every sampled example is a statement-form procedure call through a selected component (`Children.Delete_First;` alire-conditional_trees.adb:114, `Cached_Set.Clear;` alire-index_on_disk-loading.adb:174, `This.Save_Last_Build_Profiles;` alire-crate_configuration.adb:409, `Alire.Utils.Switches.Knowledge.Populate;` :614). A bare `X.Y;` statement can only be a call in Ada. Engine defect: parameterless dotted procedure calls are not captured."
     },
     "apex/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -7095,8 +7103,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 28,
@@ -7143,10 +7151,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:argument_list<call_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. The sampled names are variables passed to an intrinsic, `SIZE(BB)`, `SIZE(SATDK)`, `SIZE(MAXSMC)` (module_sf_noahdrv.F:2077-2230) and `ALLOCATED(irr_option)` (module_configure.F:35); the outer name is the call and the argument is a variable. Engine defect: an argument parsed as a call; no credit."
     },
     "fortran/call/not-a-call-in-ts:call_expression<argument_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7538,13 +7546,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 20,
@@ -7591,10 +7601,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<parenthesized_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Function references inside an IF condition: `IF ( skip_middle_points_t ( ids , ide , jds , jde , i , j , em_width , hold_ups ) ) CYCLE` (14 sites, module_initialize_real.F:493, :6741 ...), `c_associated(self%handle)`, `starts_with(trim(name), \"lib\")`, `ESMF_TimeLE( currentTime, grid%stop_subtime )`. Eight-argument calls to a named function cannot be array element references. tree-sitter does not count the call_expression under the parenthesized condition."
     },
     "fortran/call/not-a-call-in-ts:call_expression<relational_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7767,8 +7777,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 31,
@@ -7815,10 +7825,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:derived_type_member_expression<call_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 31 sampled names are subscripted components of a derived-type object (`grid%t_gc(i,k_max_p,j)` module_initialize_real.F:660, `grid %  oh_gca_feb(i,k,j)` :2165, `grid%cl_gc(its,1,jts)` :1009): three-subscript array element references, not procedure references. Engine defect: a subscripted component read as a call; no credit."
     },
     "fortran/call/not-a-call-in-ts:included_items<use_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -8212,13 +8222,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 8,
@@ -8265,10 +8277,10 @@
         }
       ],
       "metric": "subroutine_call/identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed real calls. All 8 are `call NAME(...)` statements: get_environment_variable (src_fpm_environment.f90:158, :278), get_command_argument (:324, :402), cpu_time (module_initialize_real.F:198), RANDOM_NUMBER, RANDOM_SEED, lsm_mosaic_init. A CALL statement is a call by definition; the misses are intrinsic and library subroutine names."
     },
     "fortran/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -14236,13 +14248,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 54,
@@ -14289,22 +14303,24 @@
         }
       ],
       "metric": "message_expression/identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed real message sends. The sampled names are unary selectors: `[self class]` (26 of 40; AFNetworking_AFHTTPSessionManager.m:51, :308, :349), `[UIScreen mainScreen]`, `[[UIDevice currentDevice] systemVersion]`, `[decoder decodeBoolForKey:...]`, `[x floatValue]`. A selector send is the Objective-C call. Engine defect: unary-selector sends such as `class` are not captured."
     },
     "objective-c/call/not-a-call-in-ts:ERROR<attribute_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 23,
@@ -14351,10 +14367,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<attribute_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Every sampled name is a message send tree-sitter dropped under an ERROR node: `[[NSOperationQueue alloc] init]` (AFNetworking_AFURLSessionManager.m:493), `[[AFURLSessionManagerTaskDelegate alloc] initWithTask:...]` (:632), `[[NSNotificationCenter defaultCenter] postNotificationName:...]` (:554), `[[self delegateForTask:task] uploadProgress]` (:813)."
     },
     "objective-c/call/not-a-call-in-ts:ERROR<field_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14723,8 +14739,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 10,
@@ -14771,10 +14787,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:message_expression<expression_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. The sampled names are later keyword parts of a multi-part selector: `forHTTPHeaderField` in `[request setValue:... forHTTPHeaderField:...]` (AFNetworking_AFHTTPSessionManager.m:264), `forKey`, `forMode`, `at` in `[openString setStringValue: ... at:0]` (worldwideweb/HyperManager.m:421). The callee is the whole selector; a keyword part is not a call. Engine defect; no credit."
     },
     "objective-c/call/not-a-call-in-ts:message_expression<init_declarator/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15231,8 +15247,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 47,
@@ -15279,10 +15295,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:type_name<method_type",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. 36 of 40 sampled names are `void` in a block-typed parameter, `(nullable void (^)(NSProgress *))` (AFNetworking_AFHTTPSessionManager.m:123-256); the rest are block properties read as `if (self.taskDidSendBodyData)` (AFNetworking_AFURLSessionManager.m:1072, :1225, :1242, a property test, not a call) and a block return type `NSURLSessionAuthChallengeDisposition (^)(...)` (:826). None is a call. Engine defect; no credit."
     },
     "objective-c/call/not-a-call-in-ts:type_qualifier<abstract_pointer_declarator/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24801,8 +24817,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1767,
@@ -24849,10 +24865,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. scheme/racket/cpnanopass.ss `extract-trace-code` (lines 8280-8301) is attributed callees such as np-allocate-registers, conflict-bit-set? and handle-effect-inline, which first appear at lines 8622-9898, 300 to 1600 lines after the define closes; its real body calls only let-values, record-case, asm-fixup-opnd, map, fx+, asm-size and the like. The engine's function span runs past the closing paren of a nested define inside a module/define-pass body, so every call after it is attributed to the wrong owner. Engine defect (scheme function end); no credit."
     },
     "shell/call/command/command_name/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [

@@ -238,3 +238,30 @@ def test_hlasm_ssr_boundaries_every_literal_branch_fires(src: str):
 )
 def test_hlasm_cross_family_negative_controls(family: str, negative_src: str):
     assert _hits(family, negative_src) == 0
+
+
+# Class lock for #9422 / #9480: the trailing remarks field is a comment for EVERY code-stream family, not only the three
+# gap families above. Each statement is a positive control in operation position (must count) and the same text placed
+# in the remarks of an unrelated `LR` (must not), and again after a quoted operand.
+_REMARKS_CLASS = [
+    ("io", "GET   INFILE,REC"),
+    ("io", "OPEN  (IN)"),
+    ("debug_prints", "WTO   'X'"),
+    ("concurrency", "WAIT  ECB=E"),
+    ("panics_and_aborts", "ABEND 100"),
+    ("safety", "ESTAE EXIT"),
+    ("memory_alloc", "GETMAIN R,LV=8"),
+    ("branch", "BE    LBL"),
+    ("sync_locks", "ENQ   (A,B)"),
+    ("time_date_logic", "TIME  STCK"),
+    ("ipc_rpc_bridges", "LINK  EP=X"),
+    ("ipc_rpc_bridges", "EXEC CICS LINK PROGRAM('X')"),
+    ("pointers", "L     R15,=V(EXT)"),
+]
+
+
+@pytest.mark.parametrize(("family", "stmt"), _REMARKS_CLASS)
+def test_hlasm_remarks_field_is_a_comment_for_every_family(family: str, stmt: str):
+    assert _hits(family, f"         {stmt}\n") >= 1, f"positive control failed for {family}: {stmt!r}"
+    assert _hits(family, f"         LR    R1,R2      {stmt}\n") == 0
+    assert _hits(family, f"         MVC   OUT,=C'http://x'   {stmt}\n") == 0

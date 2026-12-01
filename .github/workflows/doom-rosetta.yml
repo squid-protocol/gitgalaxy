@@ -20,6 +20,8 @@ on:
       - "gitgalaxy/core/**"
       - "gitgalaxy/standards/**"
       - "gitgalaxy/metrics/**"
+      - "gitgalaxy/security/**"  # #9744: SecurityLens findings are the golden's SARIF counts
+      - "gitgalaxy/recorders/**"  # the SARIF writer
       - "tests/doom_rosetta/**"
       - "tests/golden_doom_rosetta/**"
       - "tests/tools/doom_rosetta_check.py"

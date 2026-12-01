@@ -56,7 +56,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
+          fetch-depth: 0  # <--- ADD THIS so it downloads your Git tags!
 
       - name: Enforce Main Branch Tagging
         run: |
@@ -89,6 +90,7 @@ jobs:
       - name: Checkout GitHub Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Sync Code and Tags to GitLab
@@ -109,6 +111,7 @@ jobs:
       - name: Checkout GitHub Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Sync Code and Tags to Bitbucket
@@ -129,6 +132,7 @@ jobs:
       - name: Checkout GitHub Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Sync Code and Tags to Azure

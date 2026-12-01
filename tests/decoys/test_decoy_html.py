@@ -4,14 +4,8 @@ Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 Covers all 28/28 code-stream keyword families defined in html.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
-Known engine leaks locked with strict xfail:
-- https://github.com/squid-protocol/gitgalaxy/issues/9554: Multi-line HTML
-  `<!--\\n...\\n-->` comments leak into `code_stream` in Prism.split_streams().
-- https://github.com/squid-protocol/gitgalaxy/issues/9555: `html.listeners`
-  `addEventListener` rule lacks word boundaries (matches `my_addEventListener_val`).
-- https://github.com/squid-protocol/gitgalaxy/issues/9556: `html.macros`
-  matches `<!--#include ... -->` SSI directives, which Prism.split_streams()
-  strips into `comment_stream` before StructuralExtractor runs on `code_stream`.
+`macros` (#9556): an SSI directive is an HTML comment, so it is counted on the raw text
+(`raw_directive_rules`). It has its own tests below, not the generic comment-form ones.
 """
 
 from __future__ import annotations
@@ -98,37 +92,58 @@ def test_html_positive_control_and_single_line_comment_forms(family: str, stmt: 
     assert _hits(family, f"<p>ok</p> <!-- {stmt} -->\n") <= base_inline, f"G4 inline <!-- --> leak for html.{family}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9554",
-)
 def test_html_multiline_comment_with_script_tag():
     """Req A: Multi-line `<!--\\n<script>...</script>\\n-->` leaks via Prism polyglot splitter."""
     assert _hits("debug_prints", "<!--\n<script>console.log(1);</script>\n-->\n") == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9556",
-)
 def test_html_macros_ssi_directive_positive_control():
-    """Req C: `<!--#include ... -->` is stripped into comment_stream by Prism."""
-    assert _hits("macros", HTML_FAMILIES["macros"] + "\n") >= 1
+    """Req C: `<!--#include ... -->` is counted on the raw text (#9556)."""
+    assert _hits("macros", HTML_FAMILIES["macros"] + "\n") == 1
+    assert _hits("macros", '<!--#include virtual="/a" -->\n<!--#echo var="X" -->\n<!--#if expr="1" -->\n') == 3
+    assert _hits("macros", "<!--#INCLUDE virtual='/a' -->\n") == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9555",
+@pytest.mark.parametrize(
+    "src",
+    [
+        "<!-- regular comment -->\n",
+        "<!--#includes virtual='/a' -->\n",
+        "<!--#unknown -->\n",
+        "<p>#include</p>\n",
+    ],
 )
-def test_html_listeners_add_event_listener_word_boundary():
-    """Req B: `html.listeners` should not match `my_addEventListener_val`."""
-    assert _hits("listeners", "my_addEventListener_val\n") == 0
+def test_html_macros_non_ssi_is_not_counted(src: str):
+    assert _hits("macros", src) == 0
+
+
+@pytest.mark.parametrize(
+    "decoy",
+    ["my_addEventListener_val", "xv-on:foo", "xonclick=1", "my_addEventListener"],
+)
+def test_html_listeners_word_boundary_decoys(decoy: str):
+    """Req B (#9555): `html.listeners` must not match inside a longer identifier."""
+    assert _hits("listeners", decoy + "\n") == 0
+
+
+@pytest.mark.parametrize(
+    "stmt",
+    [
+        "<script>el.addEventListener('click', fn)</script>",
+        '<div v-on:click="go"></div>',
+        '<div @click="go"></div>',
+        '<button onclick="go()">x</button>',
+        '<div hx-trigger="load"></div>',
+    ],
+)
+def test_html_listeners_word_boundary_positive_controls(stmt: str):
+    assert _hits("listeners", stmt + "\n") >= 1
 
 
 def test_html_all_branch_word_and_call_prefix_boundaries():
-    """Req B: Exhaustive all-branch G5 boundary check across all HTML rules (excluding #9555)."""
+    """Req B: Exhaustive all-branch G5 boundary check across all HTML rules."""
     rules = LANGUAGE_DEFINITIONS["html"]["rules"]
-    known_xfails = {("listeners", "addEventListener")}
+    known_xfails: set[tuple[str, str]] = set()
     leaks: list[tuple[str, str, str]] = []
     for fam in sorted(HTML_FAMILIES):
         pat = rules[fam]

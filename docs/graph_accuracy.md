@@ -297,7 +297,7 @@ The engine did not change.
 | `not_extracted/other` | 137 | 137 | open: macro aliases (`uv__stream_fd` -> `uv___stream_fd`) and `RB_GENERATE` tree functions |
 
 The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
-(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042).
+(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042; design: `docs/c_indirect_calls_design.md`).
 
 **Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
 takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch
@@ -518,7 +518,7 @@ the engine scan: zod's reference loads in about 1 second, where building it take
 
 | tool | question it answers |
 |---|---|
-| `callgraph_triage.py <lang>` | Where is the gap? Every missed reference edge goes into one bucket (`not_extracted/in_string`, `not_extracted/implicit_conversion`, `ambiguous/receiver`, `resolved_outside`, …), and every confident link gets a precision verdict. Buckets are ranked by count, with source lines, and add up exactly to the recall gap. `--split <bucket>` breaks one bucket down by call-site shape and receiver (`z.x()`, `...f()`, `new X()`), and `--json` adds each sample's source line. |
+| `callgraph_triage.py <lang>` | Where is the gap? Every missed reference edge goes into one bucket (`not_extracted/in_string`, `not_extracted/implicit_conversion`, C/C++ `not_extracted/operator_syntax` / `macro_expanded` / `implicit_construction`, `ambiguous/receiver`, `resolved_outside`, …), and every confident link gets a precision verdict. Buckets are ranked by count, with source lines, and add up exactly to the recall gap. `--split <bucket>` breaks one bucket down by call-site shape and receiver (`z.x()`, `...f()`, `new X()`), and `--json` adds each sample's source line. |
 | `explain_call.py <db\|repo> <file>:<function> [callee]` | Why did one call resolve the way it did? It re-runs the real resolver on the scan's own inputs, checks the result against the recorded rows, and lists every candidate with its `def_shape` and whether a bare call or a receiver can reach it. |
 | `callgraph_check.py` | Is the PR ready? It runs the per-language gates, the focused tests, crucible, the tree-sitter audit and the lint audits, one line per step, with logs on disk. A missing tool or pin fails the run, and `--regenerate` rewrites baselines only when everything passes. |
 
@@ -639,6 +639,8 @@ PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py csharp --ci       
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py kotlin --ci       # a JDK 21 (scip-java v0.13.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py php --ci          # php 8.4 + composer (scip-php 0.0.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/span_anchor_audit.py --ci
+python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641)
+python tests/tools/import_graph_accuracy.py --buckets 2           # + FP/FN by cause and import-token shape (relative-path, dotted-module, ...) with their share (#3641)
 python tests/tools/callgraph_triage.py typescript --samples 3     # ranked buckets of misses and wrong links
 python tests/tools/callgraph_check.py                             # the whole chain, one line per step
 # after an intended improvement: the same commands with --regenerate, committed with the fix

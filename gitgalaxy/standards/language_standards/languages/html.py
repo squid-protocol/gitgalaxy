@@ -66,6 +66,11 @@ DEFINITION: dict[str, Any] = {
     # not a rule (the #2806 language_lens pre-compiler trap).
     "invocation_model": "positional",
     "lexical_family": "block_exclusive",
+    # #9556: an SSI directive is an HTML comment, blanked before the code-stream rules run, so `macros` also
+    # counts it on the raw text (the same directive list as the code-stream rule).
+    "raw_directive_rules": {
+        "macros": re.compile(r"(?P<hit><!--#[ \t]*(?:include|exec|echo|config|if|else|endif)\b)", re.I),
+    },
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -378,7 +383,7 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
         # Event sinks waiting for state broadcast.
-        "listeners": re.compile(r"\bhx-trigger|v-on:|@[a-z]+=|addEventListener|on[a-z]+=", re.I),
+        "listeners": re.compile(r"\b(?:hx-trigger|v-on:|addEventListener)\b|@[a-z]+=|\bon[a-z]+=", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(?:data-skip|data-ignore|mock-data|test-skip)\b", re.I),
     },

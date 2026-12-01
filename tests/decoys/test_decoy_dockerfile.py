@@ -4,10 +4,8 @@ Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
 Covers all 32/32 code-stream keyword families defined in dockerfile.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 
-Known engine defect locked with strict xfail:
-- https://github.com/squid-protocol/gitgalaxy/issues/9556: `dockerfile.macros`
-  matches `# syntax=` / `# escape=` parser directives, which Prism.split_streams()
-  strips into `comment_stream` before StructuralExtractor runs on `code_stream`.
+`macros` (#9556): a `# syntax=` / `# escape=` parser directive is a comment, so it is counted on the raw
+text (`raw_directive_rules`), header block only. It has its own tests below, not the generic comment-form ones.
 """
 
 from __future__ import annotations
@@ -100,13 +98,26 @@ def test_dockerfile_positive_control_and_comment_forms(family: str, stmt: str):
     assert _hits(family, f"WORKDIR /app # {stmt}\n") <= base_hash, f"G4 inline # leak for dockerfile.{family}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="https://github.com/squid-protocol/gitgalaxy/issues/9556",
-)
 def test_dockerfile_macros_parser_directive_positive_control():
-    """Req C: `# syntax=docker/dockerfile:1` is stripped into comment_stream by Prism."""
-    assert _hits("macros", DOCKERFILE_FAMILIES["macros"] + "\n") >= 1
+    """Req C: `# syntax=docker/dockerfile:1` is counted on the raw text (#9556)."""
+    assert _hits("macros", DOCKERFILE_FAMILIES["macros"] + "\n") == 1
+    assert _hits("macros", "# syntax=docker/dockerfile:1\n# escape=`\nFROM scratch\n") == 2
+    assert _hits("macros", "#   SYNTAX = docker/dockerfile:1\nFROM scratch\n") == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "FROM scratch\n# syntax=docker/dockerfile:1\n",
+        "\n# syntax=docker/dockerfile:1\nFROM scratch\n",
+        "# just a note\n# syntax=docker/dockerfile:1\nFROM scratch\n",
+        "FROM scratch\nRUN <<EOF\n# syntax=docker/dockerfile:1\nEOF\n",
+        "# # syntax=docker/dockerfile:1\nFROM scratch\n",
+        "# syntaxes=1\nFROM scratch\n",
+    ],
+)
+def test_dockerfile_macros_directive_outside_header_is_not_counted(src: str):
+    assert _hits("macros", src) == 0
 
 
 def test_dockerfile_all_branch_word_and_call_prefix_boundaries():

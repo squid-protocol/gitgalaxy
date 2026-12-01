@@ -22,7 +22,7 @@ import re
 import time
 from typing import Any, ClassVar, TypedDict, cast
 
-from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, template_holes
+from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, python_import_aliases, template_holes
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
@@ -33,6 +33,8 @@ from gitgalaxy.core.call_resolver import (
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
+from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
+from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
 from gitgalaxy.core.fortran_calls import fortran_call_names
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
@@ -950,6 +952,17 @@ def _mask_lua_long_brackets(text: str) -> str:
 # function was written specifically to avoid that regression). Depth-aware scan, the same
 # style as `_dart_scan_terminator`/`_count_top_level_args` elsewhere in this file:
 _CPP_BODY_ANCHOR_SEARCH_WINDOW = 500
+
+
+# #9328: a directive line and its `\`-continued lines (the alternatives never overlap: linear)
+_C_DIRECTIVE_SPAN = re.compile(r"^[ \t]*#(?:[^\n\\]|\\[^\n]|\\\n)*", re.M)
+
+
+def _c_directive_spans(code_stream: str) -> list[tuple[int, int]]:
+    """#9328: the `[start, end)` of every multi-line (`\\`-continued) C-family preprocessor directive. A `struct X {`
+    inside a macro body (fmt `FMT_STRING_IMPL`) is text for the expansion, not a class of this file: read as one it
+    owned every function after it."""
+    return [m.span() for m in _C_DIRECTIVE_SPAN.finditer(code_stream) if "\n" in m.group(0).rstrip("\n")]
 
 
 def _cpp_class_has_body(code_stream: str, scan_start: int) -> bool:
@@ -3202,6 +3215,48 @@ def _is_function_type_arg(text: str, pos: int, end: int) -> bool:
     return False
 
 
+_PARAM_TWO_WORDS_RE = re.compile(r"[\w:]+(?:<[^()]*>)?[ \t\r\n]+\w+")
+_PARAM_TRAILING_MARK_RE = re.compile(r"[\w:]+(?:<[^()]*>)?(?:[ \t\r\n]+const)?[ \t\r\n]*(?:&&?|\*+)")
+_PARAM_LEAD_WORD_RE = re.compile(r"([A-Za-z_]\w*)[ \t\r\n]*(\(?)")
+_PARAM_LEAD_TYPES = (_DECLARATOR_BUILTIN_TYPES - {"auto", "size_t"}) | _DECLARATOR_SPECIFIERS
+
+
+def _declarator_is_function_declaration(text: str, name_end: int) -> bool:
+    """#9328: is `Type name(...)` (the `(` after `name_end`) a function declaration, the most vexing parse?
+
+    A parameter list, not an argument list: empty `()`, a leading built-in type or decl-specifier
+    (`(int)`, `(const U&)`), a type with a trailing `*`/`&` (`(U*)`), or a type then a name (`(U u)`).
+    A lone identifier (`T x(u)`) is read as an argument: only a type table could tell, so it stays a call.
+    """
+    i = name_end
+    while i < len(text) and text[i] in " \t\r\n":
+        i += 1
+    if i >= len(text) or text[i] != "(":
+        return False
+    depth, j, first_end = 0, i, -1
+    for j in range(i, min(len(text), i + _DECLARATOR_MAX_SCAN)):
+        ch = text[j]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                break
+        elif ch == "," and depth == 1 and first_end < 0:
+            first_end = j
+    else:
+        return False
+    first = text[i + 1 : first_end if first_end > 0 else j].strip()
+    if not first:
+        return first_end < 0
+    lead = _PARAM_LEAD_WORD_RE.match(first)
+    if lead and not lead.group(2) and lead.group(1) in _PARAM_LEAD_TYPES:
+        return True
+    if lead and lead.group(1) in _DECLARATOR_NON_TYPES:
+        return False
+    return bool(_PARAM_TWO_WORDS_RE.fullmatch(first) or _PARAM_TRAILING_MARK_RE.fullmatch(first))
+
+
 def _declarator_type_callee(text: str, pos: int) -> tuple[str, int] | None:
     """#3644 (contract C3): is the `name(` at `pos` a C++ `Type var(args)` declaration?
 
@@ -4698,6 +4753,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
 
@@ -5249,7 +5305,10 @@ class StructuralExtractor:
                 return bisect.bisect_left(_nl_offsets, idx) + 1
 
             class_body_spans: dict[int, tuple[int, int]] = {}
+            define_spans = _c_directive_spans(code_stream) if self.primary_lang_id in ("c", "cpp") else []
             for i, match in enumerate(class_matches):
+                if define_spans and any(lo <= match.start() < hi for lo, hi in define_spans):
+                    continue
                 if self.primary_lang_id == "cpp":
                     if not _cpp_class_has_body(code_stream, match.end()):
                         continue
@@ -6841,6 +6900,21 @@ class StructuralExtractor:
                     self.logger.error(
                         f"[DIAGNOSTIC] Regex failure in rule '{rule_name}' for language '{seg_lang}': {e}"
                     )
+
+            # #9590: Python calls through a name an import bound (`from time import sleep as nap`)
+            if seg_lang == "python":
+                for fam, spans in python_import_aliases.alias_hits(seg_code).items():
+                    existing = sorted(spatial_map.get(fam, ()))
+                    fresh = []
+                    for a, b in spans:
+                        i = bisect.bisect_left(existing, a)
+                        if i < len(existing) and existing[i] < b:
+                            continue  # the family's own rule already counted this call
+                        fresh.append(a)
+                    if fresh and fam in counts:
+                        counts[fam] += len(fresh)
+                        spatial_map.setdefault(fam, []).extend(fresh)
+                        threat_locations.setdefault(fam, []).extend(_seg_line(i) for i in fresh)
 
             # ---> NEW: SPATIAL CORRELATION (Runs once per segment) <---
 
@@ -8760,6 +8834,7 @@ class StructuralExtractor:
         self._c_local_macro_calls = (
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
+        self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
         self._kt_file_index = None
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
@@ -13681,6 +13756,9 @@ class StructuralExtractor:
                         if declared is not None:
                             if not declared[0]:
                                 continue
+                            # #9328: `Type name(int)` / `Type name()` declares a function, it calls nothing
+                            if _declarator_is_function_declaration(safe_block, callee_pos + len(callee)):
+                                continue
                             # #8161 (P3): `Type var(args)` passes its arguments at the declarator's `(`
                             arity_at = callee_pos + len(callee)
                             callee, callee_pos = declared
@@ -13854,6 +13932,8 @@ class StructuralExtractor:
                 if self.languages.get(self.primary_lang_id, {}).get("calls_out_function_refs"):
                     scanned = fortran_call_names(safe_block, rules.get("_calls_out_ignore") or frozenset())
                     raw_calls = scanned + [c for c in raw_calls if c not in scanned]
+            if self._det_dispatch:  # #8151: `perform(a, b)` calls the paragraphs a..b
+                raw_calls += [c for c in det_expand_perform(safe_block, self._det_dispatch) if c not in raw_calls]
 
         macro_calls = _C_REPO_MACRO_CALLS
         if _C_REPO_MACRO_CALLS and self._c_local_macro_calls and self.primary_lang_id == "c":

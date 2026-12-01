@@ -1109,6 +1109,12 @@ def _blank_keeping_holes(text: str, hole_open: str) -> str:
     return "".join(out)
 
 
+# #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens at the first `{` after
+# `class`; a member head is `name(params) {` (the keyword is already consumed by the match).
+_JS_CLASS_OPEN_RE = re.compile(r"\bclass\b[^{};]*\{")
+_JS_BRACE_RE = re.compile(r"[{}]")
+_JS_METHOD_HEAD_RE = re.compile(r"[ \t]*\([^()\n]*\)[ \t]*\{")
+
 # #8908: Perl's `perl_literals` scope filter. Strings and quote-like regex literals
 # (`m//`, `s///`, `qr//`, `tr`, `y`, `q`/`qq`/`qw`/`qx`, a bare `/.../` after an operator)
 # are blanked index-aligned, so a `?:`, `:` or `|` inside one is not read as code.
@@ -12339,10 +12345,67 @@ class StructuralExtractor:
             # `from 'openai'` -- is a code construct whose argument is a string, and is kept: requiring
             # the whole span to be identical would drop every one of them.
             return [m for m in matches if self._starts_in_code(m, safe, code)]
+        if filter_name == "outside_literals_anchor":
+            # #9857: `outside_literals` for a rule whose match opens with a lazy line prefix (javascript `doc`): the
+            # test is on the named group `anchor` (where the construct itself starts), not on the prefix.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            kept = []
+            for m in matches:
+                at = m.start("anchor") if "anchor" in m.re.groupindex else -1
+                if at < 0 or safe[at] == code[at]:
+                    kept.append(m)
+            return kept
+        if filter_name == "outside_literals_js_class_member":
+            # #9834: `outside_literals`, and a keyword that names a class METHOD (`if(cond) {` directly in a class body,
+            # where no statement can stand) is a declaration, not a decision.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            kept = [m for m in matches if self._starts_in_code(m, safe, code)]
+            if not kept:
+                return kept
+            spans = cache.get("js_class_member_spans")
+            if spans is None:
+                spans = cache["js_class_member_spans"] = self._js_class_member_spans(safe)
+            starts = [a for a, _ in spans]
+            out: list[re.Match[str]] = []
+            for m in kept:
+                i = bisect.bisect_right(starts, m.start()) - 1
+                direct = i >= 0 and m.start() < spans[i][1]
+                if direct and m.group(0)[:1].isalpha() and _JS_METHOD_HEAD_RE.match(code, m.end()):
+                    continue
+                out.append(m)
+            return out
         self.logger.warning(
             f"[DIAGNOSTIC] Unknown scope filter '{filter_name}' declared for '{seg_lang}::{rule_name}'. Ignoring."
         )
         return matches
+
+    @staticmethod
+    def _js_class_member_spans(safe: str) -> list[tuple[int, int]]:
+        """Spans of a javascript source where the innermost open brace is a class body (a member position).
+
+        `safe` is the literal-shielded stream, so a brace in a string, comment or regex never counts. A class body is the
+        first `{` after a `class` keyword; a method body, object literal, block or static block opens its own frame."""
+        opens = {m.end() - 1 for m in _JS_CLASS_OPEN_RE.finditer(safe)}
+        if not opens:
+            return []
+        spans: list[tuple[int, int]] = []
+        stack: list[bool] = []
+        cur = -1
+        for m in _JS_BRACE_RE.finditer(safe):
+            i = m.start()
+            if m.group() == "{":
+                if stack and stack[-1] and cur >= 0:
+                    spans.append((cur, i))
+                    cur = -1
+                is_class = i in opens
+                stack.append(is_class)
+                if is_class:
+                    cur = i + 1
+            elif stack:
+                if stack.pop() and cur >= 0:
+                    spans.append((cur, i))
+                cur = i + 1 if stack and stack[-1] else -1
+        return spans
 
     @staticmethod
     def _starts_in_code(m: re.Match[str], safe: str, code: str) -> bool:

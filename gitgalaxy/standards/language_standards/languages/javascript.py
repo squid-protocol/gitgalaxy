@@ -27,6 +27,24 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #9834: `name(params) {` is a method DECLARATION (a class `emit(x) {`, `sleep(ms) {`), never a call: no call is followed by a
+# parameter list and a body opener. Appended to the rules whose keywords are also everyday method names.
+_NOT_DECL = r"(?![ \t]*\([^()\n]*\)[ \t]*\{)"
+# the same test once the `(` is already consumed
+_NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
+# #9838: a regex literal's closing `/` plus up to three flags: the method after it is the literal's own operation
+_NOT_AFTER_LITERAL = r"(?<!/)(?<!/[dgimsuvy])(?<!/[dgimsuvy]{2})(?<!/[dgimsuvy]{3})"
+# #9840: `.match(` / `.search(` is a regex call on a string unless the receiver is named like a route table or a search
+# index (`router.match(path)`, `this.index.search(query)`): a regex cannot see types, so the receiver's name decides
+_NOT_LOOKUP_RECEIVER = "".join(
+    f"(?<!{w})"
+    for w in (
+        "router", "Router", "route", "Route", "routes", "Routes", "index", "Index", "idx", "matcher", "Matcher",
+        "searcher", "Searcher", "engine", "Engine", "client", "Client", "store", "Store", "api", "db", "fuse", "lunr",
+        "trie", "tree", "collection", "Collection",
+    )
+)  # fmt: skip
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -84,7 +102,13 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            # #9834: also drops a keyword that names a class method (`if(cond) {` directly in a class body)
+            "branch": "outside_literals_js_class_member",
+            "short_circuit": "outside_literals",
+            # #9857: a `/**` or tag inside a string, template text or regex literal is text, not a doc comment
+            "doc": "outside_literals_anchor",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
         # #3361: `super` is a keyword here (a constructor's `super(x)` is not a

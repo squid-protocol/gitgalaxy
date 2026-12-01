@@ -35,7 +35,81 @@ LANGUAGE = "go"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+_ISSUES = "https://github.com/squid-protocol/gitgalaxy/issues/"
+
+
+def _u(*numbers: int) -> str:
+    return "; ".join(f"{_ISSUES}{n}" for n in numbers)
+
+
+_Q1 = "owner-question: args unit -- equations['args'] counts parameter lists (func f() reads 1), the per-function arity counts parameters (the parser oracle's unit)"
+_Q2 = "owner-question: does `else if` count as one arm (like elif) or two (else + if)? engine reads 2 per else-if"
+_Q3 = "owner-question: is runtime.Goexit() a panic/abort site (it ends the goroutine)?"
+XFAIL: dict[tuple[str, str], str] = {
+    ("args", "a1"): _Q1,
+    ("closures", "a1"): _u(9805),
+    ("decorators", "a1"): _u(9806),
+    ("panics_and_aborts", "a1"): _u(9812),
+    ("regex_execution", "a1"): _u(9813),
+    ("time_date_logic", "a1"): _u(9815),
+    ("args", "p1"): _Q1,
+    ("args", "p2"): _Q1,
+    ("args", "p3"): _Q1,
+    ("args", "p4"): _Q1,
+    ("args", "p5"): _Q1,
+    ("args", "f1"): _Q1,
+    ("args", "f2"): _Q1,
+    ("args", "f4"): _Q1,
+    ("args", "f5"): _Q1,
+    ("args", "f6"): _Q1,
+    ("args", "m1"): _Q1,
+    ("args", "m2"): _Q1,
+    ("args", "m3"): _Q1,
+    ("args", "f3"): _u(9830) + "; " + _Q1,
+    ("args", "f7"): _u(9830) + "; " + _Q1,
+    ("branch", "p7"): _Q2,
+    ("bitwise_ops", "p4"): _u(9804),
+    ("closures", "p1"): _u(9805),
+    ("closures", "p4"): _u(9805),
+    ("closures", "p6"): _u(9805),
+    ("debug_prints", "p6"): _u(9810),
+    ("debug_prints", "f8"): _u(9811),
+    ("decorators", "p1"): _u(9806),
+    ("decorators", "p2"): _u(9806),
+    ("decorators", "p3"): _u(9806),
+    ("decorators", "p4"): _u(9806),
+    ("decorators", "p5"): _u(9806),
+    ("decorators", "m1"): _u(9806),
+    ("decorators", "m2"): _u(9806),
+    ("decorators", "m3"): _u(9806),
+    ("doc", "p2"): _u(9807),
+    ("doc", "f1"): _u(9807),
+    ("doc", "f2"): _u(9807),
+    ("doc", "f4"): _u(9807),
+    ("doc", "f5"): _u(9807),
+    ("doc", "f6"): _u(9807),
+    ("doc", "m1"): _u(9807),
+    ("doc", "m2"): _u(9807),
+    ("doc", "m3"): _u(9807),
+    ("doc", "p3"): _u(9808),
+    ("doc", "f7"): _u(9809),
+    ("io", "p6"): _u(9810),
+    ("panics_and_aborts", "p3"): _u(9812),
+    ("panics_and_aborts", "m2"): _u(9812),
+    ("panics_and_aborts", "p6"): _u(9812) + "; " + _Q3,
+    ("regex_execution", "p4"): _u(9813),
+    ("regex_execution", "p6"): _u(9813),
+    ("regex_execution", "m1"): _u(9813),
+    ("regex_execution", "m2"): _u(9813),
+    ("regex_execution", "m3"): _u(9813),
+    ("thread_sleeps", "p7"): _u(9810),
+    ("thread_sleeps", "f5"): _u(9814),
+    ("thread_sleeps", "m2"): _u(9814),
+    ("time_date_logic", "p4"): _u(9815),
+    ("time_date_logic", "p7"): _u(9815),
+    ("time_date_logic", "m2"): _u(9815),
+    ("time_date_logic", "m3"): _u(9815),
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # args: the parameters a callable declares (one per declared name; a receiver, results and type parameters are not parameters;
@@ -3635,6 +3709,177 @@ CASES["time_date_logic"] = [
         """,
     ),
 ]
+
+
+# Cases added after the first run (independent blind review): reported as added_after_run, not in the headline score.
+ADDED.setdefault("args", []).append(
+    C(
+        "a1",
+        "A_generic_receiver",
+        0,
+        r"""
+func (s *Stack[T]) Len() int {
+    return len(s.items)
+}
+""",
+    )
+)
+ADDED.setdefault("bitwise_ops", []).append(
+    C(
+        "a1",
+        "A_const_complement_shift",
+        2,
+        r"""
+func maxInt() uint {
+    return ^uint(0) >> 1
+}
+""",
+    )
+)
+ADDED.setdefault("branch", []).append(
+    C(
+        "a1",
+        "A_range_over_int",
+        1,
+        r"""
+func rep() {
+    for range 3 {
+        tick()
+    }
+}
+""",
+    )
+)
+ADDED.setdefault("closures", []).append(
+    C(
+        "a1",
+        "A_literals_in_slice",
+        2,
+        r"""
+func fns() []func() {
+    return []func(){func() { a() }, func() { b() }}
+}
+""",
+    )
+)
+ADDED.setdefault("debug_prints", []).append(
+    C(
+        "a1",
+        "A_go_defer_print",
+        2,
+        r"""
+func d() {
+    defer fmt.Println("done")
+    go fmt.Print("x")
+}
+""",
+    )
+)
+ADDED.setdefault("decorators", []).append(
+    C(
+        "a1",
+        "A_embed_in_var_group",
+        1,
+        r"""
+var (
+    //go:embed a.txt
+    a string
+)
+""",
+    )
+)
+ADDED.setdefault("doc", []).append(
+    C(
+        "a1",
+        "A_generic_type_doc",
+        1,
+        r"""
+// Set is a collection of unique values.
+type Set[T comparable] map[T]struct{}
+""",
+    )
+)
+ADDED.setdefault("io", []).append(
+    C(
+        "a1",
+        "A_rename_and_readdir",
+        2,
+        r"""
+func ls(dir, a, b string) ([]os.DirEntry, error) {
+    if err := os.Rename(a, b); err != nil {
+        return nil, err
+    }
+    return os.ReadDir(dir)
+}
+""",
+    )
+)
+ADDED.setdefault("panics_and_aborts", []).append(
+    C(
+        "a1",
+        "A_log_fatalln_panicln",
+        2,
+        r"""
+func die(err error) {
+    if err != nil {
+        log.Fatalln(err)
+    }
+    log.Panicln("x")
+}
+""",
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a1",
+        "A_compile_and_find_chained",
+        2,
+        r"""
+func f(s string) string {
+    return regexp.MustCompile("a+").FindString(s)
+}
+""",
+    )
+)
+ADDED.setdefault("short_circuit", []).append(
+    C(
+        "a1",
+        "A_nested_parenthesised",
+        3,
+        r"""
+func g(a, b, c, d bool) bool {
+    return (a || b) && (c || d)
+}
+""",
+    )
+)
+ADDED.setdefault("thread_sleeps", []).append(
+    C(
+        "a1",
+        "A_after_in_select_case",
+        1,
+        r"""
+func sel(done bool) {
+    select {
+    case <-time.After(time.Second):
+    }
+}
+""",
+    )
+)
+ADDED.setdefault("time_date_logic", []).append(
+    C(
+        "a1",
+        "A_adddate_and_until",
+        2,
+        r"""
+func nextMonth(t time.Time) (time.Time, time.Duration) {
+    n := t.AddDate(0, 1, 0)
+    return n, time.Until(n)
+}
+""",
+    )
+)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

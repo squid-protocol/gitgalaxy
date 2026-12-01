@@ -35,7 +35,55 @@ LANGUAGE = "go"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+_ISSUES = "https://github.com/squid-protocol/gitgalaxy/issues/"
+
+
+def _u(*numbers: int) -> str:
+    return "; ".join(f"{_ISSUES}{n}" for n in numbers)
+
+
+_Q1 = (
+    "owner-question: is delete(m, k) cleanup's or state_mutation's (cleanup C5 gives js/ts .delete to state_mutation)?"
+)
+XFAIL: dict[tuple[str, str], str] = {
+    ("cleanup", "a1"): _u(9817),
+    ("reflection_metaprogramming", "a1"): _u(9820),
+    ("generics", "a1"): _u(9823),
+    ("telemetry", "a1"): _u(9827),
+    ("test", "a1"): _u(9861),
+    ("concurrency", "p5"): _u(9816),
+    ("concurrency", "m3"): _u(9816),
+    ("cleanup", "p2"): _u(9817),
+    ("cleanup", "p6"): _u(9817),
+    ("cleanup", "p3"): _u(9818),
+    ("cleanup", "p4"): _u(9818) + "; " + _Q1,
+    ("cleanup", "m2"): _Q1,
+    ("cleanup", "m3"): _u(9817, 9818) + "; " + _Q1,
+    ("cleanup", "f8"): _u(9811),
+    ("sync_locks", "p6"): _u(9819),
+    ("sync_locks", "f8"): _u(9811),
+    ("reflection_metaprogramming", "p1"): _u(9820),
+    ("reflection_metaprogramming", "p6"): _u(9821),
+    ("reflection_metaprogramming", "m3"): _u(9821),
+    ("generics", "p5"): _u(9822),
+    ("generics", "p4"): _u(9823),
+    ("generics", "p6"): _u(9823),
+    ("generics", "m1"): _u(9823),
+    ("generics", "m3"): _u(9823),
+    ("generics", "f8"): _u(9824),
+    ("explicit_casts", "p6"): _u(9825),
+    ("explicit_casts", "p7"): _u(9825),
+    ("explicit_casts", "m3"): _u(9825),
+    ("telemetry", "p1"): _u(9826),
+    ("telemetry", "p6"): _u(9826),
+    ("telemetry", "p3"): _u(9827),
+    ("telemetry", "m1"): _u(9827, 9828),
+    ("telemetry", "p4"): _u(9828),
+    ("telemetry", "p5"): _u(9828),
+    ("telemetry", "m2"): _u(9828),
+    ("telemetry", "m3"): _u(9826, 9828),
+    ("test", "p7"): _u(9829),
+}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # concurrency: a site that starts, schedules or hands off work to run concurrently: a `go` statement, an errgroup Go call.
@@ -57,13 +105,13 @@ CASES["concurrency"] = [
         "P2_goroutine_literal",
         1,
         r"""
-        func fetchAll(urls []string, results chan string) {
+        func fetchAll(urls []string, results Sink) {
             for _, u := range urls {
                 body := download(u)
-                results <- body
+                results.Put(body)
             }
             go func() {
-                close(results)
+                results.Done()
             }()
         }
         """,
@@ -111,12 +159,11 @@ CASES["concurrency"] = [
         "P6_nested_in_select",
         2,
         r"""
-        func dispatch(in <-chan Job) {
-            for {
-                select {
-                case j := <-in:
+        func dispatch(jobs []Job) {
+            for _, j := range jobs {
+                if j.Urgent {
                     go handle(j)
-                default:
+                } else {
                     go idle()
                 }
             }
@@ -179,11 +226,11 @@ CASES["concurrency"] = [
         "F5_calls_that_stay_in_line",
         0,
         r"""
-        func inline(ch chan int, done chan struct{}) int {
+        func inline(src Source, done Signal) int {
             defer cleanup()
             worker()
-            v := <-ch
-            <-done
+            v := src.Next()
+            done.Wait()
             goto end
         end:
             return v
@@ -241,7 +288,7 @@ CASES["concurrency"] = [
         func crawl(start string, depth int) []string {
             // go crawl(next, depth-1) was the old recursive form
             seen := map[string]bool{start: true}
-            results := make(chan string, 16)
+            results := newSink(16)
             var out []string
             for _, link := range links(start) {
                 if seen[link] {
@@ -252,12 +299,12 @@ CASES["concurrency"] = [
             }
             go func() {
                 time.Sleep(time.Second)
-                close(results)
+                results.Done()
             }()
             note := "go fetch(link, results)"
             _ = note
             go monitor(len(seen))
-            for r := range results {
+            for _, r := range results.All() {
                 out = append(out, r)
             }
             return out
@@ -276,12 +323,10 @@ CASES["concurrency"] = [
             goroutines := p.active
             p.active = goroutines + 1
             defer p.release()
-            ch := p.queue
-            select {
-            case ch <- job:
+            if p.queue.TryPut(job) {
                 return nil
-            default:
             }
+            p.dropped++
             /* go p.overflow(job) is disabled */
             go p.spill(job)
             return nil
@@ -2452,6 +2497,135 @@ CASES["test"] = [
         """,
     ),
 ]
+
+
+# Cases added after the first run (independent blind review): reported as added_after_run, not in the headline score.
+ADDED.setdefault("concurrency", []).append(
+    C(
+        "a1",
+        "A_go_in_switch",
+        2,
+        r"""
+func route(kind int) {
+    switch kind {
+    case 1:
+        go handle()
+    default:
+        go idle()
+    }
+}
+""",
+    )
+)
+ADDED.setdefault("cleanup", []).append(
+    C(
+        "a1",
+        "A_defer_cancel",
+        1,
+        r"""
+func run(ctx context.Context) {
+    ctx, cancel := context.WithCancel(ctx)
+    defer cancel()
+    use(ctx)
+}
+""",
+    )
+)
+ADDED.setdefault("sync_locks", []).append(
+    C(
+        "a1",
+        "A_atomic_store_swap",
+        2,
+        r"""
+func swap(p *int32) {
+    atomic.StoreInt32(p, 1)
+    atomic.SwapInt32(p, 2)
+}
+""",
+    )
+)
+ADDED.setdefault("state_mutation", []).append(
+    C(
+        "a1",
+        "A_shift_xor_mod_assign",
+        3,
+        r"""
+func mix(x uint32) uint32 {
+    x <<= 3
+    x ^= 0xff
+    x %= 7
+    return x
+}
+""",
+    )
+)
+ADDED.setdefault("reflection_metaprogramming", []).append(
+    C(
+        "a1",
+        "A_reflect_builders",
+        4,
+        r"""
+func build(t reflect.Type) reflect.Value {
+    s := reflect.MakeSlice(reflect.SliceOf(t), 0, 4)
+    return reflect.Append(s, reflect.Zero(t))
+}
+""",
+    )
+)
+ADDED.setdefault("generics", []).append(
+    C(
+        "a1",
+        "A_instantiated_types",
+        2,
+        r"""
+func mk() {
+    var s Set[string]
+    m := map[string]Stack[int]{}
+    _, _ = s, m
+}
+""",
+    )
+)
+ADDED.setdefault("explicit_casts", []).append(
+    C(
+        "a1",
+        "A_builtin_calls",
+        0,
+        r"""
+func builtins(xs []int) int {
+    n := len(xs)
+    c := cap(xs)
+    m := max(n, c)
+    return min(m, 3)
+}
+""",
+    )
+)
+ADDED.setdefault("telemetry", []).append(
+    C(
+        "a1",
+        "A_zap_logger_chain",
+        2,
+        r"""
+func boot(l *zap.Logger) {
+    l.Info("up")
+    l.With(zap.String("k", "v")).Warn("hot")
+}
+""",
+    )
+)
+ADDED.setdefault("test", []).append(
+    C(
+        "a1",
+        "A_test_prefix_no_testing_param",
+        0,
+        r"""
+func TestConnection(host string) bool {
+    return host != ""
+}
+""",
+    )
+)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

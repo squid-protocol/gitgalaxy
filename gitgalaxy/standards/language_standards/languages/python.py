@@ -32,6 +32,16 @@ from .._shared_patterns import (
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
 
+# #9587: `print(x, file=fh)` addresses a file/writer, not the console. The lookahead walks the call's depth-0
+# arguments (comma-split; brackets matched to depth 3, strings atomic, possessive so each argument has one parse:
+# linear) and refuses a `file=<target>` keyword. `file=sys.stdout/stderr/None` is still the console.
+_PR_G1 = r"[(\[{][^()\[\]{}]*+[)\]}]"
+_PR_G2 = r"[(\[{](?:[^()\[\]{}]|" + _PR_G1 + r")*+[)\]}]"
+_PR_G3 = r"[(\[{](?:[^()\[\]{}]|" + _PR_G2 + r")*+[)\]}]"
+_PR_ARG = r"(?:[^()\[\]{},\"']|\"[^\"\n]*+\"|'[^'\n]*+'|" + _PR_G3 + r")*+"
+_PR_FILE_KW = r"(?:" + _PR_ARG + r",)*\s*file\s*=(?!=)(?!\s*(?:sys\.(?:__)?std(?:out|err)(?:__)?|None)\b)"
+_DEBUG_PRINTS = r"\bprint\s*\((?!" + _PR_FILE_KW + r")|\binput\s*\("
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -522,7 +532,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:LOG|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(print|input)\s*\("),
+        "debug_prints": re.compile(_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)

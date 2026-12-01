@@ -20,6 +20,7 @@ if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _timing import assert_cpu_below  # noqa: E402
 
 # ==============================================================================
 # PYTHON: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #606)
@@ -774,6 +775,47 @@ def test_python_time_date_logic_matches_clocks(code):
 )
 def test_python_time_date_logic_ignores_non_clock_names(code):
     assert not PY_RULES["time_date_logic"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "print(x, file=fh)",
+        "print(x, file = fh)",
+        "print(x, end='', file=out)",
+        "print(\n    row,\n    file=fh,\n)",
+        "print(g(a, b), [1, 2], {'k': 1}, file=self.log)",
+        "print('a, b', file=f)",
+    ],
+)
+def test_python_debug_prints_skips_file_addressed_print_9587(code):
+    """#9587: print(..., file=<writer>) writes to a file, not the console."""
+    assert not PY_RULES["debug_prints"].search(code), code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "print(x)",
+        "print(x, file=sys.stderr)",
+        "print(x, file=sys.stdout)",
+        "print(x, file=None)",
+        "print(f(file=1))",
+        "print(file == y)",
+        "print(file)",
+        "print('x, file=fh')",
+        "print(x, end='')",
+    ],
+)
+def test_python_debug_prints_still_counts_console_prints_9587(code):
+    assert PY_RULES["debug_prints"].search(code), code
+
+
+def test_python_debug_prints_file_lookahead_is_linear_9587():
+    rule = PY_RULES["debug_prints"]
+    # Each payload would be exponential/quadratic-heavy if the argument walk were ambiguous.
+    for payload in ("print(" + "(," * 20000, "print(" + "a," * 50000 + "x", "print(" + "(" * 5000, "print(a, " * 3000):
+        assert_cpu_below(lambda p=payload: rule.search(p), 1.0, what="debug_prints lookahead")
 
 
 @pytest.mark.parametrize("decorator", ["@staticmethod", "@classmethod", "@property"])

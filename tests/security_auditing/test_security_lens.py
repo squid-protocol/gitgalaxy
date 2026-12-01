@@ -981,7 +981,7 @@ _LONG_LINE_TRIGGERS = {
     "db_hooks": "cursor.execute(q)",
     "self_propagation": "shutil.copy(__file__, d)",
     "shadow_imports": 'import "payload.png"',
-    "bitwise_ops": "k = a ^ b c ^ d",
+    "bitwise_ops": "k = a ^ b ^ c",
     "unicode_steganography": "︀︁︂︃",
 }
 _LONG_LINE_NEAR_MISSES = {

@@ -57,15 +57,23 @@ BITWISE_FIRES = [
     "s[i] ^= 0x5c; s[j] ^= 0x36; s[k] ^= 1; ",
     "s[i] ^ 0x5c; s[j] ^ 7; s[k] ^ n; ",
 ]
-# Engine gap, not fixed in this probe slice: the first alternative repeats `\w+ ^ \w+ ` pairs with no `^` between
-# pairs, so a real chain `h = a ^ b ^ c ^ d` reads 0 (only pair-adjacent `a ^ b c ^ d` matches).
-BITWISE_CHAIN_GAP = ["h = a ^ b ^ c\n", "x = k ^ s ^ t ^ u\n"]
+# #9526: real chains `h = a ^ b ^ c ^ d` (two or more carets after an assignment) fire.
+BITWISE_CHAIN_GAP = [
+    "h = a ^ b ^ c\n",
+    "x = k ^ s ^ t ^ u\n",
+    "h=a^b^c\n",
+    "h\t=\ta\t^\tb\t^\tc\n",
+    "h = a ^ 0xff ^ 7\n",
+    "h = " + " ^ ".join(f"v{i}" for i in range(21)) + "\n",
+]
 BITWISE_QUIET = [
     "h = a ^ b\n",
     "y = a + b + c\n",
     "if (a ^ b) { go(); }\n",
     "s[i] ^= 0x5c;\n",
     "// plain text with ^ carets\n",
+    "a ^ b ^ c\n",
+    "y = a & b & c\n",
 ]
 
 
@@ -103,11 +111,8 @@ def test_bitwise_chains_fire(text):
     assert _bitwise(text) >= 1, text
 
 
-@pytest.mark.xfail(
-    strict=True, reason="#4108: the XOR-chain alternative cannot match a real chain (see BITWISE_CHAIN_GAP)"
-)
 @pytest.mark.parametrize("text", BITWISE_CHAIN_GAP)
-def test_bitwise_xor_chain_gap(text):
+def test_bitwise_xor_chain(text):
     assert _bitwise(text) >= 1, text
 
 

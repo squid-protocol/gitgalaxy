@@ -102,6 +102,9 @@ LANGS = (
     "fortran",
     "matlab",
     "scheme",
+    "crystal",
+    "fsharp",
+    "embedded_python",
 )
 
 # Languages measured here for Level-1 call extraction that are not in tree_sitter_accuracy_audit.NODE_MAPS.
@@ -182,6 +185,7 @@ CALL_NODE_TYPES = frozenset(
         "ambiguous_function_call_expression",  # perl `print "x"`, `save $x`
         "func1op_call_expression",  # perl unary built-ins: `shift`, `defined $x`
         "apply",  # haskell `f x y` (curried: the outer applies share the leftmost callee)
+        "application_expression",  # f# `f x y`, `Foo(1)` (pipes are `infix_expression`, f# only)
         "infix",  # haskell `f $ x` (any other operator is no call)
         "FnCallArguments",  # zig: the callee is the sibling before the argument list
         "argument_part",  # dart: the argument list of `f(x)`, `a.f(x)`, `a?.f(x)`, `a..f(x)`
@@ -433,9 +437,41 @@ def _ps_tcl_callee(node: Any) -> str | None:
     return None
 
 
+def _fs_name(node: Any) -> str | None:
+    """The name an F# applied expression ends in: `f`, `List.map`, `obj.M<int>`, `a.B().C`.
+
+    A curried inner application, a parenthesised expression, a lambda, an index or an operator
+    section names nothing here (an inner application is visited on its own).
+    """
+    if node.type == "typed_expression" and node.named_children:  # `List<int>()`, `f<int> x`
+        node = node.named_children[0]
+    if node.type == "dot_expression":  # `a.B().C(1)`: the member after the last dot
+        node = node.child_by_field_name("field") or node
+    if node.type != "long_identifier_or_op" or not node.named_children:
+        return None
+    inner = node.named_children[0]
+    if inner.type == "long_identifier":
+        inner = inner.named_children[-1]
+    return inner.text.decode("utf-8", "replace") if inner.type == "identifier" else None
+
+
+def _fs_callee(node: Any) -> str | None:
+    """F# calls: the head of an application, and the applied side of `|>` / `<|`."""
+    if node.type == "application_expression":
+        return _fs_name(node.named_children[0]) if node.named_children else None
+    op = next((c for c in node.named_children if c.type == "infix_op"), None)
+    if op is None or len(node.named_children) < 3:
+        return None
+    if op.text.endswith(b"|>"):  # `x |> f`, `x ||> f`
+        return _fs_name(node.named_children[-1])
+    return _fs_name(node.named_children[0]) if op.text.startswith(b"<|") else None
+
+
 def _callee(node: Any) -> str | None:
     if node.type in ("command", "invokation_expression"):
         return _ps_tcl_callee(node)
+    if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
+        return _fs_callee(node)
     if node.type in ("apply", "infix"):
         return _hs_callee(node)
     if node.type == "func1op_call_expression":  # perl `shift`, `defined $x`: the built-in is the first token
@@ -553,6 +589,13 @@ def _bodies_of(node: Any) -> list[Any]:
 
 def _func_name_for_lang(node: Any, lang: str, audit: Any) -> str | None:
     """Function name for `node` under `lang`, handling languages whose grammar nests the name."""
+    if lang == "fsharp":
+        # C8: a value binding and an argument-less property are no units; their calls stay outside.
+        kinds = {c.type for c in node.named_children}
+        if node.type == "function_or_value_defn" and "function_declaration_left" not in kinds:
+            return None
+        if node.type == "method_or_prop_defn" and node.child_by_field_name("args") is None:
+            return None
     if lang == "ada" and node.type == "subprogram_body":
         spec = next(
             (c for c in node.named_children if c.type in ("procedure_specification", "function_specification")),
@@ -672,7 +715,11 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 if lang == "groovy":
                     stack.extend((child, owners) for child in reversed(node.named_children[1:]))
                     continue
-        elif (node.type in CALL_NODE_TYPES or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)) and owners:
+        elif (
+            node.type in CALL_NODE_TYPES
+            or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)
+            or (lang == "fsharp" and node.type == "infix_expression")  # pipes; other grammars' infix is no call
+        ) and owners:
             if lang == "fortran" and node.type != "subroutine_call":
                 pass
             else:

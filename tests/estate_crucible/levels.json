@@ -54,7 +54,7 @@
         "translate": {"engine": "d4598ae21", "programs": 7, "whole": 3, "holes": 4, "refused": 0, "detail": "whole: AIXAESD 16/16, AIXAESU 13/13, AIXAKS2 30/30. Holes: AIXACIC 9/11 (CICS READ RBA, READ RRN not modelled), AIXAKSD 42/43 (the alternate-key START), AIXARRD 8/12 and AIXARRS 11/20 (ORGANIZATION RELATIVE file verbs, START KEY NOT, DELETE). Translate only, onto the generated h2 project: nothing run or proven"},
         "source": "gitgalaxy#7065"
       },
-      "members_at_pin": {"cobol": 7, "jcl": 5},
+      "members_at_pin": {"cobol": 16, "jcl": 6},
       "constructs": [
         {"name": "KSDS alternate key WITH DUPLICATES, START / READ NEXT", "horrors": ["H-0076"]},
         {"name": "RRDS with a RELATIVE KEY outside the record", "horrors": ["H-0077"]},
@@ -67,8 +67,15 @@
         {"name": "ESDS opened I-O and rewritten in place", "horrors": ["H-0107"]},
         {"name": "KSDS with a unique and a duplicate alternate key", "horrors": ["H-0108"]},
         {"name": "RBA / RRN access (CICS RIDFLD)", "horrors": ["H-0109"]},
-        {"name": "alternate-index upgrade-set behaviour", "horrors": []},
-        {"name": "LINEAR and ZFS clusters", "horrors": ["H-0110"]}
+        {"name": "alternate-index upgrade-set behaviour", "horrors": ["H-0133"]},
+        {"name": "LINEAR and ZFS clusters", "horrors": ["H-0110"]},
+        {"name": "open-time file status 05 / 35 / 39", "horrors": ["H-0129"]},
+        {"name": "file status 14 / 34 / 38", "horrors": ["H-0130"]},
+        {"name": "sequential KSDS file status 43, and 22 on REWRITE", "horrors": ["H-0131"]},
+        {"name": "logic-error file status 41 / 42 / 46 / 47 / 48 / 49", "horrors": ["H-0132"]},
+        {"name": "variable-length records: file status 44 / 04", "horrors": ["H-0134"]},
+        {"name": "REWRITE with a changed record length: file status 44 (ESDS), 00 (KSDS)", "horrors": ["H-0135", "H-0136"]},
+        {"name": "z/OS UNIX byte-stream OPEN I-O / REWRITE: file status 37 / 49", "horrors": ["H-0137", "H-0138"]}
       ]
     },
     {
@@ -82,10 +89,10 @@
         "engine": "d00f3016d",
         "key": "v0.8.0",
         "scan": {"horrors": 13, "pass": 13, "fail": [], "why": "every MQSA horror (H-0086..H-0093, H-0100, H-0101, H-0114..H-0116) passes"},
-        "translate": {"engine": "d00f3016d", "programs": 8, "whole": 0, "holes": 8, "refused": 0, "detail": "no program whole; every one has its MQI calls as holes (batch MQ: MQCONN / MQCONNX / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCMIT / MQINQ / MQSET / MQCLOSE / MQDISC outside CICS, register W5 / W6, not modelled): MQSACNX 13/17, MQSADYN 17/22, MQSAGET 25/32, MQSAINQ 13/18, MQSAPUT 24/31, MQSAREP 9/12, MQSASET 13/18, MQSATRG 20/25. Translate only, bare stub: nothing run or proven. members_at_pin counts the 6 copybooks beside the 8 programs"},
+        "translate": {"engine": "d00f3016d", "programs": 8, "whole": 0, "holes": 8, "refused": 0, "detail": "no program whole; every one has its MQI calls as holes (batch MQ: MQCONN / MQCONNX / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCMIT / MQINQ / MQSET / MQCLOSE / MQDISC outside CICS, register W5 / W6, not modelled): MQSACNX 13/17, MQSADYN 17/22, MQSAGET 25/32, MQSAINQ 13/18, MQSAPUT 24/31, MQSAREP 9/12, MQSASET 13/18, MQSATRG 20/25. Translate only, bare stub: nothing run or proven. The 14 COBOL members counted at that run were the 8 programs and 6 copybooks"},
         "source": "gitgalaxy#7065"
       },
-      "members_at_pin": {"cobol": 14, "jcl": 1},
+      "members_at_pin": {"cobol": 31, "jcl": 2},
       "constructs": [
         {"name": "MQPUT1", "horrors": ["H-0086"]},
         {"name": "MQGET with a wait interval in a loop", "horrors": ["H-0087"]},
@@ -97,10 +104,19 @@
         {"name": "MQSET", "horrors": ["H-0093"]},
         {"name": "MQI verbs called through a data item", "horrors": ["H-0100"]},
         {"name": "a trigger monitor program", "horrors": ["H-0101"]},
-        {"name": "RRS stubs (CSQBRSTB, CSQBSTUB link-edit)", "horrors": []},
+        {"name": "RRS stubs (CSQBRSTB, CSQBSTUB link-edit)", "horrors": ["H-0111"]},
         {"name": "IMS and CICS-MQ bridge programs", "horrors": ["H-0114", "H-0115", "H-0116"]},
-        {"name": "an MQ-only back-out fixture", "horrors": []},
-        {"name": "trigger monitor start-up (MQTMC2)", "horrors": []}
+        {"name": "an MQ-only back-out fixture", "horrors": ["H-0113"]},
+        {"name": "trigger monitor start-up (MQTMC2)", "horrors": ["H-0112"]},
+        {"name": "MQSUB with a managed queue", "horrors": ["H-0139"]},
+        {"name": "message handle and properties", "horrors": ["H-0140"]},
+        {"name": "a dead-letter header (MQDLH)", "horrors": ["H-0141"]},
+        {"name": "MQCB / MQCTL callback consumer", "horrors": ["H-0142"]},
+        {"name": "MQSUBRQ subscription request", "horrors": ["H-0143"]},
+        {"name": "a message handle on MQGET", "horrors": ["H-0144"]},
+        {"name": "MQSTAT (no IBM page read confirms it on z/OS)", "horrors": []},
+        {"name": "a message handle on MQPUT (MQPMO, z/OS support not yet checked)", "horrors": []},
+        {"name": "the MQCB callback routine itself", "horrors": []}
       ]
     },
     {

@@ -143,7 +143,7 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 |---|---|
 | fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
 | scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
-| embedded_python | `from . import name` resolves to the package's `__init__.py`, not `name.py` (the capture is narrower than python's) |
+| embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
 | sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
 | crystal | a glob `require` draws no edge |
 | css | Sass `@use` / `@forward` are not captured; partials are not resolved |

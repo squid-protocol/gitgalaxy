@@ -23,6 +23,7 @@ dry run (dryrun.py) runs the det translator against a synthetic stub, keeping on
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib.util
 import json
 import os
@@ -34,11 +35,12 @@ from typing import Any
 EXIT_USAGE, EXIT_INVALID_REPORT = 2, 3
 
 
+@functools.cache  # read once: every report of one run carries one version even while the metadata is being rewritten
 def tool_version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
     try:
-        return version("gitgalaxy")
+        return version("gitgalaxy") or "unknown"  # None: metadata found without a Version
     except PackageNotFoundError:
         return "unknown"
 

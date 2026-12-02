@@ -19,6 +19,7 @@ Unknown gap text falls to category `other` with no text at all. The schema is do
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import hmac
 import importlib.metadata
@@ -239,9 +240,10 @@ def repro(cat: str, sig: str) -> str | None:
 
 
 # ---- the two reports ----------------------------------------------------------------------------------------------
+@functools.cache  # read once: two reports of one run carry one version even while the metadata is being rewritten
 def engine_version() -> str:
     try:
-        return importlib.metadata.version("gitgalaxy")
+        return importlib.metadata.version("gitgalaxy") or "unknown"  # None: metadata found without a Version
     except importlib.metadata.PackageNotFoundError:
         return "unknown"
 

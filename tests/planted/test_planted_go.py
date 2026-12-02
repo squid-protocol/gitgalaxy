@@ -42,26 +42,12 @@ def _u(*numbers: int) -> str:
     return "; ".join(f"{_ISSUES}{n}" for n in numbers)
 
 
-_Q1 = "owner-question: args unit -- equations['args'] counts parameter lists (func f() reads 1), the per-function arity counts parameters (the parser oracle's unit)"
 # Owner ruling (`else if` counts two: the construct and its arm): P7 expected 4 (one per else-if), the engine's 6 is right.
 _Q3 = "owner-question: is runtime.Goexit() a panic/abort site (it ends the goroutine)?"
 XFAIL: dict[tuple[str, str], str] = {
-    ("args", "a1"): _Q1,
-    ("args", "p1"): _Q1,
-    ("args", "p2"): _Q1,
-    ("args", "p3"): _Q1,
-    ("args", "p4"): _Q1,
-    ("args", "p5"): _Q1,
-    ("args", "f1"): _Q1,
-    ("args", "f2"): _Q1,
-    ("args", "f4"): _Q1,
-    ("args", "f5"): _Q1,
-    ("args", "f6"): _Q1,
-    ("args", "m1"): _Q1,
-    ("args", "m2"): _Q1,
-    ("args", "m3"): _Q1,
-    ("args", "f3"): _u(9830) + "; " + _Q1,
-    ("args", "f7"): _u(9830) + "; " + _Q1,
+    ("args", "p5"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
+    ("args", "m1"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
+    ("args", "m2"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     ("panics_and_aborts", "p6"): _Q3,
 }
 

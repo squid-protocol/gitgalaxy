@@ -38,78 +38,7 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
 XFAIL: dict[tuple[str, str], str] = {
-    (
-        "args",
-        "p1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p2",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p3",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p4",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p5",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p7",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p10_oq",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f2",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f4",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f5",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f6",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f7",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "m1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "m2",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "m3",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9784; owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f8",
-    ): "owner-question (#9786, the method-reference arm, is fixed): args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
+    ("args", "p9_oq"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     ("closures", "p9_oq"): "owner-question: does a method reference (String::length) open an anonymous callable?",
     ("closures", "p10_oq"): "owner-question: does an anonymous inner class count as an inline callback?",
     (
@@ -137,10 +66,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "time_date_logic",
         "p8_oq",
     ): "owner-question: in LocalDate.now().plusDays(3).format(f), is it one site (the clock read) or one per chained arithmetic/format call?",
-    (
-        "args",
-        "r1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

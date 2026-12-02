@@ -126,30 +126,30 @@
    "branch": {
     "corpus": "language-crucible v1.9.0",
     "functions": 8816,
-    "n_family": 3033,
+    "n_family": 2996,
     "n_oracle": 2905,
     "pinned": true,
-    "precision": 0.958,
+    "precision": 0.97,
     "recall": 1.0,
     "status": "ok"
    },
    "debug_prints": {
     "corpus": "language-crucible v1.9.0",
     "functions": 8816,
-    "n_family": 280,
+    "n_family": 278,
     "n_oracle": 278,
     "pinned": true,
-    "precision": 0.993,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 8816,
-    "n_family": 793,
+    "n_family": 720,
     "n_oracle": 712,
     "pinned": true,
-    "precision": 0.898,
+    "precision": 0.989,
     "recall": 1.0,
     "status": "ok"
    }
@@ -442,10 +442,10 @@
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
-    "n_family": 117,
+    "n_family": 116,
     "n_oracle": 118,
     "pinned": true,
-    "precision": 0.991,
+    "precision": 1.0,
     "recall": 0.983,
     "status": "ok"
    },
@@ -472,11 +472,11 @@
    "doc": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
-    "n_family": 750,
+    "n_family": 703,
     "n_oracle": 719,
     "pinned": true,
-    "precision": 0.908,
-    "recall": 0.947,
+    "precision": 0.964,
+    "recall": 0.943,
     "status": "ok"
    },
    "io": {
@@ -492,11 +492,11 @@
    "panics_and_aborts": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
-    "n_family": 94,
+    "n_family": 96,
     "n_oracle": 96,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.979,
+    "recall": 1.0,
     "status": "ok"
    },
    "regex_execution": {
@@ -616,21 +616,21 @@
    "branch": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
-    "n_family": 220,
+    "n_family": 218,
     "n_oracle": 218,
     "pinned": true,
-    "precision": 0.991,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
    "closures": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
-    "n_family": 28,
+    "n_family": 29,
     "n_oracle": 29,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.966,
+    "recall": 1.0,
     "status": "ok"
    },
    "debug_prints": {
@@ -646,11 +646,11 @@
    "decorators": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
-    "n_family": 464,
-    "n_oracle": 474,
+    "n_family": 512,
+    "n_oracle": 504,
     "pinned": true,
-    "precision": 0.976,
-    "recall": 0.956,
+    "precision": 0.984,
+    "recall": 1.0,
     "status": "ok"
    },
    "doc": {
@@ -686,12 +686,12 @@
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
-    "n_family": 0,
-    "n_oracle": 0,
+    "n_family": 1,
+    "n_oracle": 1,
     "pinned": true,
-    "precision": null,
-    "recall": null,
-    "status": "no-instances"
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
@@ -1328,10 +1328,10 @@
    "bitwise_ops": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 69,
+    "n_family": 66,
     "n_oracle": 75,
     "pinned": true,
-    "precision": 0.913,
+    "precision": 0.955,
     "recall": 0.84,
     "status": "ok"
    },
@@ -1348,11 +1348,11 @@
    "cleanup": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 342,
+    "n_family": 343,
     "n_oracle": 370,
     "pinned": true,
     "precision": 0.994,
-    "recall": 0.919,
+    "recall": 0.922,
     "status": "ok"
    },
    "closures": {
@@ -1368,20 +1368,20 @@
    "comprehensions": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 170,
+    "n_family": 169,
     "n_oracle": 198,
     "pinned": true,
     "precision": 0.982,
-    "recall": 0.843,
+    "recall": 0.838,
     "status": "ok"
    },
    "concurrency": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 449,
+    "n_family": 448,
     "n_oracle": 444,
     "pinned": true,
-    "precision": 0.989,
+    "precision": 0.991,
     "recall": 1.0,
     "status": "ok"
    },
@@ -1458,10 +1458,10 @@
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 76,
+    "n_family": 75,
     "n_oracle": 72,
     "pinned": true,
-    "precision": 0.829,
+    "precision": 0.84,
     "recall": 0.875,
     "status": "ok"
    },
@@ -1548,11 +1548,11 @@
    "time_date_logic": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 39,
-    "n_oracle": 41,
+    "n_family": 45,
+    "n_oracle": 47,
     "pinned": true,
-    "precision": 0.974,
-    "recall": 0.927,
+    "precision": 0.978,
+    "recall": 0.936,
     "status": "ok"
    }
   },
@@ -25471,38 +25471,38 @@
     "added_after_run": 1,
     "case_set_sha256": "ebcbcfe591a432e1b70a15ddbbff1a7aee0cfe0f784c7281de2082ae862398ac",
     "classes": {
-     "F1_line_comment": "fail",
-     "F2_block_comment": "fail",
-     "F3_string": "fail",
-     "F4_call_arguments": "fail",
-     "F5_near_miss": "fail",
-     "F6_other_declarations": "fail",
-     "F7_raw_string": "fail",
+     "F1_line_comment": "pass",
+     "F2_block_comment": "pass",
+     "F3_string": "pass",
+     "F4_call_arguments": "pass",
+     "F5_near_miss": "pass",
+     "F6_other_declarations": "pass",
+     "F7_raw_string": "pass",
      "M_mixed": "fail",
-     "P1_minimal": "fail",
-     "P2_grouped_names": "fail",
-     "P3_variadic": "fail",
-     "P4_method_multiline": "fail",
+     "P1_minimal": "pass",
+     "P2_grouped_names": "pass",
+     "P3_variadic": "pass",
+     "P4_method_multiline": "pass",
      "P5_repeated": "fail",
      "P6_generic": "pass"
     },
-    "extra": 13,
-    "hits": 13,
+    "extra": 0,
+    "hits": 27,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.5,
+    "precision": 1.0,
     "precision_ci": [
-     0.321,
-     0.679
+     0.875,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.406,
+    "recall": 0.844,
     "recall_ci": [
-     0.255,
-     0.577
+     0.682,
+     0.931
     ],
-    "score": 0.406,
+    "score": 0.844,
     "side": "R"
    },
    "bitwise_ops": {
@@ -26337,43 +26337,43 @@
     "added_after_run": 1,
     "case_set_sha256": "e40281ce338433f707a35942cd29f1cebf30abb3c0de1651f4212d081551ab1b",
     "classes": {
-     "F1_call_site": "fail",
-     "F2_line_comment": "fail",
-     "F3_string": "fail",
-     "F4_block_comment": "fail",
-     "F5_near_miss_nonparam_parens": "fail",
-     "F6_declarations": "fail",
-     "F7_annotation_args_javadoc": "fail",
-     "F8_ctor_and_method_ref": "fail",
-     "M_mixed": "fail",
-     "P10_record_components": "fail",
-     "P1_minimal": "fail",
-     "P2_idiomatic": "fail",
-     "P3_ctor_varargs": "fail",
-     "P4_layout_multiline": "fail",
-     "P5_repeated": "fail",
+     "F1_call_site": "pass",
+     "F2_line_comment": "pass",
+     "F3_string": "pass",
+     "F4_block_comment": "pass",
+     "F5_near_miss_nonparam_parens": "pass",
+     "F6_declarations": "pass",
+     "F7_annotation_args_javadoc": "pass",
+     "F8_ctor_and_method_ref": "pass",
+     "M_mixed": "pass",
+     "P10_record_components": "pass",
+     "P1_minimal": "pass",
+     "P2_idiomatic": "pass",
+     "P3_ctor_varargs": "pass",
+     "P4_layout_multiline": "pass",
+     "P5_repeated": "pass",
      "P6_interface_abstract": "pass",
-     "P7_generic_main": "fail",
+     "P7_generic_main": "pass",
      "P8_nested_class": "pass",
-     "P9_lambda_params": "pass"
+     "P9_lambda_params": "fail"
     },
-    "extra": 12,
-    "hits": 32,
+    "extra": 0,
+    "hits": 49,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 10,
-    "precision": 0.727,
+    "precision": 1.0,
     "precision_ci": [
-     0.582,
-     0.837
+     0.927,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.627,
+    "recall": 0.961,
     "recall_ci": [
-     0.49,
-     0.747
+     0.868,
+     0.989
     ],
-    "score": 0.627,
+    "score": 0.961,
     "side": "R"
    },
    "bitwise_ops": {
@@ -27307,40 +27307,40 @@
     "added_after_run": 1,
     "case_set_sha256": "41ffe687ed949533962775400ec78a341731c8cedb4280e2f706c6a4840a9cb7",
     "classes": {
-     "F1_line_comment": "fail",
-     "F2_block_comment": "fail",
-     "F3_string": "fail",
-     "F4_calls_and_identifiers": "fail",
-     "F5_near_miss": "fail",
-     "F6_other_family": "fail",
-     "F7_template_and_regex": "fail",
-     "F8_shadowing": "fail",
-     "F9_line_splice": "fail",
+     "F1_line_comment": "pass",
+     "F2_block_comment": "pass",
+     "F3_string": "pass",
+     "F4_calls_and_identifiers": "pass",
+     "F5_near_miss": "pass",
+     "F6_other_family": "pass",
+     "F7_template_and_regex": "pass",
+     "F8_shadowing": "pass",
+     "F9_line_splice": "pass",
      "M_mixed": "fail",
-     "P1_minimal": "fail",
+     "P1_minimal": "pass",
      "P2_idiomatic": "fail",
-     "P3_bare_arrow": "fail",
-     "P4_layout": "fail",
+     "P3_bare_arrow": "pass",
+     "P4_layout": "pass",
      "P5_repeated": "pass",
-     "P6_class_members": "fail"
+     "P6_class_members": "pass"
     },
-    "extra": 16,
-    "hits": 25,
+    "extra": 0,
+    "hits": 37,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.61,
+    "precision": 1.0,
     "precision_ci": [
-     0.457,
-     0.743
+     0.906,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.595,
+    "recall": 0.881,
     "recall_ci": [
-     0.445,
-     0.73
+     0.75,
+     0.948
     ],
-    "score": 0.595,
+    "score": 0.881,
     "side": "R"
    },
    "bitwise_ops": {

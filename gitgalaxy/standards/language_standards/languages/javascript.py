@@ -32,7 +32,8 @@ from .._shared_patterns import (
 _NOT_DECL = r"(?![ \t]*\([^()\n]*\)[ \t]*\{)"
 # the same test once the `(` is already consumed
 _NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
-# #9838: a regex literal's closing `/` plus up to three flags: the method after it is the literal's own operation
+# #9838: a regex literal's closing `/` plus up to three flags: a `.replace(` / `.split(` / `.match(` after it is not a
+# second site (`.test(` / `.exec(` are the other way round, #9915: the call is the site and the literal arm yields)
 _NOT_AFTER_LITERAL = r"(?<!/)(?<!/[dgimsuvy])(?<!/[dgimsuvy]{2})(?<!/[dgimsuvy]{3})"
 # #9840: `.match(` / `.search(` is a regex call on a string unless the receiver is named like a route table or a search
 # index (`router.match(path)`, `this.index.search(query)`): a regex cannot see types, so the receiver's name decides
@@ -637,14 +638,16 @@ DEFINITION: dict[str, Any] = {
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.
         "regex_execution": re.compile(
-            # #9839: `RegExp(p)` without `new` constructs the same regex. #9838: a method on a regex LITERAL is that
-            # literal's one site (the literal arm below counts it). #9840: `.match(` / `.search(` do not count on a
+            # #9839: `RegExp(p)` without `new` constructs the same regex. #9838 / #9915: a tested literal is one site.
+            # `.test(` / `.exec(` count wherever the literal sits (line start, `=>`, `)`, `yield`: positions the literal
+            # arm does not accept), so the literal arm skips a literal they follow. #9840: `.match(` / `.search(` do not count on a
             # route-table or search-index receiver (`router.match(path)`, `index.search(q)`).
             r"\bnew\s+RegExp\b|(?<![\w$.])RegExp[ \t]*\("
-            r"|(?<!child_process)" + _NOT_AFTER_LITERAL + r"\.(?:matchAll|replace|replaceAll|split|exec|test)\s*\("
+            r"|(?<!child_process)\.(?:exec|test)\s*\("
+            r"|" + _NOT_AFTER_LITERAL + r"\.(?:matchAll|replace|replaceAll|split)\s*\("
             r"|" + _NOT_AFTER_LITERAL + _NOT_LOOKUP_RECEIVER + r"\.(?:match|search)[ \t]*\("
             r"|(?:[(,=:!&|?\[{]|\breturn)[ \t]*/(?![/*])"
-            r"(?:[^/\n\\\[]|\\.|\[(?:[^\]\n\\]|\\.)*\])+/[dgimsuvy]*(?=[ \t]*(?:[.),;\]}]|$))",
+            r"(?:[^/\n\\\[]|\\.|\[(?:[^\]\n\\]|\\.)*\])+/[dgimsuvy]*(?!\s*\.(?:exec|test)\s*\()(?=[ \t]*(?:[.),;\]}]|$))",
             re.MULTILINE,
         ),
         "time_date_logic": re.compile(

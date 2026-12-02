@@ -2,7 +2,8 @@
 """SOP-004 planted-construct runner (docs/agents/planted-test-protocol.md).
 
 Runs a case set through the real pipeline, `Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams()` then
-`StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice()`, and reads `equations[family]` (never `rule.search()` alone).
+`StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice()`, and reads `equations[family]` (never `rule.search()` alone),
+except `args`, which is the sum of the function-level arities `functions[].args` (see `FAMILY_COUNTERS`).
 
 A case module (tests/planted/test_planted_<lang>.py) exposes `LANGUAGE`, `CASES`, `ADDED` and `XFAIL`:
   CASES = {family: [(id, class, k, code), ...]}   the blind set; the headline score is computed on it only
@@ -24,6 +25,7 @@ import importlib.util
 import json
 import math
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -45,8 +47,20 @@ _PRISM: Prism | None = None
 _EXTRACTORS: dict[str, StructuralExtractor] = {}
 
 
+def _args_from_functions(res: dict[str, Any]) -> int:
+    """Sum of the declared-parameter counts of the snippet's functions (`functions[].args`, the arity the parser oracle uses)."""
+    return sum(int(f.get("args") or 0) for f in res.get("functions") or [])
+
+
+# Families whose count is not `equations[family]`. `args` is the engine's per-parameter-LIST hit count in
+# `equations`, but the contract (and the parser oracle) count declared PARAMETERS: the function-level arity.
+# Owner ruling 2026-12-01: score it from that surface, as a runner change; the engine's `args` rule is not touched.
+FAMILY_COUNTERS: dict[str, Callable[[dict[str, Any]], int]] = {"args": _args_from_functions}
+
+
 def run_snippet(lang: str, family: str, code: str) -> int:
-    """`equations[family]` for one snippet through the real Prism + StructuralExtractor pipeline."""
+    """The family's count for one snippet through the real Prism + StructuralExtractor pipeline (`equations[family]`
+    unless `FAMILY_COUNTERS` names a different surface for the family)."""
     global _PRISM
     if _PRISM is None:
         _PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
@@ -56,6 +70,9 @@ def run_snippet(lang: str, family: str, code: str) -> int:
     res = _EXTRACTORS[lang].splice(
         code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=code
     )
+    counter = FAMILY_COUNTERS.get(family)
+    if counter is not None:
+        return counter(res)
     return int((res.get("equations") or {}).get(family, 0))
 
 

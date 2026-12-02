@@ -2397,7 +2397,7 @@
       "javascript/jquery/tokenize.js": 4
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 90,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 98,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,

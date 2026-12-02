@@ -881,6 +881,22 @@ def _bucketed(monkeypatch, tmp_path, sites=True):
     return ref
 
 
+@pytest.mark.parametrize(
+    ("path", "line", "family"),
+    [
+        ("a.php", "$fs = new Row;", "constructor-call"),
+        ("a.php", "$repos = [new Row];", "constructor-call"),
+        ("a.php", r"return new \App\Store\Row($id);", "constructor-call"),
+        ("a.php", "$x = new Row::$kind();", "callee-not-written"),
+        ("a.php", "$x = new RowSet;", "callee-not-written"),
+        ("a.js", "const x = new Row;", "callee-not-written"),  # PHP's rule only
+    ],
+)
+def test_a_php_construction_is_read_without_parentheses_or_with_a_namespace(tmp_path, path, line, family):
+    (tmp_path / path).write_text(line + "\n", encoding="utf-8")
+    assert cgr._site_family(cgr._Source(tmp_path), path, (1, 1), "run", "Row") == family
+
+
 @pytest.mark.parametrize("sites", [True, False])
 def test_score_buckets_every_miss_by_shape_family(monkeypatch, tmp_path, sites):
     ref = _bucketed(monkeypatch, tmp_path, sites)
@@ -945,11 +961,6 @@ def test_gated_metrics_carry_the_families():
     assert (m["families"], m["family_fp"], m["family_fn"]) == ({"fn:chained-call": 2}, 0, 2)
 
 
-# PHP's gate is local only (no scip-php in the audit workflow), so its row has no families until someone with PHP
-# regenerates it. This set only shrinks: a filled row listed here fails below.
-UNBUCKETED_BASELINES = {"php"}
-
-
 def _bucket_errors(row):
     if "families" not in row:
         return ["no families"]
@@ -963,9 +974,6 @@ def _bucket_errors(row):
 @pytest.mark.parametrize("lang", sorted(cgr.BASELINES))
 def test_every_committed_baseline_row_and_lane_carries_families(lang):
     baseline = json.loads(cgr.BASELINES[lang].read_text(encoding="utf-8"))
-    if lang in UNBUCKETED_BASELINES:
-        assert "families" not in baseline, f"{lang} is bucketed now: take it out of UNBUCKETED_BASELINES"
-        return
     rows = [baseline, *(baseline[lane] for lane in cgr.lanes(lang))]
     assert [_bucket_errors(row) for row in rows] == [[]] * len(rows)
 

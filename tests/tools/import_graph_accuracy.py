@@ -2975,6 +2975,7 @@ def measure(
                         "fp": [],
                         "fn": [],
                         "causes": [],
+                        "shapes": [],
                         "hubs": [],
                     },
                 )
@@ -2987,6 +2988,7 @@ def measure(
                 t["fp"] += [f"{name}/{x}" for x in r["fp"]]
                 t["fn"] += [f"{name}/{x}" for x in r["fn"]]
                 t["causes"] += [(c, f"{name}/{rel}", f"{name}/{edge}") for c, rel, edge in r["causes"]]
+                t["shapes"] += r["shapes"]
     results = {}
     for lang in langs:
         t = totals.get(lang)
@@ -3071,7 +3073,7 @@ def regressions(results: dict[str, dict[str, Any]], baseline: dict[str, dict[str
             for metric in ("precision_pct", "recall_pct")
             if base.get(metric) is not None and (cur.get(metric) or 0.0) < base[metric] - TOLERANCE_PP
         )
-    return out
+    return out + gl.family_regressions(results, baseline, COUNTS, TOLERANCE_PP)
 
 
 # The ledger plumbing is shared with call_graph_accuracy.py (graph_ledger.py, #3641):
@@ -3105,7 +3107,8 @@ def main(argv: list[str] | None = None) -> int:
         if a.fetch_only:
             return 0
     buckets = max(a.buckets, gl.LEDGER_EXAMPLES) if a.ledger else a.buckets
-    results = measure(CORPUS, langs, a.jobs, a.samples, buckets)
+    # The family gate and the baseline's `families` need the bucketer even when no report was asked for.
+    results = measure(CORPUS, langs, a.jobs, a.samples, buckets or int(a.ci or a.regenerate))
     table = render(results)
     print(table)
     if buckets:
@@ -3135,6 +3138,8 @@ def main(argv: list[str] | None = None) -> int:
         k: {m: v for m, v in r.items() if not m.startswith(("sample_", "top_")) and m not in ("correct", "found")}
         for k, r in results.items()
     }
+    for lang, fams in gl.family_baseline(results).items():
+        stripped[lang]["families"] = fams
     if a.regenerate:
         if a.languages:
             print("import_graph_accuracy: --regenerate rewrites every language; run it without a language list")

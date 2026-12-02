@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 12,
       "javascript/react/ReactFiberBeginWork.js": 466,
-      "javascript/react/ReactFiberWorkLoop.js": 628,
-      "javascript/react/ReactFlightServer.js": 891,
-      "javascript/react/ReactSymbols.js": 5,
-      "javascript/react/build.js": 137
+      "javascript/react/ReactFiberWorkLoop.js": 635,
+      "javascript/react/ReactFlightServer.js": 892,
+      "javascript/react/ReactSymbols.js": 25,
+      "javascript/react/build.js": 138
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 9
+      "javascript/react_error_codes/extract-errors.js": 10
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 83,

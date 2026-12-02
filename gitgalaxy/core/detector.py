@@ -2898,6 +2898,34 @@ def _go_leading_pragmas(raw_lines: list[str], func_line: int) -> int:
     return count
 
 
+_TS_DECORATOR = r"@[A-Za-z_$][\w$.]*(?:\([^)]*\))?"
+_TS_DECORATOR_LINE = re.compile(rf"(?:{_TS_DECORATOR}[ \t]*)+")
+_TS_DECORATOR_ONE = re.compile(_TS_DECORATOR)
+
+
+def _ts_leading_decorators(raw_lines: list[str], func_line: int) -> int:
+    """Count of decorators on the lines directly above the unit on 1-based `func_line` (#9344).
+
+    A class-member decorator (`@memoize` over `get x()`) is the declaration's attribute, but the unit starts at the
+    member name, so a unit-scoped rule never sees it. Reads the raw lines up through comment lines (a doc may sit
+    between) and counts only lines that are nothing but decorators (`@Input() x: string;` on the line above is the
+    previous member's), stopping at a blank line or any other line.
+    """
+    count = 0
+    for j in range(func_line - 2, max(-1, func_line - 2 - _DECORATOR_LOOKBACK_LINES), -1):
+        if j >= len(raw_lines):
+            continue
+        line = raw_lines[j].strip()
+        if not line:
+            break
+        if line.startswith(("//", "/*", "*")):
+            continue
+        if not _TS_DECORATOR_LINE.fullmatch(line):
+            break
+        count += len(_TS_DECORATOR_ONE.findall(line))
+    return count
+
+
 def _python_decorators(safe_code: str, def_idx: int) -> list[tuple[str, str]]:
     """(leaf, qualifier) for each decorator applied to the def at `def_idx`, outermost first.
 
@@ -10368,6 +10396,11 @@ class StructuralExtractor:
                 go_pragmas = _go_leading_pragmas(self.raw_content_lines, current_line_count)
                 if go_pragmas:
                     sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + go_pragmas
+            elif lang_id in ("typescript", "javascript"):
+                # #9344: a member decorator sits on the line(s) above the member name, outside the unit span.
+                ts_decos = _ts_leading_decorators(getattr(self, "raw_content_lines", []), current_line_count)
+                if ts_decos:
+                    sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + ts_decos
 
             satellites.append(sat)
             sum_fxn_impact += mag

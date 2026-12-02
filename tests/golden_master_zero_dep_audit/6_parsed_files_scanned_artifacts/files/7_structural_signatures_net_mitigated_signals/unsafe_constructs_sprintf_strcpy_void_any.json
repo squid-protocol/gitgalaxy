@@ -2407,18 +2407,18 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 15,
-      "javascript/react/ReactFiberWorkLoop.js": 49,
-      "javascript/react/ReactFlightServer.js": 154,
+      "javascript/react/ReactFiberBeginWork.js": 10,
+      "javascript/react/ReactFiberWorkLoop.js": 48,
+      "javascript/react/ReactFlightServer.js": 133,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 6
+      "javascript/react/build.js": 4
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
-      "javascript/threejs/Editor.js": 1,
+      "javascript/threejs/Editor.js": 0,
       "javascript/threejs/GLTFLoader.js": 3,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
@@ -3565,9 +3565,9 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 10,
+      "python/airflow/dag.py": 9,
       "python/airflow/s3.py": 27,
-      "python/airflow/scheduler_job_runner.py": 55
+      "python/airflow/scheduler_job_runner.py": 54
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3604,7 +3604,7 @@
       "python/fastapi/fastapi/background.py": 2,
       "python/fastapi/fastapi/cli.py": 0,
       "python/fastapi/fastapi/concurrency.py": 1,
-      "python/fastapi/fastapi/datastructures.py": 12,
+      "python/fastapi/fastapi/datastructures.py": 11,
       "python/fastapi/fastapi/encoders.py": 23,
       "python/fastapi/fastapi/exception_handlers.py": 0,
       "python/fastapi/fastapi/exceptions.py": 9,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 58,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 3,
-      "python/fastapi/fastapi/routing.py": 105,
+      "python/fastapi/fastapi/routing.py": 104,
       "python/fastapi/fastapi/sse.py": 4,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3842,7 +3842,7 @@
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 5,
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 6,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 4
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 3
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 0,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 2
     },
     "python/twisted": {
-      "python/twisted/defer.py": 68,
+      "python/twisted/defer.py": 67,
       "python/twisted/http.py": 18,
       "python/twisted/reflect.py": 10,
       "python/twisted/transport.py": 10

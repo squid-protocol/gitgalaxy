@@ -14,6 +14,9 @@
   },
   "cpp": {
     "engine_edges": 171,
+    "families": {
+      "fp:target-not-imported/bare-name": 1
+    },
     "files": 73,
     "fn": 0,
     "fp": 1,
@@ -27,6 +30,12 @@
   },
   "csharp": {
     "engine_edges": 143,
+    "families": {
+      "fn:capture-missed/no-token": 5,
+      "fn:token-unresolved/dotted-module": 8,
+      "fp:target-not-imported/dotted-module": 3,
+      "fp:truth-sees-no-import-in-file/dotted-module": 115
+    },
     "files": 2496,
     "fn": 13,
     "fp": 118,
@@ -40,6 +49,7 @@
   },
   "dart": {
     "engine_edges": 707,
+    "families": {},
     "files": 333,
     "fn": 0,
     "fp": 0,
@@ -53,6 +63,12 @@
   },
   "elixir": {
     "engine_edges": 84,
+    "families": {
+      "fn:capture-missed/no-token": 2,
+      "fn:capture-none-in-file/no-token": 1,
+      "fp:target-not-imported/bare-name": 4,
+      "fp:truth-sees-no-import-in-file/bare-name": 2
+    },
     "files": 77,
     "fn": 3,
     "fp": 6,
@@ -66,6 +82,7 @@
   },
   "erlang": {
     "engine_edges": 58,
+    "families": {},
     "files": 189,
     "fn": 0,
     "fp": 0,
@@ -92,6 +109,7 @@
   },
   "go": {
     "engine_edges": 149,
+    "families": {},
     "files": 284,
     "fn": 0,
     "fp": 0,
@@ -118,6 +136,7 @@
   },
   "haskell": {
     "engine_edges": 138,
+    "families": {},
     "files": 31,
     "fn": 0,
     "fp": 0,
@@ -131,6 +150,9 @@
   },
   "hcl": {
     "engine_edges": 0,
+    "families": {
+      "fn:truth-names-several-files/no-token": 30
+    },
     "files": 89,
     "fn": 30,
     "fp": 0,
@@ -143,6 +165,7 @@
   },
   "java": {
     "engine_edges": 1022,
+    "families": {},
     "files": 264,
     "fn": 0,
     "fp": 0,
@@ -195,6 +218,9 @@
   },
   "lua": {
     "engine_edges": 351,
+    "families": {
+      "fn:declaration-unresolved/no-token": 3
+    },
     "files": 171,
     "fn": 3,
     "fp": 0,
@@ -208,6 +234,7 @@
   },
   "matlab": {
     "engine_edges": 2,
+    "families": {},
     "files": 462,
     "fn": 0,
     "fp": 0,
@@ -221,6 +248,10 @@
   },
   "nim": {
     "engine_edges": 288,
+    "families": {
+      "fn:capture-missed/no-token": 10,
+      "fp:target-not-imported/path-with-dirs": 1
+    },
     "files": 102,
     "fn": 10,
     "fp": 1,
@@ -234,6 +265,10 @@
   },
   "objective-c": {
     "engine_edges": 2756,
+    "families": {
+      "fn:truth-names-several-files/dotted-module": 4,
+      "fn:truth-names-several-files/path-with-dirs": 6
+    },
     "files": 1105,
     "fn": 10,
     "fp": 0,
@@ -247,6 +282,7 @@
   },
   "ocaml": {
     "engine_edges": 25,
+    "families": {},
     "files": 51,
     "fn": 0,
     "fp": 0,
@@ -260,6 +296,11 @@
   },
   "perl": {
     "engine_edges": 395,
+    "families": {
+      "fn:truth-names-several-files/scoped-name": 3,
+      "fp:target-not-imported/bare-name": 4,
+      "fp:target-not-imported/scoped-name": 1
+    },
     "files": 269,
     "fn": 3,
     "fp": 5,
@@ -273,6 +314,9 @@
   },
   "php": {
     "engine_edges": 380,
+    "families": {
+      "fp:target-not-imported/scoped-name": 3
+    },
     "files": 136,
     "fn": 0,
     "fp": 3,
@@ -299,6 +343,10 @@
   },
   "python": {
     "engine_edges": 1916,
+    "families": {
+      "fn:capture-missed/no-token": 1,
+      "fp:target-not-imported/dotted-module": 1
+    },
     "files": 1277,
     "fn": 1,
     "fp": 1,
@@ -312,6 +360,10 @@
   },
   "r": {
     "engine_edges": 0,
+    "families": {
+      "fn:capture-missed/no-token": 10,
+      "fn:truth-names-several-files/no-token": 14
+    },
     "files": 265,
     "fn": 24,
     "fp": 0,
@@ -337,6 +389,10 @@
   },
   "rust": {
     "engine_edges": 419,
+    "families": {
+      "fn:capture-missed/no-token": 6,
+      "fp:target-not-imported/no-token": 2
+    },
     "files": 173,
     "fn": 6,
     "fp": 2,
@@ -350,6 +406,9 @@
   },
   "scala": {
     "engine_edges": 502,
+    "families": {
+      "fn:truth-names-several-files/no-token": 9
+    },
     "files": 234,
     "fn": 9,
     "fp": 0,
@@ -389,6 +448,9 @@
   },
   "swift": {
     "engine_edges": 716,
+    "families": {
+      "fn:capture-missed/no-token": 6
+    },
     "files": 2019,
     "fn": 6,
     "fp": 0,
@@ -428,6 +490,7 @@
   },
   "zig": {
     "engine_edges": 263,
+    "families": {},
     "files": 91,
     "fn": 0,
     "fp": 0,

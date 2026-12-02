@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 7,
+      "javascript/jquery/event.js": 8,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {

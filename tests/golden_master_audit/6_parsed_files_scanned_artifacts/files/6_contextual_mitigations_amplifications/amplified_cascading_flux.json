@@ -883,7 +883,7 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": "1 instances"
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": "108 instances",
+      "javascript/jquery/ajax.js": "107 instances",
       "javascript/jquery/buildFragment.js": "23 instances",
       "javascript/jquery/core.js": "41 instances",
       "javascript/jquery/css.js": "49 instances",
@@ -899,7 +899,7 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "2 instances",
       "javascript/react/ReactFiberBeginWork.js": "225 instances",
-      "javascript/react/ReactFiberWorkLoop.js": "304 instances",
+      "javascript/react/ReactFiberWorkLoop.js": "308 instances",
       "javascript/react/ReactFlightServer.js": "413 instances",
       "javascript/react/build.js": "14 instances"
     },

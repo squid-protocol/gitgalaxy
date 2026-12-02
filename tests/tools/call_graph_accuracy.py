@@ -984,7 +984,7 @@ def regressions(results: dict[str, dict[str, Any]], baseline: dict[str, dict[str
             for metric in ("precision_pct", "recall_pct")
             if base.get(metric) is not None and (cur.get(metric) or 0.0) < base[metric] - TOLERANCE_PP
         )
-    return out
+    return out + gl.family_regressions(results, baseline, COUNTS, TOLERANCE_PP)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1000,7 +1000,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"call_graph_accuracy: no crucible at {CRUCIBLE} (set LANGUAGE_CRUCIBLE_PATH)")
         return 2
     buckets = max(a.buckets, gl.LEDGER_EXAMPLES) if a.ledger else a.buckets
-    results = measure(CRUCIBLE, a.samples, buckets)
+    # The family gate and the baseline's `families` need the bucketer even when no report was asked for.
+    results = measure(CRUCIBLE, a.samples, buckets or int(a.ci or a.regenerate))
     print(render(results))
     if buckets:
         print(gl.render_causes(results, COUNTS))
@@ -1015,6 +1016,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.json:
         Path(a.json).write_text(json.dumps(results, indent=2) + "\n")
     stripped = {k: {m: v for m, v in r.items() if not m.startswith("top_")} for k, r in results.items()}
+    for lang, fams in gl.family_baseline(results).items():
+        stripped[lang]["families"] = fams
     if a.regenerate:
         BASELINE.write_text(json.dumps(stripped, indent=2, sort_keys=True) + "\n")
         print(f"call_graph_accuracy: baseline rewritten -> {BASELINE.relative_to(REPO_ROOT)}")

@@ -27,6 +27,13 @@ that baseline in the same PR.
 | Import edges | `tests/tools/import_graph_accuracy.py` | each language's import statements (Python `ast`, tree-sitter), resolved by the language's own rule | pinned real repos, `tests/import_graph_corpus.json` | `tests/import_graph_accuracy_baseline.json` | `graph-accuracy-audit.yml` |
 | Span anchoring | `tests/tools/span_anchor_audit.py` | the declaration line in the raw source | language-crucible | `tests/span_anchor_baseline.json` | `graph-accuracy-audit.yml` |
 
+**Shape-family gate (#3641 step 1).** The Level-1 call and the import baselines also hold, per language, the
+count of each disagreement shape family (`families`: `fp:callback-attribution`, `fn:...`). `--ci` fails a family
+that grew past the baseline by more than 3 occurrences or 0.5% of its side's total (whichever is larger), a new
+family counting from 0, even when precision and recall stay inside tolerance, so a trade of one shape for another
+is visible. A language whose baseline has no `families` yet is skipped; its entry is filled the next time
+`--regenerate` runs on the CI corpus.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 
@@ -639,7 +646,7 @@ PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py csharp --ci       
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py kotlin --ci       # a JDK 21 (scip-java v0.13.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py php --ci          # php 8.4 + composer (scip-php 0.0.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/span_anchor_audit.py --ci
-python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641)
+python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641); the largest family per side is restated as a headline ("62% of JS FPs are fp:callback-attribution")
 python tests/tools/import_graph_accuracy.py --buckets 2           # + FP/FN by cause and import-token shape (relative-path, dotted-module, ...) with their share (#3641)
 python tests/tools/callgraph_triage.py typescript --samples 3     # ranked buckets of misses and wrong links
 python tests/tools/callgraph_check.py                             # the whole chain, one line per step

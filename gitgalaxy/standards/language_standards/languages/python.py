@@ -293,12 +293,13 @@ DEFINITION: dict[str, Any] = {
             # #9599: a tuple-form typed handler `except (A, B) as e:` names types too; a lone parenthesised blanket stays bypass-owned.
             r"|\bexcept\*?\s*\(\s*(?!(?:Base)?Exception\s*\))"
         ),
+        # #9608: `Any` / `cast` count as the typing escape hatch (annotation, `typing.Any`, `cast(` call), not a local named so.
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|\b(Any|cast)\b|=\s*\[\s*\]|=[ \t]*\{\s*\}",
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)

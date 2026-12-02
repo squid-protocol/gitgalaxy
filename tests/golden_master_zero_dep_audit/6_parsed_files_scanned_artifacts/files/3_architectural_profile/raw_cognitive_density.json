@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": 0.0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 1.045,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 0.908,
       "javascript/cesium_particle_emitters/LICENSE.md": 0.0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0.341,
       "javascript/react/ReactFiberBeginWork.js": 0.618,
-      "javascript/react/ReactFiberWorkLoop.js": 0.703,
-      "javascript/react/ReactFlightServer.js": 1.113,
-      "javascript/react/ReactSymbols.js": 0.16,
-      "javascript/react/build.js": 0.426
+      "javascript/react/ReactFiberWorkLoop.js": 0.708,
+      "javascript/react/ReactFlightServer.js": 1.111,
+      "javascript/react/ReactSymbols.js": 0.5,
+      "javascript/react/build.js": 0.428
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 1.032
+      "javascript/react_error_codes/extract-errors.js": 1.048
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 1.28,

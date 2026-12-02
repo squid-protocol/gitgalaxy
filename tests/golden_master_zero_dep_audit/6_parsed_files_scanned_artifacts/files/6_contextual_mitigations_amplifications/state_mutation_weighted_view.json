@@ -883,7 +883,7 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": 5
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": 337,
+      "javascript/jquery/ajax.js": 334,
       "javascript/jquery/buildFragment.js": 69,
       "javascript/jquery/core.js": 127,
       "javascript/jquery/css.js": 150,
@@ -899,7 +899,7 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
       "javascript/react/ReactFiberBeginWork.js": 755,
-      "javascript/react/ReactFiberWorkLoop.js": 1021,
+      "javascript/react/ReactFiberWorkLoop.js": 1029,
       "javascript/react/ReactFlightServer.js": 1349,
       "javascript/react/build.js": 43
     },

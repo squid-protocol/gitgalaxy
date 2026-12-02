@@ -6819,7 +6819,7 @@
     "javascript/cesium_particle_emitters": {
       "Average Risk Exposures": {
         "API Exposure": "1.67%",
-        "Cognitive Load Exposure": "19.12%",
+        "Cognitive Load Exposure": "16.31%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "0.0%",
@@ -6875,7 +6875,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "15.18%",
         "Documentation Exposure": "87.5%",
-        "Error & Exception Exposure": "60.81%",
+        "Error & Exception Exposure": "60.78%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -6884,7 +6884,7 @@
         "Testing Exposure": "50.65%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2898.02,
+      "Directory Group Magnitude": 2895.02,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_1": "25.0%",
@@ -6940,11 +6940,11 @@
     "javascript/react": {
       "Average Risk Exposures": {
         "API Exposure": "18.04%",
-        "Cognitive Load Exposure": "33.62%",
+        "Cognitive Load Exposure": "36.09%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "17.88%",
         "Documentation Exposure": "91.41%",
-        "Error & Exception Exposure": "43.6%",
+        "Error & Exception Exposure": "43.34%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -6953,7 +6953,7 @@
         "Testing Exposure": "54.15%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 10416.42,
+      "Directory Group Magnitude": 10441.42,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_4": "33.3%",
         "file_cluster_6": "33.3%",
@@ -6973,7 +6973,7 @@
     "javascript/react_error_codes": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "75.53%",
+        "Cognitive Load Exposure": "76.68%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "45.47%",
         "Documentation Exposure": "100.0%",
@@ -6983,10 +6983,10 @@
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "100.0%",
         "Tech Debt Exposure": "0.0%",
-        "Testing Exposure": "2.37%",
+        "Testing Exposure": "2.38%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 39.46,
+      "Directory Group Magnitude": 40.46,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_9": "100.0%"
       },
@@ -7002,7 +7002,7 @@
         "Commented Logic Exposure": "1.9%",
         "Concurrency Exposure": "21.68%",
         "Documentation Exposure": "42.52%",
-        "Error & Exception Exposure": "55.66%",
+        "Error & Exception Exposure": "55.61%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -10495,7 +10495,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "29.35%",
         "Documentation Exposure": "48.43%",
-        "Error & Exception Exposure": "51.63%",
+        "Error & Exception Exposure": "51.56%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "37.5%",
         "Specification Exposure": "0.0%",
@@ -11020,7 +11020,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "99.97%",
         "Documentation Exposure": "100.0%",
-        "Error & Exception Exposure": "71.35%",
+        "Error & Exception Exposure": "68.02%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -11291,7 +11291,7 @@
         "Commented Logic Exposure": "1.23%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "29.63%",
-        "Error & Exception Exposure": "71.92%",
+        "Error & Exception Exposure": "71.89%",
         "Hardcoded Payload Artifacts": "6.14%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -14814,11 +14814,11 @@
     "typescript/vscode": {
       "Average Risk Exposures": {
         "API Exposure": "7.25%",
-        "Cognitive Load Exposure": "29.46%",
+        "Cognitive Load Exposure": "29.39%",
         "Commented Logic Exposure": "0.48%",
         "Concurrency Exposure": "33.01%",
         "Documentation Exposure": "54.25%",
-        "Error & Exception Exposure": "47.01%",
+        "Error & Exception Exposure": "47.0%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "40.91%",
         "Specification Exposure": "0.0%",

@@ -2407,11 +2407,11 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
-      "javascript/react/ReactFiberBeginWork.js": 217,
-      "javascript/react/ReactFiberWorkLoop.js": 327,
-      "javascript/react/ReactFlightServer.js": 625,
+      "javascript/react/ReactFiberBeginWork.js": 218,
+      "javascript/react/ReactFiberWorkLoop.js": 341,
+      "javascript/react/ReactFlightServer.js": 634,
       "javascript/react/ReactSymbols.js": 5,
-      "javascript/react/build.js": 51
+      "javascript/react/build.js": 50
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 7
@@ -2423,7 +2423,7 @@
       "javascript/threejs/Matrix4.js": 19,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 38,
-      "javascript/threejs/WebGLRenderer.js": 203
+      "javascript/threejs/WebGLRenderer.js": 204
     },
     "jcl": {
       "jcl/SOURCES.md": 0

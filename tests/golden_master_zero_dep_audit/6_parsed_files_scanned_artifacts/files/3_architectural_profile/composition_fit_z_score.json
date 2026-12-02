@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 1.451,
       "javascript/react/ReactFiberBeginWork.js": 0.366,
-      "javascript/react/ReactFiberWorkLoop.js": -0.12,
+      "javascript/react/ReactFiberWorkLoop.js": -0.162,
       "javascript/react/ReactFlightServer.js": -0.402,
-      "javascript/react/ReactSymbols.js": 1.85,
+      "javascript/react/ReactSymbols.js": 1.943,
       "javascript/react/build.js": -0.357
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 2.981
+      "javascript/react_error_codes/extract-errors.js": 2.986
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0.179,
@@ -4897,7 +4897,7 @@
       "typescript/vscode/extHost.api.impl.ts": 0.202,
       "typescript/vscode/gulpfile.vscode.ts": 0.966,
       "typescript/vscode/instantiationService.ts": -1.34,
-      "typescript/vscode/ipc.ts": -0.797,
+      "typescript/vscode/ipc.ts": -0.763,
       "typescript/vscode/lifecycle.ts": -0.795,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 0.907

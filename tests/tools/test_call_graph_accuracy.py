@@ -456,3 +456,35 @@ def test_fsharp_values_and_properties_are_not_units():
 def test_infix_expression_is_a_call_in_fsharp_only():
     got = _calls("kotlin", "fun run() {\n  a to b\n  keep()\n}\n")
     assert got == {"run": {"keep"}}
+
+
+def _labels(lang: str, src: str, kind: str, callee: str) -> str:
+    import tree_sitter_accuracy_audit as audit
+
+    ((_name, _line, _calls_, fn),) = cga.ts_functions(src.encode(), lang, audit)
+    return cga._cause(kind, callee, fn, lang, audit, False)[0]
+
+
+def test_a_missed_fsharp_pipe_call_is_labelled_by_its_node():
+    """#3799: `x |> f` is a call to the reader, so its miss is not the shapeless `fn:?`."""
+    assert _labels("fsharp", "let run x =\n    x |> save\n", "fn", "save").startswith("fn:infix_expression/")
+
+
+@pytest.mark.parametrize(
+    "src, kind, callee, label",
+    [
+        ("def run(a)\n  a.value = 1\nend\n", "fp", "value", "fp:setter-assignment"),
+        ("def run(a) : String?\n  a\nend\n", "fp", "String?", "fp:type-name"),
+        ("def run : self?\n  nil\nend\n", "fp", "self?", "fp:type-name"),
+        ("def run(a)\n  b = uninitialized UInt8[2]\nend\n", "fn", "uninitialized", "fn:keyword-read-as-call"),
+    ],
+)
+def test_crystal_causes_read_off_the_source(src, kind, callee, label):
+    assert _labels("crystal", src, kind, callee) == label
+    assert cga.cause_family(label) == label
+
+
+def test_a_crystal_comparison_or_compound_assignment_is_no_setter():
+    src = "def run(c)\n  c.server ||= build\n  c.port == 1\nend\n"
+    for callee in ("server", "port"):
+        assert _labels("crystal", src, "fp", callee) != "fp:setter-assignment"

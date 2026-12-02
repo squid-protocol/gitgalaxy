@@ -361,9 +361,9 @@ DEFINITION: dict[str, Any] = {
             # (corollary 3): the write is `x = v`, `this.x = v`, `x++`, or an in-place
             # mutator on a receiver. `=` directly followed by `{`/quote is a JSX attribute
             # (`bar={x}`), not a statement.
-            # #9935: a `{` that opens a destructuring PATTERN (after `const`/`let`/`var`, `(`, `,`, `:` or `=`) is not a block,
+            # #9935: a `{` that opens a destructuring PATTERN (after `const`/`let`/`var`, `(`, `,` or `=`; a `:` is left out because `case 1: {` opens a block) is not a block,
             # so a default inside it (`const { depth = 1 } = o`, `function f({ a = 1 })`) declares, it does not write.
-            r"(?:^|[;})]|(?<![=:,(])(?<![=:,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)[ \t]*["
+            r"(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)[ \t]*["
             + ID_START
             + r"$]["
             + ID_CONTINUE

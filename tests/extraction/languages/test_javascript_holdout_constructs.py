@@ -79,6 +79,7 @@ ROWS = [
     ("state_mutation", "function f({ depth = 1, name = 'x' }) { return depth; }", 0),
     ("state_mutation", "for (const { a = 1 } of xs) { use(a); }", 0),
     ("state_mutation", "if (ok) { depth = 1; }", 1),
+    ("state_mutation", "switch (x) { case 1: { y = 2; } }", 1),
     ("state_mutation", "parent.removeChild(el);", 1),
     ("state_mutation", "parent.replaceChild(a, b);", 1),
     ("state_mutation", "parent.appendChild(a);", 1),

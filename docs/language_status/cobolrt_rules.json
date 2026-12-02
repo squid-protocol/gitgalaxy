@@ -323,6 +323,7 @@
    "title": "Language Environment callable services",
    "files": [
     "le/Ceecond.java",
+    "le/Ceencod.java",
     "le/Ceedate.java",
     "le/Ceedatm.java",
     "le/Ceedays.java",
@@ -3592,6 +3593,27 @@
     "L6"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-LE-CONDITION-TOKEN",
+   "family": "LE",
+   "title": "CEENCOD: a case-1 condition token (severity, message number, case / severity / control, facility id in EBCDIC, ISI); case 2, a severity above 4, mismatched severities, a control other than 0 / 1 and a facility id that is not three letters or digits refused by name",
+   "methods": [
+    "le/Ceencod.java:call",
+    "le/Ceencod.java:binary",
+    "le/Ceencod.java:refuse"
+   ],
+   "site": "le/Ceencod.java:call",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEENCOD--Construct a condition token"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {

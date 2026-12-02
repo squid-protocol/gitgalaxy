@@ -3137,6 +3137,36 @@ def _java_field_text(text: str) -> str:
     return "".join(out)
 
 
+def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: dict[str, Any]) -> bool:
+    """Whether `code` declares `recv` as one of `types` (#9941): a parameter, field or local of that type (package-qualified,
+    generic, array or `final` included), a local bound to `new T(..)` / `T.factory(..)` through `var` or an assignment, or a
+    type that extends / implements one of `types` in this file (one level). The scan is lexical and per segment, cached by
+    (identifier, types)."""
+    key = f"typed_receiver:{recv}:{'|'.join(types)}"
+    hit = cache.get(key)
+    if hit is not None:
+        return bool(hit)
+    names = list(types)
+    for t in types:
+        names.extend(
+            sub.group(1)
+            for sub in re.finditer(
+                rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b{re.escape(t)}\b",
+                code,
+            )
+        )
+    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+    r = re.escape(recv)
+    pat = re.compile(
+        rf"(?<![\w$])(?:[a-z]\w*\.)*(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
+        rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
+        rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
+    )
+    out = pat.search(code) is not None
+    cache[key] = out
+    return out
+
+
 def _java_receiver_types(
     text: str, receivers: set[str], file_types: dict[str, str | None] | None = None
 ) -> dict[str, str]:
@@ -12412,6 +12442,28 @@ class StructuralExtractor:
             # #8908: drop a match inside a Perl string or regex literal.
             safe = _build_perl_safe_stream(code)
             return [m for m in matches if safe[m.start() : m.end()] == code[m.start() : m.end()]]
+        if "+" in filter_name:
+            # several filters in a row, each seeing what the one before kept (`outside_literals+typed_receiver`)
+            for part in filter_name.split("+"):
+                matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
+            return matches
+        if filter_name == "typed_receiver":
+            # #9941 / #9945 / #9947: a call on a receiver is the construct only when the receiver is DECLARED as the API's type
+            # (`HttpClient c` ... `c.send(r, h)`; `Thread t` ... `t.start()`), which no name test can say (`socket.send`, `task.start`).
+            # The language names the type per rule in `_typed_receivers: {rule: {group: (type, ...)}}`; a match whose regex
+            # group `group` captured an identifier is kept only when the segment declares that identifier as one of the types
+            # (or as a class that extends / implements one); a match with no such group is kept as it is.
+            spec = (self._rules_of(self.languages.get(seg_lang, {})).get("_typed_receivers") or {}).get(rule_name) or {}
+
+            def _typed(m: re.Match[str]) -> bool:
+                gd = m.groupdict()
+                for group, types in spec.items():
+                    recv = gd.get(group)
+                    if recv:
+                        return _receiver_declared_as(code, recv, tuple(types), cache)
+                return True
+
+            return [m for m in matches if _typed(m)]
         if filter_name == "outside_literals":
             # #4136: drop a match that touches a string literal or a comment.
             # The code stream keeps string literals (the stream contract), so

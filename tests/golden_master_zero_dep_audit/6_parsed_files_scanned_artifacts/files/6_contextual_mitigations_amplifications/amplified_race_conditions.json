@@ -125,6 +125,10 @@
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "2 instances"
     },
+    "java/springboot": {
+      "java/springboot/OnClassCondition.java": "2 instances",
+      "java/springboot/SpringApplication.java": "1 instances"
+    },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": "2 instances",
       "javascript/jquery/deferred.js": "2 instances"

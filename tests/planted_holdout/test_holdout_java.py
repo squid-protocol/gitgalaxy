@@ -35,30 +35,10 @@ def w(body: str, kind: str = "class") -> str:
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("args", "a2"): "https://github.com/squid-protocol/gitgalaxy/issues/9938",
-    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9939",
-    ("doc", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9939",
-    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9939",
-    ("doc", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9940",
-    ("io", "a4"): "https://github.com/squid-protocol/gitgalaxy/issues/9941",
-    ("io", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9941",
-    (
-        "regex_execution",
-        "a7",
-    ): "owner-question: does Matcher.find() on a compiled Pattern count as a regex site beside Pattern.compile? (already open in the first set)",
-    (
-        "regex_execution",
-        "m1",
-    ): "owner-question: does Matcher.find() on a compiled Pattern count as a regex site beside Pattern.compile? (already open in the first set)",
-    ("thread_sleeps", "a8"): "https://github.com/squid-protocol/gitgalaxy/issues/9942",
-    ("thread_sleeps", "r_thread_sleeps"): "https://github.com/squid-protocol/gitgalaxy/issues/9942",
-    ("time_date_logic", "a10"): "https://github.com/squid-protocol/gitgalaxy/issues/9943",
-    ("time_date_logic", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9943",
-    ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9944",
     (
         "time_date_logic",
         "f8",
-    ): "bad-case: TimeUnit.SECONDS.toMillis(2) is a duration conversion the contract (duration arithmetic) arguably counts, so k=0 is wrong; the bare-constant half is issue https://github.com/squid-protocol/gitgalaxy/issues/9944",
+    ): "bad-case: TimeUnit.SECONDS.toMillis(2) is a duration conversion the contract (duration arithmetic) counts, so k=0 is wrong for that half; the bare-constant half is right (issue https://github.com/squid-protocol/gitgalaxy/issues/9944, fixed: the engine reads 1)",
 }
 
 # ---------------------------------------------------------------------------------------------- args

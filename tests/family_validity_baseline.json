@@ -26551,7 +26551,7 @@
    },
    "concurrency": {
     "added_after_run": 1,
-    "case_set_sha256": "9bc261241348f243ebfff6e821ea082d55595b9529ad999c51bf1a7963255eb1",
+    "case_set_sha256": "10011eb7eb1a27e63207e84070533342970509b7815a6e80278a29435f208dc4",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -26569,27 +26569,27 @@
      "P5_repeated": "pass",
      "P6_qualified": "pass",
      "P7_invoke_all": "pass",
-     "P8_thread_start": "fail",
-     "P9_await_get": "fail"
+     "P8_thread_start": "pass",
+     "P9_await_get": "pass"
     },
     "extra": 1,
-    "hits": 15,
-    "n_fakeouts": 8,
+    "hits": 16,
+    "n_fakeouts": 9,
     "n_mixed": 3,
-    "n_plants": 9,
-    "precision": 0.938,
+    "n_plants": 8,
+    "precision": 0.941,
     "precision_ci": [
-     0.717,
-     0.989
+     0.73,
+     0.99
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.882,
+    "recall": 1.0,
     "recall_ci": [
-     0.657,
-     0.967
+     0.806,
+     1.0
     ],
-    "score": 0.882,
-    "side": "R"
+    "score": 0.941,
+    "side": "P"
    },
    "debug_prints": {
     "added_after_run": 1,
@@ -26681,14 +26681,14 @@
     "classes": {
      "F10_markdown_doc": "pass",
      "F1_line_comment": "pass",
-     "F2_block_comment": "fail",
-     "F3_string": "fail",
-     "F4_text_block": "fail",
+     "F2_block_comment": "pass",
+     "F3_string": "pass",
+     "F4_text_block": "pass",
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_license_header": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_inline_tags": "pass",
@@ -26698,15 +26698,15 @@
      "P7_enum_constants": "pass",
      "P8_dangling": "pass"
     },
-    "extra": 5,
+    "extra": 0,
     "hits": 25,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 9,
-    "precision": 0.833,
+    "precision": 1.0,
     "precision_ci": [
-     0.664,
-     0.927
+     0.867,
+     1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -26714,7 +26714,7 @@
      0.867,
      1.0
     ],
-    "score": 0.833,
+    "score": 1.0,
     "side": "P"
    },
    "events": {
@@ -26737,26 +26737,26 @@
      "P5_repeated": "pass",
      "P6_layout": "pass",
      "P7_qualified": "pass",
-     "P8_producer_send": "fail"
+     "P8_producer_send": "pass"
     },
     "extra": 0,
-    "hits": 15,
+    "hits": 16,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.796,
+     0.806,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.938,
+    "recall": 1.0,
     "recall_ci": [
-     0.717,
-     0.989
+     0.806,
+     1.0
     ],
-    "score": 0.938,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "explicit_casts": {
     "added_after_run": 1,
@@ -26779,26 +26779,26 @@
      "P6_generic_cast": "pass",
      "P7_array_cast": "pass",
      "P8_intersection_cast": "pass",
-     "P9_conversion_call": "fail"
+     "P9_conversion_call": "pass"
     },
     "extra": 1,
-    "hits": 16,
+    "hits": 18,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 9,
-    "precision": 0.941,
+    "precision": 0.947,
     "precision_ci": [
-     0.73,
-     0.99
+     0.754,
+     0.991
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.889,
+    "recall": 1.0,
     "recall_ci": [
-     0.672,
-     0.969
+     0.824,
+     1.0
     ],
-    "score": 0.889,
-    "side": "R"
+    "score": 0.947,
+    "side": "P"
    },
    "generics": {
     "added_after_run": 1,
@@ -27027,26 +27027,26 @@
      "P5_repeated": "pass",
      "P6_qualified": "pass",
      "P7_in_lambda": "pass",
-     "P8_matcher_find": "fail"
+     "P8_matcher_find": "pass"
     },
     "extra": 0,
-    "hits": 18,
+    "hits": 19,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.824,
+     0.832,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.947,
+    "recall": 1.0,
     "recall_ci": [
-     0.754,
-     0.991
+     0.832,
+     1.0
     ],
-    "score": 0.947,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "safety": {
     "added_after_run": 1,
@@ -27283,22 +27283,22 @@
      "P8_chained_calls": "fail"
     },
     "extra": 0,
-    "hits": 19,
+    "hits": 20,
     "n_fakeouts": 8,
     "n_mixed": 3,
     "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
-     0.832,
+     0.839,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.905,
+    "recall": 0.952,
     "recall_ci": [
-     0.711,
-     0.973
+     0.773,
+     0.992
     ],
-    "score": 0.905,
+    "score": 0.952,
     "side": "R"
    }
   },

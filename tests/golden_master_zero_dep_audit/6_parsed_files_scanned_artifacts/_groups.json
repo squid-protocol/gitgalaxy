@@ -5084,7 +5084,7 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1061.08,
+      "Directory Group Magnitude": 1062.28,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "33.3%",
         "file_cluster_5": "66.7%"
@@ -5471,7 +5471,7 @@
     "groovy/spock": {
       "Average Risk Exposures": {
         "API Exposure": "2.99%",
-        "Cognitive Load Exposure": "39.87%",
+        "Cognitive Load Exposure": "40.43%",
         "Commented Logic Exposure": "1.3%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "92.86%",
@@ -6760,10 +6760,10 @@
     "java/springboot": {
       "Average Risk Exposures": {
         "API Exposure": "4.16%",
-        "Cognitive Load Exposure": "13.22%",
+        "Cognitive Load Exposure": "15.08%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "59.57%",
+        "Concurrency Exposure": "13.24%",
+        "Documentation Exposure": "59.72%",
         "Error & Exception Exposure": "48.81%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
@@ -6773,7 +6773,7 @@
         "Testing Exposure": "50.59%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1614.74,
+      "Directory Group Magnitude": 1633.74,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_11": "12.5%",

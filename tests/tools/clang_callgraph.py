@@ -46,6 +46,10 @@ C++ (`cpp`) differs in four ways:
 * Internal linkage is `static` or an anonymous namespace: that callee is the
   translation unit's own definition.
 
+A header function's calls are the union over every parse in C++ too (#9328). In a C++20 module unit libclang gives
+a declaration `export`ed inside a namespace a USR without that namespace, so a call walked there matches no
+definition and reads as `external`; walking only the first includer let that one parse decide for the whole repo.
+
 Every edge also has a KIND, from its call sites' cursors (#8161; report-only, the
 gate's per-kind recall): `named` (the source text names the callee), `ctor`,
 `dtor`, `conversion` (the callee is a constructor, destructor or conversion
@@ -527,9 +531,9 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
 
     defs: set[tuple[str, str, int]] = set()
     by_usr: dict[str, tuple[str, str, int]] = {}
-    calls: list[tuple[tuple[str, str, int], str, tuple[str, ...], int, str]] = []  # caller, usr, names, line, kind
+    # (caller, usr, names, line, kind), ordered and de-duplicated: a header function is met once per includer
+    calls: dict[tuple[tuple[str, str, int], str, tuple[str, ...], int, str], None] = {}
     static_edges: dict[tuple[tuple, tuple], int] = {}
-    seen_callers: set[tuple[str, str, int]] = set()
 
     def visit(top) -> None:
         if top.kind in scope_kinds:
@@ -545,9 +549,6 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
         usr = top.get_usr()
         if usr and not internal(top):
             by_usr.setdefault(usr, caller)
-        if caller in seen_callers:  # a header function met again through another source file
-            return
-        seen_callers.add(caller)
         for node in top.walk_preorder():
             if node.kind != kinds.CALL_EXPR:
                 continue
@@ -563,7 +564,8 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
                     static_edges.setdefault((caller, callee), node.location.line)
                     call_kinds.note((caller, callee), kind)
             else:
-                calls.append((caller, target.get_usr(), (target.spelling, name_of(target)), node.location.line, kind))
+                names = (target.spelling, name_of(target))
+                calls[(caller, target.get_usr(), names, node.location.line, kind)] = None
 
     for src in sources:
         tu = index.parse(str(src), args=args, options=cindex.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)

@@ -140,6 +140,12 @@ _SHELL_ONELINE_FUNCTION = re.compile(
     r"[A-Za-z_][\w.:-]*[ \t]*\(\)[ \t]*)"
     r"\{[^\n]*\}[ \t]*(?:;[ \t]*)?\r?\n?$"
 )
+# #9585: a python bitwise operator after the first on its line (augmented forms once; a `| None` union is not one). A `|`
+# followed only by names up to a `,` or `=` default closes a parameter type-union chain and is skipped.
+_PY_FURTHER_BITWISE_OP = re.compile(
+    r"<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)(?![\w.\[\], \t|]*(?:,|=(?!=)))"
+)
+
 _INDENT_TABS_PATTERN = re.compile(r"^\t+(?=\S)", flags=re.MULTILINE)
 _INDENT_SPACES_PATTERN = re.compile(r"^[ ]{2,}(?=\S)", flags=re.MULTILINE)
 
@@ -12522,6 +12528,16 @@ class StructuralExtractor:
             for part in filter_name.split("+"):
                 matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
             return matches
+        if filter_name == "python_bitwise_per_operator":
+            # #9585: one hit per operator. The rule matches a line once, up to its first operator, and only on a line that
+            # can hold a value expression; the further operators of that line are added here, from the shielded copy.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            expanded = []
+            for m in matches:
+                eol = safe.find("\n", m.end())
+                expanded.append(m)
+                expanded.extend(_PY_FURTHER_BITWISE_OP.finditer(safe, m.end(), len(safe) if eol < 0 else eol))
+            return expanded
         if filter_name == "typed_receiver":
             # #9941 / #9945 / #9947: a call on a receiver is the construct only when the receiver is DECLARED as the API's type
             # (`HttpClient c` ... `c.send(r, h)`; `Thread t` ... `t.start()`), which no name test can say (`socket.send`, `task.start`).
@@ -13643,6 +13659,13 @@ class StructuralExtractor:
                 # #8913: hits inside a nested unit's span belong to that unit, not this one.
                 for ex_a, ex_b in exclude_spans or ():
                     count -= bisect.bisect_left(indices, ex_b) - bisect.bisect_left(indices, ex_a)
+                # #9835: a rule may name the unit's OWN header as a hit that is not the unit's (a `name = function () {}` /
+                # `name: function () {}` unit is that function itself, not a callable defined inside it). When the unit's
+                # text opens with that header, its hit (the first in the unit's span) is dropped from THIS unit's count only:
+                # the file-level count and an enclosing unit's count keep it.
+                own_header = (rules.get("_unit_header_hits") or {}).get(key)
+                if own_header is not None and count > 0 and block and own_header.match(block) is not None:
+                    count -= 1
                 if count > 0:
                     hit_vector[key] = count
 

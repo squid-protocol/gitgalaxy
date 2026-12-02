@@ -13,6 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -403,7 +406,10 @@ def _py_vectorized(code: str) -> tuple[int, list[int]]:
 
 
 def test_python_vectorized_math_declares_outside_literals_filter():
-    assert PY_RULES["_scope_filters"] == {"vectorized_math": "outside_literals"}
+    assert PY_RULES["_scope_filters"] == {
+        "vectorized_math": "outside_literals",
+        "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+    }
 
 
 @pytest.mark.parametrize(
@@ -536,6 +542,69 @@ def test_python_bitwise_ops_operator_after_a_quote_is_skipped_documented():
     assert not rule.search('re.compile(r"^a~b<<")'), "an operator inside a string literal is text"
     assert rule.search('mask = flags & 0xFF  # 0x"ff"'), "an operator before the first quote still counts"
     assert rule.search("mask = flags & 0xFF"), "a plain bitwise expression counts"
+
+
+def _pipeline_count(rule: str, code: str) -> int:
+    """The rule's count through the real Prism + StructuralExtractor pipeline, scope filters included."""
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(code, "python")
+    res = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=code
+    )
+    return int(res["equations"].get(rule, 0))
+
+
+# #9585: one hit per bitwise operator (augmented forms once), not one per line. The rule matches a line once; the further
+# operators are added by the detector, so the count is read through the real pipeline.
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        ("value = (r << 16) | (g << 8) | b", 4),
+        ("flags &= ~0x1", 2),
+        ("a ^ b ^ c", 2),
+        ("m = a & b", 1),
+        ("m = a | b", 1),
+        ("m = a << 2", 1),
+        ("m = a >> 2", 1),
+        ("m = a ^ b", 1),
+        ("m = ~a", 1),
+        ("m <<= 1", 1),
+        ("m >>= 1", 1),
+        ("m &= b", 1),
+        ("m |= b", 1),
+        ("m ^= b", 1),
+        ("m = ~a & ~b | c ^ d", 5),
+        ("f = lambda: a | b | c", 2),
+        ("m = a | b  # c | d", 1),
+        ('m = a | f("x|y") | b', 2),
+        ('m = a | b | f("x|y")', 2),
+        ("def pack(r, g, b):\n    value = (r << 16) | (g << 8) | b\n    f &= ~0x1\n", 6),
+    ],
+)
+def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
+    assert _pipeline_count("bitwise_ops", src + "\n") == expected, src
+
+
+# #9585: counting per operator must not reach a type union of any length.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def f(a: int | str | bytes) -> None: ...",
+        "def f() -> int | str | bytes:",
+        "async def f(a: int | str | bytes) -> None: ...",
+        "def f(self, a: A | B | C | D) -> X:",
+        "x: int | str | bytes",
+        "self.x: int | str | bytes = 1",
+        "    a: int | str | bytes,",
+        ") -> int | str | bytes:",
+        "    | A | B",
+        "    A | B | C,",
+        "def f(x: str | None) -> None: ...",
+        "y = x < 2 and z > 1",
+    ],
+)
+def test_python_bitwise_ops_type_union_lines_count_zero_9585(src):
+    assert PY_RULES["bitwise_ops"].findall(src) == [], src
+    assert _pipeline_count("bitwise_ops", src + "\n") == 0, src
 
 
 # #8865: every subprocess entry point that spawns a process counts as high_risk_execution;

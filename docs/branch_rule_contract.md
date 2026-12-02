@@ -214,3 +214,9 @@ manifest moves, the re-plants, the retirement of
 `branch-counts-non-decision-keywords`, `typescript-type-keywords-count-as-safety`,
 `ada-end-if-branch-inflation` and `shell-test-brackets-in-branch`, and the
 edits to `fortran-goto-dual-branch-highrisk` and `batch4-dual-keyword-overlaps`.
+
+## JavaScript: optional chaining is not a decision (holdout, 2026-12-02)
+
+`a?.b`, `a?.[i]` and `f?.()` choose no path and have no arms, so they are not a branch; `a ?? b` and the ternary are
+(value selection, above). ECMAScript's optional-chaining punctuator is `?.` NOT followed by a digit, so `x ?.5 : 1` is a
+ternary whose true arm is `.5` and counts once (#9931, #9932).

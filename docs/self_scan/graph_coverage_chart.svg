@@ -157,7 +157,7 @@
 <text class="n" x="630" y="223">n=7,755 calls</text>
 <text class="n" x="630" y="235">functions 1,291</text>
 </g>
-<g><title>cpp call resolution: precision 99.2% of 2,007, recall 60.1% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
+<g><title>cpp call resolution: precision 99.2% of 2,009, recall 60.1% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
 <text class="pr" x="732" y="222.5">Precision</text>
 <rect class="track" x="778" y="215" width="110" height="8" rx="2"/>
 <rect x="778" y="215" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
@@ -933,11 +933,11 @@
 <text class="n" x="1240" y="937">repos=1</text>
 </g>
 <text class="lang" x="22" y="977.0">nim</text>
-<g><title>nim imports: precision 99.7% of 288, recall 96.7% of 301 (raw 99.7% / 96.7%; 1 shapes without a verdict); corpus status-im/nim-chronos</title>
+<g><title>nim imports: precision 99.7% of 288, recall 96.7% of 301; corpus status-im/nim-chronos</title>
 <text class="pr" x="120" y="970.5">Precision</text>
 <rect class="track" x="166" y="963" width="110" height="8" rx="2"/>
 <rect x="166" y="963" width="109.7" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="971">99.7%*</text>
+<text class="val" x="281" y="971">99.7%</text>
 <text class="pr" x="120" y="982.5">Recall</text>
 <rect class="track" x="166" y="975" width="110" height="8" rx="2"/>
 <rect x="166" y="975" width="106.4" height="8" rx="2" fill="#eda100"/>
@@ -1196,7 +1196,7 @@
 </g>
 <rect class="stripe" x="16" y="1194" width="1212" height="34"/>
 <text class="lang" x="22" y="1215.0">r</text>
-<g><title>r imports: precision - of 0, recall 0.0% of 24 (raw - / 0.0%; 2 shapes without a verdict); corpus r-lib/testthat; small n</title>
+<g><title>r imports: precision - of 0, recall 0.0% of 20 (raw - / 0.0%; 2 shapes without a verdict); corpus r-lib/testthat; small n</title>
 <text class="pr" x="120" y="1208.5">Precision</text>
 <rect class="track" x="166" y="1201" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="1209">-</text>
@@ -1204,7 +1204,7 @@
 <rect class="track" x="166" y="1213" width="110" height="8" rx="2"/>
 <rect x="166" y="1213" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
 <text class="val" x="281" y="1221">0.0%*</text>
-<text class="n" x="324" y="1209">n=24 imports</text>
+<text class="n" x="324" y="1209">n=20 imports</text>
 <text class="n" x="324" y="1221">repos 1 · files 265</text>
 </g>
 <text class="none" x="426" y="1214.0">not measured</text>
@@ -1520,16 +1520,16 @@
 <text class="n" x="1240" y="1481">repos=1</text>
 </g>
 <text class="lang" x="22" y="1521.0">tcl</text>
-<g><title>tcl imports: precision 96.4% of 760, recall 90.0% of 836 (raw 96.4% / 90.0%; 2 shapes without a verdict); corpus tcltk/tcllib</title>
+<g><title>tcl imports: precision 100.0% of 760, recall 90.3% of 863; corpus tcltk/tcllib</title>
 <text class="pr" x="120" y="1514.5">Precision</text>
 <rect class="track" x="166" y="1507" width="110" height="8" rx="2"/>
-<rect x="166" y="1507" width="106.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1515">96.4%*</text>
+<rect x="166" y="1507" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="1515">100.0%</text>
 <text class="pr" x="120" y="1526.5">Recall</text>
 <rect class="track" x="166" y="1519" width="110" height="8" rx="2"/>
-<rect x="166" y="1519" width="99.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1527">90.0%</text>
-<text class="n" x="324" y="1515">n=836 imports</text>
+<rect x="166" y="1519" width="99.3" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="1527">90.3%</text>
+<text class="n" x="324" y="1515">n=863 imports</text>
 <text class="n" x="324" y="1527">repos 1 · files 789</text>
 </g>
 <g><title>tcl callee names: precision 99.8% of 2,080, recall 90.0% of 2,199 (raw 95.2% / 90.0%; 4 shapes without a verdict)</title>
@@ -1545,28 +1545,28 @@
 <text class="n" x="630" y="1527">functions 369</text>
 </g>
 <text class="none" x="732" y="1520.0">not measured</text>
-<g><title>tcl hubs: 90% / 0.60 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>tcl hubs: 90% / 0.61 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1514.5">overlap@10</text>
 <rect class="track" x="1090" y="1507" width="110" height="8" rx="2"/>
 <rect x="1090" y="1507" width="99.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
 <text class="val" x="1205" y="1515">90%</text>
 <text class="pr" x="1038" y="1526.5">Spearman</text>
 <rect class="track" x="1090" y="1519" width="110" height="8" rx="2"/>
-<rect x="1090" y="1519" width="65.7" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="1527">0.60</text>
+<rect x="1090" y="1519" width="67.2" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="1527">0.61</text>
 <text class="n" x="1240" y="1515">repos=1</text>
 </g>
 <rect class="stripe" x="16" y="1534" width="1212" height="34"/>
 <text class="lang" x="22" y="1555.0">typescript</text>
-<g><title>typescript imports: precision 99.6% of 963, recall 99.8% of 1,011 (raw 99.6% / 99.8%; 3 shapes without a verdict); corpus colinhacks/zod</title>
+<g><title>typescript imports: precision 99.6% of 963, recall 99.8% of 1,011; corpus colinhacks/zod</title>
 <text class="pr" x="120" y="1548.5">Precision</text>
 <rect class="track" x="166" y="1541" width="110" height="8" rx="2"/>
 <rect x="166" y="1541" width="109.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1549">99.6%*</text>
+<text class="val" x="281" y="1549">99.6%</text>
 <text class="pr" x="120" y="1560.5">Recall</text>
 <rect class="track" x="166" y="1553" width="110" height="8" rx="2"/>
 <rect x="166" y="1553" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1561">99.8%*</text>
+<text class="val" x="281" y="1561">99.8%</text>
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>

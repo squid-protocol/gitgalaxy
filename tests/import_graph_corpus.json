@@ -49,6 +49,11 @@
     {"repo": "status-im/nim-chronos", "commit": "ae78c35474bc98b1a40825b7860368d38a580dab", "language": "nim"},
     {"repo": "terraform-aws-modules/terraform-aws-eks", "commit": "91b8a8d944e3cf169483108acd12d5b1e47856f7", "language": "hcl"},
     {"repo": "r-lib/testthat", "commit": "54c0edc932018079a8925845f7e278097d19c786", "language": "r"},
-    {"repo": "TextureGroup/Texture", "commit": "d8aa8c796dd7770ea177989253ef1cf8878cd50a", "language": "objective-c"}
+    {"repo": "TextureGroup/Texture", "commit": "d8aa8c796dd7770ea177989253ef1cf8878cd50a", "language": "objective-c"},
+    {"repo": "crystal-ameba/ameba", "commit": "7df23dba2fa90663ad22be7b5c66dc7ec52bc5b1", "language": "crystal"},
+    {"repo": "twbs/bootstrap", "commit": "c9a2cbf109604d0c4e9b293b487d1d255b50ffa6", "language": "css"},
+    {"repo": "hathach/tinyusb", "commit": "9adcc9304f92321432676690a86f895f832700e4", "language": "makefile"},
+    {"repo": "mdn/learning-area", "commit": "21973263ba859ff3477919087b488157f9d618a6", "language": "html"},
+    {"repo": "AdaCore/Ada_Drivers_Library", "commit": "d331ed4f6d6a5edca2e9bcfd01f13d608d9d1537", "language": "ada"}
   ]
 }

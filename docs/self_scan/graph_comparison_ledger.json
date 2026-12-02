@@ -1434,6 +1434,192 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy missed real calls. Every sampled example is a statement-form procedure call through a selected component (`Children.Delete_First;` alire-conditional_trees.adb:114, `Cached_Set.Clear;` alire-index_on_disk-loading.adb:174, `This.Save_Last_Build_Profiles;` alire-crate_configuration.adb:409, `Alire.Utils.Switches.Knowledge.Populate;` :614). A bare `X.Y;` statement can only be a call in Ada. Engine defect: parameterless dotted procedure calls are not captured."
     },
+    "ada/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "ada",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 714,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-gpio.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-rtc.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-spi_master.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-timers.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-twi.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "ada/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "ada",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 635,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-adc.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-adc.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-events.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-events.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-tasks.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-tasks.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-adc.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-adc.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "ada/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "ada",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 554,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-rtc.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-spi.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-timer.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-twi.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-uart.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-names-several-files",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "apex/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -5038,6 +5224,68 @@
       "symbol_type": "import",
       "verdict": null
     },
+    "crystal/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 12,
+      "last_seen_examples": [
+        {
+          "file_path": "ameba/spec/ameba/json_schema/builder_spec.cr",
+          "name": "ameba/spec/ameba/json_schema/builder_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/spec/ameba/json_schema/rule_spec.cr",
+          "name": "ameba/spec/ameba/json_schema/rule_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/src/ameba.cr",
+          "name": "ameba/src/ameba.cr -> src/ameba/ast/dataflow.cr (+27)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/src/ameba.cr",
+          "name": "ameba/src/ameba.cr -> src/ameba/config.cr (+9)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/src/ameba.cr",
+          "name": "ameba/src/ameba.cr -> src/ameba/ext/location.cr (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-names-several-files",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "csharp/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -5621,6 +5869,68 @@
       "still_reproduces": true,
       "symbol_type": "import",
       "verdict": "GitGalaxy right: each test file has `using ...Utilities.LinqBridge;` under `#if NET20`, and NET20 is a real build variant (the test csproj and library csproj both define NET20; the library variant omits HAVE_LINQ, so LinqBridge.cs compiles there). By C8 a build-variant copy is the importer's own variant, so the edge is a genuine binding; the reference reads the file with the branch inactive and sees no import. Read TestFixtureBase.cs, MergeTests.cs, BsonWriterTests.cs and the csproj DefineConstants. No engine defect."
+    },
+    "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "css",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 468,
+      "last_seen_examples": [
+        {
+          "file_path": "bootstrap/js/tests/fixtures/datepicker-no-effects.scss",
+          "name": "bootstrap/js/tests/fixtures/datepicker-no-effects.scss -> scss/bootstrap.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/js/tests/fixtures/datepicker-weights.scss",
+          "name": "bootstrap/js/tests/fixtures/datepicker-weights.scss -> scss/bootstrap.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/scss/_accordion.scss",
+          "name": "bootstrap/scss/_accordion.scss -> scss/_functions.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/scss/_accordion.scss",
+          "name": "bootstrap/scss/_accordion.scss -> scss/mixins/_border-radius.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/scss/_accordion.scss",
+          "name": "bootstrap/scss/_accordion.scss -> scss/mixins/_focus-ring.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-none-in-file",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
     },
     "dart/call/argument_part/-+generic+bang/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -12001,6 +12311,98 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong on most of the recorded names. Read in pandoc Shared.hs: `camelCaseStrToHyphenated -> a, c` are pattern-bound arguments (`isLower a`, `isUpper b`), `compactify -> others` is bound by `let (others, final) = ..`, `tabFilter -> s1` is a local; a variable used as an argument is not a call. Haskell application is juxtaposition, so the engine cannot tell `f x` from `x` on the lexical level and reports the bound name. A few names in the shape (`init`, `map`, `fmap`, `reverse`, `replicate`) are real calls that the reference files in a unit the harness does not match; no credit because the claim as a whole is not right. Engine defect: a name bound by a pattern or a let in the enclosing equation is not a callee."
+    },
+    "html/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "html",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "learning-area/javascript/apis/video-audio/start/index.html",
+          "name": "learning-area/javascript/apis/video-audio/start/index.html -> javascript/apis/video-audio/finished/custom-player.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "target-not-imported",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "html/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "html",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 58,
+      "last_seen_examples": [
+        {
+          "file_path": "learning-area/accessibility/aria/form-validation-updated.html",
+          "name": "learning-area/accessibility/aria/form-validation-updated.html -> accessibility/aria/validation.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-finished/transcript.html",
+          "name": "learning-area/accessibility/assessment-finished/transcript.html -> accessibility/assessment-finished/style.css",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-start/assessment-files/index.html",
+          "name": "learning-area/accessibility/assessment-start/assessment-files/index.html -> accessibility/assessment-start/assessment-files/main.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-start/assessment-files/index.html",
+          "name": "learning-area/accessibility/assessment-start/assessment-files/index.html -> accessibility/assessment-start/assessment-files/style.css",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-start/index.html",
+          "name": "learning-area/accessibility/assessment-start/index.html -> accessibility/assessment-start/main.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
     },
     "java/call/inner-named-method_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29973,15 +30375,27 @@
       }
     },
     "import": {
+      "ada": {
+        "fn:capture-missed/no-token": 714,
+        "fn:token-unresolved/bare-name": 635,
+        "fn:truth-names-several-files/bare-name": 84,
+        "fn:truth-names-several-files/no-token": 470
+      },
       "c": {},
       "cpp": {
         "fp:target-not-imported/bare-name": 1
+      },
+      "crystal": {
+        "fn:truth-names-several-files/no-token": 12
       },
       "csharp": {
         "fn:capture-missed/no-token": 5,
         "fn:token-unresolved/dotted-module": 8,
         "fp:target-not-imported/dotted-module": 3,
         "fp:truth-sees-no-import-in-file/dotted-module": 115
+      },
+      "css": {
+        "fn:capture-none-in-file/no-token": 468
       },
       "dart": {},
       "elixir": {
@@ -30009,6 +30423,10 @@
       "hcl": {
         "fn:truth-names-several-files/no-token": 30
       },
+      "html": {
+        "fn:token-unresolved/dotted-module": 58,
+        "fp:target-not-imported/dotted-module": 1
+      },
       "java": {},
       "javascript": {
         "fn:capture-missed/no-token": 1
@@ -30022,6 +30440,7 @@
       "lua": {
         "fn:declaration-unresolved/no-token": 3
       },
+      "makefile": {},
       "matlab": {},
       "nim": {
         "fn:capture-missed/no-token": 10,

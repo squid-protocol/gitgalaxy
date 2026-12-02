@@ -1083,6 +1083,167 @@ def test_r_source_by_path_and_library_by_local_package(tmp_path):
     assert iga.r_imports(b'source("helper.R")\n', "tests/helper.R", g) == [set()]
 
 
+def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "shard.yml": "name: gem\nversion: 1.0\n",
+            "src/gem.cr": "",
+            "src/gem/a.cr": "",
+            "src/gem/b.cr": "",
+            "src/gem/sub/c.cr": "",
+            "src/gem/dir/dir.cr": "",
+            "spec/helper.cr": "",
+            "lib/other/shard.yml": "name: other\n",
+        },
+    )
+    src = (
+        b'# require "../src/gem"\nrequire "./a"\nrequire "./dir"\nrequire "./*"\nrequire "./**"\n'
+        b'require "json"\nrequire "other"\nrequire "./gone"\ndoc = <<-X\n  require "./a"\n  X\n'
+        b'q = \'"\'\nrequire "./b.cr"\n'
+    )
+    flat = {"src/gem/a.cr", "src/gem/b.cr"}
+    assert iga.crystal_imports(src, "src/gem/main.cr", g) == [
+        {"src/gem/a.cr"},
+        {"src/gem/dir/dir.cr"},
+        flat,
+        flat | {"src/gem/sub/c.cr", "src/gem/dir/dir.cr"},
+        set(),
+        set(),
+        set(),
+        {"src/gem/b.cr"},
+    ]
+    shard = b'require "gem"\nrequire "gem/a"\nrequire "../src/gem"\n'
+    assert iga.crystal_imports(shard, "spec/helper.cr", g) == [{"src/gem.cr"}, {"src/gem/a.cr"}, {"src/gem.cr"}]
+    # the importing file is never its own target
+    assert iga.crystal_imports(b'require "./a"\n', "src/gem/a.cr", g) == [set()]
+
+
+def test_css_imports_resolve_sass_partials_less_and_skip_urls(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "s/_part.scss": "",
+            "s/mix/_index.scss": "",
+            "s/plain.css": "",
+            "s/theme.less": "",
+            "s/base.css": "",
+        },
+    )
+    scss = (
+        b'// @import "plain.css";\n/* @import "part"; */\n@import "part", "mix";\n@use "part" as p;\n'
+        b'@forward "part" show a;\n@use "sass:math";\n@import url(plain.css);\n'
+        b'@import url("https://x.test/a.css");\n@import "~pkg/a";\n@import "//x.test/b";\n@import "gone";\n'
+        b'a { background: url(base.css) }\n@use "part" with ($a: "base.css");\n'
+    )
+    part = {"s/_part.scss"}
+    assert iga.css_imports(scss, "s/main.scss", g) == [
+        part,
+        {"s/mix/_index.scss"},
+        part,
+        part,
+        set(),
+        {"s/plain.css"},
+        set(),
+        set(),
+        set(),
+        set(),
+        part,
+    ]
+    assert iga.css_imports(b'@import (reference) "theme";\n', "s/main.less", g) == [{"s/theme.less"}]
+    # plain CSS has no partials, no implied suffix and no line comments
+    assert iga.css_imports(b'@import "part";\n@import url(base.css) screen;\n', "s/x.css", g) == [
+        set(),
+        {"s/base.css"},
+    ]
+    assert iga.css_imports(b'@import "base.css";\n', "s/base.css", g) == [set()]
+
+
+def test_makefile_includes_every_operand_and_variable_led_tails(tmp_path):
+    g = _group(
+        tmp_path,
+        {"a.mk": "", "sub/b.mk": "", "sub/c.mk": "", "build/rules.mk": "", "sub/Makefile": ""},
+    )
+    src = (
+        b"# include ../a.mk\ninclude ../a.mk b.mk # c.mk\n-include c.mk\nsinclude build/rules.mk\n"
+        b"include *.mk\ninclude $(TOP)/build/rules.mk\ninclude ${A}/${B}/rules.mk\ninclude $(CONFIG)\n"
+        b"include $(call dir,x)/build/rules.mk\n\tinclude ../a.mk\ninclude \\\n  b.mk\n"
+        b"include /etc/x.mk gone.mk\nincludes = a.mk\n"
+    )
+    rules = {"build/rules.mk"}
+    assert iga.makefile_imports(src, "sub/Makefile", g) == [
+        {"a.mk"},
+        {"sub/b.mk"},
+        {"sub/c.mk"},
+        rules,
+        {"sub/b.mk", "sub/c.mk"},
+        rules,
+        set(),  # ${A}/${B}/rules.mk: a variable inside the tail
+        set(),
+        rules,
+        {"sub/b.mk"},
+        set(),
+        set(),
+    ]
+    assert iga.makefile_imports(b"include b.mk\n", "sub/b.mk", g) == [set()]
+
+
+@needs_ts
+def test_html_scripts_and_resource_links(tmp_path):
+    g = _group(tmp_path, {"site/app.js": "", "site/s.css": "", "assets/r.js": "", "site/next.html": ""})
+    src = (
+        b'<!-- <script src="app.js"></script> -->\n<script src="app.js?v=1"></script>\n'
+        b"<link rel='stylesheet' href='s.css#x'>\n<link rel=\"next\" href=\"next.html\">\n"
+        b'<script src="/assets/r.js"></script>\n<script src="https://x.test/a.js"></script>\n'
+        b'<script src="//x.test/a.js"></script>\n<script src="{{ url }}/app.js"></script>\n'
+        b'<script>var s = \'<script src="app.js">\';</script>\n<a href="s.css">x</a>\n'
+        b'<SCRIPT SRC=app.js></SCRIPT>\n<script src="gone.js"></script>\n'
+    )
+    assert iga.html_imports(src, "site/index.html", g) == [
+        {"site/app.js"},
+        {"site/s.css"},
+        {"assets/r.js"},
+        set(),
+        set(),
+        set(),
+        {"site/app.js"},
+        set(),
+    ]
+
+
+def test_ada_with_clauses_name_library_units(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "a.ads": "-- package Fake is\npackage A is\n   package Inner is end Inner;\nend A;\n",
+            "a.adb": "package body A is\nend A;\n",
+            "a-b.ads": "private package A.B is\nend A.B;\n",
+            "gen.ads": "generic\n   with procedure P;\npackage Gen is\nend Gen;\n",
+            "run.adb": "procedure Run is\nbegin\n   null;\nend Run;\n",
+            "v1/board.ads": "package Board is\nend Board;\n",
+            "v2/board.ads": "package Board is\nend Board;\n",
+        },
+    )
+    src = (
+        b"--  with Gen;\nwith A;  use A;\nlimited with a.b;\nprivate with Gen, Run;\nwith Board;\n"
+        b"with Ada.Text_IO;\nwith Inner;\n"
+        b'package Main is\n   S : String := "; with A;";\n   type T is new A.U with null record;\n'
+        b"   type V is tagged private;\n   procedure Q\n     with Inline;\n"
+        b"   generic\n      with package G is new Gen (<>);\n   package H is end H;\nend Main;\n"
+    )
+    assert iga.ada_imports(src, "main.ads", g) == [
+        {"a.ads"},
+        {"a-b.ads"},
+        {"gen.ads"},
+        {"run.adb"},
+        {"v1/board.ads", "v2/board.ads"},
+        set(),
+        set(),
+    ]
+    # a body's `with` of its own unit is not an edge to itself
+    assert iga.ada_imports(b"with A;\n", "a.ads", g) == [set()]
+
+
 @pytest.mark.parametrize(
     ("token", "shape"),
     [

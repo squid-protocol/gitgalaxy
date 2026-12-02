@@ -227,7 +227,29 @@ RESOLUTION RULES (the language's, never the engine's)
               heredoc bodies are blanked first; only a `source` of the module block itself (not of a nested
               block) counts.
 
-  NOT HERE: COBOL. tree-sitter-cobol has no EXEC SQL / EXEC CICS rule, so its
+    crystal  `require "./x"` / `"../x"` from the importer's directory: `x.cr`, else
+         `x/x.cr`; a trailing `/*` is every `.cr` of the directory, `/**` of the tree.
+         Any other name is a shard: this repo's own (the `name:` in a `shard.yml`)
+         resolves under its `src/`; every other one is external.
+  css    `@import` (string or url(), comma lists, Less options) and Sass `@use` /
+         `@forward`, from the importer's directory. A .scss / .sass target without a
+         suffix also tries the partial `_x` and the directory's index; a .less one
+         adds `.less`. URLs, `~pkg` and `sass:` modules are external. Comments do
+         not count.
+  makefile  `include` / `-include` / `sinclude` (not on a recipe line), one import per
+         file name: from the makefile's directory, else any file ending in the name;
+         a wildcard is every match in the directory. `$(TOP)/dir/x.mk` keeps its literal
+         tail and matches by suffix; any other name built from a variable is not scored.
+  html   `<script src>`, and `<link href>` whose rel loads a resource (stylesheet,
+         preload, icon, manifest...), read by tree-sitter: from the page's directory;
+         `/x` from the repo root, else any file ending in it. URLs and template
+         expressions are external.
+  ada    `with A.B, C;` (also `limited` / `private with`) by library unit name, case
+         insensitive: the files declaring that package or subprogram at column one,
+         specs before bodies. Aspects, record extensions and generic formals are not
+         context clauses. Predefined units are external.
+
+NOT HERE: COBOL. tree-sitter-cobol has no EXEC SQL / EXEC CICS rule, so its
   error recovery swallows the COPY statements after one (CBSA's ACCTCTRL: one
   ERROR node spans lines 85-127, taking three COPYs with it) -- it found 64 of
   CBSA's ~148 COPY/INCLUDE statements. COBOL's copybook and call edges are scored
@@ -257,6 +279,7 @@ import argparse
 import ast
 import collections
 import concurrent.futures
+import fnmatch
 import json
 import os
 import posixpath
@@ -315,6 +338,11 @@ LANGS = (
     "nim",
     "hcl",
     "r",
+    "crystal",
+    "css",
+    "makefile",
+    "html",
+    "ada",
 )
 
 # Gate tolerance, in percentage points, before --ci calls a drop a regression.
@@ -2588,6 +2616,237 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+_CRYSTAL_TOKEN = re.compile(
+    r"""#[^\n]*|<<-'?(\w+)'?[^\n]*\n.*?^[ \t]*\1\b|"(?:[^"\\]|\\.)*"|'(?:\\[^'\n]+|[^'\\\n])'""", re.S | re.M
+)
+_CRYSTAL_REQUIRE = re.compile(r'^[ \t]*require[ \t]+"([^"\n]+)"', re.M)
+_SHARD_NAME = re.compile(r"^name:[ \t]*['\"]?([\w-]+)", re.M)
+
+
+def _blank_unless_string(token: re.Pattern[str], text: str) -> str:
+    """Comments, heredocs and multi-line strings matched by `token` blanked (newlines kept); one-line strings stay."""
+
+    def blank(m: re.Match[str]) -> str:
+        t = m.group(0)
+        return t if t[0] in "\"'" and "\n" not in t else re.sub(r"[^\n]", " ", t)
+
+    return token.sub(blank, text)
+
+
+def _shards(group: Group) -> dict[str, str]:
+    """Shard name -> its `src/` directory, for every shard.yml of the repo (not installed ones in lib/)."""
+    if "crystal" not in group._cache:
+        shards: dict[str, str] = {}
+        for yml in sorted(group.root.rglob("shard.yml")) if group.root is not None else []:
+            f = yml.relative_to(group.root).as_posix()
+            if "/lib/" in f"/{f}":
+                continue
+            try:
+                m = _SHARD_NAME.search(read_source(yml).text)
+            except OSError:
+                continue
+            if m:
+                shards[m.group(1)] = posixpath.join(posixpath.dirname(f), "src")
+        group._cache["crystal"] = shards
+    return group._cache["crystal"]
+
+
+def _crystal_files(group: Group, path: str) -> set[str]:
+    path = posixpath.normpath(path)
+    head, _, last = path.rpartition("/")
+    if last in ("*", "**"):
+        if last == "*":
+            return {f for f in group.by_dir.get(head, ()) if f.endswith(".cr")}
+        return {f for f in group.files if f.endswith(".cr") and (not head or f.startswith(head + "/"))}
+    return (
+        group.exact(path + ".cr")
+        or group.exact(f"{path}/{last}.cr")
+        or group.exact(path if path.endswith(".cr") else "")
+    )
+
+
+def crystal_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    base = posixpath.dirname(rel)
+    out = []
+    for m in _CRYSTAL_REQUIRE.finditer(_blank_unless_string(_CRYSTAL_TOKEN, decode_bytes(src))):
+        spec = m.group(1)
+        found: set[str] = set()
+        if spec.startswith(("./", "../")):
+            found = _crystal_files(group, posixpath.join(base, spec))
+        else:
+            name, _, rest = spec.partition("/")
+            root = _shards(group).get(name)
+            if root is not None:
+                found = _crystal_files(group, posixpath.join(root, rest or name))
+                if rest and not found:
+                    found = _crystal_files(group, posixpath.join(root, spec))
+        out.append(found - {rel})
+    return out
+
+
+_CSS_COMMENT = re.compile(r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|url\([^)\n]*\)|/\*.*?\*/|//[^\n]*", re.S)
+_CSS_IMPORT = re.compile(r"@(import|use|forward)\b[ \t]*(\([^)\n]*\))?([^;{}\n]*(?:,[ \t]*\n[^;{}\n]*)*)")
+_CSS_TARGET = re.compile(r"url\(\s*['\"]?([^'\"()\n]+?)['\"]?\s*\)|\"([^\"\n]*)\"|'([^'\n]*)'")
+
+
+def _css_mask(text: str, line_comments: bool) -> str:
+    def blank(m: re.Match[str]) -> str:
+        t = m.group(0)
+        comment = t.startswith("/*") or (line_comments and t.startswith("//"))
+        return re.sub(r"[^\n]", " ", t) if comment else t
+
+    return _CSS_COMMENT.sub(blank, text)
+
+
+def _css_resolve(spec: str, rel: str, group: Group) -> set[str]:
+    if not spec or spec.startswith(("//", "~", "/")) or re.match(r"[a-z][\w+.-]*:", spec) or "#{" in spec:
+        return set()
+    path = posixpath.join(posixpath.dirname(rel), spec)
+    head, name = posixpath.split(path)
+    suffix = posixpath.splitext(rel)[1]
+    tries = [path]
+    if suffix in (".scss", ".sass"):
+        stems = [path] if name.endswith((".scss", ".sass", ".css")) else []
+        if not stems:
+            for ext in (".scss", ".sass", ".css"):
+                tries += [path + ext, posixpath.join(head, "_" + name + ext)]
+            tries += [f"{path}/{i}{ext}" for i in ("_index", "index") for ext in (".scss", ".sass")]
+        else:
+            tries.append(posixpath.join(head, "_" + name))
+    elif suffix == ".less" and not posixpath.splitext(name)[1]:
+        tries.append(path + ".less")
+    for t in tries:
+        found = group.exact(t)
+        if found:
+            return found
+    return set()
+
+
+def css_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    text = _css_mask(decode_bytes(src), not rel.endswith(".css"))
+    out = []
+    for m in _CSS_IMPORT.finditer(text):
+        targets = [next(g for g in t.groups() if g is not None) for t in _CSS_TARGET.finditer(m.group(3))]
+        if m.group(1) != "import":
+            targets = targets[:1]  # `@use "x" with (...)`: only the first string names a module
+        out += [_css_resolve(t.strip(), rel, group) - {rel} for t in targets]
+    return out
+
+
+_MAKE_INCLUDE = re.compile(r"^ *(?:-include|sinclude|include)[ \t]+([^\n]*)", re.M)
+
+
+def makefile_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    # continuations joined first: make does it before it reads comments or directives
+    text = re.sub(r"\\\r?\n", " ", decode_bytes(src))
+    base = posixpath.dirname(rel)
+    out = []
+    for m in _MAKE_INCLUDE.finditer(text):
+        operands = m.group(1).split("#", 1)[0]
+        # a `$(call ...)` holds spaces: drop the whole expansion, with whatever it is glued to
+        while True:
+            operands, n = re.subn(r"\$[({][^(){}]*[)}]", "\x00", operands)
+            if not n:
+                break
+        for name in operands.split():
+            found: set[str] = set()
+            if name.startswith("\x00/"):
+                # `$(TOP)/dir/x.mk`: only make knows the variable, so the literal tail is matched (the shell rule)
+                tail = posixpath.normpath(name[1:].lstrip("/"))
+                if not re.search(r"[\x00$*?\[]", tail):
+                    found = group.suffix(tail)
+            elif "\x00" not in name and "$" not in name and not name.startswith("/"):
+                if any(c in name for c in "*?["):
+                    head, pat = posixpath.split(posixpath.normpath(posixpath.join(base, name)))
+                    found = {f for f in group.by_dir.get(head, ()) if fnmatch.fnmatchcase(posixpath.basename(f), pat)}
+                else:
+                    found = group.exact(posixpath.join(base, name)) or group.suffix(posixpath.normpath(name))
+            out.append(found - {rel})
+    return out
+
+
+_HTML_RESOURCE_RELS = frozenset(
+    "stylesheet preload modulepreload prefetch icon apple-touch-icon manifest import".split()
+)
+
+
+def html_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    base = posixpath.dirname(rel)
+    out = []
+    for n in _walk(_ts_tree("html", src)):
+        if n.type not in ("start_tag", "self_closing_tag"):
+            continue
+        tag, attrs = "", {}
+        for c in n.children:
+            if c.type == "tag_name":
+                tag = _text(c, src).lower()
+            elif c.type == "attribute":
+                parts = {g.type: g for g in c.children}
+                value = parts.get("quoted_attribute_value") or parts.get("attribute_value")
+                if "attribute_name" in parts and value is not None:
+                    attrs[_text(parts["attribute_name"], src).lower()] = _text(value, src).strip("\"'").strip()
+        if tag == "script":
+            spec = attrs.get("src")
+        elif tag == "link" and _HTML_RESOURCE_RELS & set(attrs.get("rel", "").lower().split()):
+            spec = attrs.get("href")
+        else:
+            continue
+        if spec is None:
+            continue
+        spec = re.split(r"[?#]", spec, maxsplit=1)[0] if not spec.startswith(("{", "<")) else ""
+        found: set[str] = set()
+        if spec and not spec.startswith("//") and not re.match(r"[a-zA-Z][\w+.-]*:", spec) and "{{" not in spec:
+            if spec.startswith("/"):
+                tail = posixpath.normpath(spec).lstrip("/")
+                found = group.exact(tail) or group.suffix(tail)
+            else:
+                found = group.exact(posixpath.join(base, spec))
+        out.append(found - {rel})
+    return out
+
+
+_ADA_TOKEN = re.compile(r"--[^\n]*|\"(?:[^\"\n]|\"\")*\"|'.'")
+_ADA_NAME = r"[A-Za-z]\w*(?:\s*\.\s*[A-Za-z]\w*)*"
+_ADA_WITH = re.compile(
+    rf"(?:\A|;)\s*(?:limited\s+)?(?:private\s+)?with\s+({_ADA_NAME}(?:\s*,\s*{_ADA_NAME})*)\s*(?=;)", re.I
+)
+_ADA_UNIT = re.compile(rf"^(?:private[ \t]+)?(?:package|procedure|function)\s+(body\s+)?({_ADA_NAME})", re.I | re.M)
+
+
+def _ada_mask(text: str) -> str:
+    """Comments, strings and character literals blanked (newlines kept)."""
+    return _ADA_TOKEN.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _ada_units(group: Group) -> dict[str, set[str]]:
+    """Unit name (lower case) -> the files declaring it: specs, else (a subprogram with no spec) bodies."""
+    if "ada" not in group._cache:
+        specs: dict[str, set[str]] = {}
+        bodies: dict[str, set[str]] = {}
+        for f in sorted(group.files) if group.root is not None else []:
+            if not f.lower().endswith((".ads", ".adb", ".ada")):
+                continue
+            try:
+                text = _ada_mask(read_source(group.root / f).text)
+            except OSError:
+                continue
+            for m in _ADA_UNIT.finditer(text):
+                name = re.sub(r"\s", "", m.group(2)).lower()
+                body = bool(m.group(1)) or f.lower().endswith(".adb")
+                (bodies if body else specs).setdefault(name, set()).add(f)
+        group._cache["ada"] = {**bodies, **specs}
+    return group._cache["ada"]
+
+
+def ada_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    units = _ada_units(group)
+    out = []
+    for m in _ADA_WITH.finditer(_ada_mask(decode_bytes(src))):
+        for name in m.group(1).split(","):
+            out.append(units.get(re.sub(r"\s", "", name).lower(), set()) - {rel})
+    return out
+
+
 EXTRACTORS: dict[str, Callable[[bytes, str, Group], list[set[str]]]] = {
     "python": python_imports,
     "go": go_imports,
@@ -2623,6 +2882,11 @@ EXTRACTORS: dict[str, Callable[[bytes, str, Group], list[set[str]]]] = {
     "nim": nim_imports,
     "hcl": hcl_imports,
     "r": r_imports,
+    "crystal": crystal_imports,
+    "css": css_imports,
+    "makefile": makefile_imports,
+    "html": html_imports,
+    "ada": ada_imports,
 }
 
 
@@ -2703,7 +2967,7 @@ def _token_tail(token: str) -> str:
 
 _SOURCE_SUFFIXES = frozenset(
     "py pyi js mjs cjs jsx ts tsx mts cts h hh hpp hxx c cc cpp cxx m mm rb rs go php lua pl pm "
-    "dart kt kts scala hs sh bash sol zig java json".split()
+    "dart kt kts scala hs sh bash sol zig java json cr css scss less sass mk ads adb ada html".split()
 )
 
 

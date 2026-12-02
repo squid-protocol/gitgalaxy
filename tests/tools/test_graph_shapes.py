@@ -1,0 +1,162 @@
+"""The graph shape catalog (#3641 step 4): the per-PR grid gate, the runner's format and status rules, the miner."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import graph_shape_miner as miner  # noqa: E402
+import graph_shapes as gs  # noqa: E402
+
+CASES = gs.load_catalog("python")
+
+
+@pytest.fixture(scope="module")
+def edges():
+    return gs.scan_catalog("python")
+
+
+# ------------------------------------------------------------------------------------------------ the gate
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+def test_python_shape(case, edges):
+    why = gs.verdict(case, edges[case["id"]])
+    assert why is None, f"{case['id']} ({case['title']}): {why}. See tests/graph_shapes/README.md."
+
+
+# ------------------------------------------------------------------------------------------------ the catalog
+
+
+def test_every_decoy_kind_guards_both_edge_kinds():
+    guarded = {(c["kind"], c["decoy"]) for c in CASES if c.get("decoy")}
+    assert guarded == {(kind, decoy) for kind in gs.KINDS for decoy in gs.DECOYS}
+
+
+def _entry(**changes):
+    case = {
+        "id": "IMP-PY-900",
+        "kind": "import",
+        "title": "t",
+        "shape": "import:module",
+        "status": "supported",
+        "files": {"app.py": "import a\n"},
+        "expect": ["app.py -> a.py"],
+    }
+    case.update(changes)
+    return {k: v for k, v in case.items() if v is not None}
+
+
+def test_a_well_formed_entry_has_no_errors():
+    assert gs.case_errors(_entry(), "python") == []
+
+
+@pytest.mark.parametrize(
+    "changes, complaint",
+    [
+        ({"id": "CALL-PY-900"}, "id must be IMP-PY-NNN"),
+        ({"kind": "inherit"}, "kind must be one of"),
+        ({"title": ""}, "title is required"),
+        ({"shape": None}, "shape"),
+        ({"decoy": "nope"}, "decoy must be one of"),
+        ({"files": {"../escape.py": ""}}, "must stay inside the case"),
+        ({"files": {}}, "files is required"),
+        ({"expect": None}, "expect must be a list"),
+        ({"status": "broken"}, "status must be one of"),
+        ({"observed": []}, "takes no `observed`"),
+        ({"status": "gap", "observed": []}, "gap needs `issue`"),
+        ({"status": "gap", "issue": 3641}, "needs `observed`"),
+        ({"status": "gap", "issue": 3641, "observed": ["app.py -> a.py"]}, "is `supported`"),
+        ({"status": "out-of-contract", "observed": []}, "needs `why`"),
+        ({"status": "truth-bug"}, "needs `why`"),
+        ({"surprise": 1}, "unknown key"),
+    ],
+)
+def test_a_malformed_entry_is_rejected(changes, complaint):
+    assert any(complaint in e for e in gs.case_errors(_entry(**changes), "python"))
+
+
+def test_duplicate_ids_are_rejected(tmp_path):
+    one = (
+        '[[case]]\nid = "IMP-PY-900"\nkind = "import"\ntitle = "t"\nshape = "import:module"\n'
+        'status = "supported"\nexpect = []\n[case.files]\n"app.py" = ""\n'
+    )
+    path = tmp_path / "catalog.toml"
+    path.write_text(one + one, encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate id"):
+        gs.load_catalog("python", path)
+
+
+# ------------------------------------------------------------------------------------------------ status rules
+
+WANT, OTHER = ["app.py -> a.py"], ["app.py -> b.py"]
+
+
+@pytest.mark.parametrize("status", ["supported", "truth-bug"])
+def test_a_status_that_pins_expect(status):
+    case = _entry(status=status, why="w")
+    assert gs.verdict(case, WANT) is None
+    assert "engine drew" in gs.verdict(case, OTHER)
+    assert gs.verdict(case, []) is not None
+
+
+@pytest.mark.parametrize("status", ["gap", "out-of-contract"])
+def test_a_status_that_pins_observed(status):
+    case = _entry(status=status, issue=3641, why="w", observed=[])
+    assert gs.verdict(case, []) is None
+    assert "set status = 'supported'" in gs.verdict(case, WANT)
+    assert "pinned" in gs.verdict(case, OTHER)
+
+
+def test_the_grid_counts_moved_cases():
+    cases = [_entry(), _entry(id="IMP-PY-901", decoy="string")]
+    text, failed = gs.render(cases, {"IMP-PY-900": WANT, "IMP-PY-901": []})
+    assert failed == 1
+    assert "FAIL IMP-PY-901" in text
+    assert "2 supported; 1 moved" in text
+
+
+# ------------------------------------------------------------------------------------------------ the miner
+
+
+def test_miner_keys_are_structure_not_names():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"from .. import thing as other\n"
+        b"import a.b\n"
+        b"@app.route('/x')\n"
+        b"def f(self):\n"
+        b"    self.go()\n"
+        b"    return [g(x) for x in range(3)]\n"
+    )
+    shapes = {s.key: s.family for s in miner.python_shapes(source)}
+    assert shapes["import:from-parent+alias+bare"] == "relative-path"
+    assert shapes["import:module+dotted"] == "dotted-module"
+    assert shapes["decorator:attribute+call"] == "receiver-qualified-call"
+    assert shapes["call:self"] == "self-receiver-call"
+    assert shapes["call:name+in-comprehension"] == "bare-name-call"
+
+
+def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files():
+    pytest.importorskip("tree_sitter_language_pack")
+    unseen = [
+        f"{c['id']}: {c['shape']}"
+        for c in CASES
+        if c.get("shape")
+        and c["shape"] not in {s.key for text in c["files"].values() for s in miner.python_shapes(text.encode())}
+    ]
+    assert unseen == []
+
+
+def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    (tmp_path / "a.py").write_text("import os\nx = table[0](1)\n", encoding="utf-8")
+    (tmp_path / "venv").mkdir()
+    (tmp_path / "venv" / "skipped.py").write_text("import skipped\n", encoding="utf-8")
+    counts, families, examples = miner.mine([tmp_path], "python")
+    assert counts == {"import:module": 1, "call:other": 1}
+    text = miner.report(counts, families, examples, miner.covered_ids("python"), uncovered_only=True)
+    assert "call:other" in text and "UNCOVERED" in text
+    assert "import:module " not in text
+    assert "2 shapes, 1 uncovered; 1 of 2 occurrences" in text

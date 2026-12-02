@@ -1,0 +1,77 @@
+# Graph shape catalog
+
+Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
+(#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
+change that moves one shape fails by its ID. Python is seeded; JavaScript / TypeScript and Ruby are not yet.
+
+```bash
+python tests/tools/graph_shapes.py python                  # the grid
+python tests/tools/graph_shapes.py python --only IMP-PY-006
+python -m pytest -q tests/tools/test_graph_shapes.py       # the per-PR gate
+python tests/tools/graph_shape_miner.py <dir> --uncovered  # shapes real code uses that have no entry
+```
+
+## An entry
+
+`<lang>/catalog.toml` holds `[[case]]` tables. All fixtures are our own code.
+
+```toml
+[[case]]
+id = "IMP-PY-006"                       # IMP-<LANG>-NNN or CALL-<LANG>-NNN; permanent, never reused
+kind = "import"                         # import | call
+title = "from pkg import submodule"
+shape = "import:from"                   # the miner's key; not needed on a decoy
+status = "gap"
+issue = 3641                            # gap only
+expect = ["app.py -> pkg/mod.py"]       # the right edges
+observed = ["app.py -> pkg/__init__.py"]  # gap / out-of-contract only: what the engine draws today
+[case.files]
+"app.py" = "from pkg import mod\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+```
+
+Edges are compared exactly, as a set, so an extra edge fails as much as a missing one.
+
+- Import: `src.py -> dst.py` (a file's edge to itself is left out).
+- Call: `src.py:caller -> dst.py:callee`. The caller is `<module>` for a call outside a function. A link that is not a
+  call ends in its kind, e.g. `[decorator]`. A name defined twice in the target file gets `@<line>`. A class with no
+  constructor is named by the class.
+
+Each case is scanned on its own, so names never resolve across cases.
+
+A **decoy** (`decoy = "string" | "comment" | "name"`) is text that looks like an edge and is not one. Its fixture
+defines the target it names, so that a false edge could be drawn.
+
+## Statuses
+
+| status | engine draws | needs | meaning |
+|---|---|---|---|
+| `supported` | `expect` | | works; a change is a regression |
+| `gap` | `observed` | `issue`, `observed` | a known engine gap |
+| `out-of-contract` | `observed` | `why`, `observed` | deliberately not drawn |
+| `truth-bug` | `expect` | `why` | the engine is right and a referee is wrong; `why` names which |
+
+A gap that starts drawing `expect` fails too: set it to `supported` and delete `issue` and `observed`. There is no
+separate baseline file. The statuses and `observed` lists are the grid, so every change to it shows in the diff.
+Never edit `expect` to match the engine without reading why they differ.
+
+## Adding a case
+
+1. Take the next free number. Write the smallest fixture that has the shape.
+2. Set `expect` from the language's semantics, then run `graph_shapes.py --only <ID>`.
+3. If it fails, decide which status is true. Do not change engine patterns in the same step unless that is the task.
+
+## The miner
+
+It parses real code with tree-sitter and counts shape keys: the structure of an import, call or decorator, never a
+name, e.g. `import:from-relative+alias`, `call:self+in-fstring`. Beside each key is the family the accuracy bucketers
+give it, and the catalog IDs that pin it or `UNCOVERED`. The most frequent uncovered shapes are the next entries to
+write. `--examples N` prints `file:line` for each shape.
+
+## Adding a language
+
+1. `<lang>/catalog.toml`.
+2. In `tests/tools/graph_shapes.py`, add the language's ID code to `LANG_CODES`.
+3. In `tests/tools/graph_shape_miner.py`, add an extractor to `EXTRACTORS`.
+4. In `tests/tools/test_graph_shapes.py`, add the language to the gate.

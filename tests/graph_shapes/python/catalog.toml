@@ -1,0 +1,583 @@
+# The Python graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py python
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+# ------------------------------------------------------------------------------------------------ imports
+
+[[case]]
+id = "IMP-PY-001"
+kind = "import"
+title = "import a"
+shape = "import:module"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "import helpers\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-002"
+kind = "import"
+title = "import pkg.mod"
+shape = "import:module+dotted"
+status = "supported"
+expect = ["app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "import pkg.mod\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-003"
+kind = "import"
+title = "import a as b"
+shape = "import:module+alias"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "import helpers as h\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-004"
+kind = "import"
+title = "import a, b"
+shape = "import:module+list"
+status = "supported"
+expect = ["app.py -> alpha.py", "app.py -> beta.py"]
+[case.files]
+"app.py" = "import alpha, beta\n"
+"alpha.py" = "A = 1\n"
+"beta.py" = "B = 2\n"
+
+[[case]]
+id = "IMP-PY-005"
+kind = "import"
+title = "from a import name"
+shape = "import:from"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "from helpers import run\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-006"
+kind = "import"
+title = "from pkg import submodule"
+shape = "import:from"
+status = "gap"
+issue = 3641
+expect = ["app.py -> pkg/mod.py"]
+observed = ["app.py -> pkg/__init__.py"]
+[case.files]
+"app.py" = "from pkg import mod\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-007"
+kind = "import"
+title = "from pkg import a name defined in __init__"
+shape = "import:from"
+status = "supported"
+expect = ["app.py -> pkg/__init__.py"]
+[case.files]
+"app.py" = "from pkg import VERSION\n"
+"pkg/__init__.py" = "VERSION = '1'\n"
+
+[[case]]
+id = "IMP-PY-008"
+kind = "import"
+title = "from . import submodule"
+shape = "import:from-relative+bare"
+status = "supported"
+expect = ["pkg/app.py -> pkg/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/app.py" = "from . import mod\n"
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-009"
+kind = "import"
+title = "from .mod import name"
+shape = "import:from-relative"
+status = "supported"
+expect = ["pkg/app.py -> pkg/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/app.py" = "from .mod import run\n"
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-010"
+kind = "import"
+title = "from . import submodule as alias"
+shape = "import:from-relative+alias+bare"
+status = "supported"
+expect = ["pkg/app.py -> pkg/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/app.py" = "from . import mod as m\n"
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-011"
+kind = "import"
+title = "from .. import submodule"
+shape = "import:from-parent+bare"
+status = "supported"
+expect = ["pkg/sub/app.py -> pkg/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+"pkg/sub/__init__.py" = ""
+"pkg/sub/app.py" = "from .. import mod\n"
+
+[[case]]
+id = "IMP-PY-012"
+kind = "import"
+title = "from ..other.mod import name"
+shape = "import:from-parent+dotted"
+status = "supported"
+expect = ["pkg/sub/app.py -> pkg/other/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/other/__init__.py" = ""
+"pkg/other/mod.py" = "def run():\n    return 1\n"
+"pkg/sub/__init__.py" = ""
+"pkg/sub/app.py" = "from ..other.mod import run\n"
+
+[[case]]
+id = "IMP-PY-013"
+kind = "import"
+title = "from pkg import (a, b) over several lines"
+shape = "import:from+list+parenthesized"
+status = "gap"
+issue = 3641
+expect = ["app.py -> pkg/alpha.py", "app.py -> pkg/beta.py"]
+observed = ["app.py -> pkg/__init__.py"]
+[case.files]
+"app.py" = "from pkg import (\n    alpha,\n    beta,\n)\n"
+"pkg/__init__.py" = ""
+"pkg/alpha.py" = "A = 1\n"
+"pkg/beta.py" = "B = 2\n"
+
+[[case]]
+id = "IMP-PY-014"
+kind = "import"
+title = "from pkg import a, backslash continuation"
+shape = "import:from+backslash+list"
+status = "gap"
+issue = 3641
+expect = ["app.py -> pkg/alpha.py", "app.py -> pkg/beta.py"]
+observed = ["app.py -> pkg/__init__.py"]
+[case.files]
+"app.py" = "from pkg import alpha, \\\n    beta\n"
+"pkg/__init__.py" = ""
+"pkg/alpha.py" = "A = 1\n"
+"pkg/beta.py" = "B = 2\n"
+
+[[case]]
+id = "IMP-PY-015"
+kind = "import"
+title = "from a import *"
+shape = "import:from+star"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "from helpers import *\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-016"
+kind = "import"
+title = "function-local import"
+shape = "import:module+in-function"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "def main():\n    import helpers\n    return helpers\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-017"
+kind = "import"
+title = "try / except ImportError import"
+shape = "import:module+in-try"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "try:\n    import helpers\nexcept ImportError:\n    helpers = None\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-018"
+kind = "import"
+title = "TYPE_CHECKING import"
+shape = "import:from+in-if"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    from helpers import Thing\n"
+"helpers.py" = "class Thing:\n    pass\n"
+
+[[case]]
+id = "IMP-PY-019"
+kind = "import"
+title = "absolute import under a src/ layout"
+shape = "import:from+dotted"
+status = "supported"
+expect = ["src/pkg/app.py -> src/pkg/mod.py"]
+[case.files]
+"src/pkg/__init__.py" = ""
+"src/pkg/app.py" = "from pkg.mod import run\n"
+"src/pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-020"
+kind = "import"
+title = "importlib.import_module with a literal name"
+shape = "import:dynamic-import-module"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "import importlib\n\nhelpers = importlib.import_module('helpers')\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-021"
+kind = "import"
+title = "__import__ with a literal name"
+shape = "import:dynamic-dunder"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "helpers = __import__('helpers')\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-022"
+kind = "import"
+title = "import of an external module"
+shape = "import:module"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import os\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-023"
+kind = "import"
+title = "import statement in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "# import helpers\n# from helpers import run\nX = 1\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-024"
+kind = "import"
+title = "import statement in a docstring"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def main():\n    \"\"\"Usage:\n\n    import helpers\n    from helpers import run\n    \"\"\"\n    return 1\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-025"
+kind = "import"
+title = "import statement in a string literal"
+decoy = "string"
+status = "gap"
+issue = 3641
+expect = []
+observed = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "CODE = \"\"\"\nimport helpers\nfrom helpers import run\n\"\"\"\nHINT = 'import helpers'\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-026"
+kind = "import"
+title = "identifiers that start with import / from"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def load(import_helpers, from_helpers):\n    imported = import_helpers\n    return imported, from_helpers\n"
+"helpers.py" = "def run():\n    return 1\n"
+
+# ------------------------------------------------------------------------------------------------ calls
+
+[[case]]
+id = "CALL-PY-001"
+kind = "call"
+title = "bare call, same file"
+shape = "call:name"
+status = "supported"
+expect = ["app.py:main -> app.py:helper"]
+[case.files]
+"app.py" = "def helper():\n    return 1\n\n\ndef main():\n    return helper()\n"
+
+[[case]]
+id = "CALL-PY-002"
+kind = "call"
+title = "bare call of a from-imported function"
+shape = "call:name"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "from helpers import fetch_rows\n\n\ndef main():\n    return fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-003"
+kind = "call"
+title = "module.function()"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers\n\n\ndef main():\n    return helpers.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-004"
+kind = "call"
+title = "module alias .function()"
+shape = "call:attribute"
+status = "gap"
+issue = 3641
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+observed = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-005"
+kind = "call"
+title = "call of a from-import alias"
+shape = "call:name"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "from helpers import fetch_rows as pull\n\n\ndef main():\n    return pull()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-006"
+kind = "call"
+title = "self.method()"
+shape = "call:self"
+status = "supported"
+expect = ["app.py:run -> app.py:load_rows"]
+[case.files]
+"app.py" = "class Job:\n    def load_rows(self):\n        return []\n\n    def run(self):\n        return self.load_rows()\n"
+
+[[case]]
+id = "CALL-PY-007"
+kind = "call"
+title = "cls.method() in a classmethod"
+shape = "call:self"
+status = "supported"
+expect = ["app.py:make -> app.py:defaults"]
+[case.files]
+"app.py" = "class Job:\n    @classmethod\n    def defaults(cls):\n        return {}\n\n    @classmethod\n    def make(cls):\n        return cls.defaults()\n"
+
+[[case]]
+id = "CALL-PY-008"
+kind = "call"
+title = "ClassName.staticmethod()"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:parse_row"]
+[case.files]
+"app.py" = "from helpers import Parser\n\n\ndef main():\n    return Parser.parse_row('x')\n"
+"helpers.py" = "class Parser:\n    @staticmethod\n    def parse_row(text):\n        return text\n"
+
+[[case]]
+id = "CALL-PY-009"
+kind = "call"
+title = "constructor call reaches __init__"
+shape = "call:name"
+status = "supported"
+expect = ["app.py:main -> helpers.py:__init__"]
+[case.files]
+"app.py" = "from helpers import Parser\n\n\ndef main():\n    return Parser()\n"
+"helpers.py" = "class Parser:\n    def __init__(self):\n        self.rows = []\n"
+
+[[case]]
+id = "CALL-PY-010"
+kind = "call"
+title = "super().method()"
+shape = "call:super"
+status = "supported"
+expect = ["app.py:save_all -> base.py:save_all"]
+[case.files]
+"app.py" = "from base import Base\n\n\nclass Child(Base):\n    def save_all(self):\n        return super().save_all()\n"
+"base.py" = "class Base:\n    def save_all(self):\n        return 1\n"
+
+[[case]]
+id = "CALL-PY-011"
+kind = "call"
+title = "method on a locally constructed object"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:Parser", "app.py:main -> helpers.py:parse_row"]
+[case.files]
+"app.py" = "from helpers import Parser\n\n\ndef main():\n    parser = Parser()\n    return parser.parse_row()\n"
+"helpers.py" = "class Parser:\n    def parse_row(self):\n        return 1\n"
+
+[[case]]
+id = "CALL-PY-012"
+kind = "call"
+title = "chained call on a call result"
+shape = "call:chained"
+status = "supported"
+expect = ["app.py:main -> helpers.py:make_parser", "app.py:main -> helpers.py:parse_row", "helpers.py:make_parser -> helpers.py:Parser"]
+[case.files]
+"app.py" = "from helpers import make_parser\n\n\ndef main():\n    return make_parser().parse_row()\n"
+"helpers.py" = "class Parser:\n    def parse_row(self):\n        return 1\n\n\ndef make_parser():\n    return Parser()\n"
+
+[[case]]
+id = "CALL-PY-013"
+kind = "call"
+title = "bare decorator"
+shape = "decorator:name"
+status = "supported"
+expect = ["app.py:main -> helpers.py:traced [decorator]"]
+[case.files]
+"app.py" = "from helpers import traced\n\n\n@traced\ndef main():\n    return 1\n"
+"helpers.py" = "def traced(func):\n    return func\n"
+
+[[case]]
+id = "CALL-PY-014"
+kind = "call"
+title = "awaited call"
+shape = "call:name+await"
+status = "supported"
+expect = ["app.py:main -> app.py:fetch_rows"]
+[case.files]
+"app.py" = "async def fetch_rows():\n    return []\n\n\nasync def main():\n    return await fetch_rows()\n"
+
+[[case]]
+id = "CALL-PY-015"
+kind = "call"
+title = "call inside an f-string hole"
+shape = "call:name+in-fstring"
+status = "supported"
+expect = ["app.py:main -> app.py:label"]
+[case.files]
+"app.py" = "def label():\n    return 'x'\n\n\ndef main():\n    return f\"name: {label()}\"\n"
+
+[[case]]
+id = "CALL-PY-016"
+kind = "call"
+title = "call inside a comprehension"
+shape = "call:name+in-comprehension"
+status = "supported"
+expect = ["app.py:main -> app.py:clean"]
+[case.files]
+"app.py" = "def clean(row):\n    return row\n\n\ndef main(rows):\n    return [clean(r) for r in rows]\n"
+
+[[case]]
+id = "CALL-PY-017"
+kind = "call"
+title = "call in a parameter default"
+shape = "call:name+in-default"
+status = "supported"
+expect = ["app.py:main -> app.py:defaults"]
+[case.files]
+"app.py" = "def defaults():\n    return {}\n\n\ndef main(options=defaults()):\n    return options\n"
+
+[[case]]
+id = "CALL-PY-018"
+kind = "call"
+title = "call with the parenthesis and arguments over several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.py:main -> app.py:combine"]
+[case.files]
+"app.py" = "def combine(a, b):\n    return a + b\n\n\ndef main():\n    return combine(\n        1,\n        2,\n    )\n"
+
+[[case]]
+id = "CALL-PY-019"
+kind = "call"
+title = "spread call"
+shape = "call:name+spread"
+status = "supported"
+expect = ["app.py:main -> app.py:combine"]
+[case.files]
+"app.py" = "def combine(a, b):\n    return a + b\n\n\ndef main(args):\n    return combine(*args)\n"
+
+[[case]]
+id = "CALL-PY-020"
+kind = "call"
+title = "package.module.function()"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/mod.py:fetch_rows"]
+[case.files]
+"app.py" = "import pkg.mod\n\n\ndef main():\n    return pkg.mod.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-021"
+kind = "call"
+title = "call spelled in a string literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def fetch_rows():\n    return []\n\n\ndef main():\n    return 'run fetch_rows() first'\n"
+
+[[case]]
+id = "CALL-PY-022"
+kind = "call"
+title = "call spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def fetch_rows():\n    return []\n\n\ndef main():\n    # fetch_rows() is done by the caller\n    return 1\n"
+
+[[case]]
+id = "CALL-PY-023"
+kind = "call"
+title = "call spelled in a docstring"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def fetch_rows():\n    return []\n\n\ndef main():\n    \"\"\"Call fetch_rows() before this.\"\"\"\n    return 1\n"
+
+[[case]]
+id = "CALL-PY-024"
+kind = "call"
+title = "a def line is not a call to the same-named function elsewhere"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def main():\n    def fetch_rows(limit):\n        return limit\n\n    return 1\n"
+"helpers.py" = "def fetch_rows(limit):\n    return []\n"
+
+[[case]]
+id = "CALL-PY-025"
+kind = "call"
+title = "same-named method on an unrelated object"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "def main(session):\n    return session.refresh_cache()\n"
+"helpers.py" = "def refresh_cache():\n    return 1\n"

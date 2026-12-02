@@ -430324,8 +430324,8 @@
       ],
       "javascript/react/ReactFiberWorkLoop.js": [
         {
-          "Control Flow Branches": 37,
-          "Control Flow Ratio": "94.9%",
+          "Control Flow Branches": 36,
+          "Control Flow Ratio": "94.7%",
           "End Line": 3701,
           "Function Name": "completeRoot",
           "Has Header Comment": 0,
@@ -430335,7 +430335,7 @@
           "Lines of Code (LOC)": 213,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 3489,
-          "Structural Impact": 162.7
+          "Structural Impact": 158.7
         },
         {
           "Control Flow Branches": 33,
@@ -430352,8 +430352,8 @@
           "Structural Impact": 117.4
         },
         {
-          "Control Flow Branches": 49,
-          "Control Flow Ratio": "73.1%",
+          "Control Flow Branches": 48,
+          "Control Flow Ratio": "72.7%",
           "End Line": 3031,
           "Function Name": "renderRootConcurrent",
           "Has Header Comment": 0,
@@ -430363,7 +430363,7 @@
           "Lines of Code (LOC)": 275,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2757,
-          "Structural Impact": 100.4
+          "Structural Impact": 98.6
         },
         {
           "Control Flow Branches": 48,
@@ -430380,8 +430380,8 @@
           "Structural Impact": 98.4
         },
         {
-          "Control Flow Branches": 41,
-          "Control Flow Ratio": "80.4%",
+          "Control Flow Branches": 40,
+          "Control Flow Ratio": "80.0%",
           "End Line": 1310,
           "Function Name": "performWorkOnRoot",
           "Has Header Comment": 0,
@@ -430391,7 +430391,7 @@
           "Lines of Code (LOC)": 189,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1122,
-          "Structural Impact": 93.5
+          "Structural Impact": 91.5
         },
         {
           "Control Flow Branches": 58,
@@ -430450,8 +430450,8 @@
           "Structural Impact": 59.3
         },
         {
-          "Control Flow Branches": 24,
-          "Control Flow Ratio": "75.0%",
+          "Control Flow Branches": 23,
+          "Control Flow Ratio": "74.2%",
           "End Line": 2746,
           "Function Name": "renderRootSync",
           "Has Header Comment": 1,
@@ -430461,7 +430461,7 @@
           "Lines of Code (LOC)": 146,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2601,
-          "Structural Impact": 57.3
+          "Structural Impact": 55.3
         },
         {
           "Control Flow Branches": 24,
@@ -430590,20 +430590,6 @@
           "Structural Impact": 23.6
         },
         {
-          "Control Flow Branches": 9,
-          "Control Flow Ratio": "60.0%",
-          "End Line": 3487,
-          "Function Name": "unwindUnitOfWork",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 77,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3411,
-          "Structural Impact": 21.2
-        },
-        {
           "Control Flow Branches": 12,
           "Control Flow Ratio": "85.7%",
           "End Line": 5503,
@@ -430660,6 +430646,20 @@
           "Structural Impact": 19.6
         },
         {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "57.1%",
+          "End Line": 3487,
+          "Function Name": "unwindUnitOfWork",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 77,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3411,
+          "Structural Impact": 19.4
+        },
+        {
           "Control Flow Branches": 14,
           "Control Flow Ratio": "77.8%",
           "End Line": 4597,
@@ -430689,20 +430689,6 @@
         },
         {
           "Control Flow Branches": 10,
-          "Control Flow Ratio": "62.5%",
-          "End Line": 3409,
-          "Function Name": "completeUnitOfWork",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 64,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3346,
-          "Structural Impact": 18.8
-        },
-        {
-          "Control Flow Branches": 10,
           "Control Flow Ratio": "71.4%",
           "End Line": 853,
           "Function Name": "requestUpdateLane",
@@ -430728,6 +430714,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 5141,
           "Structural Impact": 17.4
+        },
+        {
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "60.0%",
+          "End Line": 3409,
+          "Function Name": "completeUnitOfWork",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 64,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3346,
+          "Structural Impact": 17.3
         },
         {
           "Control Flow Branches": 13,
@@ -430982,20 +430982,6 @@
           "Structural Impact": 9.2
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "100.0%",
-          "End Line": 3048,
-          "Function Name": "workLoopConcurrent",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 15,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 3034,
-          "Structural Impact": 9.2
-        },
-        {
           "Control Flow Branches": 3,
           "Control Flow Ratio": "100.0%",
           "End Line": 4888,
@@ -431078,6 +431064,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 869,
           "Structural Impact": 7.9
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 3048,
+          "Function Name": "workLoopConcurrent",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3034,
+          "Structural Impact": 7.8
         },
         {
           "Control Flow Branches": 3,
@@ -432048,8 +432048,8 @@
       ],
       "javascript/react/ReactFlightServer.js": [
         {
-          "Control Flow Branches": 143,
-          "Control Flow Ratio": "68.4%",
+          "Control Flow Branches": 142,
+          "Control Flow Ratio": "68.3%",
           "End Line": 4077,
           "Function Name": "renderModelDestructive",
           "Has Header Comment": 0,
@@ -432059,7 +432059,7 @@
           "Lines of Code (LOC)": 615,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 3463,
-          "Structural Impact": 383.5
+          "Structural Impact": 381.0
         },
         {
           "Control Flow Branches": 108,
@@ -432477,7 +432477,7 @@
           "Is Documented": 0,
           "Is Public": 0,
           "Lines of Code (LOC)": 53,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 5,
           "Start Line": 386,
           "Structural Impact": 23.4
         },
@@ -434604,8 +434604,8 @@
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": [
         {
-          "Control Flow Branches": 11,
-          "Control Flow Ratio": "61.1%",
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "58.8%",
           "End Line": 69,
           "Function Name": "main",
           "Has Header Comment": 0,
@@ -434615,7 +434615,7 @@
           "Lines of Code (LOC)": 63,
           "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 7,
-          "Structural Impact": 15.2
+          "Structural Impact": 14.2
         }
       ]
     },

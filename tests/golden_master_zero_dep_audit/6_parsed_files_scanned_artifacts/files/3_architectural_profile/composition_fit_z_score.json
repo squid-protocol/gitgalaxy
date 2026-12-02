@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 1.451,
       "javascript/react/ReactFiberBeginWork.js": 0.366,
-      "javascript/react/ReactFiberWorkLoop.js": -0.162,
+      "javascript/react/ReactFiberWorkLoop.js": -0.12,
       "javascript/react/ReactFlightServer.js": -0.402,
-      "javascript/react/ReactSymbols.js": 1.943,
+      "javascript/react/ReactSymbols.js": 1.85,
       "javascript/react/build.js": -0.357
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 2.986
+      "javascript/react_error_codes/extract-errors.js": 2.981
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0.179,

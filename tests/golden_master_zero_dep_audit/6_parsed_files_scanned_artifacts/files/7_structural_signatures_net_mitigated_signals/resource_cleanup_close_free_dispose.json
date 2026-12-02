@@ -2407,9 +2407,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
-      "javascript/react/ReactFiberBeginWork.js": 0,
-      "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 13,
+      "javascript/react/ReactFiberBeginWork.js": 1,
+      "javascript/react/ReactFiberWorkLoop.js": 14,
+      "javascript/react/ReactFlightServer.js": 22,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 0
     },
@@ -2423,7 +2423,7 @@
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,
-      "javascript/threejs/WebGLRenderer.js": 16
+      "javascript/threejs/WebGLRenderer.js": 17
     },
     "jcl": {
       "jcl/SOURCES.md": 0

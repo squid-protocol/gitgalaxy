@@ -519,7 +519,7 @@
       "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": -6697.48
     },
     "bms/genapp": {
-      "bms/genapp/ssmap.bms": 3394.53
+      "bms/genapp/ssmap.bms": 3394.52
     },
     "c": {
       "c/SOURCES.md": 1829.85
@@ -1409,9 +1409,9 @@
       "css/tailwindcss_atrules/utilities.css": 832.48
     },
     "css/threejs_app_ui": {
-      "css/threejs_app_ui/editor_main.css": 6082.04,
-      "css/threejs_app_ui/examples_main.css": 5807.58,
-      "css/threejs_app_ui/threejs-lessons.css": 6335.33
+      "css/threejs_app_ui/editor_main.css": 6082.08,
+      "css/threejs_app_ui/examples_main.css": 5807.62,
+      "css/threejs_app_ui/threejs-lessons.css": 6335.38
     },
     "css/wordpress": {
       "css/wordpress/LICENSE.txt": 8434.07
@@ -1480,7 +1480,7 @@
       "db2_sql/db2unit/PROVENANCE.md": 4919.91
     },
     "dockerfile": {
-      "dockerfile/SOURCES.md": 6548.32
+      "dockerfile/SOURCES.md": 6548.37
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 3866.37,
@@ -2259,11 +2259,11 @@
       "html/SOURCES.md": -7184.07
     },
     "html/angular_adev_templates": {
-      "html/angular_adev_templates/api-reference-list.component.html": 5313.67,
-      "html/angular_adev_templates/app.component.html": 4827.38,
-      "html/angular_adev_templates/navigation.component.html": 5059.11,
-      "html/angular_adev_templates/playground.component.html": 5459.19,
-      "html/angular_adev_templates/update.component.html": 5151.89
+      "html/angular_adev_templates/api-reference-list.component.html": 5313.73,
+      "html/angular_adev_templates/app.component.html": 4827.44,
+      "html/angular_adev_templates/navigation.component.html": 5059.17,
+      "html/angular_adev_templates/playground.component.html": 5459.25,
+      "html/angular_adev_templates/update.component.html": 5151.95
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": -11157.82,
@@ -2387,14 +2387,14 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": -11481.3
     },
     "javascript/jquery": {
-      "javascript/jquery/LICENSE.txt": 4824.61,
-      "javascript/jquery/ajax.js": 5530.73,
-      "javascript/jquery/buildFragment.js": 5222.84,
-      "javascript/jquery/core.js": 5303.32,
-      "javascript/jquery/css.js": 4820.87,
-      "javascript/jquery/deferred.js": 5799.11,
-      "javascript/jquery/event.js": 5818.3,
-      "javascript/jquery/tokenize.js": 5968.77
+      "javascript/jquery/LICENSE.txt": 4824.59,
+      "javascript/jquery/ajax.js": 5530.75,
+      "javascript/jquery/buildFragment.js": 5222.83,
+      "javascript/jquery/core.js": 5303.33,
+      "javascript/jquery/css.js": 4820.84,
+      "javascript/jquery/deferred.js": 5799.16,
+      "javascript/jquery/event.js": 5818.36,
+      "javascript/jquery/tokenize.js": 5968.84
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 12617.28,
@@ -2407,14 +2407,14 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 2765.18,
-      "javascript/react/ReactFiberBeginWork.js": 2556.05,
-      "javascript/react/ReactFiberWorkLoop.js": 3117.09,
+      "javascript/react/ReactFiberBeginWork.js": 2556.06,
+      "javascript/react/ReactFiberWorkLoop.js": 3116.99,
       "javascript/react/ReactFlightServer.js": 2830.88,
-      "javascript/react/ReactSymbols.js": 2486.68,
-      "javascript/react/build.js": 3254.56
+      "javascript/react/ReactSymbols.js": 2486.69,
+      "javascript/react/build.js": 3254.55
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": -1277.65
+      "javascript/react_error_codes/extract-errors.js": -1277.62
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 6206.43,
@@ -3871,7 +3871,7 @@
       "python/numpy/verify_c_api_version.py": -2454.79
     },
     "python/opencv_dnn_conversion": {
-      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5708.67
+      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5708.73
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/LICENSE.txt": -5681.02,
@@ -3892,8 +3892,8 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 3098.44,
-      "python/thealgorithms_machine_learning/logistic_regression.py": 3778.23,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 3709.44
+      "python/thealgorithms_machine_learning/logistic_regression.py": 3778.22,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 3709.43
     },
     "python/twisted": {
       "python/twisted/defer.py": 10680.61,

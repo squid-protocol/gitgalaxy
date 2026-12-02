@@ -27,6 +27,24 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #9834: `name(params) {` is a method DECLARATION (a class `emit(x) {`, `sleep(ms) {`), never a call: no call is followed by a
+# parameter list and a body opener. Appended to the rules whose keywords are also everyday method names.
+_NOT_DECL = r"(?![ \t]*\([^()\n]*\)[ \t]*\{)"
+# the same test once the `(` is already consumed
+_NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
+# #9838: a regex literal's closing `/` plus up to three flags: the method after it is the literal's own operation
+_NOT_AFTER_LITERAL = r"(?<!/)(?<!/[dgimsuvy])(?<!/[dgimsuvy]{2})(?<!/[dgimsuvy]{3})"
+# #9840: `.match(` / `.search(` is a regex call on a string unless the receiver is named like a route table or a search
+# index (`router.match(path)`, `this.index.search(query)`): a regex cannot see types, so the receiver's name decides
+_NOT_LOOKUP_RECEIVER = "".join(
+    f"(?<!{w})"
+    for w in (
+        "router", "Router", "route", "Route", "routes", "Routes", "index", "Index", "idx", "matcher", "Matcher",
+        "searcher", "Searcher", "engine", "Engine", "client", "Client", "store", "Store", "api", "db", "fuse", "lunr",
+        "trie", "tree", "collection", "Collection",
+    )
+)  # fmt: skip
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -80,11 +98,27 @@ DEFINITION: dict[str, Any] = {
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
+    # #9850: the lint and type-check pragmas live in comments, which are blanked before the code-stream rules run, so
+    # `safety_bypasses` also counts them on the raw text. The scan skips quoted strings and template literals; a
+    # comment counts when its text opens with the pragma (`// @ts-ignore`, `/* eslint-disable no-console */`).
+    "raw_directive_rules": {
+        "safety_bypasses": re.compile(
+            r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`"
+            r"|(?:(?P<blk>/\*)|//)[ \t*/]*(?P<hit>eslint-disable\b|@ts-(?:ignore|expect-error|nocheck)\b)?"
+            r"(?(blk)(?s:.*?)(?:\*/|\Z)|[^\n]*)"
+        ),
+    },
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        "_scope_filters": {
+            # #9834: also drops a keyword that names a class method (`if(cond) {` directly in a class body)
+            "branch": "outside_literals_js_class_member",
+            "short_circuit": "outside_literals",
+            # #9857: a `/**` or tag inside a string, template text or regex literal is text, not a doc comment
+            "doc": "outside_literals_anchor",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
         # #3361: `super` is a keyword here (a constructor's `super(x)` is not a
@@ -95,7 +129,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. EXCLUDES throw (bailout_hits).
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?\?|\?"),
+        # #9832: `do ... while` counts ONCE, at `do`: the closing `} while (...)` tail is recognised by the `}` before it (owner
+        # ruling, as java). #9833: a property named like a keyword (`config.default`, `obj.case`) is not a branch.
+        "branch": re.compile(
+            r"(?<![.$])\b(if|else|switch|case|default|for|(?<!\})(?<!\}[ \t])(?<!\}[ \t][ \t])while|do)\b|\?\?|\?"
+        ),
         "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded to prevent ReDoS on massive positional/destructured sets.
@@ -248,15 +286,26 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards, validation)
+        # #9849: `finally` is cleanup's (owner ruling). #9846: `assert(` is a runtime guard. #9847: the process-level failure handlers.
+        # #9834: `try(x) {` / `assert(c) {` is a method declaration.
         "safety": re.compile(
-            r"\b(try|catch|finally|typeof|instanceof|Array\.isArray|Number\.(?:isFinite|isNaN)|Object\.hasOwn)\b|===|!==|\?\?|\?\."
+            r"\b(?:try(?![ \t]*\([^()\n]*\)[ \t]*\{)|catch|typeof|instanceof|Array\.isArray|Number\.(?:isFinite|isNaN)|Object\.hasOwn)\b|===|!==|\?\?|\?\."
+            r"|\bassert[ \t]*\("
+            + _NOT_DECL_OPENED
+            + r"|\bprocess\.(?:on|once)\([ \t]*['\"](?:uncaughtException(?:Monitor)?|unhandledRejection)['\"]"
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Loose equality and bypasses. (?<![=!]) on the == branch: without
         # it, `===`/`!==` (strict equality/inequality -- explicitly SAFE
         # per this language's own `safety` rule) both still matched via
         # their trailing `==` substring at a shifted offset.
-        "safety_bypasses": re.compile(r"(?<![=!])==(?!=)|!=(?!=)|\b(with|void)\b|eslint-disable|@ts-nocheck"),
+        # #9851: an empty `catch` body (comments are already blanked, so a comment-only body is empty too) and a no-op
+        # `.catch(() => {})` swallow the error. #9850: the comment pragmas are counted from the raw text (`raw_directive_rules`).
+        "safety_bypasses": re.compile(
+            r"(?<![=!])==(?!=)|!=(?!=)|\b(with|void)\b|eslint-disable|@ts-nocheck"
+            r"|\bcatch\b[ \t\n]*(?:\([^()]*\))?[ \t\n]*\{[ \t\n]*\}"
+            r"|\.catch\([ \t\n]*(?:async[ \t\n]+)?(?:function[ \t\n]*\*?[ \t\n]*[\w$]*[ \t\n]*\([^()]*\)|\([^()]*\)[ \t\n]*=>|[\w$]+[ \t\n]*=>)[ \t\n]*\{[ \t\n]*\}[ \t\n]*\)"
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Catastrophic vulnerabilities. EXCLUDES console.log (print_hits) and TODO (debt).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
@@ -272,6 +321,8 @@ DEFINITION: dict[str, Any] = {
             # `path` matched probeIo's parameter, bare https matched string URLs.
             # database/sql dropped: everyday words, nothing plants them.
             r"\b(fetch|axios|fs|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|child_process)\b"
+            # #9837: a WebSocket connection and the beacon API are network I/O
+            r"|\bnew\s+WebSocket\b|\bsendBeacon\s*\("
             r"|\bhttps?\.(?:get|request|createServer|Agent|globalAgent)\b"
             r"|\brequire\(\s*['\"](?:https?|path|net|dgram|dns|tls)['\"]\s*\)"
             r"|\bpath\.(?:join|resolve|basename|dirname|extname|sep)\b"
@@ -312,6 +363,8 @@ DEFINITION: dict[str, Any] = {
             + r"$]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
+            # #9843: a destructuring swap `[a, b] = [b, a]` writes both names
+            r"|(?:^|[;{})])[ \t]*\[[^\]\n]{0,80}\][ \t]*=(?![=>])"
             r"|\bsetState[ \t]*\("
             r"|\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|delete|add|clear)[ \t]*\(",
             re.M,
@@ -335,8 +388,13 @@ DEFINITION: dict[str, Any] = {
         # Banner guard: `/****` (2+ extra stars) and one-line `/*** title ***/` boxes are not
         # doc blocks, but a `/***` + newline docblock (Magento style) is. `(?<!/)///(?!/)`
         # likewise drops `////` dividers. Same guard as c/cpp.
+        # #9858: a line comment's text (`// @param x`, `// see the /** x */ block`) is not a doc comment: the match
+        # must sit on a line that does not open with `//` (the comment stream keeps one comment per line, delimiters
+        # included). The lazy prefix consumes the line up to the doc; `anchor` is where the doc itself starts, for the
+        # #9857 literal filter (`outside_literals_anchor`).
         "doc": re.compile(
-            r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@throws|@deprecated|@typedef|@type|@template"
+            r"(?m:^(?![ \t]*//)[^\n]*?)(?P<anchor>/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/"
+            r"|@param|@return|@throws|@deprecated|@typedef|@type|@template)"
         ),
         # 14. test (Testing & Assertions)
         # (?<!\.) on the it|test alternation: TypeScript's near-identical rule
@@ -351,7 +409,7 @@ DEFINITION: dict[str, Any] = {
         # safety's (C1). The `(?<!\.)\b(?:it|test)\s*\(` half is already
         # contract-shaped. (`\bcy\.` anchored so it can't match `transparency.`.)
         "test": re.compile(
-            r"\b(?:jest|mocha|vitest|beforeEach|afterEach)\b|\bcy\.|(?<!\.)\b(?:describe|it|test)\s*\(|\bexpect\s*\(|\bassert\s*\."
+            r"\b(?:jest|mocha|vitest|beforeEach|afterEach|beforeAll|afterAll)\b|\bcy\.|(?<!\.)\b(?:describe|it|test)(?:\.only)?\s*\(|\bexpect\s*\(|\bassert\s*\."
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
@@ -398,7 +456,11 @@ DEFINITION: dict[str, Any] = {
         "cryptography": JS_CRYPTOGRAPHY,
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         "reflection_metaprogramming": re.compile(
-            r"\b(arguments\.|prototype|__proto__|Object\.assign|Reflect|Proxy|Object\.defineProperty)\b|\.(?:bind|call|apply)\("
+            # #9855: the introspection calls (`getOwnPropertyNames`, `getPrototypeOf`, `setPrototypeOf`, descriptors).
+            # #9856: `Reflect.apply(...)` is ONE call: the `Reflect.<fn>` arm swallows its `.apply(`.
+            r"\b(?:arguments\.|prototype|__proto__|Proxy"
+            r"|Object\.(?:assign|defineProperty|defineProperties|getOwnPropertyNames|getOwnPropertyDescriptors?|getPrototypeOf|setPrototypeOf)"
+            r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": JS_LLM_API,
@@ -461,7 +523,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(getServerSideProps|getStaticProps|getInitialProps|renderToString|hydrateRoot)\b"
         ),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(emit|on|once|off|dispatchEvent|EventEmitter|EventTarget)\b"),
+        # #9853: BroadcastChannel and postMessage send messages. #9834: `emit(x) {` declares a method.
+        "events": re.compile(
+            r"\b(emit|on|once|off|dispatchEvent|EventEmitter|EventTarget)\b"
+            + _NOT_DECL
+            + r"|\bnew\s+BroadcastChannel\b"
+            r"|\bpostMessage[ \t]*\(" + _NOT_DECL_OPENED
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(Inject|Injectable|Container|resolve|register|inversify)\b"),
         # 34. macros
@@ -483,13 +551,20 @@ DEFINITION: dict[str, Any] = {
             r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|table|time)\b"),
+        "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|debug|table|time)\b"),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Number|String|Boolean|BigInt|Symbol|Array\.from)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(throw|abort|process\.exit)\b"),
+        # #9834: `abort() {` / `throw(e) {` is a method declaration (a real `throw` never takes `(...) {`).
+        "panics_and_aborts": re.compile(r"\b(throw|abort|process\.exit)\b" + _NOT_DECL),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(sleep|delay|setTimeout|setInterval|setImmediate|Atomics\.wait)\b"),
+        # #9841: `delay` counts as a call (`await delay(100)`), not as a name. #9834: `sleep(ms) {` declares a method.
+        "thread_sleeps": re.compile(
+            r"\b(sleep|setTimeout|setInterval|setImmediate|Atomics\.wait)\b"
+            + _NOT_DECL
+            + r"|\bdelay[ \t]*\("
+            + _NOT_DECL_OPENED
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #9342: a bitwise operator in operator position (the contract): binary `&` and `|` count, as do their compound forms
         # (`&=` `|=` `^=` `<<=` `>>=`); a regex literal's `^` anchor, `[^x]` class, `[<<]` or `a|b` alternation is not one.
@@ -499,7 +574,10 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=[\w$)\]])[ \t]*\^"
             r"|(?<=[\w$)\]])[ \t]*&(?!&)"
             r"|(?<=[\w$)\]])[ \t]*\|=|(?<=[\w$)\]])[ \t]+\|(?![|=])[ \t]|(?<=[\w$)\]])\|(?=\d)"
-            r"|(?<=[\s(=,&|^?:!{};+-])~"
+            r"|(?<=[\s(=,&|^?:!{};+~-])~"
+            # #9831: a `|` or `&` that opens a continuation line is the operator of the line above, when an operand that
+            # cannot be a type follows (`(`, a digit, `~`): a Flow union (`| string`, `| ReactNode`) also opens lines
+            r"|(?m:^)[ \t]*(?:\|(?![|=])|&(?![&=]))(?=[ \t]*[(\d~])"
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
@@ -512,7 +590,11 @@ DEFINITION: dict[str, Any] = {
         ),  # #2772 C1: `const` is the ordinary binding declaration; the runtime lock calls are the sites
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            # #9844: `finally` is the teardown region (owner ruling). #9845: removing a file or directory releases it
+            r"|\bfinally\b|\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\("
+            + _NOT_DECL_OPENED
+            + r"|\b(?:fs|fsp|promises)\.rm\s*\("
         ),  # #2888 C1: bare tokens counted declarations and prose; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # JS private fields and keywords. `#` needed its own un-bounded
@@ -527,7 +609,13 @@ DEFINITION: dict[str, Any] = {
         # position -- not every usage of `this.#x`.
         "encapsulation": re.compile(r"(?:^[ \t]*|[{;,][ \t]*)(?:static[ \t]+)?#[a-zA-Z_$]\w*[ \t]*[=;(]", re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on|addEventListener|subscribe|watch|effect)\b"),
+        # #9854: Node's `once` / `addListener` / `prependListener` register too. #9834: `on(x) {` declares a method.
+        "listeners": re.compile(
+            r"\b(on|addEventListener|subscribe|watch|effect)\b"
+            + _NOT_DECL
+            + r"|\.(?:once|addListener|prependListener|prependOnceListener)[ \t]*\("
+            + _NOT_DECL_OPENED
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
@@ -549,14 +637,22 @@ DEFINITION: dict[str, Any] = {
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.
         "regex_execution": re.compile(
-            r"\bnew\s+RegExp\b"
-            r"|(?<!child_process)\.(?:match|matchAll|replace|replaceAll|search|split|exec|test)\s*\("
+            # #9839: `RegExp(p)` without `new` constructs the same regex. #9838: a method on a regex LITERAL is that
+            # literal's one site (the literal arm below counts it). #9840: `.match(` / `.search(` do not count on a
+            # route-table or search-index receiver (`router.match(path)`, `index.search(q)`).
+            r"\bnew\s+RegExp\b|(?<![\w$.])RegExp[ \t]*\("
+            r"|(?<!child_process)" + _NOT_AFTER_LITERAL + r"\.(?:matchAll|replace|replaceAll|split|exec|test)\s*\("
+            r"|" + _NOT_AFTER_LITERAL + _NOT_LOOKUP_RECEIVER + r"\.(?:match|search)[ \t]*\("
             r"|(?:[(,=:!&|?\[{]|\breturn)[ \t]*/(?![/*])"
             r"(?:[^/\n\\\[]|\\.|\[(?:[^\]\n\\]|\\.)*\])+/[dgimsuvy]*(?=[ \t]*(?:[.),;\]}]|$))",
             re.MULTILINE,
         ),
         "time_date_logic": re.compile(
-            r"\b(Date\.now|new\s+Date|performance\.now)\b"  # #8868: timers are thread_sleeps' timed waits, not clock values
+            # #8868: timers are thread_sleeps' timed waits, not clock values. #9842: Date.parse / Date.UTC, the formatters and the
+            # time-zone reads are date logic too.
+            r"\b(Date\.(?:now|parse|UTC)|new\s+Date|performance\.now)\b"
+            r"|\.(?:toISOString|toLocale(?:Date|Time)String|toUTCString|toDateString|toTimeString|toGMTString|getTimezoneOffset)\s*\("
+            r"|\bIntl\.DateTimeFormat\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(postMessage|Worker|MessageChannel|child_process|worker_threads|cluster)\b"),
         # system_config_mutation (#3084): contract-level absence. runtime/app

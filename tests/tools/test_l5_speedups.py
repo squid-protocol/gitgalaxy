@@ -466,3 +466,49 @@ def test_calibrate_trusts_the_worker_only_when_the_unmutated_port_survives(tmp_p
     assert seen == [(mu.CALIBRATE_ID, [])]  # an empty overlay: the baseline's classes, unmutated
     assert not (tmp_path / "cal").exists()
 
+
+
+# ---- #8599: the in-process batch runner reads the baseline's COBOL outputs, it does not run the COBOL again -------
+@pytest.mark.parametrize("abend", [False, True])
+def test_baseline_cobol_outputs_equals_what_run_cobol_returned(monkeypatch, tmp_path: Path, abend: bool):
+    import equivalence as eq
+    import mutation as mu
+
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "PROG1.cbl").write_text(
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PROG1.\n"
+        "       PROCEDURE DIVISION.\n           STOP RUN.\n",
+        encoding="ascii",
+    )
+    case = {
+        "name": "demo",
+        "program": "PROG1",
+        "program_source": "PROG1.cbl",
+        "corpus": "demo",
+        "datasets": {
+            "OUTFILE": {"organization": "sequential", "reclen": 4, "compare": True},
+            "NOFILE": {"organization": "sequential", "reclen": 4, "compare": True},  # the run never wrote it
+        },
+    }
+
+    def fake_step(work: Path, *a, **k):
+        (work / "OUTFILE.out").write_bytes(b"AB\x00C")
+        (work / "stdout.txt").write_bytes(b"HELLO\n")
+        (work / "RETURN-CODE").write_text("4\n", encoding="ascii")
+        if abend:
+            (work / "ABEND").write_bytes(b"U0999\n")
+        if "GGFAULT_PLAN" in (work / "run.sh").read_text(encoding="ascii"):
+            (work / "FAULTS").write_bytes(b"OUTFILE WRITE 1 34\n")
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    monkeypatch.setattr(eq, "run_cobol_step", fake_step)
+    for name, fault in (("main", None), ("fault", {"name": "f1", "faults": []})):
+        work = tmp_path / name
+        ran = eq.run_cobol(case, corpus, work, fault)
+        script = (work / "run.sh").read_bytes()
+        monkeypatch.setattr(eq, "run_cobol", lambda *a, **k: pytest.fail("the COBOL must not run again"))
+        assert mu.baseline_cobol_outputs(case, work, fault) == ran
+        assert (work / "run.sh").read_bytes() == script
+        monkeypatch.undo()
+        monkeypatch.setattr(eq, "run_cobol_step", fake_step)

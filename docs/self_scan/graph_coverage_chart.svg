@@ -33,7 +33,7 @@
 <text class="panel-sub" x="1038" y="97">top-10 PageRank files, vs parser truth</text>
 <rect class="stripe" x="16" y="106" width="1212" height="34"/>
 <text class="lang" x="22" y="127.0">ada</text>
-<g><title>ada imports: precision - of 0, recall 0.0% of 1,903 (raw - / 0.0%; 3 shapes without a verdict); corpus AdaCore/Ada_Drivers_Library</title>
+<g><title>ada imports: precision - of 0, recall 0.0% of 1,903 (raw - / 0.0%; 1 shapes without a verdict); corpus AdaCore/Ada_Drivers_Library</title>
 <text class="pr" x="120" y="120.5">Precision</text>
 <rect class="track" x="166" y="113" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="121">-</text>
@@ -133,11 +133,11 @@
 <text class="n" x="1240" y="189">repos=2</text>
 </g>
 <text class="lang" x="22" y="229.0">cpp</text>
-<g><title>cpp imports: precision 99.4% of 171, recall 100.0% of 171 (raw 99.4% / 100.0%; 1 shapes without a verdict); corpus fmtlib/fmt</title>
+<g><title>cpp imports: precision 99.4% of 171, recall 100.0% of 171; corpus fmtlib/fmt</title>
 <text class="pr" x="120" y="222.5">Precision</text>
 <rect class="track" x="166" y="215" width="110" height="8" rx="2"/>
 <rect x="166" y="215" width="109.3" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="223">99.4%*</text>
+<text class="val" x="281" y="223">99.4%</text>
 <text class="pr" x="120" y="234.5">Recall</text>
 <rect class="track" x="166" y="227" width="110" height="8" rx="2"/>
 <rect x="166" y="227" width="110.0" height="8" rx="2" fill="#eda100"/>
@@ -268,14 +268,14 @@
 </g>
 <rect class="stripe" x="16" y="310" width="1212" height="34"/>
 <text class="lang" x="22" y="331.0">css</text>
-<g><title>css imports: precision - of 0, recall 0.0% of 468 (raw - / 0.0%; 1 shapes without a verdict); corpus twbs/bootstrap</title>
+<g><title>css imports: precision - of 0, recall 0.0% of 468; corpus twbs/bootstrap</title>
 <text class="pr" x="120" y="324.5">Precision</text>
 <rect class="track" x="166" y="317" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="325">-</text>
 <text class="pr" x="120" y="336.5">Recall</text>
 <rect class="track" x="166" y="329" width="110" height="8" rx="2"/>
 <rect x="166" y="329" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="337">0.0%*</text>
+<text class="val" x="281" y="337">0.0%</text>
 <text class="n" x="324" y="325">n=468 imports</text>
 <text class="n" x="324" y="337">repos 1 · files 164</text>
 </g>
@@ -330,15 +330,15 @@
 </g>
 <rect class="stripe" x="16" y="378" width="1212" height="34"/>
 <text class="lang" x="22" y="399.0">elixir</text>
-<g><title>elixir imports: precision 92.9% of 84, recall 97.3% of 111 (raw 92.9% / 97.3%; 4 shapes without a verdict); corpus elixir-plug/plug</title>
+<g><title>elixir imports: precision 92.9% of 84, recall 97.3% of 111; corpus elixir-plug/plug</title>
 <text class="pr" x="120" y="392.5">Precision</text>
 <rect class="track" x="166" y="385" width="110" height="8" rx="2"/>
 <rect x="166" y="385" width="102.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="393">92.9%*</text>
+<text class="val" x="281" y="393">92.9%</text>
 <text class="pr" x="120" y="404.5">Recall</text>
 <rect class="track" x="166" y="397" width="110" height="8" rx="2"/>
 <rect x="166" y="397" width="107.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="405">97.3%*</text>
+<text class="val" x="281" y="405">97.3%</text>
 <text class="n" x="324" y="393">n=111 imports</text>
 <text class="n" x="324" y="405">repos 1 · files 77</text>
 </g>
@@ -458,7 +458,7 @@
 </g>
 <rect class="stripe" x="16" y="514" width="1212" height="34"/>
 <text class="lang" x="22" y="535.0">fsharp</text>
-<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5 (raw 18.8% / 60.0%; 3 shapes without a verdict); corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
+<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5 (raw 18.8% / 60.0%; 1 shapes without a verdict); corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
 <text class="pr" x="120" y="528.5">Precision</text>
 <rect class="track" x="166" y="521" width="110" height="8" rx="2"/>
 <rect x="166" y="521" width="20.7" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
@@ -466,7 +466,7 @@
 <text class="pr" x="120" y="540.5">Recall</text>
 <rect class="track" x="166" y="533" width="110" height="8" rx="2"/>
 <rect x="166" y="533" width="66.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="541">60.0%*</text>
+<text class="val" x="281" y="541">60.0%</text>
 <text class="n" x="324" y="529">n=5 imports</text>
 <text class="n" x="324" y="541">repos 2 · files 82</text>
 </g>
@@ -643,15 +643,15 @@
 <text class="n" x="1240" y="665">repos=1</text>
 </g>
 <text class="lang" x="22" y="705.0">html</text>
-<g><title>html imports: precision 97.2% of 36, recall 37.6% of 93 (raw 97.2% / 37.6%; 2 shapes without a verdict); corpus mdn/learning-area; small n</title>
+<g><title>html imports: precision 97.2% of 36, recall 37.6% of 93; corpus mdn/learning-area; small n</title>
 <text class="pr" x="120" y="698.5">Precision</text>
 <rect class="track" x="166" y="691" width="110" height="8" rx="2"/>
 <rect x="166" y="691" width="106.9" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="699">97.2%*</text>
+<text class="val" x="281" y="699">97.2%</text>
 <text class="pr" x="120" y="710.5">Recall</text>
 <rect class="track" x="166" y="703" width="110" height="8" rx="2"/>
 <rect x="166" y="703" width="41.4" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="711">37.6%*</text>
+<text class="val" x="281" y="711">37.6%</text>
 <text class="n" x="324" y="699">n=93 imports</text>
 <text class="n" x="324" y="711">repos 1 · files 140</text>
 </g>
@@ -708,7 +708,7 @@
 <text class="n" x="1240" y="733">repos=1</text>
 </g>
 <text class="lang" x="22" y="773.0">javascript</text>
-<g><title>javascript imports: precision 100.0% of 427, recall 99.8% of 435 (raw 100.0% / 99.8%; 1 shapes without a verdict); corpus axios/axios, expressjs/express</title>
+<g><title>javascript imports: precision 100.0% of 427, recall 99.8% of 435; corpus axios/axios, expressjs/express</title>
 <text class="pr" x="120" y="766.5">Precision</text>
 <rect class="track" x="166" y="759" width="110" height="8" rx="2"/>
 <rect x="166" y="759" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -716,7 +716,7 @@
 <text class="pr" x="120" y="778.5">Recall</text>
 <rect class="track" x="166" y="771" width="110" height="8" rx="2"/>
 <rect x="166" y="771" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="779">99.8%*</text>
+<text class="val" x="281" y="779">99.8%</text>
 <text class="n" x="324" y="767">n=435 imports</text>
 <text class="n" x="324" y="779">repos 2 · files 380</text>
 </g>
@@ -757,15 +757,15 @@
 </g>
 <rect class="stripe" x="16" y="786" width="1212" height="34"/>
 <text class="lang" x="22" y="807.0">julia</text>
-<g><title>julia imports: precision 97.3% of 37, recall 93.3% of 45 (raw 97.3% / 93.3%; 3 shapes without a verdict); corpus JuliaGraphs/Graphs.jl; small n</title>
+<g><title>julia imports: precision 97.3% of 37, recall 93.3% of 45; corpus JuliaGraphs/Graphs.jl; small n</title>
 <text class="pr" x="120" y="800.5">Precision</text>
 <rect class="track" x="166" y="793" width="110" height="8" rx="2"/>
 <rect x="166" y="793" width="107.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="801">97.3%*</text>
+<text class="val" x="281" y="801">97.3%</text>
 <text class="pr" x="120" y="812.5">Recall</text>
 <rect class="track" x="166" y="805" width="110" height="8" rx="2"/>
 <rect x="166" y="805" width="102.6" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="813">93.3%*</text>
+<text class="val" x="281" y="813">93.3%</text>
 <text class="n" x="324" y="801">n=45 imports</text>
 <text class="n" x="324" y="813">repos 1 · files 253</text>
 </g>
@@ -832,16 +832,16 @@
 </g>
 <rect class="stripe" x="16" y="854" width="1212" height="34"/>
 <text class="lang" x="22" y="875.0">lua</text>
-<g><title>lua imports: precision 100.0% of 351, recall 99.2% of 354 (raw 100.0% / 99.2%; 1 shapes without a verdict); corpus luarocks/luarocks</title>
+<g><title>lua imports: precision 100.0% of 351, recall 100.0% of 351; corpus luarocks/luarocks</title>
 <text class="pr" x="120" y="868.5">Precision</text>
 <rect class="track" x="166" y="861" width="110" height="8" rx="2"/>
 <rect x="166" y="861" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="869">100.0%</text>
 <text class="pr" x="120" y="880.5">Recall</text>
 <rect class="track" x="166" y="873" width="110" height="8" rx="2"/>
-<rect x="166" y="873" width="109.1" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="881">99.2%*</text>
-<text class="n" x="324" y="869">n=354 imports</text>
+<rect x="166" y="873" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="881">100.0%</text>
+<text class="n" x="324" y="869">n=351 imports</text>
 <text class="n" x="324" y="881">repos 1 · files 171</text>
 </g>
 <g><title>lua callee names: precision 97.5% of 1,365, recall 98.2% of 1,356 (raw 97.5% / 98.2%; 3 shapes without a verdict)</title>
@@ -1024,7 +1024,7 @@
 </g>
 <rect class="stripe" x="16" y="1058" width="1212" height="34"/>
 <text class="lang" x="22" y="1079.0">perl</text>
-<g><title>perl imports: precision 98.7% of 395, recall 99.2% of 397 (raw 98.7% / 99.2%; 1 shapes without a verdict); corpus libwww-perl/HTTP-Message, plack/Plack</title>
+<g><title>perl imports: precision 98.7% of 395, recall 99.2% of 397; corpus libwww-perl/HTTP-Message, plack/Plack</title>
 <text class="pr" x="120" y="1072.5">Precision</text>
 <rect class="track" x="166" y="1065" width="110" height="8" rx="2"/>
 <rect x="166" y="1065" width="108.6" height="8" rx="2" fill="#4a3aa7"/>
@@ -1032,7 +1032,7 @@
 <text class="pr" x="120" y="1084.5">Recall</text>
 <rect class="track" x="166" y="1077" width="110" height="8" rx="2"/>
 <rect x="166" y="1077" width="109.1" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1085">99.2%*</text>
+<text class="val" x="281" y="1085">99.2%</text>
 <text class="n" x="324" y="1073">n=397 imports</text>
 <text class="n" x="324" y="1085">repos 2 · files 269</text>
 </g>
@@ -1061,11 +1061,11 @@
 <text class="n" x="1240" y="1073">repos=2</text>
 </g>
 <text class="lang" x="22" y="1113.0">php</text>
-<g><title>php imports: precision 99.2% of 380, recall 100.0% of 390 (raw 99.2% / 100.0%; 1 shapes without a verdict); corpus guzzle/guzzle</title>
+<g><title>php imports: precision 99.2% of 380, recall 100.0% of 390; corpus guzzle/guzzle</title>
 <text class="pr" x="120" y="1106.5">Precision</text>
 <rect class="track" x="166" y="1099" width="110" height="8" rx="2"/>
 <rect x="166" y="1099" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1107">99.2%*</text>
+<text class="val" x="281" y="1107">99.2%</text>
 <text class="pr" x="120" y="1118.5">Recall</text>
 <rect class="track" x="166" y="1111" width="110" height="8" rx="2"/>
 <rect x="166" y="1111" width="110.0" height="8" rx="2" fill="#eda100"/>
@@ -1110,7 +1110,7 @@
 </g>
 <rect class="stripe" x="16" y="1126" width="1212" height="34"/>
 <text class="lang" x="22" y="1147.0">powershell</text>
-<g><title>powershell imports: precision 100.0% of 82, recall 98.8% of 84 (raw 100.0% / 98.8%; 1 shapes without a verdict); corpus pester/Pester; small n</title>
+<g><title>powershell imports: precision 100.0% of 82, recall 98.8% of 84; corpus pester/Pester; small n</title>
 <text class="pr" x="120" y="1140.5">Precision</text>
 <rect class="track" x="166" y="1133" width="110" height="8" rx="2"/>
 <rect x="166" y="1133" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
@@ -1118,7 +1118,7 @@
 <text class="pr" x="120" y="1152.5">Recall</text>
 <rect class="track" x="166" y="1145" width="110" height="8" rx="2"/>
 <rect x="166" y="1145" width="108.7" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="1153">98.8%*</text>
+<text class="val" x="281" y="1153">98.8%</text>
 <text class="n" x="324" y="1141">n=84 imports</text>
 <text class="n" x="324" y="1153">repos 1 · files 264</text>
 </g>
@@ -1220,7 +1220,7 @@
 <text class="n" x="1240" y="1209">repos=1</text>
 </g>
 <text class="lang" x="22" y="1249.0">ruby</text>
-<g><title>ruby imports: precision 100.0% of 238, recall 99.6% of 239 (raw 100.0% / 99.6%; 1 shapes without a verdict); corpus rack/rack</title>
+<g><title>ruby imports: precision 100.0% of 238, recall 99.6% of 239; corpus rack/rack</title>
 <text class="pr" x="120" y="1242.5">Precision</text>
 <rect class="track" x="166" y="1235" width="110" height="8" rx="2"/>
 <rect x="166" y="1235" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1228,7 +1228,7 @@
 <text class="pr" x="120" y="1254.5">Recall</text>
 <rect class="track" x="166" y="1247" width="110" height="8" rx="2"/>
 <rect x="166" y="1247" width="109.6" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1255">99.6%*</text>
+<text class="val" x="281" y="1255">99.6%</text>
 <text class="n" x="324" y="1243">n=239 imports</text>
 <text class="n" x="324" y="1255">repos 1 · files 106</text>
 </g>
@@ -1258,11 +1258,11 @@
 </g>
 <rect class="stripe" x="16" y="1262" width="1212" height="34"/>
 <text class="lang" x="22" y="1283.0">rust</text>
-<g><title>rust imports: precision 99.5% of 419, recall 99.3% of 814 (raw 99.5% / 99.3%; 1 shapes without a verdict); corpus BurntSushi/ripgrep, serde-rs/json</title>
+<g><title>rust imports: precision 99.5% of 419, recall 99.3% of 814; corpus BurntSushi/ripgrep, serde-rs/json</title>
 <text class="pr" x="120" y="1276.5">Precision</text>
 <rect class="track" x="166" y="1269" width="110" height="8" rx="2"/>
 <rect x="166" y="1269" width="109.5" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1277">99.5%*</text>
+<text class="val" x="281" y="1277">99.5%</text>
 <text class="pr" x="120" y="1288.5">Recall</text>
 <rect class="track" x="166" y="1281" width="110" height="8" rx="2"/>
 <rect x="166" y="1281" width="109.2" height="8" rx="2" fill="#eda100"/>
@@ -1344,7 +1344,7 @@
 </g>
 <rect class="stripe" x="16" y="1330" width="1212" height="34"/>
 <text class="lang" x="22" y="1351.0">scheme</text>
-<g><title>scheme imports: precision 100.0% of 22, recall 1.3% of 1,829 (raw 100.0% / 1.3%; 4 shapes without a verdict); corpus ashinn/chibi-scheme</title>
+<g><title>scheme imports: precision 100.0% of 22, recall 1.2% of 1,825; corpus ashinn/chibi-scheme</title>
 <text class="pr" x="120" y="1344.5">Precision</text>
 <rect class="track" x="166" y="1337" width="110" height="8" rx="2"/>
 <rect x="166" y="1337" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1352,8 +1352,8 @@
 <text class="pr" x="120" y="1356.5">Recall</text>
 <rect class="track" x="166" y="1349" width="110" height="8" rx="2"/>
 <rect x="166" y="1349" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1357">1.3%*</text>
-<text class="n" x="324" y="1345">n=1,829 imports</text>
+<text class="val" x="281" y="1357">1.2%</text>
+<text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>
 <g><title>scheme callee names: precision 35.7% of 2,856, recall 72.3% of 1,411 (raw 35.7% / 72.3%; 7 shapes without a verdict)</title>
@@ -1369,7 +1369,7 @@
 <text class="n" x="630" y="1357">functions 160</text>
 </g>
 <text class="none" x="732" y="1350.0">not measured</text>
-<g><title>scheme hubs: 0% / -0.69 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>scheme hubs: 0% / -0.64 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1344.5">overlap@10</text>
 <rect class="track" x="1090" y="1337" width="110" height="8" rx="2"/>
 <rect x="1090" y="1337" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
@@ -1377,7 +1377,7 @@
 <text class="pr" x="1038" y="1356.5">Spearman</text>
 <rect class="track" x="1090" y="1349" width="110" height="8" rx="2"/>
 <rect x="1090" y="1349" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="1357">-0.69</text>
+<text class="val" x="1205" y="1357">-0.64</text>
 <text class="n" x="1240" y="1345">repos=1</text>
 </g>
 <text class="lang" x="22" y="1385.0">shell</text>
@@ -1419,7 +1419,7 @@
 </g>
 <rect class="stripe" x="16" y="1398" width="1212" height="34"/>
 <text class="lang" x="22" y="1419.0">solidity</text>
-<g><title>solidity imports: precision 100.0% of 868, recall 99.8% of 870 (raw 100.0% / 99.8%; 1 shapes without a verdict); corpus OpenZeppelin/openzeppelin-contracts</title>
+<g><title>solidity imports: precision 100.0% of 868, recall 99.8% of 870; corpus OpenZeppelin/openzeppelin-contracts</title>
 <text class="pr" x="120" y="1412.5">Precision</text>
 <rect class="track" x="166" y="1405" width="110" height="8" rx="2"/>
 <rect x="166" y="1405" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1427,7 +1427,7 @@
 <text class="pr" x="120" y="1424.5">Recall</text>
 <rect class="track" x="166" y="1417" width="110" height="8" rx="2"/>
 <rect x="166" y="1417" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1425">99.8%*</text>
+<text class="val" x="281" y="1425">99.8%</text>
 <text class="n" x="324" y="1413">n=870 imports</text>
 <text class="n" x="324" y="1425">repos 1 · files 419</text>
 </g>

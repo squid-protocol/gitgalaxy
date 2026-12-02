@@ -63,7 +63,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:Clamp|Min|Max|CheckActorClass|IsTIDUsed|PlayerIsSpectator|GetPlayerInfo)[ \t]*\(", re.I
         ),
-        # 7. safety_bypasses: no escape hatch from the VM sandbox exists.
+        # 7. safety_bypasses (Unsafe Constructs: none): no escape hatch from the VM sandbox exists.
         "safety_bypasses": None,
         # 8. high_risk_execution: no process, shell or dynamic-eval facility exists in the sandboxed VM.
         "high_risk_execution": None,

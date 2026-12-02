@@ -192,7 +192,7 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards): monadic error handling (Option/Try) and assertions.
         # C1: constructors/types/sealed/| Null invisible. Try kept: guarded-region opener (immutability_locks dual pre-exists — doc-noted).
         "safety": re.compile(r"\b(require|assert|assume)\b|\bTry\s*[({]"),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing type safety (asInstanceOf, .get).
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: null, Any, asInstanceOf, .get, @unchecked)
         # BUG FIX: `@unchecked` is `@`-prefixed -- the shared leading
         # \b could only fire when a word char immediately preceded the
         # `@`, never true for how annotations are actually written.

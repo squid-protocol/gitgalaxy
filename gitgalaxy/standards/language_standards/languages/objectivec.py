@@ -371,7 +371,7 @@ DEFINITION: dict[str, Any] = {
         # shape as branch's fix above.
         # C4: bare nil is every null literal. C1: NSError is a type name. ARC qualifiers stay: zeroing weak refs are a runtime crash-prevention mechanism (C5 note).
         "safety": re.compile(r"@(try|catch|finally)\b|\b(__weak|__strong|__auto_type|NSAssert|NSParameterAssert)\b"),
-        # 7. safety_neg: Safety Bypasses. Bypassing ARC, raw void pointers, and dangerous dynamic selectors.
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: __unsafe_unretained, id, void*, dynamic selectors)
         # BUG FIX: `void\s*\*` (trailing \b after a literal `*`) and
         # `performSelector:` (trailing \b after a literal `:`) only
         # matched when immediately followed by another non-word char

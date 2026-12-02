@@ -119,7 +119,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         "safety": re.compile(r"&\.|\b(?:rescue|ensure|try|is_a\?|responds_to\?|as\?)\b|\.as\?"),
-        # safety_bypasses: a nilable asserted away, and the `unsafe_*` / `uninitialized` escapes.
+        # safety_bypasses (Unsafe Constructs: nil assertions, unsafe_* escapes): a nilable asserted away, and the `unsafe_*` / `uninitialized` escapes.
         "safety_bypasses": re.compile(
             r"\bnot_nil!|\b(?:unsafe_as|unsafe_fetch|unsafe_chr|unsafe_shl|unsafe_shr|uninitialized)\b"
         ),

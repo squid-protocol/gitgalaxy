@@ -120,7 +120,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards). Error handling, payload capturing (|val|), and debug assertions.
         "safety": re.compile(r"\b(try|catch|orelse|errdefer|std\.debug\.assert)\b|\|[ \t]*[a-zA-Z_]\w*[ \t]*\|"),
-        # 7. safety_neg: Safety Bypasses. Bypassing safety (undefined, unreachable, raw ptr casting).
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: undefined, unreachable, raw pointer casts)
         # BUG FIX: the 6 `@`-prefixed builtins (Zig's cast/truncate
         # operations are all `@builtin` forms) start with a non-word
         # char, so the shared leading \b could only fire when a word

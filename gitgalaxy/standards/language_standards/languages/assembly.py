@@ -187,7 +187,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(endbr64|paciasp|autiasp|bti|retab)\b",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: indirect jumps and interrupt disabling)
         # Indirect jumps and hardware interrupt disabling.
         "safety_bypasses": re.compile(
             r"\b(?:jmp|call)\s+(?:\*|\[|[er]?[abcd]x|r\d+)\b|\bbr\s+[xw]\d+\b|\b(cli|msr\s+daifclr)\b",

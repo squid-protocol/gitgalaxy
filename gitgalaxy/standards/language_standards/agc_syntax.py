@@ -50,7 +50,7 @@ _CALL = ("call",)
 _JUMP = ("transfer",)
 _ONE = ("data",)
 _FLAG_JUMP = ("data", "transfer")  # BON flag / target
-_TWO = ("data", "data")  # SSP address / value
+_TWO = ("data", "address")  # SSP cell / value: a label value is an address stored for a later GOTO
 _NONE: tuple[str, ...] = ()
 INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(("CALL", "RTB", "CALRB", "ITC", "CCALL"), _CALL),
@@ -156,7 +156,8 @@ def func_start_pattern() -> str:
     """`func_start`: a column-1 label followed, on the same line, by an instruction (never data)."""
     return (
         rf"^(?![+-]?\d+[ \t])({LABEL_CHARS}+)"
-        rf"(?=[ \t]+(?:{_opcode_alternation()})(?:,[12])?\*?(?=[ \t#]|$))"
+        # numbered shifts (`DHOOKYQ7 SR1 DDV`) carry their count in the name, so they are matched by shape
+        rf"(?=[ \t]+(?:{_opcode_alternation()}|V?S[LR]\d+R?)(?:,[12])?\*?(?=[ \t#]|$))"
     )
 
 
@@ -180,7 +181,7 @@ def is_name(token: str) -> bool:
     return bool(_LABEL_TOKEN.match(token)) and not _NUMBER.match(token) and token not in RETURN_REGISTERS
 
 
-def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
+def scan_control_flow(text: str, addresses: list[str] | None = None) -> tuple[list[str], list[str]]:
     """(calls, transfers) named in `text`, in source order, duplicates kept.
 
     Calls: `TC X` (#9968: the whole label token; registers and offsets skipped), interpretive `CALL`/`STCALL`/
@@ -213,6 +214,10 @@ def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
             continue
         known = op in BASIC_OPCODES or op in DATA_PSEUDO_OPS or interpretive_operands(tokens[0]) is not None
         known = known or op in STORE_FORMS
+        if pending and _label is None and op in BASIC_OPCODES and interpretive_operands(tokens[0]) is None:
+            # no machine instruction can stand inside interpretive code before EXIT: an operand named like one
+            # (`DSU BMN / DV / V2T155`, the erasable DV) is still an operand
+            known = op in STORE_FORMS
         if pending and not known:
             kind = pending.pop(0)
             if kind != "data":
@@ -223,6 +228,8 @@ def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
                     calls.append(tokens[0])
                 elif kind == "transfer":
                     transfers.append(tokens[0])
+                elif kind == "address" and addresses is not None:
+                    addresses.append(tokens[0])
             continue
         pending = []
         # `INCR,2` (index suffix) is the interpretive INCR; a bare `INCR` is the machine's.
@@ -334,12 +341,15 @@ def program_entries(texts) -> frozenset[str]:
     names: set[str] = set()
     code_lines: list[list[tuple[str | None, list[str]]]] = []
     indexed: set[str] = set()
+    addressed: set[str] = set()  # labels whose address an SSP stores (REENTRY_CONTROL: `SSP GOTOADDR / INITROLL`)
     aliases: dict[str, str] = {}
     declared: set[str] = set()
     every_label: set[str] = set()
     for text in texts:
-        calls, transfers = scan_control_flow(text)
+        stored: list[str] = []
+        calls, transfers = scan_control_flow(text, stored)
         names.update(calls)
+        addressed.update(stored)
         defined: set[str] = set()
         lines: list[tuple[str | None, list[str]]] = []
         previous = ""
@@ -372,6 +382,7 @@ def program_entries(texts) -> frozenset[str]:
     for lines in code_lines:
         names.update(_table_targets(lines, indexed))
     names |= declared & every_label
+    names |= addressed & every_label
     for _ in range(4):  # alias chains are short; bounded
         grown = {target for alias, target in aliases.items() if alias in names} - names
         if not grown:

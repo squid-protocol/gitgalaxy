@@ -291,3 +291,23 @@ def test_a_jump_through_a_two_word_constant_is_a_call():
         assert agc_syntax.scan_calls("\t\tDXCH\tBUF2\n\t\tDXCH\tZ\n") == []
     finally:
         agc_syntax.set_program_constants({})
+
+
+def test_a_label_on_a_numbered_shift_starts_a_routine():
+    # Comanche REENTRY_CONTROL :831, called by `CALL / DHOOKYQ7` at :609-611
+    assert "DHOOKYQ7" in _units("DHOOKYQ7\tSR1\tDDV\n\t\t\tFACT1\n\t\tRVQ\n")
+
+
+def test_an_address_stored_by_ssp_is_an_entry():
+    # Comanche REENTRY_CONTROL :111-115: phase addresses stored for `GOTO GOTOADDR`
+    texts = [
+        "\t\tSSP\tSSP\n\t\t\tGOTOADDR\n\t\t\tINITROLL\n\t\t\tPOSEXIT\n\t\t\tSCALEPOP\n"
+        "INITROLL\tDLOAD\tX\nSCALEPOP\tDLOAD\tY\n"
+    ]
+    assert {"INITROLL", "SCALEPOP"} <= agc_syntax.program_entries(texts)
+    assert "GOTOADDR" not in agc_syntax.program_entries(texts)
+
+
+def test_an_operand_named_like_a_machine_opcode_is_still_an_operand():
+    # Comanche P37_P70 :1468-1470: DSU's operand is the erasable DV, then BMN's target
+    assert agc_syntax.scan_transfers("\t\tDSU\tBMN\n\t\t\tDV\n\t\t\tV2T155\n") == ["V2T155"]

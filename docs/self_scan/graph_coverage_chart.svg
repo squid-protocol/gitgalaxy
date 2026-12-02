@@ -157,16 +157,16 @@
 <text class="n" x="630" y="223">n=7,755 calls</text>
 <text class="n" x="630" y="235">functions 1,291</text>
 </g>
-<g><title>cpp call resolution: precision 99.2% of 2,009, recall 60.1% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
+<g><title>cpp call resolution: precision 99.3% of 2,167, recall 60.6% of 3,545; vs libclang (c++) 18.1.1; corpus import_graph</title>
 <text class="pr" x="732" y="222.5">Precision</text>
 <rect class="track" x="778" y="215" width="110" height="8" rx="2"/>
-<rect x="778" y="215" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="893" y="223">99.2%</text>
+<rect x="778" y="215" width="109.2" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="893" y="223">99.3%</text>
 <text class="pr" x="732" y="234.5">Recall</text>
 <rect class="track" x="778" y="227" width="110" height="8" rx="2"/>
-<rect x="778" y="227" width="66.1" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="893" y="235">60.1%</text>
-<text class="n" x="936" y="223">n=3,311 edges</text>
+<rect x="778" y="227" width="66.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="893" y="235">60.6%</text>
+<text class="n" x="936" y="223">n=3,545 edges</text>
 <text class="n" x="936" y="235">vs libclang (c++) 18.1.1</text>
 </g>
 <g><title>cpp hubs: 90% / 0.84 (repos=1, small n) (overlap@10 / Spearman)</title>
@@ -194,15 +194,15 @@
 <text class="n" x="324" y="257">n=227 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
-<g><title>crystal callee names: precision 87.8% of 1,013, recall 88.6% of 1,003</title>
+<g><title>crystal callee names: precision 88.3% of 1,013, recall 89.6% of 1,003 (raw 87.8% / 88.6%; 2 shapes without a verdict)</title>
 <text class="pr" x="426" y="256.5">Precision</text>
 <rect class="track" x="472" y="249" width="110" height="8" rx="2"/>
-<rect x="472" y="249" width="96.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="257">87.8%</text>
+<rect x="472" y="249" width="97.1" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="257">88.3%*</text>
 <text class="pr" x="426" y="268.5">Recall</text>
 <rect class="track" x="472" y="261" width="110" height="8" rx="2"/>
-<rect x="472" y="261" width="97.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="269">88.6%</text>
+<rect x="472" y="261" width="98.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="269">89.6%*</text>
 <text class="n" x="630" y="257">n=1,003 calls</text>
 <text class="n" x="630" y="269">functions 393</text>
 </g>

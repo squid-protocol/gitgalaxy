@@ -187,8 +187,18 @@ def test_descriptors_parse_backticks_methods_and_types():
 
 def test_compare_reports_agreement_on_each_side():
     edge = lambda a, b: [["x.ts", a, 1], ["x.ts", b, 2], 1]  # noqa: E731
-    a = {"tool": "tsc", "version": "6", "defs": [["x.ts", n, 1] for n in "fgh"], "edges": [edge("f", "g"), edge("f", "h")]}
-    b = {"tool": "scip-typescript", "version": "0.4", "defs": [["x.ts", n, 1] for n in "fgh"], "edges": [edge("f", "g"), edge("g", "h")]}
+    a = {
+        "tool": "tsc",
+        "version": "6",
+        "defs": [["x.ts", n, 1] for n in "fgh"],
+        "edges": [edge("f", "g"), edge("f", "h")],
+    }
+    b = {
+        "tool": "scip-typescript",
+        "version": "0.4",
+        "defs": [["x.ts", n, 1] for n in "fgh"],
+        "edges": [edge("f", "g"), edge("g", "h")],
+    }
     text = sc.compare(a, b)
     assert "| in both | 1 | 1 |" in text and "| only here | 1 | 1 |" in text
     assert "x.ts:f -> x.ts:h" in text and "x.ts:g -> x.ts:h" in text

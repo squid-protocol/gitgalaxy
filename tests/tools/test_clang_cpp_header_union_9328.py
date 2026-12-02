@@ -30,7 +30,7 @@ def _build(root: Path, files: dict[str, str]) -> tuple[list[tuple[str, str]], se
 
 
 def test_a_module_unit_parsed_first_does_not_decide_a_header_functions_links(tmp_path):
-    edges, external = _build(
+    edges, _ = _build(
         tmp_path,
         {
             "lib.h": "namespace lib {\nEXPORT int target(int x);\ninline int wrap(int x) { return target(x); }\n}\n",

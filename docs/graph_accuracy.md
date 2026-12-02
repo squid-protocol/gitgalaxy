@@ -266,6 +266,78 @@ python tests/tools/callgraph_refs.py <lang> <repo> > native.json
 python tests/tools/scip_callgraph.py compare native.json scip.json
 ```
 
+`compare` splits each side's one-sided edges by why the other side lacks them: the caller is
+not a def there, the callee is not, or both are defs and there is no edge.
+
+### The SCIP pilot for TypeScript, JavaScript and Python (#3641)
+
+**Verdict (2026-12-02): neither indexer replaces a reference.** tsc 6.0.2 and pyan3 2.9.0 stay.
+The rule was fixed before the numbers were read: replace only if the new edges hold up in
+source **and** the indexer covers at least 90% of the incumbent's correct edges. The JS/TS
+precision gap that #3641 recorded (79.5% / 86.2% against tree-sitter) was closed by other
+work; SCIP had no part in it. These are one-off measurements, not a gate.
+
+Pinned: `@sourcegraph/scip-typescript@0.6.2` and `@sourcegraph/scip-python@0.6.8` (npm).
+Corpora: the pinned zod, express, axios and flask of `tests/import_graph_corpus.json`, and
+the language-crucible Python folders. Index a **copy**: the indexers read or need a
+`tsconfig.json` (give it an explicit `files` list) and write beside the source.
+
+```sh
+scip-typescript index --output index.scip        # in the copy
+scip-python index . --project-name p --environment env.json --output index.scip   # env.json: []
+```
+
+**TypeScript and JavaScript** (reference: tsc, `allowJs` for JavaScript):
+
+| corpus | tsc edges | SCIP edges | in both | only tsc: caller / callee / no edge | only SCIP | SCIP covers |
+|---|---|---|---|---|---|---|
+| zod | 2661 | 1206 | 1169 | 1226 / 164 / 102 | 37 | 43.9% |
+| axios | 499 | 143 | 117 | 331 / 45 / 6 | 26 | 23.4% |
+| express | 29 | 1 | 1 | 23 / 5 / 0 | 0 | 3.4% |
+
+All 63 SCIP-only edges (37 zod, 26 axios) are calls tsc has too, at the same line, under a
+nested function inside the caller SCIP names. scip-typescript gives a local function a
+`local` symbol with no `enclosing_range`, so its calls go to the surrounding method. It adds
+no call here, and names the caller less precisely. The zod figures are not comparable with
+#3783's (another indexer version and `tsconfig.json`).
+
+**Python** (reference: pyan3):
+
+| corpus | pyan3 edges | SCIP edges | in both | only pyan3 | only SCIP |
+|---|---|---|---|---|---|
+| flask | 749 | 863 | 311 | 438 | 552 |
+| fastapi | 1758 | 825 | 688 | 1070 | 137 |
+| the other 18 folders | 1807 | 1300 | 1181 | 626 | 119 |
+
+- **SCIP finds real calls pyan3 misses.** 808 edges are SCIP's only; 758 of them are between
+  two functions pyan3 also defines. Two deterministic samples of 24 of those were correct, 24 of
+  24 each: calls through a module attribute (`flask.jsonify(...)`), construction of an imported
+  class (`FastAPI()`), decorator factories called inside a test body.
+- **Most pyan3-only edges are not calls in the caller's body.** Of the 2,000 with both ends
+  known: 822 are in the caller's decorator, 629 name the callee without calling it (165 of
+  those targets are a `@property`, which does run), 292 never name it in the caller, 152 are
+  only in the signature and 105 are called in the body. Samples of the last group are mostly
+  pyan3 errors (the built-in `open`, `unittest.mock.patch` and `app.get` linked to same-named
+  repo functions); SCIP does miss inherited constructors and some instance-method calls.
+- **Why it still does not replace pyan3.** `call_graph_resolution.py` also judges the engine's
+  decorator and reference links against the reference's edges, and a call-only SCIP contract
+  has neither. Coverage of pyan3's *correct* edges is not established: the raw figure is
+  50.5% (2,180 of 4,314), and how far the rest are real calls rests on samples, not on a
+  ruled ledger.
+- **Use it as a second opinion:** `compare` a pyan3 contract with a scip-python one when a
+  Python link is in dispute.
+
+**Traps** (the adapter handles the first two):
+- scip-python marks only the first `def` of a name as its definition, so an `@overload`
+  implementation or a property setter has no extent.
+- A nested function can get the enclosing method's symbol.
+- A repo module named like a standard-library one (twisted has its own `http` module) is indexed as the
+  library's: 5 defs where pyan3 finds 148.
+- A `src/` layout needs `pyrightconfig.json` with `{"extraPaths": ["src"]}`, and flask's
+  `pyproject.toml` failed to parse. With both fixed in a copy, flask went from 307 edges to 855.
+- Not followed: an inherited `__init__`, and a call in a nested function's parameter default
+  (it is given to the nested function; Python runs it in the outer one).
+
 ## Call resolution in Go (#3782)
 
 Go is scored against the call graph of `golang.org/x/tools` 0.37.0, built by

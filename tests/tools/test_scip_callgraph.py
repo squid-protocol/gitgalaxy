@@ -187,8 +187,18 @@ def test_descriptors_parse_backticks_methods_and_types():
 
 def test_compare_reports_agreement_on_each_side():
     edge = lambda a, b: [["x.ts", a, 1], ["x.ts", b, 2], 1]  # noqa: E731
-    a = {"tool": "tsc", "version": "6", "defs": [[]] * 3, "edges": [edge("f", "g"), edge("f", "h")]}
-    b = {"tool": "scip-typescript", "version": "0.4", "defs": [[]] * 3, "edges": [edge("f", "g"), edge("g", "h")]}
+    a = {
+        "tool": "tsc",
+        "version": "6",
+        "defs": [["x.ts", n, 1] for n in "fgh"],
+        "edges": [edge("f", "g"), edge("f", "h")],
+    }
+    b = {
+        "tool": "scip-typescript",
+        "version": "0.4",
+        "defs": [["x.ts", n, 1] for n in "fgh"],
+        "edges": [edge("f", "g"), edge("g", "h")],
+    }
     text = sc.compare(a, b)
     assert "| in both | 1 | 1 |" in text and "| only here | 1 | 1 |" in text
     assert "x.ts:f -> x.ts:h" in text and "x.ts:g -> x.ts:h" in text
@@ -332,3 +342,94 @@ def test_rust_enclosing_reads_the_extent_of_a_fn_from_source():
     d = src[5].rindex("fn d") + 4
     assert sc._rust_enclosing(src, (5, d)) == [5, d, 5, len(src[5]) - 2]
     assert sc._rust_enclosing(["fn open() {", "    x"], (0, 7)) == []  # unterminated
+
+
+# ------------------------------------------------------------------- Python (scip-python, #3641)
+
+PY = (
+    "@deco(factory())\n"  # 0: a decorator runs outside the function it decorates
+    "def f(x):\n"  # 1
+    "    C()\n"  # 2: a class call is its __init__
+    "    isinstance(x, C)\n"  # 3: a class reference is not
+    "class C:\n"  # 4
+    "    def __init__(self): pass\n"  # 5: a one-line body, no braces
+    "@overload\n"  # 6
+    "def g(x: int): ...\n"  # 7: the only `def g` scip-python marks as a definition
+    "def g(x):\n"  # 8: the implementation, indexed as a reference
+    "    f(x)\n"  # 9
+    "def use():\n"  # 10
+    "    g(1)\n"  # 11
+    "class D:\n"  # 12
+    "    def api(self):\n"  # 13
+    "        def api():\n"  # 14: scip-python gives it the method's symbol
+    "            self.api()\n"  # 15
+    "        return api\n"  # 16
+)
+PYS = "scip-python python p 1 `m`/"
+F, G, USE, CLS, INIT, DECO, API = (
+    PYS + s for s in ("f().", "g().", "use().", "C#", "C#__init__().", "factory().", "D#api().")
+)
+
+
+def _py_contract(tmp_path):
+    (tmp_path / "m.py").write_text(PY)
+    lines = PY.splitlines()
+
+    def occ(line, text, symbol, extent=None):
+        start = lines[line].rindex(text)
+        return _occ([line, start, start + len(text)], symbol, extent is not None, extent)
+
+    occurrences = [
+        occ(0, "factory", DECO),
+        occ(1, "f", F, [0, 0, 3, len(lines[3])]),  # the extent starts at the `@`
+        occ(2, "C", CLS),
+        occ(3, "C", CLS),
+        occ(5, "__init__", INIT, [5, 4, 5, len(lines[5])]),
+        occ(7, "g", G, [6, 0, 7, len(lines[7])]),
+        occ(8, "g", G),
+        occ(9, "f", F),
+        occ(10, "use", USE, [10, 0, 11, len(lines[11])]),
+        occ(11, "g", G),
+        occ(13, "api", API, [13, 4, 16, len(lines[16])]),
+        occ(14, "api", API, [14, 8, 15, len(lines[15])]),
+        occ(15, "api", API),
+    ]
+    return sc.contract_from_index(_index("m.py", occurrences, []), tmp_path, "python")
+
+
+def _edges(contract):
+    return {(a[1], a[2], b[1], b[2]) for a, b, _line in contract["edges"]}
+
+
+def test_python_extents_need_no_braces_and_exclude_decorators(tmp_path):
+    contract = _py_contract(tmp_path)
+    assert ["m.py", "f", 2] in contract["defs"] and ["m.py", "__init__", 6] in contract["defs"]
+    assert ("f", 2, "__init__", 6) in _edges(contract)
+    assert not [e for e in _edges(contract) if "factory" in e]
+    assert [e for e in _edges(contract) if e[0] == "f"] == [("f", 2, "__init__", 6)]
+
+
+def test_python_redefinition_has_a_body_and_takes_the_calls(tmp_path):
+    edges = _edges(_py_contract(tmp_path))
+    assert ("g", 9, "f", 2) in edges  # the implementation's calls are not lost
+    assert ("use", 11, "g", 9) in edges  # and callers reach it, not the overload stub
+
+
+def test_python_nested_def_does_not_steal_the_method_symbol(tmp_path):
+    assert ("api", 15, "api", 14) in _edges(_py_contract(tmp_path))
+
+
+def test_one_sided_buckets_say_why_the_other_side_has_no_edge():
+    def side(defs, edges):
+        key = lambda n: ["x.py", n, 1]  # noqa: E731
+        return {"defs": [key(n) for n in defs], "edges": [[key(a), key(b), 1] for a, b in edges]}
+
+    a = side("fgh", [("f", "g"), ("g", "h"), ("h", "f")])
+    b = side("gh", [])
+    got = sc.one_sided(a, b)
+    assert [(r[1], r[3]) for r in got["caller is not a def there"]] == [("f", "g")]
+    assert [(r[1], r[3]) for r in got["callee is not a def there"]] == [("h", "f")]
+    assert [(r[1], r[3]) for r in got["both are defs there, no edge"]] == [("g", "h")]
+    a.update(tool="pyan", version="2")
+    b.update(tool="scip-python", version="0.6")
+    assert "| only here: caller is not a def on the other side | 1 | 0 |" in sc.compare(a, b)

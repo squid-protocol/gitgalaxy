@@ -343,25 +343,26 @@
     "agc_assembly/apollo-11": {
       "Average Risk Exposures": {
         "API Exposure": "2.63%",
-        "Cognitive Load Exposure": "37.12%",
+        "Cognitive Load Exposure": "38.03%",
         "Commented Logic Exposure": "2.97%",
-        "Concurrency Exposure": "37.14%",
-        "Documentation Exposure": "33.32%",
-        "Error & Exception Exposure": "52.07%",
+        "Concurrency Exposure": "45.78%",
+        "Documentation Exposure": "34.62%",
+        "Error & Exception Exposure": "53.25%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "41.67%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "81.08%",
-        "Tech Debt Exposure": "40.03%",
+        "State Flux Exposure": "81.18%",
+        "Tech Debt Exposure": "14.58%",
         "Testing Exposure": "47.26%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 4844.96,
+      "Directory Group Magnitude": 4931.46,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "16.7%",
-        "file_cluster_11": "33.3%",
+        "file_cluster_11": "16.7%",
         "file_cluster_12": "16.7%",
-        "file_cluster_15": "33.3%"
+        "file_cluster_15": "41.7%",
+        "file_cluster_4": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -382,25 +383,26 @@
     "agc_assembly/apollo-11_comanche055_cm": {
       "Average Risk Exposures": {
         "API Exposure": "3.99%",
-        "Cognitive Load Exposure": "24.3%",
+        "Cognitive Load Exposure": "25.52%",
         "Commented Logic Exposure": "1.39%",
-        "Concurrency Exposure": "17.17%",
-        "Documentation Exposure": "61.54%",
-        "Error & Exception Exposure": "54.58%",
+        "Concurrency Exposure": "26.54%",
+        "Documentation Exposure": "54.99%",
+        "Error & Exception Exposure": "56.04%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.45%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "85.3%",
-        "Tech Debt Exposure": "42.47%",
-        "Testing Exposure": "44.5%",
+        "State Flux Exposure": "86.44%",
+        "Tech Debt Exposure": "21.69%",
+        "Testing Exposure": "44.49%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2846.52,
+      "Directory Group Magnitude": 2900.12,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "9.1%",
-        "file_cluster_11": "63.6%",
-        "file_cluster_12": "18.2%",
-        "file_cluster_2": "9.1%"
+        "file_cluster_12": "27.3%",
+        "file_cluster_15": "36.4%",
+        "file_cluster_2": "18.2%",
+        "file_cluster_9": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -419,27 +421,29 @@
     },
     "agc_assembly/apollo-11_luminary099_lm": {
       "Average Risk Exposures": {
-        "API Exposure": "4.31%",
-        "Cognitive Load Exposure": "31.61%",
+        "API Exposure": "3.5%",
+        "Cognitive Load Exposure": "33.34%",
         "Commented Logic Exposure": "1.68%",
-        "Concurrency Exposure": "23.26%",
-        "Documentation Exposure": "68.03%",
-        "Error & Exception Exposure": "56.18%",
+        "Concurrency Exposure": "24.59%",
+        "Documentation Exposure": "63.55%",
+        "Error & Exception Exposure": "57.71%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.15%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "89.72%",
-        "Tech Debt Exposure": "15.72%",
-        "Testing Exposure": "49.96%",
+        "State Flux Exposure": "89.98%",
+        "Tech Debt Exposure": "8.98%",
+        "Testing Exposure": "38.01%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2785.56,
+      "Directory Group Magnitude": 2946.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "7.7%",
-        "file_cluster_11": "23.1%",
-        "file_cluster_12": "7.7%",
-        "file_cluster_15": "38.5%",
-        "file_cluster_2": "23.1%"
+        "file_cluster_15": "23.1%",
+        "file_cluster_2": "15.4%",
+        "file_cluster_4": "7.7%",
+        "file_cluster_6": "7.7%",
+        "file_cluster_8": "23.1%",
+        "file_cluster_9": "15.4%"
       },
       "File Count": 13,
       "Files": [

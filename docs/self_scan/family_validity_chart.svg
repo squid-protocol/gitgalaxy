@@ -909,9 +909,9 @@
 <rect x="1098" y="500" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>db2_sql / explicit_casts: decoy test (spec-grade) with &#x27;XMLCAST()&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="1109.0" y="513">100</text>
 <text class="fam" x="16" y="533">time_date_logic</text>
-<rect x="204" y="520" width="40" height="18" fill="#2f6aa8"/>
-<text class="num" x="224.0" y="533">84</text>
-<text class="side" x="207" y="528">P</text>
+<rect x="204" y="520" width="40" height="18" fill="#4f9be8"/>
+<text class="num" x="224.0" y="533">94</text>
+<text class="side" x="207" y="528">R</text>
 <rect x="246" y="520" width="40" height="18" fill="#4f9be8"/>
 <text class="num" x="266.0" y="533">93†</text>
 <text class="side" x="249" y="528">P</text>

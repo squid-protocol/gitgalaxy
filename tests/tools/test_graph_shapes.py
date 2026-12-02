@@ -171,6 +171,34 @@ def test_typescript_keys_fall_back_to_the_tsx_grammar_for_jsx():
     assert any(k.startswith("call:attribute+") and "non-null" in k and "type-args" in k for k in keys)
 
 
+def test_ruby_keys_cover_loads_receivers_and_bare_words():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"require_relative '../a'\n"
+        b"include Util::Helpers\n"
+        b"def f(x)\n"
+        b"  y = 1\n"
+        b"  y\n"
+        b"  refresh\n"
+        b"  x&.ready?\n"
+        b"  Foo.new(1)\n"
+        b"  x.title = 2\n"
+        b"  super\n"
+        b"  raise 'no'\n"
+        b"end\n"
+    )
+    keys = [s.key for s in miner.ruby_shapes(source)]
+    assert sorted(keys) == [
+        "call:bare",  # `refresh` only: `y` is a local variable
+        "call:local+no-parens+predicate+safe-nav",
+        "call:new+parenthesized",
+        "call:super",
+        "call:writer",
+        "import:include+scoped",
+        "import:require-relative+parent",
+    ]
+
+
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files(lang):
     pytest.importorskip("tree_sitter_language_pack")

@@ -14,7 +14,7 @@ BASELINE = json.loads((HERE / "baseline.json").read_text(encoding="utf-8"))["hor
 BY_APP = {lv["app"]: lv for lv in LEVELS}
 
 UNSCORED = {
-    # stated boundaries (docs/levels/warlords-of-the-message-seas.md in estate-crucible): not planted at the pin
+    # stated boundaries (estate-crucible's Warlords level page): not planted at the pin
     "MQSA": [
         "MQSTAT (no IBM page read confirms it on z/OS)",
         "a message handle on MQPUT (MQPMO, z/OS support not yet checked)",

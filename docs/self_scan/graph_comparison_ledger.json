@@ -30350,6 +30350,28 @@
         "fp:not-a-call-in-ts": 15,
         "fp:outside-ts-function": 2,
         "fp:ts-parse-error": 309
+      },
+      "crystal": {
+        "fn:bare-name-call": 103,
+        "fp:not-a-call-in-ts": 73,
+        "fp:outside-ts-function": 38,
+        "fp:ts-parse-error": 12,
+        "fn:engine-attributes-to-another-function": 11,
+        "fp:nested-named-function": 1
+      },
+      "fsharp": {
+        "fn:no-callee-field": 255,
+        "fn:?": 38,
+        "fp:outside-ts-function": 37,
+        "fp:not-a-call-in-ts": 23,
+        "fn:engine-attributes-to-another-function": 20,
+        "fn:no-callee-field+generic": 17,
+        "fp:nested-named-function": 4
+      },
+      "embedded_python": {
+        "fn:receiver-qualified-call": 6,
+        "fn:bare-name-call": 3,
+        "fn:engine-attributes-to-another-function": 1
       }
     },
     "import": {

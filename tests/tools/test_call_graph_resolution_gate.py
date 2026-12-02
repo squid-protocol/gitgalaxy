@@ -801,3 +801,144 @@ def test_score_reports_per_step_per_fcall_kind_and_reference_kinds(monkeypatch):
     # a reference that labels nothing (pyan, tsc) reports no kind table
     plain = callgraph_refs.load_contract({k: v for k, v in raw.items() if k != "edge_kinds"})
     assert "reference_kinds" not in cgr._score("pyan3", [("r", plain, None)])
+
+
+# ----------------------------------------------------------------------------- shape families (#3641 step 1)
+
+
+@pytest.mark.parametrize(
+    ("line", "callee", "family"),
+    [
+        ("save(row);", "save", "bare-name-call"),
+        ("row.save();", "save", "receiver-qualified-call"),
+        ("$row->save();", "save", "receiver-qualified-call"),
+        ("self.save()", "save", "self-receiver-call"),
+        ("$this->save();", "save", "self-receiver-call"),
+        ("parent::save();", "save", "self-receiver-call"),
+        ("Store::save(row);", "save", "scoped-call"),
+        ("build().save();", "save", "chained-call"),
+        ("new Row(1)", "Row", "constructor-call"),
+        ("f(...save(row))", "save", "spread-call"),
+        ("`${save(row)}`", "save", "template-call"),
+        ("map(save)", "save", "other-call-shape"),
+        ("first = second", "operator=", "callee-not-written"),
+    ],
+)
+def test_shape_family_names_how_the_call_is_written(line, callee, family):
+    assert cgr.shape_family(line, callee) == family
+
+
+_SOURCE = """def run(row):
+    row.save()
+    helper()
+    obj.load()
+    wipe(row)
+    hidden = 1
+    build().flush()
+
+def reset(row):
+    row.reset()
+"""
+
+
+def _bucketed(monkeypatch, tmp_path, sites=True):
+    """One repo with every family: `run` (lines 1-7) and `reset` (9-10) against a contract reference."""
+    (tmp_path / "a.py").write_text(_SOURCE)
+    run, reset, ghost = ("a.py", "run", 1), ("a.py", "reset", 9), ("a.py", "ghost", 12)
+    save, save2, helper, load = ("b.py", "save", 1), ("b.py", "save", 20), ("b.py", "helper", 3), ("c.py", "load", 1)
+    wipe, flush, miss, quiet = ("b.py", "wipe", 5), ("b.py", "flush", 7), ("b.py", "miss", 9), ("b.py", "quiet", 11)
+    other_load = ("b.py", "load", 30)
+    defs = [run, reset, ghost, save, save2, helper, load, wipe, flush, miss, quiet, other_load]
+    edges = [
+        [run, save],  # linked to the other overload: fp:wrong-overload, and a miss of this one
+        [run, helper],  # missed, written bare
+        [run, flush, 7] if sites else [run, flush],  # missed, chained
+        [run, wipe],  # linked right
+        [run, miss],  # the engine never extracted the name
+        [run, quiet],  # extracted, but no line in the caller spells it
+        [run, other_load],  # the engine linked another file's `load`: fp:receiver-qualified-call
+        [ghost, helper],  # the engine has no unit for the caller
+        [reset, save],  # missed; the first line spelling `save` is not in `reset`
+    ]
+    ref = callgraph_refs.load_contract(
+        {
+            "defs": [list(k) for k in defs],
+            "edges": [[list(e[0]), list(e[1]), *e[2:]] for e in edges],
+            "external": [[list(reset), "reset"]],
+        }
+    )
+
+    def link(src, dst, callee):
+        return (*src, callee, "unique", *dst, "call")
+
+    _fake_db(
+        monkeypatch,
+        [link(run, save2, "save"), link(run, load, "load"), link(run, wipe, "wipe"), link(reset, reset, "reset")],
+        extracted={run: {"save", "helper", "load", "wipe", "flush", "quiet"}, reset: {"reset", "save"}},
+    )
+    monkeypatch.setattr(cgr, "_spans", lambda _db: {run: (1, 7), reset: (9, 10)})
+    return ref
+
+
+@pytest.mark.parametrize("sites", [True, False])
+def test_score_buckets_every_miss_by_shape_family(monkeypatch, tmp_path, sites):
+    ref = _bucketed(monkeypatch, tmp_path, sites)
+    out = cgr._score("libclang", [("r", ref, None, tmp_path)])
+    assert out["families"] == {
+        "fn:bare-name-call": 1,  # helper
+        "fn:caller-not-extracted": 1,  # ghost
+        "fn:chained-call": 1,  # flush, from the reference's site or from the caller's span
+        "fn:not-extracted": 1,  # miss
+        "fn:callee-not-written": 2,  # quiet, and reset -> save
+        "fn:receiver-qualified-call": 2,  # run -> save, run -> other_load
+        "fp:receiver-qualified-call": 2,  # run -> load, and the external `row.reset()`
+        "fp:wrong-overload": 1,
+    }
+    for side, total in (("fp:", out["family_fp"]), ("fn:", out["family_fn"])):
+        assert sum(n for c, n in out["families"].items() if c.startswith(side)) == total
+    assert (out["family_fp"], out["family_fn"]) == (3, 8)
+
+
+def test_score_without_a_repo_root_buckets_nothing(monkeypatch, tmp_path):
+    ref = _bucketed(monkeypatch, tmp_path)
+    assert "families" not in cgr._score("libclang", [("r", ref, None)])
+
+
+def _family_row(families, lane=None):
+    row = {
+        **{m: 90.0 for m in cgr.GATED},
+        "confident_judged": 1000,
+        "ambiguous_precision_pct": None,
+        "families": families,
+        "family_fp": sum(n for c, n in families.items() if c.startswith("fp:")),
+        "family_fn": sum(n for c, n in families.items() if c.startswith("fn:")),
+    }
+    return {**row, "import_graph": lane} if lane else row
+
+
+def test_gate_fails_a_grown_or_new_family_at_unchanged_precision_and_recall():
+    base = _family_row({"fn:bare-name-call": 50, "fn:chained-call": 50})
+    assert cgr.regressions(base, base, "go") == []
+    shifted = _family_row({"fn:bare-name-call": 40, "fn:chained-call": 60})
+    assert cgr.regressions(shifted, base, "go") == ["go: shape family fn:chained-call 50 -> 60 (60% of the side)"]
+    new = _family_row({"fn:bare-name-call": 50, "fn:chained-call": 50, "fp:scoped-call": 4})
+    assert cgr.regressions(new, base, "go") == ["go: shape family fp:scoped-call 0 -> 4"]
+    old = {k: v for k, v in base.items() if not k.startswith("famil")}
+    assert cgr.regressions(shifted, old, "go") == []  # a baseline from before the families
+
+
+def test_a_lanes_families_are_gated_and_rendered_on_their_own():
+    base = _family_row({"fn:chained-call": 10}, _family_row({"fn:bare-name-call": 10, "fn:chained-call": 10}))
+    grown = _family_row({"fn:chained-call": 10}, _family_row({"fn:bare-name-call": 20}))
+    assert cgr.regressions(grown, base, "python") == [
+        "python (import_graph): shape family fn:bare-name-call 10 -> 20 (100% of the side)"
+    ]
+    table = cgr.render(base, "python")
+    assert "100% of python FNs are fn:chained-call" in table
+    assert "50% of python (import_graph) FNs are fn:bare-name-call" in table
+
+
+def test_gated_metrics_carry_the_families():
+    scored = {**_scored(99.0, 50.0), "families": {"fn:chained-call": 2}, "family_fp": 0, "family_fn": 2}
+    m = cgr.gated_metrics(scored)
+    assert (m["families"], m["family_fp"], m["family_fn"]) == ({"fn:chained-call": 2}, 0, 2)

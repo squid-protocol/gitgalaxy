@@ -50,14 +50,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_LINES = re.compile(r"\r\n|\n|\r")
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
 import call_graph_resolution as cgr  # noqa: E402
 from callgraph_refs import REFERENCES, corpus_repos, reference_graph  # noqa: E402
 
-from gitgalaxy.core.source_text import read_source
+# the call-site readers live with the gate, which buckets by them too (#3641 step 1)
+_Source, _bare, call_shape = cgr._Source, cgr._bare, cgr.call_shape
 
 # What a bucket usually means, and the issue that fixed or tracks that pattern.
 HINTS = {
@@ -101,12 +101,6 @@ LEFT JOIN file_data dfd ON dfd.id = dfn.file_id
 """
 
 
-def _bare(name: str) -> str:
-    """A reference callee as the engine spells it: no `Cls::` prefix, no template arguments
-    (libclang names an out-of-class definition `Foo::bar`; the engine's call names are bare)."""
-    return re.sub(r"<[^<>]*>", "", name).rsplit("::", 1)[-1]
-
-
 def _is_implicit_conversion(callee: str, line: str) -> bool:
     """A conversion operator the compiler calls with no call text (`static_cast<int>(d)` calls
     `operator int`): the site line never spells `operator`, so no call extractor can name it."""
@@ -146,29 +140,6 @@ def _in_string(text: str, name: str) -> bool:
         if quote is None:
             return False  # at least one plain-code occurrence
     return True
-
-
-class _Source:
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        self._cache: dict[str, list[str]] = {}
-
-    def line(self, path: str, line: int) -> str:
-        if path not in self._cache:
-            try:
-                self._cache[path] = _LINES.split(read_source(self.root / path).text)
-            except OSError:
-                self._cache[path] = []
-        lines = self._cache[path]
-        return lines[line - 1].strip() if 0 < line <= len(lines) else ""
-
-    def find_call(self, path: str, start: int, end: int, name: str) -> int | None:
-        """The first line in [start, end] that calls `name`."""
-        pat = re.compile(rf"(?<![\w$]){re.escape(name)}\s*[(<]")
-        for ln in range(start, end + 1):
-            if pat.search(self.line(path, ln)):
-                return ln
-        return None
 
 
 def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dict[str, Any]:
@@ -349,31 +320,6 @@ def to_json(result: dict[str, Any], samples: int = 3) -> dict[str, Any]:
         "recall": side(result["recall"]),
         "precision": side(result["precision"]),
     }
-
-
-def call_shape(line: str, name: str) -> tuple[str, str]:
-    """(shape, receiver) of the call to `name` on a source line, keyed on the CALLEE --
-    `requestedCases.push(...parseCaseValue(v))` is a spread call of parseCaseValue, not a
-    call qualified by requestedCases. Shapes: template, spread, constructor, qualified
-    (receiver = the chain's head identifier), chained (`).name(`), bare, other."""
-    n = re.escape(name)
-    m = re.search(rf"(\.\.\.\s*)?(new\s+)?((?:[\w$]+\s*\.\s*)*)(\)\s*\.\s*)?(?<![\w$]){n}\s*[(<`]", line)
-    if not m:
-        return "other", ""
-    spread, new, chain, chained = m.group(1), m.group(2), m.group(3), m.group(4)
-    head = chain.split(".")[0].strip() if chain else ""
-    before = line[: m.start()]
-    if "${" in before and before.rfind("${") > before.rfind("}"):
-        return "template", head
-    if spread:
-        return ("spread-qualified" if head else "spread"), head
-    if new:
-        return "constructor", head
-    if chained:
-        return "chained", ""
-    if head:
-        return "qualified", head
-    return "bare", ""
 
 
 def split(result: dict[str, Any], bucket: str, samples: int = 2) -> str:

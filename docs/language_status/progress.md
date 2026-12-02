@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `bab217c28` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `4edff0f55` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -86,7 +86,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | CICS | Command options | Partial | 981 of 1158 accepted | 177 refused by name |
 | CICS | Macro resource tables | Reads only | no denominator | FCT, PCT, PPT, DCT, TST, SIT, SRT, JCT, TCT, MCT, PLT, DSNCRCT (12 tables read into the resource map; not run) |
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
-| Data and messaging | LE callable services | Partial | 13 of 20 rules match IBM | date, time and condition services |
+| Data and messaging | LE callable services | Partial | 13 of 21 rules match IBM | date, time and condition services |
 | Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 16 equivalence cases |
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS |
@@ -103,7 +103,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 201 rules measured. Register of named limits: 149 entries, 74 refuse by name.
+z/OS: 0 of 202 rules measured. Register of named limits: 149 entries, 74 refuse by name.
 
 ## 2. Components
 
@@ -111,7 +111,7 @@ z/OS: 0 of 201 rules measured. Register of named limits: 149 entries, 74 refuse 
 |---|---|---|---|
 | Translator | 154 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 103 MATCHED, 30 DIFFERS, 54 ASSUMED, 14 REFUSED; 0 measured on z/OS | 201 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 103 MATCHED, 30 DIFFERS, 55 ASSUMED, 14 REFUSED; 0 measured on z/OS | 202 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 127 programs, 309 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 130 of 132 horrors pass | pinned at `v0.9.0` | tests/estate_crucible/baseline.json |
@@ -135,7 +135,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-02T13:40:37Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-02T13:57:58Z.
 
 - `scope:core`: 14 open, 268 closed.
 - Milestone 28: 0 open, 136 closed.
@@ -146,7 +146,7 @@ Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 3 found in the last 7 days, 217 in total (78 open, 139 closed).
+- `scope:frontier`: 3 found in the last 7 days, 217 in total (74 open, 143 closed).
 - Milestone 30 (Gap Atlas): 63 issues.
 - `scope:sweep`: 0 open, 107 closed.
-- `scope:infra`: 60 open, 514 closed.
+- `scope:infra`: 56 open, 518 closed.

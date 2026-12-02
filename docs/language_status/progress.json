@@ -1,5 +1,5 @@
 {
- "commit": "bab217c28",
+ "commit": "4edff0f55",
  "components": {
   "capabilities": {
    "groups": [
@@ -154,7 +154,7 @@
      "have": "date, time and condition services",
      "name": "LE callable services",
      "note": "",
-     "of": 20,
+     "of": 21,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -326,7 +326,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 201
+    "of": 202
    }
   },
   "cics": {
@@ -398,7 +398,7 @@
      "MATCHED": 6
     },
     "LE": {
-     "ASSUMED": 7,
+     "ASSUMED": 8,
      "MATCHED": 13
     },
     "MQ": {
@@ -427,9 +427,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 201,
+   "rules": 202,
    "status": {
-    "ASSUMED": 54,
+    "ASSUMED": 55,
     "DIFFERS": 30,
     "MATCHED": 103,
     "REFUSED": 14
@@ -1089,7 +1089,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-02T13:40:37Z",
+  "as_of": "2026-12-02T13:57:58Z",
   "core": {
    "closed": 268,
    "open": 14,
@@ -1115,20 +1115,20 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 139,
+   "closed": 143,
    "found_last_window": 3,
-   "open": 78,
+   "open": 74,
    "total": 217
   },
   "frontier_milestone": {
-   "closed": 19,
+   "closed": 23,
    "number": 30,
-   "open": 44,
+   "open": 40,
    "total": 63
   },
   "infra": {
-   "closed": 514,
-   "open": 60,
+   "closed": 518,
+   "open": 56,
    "total": 574
   },
   "measured": true,
@@ -1197,9 +1197,9 @@
     "total": 206
    },
    {
-    "closed": 85,
+    "closed": 86,
     "number": 12,
-    "open": 2,
+    "open": 1,
     "title": "Yes, but can it go faster...?",
     "total": 87
    },
@@ -1323,9 +1323,9 @@
     "total": 8
    },
    {
-    "closed": 19,
+    "closed": 23,
     "number": 30,
-    "open": 44,
+    "open": 40,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
     "total": 63
    },
@@ -1365,9 +1365,9 @@
     "total": 20
    },
    {
-    "closed": 93,
+    "closed": 96,
     "number": 36,
-    "open": 9,
+    "open": 6,
     "title": "Pit Crew \ud83d\udd27 \u2014 CI, Shepherd & the Churn Factory",
     "total": 102
    },

@@ -153,7 +153,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(try|assert|machine\.WDT|isinstance|issubclass|hasattr|alloc_emergency_exception_buf)\b|\bexcept\s+(?!(?:Base)?Exception\b)[A-Za-z_]\w*"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: swallowed errors, wildcard imports, blocking sleeps)
         # Bare excepts and blocking the event loop (detrimental in embedded async).
         # #8010: `pass` counts only as `except ...: pass` (the python twin); a bare `pass` is structural.
         "safety_bypasses": re.compile(

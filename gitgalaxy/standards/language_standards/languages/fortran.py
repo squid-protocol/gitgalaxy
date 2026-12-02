@@ -270,7 +270,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:ALLOCATABLE|SAVE|PARAMETER|VALUE|ERROR\s+STOP|ASYNCHRONOUS|ASSOCIATED|ALLOCATED|PRESENT)\b",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: COMMON, EQUIVALENCE and implicit typing)
         # Actively bypasses memory safety and compiler predictability.
         # Legacy memory sharing (`COMMON`, `EQUIVALENCE`), dangerous implicit typing rules, and unprotected legacy array `DIMENSION` bounds.
         "safety_bypasses": re.compile(

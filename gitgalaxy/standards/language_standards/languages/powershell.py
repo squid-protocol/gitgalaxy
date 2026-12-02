@@ -392,7 +392,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(try|catch|finally|trap|Set-StrictMode|ValidateNotNull|ValidateSet|ValidateRange|ValidatePattern)\b|-ErrorAction\s+Stop|\$\?|\?\.",
             re.I,
         ),
-        # safety_neg: Safety Bypasses. Actively bypassing errors or type checks (Out-Null, SilentlyContinue).
+        # safety_neg: safety_bypasses (Unsafe Constructs: silenced errors, discarded output, policy bypass)
         "safety_bypasses": re.compile(
             r"-ErrorAction\s+SilentlyContinue|-WarningAction\s+SilentlyContinue|Out-Null|\[void\]|ExecutionPolicy\s+Bypass|\bIgnore\b",
             re.I,

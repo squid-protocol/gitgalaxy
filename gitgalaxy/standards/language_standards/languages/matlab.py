@@ -153,7 +153,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:try|catch|narginchk|nargoutchk|validateattributes|validatestring|mustBe[A-Za-z_]\w*|assert|isa|isempty|isnumeric|ischar|isstruct|isfield|iscell|islogical|arguments)\b"
         ),
-        # safety_neg: Actively bypasses safety via dynamic strings or manipulating the caller workspace.
+        # safety_neg: safety_bypasses (Unsafe Constructs: dynamic eval, caller-workspace writes, warnings off)
         "safety_bypasses": re.compile(r'\b(?:eval|evalin|assignin|evalc)\b|\bwarning[ \t]*\([ \t]*[\'"]off[\'"]'),
         # danger: Destructive workspace actions and OS bypasses.
         # CRITICAL GUARDRAIL: Raw terminal prints (`disp`) strictly routed to print_hits.

@@ -212,7 +212,7 @@ DEFINITION: dict[str, Any] = {
             _L + r"(?:SIGNAL|CALL)[ \t]+ON[ \t]+" + _CONDS + _R + r"|" + _L + r"(?:IF|WHEN)[ \t]*\(?[ \t]*RC" + _R,
             re.I,
         ),
-        # safety_bypasses: SIGNAL OFF / CALL OFF remove an installed handler
+        # safety_bypasses (Unsafe Constructs: SIGNAL OFF / CALL OFF, jumps): SIGNAL OFF / CALL OFF remove an installed handler
         # (the disabling form), and the bare `SIGNAL label` / `SIGNAL VALUE
         # expr` is an unstructured jump -- the GO TO ruling (PL/I's key). The
         # jump alternative excludes ON / OFF so a handler install never counts

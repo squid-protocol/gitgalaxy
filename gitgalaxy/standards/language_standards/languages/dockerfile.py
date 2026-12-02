@@ -113,7 +113,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*HEALTHCHECK\b|--chown=|^[ \t]*USER[ \t]+(?!root\b|0\b)[a-zA-Z0-9_-]+|\bset[ \t]+-[exuo]\b",
             re.M | re.I,
         ),
-        # 7. safety_neg (Safety Bypasses)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: :latest, root user, chmod 777, curl piped to a shell)
         # Actively bypassing isolation or safety logic.
         # Using `:latest`, running as root, setting permissions to 777, or blindly curling directly into bash.
         # CRITICAL GUARDRAIL: Safely bounds the curl/wget pipe `[^|\n]{1,200}` to prevent ReDoS on massive RUN chains.

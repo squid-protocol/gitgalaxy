@@ -95,7 +95,7 @@ DEFINITION: dict[str, Any] = {
             _L + r"(?:ERROR|ATTN)[ \t]+(?:DO|ACTION|[A-Z]+[ \t]*\()" + r"|&(?:LASTCC|MAXCC)" + _R,
             re.I,
         ),
-        # safety_bypasses: `CONTROL NOFLUSH` / `ERROR OFF` / `ATTN OFF` disable the handler;
+        # safety_bypasses (Unsafe Constructs: disabled handlers, GOTO): `CONTROL NOFLUSH` / `ERROR OFF` / `ATTN OFF` disable the handler;
         # `GOTO` is the unstructured jump (the GO TO ruling).
         "safety_bypasses": re.compile(
             _L

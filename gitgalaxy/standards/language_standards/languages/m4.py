@@ -108,7 +108,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(?:m4_assert|AS_VERSION_COMPARE|AC_CHECK_PROGS?|AC_CHECK_LIB|AC_CHECK_HEADERS?|AC_CHECK_FUNCS?|m4_warn)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: quote/comment redefinition and m4_ignore)
         # Dynamically altering the quote characters or comment strings breaks the parser context completely.
         "safety_bypasses": re.compile(r"\b(?:changequote|changecom|m4_changequote|m4_changecom|m4_ignore)\b"),
         # 8. danger (High-Risk Execution / System Calls)

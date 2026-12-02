@@ -212,7 +212,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(try|catch|finally|lock\s+screen|lock\s+messages|lock\s+errordialogs|assert|strict\s+compilation|is\s+a|is\s+strictly)\b",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (disabling messages, raw do).
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: disabled messages, screen locks, raw do)
         # BUG FIX (#593, Rule 9/10-class trailing-boundary bug): the "do"
         # alternative's own negative lookahead exists specifically to
         # target "do" followed by a NON-identifier (a raw string/

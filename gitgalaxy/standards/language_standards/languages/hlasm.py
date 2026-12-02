@@ -439,7 +439,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bDFHRESP[ \t]*\(",
             re.M | re.I,
         ),
-        # safety_bypasses: cancelling an installed recovery environment
+        # safety_bypasses (Unsafe Constructs: cancelled recovery, swallowed errors): cancelling an installed recovery environment
         # (`ESTAE 0`), and the CICS/SQL error-swallowing forms shared with
         # cobol/pli: IGNORE CONDITION, NOHANDLE, WHENEVER ... CONTINUE.
         # An unconditional branch is NOT one -- B/J is how assembler writes

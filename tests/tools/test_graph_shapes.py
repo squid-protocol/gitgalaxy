@@ -1,5 +1,6 @@
 """The graph shape catalog (#3641 step 4): the per-PR grid gate, the runner's format and status rules, the miner."""
 
+import functools
 import sys
 from pathlib import Path
 
@@ -9,28 +10,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
-CASES = gs.load_catalog("python")
+LANGS = sorted(gs.LANG_CODES)
+CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
+GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
 
 @pytest.fixture(scope="module")
 def edges():
-    return gs.scan_catalog("python")
+    """One scan per language, made when the first case of that language asks for it."""
+    return functools.cache(gs.scan_catalog)
 
 
 # ------------------------------------------------------------------------------------------------ the gate
 
 
-@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
-def test_python_shape(case, edges):
-    why = gs.verdict(case, edges[case["id"]])
+@pytest.mark.parametrize("lang, case", GRID, ids=[c["id"] for _, c in GRID])
+def test_shape(lang, case, edges):
+    why = gs.verdict(case, edges(lang)[case["id"]])
     assert why is None, f"{case['id']} ({case['title']}): {why}. See tests/graph_shapes/README.md."
 
 
 # ------------------------------------------------------------------------------------------------ the catalog
 
 
-def test_every_decoy_kind_guards_both_edge_kinds():
-    guarded = {(c["kind"], c["decoy"]) for c in CASES if c.get("decoy")}
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_decoy_kind_guards_both_edge_kinds(lang):
+    guarded = {(c["kind"], c["decoy"]) for c in CATALOGS[lang] if c.get("decoy")}
     assert guarded == {(kind, decoy) for kind in gs.KINDS for decoy in gs.DECOYS}
 
 
@@ -138,13 +143,42 @@ def test_miner_keys_are_structure_not_names():
     assert shapes["call:name+in-comprehension"] == "bare-name-call"
 
 
-def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files():
+def test_javascript_keys_cover_loads_calls_and_jsx():
     pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"export * as ns from '../a';\n"
+        b"const { b } = require('pkg');\n"
+        b"async function f(x) {\n"
+        b"  await import(`./c`);\n"
+        b"  x?.go(...x);\n"
+        b"  return <View on={g()} />;\n"
+        b"}\n"
+    )
+    shapes = {s.key: s.family for s in miner.javascript_shapes(source)}
+    assert shapes["import:reexport+namespace+parent"] == "relative-path"
+    assert "import:require+destructured+package" in shapes
+    assert shapes["import:dynamic+await+in-function+template"] == "dynamic-import"
+    assert "call:attribute+optional+spread" in shapes
+    assert "jsx:name" in shapes
+    assert "call:name+in-jsx" in shapes
+
+
+def test_typescript_keys_fall_back_to_the_tsx_grammar_for_jsx():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = b"import type { T } from './t';\nconst v = (x: T) => <View a={x!.go<T>()} />;\n"
+    keys = {s.key for s in miner.typescript_shapes(source)}
+    assert {"import:static+named+relative+type", "jsx:name"} <= keys
+    assert any(k.startswith("call:attribute+") and "non-null" in k and "type-args" in k for k in keys)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_entry_shape_is_one_the_miner_reports_for_its_own_files(lang):
+    pytest.importorskip("tree_sitter_language_pack")
+    extract = miner.EXTRACTORS[lang][1]
     unseen = [
         f"{c['id']}: {c['shape']}"
-        for c in CASES
-        if c.get("shape")
-        and c["shape"] not in {s.key for text in c["files"].values() for s in miner.python_shapes(text.encode())}
+        for c in CATALOGS[lang]
+        if c.get("shape") and c["shape"] not in {s.key for text in c["files"].values() for s in extract(text.encode())}
     ]
     assert unseen == []
 

@@ -690,7 +690,7 @@ def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, An
     """#8599: what the baseline's COBOL run in `work` left, as `equivalence.run_cobol` returned it, read instead of run
     again (a cobc compile and a container per run: the main one and every fault's). A re-run also overwrote the
     baseline's `run.sh`, so a `--reuse` proof of a mutant no longer matched the step and ran the COBOL afresh. For the
-    cases `_DirectContext` takes (batch, no Db2 or IMS); `test_l5_speedups.py` pins it equal to `run_cobol`."""
+    cases `_DirectContext` takes (batch, no Db2 or IMS), and pinned by a test equal to `run_cobol`."""
     outs = {dd: (work / f"{dd}.out").read_bytes() for dd, spec in case["datasets"].items()
             if spec.get("compare") and (work / f"{dd}.out").is_file()}  # fmt: skip
     outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""

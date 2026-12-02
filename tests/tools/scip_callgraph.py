@@ -433,6 +433,7 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
             kinds.setdefault(sym, kind)
 
     defs_by_symbol: dict[str, DefKey] = {}
+    indents: dict[str, int] = {}  # Python: the indent of a symbol's first `def`
     ctor_arity: dict[DefKey, int | None] = {}  # #4124: a class reference picks among these
     scopes: dict[str, list[tuple[tuple[int, int, int, int], DefKey]]] = collections.defaultdict(list)
     for d in docs:
@@ -462,7 +463,9 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
                 ctor_arity[key] = _arg_count(lines, span[2], span[3], declaration=True)
             if o.symbol.startswith("local "):
                 defs_by_symbol[f"{d.path}\0{o.symbol}"] = key
-            else:
+            elif lang != "python" or _indent(lines[span[0]]) <= indents.setdefault(o.symbol, _indent(lines[span[0]])):
+                # Python: a call lands on the LAST `def` of a name (an overload set's implementation),
+                # never on a nested function scip-python gave the enclosing method's symbol
                 defs_by_symbol[o.symbol] = key
             scopes[d.path].append((_span(enclosing), key))
 
@@ -510,6 +513,10 @@ def contract_from_index(data: bytes, root: Path, lang: str) -> dict[str, Any]:
         "edges": [[list(a), list(b), line] for (a, b), line in sorted(edges.items())],
         "external": [[list(a), n] for a, n in sorted(external)],
     }
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
 
 
 def _python_redefinitions(occurrences: list[Occurrence], lines: list[str]) -> None:

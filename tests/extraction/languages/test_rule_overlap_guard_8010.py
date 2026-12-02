@@ -57,8 +57,6 @@ INTENDED = {
     # setTimeout: async scheduling (concurrency) and a delay (thread_sleeps). It is not a clock value: a timer is a timed
     # wait, so time_date_logic no longer counts it (#8868).
     ("javascript", "setTimeout", "concurrency+thread_sleeps"),
-    # on: an event-API call (events) and a listener registration (listeners).
-    ("javascript", "on", "events+listeners"),
     ("go", "os.Exit", "high_risk_execution+panics_and_aborts"),
     ("go", "exec.Command", "high_risk_execution+ipc_rpc_bridges"),
 }

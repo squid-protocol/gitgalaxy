@@ -27,34 +27,7 @@ def _s(code: str) -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[str, str] = {
-    "sf_m1": "https://github.com/squid-protocol/gitgalaxy/issues/9859",
-    "sf_m3": "https://github.com/squid-protocol/gitgalaxy/issues/9859",
-    "rv_sf_1": "https://github.com/squid-protocol/gitgalaxy/issues/9859",
-    "sf_f5": "https://github.com/squid-protocol/gitgalaxy/issues/9932",
-    "ev_p7": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
-    "ev_p8": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
-    "ev_m1": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
-    "rv_ev_1": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
-    "ev_p3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "ev_m2": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "li_f5": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "li_m3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "sf_f3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "rv_sm_1": "https://github.com/squid-protocol/gitgalaxy/issues/9935",
-    "rv_te_1": "https://github.com/squid-protocol/gitgalaxy/issues/9936",
-    "cu_p8": "owner-question: is DOM removeChild cleanup (removal from a live container) or state_mutation",
-    "rf_p5": "owner-question: are eval and new Function reflection (code-generation form) or only high_risk_execution's",
-    "rf_p7": "owner-question: are eval and new Function reflection (code-generation form) or only high_risk_execution's",
-    "rf_m3": "owner-question: are eval and new Function reflection (code-generation form) or only high_risk_execution's",
-    "sf_p3": "owner-question: is node assert.ok/assert.strictEqual safety (runtime assertion) or test (framework assertion)",
-    "sf_p6": "owner-question: is Object.freeze a safety hardening instruction or only immutability_locks'",
-    "sf_m2": "owner-question: is Object.freeze a safety hardening instruction or only immutability_locks'",
-    "ev_f4": "owner-question: is a listener registration (emitter.on) also an events site (signal-connect form) or listeners' alone",
-    "sb_p7": "owner-question: is loose equality (==) a safety_bypasses site (the rule counts it; the sentence lists suppressions, swallowed errors, escape hatches)",
-    "sb_p8": "owner-question: is rejectUnauthorized: false a bypass of a check the language or its tooling enforces",
-    "rv_rf_1": "owner-question: is Object.assign reflection (dynamic member assignment) or an ordinary copy",
-}
+XFAIL: dict[str, str] = {}
 
 # ------------------------------------------------------------------------------------------------------- cleanup
 CASES["cleanup"] = [
@@ -136,7 +109,7 @@ function both(a, b) {
     (
         "cu_p8",
         "P8_remove_child",
-        1,
+        0,
         _s(r"""
 function detach(parent, el) {
   parent.removeChild(el);
@@ -838,7 +811,7 @@ function wrap(target, handler) {
     (
         "rf_p5",
         "P5_eval",
-        1,
+        0,
         _s(r"""
 function run(code) {
   return eval(code);
@@ -858,7 +831,7 @@ function both(a, b) {
     (
         "rf_p7",
         "P7_function_constructor",
-        1,
+        0,
         _s(r"""
 function compile() {
   return new Function('a', 'b', 'return a + b');
@@ -1009,7 +982,7 @@ function watched(target, log) {
     (
         "rf_m3",
         MIXED,
-        2,
+        0,
         _s(r"""
 function template(src, ctx) {
   const names = Object.keys(ctx);
@@ -1063,7 +1036,7 @@ function parse(text) {
     (
         "sf_p3",
         "P3_assert",
-        1,
+        0,
         _s(r"""
 function positive(n) {
   assert.ok(n > 0);
@@ -1095,7 +1068,7 @@ function load(fetchIt, handle) {
     (
         "sf_p6",
         "P6_freeze",
-        1,
+        0,
         _s(r"""
 function lock(config) {
   return Object.freeze(config);
@@ -1222,7 +1195,7 @@ async function loadProfile(api, id, cache) {
     (
         "sf_m2",
         MIXED,
-        5,
+        4,
         _s(r"""
 function configure(raw) {
   const defaults = { retries: 3, verbose: false };
@@ -1354,7 +1327,7 @@ function twice(a) {
     (
         "sb_p8",
         "P8_tls_off",
-        1,
+        0,
         _s(r"""
 function agent(https) {
   return new https.Agent({ rejectUnauthorized: false });

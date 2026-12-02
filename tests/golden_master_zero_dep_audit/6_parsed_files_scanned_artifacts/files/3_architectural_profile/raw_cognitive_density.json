@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 0.0
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 0.688,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 0.784,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0.02,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0.18,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0.0,
@@ -2306,10 +2306,10 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 0.0,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 0.52,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 0.56,
       "html/playwright_dom_fixtures/headings.html": 0.0,
       "html/playwright_dom_fixtures/historyapi.html": 0.0,
-      "html/playwright_dom_fixtures/overflow-large.html": 0.14,
+      "html/playwright_dom_fixtures/overflow-large.html": 0.18,
       "html/playwright_dom_fixtures/window-stop.html": 0.0
     },
     "html/polyglot_emscripten": {
@@ -2332,9 +2332,9 @@
       "html/revealjs_decks/math.html": 0.0
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 0.741,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 0.612,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 0.562,
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 0.769,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 0.659,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 0.598,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 0.802,
       "html/threejs_shader_examples/webgl_custom_attributes.html": 0.768
     },
@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 0.0,
       "html/vscode_webviews/github_auth_media_index.html": 0.769,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1.403,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1.387,
       "html/vscode_webviews/webview_pre_index.html": 0.0,
       "html/vscode_webviews/workbench.html": 0.0
     },
@@ -2414,12 +2414,12 @@
       "javascript/react/build.js": 0.426
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 1.032
+      "javascript/react_error_codes/extract-errors.js": 0.952
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 1.28,
       "javascript/threejs/Editor.js": 0.947,
-      "javascript/threejs/GLTFLoader.js": 1.501,
+      "javascript/threejs/GLTFLoader.js": 1.498,
       "javascript/threejs/Matrix4.js": 1.158,
       "javascript/threejs/Nodes.js": 0.5,
       "javascript/threejs/WebGLProgram.js": 1.061,

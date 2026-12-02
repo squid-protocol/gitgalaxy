@@ -33,8 +33,9 @@ language's I/O facility itself and the crucible shows no non-I/O collisions
 ordinary identifier, string, or comment fires only anchored to its operative
 form: javascript's bare `path` matched probeIo's own `path` *parameter* (the
 `identifier-name-token-collision` ledger entry) and bare `https` matched
-string-literal URLs — both now require the module/call form
-(`require('path')`, `path.join`, `https.get`); c's bare `read` matched
+string-literal URLs — `https` still requires its call form (`https.get`), and since the
+2026-12-02 owner rulings `path` is not io at all (Q8: `path.join` / `path.resolve` / `path.basename` are string
+arithmetic on a file name, no data moves; see C2b); c's bare `read` matched
 `if (read)` and `stat` matched `#include <sys/stat.h>` — the c calls are now
 paren-anchored; assembly's bare `in`/`out` matched comment prose — now
 line-anchored with an operand; groovy's lowercase `file`/`copy`/`sync`/`uri`/
@@ -57,6 +58,14 @@ away" are authored away exactly here). Executing a command stays
 forms stay io's: `rename(`, fortran `REWIND`, cobol `DELETE` (a record write
 against an external file, unlike sqlite's in-engine `DELETE FROM`, which is
 cleanup's).
+
+**C2b · A `require(...)` is the import's hit, never io (owner ruling 2026-12-02, Q17).** javascript's rule used to count
+`require('http')` / `require('net')` / `require('tls')` / `require('dgram')` / `require('dns')` / `require('path')` as io
+(an operative form under C1) while the import rule counted the same statement (C2): the dual is resolved to the import.
+What io counts of those modules is their operation (`https.get`, `fetch`), the same as for any imported name. The bare
+facility names of C1 (`fetch`, `axios`, `fs`) keep firing as the name of the facility, but not as a PROPERTY of another
+object (`o.fetch = null`, `this.fs`, `api.fetch(id)` name a member, #9930); `window.fetch` / `globalThis.fetch` / `self.fetch`
+reach the facility through its global object and count.
 
 **C3 · The boundary is the program's runtime.** A language whose program
 executes *inside* the data store counts only operations that leave the

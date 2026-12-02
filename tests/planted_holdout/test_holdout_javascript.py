@@ -27,37 +27,7 @@ def _s(code: str) -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[str, str] = {
-    "cl_p6": "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    "cl_m2": "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    "br_f6": "https://github.com/squid-protocol/gitgalaxy/issues/9931",
-    "br_f8": "https://github.com/squid-protocol/gitgalaxy/issues/9931",
-    "re_f3": "https://github.com/squid-protocol/gitgalaxy/issues/9933",
-    "re_m1": "https://github.com/squid-protocol/gitgalaxy/issues/9933",
-    "re_m2": "https://github.com/squid-protocol/gitgalaxy/issues/9933",
-    "dp_m3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "ts_p5": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "rv_dp_1": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "rv_io_1": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "rv_pa_1": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
-    "bit_m2": "bad-case: expected 4 is wrong, only << & ^= are bitwise (3); the >>> sits in a comment",
-    "io_p4": "bad-case: the parameter named axios is itself a documented bare facility token (io contract C1); the snippet should import axios",
-    "sc_p5": "bad-case: `??` is branch's value-selection operator by docs/short_circuit_rule_contract.md corollary 3, so short_circuit expects 0 for it",
-    "sc_m1": "bad-case: `??` is branch's value-selection operator by docs/short_circuit_rule_contract.md corollary 3, so short_circuit expects 0 for it",
-    "sc_m2": "bad-case: `??` is branch's value-selection operator by docs/short_circuit_rule_contract.md corollary 3, so short_circuit expects 0 for it",
-    "dp_p4": "owner-question: is process.stdout.write / stderr.write a console print or a writer (contract excludes writers)",
-    "dp_m2": "owner-question: is process.stdout.write / stderr.write a console print or a writer (contract excludes writers)",
-    "io_f5": "owner-question: do pure path-string ops (path.join, path.resolve) count as io (sentence: moves data; io contract C1 lists them as operative forms)",
-    "io_m2": "owner-question: do pure path-string ops (path.join, path.resolve) count as io (sentence: moves data; io contract C1 lists them as operative forms)",
-    "io_f6": "owner-question: does require('http') count as io (C1 operative form) or only as import (C2), and does a bare fs identifier that is not an operation count",
-    "td_p6": "owner-question: is reading a calendar field (getFullYear, getMonth, getTime) a time_date_logic site",
-    "td_m1": "owner-question: is reading a calendar field (getFullYear, getMonth, getTime) a time_date_logic site",
-    "td_m2": "owner-question: is reading a calendar field (getFullYear, getMonth, getTime) a time_date_logic site",
-    "re_p4": "owner-question: does a regex literal assigned to a variable count as a construction site on top of the later .exec call",
-    "re_m3": "owner-question: does a regex literal assigned to a variable count as a construction site on top of the later .exec call",
-    "rv_ts_1": "owner-question: is setImmediate a forced delay (thread_sleeps) or only a deferral",
-    "rv_td_1": "owner-question: is process.hrtime a clock site for time_date_logic",
-}
+XFAIL: dict[str, str] = {}
 
 # ---------------------------------------------------------------------------------------------------------- args
 CASES["args"] = [
@@ -488,7 +458,7 @@ function packColor(r, g, b, a) {
     (
         "bit_m2",
         MIXED,
-        4,
+        3,
         _s(r"""
 function hashString(str, buckets) {
   let h = 5381;
@@ -691,7 +661,7 @@ function guarded(fn) {
     (
         "br_f6",
         "F6_other_family_operators",
-        0,
+        1,
         _s(r"""
 function ops(a, b, c) {
   const x = a && b || c;
@@ -715,7 +685,7 @@ function textual(v) {
     (
         "br_f8",
         "F8_optional_chain_decimal",
-        0,
+        1,
         _s(r"""
 function weird(x) {
   const t = x?.y;
@@ -1582,7 +1552,7 @@ function save(p, data, done) {
         "P4_http_client",
         1,
         _s(r"""
-function post(axios, body) {
+function post(body) {
   return axios.post('/api/items', body);
 }
 """),
@@ -1683,9 +1653,9 @@ function pure(path, text) {
         0,
         _s(r"""
 function modules() {
-  const fs = require('fs');
+  const files = require('fs');
   const http = require('http');
-  return [fs, http];
+  return [files, http];
 }
 """),
     ),
@@ -2042,7 +2012,7 @@ function build(pattern) {
     (
         "re_p4",
         "P4_exec",
-        1,
+        2,
         _s(r"""
 function first(s) {
   const re = /(\w+)@(\w+)/;
@@ -2208,7 +2178,7 @@ function slugify(title, maxLen) {
     (
         "re_m3",
         MIXED,
-        4,
+        5,
         _s(r"""
 function extract(html) {
   const out = { links: [], ids: [] };
@@ -2278,7 +2248,7 @@ function allOf(a, b, c) {
     (
         "sc_p5",
         "P5_nullish",
-        1,
+        0,
         _s(r"""
 function pick(a, b) {
   return a ?? b;
@@ -2399,7 +2369,7 @@ function gather(a, b) {
     (
         "sc_m1",
         MIXED,
-        5,
+        4,
         _s(r"""
 function canEdit(user, doc, opts) {
   // user && doc is checked by the caller
@@ -2422,7 +2392,7 @@ function canEdit(user, doc, opts) {
     (
         "sc_m2",
         MIXED,
-        3,
+        2,
         _s(r"""
 function normalize(input, defaults) {
   const out = {};
@@ -2736,7 +2706,7 @@ function elapsed(start) {
     (
         "td_p6",
         "P6_two_getters",
-        2,
+        0,
         _s(r"""
 function ym(d) {
   return d.getFullYear() * 12 + d.getMonth();
@@ -2843,7 +2813,7 @@ function wrapper(clock) {
     (
         "td_m1",
         MIXED,
-        3,
+        2,
         _s(r"""
 function ageInDays(born, now) {
   // new Date() would make this impure
@@ -2865,7 +2835,7 @@ function ageInDays(born, now) {
     (
         "td_m2",
         MIXED,
-        3,
+        2,
         _s(r"""
 function logLine(level, msg) {
   const d = new Date();
@@ -3040,7 +3010,7 @@ ADDED["io"] = [
     (
         "rv_io_1",
         "RV_readdir_exists_vs_url_and_property",
-        2,
+        3,
         _s(r"""
 function scan(dir, o) {
   const names = fs.readdirSync(dir);

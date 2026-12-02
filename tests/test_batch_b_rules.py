@@ -89,7 +89,10 @@ def test_rust_closure_and_reference_forms_are_not_short_circuit(line):
 def test_timers_are_waits_not_clock_values(mod):
     assert not _rule(mod, "time_date_logic").search("setTimeout(f, 10); setInterval(g, 5)")
     assert _rule(mod, "time_date_logic").search("Date.now()")
-    assert _rule(mod, "thread_sleeps").search("setImmediate(f)")
+    if mod is js_lang:  # owner ruling 2026-12-02 (Q12): a deferral, not a forced delay
+        assert not _rule(mod, "thread_sleeps").search("setImmediate(f)")
+    else:
+        assert _rule(mod, "thread_sleeps").search("setImmediate(f)")
 
 
 def test_ts_io_needs_an_operative_form():
@@ -117,18 +120,32 @@ def test_js_anonymous_callables_are_closures(line):
     assert _rule(js_lang, "closures").search(line)
 
 
+_JS_UNIT_HEADERS = [
+    "ajaxSetup: function( target, settings ) {",
+    "jQuery.fn.extend = function() {",
+    "Foo.prototype.emit = function (particle) {",
+    "jQuery[ method ] = function( url ) {",
+    "run: async function (x) {",
+]
+
+
+@pytest.mark.parametrize("line", _JS_UNIT_HEADERS)
+def test_js_function_expression_is_a_closure_but_not_its_own_units(line):
+    # #9835: the expression is a closure wherever it is bound (the file-level count has it) ...
+    assert _rule(js_lang, "closures").search(line)
+    # ... and the unit that IS that function drops this one hit from its own count (jquery's 0.31 precision, #9355)
+    assert js_lang.DEFINITION["rules"]["_unit_header_hits"]["closures"].match(line)
+
+
 @pytest.mark.parametrize(
     "line",
     [
-        "ajaxSetup: function( target, settings ) {",
-        "jQuery.fn.extend = function() {",
-        "Foo.prototype.emit = function (particle) {",
-        "jQuery[ method ] = function( url ) {",
-        "run: async function (x) {",
         "function named(a) {",
         "class A { m(a) { return a; } }",
         "if (a >= b) {",
+        "const f = function named(a) { return a; };",
     ],
 )
-def test_js_own_header_and_declarations_are_not_closures(line):
+def test_js_declarations_are_not_closures(line):
     assert not _rule(js_lang, "closures").search(line)
+    assert not js_lang.DEFINITION["rules"]["_unit_header_hits"]["closures"].match(line)

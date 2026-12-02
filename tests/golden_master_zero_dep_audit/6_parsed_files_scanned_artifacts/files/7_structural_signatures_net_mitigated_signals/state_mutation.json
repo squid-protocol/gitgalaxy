@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 13
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 13,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 16,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0,
@@ -2306,10 +2306,10 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 1,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 4,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 5,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
-      "html/playwright_dom_fixtures/overflow-large.html": 1,
+      "html/playwright_dom_fixtures/overflow-large.html": 2,
       "html/playwright_dom_fixtures/window-stop.html": 0
     },
     "html/polyglot_emscripten": {
@@ -2332,11 +2332,11 @@
       "html/revealjs_decks/math.html": 3
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 25,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 28,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 25,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 41,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 28
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 27,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 31,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 27,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 43,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 30
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
       "javascript/jquery/ajax.js": 121,
-      "javascript/jquery/buildFragment.js": 23,
+      "javascript/jquery/buildFragment.js": 26,
       "javascript/jquery/core.js": 45,
       "javascript/jquery/css.js": 52,
       "javascript/jquery/deferred.js": 28,

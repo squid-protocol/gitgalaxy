@@ -115,7 +115,7 @@
       "ada/functional/test_try_map_to_result.adb": 1593.1
     },
     "agc_assembly": {
-      "agc_assembly/SOURCES.md": -11882.46
+      "agc_assembly/SOURCES.md": -11882.63
     },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": -6601.08,
@@ -460,7 +460,7 @@
       "batch/SOURCES.md": 3.22
     },
     "batch/cpython/Tools/buildbot": {
-      "batch/cpython/Tools/buildbot/clean.bat": -12186.7
+      "batch/cpython/Tools/buildbot/clean.bat": -12186.88
     },
     "batch/cpython/Tools/msi": {
       "batch/cpython/Tools/msi/build.bat": -7610.27,
@@ -1485,10 +1485,10 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 5430.88,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 6527.17,
-      "dockerfile/moby/builder/dockerfile/builder.go": 5919.84,
+      "dockerfile/moby/builder/dockerfile/builder.go": 5919.49,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6501.98,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5350.19,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5535.58,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5536.28,
       "dockerfile/moby/builder/dockerfile/copy.go": 5728.28,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 5121.59,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 5572.92,
@@ -1500,18 +1500,18 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 5064.85,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 6124.54,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 6110.6,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 6229.35,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 4833.81,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 5929.16,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 4887.59,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 6282.3,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 6248.49,
-      "dockerfile/moby/builder/dockerfile/internals.go": 5198.14,
+      "dockerfile/moby/builder/dockerfile/internals.go": 5198.67,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 6425.99,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 4924.05,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 5074.66,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 6261.81,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 5210.57,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 6575.49,
       "dockerfile/moby/builder/dockerfile/metrics.go": 5870.81,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 6299.17,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 5112.31,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 5299.16
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -1743,26 +1743,26 @@
       "go/SOURCES.md": -9180.26
     },
     "go/core": {
-      "go/core/PATENTS": -10646.37,
-      "go/core/main.go": -9890.47,
-      "go/core/mgc.go": -10880.51,
-      "go/core/mutex.go": -10536.91,
-      "go/core/proc.go": -10339.81,
-      "go/core/server.go": -10365.01,
+      "go/core/PATENTS": -10646.48,
+      "go/core/main.go": -9890.48,
+      "go/core/mgc.go": -10880.59,
+      "go/core/mutex.go": -10537.0,
+      "go/core/proc.go": -10339.88,
+      "go/core/server.go": -10365.08,
       "go/core/syscall_linux.go": -10063.03,
-      "go/core/value.go": -10656.01
+      "go/core/value.go": -10656.14
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": -3467.64
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 10120.67,
-      "go/kubernetes/generic.go": 10716.59,
-      "go/kubernetes/kubelet.go": 10883.51,
-      "go/kubernetes/options.go": 10272.49,
-      "go/kubernetes/proxier.go": 10368.77,
-      "go/kubernetes/replica_set.go": 10431.54,
-      "go/kubernetes/scheduler.go": 9927.54
+      "go/kubernetes/csi_plugin.go": 10120.65,
+      "go/kubernetes/generic.go": 10716.75,
+      "go/kubernetes/kubelet.go": 10884.05,
+      "go/kubernetes/options.go": 10272.62,
+      "go/kubernetes/proxier.go": 10368.94,
+      "go/kubernetes/replica_set.go": 10431.74,
+      "go/kubernetes/scheduler.go": 9927.64
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 786.76
@@ -3005,7 +3005,7 @@
       "m4/nasm_autoconf_macros/configure.ac": 445.45
     },
     "makefile": {
-      "makefile/SOURCES.md": -11899.08
+      "makefile/SOURCES.md": -11899.23
     },
     "makefile/cosmopolitan_build_mk": {
       "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 5777.59,
@@ -3840,9 +3840,9 @@
       "python/homeassistant_ble_integrations/utils.py": -3233.05
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 10618.76,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 10848.04,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 10903.97
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 10619.24,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 10848.52,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 10904.44
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 11572.37,
@@ -4546,8 +4546,8 @@
       "sql/mediawiki_mysql/blobs.sql": 12124.95
     },
     "sql/mediawiki_postgresql": {
-      "sql/mediawiki_postgresql/COPYING": 11009.02,
-      "sql/mediawiki_postgresql/tables.sql": 11259.83
+      "sql/mediawiki_postgresql/COPYING": 11009.41,
+      "sql/mediawiki_postgresql/tables.sql": 11260.22
     },
     "sql/spamassassin_mysql": {
       "sql/spamassassin_mysql/NOTICE": 9851.99,
@@ -4806,7 +4806,7 @@
       "tcl/sqlite_json_triggers/LICENSE.md": -5122.22
     },
     "tcl/sqlite_query_planner": {
-      "tcl/sqlite_query_planner/LICENSE.md": 11434.04
+      "tcl/sqlite_query_planner/LICENSE.md": 11434.51
     },
     "tcl/sqlite_rtree": {
       "tcl/sqlite_rtree/LICENSE.md": 4000.06
@@ -4815,8 +4815,8 @@
       "td/SOURCES.md": -7594.22
     },
     "td/tensorflow/compiler/mlir/tfrt": {
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": -11391.28,
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": -11601.58
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": -11391.43,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": -11601.73
     },
     "td/tensorflow/core/ir": {
       "td/tensorflow/core/ir/dialect.td": -4273.15,
@@ -4972,10 +4972,10 @@
       "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": -4002.06
     },
     "yacc/gnucobol_cobc": {
-      "yacc/gnucobol_cobc/COPYING": -10918.8,
-      "yacc/gnucobol_cobc/cobc_pplex.l": -11144.66,
-      "yacc/gnucobol_cobc/cobc_ppparse.y": -11152.31,
-      "yacc/gnucobol_cobc/cobc_scanner.l": -11447.32
+      "yacc/gnucobol_cobc/COPYING": -10918.99,
+      "yacc/gnucobol_cobc/cobc_pplex.l": -11144.85,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": -11152.5,
+      "yacc/gnucobol_cobc/cobc_scanner.l": -11447.51
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -10745.07,
@@ -5030,9 +5030,9 @@
       "yaml/moby_workflows/windows-2025.yml": 6796.24
     },
     "yaml/serenity_composite_actions": {
-      "yaml/serenity_composite_actions/cache-restore_action.yml": -11562.24,
-      "yaml/serenity_composite_actions/cache-save_action.yml": -11353.6,
-      "yaml/serenity_composite_actions/setup_action.yml": -11390.1
+      "yaml/serenity_composite_actions/cache-restore_action.yml": -11562.41,
+      "yaml/serenity_composite_actions/cache-save_action.yml": -11353.77,
+      "yaml/serenity_composite_actions/setup_action.yml": -11390.26
     },
     "yaml/sqlmap_openapi": {
       "yaml/sqlmap_openapi/sqlmapapi.yaml": 13080.19
@@ -5096,7 +5096,7 @@
       "zig/zig/main.zig": -9881.2
     },
     "zig/zig_std_linux_mips": {
-      "zig/zig_std_linux_mips/mips.zig": -11839.74
+      "zig/zig_std_linux_mips/mips.zig": -11839.93
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": 11054.93,

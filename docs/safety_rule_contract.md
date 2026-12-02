@@ -317,3 +317,12 @@ confined to the `safety` signal and the formulas that read it (the
 high_risk×safety proximity dampeners, `_calc_safety`, `safety_score`);
 watch the layer boundary named in the original issue: `safety_bypasses`
 (planted in the same files) must not move.
+
+## JavaScript: guards, not tests (holdout, 2026-12-02)
+
+`typeof`, `instanceof`, `===` and `!==` are plain tests, not the handling of a failure, and no longer count (#9859, the
+"type-safe equality" item deferred to #2870 above). The guarded region is the KEYWORD (`try {`, `catch (e) {` / `catch {`)
+or the promise handler `.catch(`: a property, key or identifier spelled `try` / `catch` is not one (#9930). `?.` is
+handled absence unless a digit follows (`x ?.5 : 1` is a ternary, #9932). The runtime validators are `Array.isArray`,
+`Object.hasOwn` and the `Number.is*` family; `Object.freeze` is `immutability_locks`' alone (owner ruling, Q9), and
+`assert(...)` is safety's while `assert.ok(...)` and the rest of `assert.x(...)` are the framework's (`test`, Q14).

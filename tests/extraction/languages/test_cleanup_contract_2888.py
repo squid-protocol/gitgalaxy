@@ -13,7 +13,7 @@ every edited corpus language in one place.
 
     A site that explicitly destroys state or releases a held resource --
     a deallocation or finalization call, a handle or connection close,
-    removal of an entry from a live container or of external state the
+    removal of external state the
     program owns, or the opener of a guaranteed-teardown region -- in
     call or statement form.
 

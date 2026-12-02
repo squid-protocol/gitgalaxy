@@ -5,7 +5,7 @@ description: "> **One hit is a site that explicitly destroys state or releases a
 
 > **One hit is a site that explicitly destroys state or releases a held
 > resource — a deallocation or finalization call, a handle or connection
-> close, removal of an entry from a live container or of external state the
+> close, removal of external state the
 > program owns, or the opener of a guaranteed-teardown region — in call or
 > statement form.**
 
@@ -64,6 +64,12 @@ would blind the rule to real teardown.
 `collectgarbage("stop")` / `("restart")` / `("count")` / tuning forms
 configure or query the collector — the opposite of collecting. Bare
 `collectgarbage()`, `("collect")` and `("step")` stay.
+
+**C5b · Removing an entry from a live container is a write (owner ruling 2026-12-02, Q4).** The contract sentence no
+longer lists "removal of an entry from a live container": a map `delete`, a collection `.delete(` / `.remove(`, and the DOM
+child-list calls (`parent.removeChild(el)`) change state that continues to exist, so they are `state_mutation`'s
+(`docs/state_mutation_rule_contract.md`), not cleanup's. What stays cleanup's is destroying or releasing the thing itself:
+a handle, connection, allocation or the external state (a file, a directory) the program owns.
 
 **C5 · One token, one owner.** go's `Unlock`/`RUnlock` are `sync_locks`'
 (the release half of coordination belongs to the coordination signal);

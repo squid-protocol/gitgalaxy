@@ -532,8 +532,8 @@
       "c/cpython/ceval.c": 5.684,
       "c/cpython/compile.c": 4.207,
       "c/cpython/dictobject.c": 9.986,
-      "c/cpython/frameobject.c": 6.09,
-      "c/cpython/gc.c": 6.452,
+      "c/cpython/frameobject.c": 6.088,
+      "c/cpython/gc.c": 6.414,
       "c/cpython/object.c": 6.387,
       "c/cpython/typeobject.c": 8.16
     },
@@ -567,7 +567,7 @@
       "c/micropython/objtype.h": 4.321,
       "c/micropython/vfs.c": 6.338,
       "c/micropython/vfs.h": 3.561,
-      "c/micropython/vm.c": 6.381
+      "c/micropython/vm.c": 6.36
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 9.549,
+      "cobol/gnucobol_internals/codegen.c": 9.546,
       "cobol/gnucobol_internals/fileio.c": 7.903,
       "cobol/gnucobol_internals/numeric.c": 6.365,
       "cobol/gnucobol_internals/parser.y": 9.611,
@@ -1201,11 +1201,11 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.542,
-      "cpp/NVDA/braille.py": 7.616,
+      "cpp/NVDA/__init__.py": 7.405,
+      "cpp/NVDA/braille.py": 7.568,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 7.161,
+      "cpp/NVDA/core.py": 7.158,
       "cpp/NVDA/ensureuv.ps1": 8.623,
       "cpp/NVDA/espeak.py": 7.217,
       "cpp/NVDA/inProcess.cpp": 4.987,
@@ -3567,7 +3567,7 @@
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 7.509,
       "python/airflow/s3.py": 6.972,
-      "python/airflow/scheduler_job_runner.py": 7.328
+      "python/airflow/scheduler_job_runner.py": 7.282
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3604,7 +3604,7 @@
       "python/fastapi/fastapi/background.py": 7.913,
       "python/fastapi/fastapi/cli.py": 5.961,
       "python/fastapi/fastapi/concurrency.py": 7.398,
-      "python/fastapi/fastapi/datastructures.py": 7.827,
+      "python/fastapi/fastapi/datastructures.py": 7.755,
       "python/fastapi/fastapi/encoders.py": 14.084,
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 8.229,
       "python/fastapi/fastapi/requests.py": 4.783,
       "python/fastapi/fastapi/responses.py": 7.102,
-      "python/fastapi/fastapi/routing.py": 9.241,
+      "python/fastapi/fastapi/routing.py": 9.239,
       "python/fastapi/fastapi/sse.py": 7.635,
       "python/fastapi/fastapi/staticfiles.py": 4.853,
       "python/fastapi/fastapi/templating.py": 4.853,
@@ -3831,7 +3831,7 @@
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0.0,
-      "python/homeassistant_anthropic/coordinator.py": 6.647
+      "python/homeassistant_anthropic/coordinator.py": 6.487
     },
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0.0,
@@ -3840,8 +3840,8 @@
       "python/homeassistant_ble_integrations/utils.py": 7.471
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 8.081,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 8.057,
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 7.776,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 7.904,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 7.426
     },
     "python/micropython_usb_tls": {
@@ -3896,8 +3896,8 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.723
     },
     "python/twisted": {
-      "python/twisted/defer.py": 6.554,
-      "python/twisted/http.py": 6.37,
+      "python/twisted/defer.py": 6.42,
+      "python/twisted/http.py": 6.371,
       "python/twisted/reflect.py": 7.181,
       "python/twisted/transport.py": 6.263
     },
@@ -4178,7 +4178,7 @@
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 9.992,
       "scheme/racket/eval.c": 8.821,
-      "scheme/racket/fun.c": 8.032,
+      "scheme/racket/fun.c": 8.031,
       "scheme/racket/io.ss": 8.992,
       "scheme/racket/schemify.rkt": 6.858,
       "scheme/racket/thread.rkt": 7.769

@@ -616,8 +616,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"(?<!def )\b(on_event|add_listener|subscribe|callback|handler)\b"
-        ),  # #9594: `def subscribe(` declares
+            r"(?<!def )\b(on_event|add_listener|subscribe)\b"
+        ),  # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

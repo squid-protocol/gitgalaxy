@@ -1201,8 +1201,6 @@ _DECLARED_NAMES_9594 = [
     ("events", "emit", "self.emit(record)"),
     ("events", "send", "chan.send(m)"),
     ("listeners", "subscribe", "hub.subscribe(topic)"),
-    ("listeners", "handler", "reg(handler)"),
-    ("listeners", "callback", "run(callback)"),
     ("listeners", "on_event", "x.on_event(h)"),
     ("listeners", "add_listener", "x.add_listener(h)"),
     ("io", "open", "f = open(p)"),
@@ -1218,3 +1216,32 @@ def test_python_declaration_named_like_the_construct_is_not_a_hit_9594(signature
     declaration = f"{prefix}def {name}(self, x):\n{prefix}    pass\n"
     assert not pattern.search(declaration), declaration
     assert pattern.search(call), call
+
+
+@pytest.mark.parametrize("word", ["callback", "handler"])
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def wire(bus, {w}):",
+        "reg({w})",
+        "{w} = make()",
+        "self.{w} = x",
+        "x.{w}(item)",
+        "{w}(item)",
+        "run({w}=fn)",
+    ],
+)
+def test_python_listeners_bare_identifier_is_not_a_registration_9604(word, src):
+    assert not PY_RULES["listeners"].search(src.format(w=word))
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def wire(bus, handler):\n    bus.subscribe('topic', handler)\n",
+        "x.on_event(callback)",
+        "x.add_listener(handler)",
+    ],
+)
+def test_python_listeners_registration_counts_once_9604(src):
+    assert len(PY_RULES["listeners"].findall(src)) == 1

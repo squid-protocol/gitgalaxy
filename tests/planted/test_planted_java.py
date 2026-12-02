@@ -47,18 +47,6 @@ XFAIL: dict[tuple[str, str], str] = {
     ): "owner-question: does a type-use annotation inside a type argument (List<@NonNull String>) count as a declaration attribute?",
     ("decorators", "f7_oq"): "owner-question: is the @interface declaration of an annotation type a decorator hit?",
     (
-        "doc",
-        "f2",
-    ): "owner-question: does a bare @tag inside a plain /* */ block (not /**) count as a tagged documentation block?",
-    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    (
-        "regex_execution",
-        "p8_oq",
-    ): "owner-question: does Matcher.find()/matcher() on an already-compiled Pattern count as a second regex site?",
-    (
         "thread_sleeps",
         "p8_oq",
     ): "owner-question: does a timed Future.get(timeout, unit) block count as a thread sleep (timed wait)?",

@@ -363,3 +363,9 @@ def test_an_offset_before_an_address_constant_is_the_label_field():
         "EXECCOPY\tINCR\tTVCEXPHS\n1SHOTCHK\tCAE\tCNTR\n",
     ]
     assert {"EXECCOPY", "1SHOTCHK"} <= agc_syntax.program_entries(texts)
+
+
+def test_usprcadr_calls_the_interpretive_routine_in_the_next_constant():
+    # Luminary POWERED_FLIGHT_SUBROUTINES :94-109: `TC USPRCADR` / `CADR COSINE` runs COSINE and returns to L+2
+    code = "\t\tTC\tUSPRCADR\n\t\tCADR\tCDULOGIC\n\t\tTC\tUSPRCADR\n\t\tCADR\tSINE \t+1\n"
+    assert agc_syntax.scan_calls(code) == ["USPRCADR", "CDULOGIC", "USPRCADR", "SINE"]

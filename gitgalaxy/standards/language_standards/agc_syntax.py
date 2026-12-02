@@ -134,6 +134,8 @@ DISPATCH_HELPERS = frozenset(
     {
         *("BANKCALL", "IBNKCALL", "POSTJUMP", "ISWCALL", "SWCALL", "BANKJUMP", "WAITLIST", "LONGCALL"),
         *("TWIDDLE", "NOVAC", "FINDVAC", "SPVAC", "KILLTASK"),
+        # `TC USPRCADR` / `CADR COSINE`: interpretive code run from basic code, back to L+2 (INTER-BANK_COMMUNICATION)
+        "USPRCADR",
     }
 )
 _TARGET_WORDS = frozenset({"CADR", "2CADR", "ADRES", "GENADR", "FCADR", "2FCADR", "2BCADR"})

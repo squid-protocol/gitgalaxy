@@ -35,6 +35,23 @@ is visible. Every baseline row with a disagreement now carries `families` (the l
 backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
 that has none, so a new language's row needs a `--regenerate` before it is gated.
 
+**Level-2 shape families (#3641 step 1).** `call_graph_resolution.py` gates its families the same way, per language
+and lane. `fp:` is a confident link the reference judges wrong or external (`family_fp`), `fn:` a reference edge no
+confident link reaches (`family_fn`). A family is how the call is written (`bare-name-call`,
+`receiver-qualified-call`, `self-receiver-call`, `scoped-call`, `chained-call`, `constructor-call`, `spread-call`,
+`template-call`, `other-call-shape`), never the callee's name, or why there is no shape to read:
+`wrong-overload`, `caller-not-extracted`, `not-extracted` (Level 1's miss), `callee-not-written` (no line spells the
+call). The site is the reference's own call line where it reports one, else the caller's first call of that name.
+`callgraph_triage.py <lang> --split` goes one level deeper into a single bucket.
+PHP's `new Name;` and `new \Ns\Name(` are `constructor-call`. PHP's gate is local only (no scip-php in the audit
+workflow), so a `--ci` run there needs `php` 8.4 and `composer` on PATH (the `php` and `composer:2` container images do).
+
+**Level-1 coverage limits (#3641 step 2).** F# counts the head of an application and the applied side of `|>` /
+`<|`, including a union case applied to a value (`Some x`); its low recall is the engine's C-style rule not reading
+`f x`. Value bindings and argument-less members are no units (C8). The Crystal grammar misreads some stdlib macro
+code, so a few of its misses are not calls. The engine's make rule reads only `$(call name,...)`, and no make unit
+matched on the pinned crucible holds one, so make has no row.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 
@@ -114,6 +131,28 @@ A disagreement is a lead, not a verdict. Check it against the source before quot
 see (`__import__('x')`) counts against precision even when the engine got it right, and PHP
 references to same-namespace classes that no `use` statement names are not statements, so an
 engine edge for one counts as a false positive.
+
+### Import coverage: the gap map (#3641 step 2)
+
+Every tree-sitter-comparable language with an import statement that names files has a baseline row.
+(Languages outside that set are not this sweep's: the mainframe ones are scored by their own ledger.)
+The rows added last are listed here; the numbers move, so read them from `tests/import_graph_accuracy_baseline.json`.
+No burned mainframe estate needs any of these gaps. Each is what the pinned repos showed.
+
+| language | what the engine misses or gets wrong |
+|---|---|
+| fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
+| scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
+| embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
+| sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
+| crystal | a glob `require` draws no edge |
+| css | Sass `@use` / `@forward` are not captured; partials are not resolved |
+| html | a relative `src` / `href` often goes unresolved, and the suffix fallback can pick a file in another directory |
+| ada | `with` clauses are not resolved |
+| makefile | no disagreement on the pinned repo |
+
+Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
+time; dockerfile's capture names images and build stages, not files in the repo.
 
 ## Call resolution in TypeScript
 

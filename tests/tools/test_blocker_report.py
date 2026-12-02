@@ -2,6 +2,7 @@
 category and counts, carries no customer identifier, literal, comment or path, and hashes stably per salt.
 The leak test runs on a synthetic estate and, where the burned corpora are checked out, on the real names in them."""
 
+import importlib.metadata
 import json
 import os
 import re
@@ -13,6 +14,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocker_report as br
 from gitgalaxy.core.source_text import read_source
+from gitgalaxy.tools.readiness import assess
 
 BOILERPLATE = set(
     "IDENTIFICATION DIVISION PROGRAM-ID REPRO1 DATA WORKING-STORAGE SECTION COPY PROCEDURE GOBACK MOVE TO WS-OUT PIC X 8 01 END-EXEC".split()
@@ -127,6 +129,22 @@ def test_hashes_stable_for_same_salt_and_differ_for_other():
     assert not ids_a & ids_b
     assert br.hashed(SALT, "CPY", "abc") == br.hashed(SALT, "CPY", "ABC")  # case-folded
     assert br.hashed(SALT, "CPY", "ABC") != br.hashed(SALT, "PGM", "ABC")  # kind-separated
+
+
+@pytest.mark.parametrize("read", [br.engine_version, assess.tool_version], ids=["blocker_report", "assess"])
+def test_version_is_a_string_and_stable_while_the_metadata_is_rewritten(read, monkeypatch):
+    """A concurrent build of the checkout leaves package metadata with no Version for a moment: `version()` returns
+    None then. The reports must say "unknown", never null, and two reports of one run must agree (#9888 CI)."""
+    read.cache_clear()
+    try:
+        monkeypatch.setattr(importlib.metadata, "version", lambda name: None)
+        assert read() == "unknown"
+        read.cache_clear()
+        answers = iter(["1.2.3", None])
+        monkeypatch.setattr(importlib.metadata, "version", lambda name: next(answers))
+        assert [read(), read()] == ["1.2.3", "1.2.3"]
+    finally:
+        read.cache_clear()
 
 
 def test_salt_file_created_once_and_never_written_to_reports(tmp_path):

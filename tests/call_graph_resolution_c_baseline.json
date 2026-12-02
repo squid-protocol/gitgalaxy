@@ -5,6 +5,14 @@
   "confident_precision_pct": 100.0,
   "confident_strict_precision_pct": 100.0,
   "confident_unmapped": 306,
+  "families": {
+    "fn:bare-name-call": 4962,
+    "fn:callee-not-written": 134,
+    "fn:caller-not-extracted": 78,
+    "fn:not-extracted": 99
+  },
+  "family_fn": 5273,
+  "family_fp": 0,
   "pyan_edges": 12522,
   "recall_pct": 57.9,
   "reference_version": "18.1.1",

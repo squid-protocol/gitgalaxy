@@ -381,8 +381,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -397,10 +397,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:attribute_designator<object_renaming_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `'Class` in a type mark is an attribute, not a call."
     },
     "ada/call/not-a-call-in-ts:attribute_designator<term/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -441,8 +441,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -465,10 +465,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:component_definition<component_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Both are `String (1 .. N)` index constraints on record components."
     },
     "ada/call/not-a-call-in-ts:full_type_declaration<non_empty_declarative_part/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -479,8 +479,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -503,10 +503,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:full_type_declaration<non_empty_declarative_part",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Both are type declarations with a discriminant part (`type Test_Info (N, M : Positive) is record`)."
     },
     "ada/call/not-a-call-in-ts:index_constraint<index_constraint/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -576,13 +576,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -613,10 +615,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:index_constraint<object_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 3 are function calls inside a discriminant constraint (`Guard (Enter (Rel_Folder))`, `To_Type (..)`)."
     },
     "ada/call/not-a-call-in-ts:iterator_specification<iteration_scheme/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -627,8 +629,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -651,10 +653,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:iterator_specification<iteration_scheme",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Both are `for X of Y loop` headers; nothing is called."
     },
     "ada/call/not-a-call-in-ts:object_declaration<non_empty_declarative_part/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -789,8 +791,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -821,10 +823,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:pragma_g<handled_sequence_of_statements",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 3 are pragma names (`Assert`, `Warnings`): compiler directives, not calls."
     },
     "ada/call/not-a-call-in-ts:pragma_g<if_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -835,8 +837,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -851,10 +853,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:pragma_g<if_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. A pragma name (`pragma Warnings`), not a call."
     },
     "ada/call/not-a-call-in-ts:pragma_g<non_empty_declarative_part/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -989,8 +991,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -1005,10 +1007,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:range_attribute_designator<range_g",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `'Range` is an array attribute, not a call."
     },
     "ada/call/not-a-call-in-ts:selected_component<index_constraint/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1145,8 +1147,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -1169,10 +1171,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:selected_component<selected_component",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. A package prefix in a type name (`Alire.Properties.Vector`) and an access dereference (`Cmd.Dependents.all`), not calls."
     },
     "ada/call/not-a-call-in-ts:selected_component<slice/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1183,8 +1185,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -1207,10 +1209,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:selected_component<slice",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. A constrained array type name (`Mapping_Array (1 .. 0)`) and an array slice (`R.Message (1 .. R.Msg_Len)`)."
     },
     "ada/call/not-a-call-in-ts:slice<object_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1221,8 +1223,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -1237,10 +1239,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:slice<object_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `String (1 .. Indent)` is an index constraint."
     },
     "ada/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1432,6 +1434,192 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy missed real calls. Every sampled example is a statement-form procedure call through a selected component (`Children.Delete_First;` alire-conditional_trees.adb:114, `Cached_Set.Clear;` alire-index_on_disk-loading.adb:174, `This.Save_Last_Build_Profiles;` alire-crate_configuration.adb:409, `Alire.Utils.Switches.Knowledge.Populate;` :614). A bare `X.Y;` statement can only be a call in Ada. Engine defect: parameterless dotted procedure calls are not captured."
     },
+    "ada/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "ada",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 714,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-gpio.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-rtc.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-spi_master.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-timers.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/drivers/nrf_common/nrf-twi.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "ada/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "ada",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 635,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-adc.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-adc.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-events.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-events.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-tasks.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-tasks.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-adc.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-adc.ads -> hal/src/hal.ads",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "ada/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "ada",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 554,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-rtc.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-spi.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-timer.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-twi.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-uart.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-names-several-files",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "apex/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -1531,8 +1719,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "apex",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 6,
@@ -1579,10 +1767,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:count_expression<select_clause",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 6 are `[SELECT COUNT() FROM Account]`: `COUNT()` is a SOQL aggregate in a query literal, not an Apex call (SOQL brackets are the database crossing, C3). Engine defect."
     },
     "apex/call/not-a-call-in-ts:function_expression<alias_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1866,13 +2054,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-11T12:07:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -1887,10 +2077,10 @@
         }
       ],
       "metric": "call_expression/field_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. `data->start_code(...)` is a call through a struct function pointer (eval.c:2574)."
     },
     "c/call/call_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -2118,13 +2308,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -2139,10 +2331,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<compound_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `memcpy(...)` is a real call (fun.c:7546)."
     },
     "c/call/not-a-call-in-ts:attribute_specifier<function_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -2153,8 +2345,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 6,
@@ -2201,10 +2393,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:attribute_specifier<function_definition",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 6 are `__attribute__((__noreturn__ / __noinline__ / no_sanitize_address))` before a function definition: a compiler attribute, not a call. Engine defect."
     },
     "c/call/not-a-call-in-ts:else_clause<if_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -2215,8 +2407,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -2231,22 +2423,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:else_clause<if_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `if` in `else if` is a keyword."
     },
     "c/call/not-a-call-in-ts:field_expression<field_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -2261,10 +2455,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:field_expression<field_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `memcpy(...)` is a real call (fun.c:5941)."
     },
     "c/call/not-a-call-in-ts:function_declarator<declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -2377,8 +2571,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 3,
@@ -2409,10 +2603,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_definition<translation_unit",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 3 take a return-type keyword beside a function-pointer declarator or definition header (`int (*predicate)(..)`, `void (*freefunc)(..)`) as a callee."
     },
     "c/call/not-a-call-in-ts:gnu_asm_expression<expression_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -2423,8 +2617,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-03T22:36:34Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -2439,22 +2633,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:gnu_asm_expression<expression_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `asm(...)` is an inline-assembly statement, not a call."
     },
     "c/call/not-a-call-in-ts:macro_type_specifier<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -2469,22 +2665,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:macro_type_specifier<compound_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `PY_FOREACH_DICT_EVENT(CASE)` is a macro invocation: a call per C3."
     },
     "c/call/not-a-call-in-ts:offsetof_expression<binary_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 4,
@@ -2523,22 +2721,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:offsetof_expression<binary_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 4 are `offsetof(type, member)`, a function-like macro: a call per C3."
     },
     "c/call/not-a-call-in-ts:offsetof_expression<init_declarator/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -2553,10 +2753,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:offsetof_expression<init_declarator",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `offsetof(...)` is a function-like macro: a call per C3."
     },
     "c/call/not-a-call-in-ts:parameter_declaration<parameter_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -2567,8 +2767,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 6,
@@ -2615,10 +2815,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:parameter_declaration<parameter_list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 6 are function-pointer parameter declarations in a signature (`int (*cmp)(const char*,const char*)`, `void (*pre)(void *)`, `int(*f)(struct config *)`): the reported callee `int` / `void` is the pointed-to return type. Engine defect."
     },
     "c/call/not-a-call-in-ts:preproc_call<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -2689,8 +2889,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 3,
@@ -2721,10 +2921,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:type_descriptor<cast_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 3 take the return type of a function-pointer cast `(void(*)(int))` as a callee (lemon.c)."
     },
     "c/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -3208,13 +3408,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 9,
@@ -3261,10 +3463,10 @@
         }
       ],
       "metric": "call_expression/qualified_identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 9 are real static calls (`EditorHelpHighlighter::create_singleton()` / `free_singleton()`, `SceneDebugger::add_to_cache(...)`, `ObjectDB::debug_objects(...)`, `EngineDebugger::is_active()`). On a fixture a `Class::method()` call is recorded outside a preprocessor block and not inside `#ifdef DEBUG_ENABLED`, where the node.cpp sites read sit. Engine defect."
     },
     "cpp/call/call_expression/subscript_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -4127,8 +4329,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 3,
@@ -4159,10 +4361,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_definition<translation_unit",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 3 name `void` from a `void Class::method(..)` definition: a keyword, never a callee."
     },
     "cpp/call/not-a-call-in-ts:gnu_asm_expression<expression_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4712,13 +4914,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T20:32:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 4,
@@ -4757,22 +4961,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:template_type<parameter_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 4 are `static_cast<..>(..)` in constructor initialisers (variant.h:552-561): conversions, calls per C3."
     },
     "cpp/call/not-a-call-in-ts:template_type<qualified_identifier/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T20:32:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 9,
@@ -4819,10 +5025,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:template_type<qualified_identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 9 callers construct a `std::vector` / `absl::Span` with a constructor-style declaration in their body (flatbuffer_export.cc:1816,1989,2176,2564,4051,4523,4553): calls per C3."
     },
     "cpp/call/not-a-call-in-ts:type_descriptor<template_argument_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -5013,6 +5219,68 @@
         }
       ],
       "metric": "target-not-imported",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "crystal/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 12,
+      "last_seen_examples": [
+        {
+          "file_path": "ameba/spec/ameba/json_schema/builder_spec.cr",
+          "name": "ameba/spec/ameba/json_schema/builder_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/spec/ameba/json_schema/rule_spec.cr",
+          "name": "ameba/spec/ameba/json_schema/rule_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/src/ameba.cr",
+          "name": "ameba/src/ameba.cr -> src/ameba/ast/dataflow.cr (+27)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/src/ameba.cr",
+          "name": "ameba/src/ameba.cr -> src/ameba/config.cr (+9)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ameba/src/ameba.cr",
+          "name": "ameba/src/ameba.cr -> src/ameba/ext/location.cr (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-names-several-files",
       "status": "unvalidated",
       "still_reproduces": true,
       "symbol_type": "import",
@@ -5368,13 +5636,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T08:09:09Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 5,
@@ -5421,10 +5691,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 5 are `using Alias = Namespace.Type;` directives naming a type declared in the target file."
     },
     "csharp/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -5476,13 +5746,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T08:09:09Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 8,
@@ -5529,10 +5801,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 8 are `using X = Namespace.Type;` alias directives whose target file declares that type (Newtonsoft.Json.JsonConstructorAttribute, Newtonsoft.Json.Schema.Extensions, Xunit.Runner.Common.DiagnosticMessage / ErrorMessage, each partial or same-stem elsewhere in the repo). The engine captured the token and did not resolve it to that file. Engine defect."
     },
     "csharp/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -5597,6 +5869,68 @@
       "still_reproduces": true,
       "symbol_type": "import",
       "verdict": "GitGalaxy right: each test file has `using ...Utilities.LinqBridge;` under `#if NET20`, and NET20 is a real build variant (the test csproj and library csproj both define NET20; the library variant omits HAVE_LINQ, so LinqBridge.cs compiles there). By C8 a build-variant copy is the importer's own variant, so the edge is a genuine binding; the reference reads the file with the branch inactive and sees no import. Read TestFixtureBase.cs, MergeTests.cs, BsonWriterTests.cs and the csproj DefineConstants. No engine defect."
+    },
+    "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "css",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 468,
+      "last_seen_examples": [
+        {
+          "file_path": "bootstrap/js/tests/fixtures/datepicker-no-effects.scss",
+          "name": "bootstrap/js/tests/fixtures/datepicker-no-effects.scss -> scss/bootstrap.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/js/tests/fixtures/datepicker-weights.scss",
+          "name": "bootstrap/js/tests/fixtures/datepicker-weights.scss -> scss/bootstrap.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/scss/_accordion.scss",
+          "name": "bootstrap/scss/_accordion.scss -> scss/_functions.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/scss/_accordion.scss",
+          "name": "bootstrap/scss/_accordion.scss -> scss/mixins/_border-radius.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "bootstrap/scss/_accordion.scss",
+          "name": "bootstrap/scss/_accordion.scss -> scss/mixins/_focus-ring.scss",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-none-in-file",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
     },
     "dart/call/argument_part/-+generic+bang/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -6970,6 +7304,130 @@
       "symbol_type": "import",
       "verdict": null
     },
+    "embedded_python/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "embedded_python",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/event.py",
+          "name": "micropython-async/v3/asyncio_alt/event.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/funcs.py",
+          "name": "micropython-async/v3/asyncio_alt/funcs.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/lock.py",
+          "name": "micropython-async/v3/asyncio_alt/lock.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/stream.py",
+          "name": "micropython-async/v3/asyncio_alt/stream.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/task.py",
+          "name": "micropython-async/v3/asyncio_alt/task.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "embedded_python/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "embedded_python",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/event.py",
+          "name": "micropython-async/v3/asyncio_alt/event.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/funcs.py",
+          "name": "micropython-async/v3/asyncio_alt/funcs.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/lock.py",
+          "name": "micropython-async/v3/asyncio_alt/lock.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/stream.py",
+          "name": "micropython-async/v3/asyncio_alt/stream.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/task.py",
+          "name": "micropython-async/v3/asyncio_alt/task.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "target-not-imported",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "erlang/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -7162,13 +7620,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 5,
@@ -7215,10 +7675,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<argument_list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 5 are real function calls passed as arguments (`join_path`, `to_c_char`, `fs_mpi_recvfrompatch_*`)."
     },
     "fortran/call/not-a-call-in-ts:call_expression<assignment_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7286,13 +7746,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -7323,22 +7785,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<concatenation_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 3 are real function calls in a concatenation (`from_c_buffer`, `shared_library_suffix()`)."
     },
     "fortran/call/not-a-call-in-ts:call_expression<if_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -7353,10 +7817,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<if_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `FATAL_ERROR(...)` is a function-like macro that expands to a `call`: a call per C3."
     },
     "fortran/call/not-a-call-in-ts:call_expression<input_item_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7367,8 +7831,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -7415,10 +7879,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<input_item_list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 7 are array elements in READ item lists (`SLOPE_DATA(LC)`, `yrdata(idata)`)."
     },
     "fortran/call/not-a-call-in-ts:call_expression<logical_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7674,13 +8138,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 4,
@@ -7719,22 +8185,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<selector",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 4 are calls in a `select case (...)` selector (`lower(os_name)`, `OS_TYPE()`)."
     },
     "fortran/call/not-a-call-in-ts:derived_type<variable_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -7765,10 +8233,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:derived_type<variable_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 3 are structure constructors (`state_type(...)`, `string_type(name)`), calls per C3."
     },
     "fortran/call/not-a-call-in-ts:derived_type_member_expression<call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7836,13 +8304,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -7857,10 +8327,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:included_items<use_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `wrf_dm_max_real(...)` is a real function call in init_domain_rk."
     },
     "fortran/call/not-a-call-in-ts:intrinsic_type<variable_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7871,8 +8341,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 4,
@@ -7911,10 +8381,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:intrinsic_type<variable_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 4 are `character(len=...)` type specifications."
     },
     "fortran/call/not-a-call-in-ts:keyword_argument<argument_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7925,8 +8395,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -7949,10 +8419,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:keyword_argument<argument_list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Both are keyword arguments passing whole arrays (`moist=moist, scalar=scalar`)."
     },
     "fortran/call/not-a-call-in-ts:parameters<subroutine_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7963,8 +8433,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -7979,10 +8449,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:parameters<subroutine_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `WTHV_MF` is a dummy array argument of QNSEPBL, not a function."
     },
     "fortran/call/not-a-call-in-ts:sized_allocation<allocate_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7993,8 +8463,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -8025,10 +8495,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:sized_allocation<allocate_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 3 are arrays being allocated in ALLOCATE (module_configure.F:37)."
     },
     "fortran/call/not-a-call-in-ts:type_statement<select_type_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -8039,8 +8509,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -8055,22 +8525,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:type_statement<select_type_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `type is (...)` is a select-type guard keyword."
     },
     "fortran/call/not-a-call-in-ts:variable_declaration<preproc_if/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -8085,22 +8557,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:variable_declaration<preproc_if",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `funit = get_funit()` is a real call (module_configure.F:698)."
     },
     "fortran/call/not-a-call-in-ts:variable_declaration<preproc_ifdef/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -8115,22 +8589,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:variable_declaration<preproc_ifdef",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `skip_middle_points_t(...)` is a real call in vert_interp."
     },
     "fortran/call/not-a-call-in-ts:variable_declaration<subroutine/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -8177,22 +8653,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:variable_declaration<subroutine",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 7 are functions declared EXTERNAL and then called in the same unit (`wrf_dm_on_monitor()`, `get_unused_unit()`); tree-sitter reads the use as a variable."
     },
     "fortran/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -8215,10 +8693,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `call f2cs(...)` inside c_setenv / c_unsetenv (environment.f90:479-512): real calls from those units."
     },
     "fortran/call/subroutine_call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -8569,6 +9047,128 @@
       "still_reproduces": true,
       "symbol_type": "import",
       "verdict": "submodule(parent_unused) child_unused is a real dependency on the parent module's file; the harness reads only use statements. The engine edge is right."
+    },
+    "fsharp/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "Argu/tests/Argu.Tests/SeparatorAttributeTests.fs",
+          "name": "Argu/tests/Argu.Tests/SeparatorAttributeTests.fs -> tests/Argu.Tests/Tests.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "fsharp/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "Argu/samples/Argu.Samples.Introspect/Program.fs",
+          "name": "Argu/samples/Argu.Samples.Introspect/Program.fs -> samples/Argu.Samples.Introspect/Arguments.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "fsharp/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 13,
+      "last_seen_examples": [
+        {
+          "file_path": "Argu/benchmarks/Argu.Benchmarks/Benchmarks.fs",
+          "name": "Argu/benchmarks/Argu.Benchmarks/Benchmarks.fs -> src/Argu/Attributes.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/EndpointRoutingApp/Program.fs",
+          "name": "Giraffe/samples/EndpointRoutingApp/Program.fs -> src/Giraffe/EndpointRouting.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/GlobalRateLimiting/Program.fs",
+          "name": "Giraffe/samples/GlobalRateLimiting/Program.fs -> src/Giraffe/EndpointRouting.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/NewtonsoftJson/Program.fs",
+          "name": "Giraffe/samples/NewtonsoftJson/Program.fs -> src/Giraffe/EndpointRouting.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/NewtonsoftJson/Program.fs",
+          "name": "Giraffe/samples/NewtonsoftJson/Program.fs -> src/Giraffe/Json.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-sees-no-import-in-file",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
     },
     "go/call/call_expression/func_literal+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -9384,13 +9984,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 5,
@@ -9437,10 +10039,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<command",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 5 are real method calls (`save()`, `getPGPPublicKeyRing()`, `*.name.sort()`)."
     },
     "groovy/call/not-a-call-in-ts:func<unit/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9548,13 +10150,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -9601,10 +10205,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:unit<arg_block",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 7 are real method or constructor calls (`substring`, `isNewOrRemoved`, `new ZipInputStream`, `new File` at DetermineImportedFilesWorkAction.groovy:75)."
     },
     "groovy/call/not-a-call-in-ts:unit<block/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -11954,6 +12558,98 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong on most of the recorded names. Read in pandoc Shared.hs: `camelCaseStrToHyphenated -> a, c` are pattern-bound arguments (`isLower a`, `isUpper b`), `compactify -> others` is bound by `let (others, final) = ..`, `tabFilter -> s1` is a local; a variable used as an argument is not a call. Haskell application is juxtaposition, so the engine cannot tell `f x` from `x` on the lexical level and reports the bound name. A few names in the shape (`init`, `map`, `fmap`, `reverse`, `replicate`) are real calls that the reference files in a unit the harness does not match; no credit because the claim as a whole is not right. Engine defect: a name bound by a pattern or a let in the enclosing equation is not a callee."
     },
+    "html/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "html",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "learning-area/javascript/apis/video-audio/start/index.html",
+          "name": "learning-area/javascript/apis/video-audio/start/index.html -> javascript/apis/video-audio/finished/custom-player.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "target-not-imported",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "html/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T07:20:00Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "html",
+      "last_reconciled_at": "2026-12-02T07:20:00Z",
+      "last_seen_count": 58,
+      "last_seen_examples": [
+        {
+          "file_path": "learning-area/accessibility/aria/form-validation-updated.html",
+          "name": "learning-area/accessibility/aria/form-validation-updated.html -> accessibility/aria/validation.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-finished/transcript.html",
+          "name": "learning-area/accessibility/assessment-finished/transcript.html -> accessibility/assessment-finished/style.css",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-start/assessment-files/index.html",
+          "name": "learning-area/accessibility/assessment-start/assessment-files/index.html -> accessibility/assessment-start/assessment-files/main.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-start/assessment-files/index.html",
+          "name": "learning-area/accessibility/assessment-start/assessment-files/index.html -> accessibility/assessment-start/assessment-files/style.css",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "learning-area/accessibility/assessment-start/index.html",
+          "name": "learning-area/accessibility/assessment-start/index.html -> accessibility/assessment-start/main.js",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "java/call/inner-named-method_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
@@ -12089,8 +12785,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 9,
@@ -12137,10 +12833,10 @@
         }
       ],
       "metric": "call_expression/assignment_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "tree-sitter side wrong. All 9 read (ReactFiberBeginWork.js updateHostRoot) are assignments or declarations (`workInProgress.tag = ClassComponent;`, `const child = mountChildFibers(`, `const $$typeof = ...`): none of the names is called. The JavaScript grammar misparses this Flow-typed file."
     },
     "javascript/call/call_expression/call_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -12238,13 +12934,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 3,
@@ -12275,10 +12973,10 @@
         }
       ],
       "metric": "call_expression/member_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 3 are real `.catch(...)` calls closing a promise chain (`} ).catch( function () {`, three.js GLTFLoader.js loadTextureImage, loadImageSource, parse)."
     },
     "javascript/call/call_expression/subscript_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13287,8 +13985,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "kotlin",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 5,
@@ -13335,10 +14033,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 5 sites are outside the named function: an annotation argument, superclass constructor calls of sibling nested classes, an import line and a property initialiser."
     },
     "kotlin/import/declaration-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13534,13 +14232,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 8,
@@ -13587,10 +14287,10 @@
         }
       ],
       "metric": "function_call/identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 8 are real calls: `collectgarbage()` and the string-argument form `collectgarbage'count'` (cosmopolitan closure.lua, heavy.lua), `dummy()` inside `assert`, LPeg `S\"*#\"` and `V\"Inline\"` (pandoc creole.lua)."
     },
     "lua/call/function_call/method_index_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13731,8 +14431,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 9,
@@ -13779,10 +14479,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:method_index_expression<function_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 9 are method declaration headers (`function a:add (x)`, `function _CELLS:draw()`) read as a call of the method by itself; none of these bodies calls its own name. Engine defect."
     },
     "lua/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -14384,13 +15084,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -14413,10 +15115,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<field_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Both are `isEqualToString:` message sends tree-sitter dropped under an ERROR node."
     },
     "objective-c/call/not-a-call-in-ts:ERROR<macro_type_specifier/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14427,8 +15129,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 6,
@@ -14475,10 +15177,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<macro_type_specifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 6 are platform entries (`watchos(3)`, `tvos(10)`) inside the `AF_API_AVAILABLE(...)` availability annotation (AFURLSessionManager.m:252,855,1098): attribute arguments, not calls."
     },
     "objective-c/call/not-a-call-in-ts:ERROR<method_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14538,13 +15240,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -14559,22 +15263,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<method_parameter",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `NSStringFromSelector(_cmd)` is a real call."
     },
     "objective-c/call/not-a-call-in-ts:ERROR<parenthesized_declarator/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -14589,10 +15295,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<parenthesized_declarator",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. A real `conformsToProtocol:` message send."
     },
     "objective-c/call/not-a-call-in-ts:for_statement<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14603,8 +15309,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -14619,22 +15325,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:for_statement<compound_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `in` is the keyword of a for-in loop (AFURLResponseSerialization.m:66)."
     },
     "objective-c/call/not-a-call-in-ts:function_declarator<method_parameter/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -14649,10 +15357,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_declarator<method_parameter",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. `af_swizzleSelector(...)` is a real C function call."
     },
     "objective-c/call/not-a-call-in-ts:macro_type_specifier<method_parameter/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14663,8 +15371,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -14695,10 +15403,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:macro_type_specifier<method_parameter",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 3 are `macosx(10.12)` inside the `AF_API_AVAILABLE(...)` availability annotation, not calls."
     },
     "objective-c/call/not-a-call-in-ts:message_expression<assignment_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14709,8 +15417,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -14733,10 +15441,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:message_expression<assignment_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Both are later selector keywords (`forKey:` AFURLResponseSerialization.m:184, `anchor:a` TcpAccess.m:102)."
     },
     "objective-c/call/not-a-call-in-ts:message_expression<expression_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14809,8 +15517,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -14825,10 +15533,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:message_expression<init_declarator",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `forKey:` is a later selector keyword (AFHTTPSessionManager.m:308)."
     },
     "objective-c/call/not-a-call-in-ts:message_expression<message_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14839,8 +15547,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 7,
@@ -14887,10 +15595,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:message_expression<message_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 7 name `forKey`, the second keyword of `decodeObjectOfClass:forKey:` (AFSecurityPolicy.m:314, AFURLRequestSerialization.m:563): part of one selector, not a second call."
     },
     "objective-c/call/not-a-call-in-ts:message_expression<return_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -14901,8 +15609,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 4,
@@ -14941,10 +15649,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:message_expression<return_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 4 are later selector keywords (`delegates:@[]` TFLInterpreter.mm:78, `Diagnostic:` HyperManager.m:303,308,313), not calls."
     },
     "objective-c/call/not-a-call-in-ts:method_declaration<ERROR/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15071,8 +15779,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 8,
@@ -15119,22 +15827,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:method_definition<implementation_definition",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 8 are selector keyword parts or parameter names in a method definition header (`parameters:parameters`, `maxLength:maxLength` AFURLRequestSerialization.m:911, `success:success` AFImageDownloader.m:200), not message sends."
     },
     "objective-c/call/not-a-call-in-ts:method_parameter<method_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 6,
@@ -15181,10 +15891,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:method_parameter<method_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 6 are real calls tree-sitter misparses: a block invocation `completionHandler(inputStream)`, `dispatch_async(...)`, `[self state]`, `NSStringFromSelector(...)`."
     },
     "objective-c/call/not-a-call-in-ts:parameter_declaration<parameter_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15195,8 +15905,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -15211,10 +15921,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:parameter_declaration<parameter_list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. AFImageWithDataAtScale (AFURLResponseSerialization.m:559-566) never calls `scale`: the name is its CGFloat parameter and the `scale:` keyword of an `initWithCGImage:scale:orientation:` message."
     },
     "objective-c/call/not-a-call-in-ts:pointer_declarator<declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15225,8 +15935,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -15241,10 +15951,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:pointer_declarator<declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `error` is a local variable, a selector keyword and format-string text (ViewController.m:157-164), never called."
     },
     "objective-c/call/not-a-call-in-ts:type_name<method_type/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15317,8 +16027,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -15333,10 +16043,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:type_qualifier<abstract_pointer_declarator",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `_Nonnull` in a parameter type cast `(WKNavigation * _Nonnull)navigation`, not a call."
     },
     "objective-c/call/not-a-call-in-ts:typedefed_specifier<type_name/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15347,8 +16057,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -15363,10 +16073,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:typedefed_specifier<type_name",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. `BOOL` is the return type of a block literal `^BOOL(...)` (AFImageDownloader.m:323), not a call."
     },
     "objective-c/call/not-a-call-in-ts:typeof_specifier<declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15377,8 +16087,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 6,
@@ -15425,10 +16135,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:typeof_specifier<declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 6 are the `__typeof` / `__typeof__` type operator (AFNetworkReachabilityManager.m:214, AFImageDownloader.m:252), not calls."
     },
     "objective-c/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -19311,8 +20021,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-25T04:26:56Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 5,
@@ -19359,10 +20069,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. No file imports the target: `no response` inside a test-description string read as a `no` statement (framing.t:71, harakiri.t:46), `use` lines inside a heredoc config (apache2.t), and CPAN `use CGI` resolved to lib/Plack/Handler/CGI.pm."
     },
     "perl/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -20806,13 +21516,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 10,
@@ -20859,10 +21571,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:command_name_expr<command",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 10 read are native commands run through the call operator: `& uv @UvArgs`, `& nuget install`, `& az pipelines ...`, `& git rev-parse`, `& sudo -E`, `& locale`. Real invocations; the reference has no callee name for a `command_name_expr`."
     },
     "powershell/call/not-a-call-in-ts:enum_member<enum_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -21354,13 +22066,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 10,
@@ -21407,10 +22121,10 @@
         }
       ],
       "metric": "call/identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 10 call an import alias of a function with the caller's own name: `_core_outer(...)` in `outer` (`from ... import outer as _core_outer`, numpy _linalg.py), `_urlparse(url)` in `urlparse` (twisted http.py), `cli_main()` in `main` (fastapi cli.py). The target is another unit, so it is not recursion. Reproduced on a fixture: the engine records no edge. Engine defect."
     },
     "python/call/call/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -21459,8 +22173,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 6,
@@ -21507,10 +22221,10 @@
         }
       ],
       "metric": "call/subscript",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "tree-sitter side wrong. All 6 read name the subscript, not a function: `utility_code_for_cimports[module_name](...)` and `[fqname]` (cython Nodes.py), `ENCODERS_BY_TYPE[type(obj)](obj)` and `custom_encoder[type(obj)](obj)` (a dict looked up, then its element called), `create_memory_object_stream[bytes](...)` (a type argument, fastapi routing.py). None of the reported names is a called function. Harness defect."
     },
     "python/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -23426,13 +24140,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-25T06:35:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 6,
@@ -23479,10 +24195,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 6 files `use crate::flags::..defs::FLAGS`, a real dependency on defs.rs."
     },
     "rust/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24882,6 +25598,254 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. scheme/racket/cpnanopass.ss `extract-trace-code` (lines 8280-8301) is attributed callees such as np-allocate-registers, conflict-bit-set? and handle-effect-inline, which first appear at lines 8622-9898, 300 to 1600 lines after the define closes; its real body calls only let-values, record-case, asm-fixup-opnd, map, fx+, asm-size and the like. The engine's function span runs past the closing paren of a nested define inside a module/define-pass body, so every call after it is attributed to the wrong owner. Engine defect (scheme function end); no credit."
     },
+    "scheme/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 1272,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/chibi/time.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/scheme/cxr.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/srfi/39.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/ray.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/ray.scm -> lib/scheme/file.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/ray.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/ray.scm -> lib/scheme/inexact.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "scheme/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 158,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/ast.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/doc.scm",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/filesystem.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/highlight.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/io.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-none-in-file",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "scheme/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 281,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/chibi/ast.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/ray.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/ray.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/examples/echo-server-inet6.scm",
+          "name": "chibi-scheme/examples/echo-server-inet6.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/examples/echo-server-udp.scm",
+          "name": "chibi-scheme/examples/echo-server-udp.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/examples/echo-server.scm",
+          "name": "chibi-scheme/examples/echo-server.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "scheme/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 95,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/chibi/base64.sld (+21)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/build-lib/chibi/char-set/compute.sld",
+          "name": "chibi-scheme/build-lib/chibi/char-set/compute.sld -> lib/chibi/char-set.sld (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/build-lib/chibi/char-set/width.sld",
+          "name": "chibi-scheme/build-lib/chibi/char-set/width.sld -> lib/chibi/char-set.sld (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/binary-record.sld",
+          "name": "chibi-scheme/lib/chibi/binary-record.sld -> lib/chibi/base64.sld (+20)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/binary-record.sld",
+          "name": "chibi-scheme/lib/chibi/binary-record.sld -> lib/chibi/base64.sld (+20)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-names-several-files",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "shell/call/command/command_name/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -24948,13 +25912,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 5,
@@ -25001,10 +25967,10 @@
         }
       ],
       "metric": "engine-attributes-to-another-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 5 are real commands in command substitutions or statements (`$(basename $0)`, `cat >`, backtick `alert`) in the named function."
     },
     "shell/call/not-a-call-in-ts:binary_expression<binary_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -25045,8 +26011,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 6,
@@ -25093,10 +26059,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:case_item<case_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 6 are `case` patterns (`ro | rw )`, `gce|gke)`), not commands."
     },
     "shell/call/not-a-call-in-ts:command<command_substitution/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26282,13 +27248,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 6,
@@ -26335,10 +27303,10 @@
         }
       ],
       "metric": "engine-attributes-to-another-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 6 are real calls in the named member (`indentingNewlines()` in string interpolation, `completion?()`, `CommandInfoV0(..)`)."
     },
     "swift/call/not-a-call-in-ts:if_statement<if_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26548,13 +27516,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T01:49:30Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 6,
@@ -26601,10 +27571,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All 6 are `import struct Module.Type` (with `@testable` / `@_spi`) naming a type declared in the target file."
     },
     "swift/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26876,13 +27846,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 9,
@@ -26929,10 +27901,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<set",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 9 are command substitutions: `[regsub ...]`, `[lindex ...]`, `[concat ...]`, `[trd_configs ...]`, `[add_build_job ...]`, `[trd_buildscript ...]`, `[open ...]`. Real invocations that tree-sitter holds in an ERROR node."
     },
     "tcl/call/not-a-call-in-ts:argument<arguments/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -28961,8 +29933,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 1,
@@ -28977,10 +29949,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:readonly_type<parenthesized_type",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. checker.ts:51564 `let augmentations: (readonly (StringLiteral | Identifier)[])[]` is a type annotation; `readonly (` is not a call. Engine defect."
     },
     "typescript/call/not-a-call-in-ts:readonly_type<type_annotation/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -28991,8 +29963,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 11,
@@ -29039,10 +30011,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:readonly_type<type_annotation",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 11 read (checker.ts, types.ts): `readonly (A | B)[]` in a parameter or return type annotation. `readonly (` is a type modifier before a parenthesized type, not a call. Engine defect."
     },
     "typescript/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29053,8 +30025,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 5,
@@ -29101,10 +30073,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 5 sites are outside the named function: import lines, top-level `const` initialisers, and a statement after the one-line arrow `cbResolver`."
     },
     "zig/call/FnCallArguments/-/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -29411,8 +30383,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "zig",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 7,
@@ -29459,10 +30431,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:FieldOrFnCall<SuffixExpr",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong by C8. All 7 are real method calls (`mutable.view().slice()`, `mutable.list.header()`, `mutable_view.items(field)`), but each sits in a named `pub fn` (addOne, addOneAssumeCapacity, addManyAsSlice, ...) inside the struct that `fn List` returns (InternPool.zig:1187-1269), and the engine lists them on the outer `List`. Engine defect."
     },
     "zig/call/not-a-call-in-ts:PtrListPayload<ForPrefix/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29704,6 +30676,14 @@
         "fp:outside-ts-function": 39,
         "fp:ts-parse-error": 3
       },
+      "crystal": {
+        "fn:bare-name-call": 103,
+        "fn:engine-attributes-to-another-function": 11,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 73,
+        "fp:outside-ts-function": 38,
+        "fp:ts-parse-error": 12
+      },
       "csharp": {
         "fn:bare-name-call": 1,
         "fn:bare-name-call+generic": 2,
@@ -29716,11 +30696,25 @@
         "fp:not-a-call-in-ts": 29,
         "fp:outside-ts-function": 13
       },
+      "embedded_python": {
+        "fn:bare-name-call": 3,
+        "fn:engine-attributes-to-another-function": 1,
+        "fn:receiver-qualified-call": 6
+      },
       "fortran": {
         "fn:bare-name-call": 7,
         "fn:engine-attributes-to-another-function": 109,
         "fp:not-a-call-in-ts": 154,
         "fp:outside-ts-function": 2
+      },
+      "fsharp": {
+        "fn:?": 38,
+        "fn:engine-attributes-to-another-function": 20,
+        "fn:no-callee-field": 255,
+        "fn:no-callee-field+generic": 17,
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 23,
+        "fp:outside-ts-function": 37
       },
       "go": {
         "fn:engine-attributes-to-another-function": 2,
@@ -29875,9 +30869,18 @@
       }
     },
     "import": {
+      "ada": {
+        "fn:capture-missed/no-token": 714,
+        "fn:token-unresolved/bare-name": 635,
+        "fn:truth-names-several-files/bare-name": 84,
+        "fn:truth-names-several-files/no-token": 470
+      },
       "c": {},
       "cpp": {
         "fp:target-not-imported/bare-name": 1
+      },
+      "crystal": {
+        "fn:truth-names-several-files/no-token": 12
       },
       "csharp": {
         "fn:capture-missed/no-token": 5,
@@ -29885,12 +30888,19 @@
         "fp:target-not-imported/dotted-module": 3,
         "fp:truth-sees-no-import-in-file/dotted-module": 115
       },
+      "css": {
+        "fn:capture-none-in-file/no-token": 468
+      },
       "dart": {},
       "elixir": {
         "fn:capture-missed/no-token": 2,
         "fn:capture-none-in-file/no-token": 1,
         "fp:target-not-imported/bare-name": 4,
         "fp:truth-sees-no-import-in-file/bare-name": 2
+      },
+      "embedded_python": {
+        "fn:capture-missed/no-token": 5,
+        "fp:target-not-imported/no-token": 5
       },
       "erlang": {},
       "fortran": {
@@ -29901,6 +30911,12 @@
         "fp:truth-sees-no-import-in-file/bare-name": 10,
         "fp:truth-sees-no-import-in-file/no-token": 2
       },
+      "fsharp": {
+        "fn:capture-missed/no-token": 1,
+        "fn:token-unresolved/dotted-module": 1,
+        "fp:truth-sees-no-import-in-file/dotted-module": 12,
+        "fp:truth-sees-no-import-in-file/no-token": 1
+      },
       "go": {},
       "groovy": {
         "fn:declaration-unresolved/no-token": 44,
@@ -29910,6 +30926,10 @@
       "haskell": {},
       "hcl": {
         "fn:truth-names-several-files/no-token": 30
+      },
+      "html": {
+        "fn:token-unresolved/dotted-module": 58,
+        "fp:target-not-imported/dotted-module": 1
       },
       "java": {},
       "javascript": {
@@ -29924,6 +30944,7 @@
       "lua": {
         "fn:declaration-unresolved/no-token": 3
       },
+      "makefile": {},
       "matlab": {},
       "nim": {
         "fn:capture-missed/no-token": 10,
@@ -29963,10 +30984,18 @@
       "scala": {
         "fn:truth-names-several-files/no-token": 9
       },
+      "scheme": {
+        "fn:capture-missed/no-token": 1272,
+        "fn:capture-none-in-file/no-token": 158,
+        "fn:token-unresolved/bare-name": 281,
+        "fn:truth-names-several-files/bare-name": 46,
+        "fn:truth-names-several-files/no-token": 49
+      },
       "shell": {},
       "solidity": {
         "fn:token-unresolved/path-with-dirs": 2
       },
+      "sqlite": {},
       "swift": {
         "fn:capture-missed/no-token": 6
       },

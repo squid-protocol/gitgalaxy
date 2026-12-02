@@ -33,6 +33,8 @@ Because most languages (and ~30–40 families even in parser-backed languages) w
    python tests/tools/family_decoy_runner.py --lang <langs> --write    # merge into baseline
    python tests/tools/family_decoy_runner.py --all-langs --write       # full sweep incl. unscored families on parser langs
    ```
+   `--write` replaces each measured entry whole (an `SOP-002-v1` row loses its `protocol`) and reindents all of
+   `tests/family_validity_baseline.json`: carry only the changed cells into the committed file (#9565).
 
 5. **Triage and file issues for every leak (G2, G3, G4, G5, G6b):**
    - Do **not** hide leaks or cherry-pick weaker triggers.

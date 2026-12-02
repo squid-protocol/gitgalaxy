@@ -1096,3 +1096,26 @@ def test_hcl_a_block_label_counts_and_the_same_name_in_a_value_does_not(family: 
 def test_batch_two_command_and_called_name_evidence_counts(lang: str, family: str, code: str, message: str) -> None:
     assert _family_hits(lang, family, code) >= 1
     assert _family_hits(lang, family, message) == 0
+
+
+# #9894: a match opening on an f-string hole's `{` (or a literal `(` before the hole) swallowed the comprehension inside it
+_PY_HOLE_COMPREHENSIONS = {
+    "list in a hole": ('x = f"Bus {[hex(v) for v in d]}"\n', 1),
+    "generator argument": ('x = f"{sum(v for v in d)}"\n', 1),
+    "literal paren before the hole": ('x = f"n ({[v for v in d]})"\n', 1),
+    "set nested in the hole": ('x = f"{ {v for v in d} }"\n', 1),
+    "raw f-string": ('x = rf"{[v for v in d]}" + fr"{[v for v in d]}"\n', 2),
+    "two holes": ('x = f"{[v for v in d]} and {[w for w in d]}"\n', 2),
+    "outside a string": ("x = [v for v in d]\n", 1),
+    "plain string": ('x = "{[v for v in d]}"\n', 0),
+    "f-string literal text": ('x = f"[v for v in d] {d}"\n', 0),
+    "escaped braces": ('x = f"{{[v for v in d]}}"\n', 0),
+    "comment": ('x = 1  # f"{[v for v in d]}"\n', 0),
+}
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize("shape", list(_PY_HOLE_COMPREHENSIONS))
+def test_python_a_comprehension_in_an_f_string_hole_counts(lang: str, shape: str) -> None:
+    code, expected = _PY_HOLE_COMPREHENSIONS[shape]
+    assert _family_hits(lang, "comprehensions", "def f(d):\n    " + code) == expected

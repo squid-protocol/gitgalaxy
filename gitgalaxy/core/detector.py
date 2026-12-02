@@ -12437,6 +12437,8 @@ class StructuralExtractor:
             # runs on into a string -- `open("f")`, `d["k"] = v`, `@Deprecated("x")`, `#include "x.h"`,
             # `from 'openai'` -- is a code construct whose argument is a string, and is kept: requiring
             # the whole span to be identical would drop every one of them.
+            if seg_lang in ("python", "embedded_python"):
+                return self._code_matches_resuming(matches, safe, code)
             return [m for m in matches if self._starts_in_code(m, safe, code)]
         if filter_name == "outside_literals_anchor":
             # #9857: `outside_literals` for a rule whose match opens with a lazy line prefix (javascript `doc`): the
@@ -12507,6 +12509,29 @@ class StructuralExtractor:
         while start < end and code[start] in " \t\r\n":
             start += 1
         return start >= end or safe[start] == code[start]
+
+    def _code_matches_resuming(self, matches: list[re.Match[str]], safe: str, code: str) -> list[re.Match[str]]:
+        """`outside_literals` that looks inside the span of a match it drops (#9894). A match opening on an f-string
+        hole's `{`, or on a literal `(` before the hole, consumes the real code match nested in it (`finditer` never
+        overlaps), so `f"{[x for x in y]}"` counted nothing. The search resumes one character on, within the span."""
+        kept: list[re.Match[str]] = []
+        for m in matches:
+            if self._starts_in_code(m, safe, code):
+                kept.append(m)
+                continue
+            pos, end = m.start() + 1, m.end()
+            while pos < end:
+                inner = m.re.search(code, pos, end)
+                if inner is None:
+                    break
+                # `end` also truncates what a lookahead sees: accept only what the rule matches on the whole text
+                full = m.re.match(code, inner.start())
+                if full and full.end() == inner.end() > inner.start() and self._starts_in_code(full, safe, code):
+                    kept.append(full)
+                    pos = full.end()
+                else:
+                    pos = inner.start() + 1
+        return kept
 
     def _outside_literals_stream(self, seg_lang: str, rule_name: str, code: str, cache: dict[str, Any]) -> str:
         """The shielded copy `outside_literals` compares against, built once per file segment per
@@ -13985,7 +14010,12 @@ class StructuralExtractor:
                     if marked not in seen:
                         seen.append(marked)
                     if marked == "<expr>" and not is_send:
-                        chain = extract_expr_chain(safe_block, callee_pos, _qualifier_separators(self.primary_lang_id))
+                        chain = extract_expr_chain(
+                            safe_block,
+                            callee_pos,
+                            _qualifier_separators(self.primary_lang_id),
+                            cpp=self.primary_lang_id == "cpp",
+                        )
                         if chain:
                             seen_chains = expr_chains_seen.setdefault(callee, [])
                             if chain not in seen_chains:

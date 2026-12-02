@@ -13,6 +13,10 @@ open issue it looks at the latest completed, non-cancelled run of that workflow 
 Rules, all in decide() (pure: a snapshot in, actions out):
   * failure, no open issue -> open one;  failure, open issue -> one "Failed again" comment per run (the run's URL in
     the issue's body or comments means it was already reported, so the event path and reconcile never double-post);
+  * (event path) failure, no open issue, but the workflow's issue was closed as completed within REOPEN_WITHIN_H and
+    no run of it has succeeded on main since it was opened -> reopen it instead of opening a duplicate. A merged PR's
+    closing keyword closes the issue before any run proves the fix, and GitHub reads the keyword even in a sentence
+    that negates it (#9746 closed that way, and #9906 was its duplicate);
   * success with an open issue -> comment and close, but only for a run that finished after the issue was opened;
   * a failure with cancelled legs says so, and one with NO failed leg (only cancelled ones) says that it is not a
     verdict on the code;
@@ -51,6 +55,7 @@ INFRA_MARKS = (
 REVERIFY_AFTER_H = 4  # a red must have stood this long before a re-verify (the fix needs time to land)
 REVERIFY_EVERY_H = 12  # at most one re-verify dispatch per issue per this many hours
 REVERIFY_MARK = "<!-- main-watch reverify at="
+REOPEN_WITHIN_H = 72  # an issue closed longer ago than this is history: a new red gets a new issue
 
 
 def title_of(wf: str) -> str:
@@ -116,9 +121,21 @@ def reverify_due(now: str, run: dict[str, Any], ahead_by: int, active: bool, iss
     return None
 
 
+def closed_while_red(now: str, issue: dict[str, Any], greens: list[dict[str, Any]]) -> bool:
+    """True when this closed issue's red never ended: closed as completed recently, and none of the workflow's
+    successful runs (greens) on main finished after the issue was opened. A main-watch close always has one."""
+    if issue.get("state_reason") != "completed" or _hours(now, issue["closed_at"]) > REOPEN_WITHIN_H:
+        return False
+    return not any(
+        r.get("head_branch") == "main" and r.get("event") in EVENTS and r["updated_at"] > issue["created_at"]
+        for r in greens
+    )
+
+
 def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     """snapshot -> actions. s: wf, conclusion, event, sha, run_url, via ('event'|'reconcile'), failed, cancelled,
-    issue (None | {number, text}), after_issue (the run finished after the issue was opened)."""
+    issue (None | {number, text}), after_issue (the run finished after the issue was opened), reopen (None | the
+    number of the issue that was closed while still red)."""
     wf, url, sha, ev = s["wf"], s["run_url"], s["sha"][:12], s["event"]
     issue = s.get("issue")
     if issue and url in issue["text"]:
@@ -137,6 +154,15 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
                     "op": "comment",
                     "number": issue["number"],
                     "body": f"Failed again ({ev}) at `{sha}`: {url}{via}{note}",
+                }
+            ]
+        if s.get("reopen"):
+            return [
+                {
+                    "op": "reopen",
+                    "number": s["reopen"],
+                    "body": f"Failed again ({ev}) at `{sha}`: {url}{via}{note}\n\nReopened: this was closed, but {wf} "
+                    "has not succeeded on main since it was opened.",
                 }
             ]
         body = (
@@ -231,6 +257,8 @@ def apply(repo: str, acts: list[dict[str, Any]], dry: bool) -> None:
                 f"labels[]={LABEL}",
             )
         else:
+            if a["op"] == "reopen":
+                gh("api", "-X", "PATCH", f"repos/{repo}/issues/{a['number']}", "-f", "state=open")
             gh("api", f"repos/{repo}/issues/{a['number']}/comments", "-f", f"body={a['body']}")
             if a["op"] == "close":
                 gh(
@@ -258,6 +286,21 @@ def issue_text(repo: str, issue: dict[str, Any]) -> dict[str, Any]:
     comments = paged(f"repos/{repo}/issues/{issue['number']}/comments")
     text = (issue.get("body") or "") + "\n" + "\n".join(c.get("body") or "" for c in comments)
     return {"number": issue["number"], "text": text}
+
+
+def reopen_candidate(repo: str, wf: str, run_id: int) -> int | None:
+    """The number of this workflow's newest closed issue when it was closed while still red, else None."""
+    closed = [
+        i
+        for i in paged(f"repos/{repo}/issues?labels={LABEL}&state=closed&sort=updated&direction=desc", limit=1)
+        if "pull_request" not in i and i["title"] == title_of(wf)
+    ]
+    if not closed:
+        return None
+    issue = max(closed, key=lambda i: i["closed_at"])
+    wid = gh("api", f"repos/{repo}/actions/runs/{run_id}")["workflow_id"]
+    greens = paged(f"repos/{repo}/actions/workflows/{wid}/runs?branch=main&status=success", "workflow_runs", 1)
+    return issue["number"] if closed_while_red(datetime.now(UTC).isoformat(), issue, greens) else None
 
 
 def run_legs(repo: str, run_id: int) -> tuple[list[str], list[str]]:
@@ -292,6 +335,8 @@ def cmd_event(repo: str, dry: bool) -> None:
         snap["retry"] = rerun
     if title_of(wf) in issues:
         snap["issue"] = issue_text(repo, issues[title_of(wf)])
+    elif env["CONCLUSION"] == "failure" and env.get("RUN_ID"):
+        snap["reopen"] = reopen_candidate(repo, wf, int(env["RUN_ID"]))
     apply(repo, decide(snap), dry)  # the issue first: a rerun that dies again must not leave the red unrecorded
     if rerun:
         print(f"{wf}: every failed job lost its runner; rerunning the failed jobs once")

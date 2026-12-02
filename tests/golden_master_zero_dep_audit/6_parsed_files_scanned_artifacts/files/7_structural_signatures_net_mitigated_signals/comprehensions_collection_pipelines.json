@@ -1611,7 +1611,7 @@
       "embedded_python/meow_turtle/mpu6050.py": 0,
       "embedded_python/meow_turtle/ota.py": 0,
       "embedded_python/meow_turtle/pio_programs.py": 0,
-      "embedded_python/meow_turtle/sensors.py": 1,
+      "embedded_python/meow_turtle/sensors.py": 2,
       "embedded_python/meow_turtle/tester.py": 0,
       "embedded_python/meow_turtle/tsl2591.py": 0,
       "embedded_python/meow_turtle/vibration_driver.py": 0
@@ -3586,7 +3586,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 4,
-      "python/cython/Nodes.py": 43
+      "python/cython/Nodes.py": 44
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,

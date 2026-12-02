@@ -532,6 +532,16 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:asyncio\.Event|EventDispatcher|(?<!def )(?:emit|send))\b"  # #9594: `def emit(` declares
             # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
             r"|\.\s*(?:publish|dispatch)\s*\("
+            # #9602: a broker or bus client construction (call form). Generic names (`Producer`, `Connection`, `connect`,
+            # `Client`) count only module-qualified; renamed imports are read by core/python_import_aliases.py.
+            r"|(?<!def )(?<!class )\b(?:AIO)?Kafka(?:Producer|Consumer|AdminClient)\s*\("
+            r"|\bconfluent_kafka\s*\.\s*(?:admin\s*\.\s*)?(?:Serializing|Deserializing)?(?:Producer|Consumer|AdminClient)\s*\("
+            r"|\bpika\s*\.\s*(?:adapters\s*\.\s*(?:\w{1,40}\s*\.\s*)?)?"
+            r"(?:Blocking|Select|Tornado|TwistedProtocol|Gevent|Asyncio)Connection\s*\("
+            r"|\baio_pika\s*\.\s*connect(?:_robust)?\s*\("
+            r"|\bkombu\s*\.\s*(?:Connection|Producer|Consumer)\s*\("
+            r"|\bnats\s*\.\s*connect\s*\("
+            r"|\bpulsar\s*\.\s*Client\s*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -616,8 +626,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"(?<!def )\b(on_event|add_listener|subscribe|callback|handler)\b"
-        ),  # #9594: `def subscribe(` declares
+            r"(?<!def )\b(on_event|add_listener|subscribe)\b"
+        ),  # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

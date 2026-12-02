@@ -157,7 +157,7 @@
 <text class="n" x="630" y="223">n=7,755 calls</text>
 <text class="n" x="630" y="235">functions 1,291</text>
 </g>
-<g><title>cpp call resolution: precision 99.2% of 2,007, recall 60.1% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
+<g><title>cpp call resolution: precision 99.2% of 2,009, recall 60.1% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
 <text class="pr" x="732" y="222.5">Precision</text>
 <rect class="track" x="778" y="215" width="110" height="8" rx="2"/>
 <rect x="778" y="215" width="109.1" height="8" rx="2" fill="#4a3aa7"/>

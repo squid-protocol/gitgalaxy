@@ -1244,6 +1244,105 @@ def test_ada_with_clauses_name_library_units(tmp_path):
     assert iga.ada_imports(b"with A;\n", "a.ads", g) == [set()]
 
 
+def test_fsharp_open_names_a_module_and_load_a_script(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "src/Core.fs": "namespace Lib\n\n[<AutoOpen>]\nmodule Core =\n    type Widget = { Id: int }\n    module Inner =\n        let x = 1\n",
+            "src/Top.fs": "module internal Lib.Tools.Top\nmodule Alias = System.IO\nlet y = 2\n",
+            "src/Json.fs": "namespace Lib.Json\n(* module Ghost\n (* nested *) *)\ntype Reader() = class end\n",
+            "src/Quoted.fs": 'namespace Lib\nlet s = """\nmodule Phantom =\n"""\n',
+            "scripts/dep.fsx": "let z = 3\n",
+        },
+    )
+    src = (
+        b"namespace Lib.App\n"
+        b"open System\n"  # external
+        b"open Lib.Core\n"
+        b"open Core.Inner\n"  # relative to the enclosing namespace
+        b"open Tools.Top\n"
+        b"open Lib.Json\n"  # a namespace has no file (C7)
+        b"open type Lib.Core.Widget\n"
+        b"// open Lib.Core\n(* open Lib.Core\n (* x *)\n open Lib.Core *)\n"
+        b"open Ghost\nopen Phantom\nopen Alias\n"
+        b'let q = \'"\'\nlet s = @"c:\\"\nlet t = """\nopen Lib.Core\n#load "dep.fsx"\n"""\n'
+    )
+    core = {"src/Core.fs"}
+    assert iga.fsharp_imports(src, "src/App.fs", g) == [
+        set(),
+        core,
+        core,
+        {"src/Top.fs"},
+        set(),
+        core,
+        set(),
+        set(),
+        set(),
+    ]
+    script = b'#load "dep.fsx" "../src/Top.fs"\n#load @"missing.fsx"\n// #load "dep.fsx"\n'
+    assert iga.fsharp_imports(script, "scripts/run.fsx", g) == [{"scripts/dep.fsx"}, {"src/Top.fs"}, set()]
+
+
+def test_scheme_import_forms_name_libraries_and_included_files(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "lib/a.sld": '(define-library (my a)\n (include-library-declarations "decl.scm")\n (include "a-impl.scm"))\n',
+            "lib/a-impl.scm": "(define x 1)\n",
+            "lib/decl.scm": "(export x)\n",
+            "lib/b.sls": "#!r6rs\n(library (my b (1)) (export y) (import (rnrs)) (define y 2))\n",
+            "lib/c.scm": "(define-module (my c)\n  #:use-module ((my a) #:select (x))\n  #:export (z))\n",
+            "lib/ghost.scm": "; (define-library (my ghost))\n#| #| |# (define-library (my ghost)) |#\n'(define-library (my ghost))\n",
+        },
+    )
+    src = (
+        b"(import (scheme base) (only (my a) x) (prefix (except (my b (1)) y) b:)\n"
+        b"        (for (library (my c)) run) (my ghost))\n"
+        b"(use-modules (my c) ((my a) #:prefix p:))\n"
+        b'; (import (my a))\n#| (import (my a)) |#\n#;(import (my a))\n\'(import (my a))\n"(import (my a))" #\\( #\\"\n'
+        b"(cond-expand (chicken (import (my b))) (else (begin (import (my a)))))\n"
+    )
+    a, b, c = {"lib/a.sld"}, {"lib/b.sls"}, {"lib/c.scm"}
+    assert iga.scheme_imports(src, "app/main.scm", g) == [set(), a, b, c, set(), c, a, b, a]
+    own = iga.scheme_imports((tmp_path / "lib/a.sld").read_bytes(), "lib/a.sld", g)
+    assert own == [{"lib/decl.scm"}, {"lib/a-impl.scm"}]
+    racket = b'(require racket/list "a-impl.scm" (only-in "c.scm" z) (prefix-in p: (file "decl.scm")) (quote m))\n'
+    assert iga.scheme_imports(racket + b'(load "missing.scm")\n', "lib/main.rkt", g) == [
+        {"lib/a-impl.scm"},
+        c,
+        {"lib/decl.scm"},
+        set(),
+    ]
+    # an unclosed form and a very deep one are read without recursion
+    assert iga.scheme_imports(b"(" * 5000 + b"import (my a)", "app/deep.scm", g) == [a]
+
+
+def test_embedded_python_follows_the_python_rule():
+    assert iga.EXTRACTORS["embedded_python"] is iga.python_imports
+
+
+def test_sqlite_reads_dot_commands_and_attached_files(tmp_path):
+    g = _group(tmp_path, {"db/sql/a.sql": "", "db/b c.sql": "", "db/data.csv": "", "db/aux.db": ""})
+    src = (
+        b".read a.sql\n"
+        b".read './a.sql'\n"
+        b'.read "../b c.sql"\n'
+        b".import --csv ../data.csv t\n"
+        b".read generated.sql\n"
+        b".read |make-sql\n"
+        b"  .read a.sql\n"  # a dot command starts its line
+        b"ATTACH DATABASE '../aux.db' AS aux;\n"
+        b"SELECT load_extension('crypto');\n"  # external
+        b"-- ATTACH 'a.sql' AS x;\n/*\n.read a.sql\n*/\n"
+        b"INSERT INTO t VALUES ('\n.read a.sql\n', 'ATTACH ''a.sql''');\n"
+    )
+    one = {"db/sql/a.sql"}
+    expected = [one, one, {"db/b c.sql"}, {"db/data.csv"}, set(), {"db/aux.db"}, set()]
+    assert iga.sqlite_imports(src, "db/sql/main.sql", g) == expected
+    # a path written from a directory above the script (the shell's working directory)
+    assert iga.sqlite_imports(b".read sql/a.sql\n", "db/sql/main.sql", g) == [one]
+
+
 @pytest.mark.parametrize(
     ("token", "shape"),
     [

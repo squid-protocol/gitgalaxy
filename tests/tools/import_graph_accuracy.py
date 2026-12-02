@@ -248,6 +248,21 @@ RESOLUTION RULES (the language's, never the engine's)
          insensitive: the files declaring that package or subprogram at column one,
          specs before bodies. Aspects, record extensions and generic formals are not
          context clauses. Predefined units are external.
+  fsharp `open A.B` (as written, or under an enclosing or earlier-opened namespace):
+         the files declaring `module A.B`. A namespace has no file (contract C7), so
+         it is not scored; `open type N.T` is the files declaring T in N. `#load`
+         paths from the script's directory. Comments and strings do not count.
+  scheme R7RS / R6RS `(import ...)` (through only / except / prefix / rename / for)
+         and Guile `use-modules` / `#:use-module` by library name: the files with that
+         `define-library`, `library` or `define-module`. `include`, `include-ci`,
+         `include-library-declarations`, `load` and a Racket `require` string, from the
+         file's directory. Quoted data, comments and other names are not scored.
+  embedded_python
+         the python rule.
+  sqlite `.read` / `.load` / `.import` at the left margin, `ATTACH 'file'` and
+         `load_extension('file')` naming a repo file: from the script's directory or
+         one above it (the shell resolves against its working directory, which the
+         corpus does not carry). Comments and string literals do not count.
 
 NOT HERE: COBOL. tree-sitter-cobol has no EXEC SQL / EXEC CICS rule, so its
   error recovery swallows the COPY statements after one (CBSA's ACCTCTRL: one
@@ -343,6 +358,10 @@ LANGS = (
     "makefile",
     "html",
     "ada",
+    "fsharp",
+    "scheme",
+    "embedded_python",
+    "sqlite",
 )
 
 # Gate tolerance, in percentage points, before --ci calls a drop a regression.
@@ -2847,6 +2866,297 @@ def ada_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+# fsharp: comments blanked in the first pass, strings too in the second (`#load` needs its strings).
+_FS_TOKEN = re.compile(
+    r"""(?P<s>"{3}.*?(?:"{3}|\Z)|@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])')|//[^\n]*|\(\*(?!\))""",
+    re.S,
+)
+_FS_NAME = r"(?:``[^`\n]+``|[A-Za-z_][\w']*)(?:\.(?:``[^`\n]+``|[A-Za-z_][\w']*))*"
+_FS_ACCESS = r"(?:(?:rec|internal|private|public)[ \t]+)*"
+_FS_ATTR = r"(?:\[<[^\n]*?>\][ \t]*)*"
+_FS_DECL = re.compile(
+    rf"^([ \t]*){_FS_ATTR}(namespace|module|type|and)[ \t]+{_FS_ATTR}{_FS_ACCESS}({_FS_NAME})([ \t]*=)?", re.M
+)
+_FS_OPEN = re.compile(rf"^[ \t]*open[ \t]+(type[ \t]+)?(?:global\.)?({_FS_NAME})", re.M)
+_FS_LOAD = re.compile(r"^[ \t]*#load[ \t]+((?:@?\"[^\"\n]*\"[ \t]*)+)", re.M)
+
+
+def _fs_mask(text: str, strings: bool) -> str:
+    """Comments (nested `(* *)` too) blanked, and string literals when `strings`; newlines kept."""
+    out, pos = [], 0
+    while m := _FS_TOKEN.search(text, pos):
+        start, end = m.span()
+        if m.group() == "(*":
+            depth = 1
+            for d in re.compile(r"\(\*|\*\)").finditer(text, end):
+                depth += 1 if d.group() == "(*" else -1
+                end = d.end()
+                if not depth:
+                    break
+            else:
+                end = len(text)
+        keep = m.group("s") is not None and not strings
+        chunk = text[start:end]
+        out += [text[pos:start], chunk if keep else re.sub(r"[^\n]", " ", chunk)]
+        pos = end
+    return "".join(out) + text[pos:]
+
+
+def _fs_declared(text: str) -> tuple[set[str], set[str], set[str]]:
+    """(modules, types, namespaces) one masked file declares, fully qualified; nesting is by indentation."""
+    modules: set[str] = set()
+    types: set[str] = set()
+    spaces: set[str] = set()
+    top = ""
+    stack: list[tuple[int, str]] = []
+    for m in _FS_DECL.finditer(text):
+        indent, kind, name, equals = len(m.group(1)), m.group(2), m.group(3).replace("`", ""), m.group(4)
+        if kind == "namespace":
+            top, stack = "" if name == "global" else name, []
+            spaces.add(top)
+            continue
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        outer = stack[-1][1] if stack else top
+        full = f"{outer}.{name}" if outer else name
+        if kind != "module":
+            types.add(full)
+        elif equals:
+            if text[m.end() :].split("\n", 1)[0].strip():
+                continue  # `module A = B.C` abbreviates a module, it declares none
+            modules.add(full)
+            stack.append((indent, full))
+        else:  # the file's own top-level module
+            modules.add(full)
+            top, stack = full, []
+    return modules, types, spaces
+
+
+def _fs_index(group: Group) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    if "fsharp" not in group._cache:
+        modules: dict[str, set[str]] = collections.defaultdict(set)
+        types: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files) if group.root is not None else []:
+            if not f.lower().endswith((".fs", ".fsi", ".fsx")):
+                continue
+            try:
+                found = _fs_declared(_fs_mask(read_source(group.root / f).text, True))
+            except OSError:
+                continue
+            for name in found[0]:
+                modules[name].add(f)
+            for name in found[1]:
+                types[name].add(f)
+        group._cache["fsharp"] = (modules, types)
+    return group._cache["fsharp"]
+
+
+def fsharp_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    modules, types = _fs_index(group)
+    text = decode_bytes(src)
+    code = _fs_mask(text, True)
+    enclosing = set()
+    for name in set().union(*_fs_declared(code)[::2]):  # its modules and namespaces
+        parts = name.split(".")
+        enclosing |= {".".join(parts[:i]) for i in range(1, len(parts) + 1)}
+    out = []
+    opened: list[str] = []
+    for m in _FS_OPEN.finditer(code):
+        name = m.group(2).replace("`", "")
+        index = types if m.group(1) else modules
+        found: set[str] = set()
+        for prefix in ["", *sorted(enclosing), *opened]:
+            found |= index.get(f"{prefix}.{name}" if prefix else name, set())
+        opened.append(name)
+        out.append(found - {rel})
+    loads = _fs_mask(text, False)
+    for m in _FS_LOAD.finditer(loads):
+        if code[m.start() : m.end()].lstrip().startswith("#load"):  # not a line of a multi-line string
+            for spec in re.findall(r'"([^"\n]*)"', m.group(1)):
+                out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec.replace("\\", "/"))) - {rel})
+    return out
+
+
+_SCM_TOKEN = re.compile(
+    r"""(?P<comment>;[^\n]*)|(?P<block>\#\|)|(?P<datum>\#;)|(?P<string>"(?:\\.|[^"\\])*"?)|(?P<char>\#\\(?:\w+|.))
+    |(?P<open>\#?[(\[])|(?P<close>[)\]])|(?P<quote>\#?['`]|,@?)|(?P<atom>[^\s()\[\]";'`,]+)""",
+    re.S | re.X,
+)
+_SCM_BLOCK = re.compile(r"\#\||\|\#")
+
+
+class _ScmString(str):
+    """A string literal, told apart from a symbol."""
+
+
+def _scm_read(text: str) -> list[Any]:
+    """The file's forms as nested lists, without recursion. Comments and `#;` data are dropped;
+    a quoted datum becomes ["quote", datum] and a vector is quoted data too."""
+    stack: list[list[Any]] = [[]]
+    wraps: list[list[str]] = [[]]  # per open list: the quote / `#;` prefixes waiting for their datum
+    pos = 0
+
+    def add(item: Any) -> None:
+        while wraps[-1]:
+            if wraps[-1].pop() == "#;":
+                return
+            item = ["quote", item]
+        stack[-1].append(item)
+
+    while m := _SCM_TOKEN.search(text, pos):
+        kind, token, pos = m.lastgroup, m.group(), m.end()
+        if kind == "block":
+            depth = 1
+            for d in _SCM_BLOCK.finditer(text, pos):
+                depth += 1 if d.group() == "#|" else -1
+                pos = d.end()
+                if not depth:
+                    break
+            else:
+                break
+        elif kind == "datum":
+            wraps[-1].append("#;")
+        elif kind == "quote":
+            wraps[-1].append("'")
+        elif kind == "open":
+            if token.startswith("#"):
+                wraps[-1].append("'")
+            stack.append([])
+            wraps.append([])
+        elif kind == "close":
+            if len(stack) > 1:
+                done = stack.pop()
+                wraps.pop()
+                add(done)
+        elif kind == "string":
+            add(_ScmString(token[1:].removesuffix('"')))
+        elif kind != "comment":
+            add(token)
+    while len(stack) > 1:  # an unclosed form keeps what it holds
+        done = stack.pop()
+        wraps.pop()
+        add(done)
+    return stack[0]
+
+
+def _scm_forms(forms: list[Any]) -> Iterable[list[Any]]:
+    """Every list outside quoted data, in source order."""
+    todo = list(reversed(forms))
+    while todo:
+        form = todo.pop()
+        if isinstance(form, list) and form and form[0] not in ("quote", "quasiquote"):
+            yield form
+            todo.extend(reversed(form))
+
+
+def _scm_name(form: Any) -> str:
+    """`(scheme base)` / `(srfi 1)` / `(rnrs (6))` -> its parts joined; "" when it is no library name."""
+    if not isinstance(form, list):
+        return ""
+    parts = [x for x in form if not isinstance(x, list)]
+    ok = parts and all(type(x) is str and not x.startswith(("#:", ":")) for x in parts)
+    return " ".join(parts) if ok else ""
+
+
+def _scm_declared(forms: list[Any]) -> Iterable[str]:
+    for form in _scm_forms(forms):
+        if form[0] in ("define-library", "library", "define-module") and len(form) > 1:
+            if name := _scm_name(form[1]):
+                yield name
+
+
+def _scm_libraries(group: Group) -> dict[str, set[str]]:
+    if "scheme" not in group._cache:
+        libs: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files) if group.root is not None else []:
+            if not f.lower().endswith((".scm", ".ss", ".rkt", ".sch", ".sld", ".sls", ".sps")):
+                continue
+            try:
+                forms = _scm_read(read_source(group.root / f).text)
+            except OSError:
+                continue
+            for name in _scm_declared(forms):
+                libs[name].add(f)
+        group._cache["scheme"] = libs
+    return group._cache["scheme"]
+
+
+def _scm_set_name(spec: Any) -> str:
+    """The library an R7RS / R6RS import set names, through its wrappers."""
+    while isinstance(spec, list) and len(spec) > 1 and spec[0] in ("only", "except", "prefix", "rename", "for"):
+        spec = spec[1]
+    if isinstance(spec, list) and len(spec) == 2 and spec[0] == "library":
+        spec = spec[1]
+    return _scm_name(spec)
+
+
+def _scm_module_name(spec: Any) -> str:
+    """A Guile module spec: `(a b)`, or `((a b) #:select (x))`."""
+    if isinstance(spec, list) and spec and isinstance(spec[0], list):
+        spec = spec[0]
+    return _scm_name(spec)
+
+
+def scheme_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    libs = _scm_libraries(group)
+    base = posixpath.dirname(rel)
+    names: list[str] = []
+    paths: list[str] = []
+    for form in _scm_forms(_scm_read(decode_bytes(src))):
+        head, args = form[0], form[1:]
+        if head == "import":
+            names += [_scm_set_name(a) for a in args]
+        elif head == "use-modules":
+            names += [_scm_module_name(a) for a in args]
+        elif head == "define-module":
+            names += [_scm_module_name(b) for a, b in zip(args, args[1:], strict=False) if a == "#:use-module"]
+        elif head in ("include", "include-ci", "include-library-declarations", "load"):
+            paths += [a for a in args if isinstance(a, _ScmString)]
+        elif head == "require":
+            todo = list(args)
+            while todo:
+                a = todo.pop(0)
+                if isinstance(a, _ScmString):
+                    paths.append(a)
+                elif isinstance(a, list) and a and a[0] not in ("quote", "planet", "lib"):
+                    todo += a[1:]
+    out = [libs.get(n, set()) - {rel} for n in names if n]
+    out += [group.exact(posixpath.join(base, p)) - {rel} for p in paths]
+    return out
+
+
+# sqlite: comments blanked, strings kept (a file name is one). A dot-command line is the shell's, not SQL,
+# so `--csv` there is an option and not a comment.
+_SQL_TOKEN = re.compile(r"""^\.[^\n]*|'(?:[^']|'')*'|"[^"\n]*"|(?P<comment>--[^\n]*|/\*.*?(?:\*/|\Z))""", re.S | re.M)
+_SQL_DOT = re.compile(r"""^\.(?:read|load|import)((?:[ \t]+--?\w+)*)[ \t]+("[^"\n]*"|'[^'\n]*'|[^\s'"|][^\s]*)""", re.M)
+_SQL_CALL = re.compile(r"""\b(?:ATTACH\s+(?:DATABASE\s+)?|load_extension\s*\(\s*)('[^'\n]*'|"[^"\n]*")""", re.I)
+
+
+def sqlite_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    code = _SQL_TOKEN.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group()) if m.group("comment") else m.group(), decode_bytes(src)
+    )
+    literals = [m.span() for m in _SQL_TOKEN.finditer(code)]
+
+    def inside(at: int) -> bool:
+        return any(a < at < b for a, b in literals)
+
+    specs = [m.group(2) for m in _SQL_DOT.finditer(code) if not inside(m.start())]
+    specs += [m.group(1) for m in _SQL_CALL.finditer(code) if not inside(m.start())]
+    out = []
+    for spec in specs:
+        spec = spec.strip("'\"").replace("\\", "/")
+        found: set[str] = set()
+        directory = posixpath.dirname(rel)
+        while spec and not spec.startswith("/"):
+            found = group.exact(posixpath.join(directory, spec))
+            if found or not directory:
+                break
+            directory = posixpath.dirname(directory)
+        out.append(found - {rel})
+    return out
+
+
 EXTRACTORS: dict[str, Callable[[bytes, str, Group], list[set[str]]]] = {
     "python": python_imports,
     "go": go_imports,
@@ -2887,6 +3197,10 @@ EXTRACTORS: dict[str, Callable[[bytes, str, Group], list[set[str]]]] = {
     "makefile": makefile_imports,
     "html": html_imports,
     "ada": ada_imports,
+    "fsharp": fsharp_imports,
+    "scheme": scheme_imports,
+    "embedded_python": python_imports,
+    "sqlite": sqlite_imports,
 }
 
 
@@ -2967,7 +3281,7 @@ def _token_tail(token: str) -> str:
 
 _SOURCE_SUFFIXES = frozenset(
     "py pyi js mjs cjs jsx ts tsx mts cts h hh hpp hxx c cc cpp cxx m mm rb rs go php lua pl pm "
-    "dart kt kts scala hs sh bash sol zig java json cr css scss less sass mk ads adb ada html".split()
+    "dart kt kts scala hs sh bash sol zig java json cr css scss less sass mk ads adb ada html fsx scm sld rkt".split()
 )
 
 

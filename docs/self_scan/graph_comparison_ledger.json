@@ -7304,6 +7304,130 @@
       "symbol_type": "import",
       "verdict": null
     },
+    "embedded_python/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "embedded_python",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/event.py",
+          "name": "micropython-async/v3/asyncio_alt/event.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/funcs.py",
+          "name": "micropython-async/v3/asyncio_alt/funcs.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/lock.py",
+          "name": "micropython-async/v3/asyncio_alt/lock.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/stream.py",
+          "name": "micropython-async/v3/asyncio_alt/stream.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/task.py",
+          "name": "micropython-async/v3/asyncio_alt/task.py -> v3/asyncio_alt/core.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "embedded_python/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "embedded_python",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/event.py",
+          "name": "micropython-async/v3/asyncio_alt/event.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/funcs.py",
+          "name": "micropython-async/v3/asyncio_alt/funcs.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/lock.py",
+          "name": "micropython-async/v3/asyncio_alt/lock.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/stream.py",
+          "name": "micropython-async/v3/asyncio_alt/stream.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "micropython-async/v3/asyncio_alt/task.py",
+          "name": "micropython-async/v3/asyncio_alt/task.py -> v3/asyncio_alt/__init__.py",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "target-not-imported",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "erlang/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -8923,6 +9047,128 @@
       "still_reproduces": true,
       "symbol_type": "import",
       "verdict": "submodule(parent_unused) child_unused is a real dependency on the parent module's file; the harness reads only use statements. The engine edge is right."
+    },
+    "fsharp/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "Argu/tests/Argu.Tests/SeparatorAttributeTests.fs",
+          "name": "Argu/tests/Argu.Tests/SeparatorAttributeTests.fs -> tests/Argu.Tests/Tests.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "fsharp/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "Argu/samples/Argu.Samples.Introspect/Program.fs",
+          "name": "Argu/samples/Argu.Samples.Introspect/Program.fs -> samples/Argu.Samples.Introspect/Arguments.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "fsharp/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 13,
+      "last_seen_examples": [
+        {
+          "file_path": "Argu/benchmarks/Argu.Benchmarks/Benchmarks.fs",
+          "name": "Argu/benchmarks/Argu.Benchmarks/Benchmarks.fs -> src/Argu/Attributes.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/EndpointRoutingApp/Program.fs",
+          "name": "Giraffe/samples/EndpointRoutingApp/Program.fs -> src/Giraffe/EndpointRouting.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/GlobalRateLimiting/Program.fs",
+          "name": "Giraffe/samples/GlobalRateLimiting/Program.fs -> src/Giraffe/EndpointRouting.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/NewtonsoftJson/Program.fs",
+          "name": "Giraffe/samples/NewtonsoftJson/Program.fs -> src/Giraffe/EndpointRouting.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Giraffe/samples/NewtonsoftJson/Program.fs",
+          "name": "Giraffe/samples/NewtonsoftJson/Program.fs -> src/Giraffe/Json.fs",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-sees-no-import-in-file",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
     },
     "go/call/call_expression/func_literal+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25352,6 +25598,254 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. scheme/racket/cpnanopass.ss `extract-trace-code` (lines 8280-8301) is attributed callees such as np-allocate-registers, conflict-bit-set? and handle-effect-inline, which first appear at lines 8622-9898, 300 to 1600 lines after the define closes; its real body calls only let-values, record-case, asm-fixup-opnd, map, fx+, asm-size and the like. The engine's function span runs past the closing paren of a nested define inside a module/define-pass body, so every call after it is attributed to the wrong owner. Engine defect (scheme function end); no credit."
     },
+    "scheme/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 1272,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/chibi/time.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/scheme/cxr.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/srfi/39.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/ray.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/ray.scm -> lib/scheme/file.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/ray.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/ray.scm -> lib/scheme/inexact.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "scheme/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 158,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/ast.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/doc.scm",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/filesystem.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/highlight.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/doc.sld",
+          "name": "chibi-scheme/lib/chibi/doc.sld -> lib/chibi/io.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-none-in-file",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "scheme/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 281,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/chibi/ast.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/ray.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/ray.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/examples/echo-server-inet6.scm",
+          "name": "chibi-scheme/examples/echo-server-inet6.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/examples/echo-server-udp.scm",
+          "name": "chibi-scheme/examples/echo-server-udp.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/examples/echo-server.scm",
+          "name": "chibi-scheme/examples/echo-server.scm -> lib/scheme/base.sld",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
+    "scheme/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T09:12:03Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-02T09:12:03Z",
+      "last_seen_count": 95,
+      "last_seen_examples": [
+        {
+          "file_path": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm",
+          "name": "chibi-scheme/benchmarks/gabriel/chibi-prelude.scm -> lib/chibi/base64.sld (+21)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/build-lib/chibi/char-set/compute.sld",
+          "name": "chibi-scheme/build-lib/chibi/char-set/compute.sld -> lib/chibi/char-set.sld (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/build-lib/chibi/char-set/width.sld",
+          "name": "chibi-scheme/build-lib/chibi/char-set/width.sld -> lib/chibi/char-set.sld (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/binary-record.sld",
+          "name": "chibi-scheme/lib/chibi/binary-record.sld -> lib/chibi/base64.sld (+20)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "chibi-scheme/lib/chibi/binary-record.sld",
+          "name": "chibi-scheme/lib/chibi/binary-record.sld -> lib/chibi/base64.sld (+20)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-names-several-files",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": null
+    },
     "shell/call/command/command_name/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -30182,6 +30676,14 @@
         "fp:outside-ts-function": 39,
         "fp:ts-parse-error": 3
       },
+      "crystal": {
+        "fn:bare-name-call": 103,
+        "fn:engine-attributes-to-another-function": 11,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 73,
+        "fp:outside-ts-function": 38,
+        "fp:ts-parse-error": 12
+      },
       "csharp": {
         "fn:bare-name-call": 1,
         "fn:bare-name-call+generic": 2,
@@ -30194,11 +30696,25 @@
         "fp:not-a-call-in-ts": 29,
         "fp:outside-ts-function": 13
       },
+      "embedded_python": {
+        "fn:bare-name-call": 3,
+        "fn:engine-attributes-to-another-function": 1,
+        "fn:receiver-qualified-call": 6
+      },
       "fortran": {
         "fn:bare-name-call": 7,
         "fn:engine-attributes-to-another-function": 109,
         "fp:not-a-call-in-ts": 154,
         "fp:outside-ts-function": 2
+      },
+      "fsharp": {
+        "fn:?": 38,
+        "fn:engine-attributes-to-another-function": 20,
+        "fn:no-callee-field": 255,
+        "fn:no-callee-field+generic": 17,
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 23,
+        "fp:outside-ts-function": 37
       },
       "go": {
         "fn:engine-attributes-to-another-function": 2,
@@ -30350,28 +30866,6 @@
         "fp:not-a-call-in-ts": 15,
         "fp:outside-ts-function": 2,
         "fp:ts-parse-error": 309
-      },
-      "crystal": {
-        "fn:bare-name-call": 103,
-        "fp:not-a-call-in-ts": 73,
-        "fp:outside-ts-function": 38,
-        "fp:ts-parse-error": 12,
-        "fn:engine-attributes-to-another-function": 11,
-        "fp:nested-named-function": 1
-      },
-      "fsharp": {
-        "fn:no-callee-field": 255,
-        "fn:?": 38,
-        "fp:outside-ts-function": 37,
-        "fp:not-a-call-in-ts": 23,
-        "fn:engine-attributes-to-another-function": 20,
-        "fn:no-callee-field+generic": 17,
-        "fp:nested-named-function": 4
-      },
-      "embedded_python": {
-        "fn:receiver-qualified-call": 6,
-        "fn:bare-name-call": 3,
-        "fn:engine-attributes-to-another-function": 1
       }
     },
     "import": {
@@ -30404,6 +30898,10 @@
         "fp:target-not-imported/bare-name": 4,
         "fp:truth-sees-no-import-in-file/bare-name": 2
       },
+      "embedded_python": {
+        "fn:capture-missed/no-token": 5,
+        "fp:target-not-imported/no-token": 5
+      },
       "erlang": {},
       "fortran": {
         "fn:capture-missed/no-token": 2,
@@ -30412,6 +30910,12 @@
         "fp:target-not-imported/bare-name": 20,
         "fp:truth-sees-no-import-in-file/bare-name": 10,
         "fp:truth-sees-no-import-in-file/no-token": 2
+      },
+      "fsharp": {
+        "fn:capture-missed/no-token": 1,
+        "fn:token-unresolved/dotted-module": 1,
+        "fp:truth-sees-no-import-in-file/dotted-module": 12,
+        "fp:truth-sees-no-import-in-file/no-token": 1
       },
       "go": {},
       "groovy": {
@@ -30480,10 +30984,18 @@
       "scala": {
         "fn:truth-names-several-files/no-token": 9
       },
+      "scheme": {
+        "fn:capture-missed/no-token": 1272,
+        "fn:capture-none-in-file/no-token": 158,
+        "fn:token-unresolved/bare-name": 281,
+        "fn:truth-names-several-files/bare-name": 46,
+        "fn:truth-names-several-files/no-token": 49
+      },
       "shell": {},
       "solidity": {
         "fn:token-unresolved/path-with-dirs": 2
       },
+      "sqlite": {},
       "swift": {
         "fn:capture-missed/no-token": 6
       },

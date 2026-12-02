@@ -18,13 +18,9 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
 if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
-_TOOLS_DIR = str(Path(__file__).resolve().parents[2] / "tools")
-if _TOOLS_DIR not in sys.path:
-    sys.path.insert(0, _TOOLS_DIR)
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
 from _timing import assert_cpu_below  # noqa: E402
-from family_planted_runner import run_snippet  # noqa: E402
 
 # ==============================================================================
 # PYTHON: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #606)
@@ -1287,7 +1283,15 @@ def test_python_events_ignores_non_construction_9602(src):
     ],
 )
 def test_python_events_import_bound_broker_client_9602(src, n):
-    assert run_snippet("python", "events", src) == n
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "python")
+    res = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=src
+    )
+    assert res["equations"].get("events", 0) == n
 
 
 def test_python_events_broker_client_redos_9602():

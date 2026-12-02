@@ -50,7 +50,11 @@ _JS_SIMPLE_CASES = [
     ("generics", "/** @template T */", "/* template T */"),
     ("comprehensions", "arr.map(x => x * 2);", "arr.length;"),
     ("scientific", "const cv = require('opencv');", "const cv = 1;"),
-    ("reflection_metaprogramming", "Object.defineProperty(target, k, d);", "Object.assign(target, source);"),  # Q13: assign is a copy
+    (
+        "reflection_metaprogramming",
+        "Object.defineProperty(target, k, d);",
+        "Object.assign(target, source);",
+    ),  # Q13: assign is a copy
     ("ownership", "// @author Jane Doe", "// authorized by Jane Doe"),
     ("planned_debt", "// TODO: refactor this", "// TODONE"),
     ("fragile_debt", "// HACK: temporary workaround", "// HACKATHON"),

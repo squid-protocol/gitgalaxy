@@ -686,6 +686,25 @@ class _MutantWorker:
                 dest.unlink(missing_ok=True)
 
 
+def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, Any] | None = None) -> dict[str, bytes]:
+    """#8599: what the baseline's COBOL run in `work` left, as `equivalence.run_cobol` returned it, read instead of run
+    again (a cobc compile and a container per run: the main one and every fault's). A re-run also overwrote the
+    baseline's `run.sh`, so a `--reuse` proof of a mutant no longer matched the step and ran the COBOL afresh. For the
+    cases `_DirectContext` takes (batch, no Db2 or IMS); `test_l5_speedups.py` pins it equal to `run_cobol`."""
+    outs = {dd: (work / f"{dd}.out").read_bytes() for dd, spec in case["datasets"].items()
+            if spec.get("compare") and (work / f"{dd}.out").is_file()}  # fmt: skip
+    outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""
+    abend = work / "ABEND"
+    if abend.is_file():
+        outs["ABEND"] = abend.read_bytes().strip()
+    else:
+        outs["RETURN-CODE"] = (work / "RETURN-CODE").read_text(encoding="ascii").strip().encode()
+    if fault is not None:
+        fired = work / "FAULTS"
+        outs["FAULTS"] = fired.read_bytes() if fired.is_file() else b""
+    return outs
+
+
 class _DirectContext:
     """In-process Batch / CICS runner backed by persistent `--mutant-session` JVMs (fast+one-jvm non-Db2/non-IMS)."""
 
@@ -802,7 +821,7 @@ class _DirectContext:
         inputs = baseline_work / "cobol"
         if not inputs.is_dir():
             return None
-        cobol = eq.run_cobol(case, corpus, inputs)
+        cobol = baseline_cobol_outputs(case, inputs)
         faults = eq.selected_faults(case, "all")
         cobol_faults: dict[str, dict[str, bytes]] = {}
         fault_props: dict[str, str] = {}
@@ -813,7 +832,7 @@ class _DirectContext:
             f_cobol = baseline_work / "faults" / f["name"] / "cobol"
             if not f_cobol.is_dir():
                 return None
-            cobol_faults[f["name"]] = eq.run_cobol(case, corpus, f_cobol, f)
+            cobol_faults[f["name"]] = baseline_cobol_outputs(case, f_cobol, f)
             fdir = stage / f["name"]
             fdir.mkdir(parents=True, exist_ok=True)
             (fdir / "fault.plan").write_text(eq.fault_plan(f), encoding="ascii")

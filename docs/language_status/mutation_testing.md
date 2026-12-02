@@ -230,6 +230,22 @@ report, or inputs that cannot be read prove it again; a refuted baseline is neve
 baseline is the one a fresh proof of the same inputs would make. Not shared *between* cases: each case has its own port
 and report, so the sharing is across runs of one case, not across a batch's cases.
 
+**The batch in-process runner reads the baseline's COBOL outputs (2026-12-02, #8599).** `_DirectContext.build` ran the
+baseline's COBOL again, once for the main run and once for every fault run, each a container with its own cobc and gcc
+compile, although the baseline had just left those outputs in its work directory. It now reads them
+(`baseline_cobol_outputs`, pinned equal to `equivalence.run_cobol`'s return), as the CICS branch already did. It also no
+longer overwrites the baseline's `run.sh` files. Measured on the smallest batch case, carddemo-readxref (6 fault runs),
+`--files 'service/*.java' --sample 20 --seed 1 --jobs 2`, fast+one-jvm, load about 1, one run each (n=1):
+
+| code | warm-up | whole run |
+|---|---|---|
+| before | 17.6 s | 144 s |
+| after | 8.5 s | 132 s |
+
+`mutation.py compare`: 20 judged by both, 20 agree. Only the warm-up change is attributable to this; the whole-run
+totals include the baseline proof and one run each says little about their noise. Cases with more or fewer fault runs
+were not measured. The "warm-up" figures in the per-phase tables below predate this change for batch cases.
+
 **`survivor_attack.py try` proves a CICS attack through the facades too (#8599).** It ran every proof with `--no-facades`
 while `live_methods` counts `handleLink` / `lastLinkBytes` as live, so an attack on a facade-only survivor could report
 `survived` where the facade side kills it. `attack_flags` now drops `--no-facades` for a CICS case (batch and the other

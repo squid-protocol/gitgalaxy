@@ -2766,7 +2766,7 @@ def _resolve_call_return_name(
     """Resolve a call expression (`CodeBlock.of()`, `x.asTypeName()`) to its declared return class leaf name."""
     if not expr:
         return None
-    if expr.startswith("@"):
+    if lang == "cpp" and expr.startswith("@"):
         # #9328: `auto buf = memory_buffer();` is typed only as the repo class it constructs, unless a function
         # shares the name; a factory's return type is not read (a std one would rule out a class it converts to)
         name = expr[1:-2]

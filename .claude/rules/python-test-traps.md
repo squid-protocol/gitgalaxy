@@ -34,6 +34,9 @@ paths:
   `has_table` / `has_column` injected (#5410).
 * **`test_java_matrix_gate.py` needs `tests/tools` on `PYTHONPATH`** when run alone (#5382). Raising the Python
   floor drops the old CI matrix legs in the same PR (#5370).
+* **A test under `tests/extraction/` must not import a module from `tests/tools`, `tests/cobol_mainframe` or
+  `tests/equivalence`** (e.g. `family_planted_runner`): `test_sweep_plan.py::test_the_sweeps_import_no_non_input_module`
+  fails. Run the pipeline inline (#9903).
 * **`python -I` drops PYTHONPATH:** a privately installed pack (`pip --target` + `PYTHONPATH`) is silently ignored under it (#8938).
 * **Never build JSON by string interpolation in tests when a value is a filesystem path:** use `json.dumps` (Windows
   backslashes) (#5549).

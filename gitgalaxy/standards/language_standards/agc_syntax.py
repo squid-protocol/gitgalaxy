@@ -202,13 +202,26 @@ def scan_control_flow(text: str, addresses: list[str] | None = None) -> tuple[li
     Calls: `TC X` (#9968: the whole label token; registers and offsets skipped), interpretive `CALL`/`STCALL`/
     `RTB`/`CALRB` with their target on a following operand line (#9969), and the address constant after a dispatch
     helper (#9970). Transfers: `TCF`/`BZF`/`BZMF X` and interpretive branches (`GOTO`, `BPL`, `BON` ...).
+
+    `addresses` collects the labels an SSP stores as addresses, except a return point (owner ruling 2026-12-02): an
+    address that is the next label below the store is where the code comes back to (`SSP QPRET / ALOADED`, then
+    the jump away, then `ALOADED`), a local label of the routine, not an entry.
     """
     calls: list[str] = []
+    lines = text.splitlines()
+    next_label: list[str | None] = [None] * len(lines)
+    if addresses is not None:
+        following: str | None = None
+        for i in range(len(lines) - 1, -1, -1):
+            next_label[i] = following
+            label = _fields(lines[i])[0]
+            if label is not None and not _NUMBER.match(label):
+                following = label
     transfers: list[str] = []
     pending: list[str] = []  # operand kinds still owed by the last interpretive line
     after_helper = False
     loaded = ""  # the constant the last `DCA X` loaded: `DXCH Z` then jumps to the address it holds
-    for line in text.splitlines():
+    for index, line in enumerate(lines):
         _label, tokens = _fields(line)
         if not tokens:
             continue
@@ -243,7 +256,7 @@ def scan_control_flow(text: str, addresses: list[str] | None = None) -> tuple[li
                     calls.append(tokens[0])
                 elif kind == "transfer":
                     transfers.append(tokens[0])
-                elif kind == "address" and addresses is not None:
+                elif kind == "address" and addresses is not None and next_label[index] != tokens[0]:
                     addresses.append(tokens[0])
             continue
         pending = []
@@ -479,3 +492,47 @@ def select_program(source_dir: str | None, text: str = "") -> None:
     global _ACTIVE_CONSTANTS
     table = _PROGRAM_CONSTANTS.get(source_dir) if source_dir is not None else None
     _ACTIVE_CONSTANTS = table if table is not None else program_constants([text])
+
+
+# --- code no routine owns (owner ruling 2026-12-02: a synthetic per-file unit) ----------------------------------------
+# The interrupt vectors (INTERRUPT_LEAD_INS: unlabelled words at the fixed vector addresses, each `TCF` to its
+# handler), the ignition tables run through `INDEX WHICH` (BURN_BABY_BURN P12TABLE/P40TABLE, led by a data word) and
+# the word before a table label (`NEWPHASE -1`) are instructions inside no routine. Their jumps would be lost, so each
+# stretch of them becomes a unit of its own.
+
+
+def unowned_code(code: str, owned: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """`(start, end)` offsets into `code` of each stretch of instructions outside every `owned` span.
+
+    A stretch runs from its first instruction to its last; a column-1 label or an owned span ends it, data words and
+    blank lines inside it do not. A stretch of data alone is none.
+    """
+    spans = sorted(owned)
+    stretches: list[tuple[int, int]] = []
+    first = last = -1
+    pos = 0
+    span_i = 0
+
+    def close() -> None:
+        nonlocal first, last
+        if first >= 0:
+            stretches.append((first, last))
+        first = last = -1
+
+    for line in code.splitlines(keepends=True):
+        start = pos
+        pos += len(line)
+        while span_i < len(spans) and spans[span_i][1] <= start:
+            span_i += 1
+        if span_i < len(spans) and spans[span_i][0] <= start:
+            close()
+            continue
+        label, tokens = _fields(line)
+        if label is not None and not _NUMBER.match(label):
+            close()
+        if tokens and _base(tokens[0]) in ROUTINE_OPCODES and _base(tokens[0]) not in DATA_PSEUDO_OPS:
+            if first < 0:
+                first = start
+            last = start + len(line.rstrip("\r\n"))
+    close()
+    return stretches

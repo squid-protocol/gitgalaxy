@@ -1014,6 +1014,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     from gitgalaxy.standards.language_standards.agc_syntax import program_dir, select_program
 
                     opt_detector.agc_source_dir = program_dir(rel_path)
+                    # names the synthetic unit of code no routine owns (`<INTERRUPT_LEAD_INS>`)
+                    opt_detector.agc_file_stem = rel_path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
                     select_program(opt_detector.agc_source_dir, content_buffer)
 
                 # --- INJECTED DEBUG TRACE ---

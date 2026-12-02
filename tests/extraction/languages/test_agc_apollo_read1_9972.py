@@ -302,7 +302,8 @@ def test_an_address_stored_by_ssp_is_an_entry():
     # Comanche REENTRY_CONTROL :111-115: phase addresses stored for `GOTO GOTOADDR`
     texts = [
         "\t\tSSP\tSSP\n\t\t\tGOTOADDR\n\t\t\tINITROLL\n\t\t\tPOSEXIT\n\t\t\tSCALEPOP\n"
-        "INITROLL\tDLOAD\tX\nSCALEPOP\tDLOAD\tY\n"
+        # the label below the stores is STARTEN1; INITROLL is 284 lines on (a return point would come next)
+        "STARTEN1\tTC\tQ\nINITROLL\tDLOAD\tX\nSCALEPOP\tDLOAD\tY\n"
     ]
     assert {"INITROLL", "SCALEPOP"} <= agc_syntax.program_entries(texts)
     assert "GOTOADDR" not in agc_syntax.program_entries(texts)
@@ -375,3 +376,40 @@ def test_an_apostrophe_pair_across_code_and_comment_is_not_a_string():
     # Luminary LUNAR_LANDING_GUIDANCE_EQUATIONS :1164-1165: `TCF COUNT'EM  # Y: COUNT 'EM, ...`; AGC has no strings
     code = "REDESMON\tEXTEND\n\t\tCCS\tL\n\t\tTCF\tCOUNT'EM\t#\tY: \tCOUNT 'EM, RESET RUPT\n\t\tTCF\tPREMON1\n"
     assert _units(code)["REDESMON"]["transfers_to"] == ["COUNT'EM", "PREMON1"]
+
+
+# --- owner ruling 2026-12-02: code no routine owns is a synthetic per-file unit ---------------------------------------
+
+
+def test_interrupt_vectors_are_a_synthetic_unit_named_after_the_file():
+    # Comanche INTERRUPT_LEAD_INS :36-49: unlabelled words at the vector addresses, then the BBCON data
+    code = (
+        "\t\tSETLOC\t4000\n\n\t\tINHINT\n\t\tCAF\tGOBB\n\t\tXCH\tBBANK\n\t\tTCF\tGOPROG\n\n"
+        "\t\tDXCH\tARUPT\n\t\tCS\tTIME5\n\t\tAD\t.5SEC\n\t\tTCF\tT5RUPT\n\nGOBB\t\tBBCON\tGOPROG\n"
+    )
+    detector = StructuralExtractor("agc_assembly", LANGUAGE_DEFINITIONS)
+    detector.agc_file_stem = "INTERRUPT_LEAD_INS"
+    (unit,) = detector.splice(code, "")["functions"]
+    assert unit["name"] == "<INTERRUPT_LEAD_INS>"
+    assert (unit["start_line"], unit["loc"]) == (3, 9)
+    assert unit["transfers_to"] == ["GOPROG", "T5RUPT"]
+
+
+def test_each_unowned_stretch_is_its_own_unit_and_data_alone_is_none():
+    # Luminary BURN_BABY_BURN :74-86: a table led by a data word, entered through `INDEX WHICH`
+    code = (
+        "BURNBABY\tTC\tQ\n\nP12TABLE\tVN\t0674\n\t\tTCF\tULLGNOT\n\t\tDEC\t0\n\t\tTCF\tP12IGN\n"
+        "P40TABLE\tVN\t0640\n\t\tTCF\tGOPOST\n\nDATAONLY\tDEC\t5\n\t\tOCT\t3\n"
+    )
+    owned = [(0, code.index("\n"))]
+    stretches = agc_syntax.unowned_code(code, owned)
+    assert [code[s:e] for s, e in stretches] == ["\t\tTCF\tULLGNOT\n\t\tDEC\t0\n\t\tTCF\tP12IGN", "\t\tTCF\tGOPOST"]
+
+
+def test_a_return_point_stored_by_ssp_is_not_an_entry():
+    # Comanche INTEGRATION_INITIALIZATION :602-613: `SSP QPRET / ALOADED`, jump away, come back at ALOADED
+    text = "INTEGRV2\tSSP\n\t\t\tQPRET\n\t\t\tALOADED\n\t\tGOTO\n\t\t\tPTOACSM\nALOADED\t\tDLOAD\n\t\t\tTDEC1\n"
+    assert "ALOADED" not in agc_syntax.program_entries([text])
+    # ... while a phase address stored above other labels still is (REENTRY_CONTROL `SSP GOTOADDR / INITROLL`)
+    text = "STARTEN\tSSP\n\t\t\tGOTOADDR\n\t\t\tINITROLL\nOTHER\t\tTC\tQ\nINITROLL\tDLOAD\n\t\t\tX\n"
+    assert "INITROLL" in agc_syntax.program_entries([text])

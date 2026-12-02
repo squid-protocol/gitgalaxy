@@ -88,6 +88,7 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
+from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, WIDE_HYPHENS
 from gitgalaxy.standards.string_evidence import LITERAL_SHIELD_LANGS, default_scope_filter
 
@@ -7779,6 +7780,11 @@ class StructuralExtractor:
                     ) or family in ("column_sensitive"):
                         mode_name = "Mode_A_Labels"
                         sats, impact = self._slice_by_labels(code, rules, offset, spatial_map)
+                        if lang_id == "agc_assembly":
+                            # owner ruling 2026-12-02: code no routine owns is a synthetic per-file unit
+                            lead_ins, lead_impact = self._agc_unowned_units(code, sats, rules, offset, spatial_map)
+                            sats.extend(lead_ins)
+                            impact += lead_impact
                         if lang_id == "cobol":
                             # #4302/#7170: the main line is a unit and adds its own impact.
                             entry, entry_impact = self._cobol_procedure_entry_units(
@@ -11019,6 +11025,42 @@ class StructuralExtractor:
         sat["references_to"] = []
         sat["references_qualifiers"] = {}
         return sat
+
+    def _agc_unowned_units(
+        self,
+        code: str,
+        satellites: list[FunctionNode],
+        rules: dict[str, Any],
+        offset: int,
+        spatial_map: dict[str, list[int]] | None = None,
+    ) -> tuple[list[FunctionNode], float]:
+        """AGC instructions inside no routine (owner ruling 2026-12-02), one synthetic unit per stretch.
+
+        The interrupt vectors, the ignition tables run through `INDEX WHICH`, a table's word before its label: their
+        jumps (`TCF T4RUPT`) would otherwise reach no unit. The unit is named `<FILE>` after the file's stem, or
+        `<FILE>:LINE` when the file has more than one stretch; `<` and `>` are no label characters, so the name never
+        meets a real label.
+        """
+        owned = [
+            (int(s["start_idx"]), int(s["end_idx"]))
+            for s in satellites
+            if isinstance(s.get("start_idx"), int) and isinstance(s.get("end_idx"), int)
+        ]
+        stretches = agc_unowned_code(code, owned)
+        stem = getattr(self, "agc_file_stem", None) or "file"
+        units: list[FunctionNode] = []
+        impact = 0.0
+        for start, end in stretches:
+            block = code[start:end]
+            start_line = offset + code.count("\n", 0, start) + 1
+            loc = block.count("\n") + 1
+            name = f"<{stem}>" if len(stretches) == 1 else f"<{stem}>:{start_line}"
+            sat, mag = self._calculate_block_metrics(
+                name, block, loc, start_line, start_line + loc - 1, rules, start, end, spatial_map
+            )
+            units.append(sat)
+            impact += mag
+        return units, impact
 
     def _cobol_procedure_entry_units(
         self,

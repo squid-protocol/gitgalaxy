@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 5,
+      "javascript/jquery/ajax.js": 1,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 1,
       "javascript/jquery/css.js": 0,
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 2,
       "javascript/react/ReactFiberBeginWork.js": 13,
       "javascript/react/ReactFiberWorkLoop.js": 12,
-      "javascript/react/ReactFlightServer.js": 40,
+      "javascript/react/ReactFlightServer.js": 33,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 11
     },

@@ -32801,13 +32801,13 @@
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": {
-        "createWorker@92": 1.818,
-        "onerror@139": -1.119,
-        "onmessage@114": 1.166,
-        "onmessage@144": -0.793,
-        "onmessage@78": -0.466,
-        "sendError@59": -0.14,
-        "start@70": -0.466
+        "createWorker@92": 1.857,
+        "onerror@139": -1.28,
+        "onmessage@114": 0.96,
+        "onmessage@144": -0.832,
+        "onmessage@78": -0.384,
+        "sendError@59": 0.064,
+        "start@70": -0.384
       }
     },
     "java/flutter_android_editing_tests": {

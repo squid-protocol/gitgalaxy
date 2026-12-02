@@ -35,6 +35,17 @@ is visible. Every baseline row with a disagreement now carries `families` (the l
 backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
 that has none, so a new language's row needs a `--regenerate` before it is gated.
 
+**Level-2 shape families (#3641 step 1).** `call_graph_resolution.py` gates its families the same way, per language
+and lane. `fp:` is a confident link the reference judges wrong or external (`family_fp`), `fn:` a reference edge no
+confident link reaches (`family_fn`). A family is how the call is written (`bare-name-call`,
+`receiver-qualified-call`, `self-receiver-call`, `scoped-call`, `chained-call`, `constructor-call`, `spread-call`,
+`template-call`, `other-call-shape`), never the callee's name, or why there is no shape to read:
+`wrong-overload`, `caller-not-extracted`, `not-extracted` (Level 1's miss), `callee-not-written` (no line spells the
+call). The site is the reference's own call line where it reports one, else the caller's first call of that name.
+`callgraph_triage.py <lang> --split` goes one level deeper into a single bucket.
+PHP's committed row has no families yet (its gate is local only), so its family gate is skipped until a `--regenerate`
+on a machine with PHP.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 

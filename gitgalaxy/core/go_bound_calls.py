@@ -624,7 +624,7 @@ def _typed_hits(ctx: _Context, safe: str, out: dict[str, list[tuple[int, int]]])
             continue
         mentions = ctx.mention.search(seg) is not None
         bound = dict(globals_)
-        if seg.startswith("func") and mentions:
+        if mentions and not seg.startswith("var"):  # a function (or the text before the first declaration): its own scope
             bound.update(_declared(ctx, seg))
         if bound:
             name_re = re.compile(r"(?<![\w.])(" + "|".join(map(re.escape, bound)) + r")(?=[ \t]*\.)")

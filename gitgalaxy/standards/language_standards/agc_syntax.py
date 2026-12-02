@@ -191,6 +191,7 @@ def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
     transfers: list[str] = []
     pending: list[str] = []  # operand kinds still owed by the last interpretive line
     after_helper = False
+    loaded = ""  # the constant the last `DCA X` loaded: `DXCH Z` then jumps to the address it holds
     for line in text.splitlines():
         _label, tokens = _fields(line)
         if not tokens:
@@ -227,6 +228,11 @@ def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
         # `INCR,2` (index suffix) is the interpretive INCR; a bare `INCR` is the machine's.
         if op in BASIC_OPCODES and "," not in tokens[0]:
             target = tokens[1] if len(tokens) > 1 else ""
+            if op == "DXCH" and target == "Z" and loaded in _ACTIVE_CONSTANTS:
+                # `DCA LODNNLOC` / `DXCH Z` with `LODNNLOC 2CADR LODNNTAB`: a bank-switching call of LODNNTAB
+                calls.append(_ACTIVE_CONSTANTS[loaded])
+            if op != "EXTEND":
+                loaded = target if op == "DCA" else ""
             if not is_name(target):
                 continue
             if op in ("TC", "TCR"):
@@ -393,3 +399,38 @@ def _table_targets(lines: list[tuple[str | None, list[str]]], indexed: set[str])
         if len(run) >= 2:
             targets.update(run)
     return targets
+
+
+# --- calls through a two-word address constant (`DCA X` / `DXCH Z`) -------------------------------------------------
+# `X 2CADR Y` holds Y's full address; loading it into A,L and exchanging into Z (the program counter) jumps to Y with
+# the return address left in L, the pinball noun-table and scale-factor readers' calling sequence. The constants live
+# anywhere in the program, so galaxyscope's pre-pass builds one table per program directory and each worker selects
+# its file's program before extraction. With none selected (a lone file, a unit test) the file's own constants count.
+_DOUBLE_ADDRESS = frozenset({"2CADR", "2FCADR", "2BCADR"})
+_PROGRAM_CONSTANTS: dict[str, dict[str, str]] = {}
+_ACTIVE_CONSTANTS: dict[str, str] = {}
+
+
+def program_constants(texts) -> dict[str, str]:
+    """`{label: target}` for every `LABEL 2CADR TARGET` line of a program's files."""
+    out: dict[str, str] = {}
+    for text in texts:
+        for line in text.splitlines():
+            label, tokens = _fields(line)
+            if label is not None and len(tokens) > 1 and _base(tokens[0]) in _DOUBLE_ADDRESS and is_name(tokens[1]):
+                out[label] = tokens[1]
+    return out
+
+
+def set_program_constants(table: dict[str, dict[str, str]]) -> None:
+    """Install the scan's per-program constant tables in this (worker) process; reset on every scan."""
+    global _PROGRAM_CONSTANTS, _ACTIVE_CONSTANTS
+    _PROGRAM_CONSTANTS = dict(table)
+    _ACTIVE_CONSTANTS = {}
+
+
+def select_program(source_dir: str | None, text: str = "") -> None:
+    """Use `source_dir`'s constant table for the next file, or, with no table, the constants of `text` itself."""
+    global _ACTIVE_CONSTANTS
+    table = _PROGRAM_CONSTANTS.get(source_dir) if source_dir is not None else None
+    _ACTIVE_CONSTANTS = table if table is not None else program_constants([text])

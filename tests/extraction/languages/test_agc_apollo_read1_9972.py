@@ -279,3 +279,15 @@ def test_labels_named_by_an_indexed_jump_table_are_entries():
     raw = ["ITR15\t\tINDEX\tCYR\n\t\t7\tINDJUMP -1\nINDJUMP\t\tTCF\tVLOAD\n\t\tTCF\tTAD\nVLOAD\t\tCA\tZERO\n"]
     assert {"VLOAD", "TAD"} <= agc_syntax.program_entries(raw)
     assert "AWAY" not in entries and "NEVER" not in entries
+
+
+def test_a_jump_through_a_two_word_constant_is_a_call():
+    # Comanche PINBALL TESTNN :865-867 with LODNNLOC :905
+    code = "TESTNN\t\tEXTEND\n\t\tDCA\tLODNNLOC\n\t\tDXCH\tZ\n\t\tINDEX\tMIXBR\nLODNNLOC\t2CADR\tLODNNTAB\n"
+    agc_syntax.select_program(None, code)
+    try:
+        assert agc_syntax.scan_calls(code) == ["LODNNTAB"]
+        # a DXCH Z after anything but a DCA of a known constant is a return through a saved address
+        assert agc_syntax.scan_calls("\t\tDXCH\tBUF2\n\t\tDXCH\tZ\n") == []
+    finally:
+        agc_syntax.set_program_constants({})

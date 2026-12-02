@@ -25,6 +25,7 @@ between the two (#9981: 23 seconds before the companion merged). With --recheck-
 fetches the corpus's origin/main; if it is no longer the checked-out commit, it checks that out (the checkout MOVES:
 meant for CI's throwaway clone) and audits once more, and that verdict stands. An unmoved corpus or a failed git
 command keeps the first verdict.
+--advance-corpus only does that move (exit 0 if it moved, else 1), for the workflow's other corpus gate.
 
 Environment:
     GALAXYSCOPE_BIN   the CURRENT build's galaxyscope (default: `galaxyscope` on PATH)
@@ -224,7 +225,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="before failing, fetch the corpus's origin/main and audit once more if it moved (moves the checkout)",
     )
+    parser.add_argument(
+        "--advance-corpus",
+        action="store_true",
+        help="no audit: move the corpus to origin/main; exit 0 if it moved, 1 if not",
+    )
     args = parser.parse_args(argv)
+    if args.advance_corpus:
+        return 0 if advance_corpus(args.corpus.resolve()) else 1
     code = _audit(args)
     if code == 1 and args.recheck_moved_corpus and advance_corpus(args.corpus.resolve()):
         print("rosetta_audit: auditing once more against the newer corpus; this verdict stands")

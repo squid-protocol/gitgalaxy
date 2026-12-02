@@ -105,9 +105,20 @@ def test_a_directory_that_is_not_its_own_repository_is_left_alone(corpora):
     assert rosetta_audit.advance_corpus(clone / "data") is False  # git -C there would act on the enclosing repo
 
 
+def test_advance_corpus_moves_without_auditing_and_says_whether_it_did(corpora, capsys):
+    origin, clone = corpora
+    assert audit(clone, "--advance-corpus") == 1  # unmoved
+    commit(origin, "PASS", "companion re-plant")
+    assert audit(clone, "--advance-corpus") == 0
+    assert git(clone, "rev-parse", "HEAD") == git(origin, "rev-parse", "HEAD")
+    assert "checked --" not in capsys.readouterr().out
+
+
 def test_the_workflow_rechecks_both_gates_off_pull_requests_only():
     wf = (REPO / ".github" / "workflows" / "rosetta-audit.yml").read_text(encoding="utf-8")
     assert re.search(rf'recheck="{FLAG}"\s+if \[ "\$\{{\{{ github\.event_name \}}\}}" = "pull_request" \]', wf)
     assert re.search(r'recheck=""\s+fi', wf) and "$recheck" in wf
     na = wf.split("n/a review audit")[1]
-    assert na.index('= "pull_request" ]; then exit 1') < na.index("ci_retry.sh 4 10 -- git fetch --quiet origin main")
+    assert na.index('= "pull_request" ]; then exit 1') < na.index(
+        "rosetta_audit.py --advance-corpus --corpus . || exit 1"
+    )

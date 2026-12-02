@@ -1,6 +1,6 @@
 {
  "format": "estate-crucible-baseline/1",
- "pinned_ref": "v0.9.0",
+ "pinned_ref": "v0.10.0",
  "key_generator": {
   "version": "0.4.0",
   "seed": 1,
@@ -117,6 +117,9 @@
   "H-0108": "PASS",
   "H-0109": "PASS",
   "H-0110": "PASS",
+  "H-0111": "PASS",
+  "H-0112": "PASS",
+  "H-0113": "PASS",
   "H-0114": "PASS",
   "H-0115": "PASS",
   "H-0116": "PASS",
@@ -138,53 +141,59 @@
   "H-0135": "PASS",
   "H-0136": "PASS",
   "H-0137": "PASS",
-  "H-0138": "PASS"
+  "H-0138": "PASS",
+  "H-0139": "PASS",
+  "H-0140": "PASS",
+  "H-0141": "PASS",
+  "H-0142": "PASS",
+  "H-0143": "PASS",
+  "H-0144": "PASS"
  },
  "channels": {
   "programs": {
-   "pass": 81,
+   "pass": 90,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "units": {
-   "pass": 235,
+   "pass": 254,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "edges": {
-   "pass": 239,
+   "pass": 306,
    "fail": 0,
    "missing": 1,
    "phantom": 0,
    "unscored": 0
   },
   "call_sites": {
-   "pass": 181,
+   "pass": 249,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "copies": {
-   "pass": 98,
+   "pass": 129,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "data_items": {
-   "pass": 936,
+   "pass": 1121,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "layouts": {
-   "pass": 398,
+   "pass": 541,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -205,18 +214,18 @@
    "unscored": 0
   },
   "jcl_steps": {
-   "pass": 97,
+   "pass": 108,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "jcl_dds": {
-   "pass": 305,
+   "pass": 350,
    "fail": 0,
    "missing": 2,
    "phantom": 0,
-   "unscored": 0
+   "unscored": 2
   },
   "jcl_outputs": {
    "pass": 3,
@@ -230,7 +239,7 @@
    "fail": 0,
    "missing": 0,
    "phantom": 0,
-   "unscored": 0
+   "unscored": 7
   },
   "dli_calls": {
    "pass": 5,
@@ -275,7 +284,7 @@
    "unscored": 0
   },
   "jcl_datasets": {
-   "pass": 166,
+   "pass": 200,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -289,21 +298,21 @@
    "unscored": 0
   },
   "entry_points": {
-   "pass": 81,
+   "pass": 90,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "file_edges": {
-   "pass": 56,
+   "pass": 65,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "data_moves": {
-   "pass": 297,
+   "pass": 369,
    "fail": 0,
    "missing": 0,
    "phantom": 5,
@@ -317,7 +326,7 @@
    "unscored": 0
   },
   "gaps": {
-   "pass": 75,
+   "pass": 134,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -342,6 +351,15 @@
   "edges|apps/HKEP/cobol/HKEPWALK.cbl|1000-SCAN -perform-> 1000-SCAN @31": "missing",
   "jcl_dds|apps/AIXA/jcl/AIXARU2.jcl|UR9191.UXRWR @58": "missing",
   "jcl_dds|apps/AIXA/jcl/AIXARU2.jcl|UX9090.UXOUT @51": "missing",
+  "jcl_dds|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN @23": "unscored",
+  "jcl_dds|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN @11": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN INCLUDE @24": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN INCLUDE @25": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN NAME @26": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN INCLUDE @12": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN INCLUDE @13": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN INCLUDE @14": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN NAME @15": "unscored",
   "layouts|apps/ACCT/cobol/ACCTPOST.cbl|ACCT-OUT-REC @32 overlays": "unscored",
   "layouts|apps/ACCT/cobol/ACCTPOST.cbl|WS-ACCOUNT @46 overlays": "unscored",
   "layouts|apps/ACCT/cobol/ACCTPOST.cbl|WS-DATE-AREA @44 overlays": "unscored",
@@ -350,5 +368,5 @@
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @38 procedure PRODPROC.CUSTBAL": "unscored",
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @42 procedure CUSTAUDT": "unscored"
  },
- "checks_total": 3508
+ "checks_total": 4278
 }

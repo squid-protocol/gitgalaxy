@@ -241,9 +241,14 @@ def scan_control_flow(text: str, addresses: list[str] | None = None) -> tuple[li
         # `INCR,2` (index suffix) is the interpretive INCR; a bare `INCR` is the machine's.
         if op in BASIC_OPCODES and "," not in tokens[0]:
             target = tokens[1] if len(tokens) > 1 else ""
-            if op == "DXCH" and target == "Z" and loaded in _ACTIVE_CONSTANTS:
+            # `TC SUPDXCHZ` is DXCH Z with superbank switching (Luminary EXTENDED_VERBS :950-951 `DCA V82CON`)
+            jumps_through_l = (op == "DXCH" and target == "Z") or (op in ("TC", "TCR") and target == "SUPDXCHZ")
+            if jumps_through_l and loaded in _ACTIVE_CONSTANTS:
                 # `DCA LODNNLOC` / `DXCH Z` with `LODNNLOC 2CADR LODNNTAB`: a bank-switching call of LODNNTAB
                 calls.append(_ACTIVE_CONSTANTS[loaded])
+            elif op == "TCF" and target == "SUPDXCHZ" and loaded in _ACTIVE_CONSTANTS:
+                # P20-P25 `DCA VB56CADR` / `TCF SUPDXCHZ`: a one-way bank-switching jump
+                transfers.append(_ACTIVE_CONSTANTS[loaded])
             if op != "EXTEND":
                 loaded = target if op == "DCA" else ""
             if not is_name(target):

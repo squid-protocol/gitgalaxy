@@ -322,3 +322,15 @@ def test_ita_starts_a_routine_and_takes_one_operand():
 def test_computed_goto_takes_an_index_then_its_table():
     # Luminary ORBITAL_INTEGRATION :489-492
     assert agc_syntax.scan_transfers("\t\tDMP\tCGOTO\n\t\t\t-1/12\n\t\t\tMPAC\n\t\t\tDIFEQTAB\n") == ["DIFEQTAB"]
+
+
+def test_supdxchz_is_dxch_z_with_superbank_switching():
+    # Luminary EXTENDED_VERBS :950-954 (call); P20-P25 :4413-4414 (one-way jump)
+    code = "\t\tDCA\tV82CON\n\t\tTC\tSUPDXCHZ\nV82CON\t\t2CADR\tV82CALL\n"
+    jump = "\t\tDCA\tV82CON\n\t\tTCF\tSUPDXCHZ\n"
+    agc_syntax.select_program(None, code)
+    try:
+        assert "V82CALL" in agc_syntax.scan_calls(code)
+        assert "V82CALL" in agc_syntax.scan_transfers(jump)
+    finally:
+        agc_syntax.set_program_constants({})

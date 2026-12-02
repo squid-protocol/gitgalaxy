@@ -1304,6 +1304,11 @@ def test_scheme_import_forms_name_libraries_and_included_files(tmp_path):
     )
     a, b, c = {"lib/a.sld"}, {"lib/b.sls"}, {"lib/c.scm"}
     assert iga.scheme_imports(src, "app/main.scm", g) == [set(), a, b, c, set(), c, a, b, a]
+    # a cond-expand `(library (my a))` requirement does not make its file declare (my a)
+    needs = "(define-library (my d) (cond-expand ((library (my a)) (import (my a))) (else)))\n"
+    (tmp_path / "lib/d.sld").write_text(needs)
+    g = iga.Group(g.files | {"lib/d.sld"}, tmp_path)
+    assert iga.scheme_imports(b"(import (my a))", "app/main.scm", g) == [a]
     own = iga.scheme_imports((tmp_path / "lib/a.sld").read_bytes(), "lib/a.sld", g)
     assert own == [{"lib/decl.scm"}, {"lib/a-impl.scm"}]
     racket = b'(require racket/list "a-impl.scm" (only-in "c.scm" z) (prefix-in p: (file "decl.scm")) (quote m))\n'
@@ -1387,3 +1392,13 @@ def test_score_group_families_cover_every_fp_and_fn(tmp_path):
     r = iga.score_group(tmp_path, langs, edges, ("python",), raw={"pkg/a.py": ["pkg.beta", "pkg.gamma"]})["python"]
     assert len(r["shapes"]) == len(r["causes"]) == len(r["fp"]) + len(r["fn"])
     assert "fn:token-unresolved/dotted-module" in r["shapes"]
+
+
+def test_lua_require_does_not_fall_back_to_init_past_an_unscanned_module(tmp_path):
+    """`require "lr.cmd"` loads cmd.lua; a scan that left cmd.lua out must not turn it into cmd/init.lua."""
+    (tmp_path / "lr/cmd").mkdir(parents=True)
+    (tmp_path / "lr/cmd.lua").write_text("return {}\n")
+    (tmp_path / "lr/cmd/init.lua").write_text("return {}\n")
+    scanned = iga.Group({"main.lua", "lr/cmd/init.lua"}, tmp_path)
+    assert iga.lua_imports(b'require("lr.cmd")', "main.lua", scanned) == [set()]
+    assert iga.lua_imports(b'require("lr.cmd.init")', "main.lua", scanned) == [{"lr/cmd/init.lua"}]

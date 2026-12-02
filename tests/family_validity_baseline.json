@@ -1549,10 +1549,10 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
     "n_family": 45,
-    "n_oracle": 41,
+    "n_oracle": 47,
     "pinned": true,
-    "precision": 0.844,
-    "recall": 0.927,
+    "precision": 0.978,
+    "recall": 0.936,
     "status": "ok"
    }
   },

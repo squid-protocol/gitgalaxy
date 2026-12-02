@@ -46,6 +46,12 @@ call). The site is the reference's own call line where it reports one, else the 
 PHP's committed row has no families yet (its gate is local only), so its family gate is skipped until a `--regenerate`
 on a machine with PHP.
 
+**Level-1 coverage limits (#3641 step 2).** F# counts the head of an application and the applied side of `|>` /
+`<|`, including a union case applied to a value (`Some x`); its low recall is the engine's C-style rule not reading
+`f x`. Value bindings and argument-less members are no units (C8). The Crystal grammar misreads some stdlib macro
+code, so a few of its misses are not calls. The engine's make rule reads only `$(call name,...)`, and no make unit
+matched on the pinned crucible holds one, so make has no row.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 

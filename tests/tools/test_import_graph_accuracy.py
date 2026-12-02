@@ -496,6 +496,29 @@ def test_powershell_import_module_dot_source_and_using_module(tmp_path):
 
 
 @needs_ts
+def test_tcl_requires_the_grammar_loses_are_still_read(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "a.tcl": "package provide a 1\n",
+            "b.tcl": "package provide b 1\n",
+            "c.tcl": "$ip eval {package provide c::plugin 1}\n",
+            "d.tcl": "# package provide d 1\nputs {package provide d 1}\n",
+        },
+    )
+    comments = b"package require a;   # one\npackage require b;   # two\npackage require c::plugin ; # three\n"
+    assert sorted(map(sorted, iga.tcl_imports(comments, "m.tcl", g))) == [["a.tcl"], ["b.tcl"], ["c.tcl"]]
+    nested = (
+        b"switch $x {\n  one {\n    if {![catch {package require a}]\n        || $y} {}\n  }\n}\n"
+        b"if { 0 } {\n    package require b\n}\n"
+    )
+    assert sorted(map(sorted, iga.tcl_imports(nested, "m.tcl", g))) == [["a.tcl"], ["b.tcl"]]
+    not_code = b'# package require a\nset x 1 ;# package require a\nputs "package require a"\n'
+    assert iga.tcl_imports(not_code, "m.tcl", g) == []
+    assert iga.tcl_imports(b"package require d\n", "m.tcl", g) == [set()]
+
+
+@needs_ts
 def test_tcl_source_literal_tail_and_package_provide(tmp_path):
     g = _group(
         tmp_path,
@@ -1081,6 +1104,33 @@ def test_r_source_by_path_and_library_by_local_package(tmp_path):
     # the importing file is never its own target
     assert iga.r_imports(b"library(mypkg)\n", "R/a.R", g) == [{"R/b.R"}]
     assert iga.r_imports(b'source("helper.R")\n', "tests/helper.R", g) == [set()]
+
+
+def test_r_call_inside_a_string_is_not_a_call(tmp_path):
+    g = _group(tmp_path, {"DESCRIPTION": "Package: mypkg\n", "R/a.R": "", "x.R": ""})
+    src = (
+        b"lines <- c(\"library(mypkg)\", 'require(mypkg)')\n"
+        b"y <- 'source(\"x.R\")'\n"
+        b'z <- "say \\"library(mypkg)\\""\n'
+        b'cat("it\'s"); library(mypkg)  # "library(mypkg)"\n'
+        b'source("x.R")\n'
+    )
+    assert iga.r_imports(src, "main.R", g) == [{"R/a.R"}, {"x.R"}]
+
+
+def test_r_duplicate_package_name_means_the_importers_own_package(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/f.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/t.R": "",
+        },
+    )
+    assert iga.r_imports(b"library(ok)\n", "fx/one/t.R", g) == [{"fx/one/R/f.R"}]
+    assert iga.r_imports(b"library(ok)\n", "fx/two/t.R", g) == [set()]  # its own package has no R/
+    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [{"fx/one/R/f.R"}]
 
 
 def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):

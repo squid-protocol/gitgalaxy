@@ -163,7 +163,8 @@ def both(tmp_path_factory):
         rows[-1].append(ln)
         if ln.startswith("@@err="):
             rows.append([])
-    assert rows.pop() == [] and len(rows) == len(SCENARIOS)
+    tail = rows.pop()
+    assert tail == [] and len(rows) == len(SCENARIOS)
     return d / "driver", dict(zip(map(tuple, SCENARIOS), rows, strict=True))
 
 

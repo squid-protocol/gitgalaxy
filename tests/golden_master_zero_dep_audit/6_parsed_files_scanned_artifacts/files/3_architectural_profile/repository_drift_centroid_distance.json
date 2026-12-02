@@ -3855,7 +3855,7 @@
       "python/numpy/_linalg.py": 7.222,
       "python/numpy/cfuncs.py": 9.724,
       "python/numpy/core.py": 8.014,
-      "python/numpy/crackfortran.py": 9.551,
+      "python/numpy/crackfortran.py": 9.578,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 11.436,
       "python/numpy/genapi.py": 6.283,

@@ -3855,7 +3855,7 @@
       "python/numpy/_linalg.py": 0,
       "python/numpy/cfuncs.py": 0,
       "python/numpy/core.py": 1,
-      "python/numpy/crackfortran.py": 112,
+      "python/numpy/crackfortran.py": 137,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,
       "python/numpy/genapi.py": 4,

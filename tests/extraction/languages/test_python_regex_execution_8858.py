@@ -80,3 +80,35 @@ def test_non_pattern_receivers_do_not_count_9591(src):
 )
 def test_pattern_named_receivers_count_9591(src):
     assert _n(src) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "m = namepattern.match(s)",
+        "m = _intentcallbackpattern.match(s)",
+        "m = typespattern4implicit.match(s)",
+        "m = real16pattern.search(s)",
+        "m = wordregex.findall(s)",
+        "m = typespattern[0].match(s)",
+        "m = beginpattern[0].match (s)",
+        "m = pat[0].match(s)",
+        "m = self.res[i].search(s)",
+        "m = emailRe[0].search(s)",
+    ],
+)
+def test_glued_and_indexed_pattern_receivers_count_9591(src):
+    assert _n(src) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x = store[0].match(k)",
+        "x = tables[name].search(k)",
+        "x = self.index[0].search(k)",
+        "x = dispatch.match(k)",
+    ],
+)
+def test_glued_short_tokens_and_indexed_non_patterns_do_not_count_9591(src):
+    assert _n(src) == 0

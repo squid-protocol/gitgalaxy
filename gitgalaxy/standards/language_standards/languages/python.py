@@ -684,13 +684,16 @@ DEFINITION: dict[str, Any] = {
         # `(?<!\bre)` keeps `re.search(` a single site, not module + method.
         "regex_execution": re.compile(
             r"\bre\.(?:compile|search|match|fullmatch|sub|subn|findall|finditer|split)\b"
-            # #9591: the method form counts only on a receiver that reads as a compiled pattern
-            # (a regex-named identifier: PAT, _re, email_regex, datePattern) or on
-            # `re.compile(...)` itself; `self.index.search(k)` / `table.match(x)` do not.
-            r"|(?i:\b_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat|patt|pattern|regexp?)s?(?:_[a-z0-9_]+)?)"
-            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
-            r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat|Pattern|Regexp?)s?"
-            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            # #9591: the method form counts only on a receiver that reads as a compiled pattern,
+            # optionally indexed (PAT, typespattern[0]), or on `re.compile(...)` itself. The long
+            # tokens (patt/pattern, regex/regexp) may be glued anywhere in the name (namepattern,
+            # typespattern4implicit); the short ones (re, rx, rgx, pat) need a `_` or camelCase
+            # boundary, so `store.match(x)` / `self.index.search(k)` do not count.
+            r"|(?i:\b(?:[a-z0-9_]{0,60}?(?:patt|regexp?)[a-z0-9_]{0,60}"
+            r"|_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]+)?))"
+            r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat)s?"
+            r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
             r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
             r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
         ),

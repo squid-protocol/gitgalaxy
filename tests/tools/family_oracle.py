@@ -277,6 +277,16 @@ def _call_names(call: ast.Call) -> tuple[str | None, str | None]:
     return None, None
 
 
+def _is_calendar_constructor(name: str, base: str | None) -> bool:
+    """A calendar value built by its constructor, which the time_date_logic contract names ("a now/time/date constructor").
+
+    #9611: bare `datetime(..)` / `date(..)` and the `datetime.date/combine(..)` / `date.fromordinal(..)` constructors. Only the bare name or a
+    `datetime` / `date` base counts: an `x.date()` method call (a datetime's date part, not a construction) and a `def date` stay out."""
+    if base is None:
+        return name in ("datetime", "date")
+    return base in ("datetime", "date") and name in ("date", "combine", "fromordinal")
+
+
 def _count_call(call: ast.Call, c: _Counts) -> None:
     name, base = _call_names(call)
     if name is None:
@@ -287,7 +297,7 @@ def _count_call(call: ast.Call, c: _Counts) -> None:
         c.add("io", name)
     if base == "re" or name in _REGEX_METHODS:
         c.add("regex", name)
-    if name in _CLOCKS:
+    if name in _CLOCKS or _is_calendar_constructor(name, base):
         c.add("time", name)
     if (base in _SERIAL_BASES and name in _SERIAL_CALLS) or name in (
         "literal_eval",

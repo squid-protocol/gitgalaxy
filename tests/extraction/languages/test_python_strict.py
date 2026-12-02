@@ -13,6 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -21,12 +24,6 @@ if _LANGUAGES_DIR not in sys.path:
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
 from _timing import assert_cpu_below  # noqa: E402
-
-_TOOLS_DIR = str(Path(__file__).resolve().parents[2] / "tools")
-if _TOOLS_DIR not in sys.path:
-    sys.path.insert(0, _TOOLS_DIR)
-
-from family_planted_runner import run_snippet  # noqa: E402
 
 # ==============================================================================
 # PYTHON: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #606)
@@ -547,6 +544,15 @@ def test_python_bitwise_ops_operator_after_a_quote_is_skipped_documented():
     assert rule.search("mask = flags & 0xFF"), "a plain bitwise expression counts"
 
 
+def _pipeline_count(rule: str, code: str) -> int:
+    """The rule's count through the real Prism + StructuralExtractor pipeline, scope filters included."""
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(code, "python")
+    res = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=code
+    )
+    return int(res["equations"].get(rule, 0))
+
+
 # #9585: one hit per bitwise operator (augmented forms once), not one per line. The rule matches a line once; the further
 # operators are added by the detector, so the count is read through the real pipeline.
 @pytest.mark.parametrize(
@@ -575,7 +581,7 @@ def test_python_bitwise_ops_operator_after_a_quote_is_skipped_documented():
     ],
 )
 def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
-    assert run_snippet("python", "bitwise_ops", src + "\n") == expected, src
+    assert _pipeline_count("bitwise_ops", src + "\n") == expected, src
 
 
 # #9585: counting per operator must not reach a type union of any length.
@@ -598,7 +604,7 @@ def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
 )
 def test_python_bitwise_ops_type_union_lines_count_zero_9585(src):
     assert PY_RULES["bitwise_ops"].findall(src) == [], src
-    assert run_snippet("python", "bitwise_ops", src + "\n") == 0, src
+    assert _pipeline_count("bitwise_ops", src + "\n") == 0, src
 
 
 # #8865: every subprocess entry point that spawns a process counts as high_risk_execution;

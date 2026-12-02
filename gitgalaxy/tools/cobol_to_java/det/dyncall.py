@@ -53,8 +53,6 @@ REFUSED_BY_NAME = {
     "token comes from a raised condition, and LE's dispatch of one is missing)",
     "CEESGL": "CEESGL: signalling an LE condition is not modelled (LE's dispatch of a raised condition to the "
     "registered handlers and their RESUME / PERCOLATE result are missing)",
-    "CEENCOD": "CEENCOD: building an LE condition token is not modelled (the condition model "
-    "a token is raised and dispatched through is missing)",
     "CEEMRCE": "CEEMRCE: moving the LE resume cursor is not modelled (the handler RESUME result it sets is missing)",
     "CEE3SRP": "CEE3SRP: setting an LE resume point is not modelled (the handler RESUME result it sets is missing)",
 }

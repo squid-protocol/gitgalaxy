@@ -3,9 +3,8 @@ tests/equivalence/le/ceencod.c.
 
 Each argument vector goes through a C driver linked with the oracle's model and through a Java probe that stands in for
 the translated program. Each row's token / fc bytes, exit code (98 = refused by name) and refusal text must be equal on
-both sides, and the answered rows are pinned to IBM's token layout (Programming Guide, Figure 74). The translator does
-not reach the stand-in yet: CEENCOD stays refused in `det/dyncall.py` until its LIBRARY entry lands (#8062, Remaining
-slices)."""
+both sides, and the answered rows are pinned to IBM's token layout (Programming Guide, Figure 74). The translator
+reaches the stand-in through its `cics_common.LIBRARY` entry (nine items BY REFERENCE and the charset)."""
 
 from __future__ import annotations
 
@@ -206,9 +205,10 @@ def test_what_is_not_modelled_is_refused_by_name(both, row, what):
     )
 
 
-def test_the_stand_in_is_not_reached_by_the_translator_yet():
-    """CEENCOD stays refused by name until its LIBRARY entry lands: the twin pair is no proof of a program yet."""
-    from gitgalaxy.tools.cobol_to_java.det import dyncall
+def test_the_translator_reaches_the_stand_in():
+    """The LIBRARY entry names the class, its arity is the C twin's and the charset is passed; no refusal is left."""
+    from gitgalaxy.tools.cobol_to_java.det import cics_common, dyncall
 
-    assert "CEENCOD" in dyncall.REFUSED_BY_NAME
-    assert "Ceencod" not in (ROOT / "gitgalaxy/tools/cobol_to_java/det/cics_common.py").read_text(encoding="utf-8")
+    assert "CEENCOD" not in dyncall.REFUSED_BY_NAME
+    assert cics_common.LIBRARY["CEENCOD"] == ("__PACKAGE__.cobolrt.le.Ceencod.call", 9)
+    assert "CEENCOD" in cics_common.LIBRARY_CHARSET

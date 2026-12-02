@@ -27363,26 +27363,26 @@
      "P4_compound_assignment": "pass",
      "P5_repeated_one_line": "pass",
      "P6_closure_and_template_hole": "pass",
-     "P7_multiline_split": "fail"
+     "P7_multiline_split": "pass"
     },
     "extra": 0,
-    "hits": 41,
+    "hits": 42,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 7,
     "precision": 1.0,
     "precision_ci": [
-     0.914,
+     0.916,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.976,
+    "recall": 1.0,
     "recall_ci": [
-     0.877,
-     0.996
+     0.916,
+     1.0
     ],
-    "score": 0.976,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "branch": {
     "added_after_run": 1,
@@ -27391,31 +27391,31 @@
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
      "F3_string": "pass",
-     "F4_identifier": "fail",
+     "F4_identifier": "pass",
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_regex_literal": "pass",
-     "F8_methods_named_like_keywords": "fail",
+     "F8_methods_named_like_keywords": "pass",
      "F9_line_splice": "pass",
      "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_switch_case": "pass",
      "P4_loop_forms": "pass",
-     "P5_do_while": "fail",
+     "P5_do_while": "pass",
      "P6_ternary_and_nullish": "pass",
      "P7_one_liners": "pass",
      "P8_else_if_chain_owner_question": "fail"
     },
-    "extra": 7,
+    "extra": 1,
     "hits": 40,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 8,
-    "precision": 0.851,
+    "precision": 0.976,
     "precision_ci": [
-     0.723,
-     0.926
+     0.874,
+     0.996
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -27423,7 +27423,7 @@
      0.912,
      1.0
     ],
-    "score": 0.851,
+    "score": 0.976,
     "side": "P"
    },
    "cleanup": {
@@ -27440,32 +27440,32 @@
      "F7_regex_literal": "pass",
      "F8_property_reads": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_idiomatic": "fail",
-     "P3_finally_region": "fail",
+     "P2_idiomatic": "pass",
+     "P3_finally_region": "pass",
      "P4_dispose_destroy": "pass",
      "P5_repeated_one_line": "pass",
-     "P6_remove_external_state": "fail"
+     "P6_remove_external_state": "pass"
     },
     "extra": 0,
-    "hits": 10,
+    "hits": 19,
     "n_fakeouts": 10,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.722,
+     0.832,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.526,
+    "recall": 1.0,
     "recall_ci": [
-     0.317,
-     0.727
+     0.832,
+     1.0
     ],
-    "score": 0.526,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "closures": {
     "added_after_run": 1,
@@ -27520,45 +27520,45 @@
      "F7_regex_literal": "pass",
      "F8_user_defined_names": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_table_dir_trace": "pass",
-     "P4_in_callback_and_hole": "fail",
+     "P4_in_callback_and_hole": "pass",
      "P5_repeated_one_line": "pass",
      "P6_qualified": "pass"
     },
     "extra": 0,
-    "hits": 19,
+    "hits": 22,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.832,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.864,
+    "recall": 1.0,
     "recall_ci": [
-     0.667,
-     0.953
+     0.851,
+     1.0
     ],
-    "score": 0.864,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "doc": {
     "added_after_run": 1,
     "case_set_sha256": "57a702060a6193aa9424b9ae04d0fd1dde9e576566766ad7759cf9d054c5042e",
     "classes": {
-     "F1_line_comment": "fail",
+     "F1_line_comment": "pass",
      "F2_plain_block_comment": "fail",
-     "F3_string": "fail",
+     "F3_string": "pass",
      "F6_other_comment_families": "pass",
-     "F7_block_text_inside_line_comment": "fail",
-     "F8_template_literal_text": "fail",
-     "F9_regex_literal": "fail",
-     "M_mixed": "fail",
+     "F7_block_text_inside_line_comment": "pass",
+     "F8_template_literal_text": "pass",
+     "F9_regex_literal": "pass",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic_class": "pass",
      "P3_typedef_and_type_tags": "pass",
@@ -27566,15 +27566,15 @@
      "P5_repeated_functions": "pass",
      "P6_inline_type_cast": "pass"
     },
-    "extra": 14,
+    "extra": 2,
     "hits": 19,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.576,
+    "precision": 0.905,
     "precision_ci": [
-     0.408,
-     0.728
+     0.711,
+     0.973
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -27582,7 +27582,7 @@
      0.832,
      1.0
     ],
-    "score": 0.576,
+    "score": 0.905,
     "side": "P"
    },
    "events": {
@@ -27596,33 +27596,33 @@
      "F5_listener_registrations": "fail",
      "F6_other_family": "pass",
      "F7_regex_literal": "pass",
-     "F8_method_declarations": "fail",
+     "F8_method_declarations": "pass",
      "F9_line_splice": "pass",
      "M_mixed": "fail",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_dispatch_event": "pass",
-     "P4_broadcast_channel": "fail",
+     "P4_broadcast_channel": "pass",
      "P5_repeated_one_line": "pass",
      "P6_qualified": "pass"
     },
-    "extra": 5,
-    "hits": 16,
+    "extra": 4,
+    "hits": 20,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.762,
+    "precision": 0.833,
     "precision_ci": [
-     0.549,
-     0.894
+     0.641,
+     0.933
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.8,
+    "recall": 1.0,
     "recall_ci": [
-     0.584,
-     0.919
+     0.839,
+     1.0
     ],
-    "score": 0.762,
+    "score": 0.833,
     "side": "P"
    },
    "io": {
@@ -27641,29 +27641,29 @@
      "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_xhr_websocket": "fail",
+     "P3_xhr_websocket": "pass",
      "P4_http_clients": "pass",
      "P5_repeated_one_line": "pass",
      "P6_streams": "pass"
     },
     "extra": 0,
-    "hits": 19,
+    "hits": 20,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.832,
+     0.839,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.95,
+    "recall": 1.0,
     "recall_ci": [
-     0.764,
-     0.991
+     0.839,
+     1.0
     ],
-    "score": 0.95,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "listeners": {
     "added_after_run": 1,
@@ -27676,33 +27676,33 @@
      "F5_removals_and_emits": "pass",
      "F6_other_family": "pass",
      "F7_regex_literal": "pass",
-     "F8_method_declarations": "fail",
+     "F8_method_declarations": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_once_addListener": "fail",
+     "P3_once_addListener": "pass",
      "P4_chained_multiline": "pass",
      "P5_repeated_one_line": "pass",
      "P6_qualified": "pass"
     },
-    "extra": 3,
-    "hits": 17,
+    "extra": 0,
+    "hits": 20,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.85,
+    "precision": 1.0,
     "precision_ci": [
-     0.64,
-     0.948
+     0.839,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.85,
+    "recall": 1.0,
     "recall_ci": [
-     0.64,
-     0.948
+     0.839,
+     1.0
     ],
-    "score": 0.85,
+    "score": 1.0,
     "side": "P"
    },
    "panics_and_aborts": {
@@ -27716,9 +27716,9 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_regex_literal": "pass",
-     "F8_methods_named_like_aborts": "fail",
+     "F8_methods_named_like_aborts": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_process_exit": "pass",
@@ -27726,15 +27726,15 @@
      "P5_repeated_one_line": "pass",
      "P6_abort_and_qualified_exit": "pass"
     },
-    "extra": 3,
+    "extra": 0,
     "hits": 18,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.857,
+    "precision": 1.0,
     "precision_ci": [
-     0.654,
-     0.95
+     0.824,
+     1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -27742,7 +27742,7 @@
      0.824,
      1.0
     ],
-    "score": 0.857,
+    "score": 1.0,
     "side": "P"
    },
    "reflection_metaprogramming": {
@@ -27758,32 +27758,32 @@
      "F7_regex_literal": "pass",
      "F8_method_declarations": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_idiomatic": "fail",
+     "P2_idiomatic": "pass",
      "P3_proxy": "pass",
      "P4_define_property_in_closure": "pass",
      "P5_repeated_one_line": "pass",
-     "P6_apply_construct": "fail"
+     "P6_apply_construct": "pass"
     },
-    "extra": 1,
-    "hits": 14,
+    "extra": 0,
+    "hits": 19,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.933,
+    "precision": 1.0,
     "precision_ci": [
-     0.702,
-     0.988
+     0.832,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.737,
+    "recall": 1.0,
     "recall_ci": [
-     0.512,
-     0.882
+     0.832,
+     1.0
     ],
-    "score": 0.737,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "regex_execution": {
     "added_after_run": 1,
@@ -27794,36 +27794,36 @@
      "F3_string": "pass",
      "F4_identifier": "pass",
      "F5_string_searches": "pass",
-     "F5b_method_named_match_search": "fail",
+     "F5b_method_named_match_search": "pass",
      "F6_other_family": "pass",
      "F8_methods_named_like_regex": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
-     "P1_minimal": "fail",
-     "P2_idiomatic": "fail",
-     "P3_regexp_constructor_and_call": "fail",
+     "M_mixed": "pass",
+     "P1_minimal": "pass",
+     "P2_idiomatic": "pass",
+     "P3_regexp_constructor_and_call": "pass",
      "P4_chained_replace": "pass",
      "P5_repeated_one_line": "pass",
      "P6_constructor_then_exec": "pass",
      "P7_matchall_search": "pass"
     },
-    "extra": 5,
-    "hits": 23,
+    "extra": 0,
+    "hits": 24,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 7,
-    "precision": 0.821,
+    "precision": 1.0,
     "precision_ci": [
-     0.644,
-     0.921
+     0.862,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.958,
+    "recall": 1.0,
     "recall_ci": [
-     0.798,
-     0.993
+     0.862,
+     1.0
     ],
-    "score": 0.821,
+    "score": 1.0,
     "side": "P"
    },
    "safety": {
@@ -27837,35 +27837,35 @@
      "F5_raising_and_plain_checks": "fail",
      "F6_other_family": "pass",
      "F7_regex_literal": "pass",
-     "F8_methods_named_like_guards": "fail",
+     "F8_methods_named_like_guards": "pass",
      "F9_line_splice": "pass",
      "M_mixed": "fail",
-     "P1_minimal": "fail",
+     "P1_minimal": "pass",
      "P2_validation_calls": "pass",
      "P3_nullish_fallback": "pass",
-     "P4_failure_handlers": "fail",
-     "P5_repeated_one_line": "fail",
+     "P4_failure_handlers": "pass",
+     "P5_repeated_one_line": "pass",
      "P6_try_catch_owner_question": "pass",
      "P7_optional_chaining_owner_question": "pass"
     },
-    "extra": 4,
-    "hits": 15,
+    "extra": 6,
+    "hits": 22,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 7,
-    "precision": 0.789,
+    "precision": 0.786,
     "precision_ci": [
-     0.567,
-     0.915
+     0.605,
+     0.898
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.682,
+    "recall": 1.0,
     "recall_ci": [
-     0.473,
-     0.836
+     0.851,
+     1.0
     ],
-    "score": 0.682,
-    "side": "R"
+    "score": 0.786,
+    "side": "P"
    },
    "safety_bypasses": {
     "added_after_run": 1,
@@ -27880,32 +27880,32 @@
      "F7_regex_literal": "pass",
      "F8_method_named_catch": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
-     "P1_minimal": "fail",
-     "P2_idiomatic_swallow": "fail",
-     "P3_eslint_pragmas": "fail",
-     "P4_ts_pragmas": "fail",
-     "P5_promise_catch_noop": "fail",
-     "P6_catch_without_binding": "fail"
+     "M_mixed": "pass",
+     "P1_minimal": "pass",
+     "P2_idiomatic_swallow": "pass",
+     "P3_eslint_pragmas": "pass",
+     "P4_ts_pragmas": "pass",
+     "P5_promise_catch_noop": "pass",
+     "P6_catch_without_binding": "pass"
     },
     "extra": 0,
-    "hits": 0,
+    "hits": 18,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": null,
+    "precision": 1.0,
     "precision_ci": [
-     0.0,
+     0.824,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.0,
+    "recall": 1.0,
     "recall_ci": [
-     0.0,
-     0.176
+     0.824,
+     1.0
     ],
-    "score": 0.0,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "short_circuit": {
     "added_after_run": 1,
@@ -27968,27 +27968,27 @@
      "P3_increment_decrement_compound": "pass",
      "P4_collection_mutators": "pass",
      "P5_repeated_one_line": "pass",
-     "P6_destructuring_swap": "fail",
+     "P6_destructuring_swap": "pass",
      "P7_this_property_and_index": "pass"
     },
     "extra": 0,
-    "hits": 31,
+    "hits": 32,
     "n_fakeouts": 10,
     "n_mixed": 3,
     "n_plants": 7,
     "precision": 1.0,
     "precision_ci": [
-     0.89,
+     0.893,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.969,
+    "recall": 1.0,
     "recall_ci": [
-     0.843,
-     0.994
+     0.893,
+     1.0
     ],
-    "score": 0.969,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "test": {
     "added_after_run": 1,
@@ -28009,26 +28009,26 @@
      "P3_chai_assertions": "pass",
      "P4_mocks": "pass",
      "P5_repeated_one_line": "pass",
-     "P6_only_modifiers": "fail"
+     "P6_only_modifiers": "pass"
     },
     "extra": 0,
-    "hits": 27,
+    "hits": 29,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.875,
+     0.883,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.931,
+    "recall": 1.0,
     "recall_ci": [
-     0.78,
-     0.981
+     0.883,
+     1.0
     ],
-    "score": 0.931,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "thread_sleeps": {
     "added_after_run": 1,
@@ -28037,11 +28037,11 @@
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
      "F3_string": "pass",
-     "F4_identifier": "fail",
+     "F4_identifier": "pass",
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_regex_literal": "pass",
-     "F8_methods_named_like_sleeps": "fail",
+     "F8_methods_named_like_sleeps": "pass",
      "F9_line_splice": "pass",
      "M_mixed": "pass",
      "P1_minimal": "pass",
@@ -28051,15 +28051,15 @@
      "P5_repeated_one_line": "pass",
      "P6_qualified": "pass"
     },
-    "extra": 4,
+    "extra": 0,
     "hits": 15,
     "n_fakeouts": 9,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.789,
+    "precision": 1.0,
     "precision_ci": [
-     0.567,
-     0.915
+     0.796,
+     1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -28067,7 +28067,7 @@
      0.796,
      1.0
     ],
-    "score": 0.789,
+    "score": 1.0,
     "side": "P"
    },
    "time_date_logic": {
@@ -28084,32 +28084,32 @@
      "F7_regex_literal": "pass",
      "F8_names_and_methods": "pass",
      "F9_line_splice": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_idiomatic": "fail",
-     "P3_format_and_timezone": "fail",
+     "P2_idiomatic": "pass",
+     "P3_format_and_timezone": "pass",
      "P4_default_params_and_closure": "pass",
      "P5_repeated_one_line": "pass",
-     "P6_performance_and_utc": "fail"
+     "P6_performance_and_utc": "pass"
     },
     "extra": 0,
-    "hits": 15,
+    "hits": 22,
     "n_fakeouts": 10,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.796,
+     0.851,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.682,
+    "recall": 1.0,
     "recall_ci": [
-     0.473,
-     0.836
+     0.851,
+     1.0
     ],
-    "score": 0.682,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    }
   },
   "python": {

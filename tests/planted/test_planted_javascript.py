@@ -41,45 +41,13 @@ LANGUAGE = "javascript"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("bitwise_ops", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9831",
-    ("branch", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9832",
     (
         "branch",
         "p8",
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
-    ("branch", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9833",
-    ("branch", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
     ("closures", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    ("debug_prints", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("doc", "f1"): "https://github.com/squid-protocol/gitgalaxy/issues/9858",
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
-    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    ("doc", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9858",
-    ("doc", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    ("doc", "f9"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    (
-        "doc",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9857; https://github.com/squid-protocol/gitgalaxy/issues/9858",
-    ("io", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9837",
-    ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
-    ("panics_and_aborts", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
-    ("regex_execution", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9838",
-    ("regex_execution", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9838",
-    ("regex_execution", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9839",
-    ("regex_execution", "f5b"): "https://github.com/squid-protocol/gitgalaxy/issues/9840",
-    ("regex_execution", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9838",
-    ("thread_sleeps", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9841",
-    ("thread_sleeps", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
-    ("time_date_logic", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
     (
         "args",
         "p1",
@@ -3696,8 +3664,6 @@ ADDED.setdefault("time_date_logic", []).append(
 XFAIL[("args", "a1")] = (
     "owner-question: args unit -- equations['args'] counts one hit per parameter list, the parser oracle counts parameters"
 )
-XFAIL[("bitwise_ops", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9864"
-XFAIL[("io", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9837"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

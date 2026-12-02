@@ -67,8 +67,7 @@ def _assert_excerpt_matches_clone(corpus):
     # Check the clone exists BEFORE running git in it: cwd= a missing dir raises (#8572)
     if not (clone / ".git").exists():
         pytest.skip(f"{corpus['name']} not fetched (mainframe_corpus.py fetch)")
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=clone, capture_output=True, text=True).stdout.strip()
-    if head != corpus["ref"]:  # a clone with no commit (broken fetch) is not fetched
+    if not mc.at_pin(corpus, clone):  # a clone with no commit (broken fetch) is not fetched
         pytest.skip(f"{corpus['name']} not fetched (mainframe_corpus.py fetch)")
     for rel in corpus["excerpt"]["files"]:
         assert (mc.EXCERPTS / corpus["name"] / rel).read_bytes() == (clone / rel).read_bytes(), rel
@@ -124,6 +123,42 @@ def test_require_clone_names_the_fetch_command(upstream, tmp_path, monkeypatch):
     monkeypatch.setenv(mc.CACHE_ENV, str(tmp_path / "cache"))
     with pytest.raises(SystemExit, match="mainframe_corpus.py fetch demo"):
         mc.require_clone(upstream)
+
+
+def _archive_of(upstream, tmp_path, monkeypatch, **override):
+    """#9631: the pin's upstream removed, and an archive holding the same tree under a new, parentless commit."""
+    source = Path(upstream["url"].removeprefix("file://"))
+    tree = _git("rev-parse", f"{upstream['ref']}^{{tree}}", cwd=source)
+    archive = tmp_path / "archive"
+    _git("clone", "-q", "--no-local", str(source), str(archive), cwd=tmp_path)
+    who = ("-c", "user.email=a@b", "-c", "user.name=n")
+    commit = _git(*who, "commit-tree", tree, "-m", "archive", cwd=archive)
+    _git("update-ref", "refs/heads/archived", commit, cwd=archive)
+    entry = {"url": str(archive), "commit": commit, "tree": tree, **override}
+    monkeypatch.setitem(mc.ARCHIVES, upstream["ref"], entry)
+    monkeypatch.setenv(mc.CACHE_ENV, str(tmp_path / "cache"))
+    return {**upstream, "url": (tmp_path / "gone").as_uri()}, commit
+
+
+def test_fetch_takes_the_archive_of_a_removed_upstream(upstream, tmp_path, monkeypatch):
+    corpus, commit = _archive_of(upstream, tmp_path, monkeypatch)
+    clone = mc.fetch(corpus)
+    assert _git("rev-parse", "HEAD", cwd=clone) == commit != corpus["ref"]
+    assert "PROG1" in (clone / "PROG.cbl").read_text(encoding="utf-8")
+    assert mc.require_clone(corpus) == clone
+    assert mc.fetch(corpus) == clone
+
+
+def test_an_archive_with_another_tree_is_not_the_pin(upstream, tmp_path, monkeypatch):
+    corpus, _ = _archive_of(upstream, tmp_path, monkeypatch, tree="0" * 40)
+    with pytest.raises(RuntimeError, match="not the pinned"):
+        mc.fetch(corpus)
+    with pytest.raises(SystemExit):
+        mc.require_clone(corpus)
+
+
+def test_every_archived_pin_is_a_manifest_pin():
+    assert set(mc.ARCHIVES) <= {c["ref"] for c in CORPORA}
 
 
 def test_scan_cache_is_keyed_by_ref_and_engine(upstream, tmp_path, monkeypatch):

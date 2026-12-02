@@ -148,7 +148,7 @@
       "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": 2.277,
       "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": 1.503,
       "agc_assembly/apollo-11_luminary099_lm/ATTITUDE_MANEUVER_ROUTINE.agc": 2.197,
-      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": 0.571,
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": 0.554,
       "agc_assembly/apollo-11_luminary099_lm/GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc": 3.352,
       "agc_assembly/apollo-11_luminary099_lm/KALMAN_FILTER.agc": 1.163,
       "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 2.674,
@@ -546,7 +546,7 @@
       "c/doom/m_fixed.c": -0.827,
       "c/doom/m_fixed.h": 0.414,
       "c/doom/p_mobj.c": 1.139,
-      "c/doom/p_mobj.h": 0.293,
+      "c/doom/p_mobj.h": 0.267,
       "c/doom/r_bsp.c": 0.823,
       "c/doom/r_defs.h": 1.544,
       "c/doom/w_wad.c": 0.7,
@@ -631,9 +631,9 @@
       "cobol/CICS-Cobol/CBL1001v01ManejoCICS.cbl": 0.861
     },
     "cobol/Z-SMS-Gateway": {
-      "cobol/Z-SMS-Gateway/BALANCE.cbl": 2.959,
-      "cobol/Z-SMS-Gateway/HISTORY.cbl": 2.994,
-      "cobol/Z-SMS-Gateway/MESSAGES.cbl": 2.944,
+      "cobol/Z-SMS-Gateway/BALANCE.cbl": 2.934,
+      "cobol/Z-SMS-Gateway/HISTORY.cbl": 2.969,
+      "cobol/Z-SMS-Gateway/MESSAGES.cbl": 2.919,
       "cobol/Z-SMS-Gateway/SENDSMS.cbl": -0.718
     },
     "cobol/aws-mainframe-modernization-carddemo": {
@@ -715,8 +715,8 @@
     },
     "cobol/cash-account-cobol": {
       "cobol/cash-account-cobol/CASH00.cbl": 2.782,
-      "cobol/cash-account-cobol/DCLCASH.cpy": 0.179,
-      "cobol/cash-account-cobol/DCLFRANK.cpy": 0.018
+      "cobol/cash-account-cobol/DCLCASH.cpy": 0.151,
+      "cobol/cash-account-cobol/DCLFRANK.cpy": -0.011
     },
     "cobol/che-che4z-lsp-for-cobol": {
       "cobol/che-che4z-lsp-for-cobol/LICENSE.md": 0.0,
@@ -1342,12 +1342,12 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.141
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.887,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -0.076,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 0.531,
-      "csharp/roslyn/LanguageParser.cs": 1.172,
+      "csharp/roslyn/CSharpCompilation.cs": 0.91,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -0.026,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 0.583,
+      "csharp/roslyn/LanguageParser.cs": 1.195,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": -0.232,
+      "csharp/roslyn/MethodCompiler.cs": -0.185,
       "csharp/roslyn/Workspace.cs": -0.608
     },
     "csharp/runtime_linq": {
@@ -1404,8 +1404,8 @@
     "css/tailwindcss_atrules": {
       "css/tailwindcss_atrules/index.css": 0.0,
       "css/tailwindcss_atrules/playground_vite_index.css": 0.0,
-      "css/tailwindcss_atrules/preflight.css": 2.956,
-      "css/tailwindcss_atrules/theme.css": 0.945,
+      "css/tailwindcss_atrules/preflight.css": 2.931,
+      "css/tailwindcss_atrules/theme.css": 0.923,
       "css/tailwindcss_atrules/utilities.css": 0.0
     },
     "css/threejs_app_ui": {
@@ -1526,7 +1526,7 @@
       "dockerfile/moby/builder/remotecontext/remote.go": -0.053,
       "dockerfile/moby/builder/remotecontext/remote_test.go": -0.071,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 0.541,
-      "dockerfile/moby/builder/remotecontext/utils_test.go": -0.698
+      "dockerfile/moby/builder/remotecontext/utils_test.go": -0.729
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": -0.088,
@@ -1537,7 +1537,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 1.552,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 0.076,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 3.201,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.398,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.377,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 0.045,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0.414,
@@ -1828,7 +1828,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1.614,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": -0.002,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0.369,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0.287,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0.253,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 1.967,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 2.222,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": -0.493,
@@ -2368,7 +2368,7 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 0.736,
-      "java/springboot/Binder.java": 1.248,
+      "java/springboot/Binder.java": 1.229,
       "java/springboot/JarLauncher.java": 3.007,
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": -0.151,
@@ -2743,7 +2743,7 @@
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": -0.334,
       "livecode/livecode/background-pattern-scroll.livecodescript": 3.236,
       "livecode/livecode/basic.livecodescript": 2.459,
-      "livecode/livecode/binary.lcb": 0.041,
+      "livecode/livecode/binary.lcb": 0.011,
       "livecode/livecode/bitwise.lcb": -0.023,
       "livecode/livecode/bom.livecodescript": 3.34,
       "livecode/livecode/builder_tool.livecodescript": 0.737,
@@ -3047,7 +3047,7 @@
       "matlab/eeglab/eegobj.m": 2.423,
       "matlab/eeglab/pop_loadset.m": 1.256,
       "matlab/eeglab/runica.m": 1.22,
-      "matlab/eeglab/supergui.m": -0.558
+      "matlab/eeglab/supergui.m": -0.589
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": 0.0,
@@ -3262,10 +3262,10 @@
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 0.444,
-      "perl/spamassassin/Bayes.pm": 2.019,
+      "perl/spamassassin/Bayes.pm": 2.004,
       "perl/spamassassin/HTML.pm": 1.595,
       "perl/spamassassin/Makefile.PL": 1.465,
-      "perl/spamassassin/Message.pm": 1.045,
+      "perl/spamassassin/Message.pm": 1.029,
       "perl/spamassassin/Parser.pm": 0.322,
       "perl/spamassassin/PerMsgStatus.pm": 0.4,
       "perl/spamassassin/SpamAssassin.pm": 1.023
@@ -3275,7 +3275,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 0.573,
-      "php/guzzle/CurlFactory.php": -0.515,
+      "php/guzzle/CurlFactory.php": -0.535,
       "php/guzzle/CurlMultiHandler.php": -0.015,
       "php/guzzle/Middleware.php": 0.763,
       "php/guzzle/Pool.php": 1.249,
@@ -3624,7 +3624,7 @@
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/__init__.py": 0.0,
-      "python/fastapi/tests/main.py": -0.313,
+      "python/fastapi/tests/main.py": -0.337,
       "python/fastapi/tests/test_additional_properties.py": 1.613,
       "python/fastapi/tests/test_additional_properties_bool.py": 0.577,
       "python/fastapi/tests/test_additional_response_extra.py": 1.813,
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_umath_doc.py": 1.118,
       "python/numpy/lapack_litemodule.c": 0.893,
       "python/numpy/numpy_api.py": -0.507,
-      "python/numpy/symbolic.py": 0.627,
+      "python/numpy/symbolic.py": 0.61,
       "python/numpy/testutils.py": 1.623,
       "python/numpy/ufunc_docstrings.py": 2.078,
       "python/numpy/verify_c_api_version.py": 0.639
@@ -3899,7 +3899,7 @@
       "python/twisted/defer.py": -0.001,
       "python/twisted/http.py": 0.67,
       "python/twisted/reflect.py": -0.404,
-      "python/twisted/transport.py": 0.552
+      "python/twisted/transport.py": 0.531
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": -0.425,
@@ -4094,7 +4094,7 @@
       "rust/serde/serde_core_de_mod.rs": 0.298,
       "rust/serde/serde_core_macros.rs": -0.007,
       "rust/serde/serde_derive_de.rs": -0.456,
-      "rust/serde/serde_internals_ast.rs": -0.325,
+      "rust/serde/serde_internals_ast.rs": -0.35,
       "rust/serde/serde_internals_attr.rs": 0.299,
       "rust/serde/test_annotations.rs": 2.24
     },
@@ -4372,7 +4372,7 @@
       "shell/kubernetes/build-image.sh": -0.246,
       "shell/kubernetes/build.sh": 0.108,
       "shell/kubernetes/cluster__common.sh": -0.163,
-      "shell/kubernetes/common.sh": 0.381,
+      "shell/kubernetes/common.sh": 0.36,
       "shell/kubernetes/config-common.sh": 1.513,
       "shell/kubernetes/config-default.sh": 0.179,
       "shell/kubernetes/configure-helper.sh": -0.079,
@@ -4775,7 +4775,7 @@
       "tcl/macports_port_api/portmain.tcl": 1.271
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": -0.328,
+      "tcl/macports_registry/common.tcl": -0.358,
       "tcl/macports_registry/depends.tcl": 3.188,
       "tcl/macports_registry/entry.tcl": 3.148,
       "tcl/macports_registry/portimage.tcl": 1.17,
@@ -4854,7 +4854,7 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 1.061
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 0.469,
+      "typescript/fp-ts/Either.ts": 0.451,
       "typescript/fp-ts/HKT.ts": 0.708,
       "typescript/fp-ts/TaskEither.ts": 0.158,
       "typescript/fp-ts/package.json": 0.0,
@@ -5070,7 +5070,7 @@
       "zig/mach/graph.zig": 0.13,
       "zig/mach/main.zig": 1.385,
       "zig/mach/module.zig": 0.273,
-      "zig/mach/testing.zig": 0.191,
+      "zig/mach/testing.zig": 0.16,
       "zig/mach/win32.zig": 1.808
     },
     "zig/tigerbeetle": {

@@ -2145,7 +2145,7 @@
       "haskell/pandoc/COPYRIGHT": 0,
       "haskell/pandoc/Class.hs": 4,
       "haskell/pandoc/Filter.hs": 2,
-      "haskell/pandoc/Options.hs": 12,
+      "haskell/pandoc/Options.hs": 11,
       "haskell/pandoc/Pandoc.hs": 2,
       "haskell/pandoc/Parsing.hs": 0,
       "haskell/pandoc/Shared.hs": 13
@@ -2368,7 +2368,7 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 1,
-      "java/springboot/Binder.java": 4,
+      "java/springboot/Binder.java": 3,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 0,
@@ -3300,7 +3300,7 @@
       "php/magento2/AbstractBlock.php": 0,
       "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
-      "php/magento2/Http.php": 13,
+      "php/magento2/Http.php": 12,
       "php/magento2/Interceptor.php": 2,
       "php/magento2/LICENSE.txt": 0,
       "php/magento2/Mysql.php": 0,

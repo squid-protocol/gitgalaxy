@@ -64,22 +64,17 @@
     "repos": "crystal-ameba/ameba"
   },
   "csharp": {
-    "engine_edges": 143,
-    "families": {
-      "fn:capture-missed/no-token": 5,
-      "fn:token-unresolved/dotted-module": 8,
-      "fp:target-not-imported/dotted-module": 3,
-      "fp:truth-sees-no-import-in-file/dotted-module": 115
-    },
+    "engine_edges": 354,
+    "families": {},
     "files": 2496,
-    "fn": 13,
-    "fp": 118,
-    "hub_overlap_at_10": 0.5,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.104,
-    "imports": 39,
-    "precision_pct": 17.5,
-    "recall_pct": 66.7,
+    "hub_spearman": 1.0,
+    "imports": 348,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "JamesNK/Newtonsoft.Json, xunit/xunit"
   },
   "css": {

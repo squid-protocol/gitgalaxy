@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 4,
       "javascript/react/ReactFlightServer.js": 1,
       "javascript/react/ReactSymbols.js": 1,
-      "javascript/react/build.js": 1
+      "javascript/react/build.js": 0
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0
@@ -4893,7 +4893,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 64,
       "typescript/vscode/codeEditorWidget.ts": 8,
-      "typescript/vscode/eslint.config.js": 41,
+      "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 2,
       "typescript/vscode/gulpfile.vscode.ts": 17,
       "typescript/vscode/instantiationService.ts": 0,

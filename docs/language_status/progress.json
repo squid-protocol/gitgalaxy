@@ -1,5 +1,5 @@
 {
- "commit": "4263077ad",
+ "commit": "e259dedae",
  "components": {
   "capabilities": {
    "groups": [
@@ -442,7 +442,7 @@
     "scenarios": 309
    },
    "estate_crucible": {
-    "horrors": 132,
+    "horrors": 141,
     "levels": [
      {
       "about": "JCL and batch utilities",
@@ -489,9 +489,9 @@
      {
       "about": "VSAM AIX, ESDS, RRDS",
       "app": "AIXA",
-      "built": 12,
-      "built_pct": 92.3,
-      "constructs": 13,
+      "built": 20,
+      "built_pct": 100.0,
+      "constructs": 20,
       "first_run": {
        "date": "2026-11-20",
        "engine": "d4598ae21",
@@ -512,25 +512,23 @@
         "whole": 3
        }
       },
-      "horrors": 12,
+      "horrors": 22,
       "issues": [
        4894
       ],
-      "jobs": 5,
+      "jobs": 6,
       "name": "Alternate Index Archipelago",
-      "next": [
-       "alternate-index upgrade-set behaviour"
-      ],
-      "pass": 12,
-      "programs": 7,
+      "next": [],
+      "pass": 22,
+      "programs": 16,
       "region": 2
      },
      {
       "about": "IBM MQ, deeper",
       "app": "MQSA",
-      "built": 11,
-      "built_pct": 78.6,
-      "constructs": 14,
+      "built": 20,
+      "built_pct": 87.0,
+      "constructs": 23,
       "first_run": {
        "date": "2026-11-21",
        "engine": "d00f3016d",
@@ -543,7 +541,7 @@
        },
        "source": "gitgalaxy#7065",
        "translate": {
-        "detail": "no program whole; every one has its MQI calls as holes (batch MQ: MQCONN / MQCONNX / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCMIT / MQINQ / MQSET / MQCLOSE / MQDISC outside CICS, register W5 / W6, not modelled): MQSACNX 13/17, MQSADYN 17/22, MQSAGET 25/32, MQSAINQ 13/18, MQSAPUT 24/31, MQSAREP 9/12, MQSASET 13/18, MQSATRG 20/25. Translate only, bare stub: nothing run or proven. members_at_pin counts the 6 copybooks beside the 8 programs",
+        "detail": "no program whole; every one has its MQI calls as holes (batch MQ: MQCONN / MQCONNX / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCMIT / MQINQ / MQSET / MQCLOSE / MQDISC outside CICS, register W5 / W6, not modelled): MQSACNX 13/17, MQSADYN 17/22, MQSAGET 25/32, MQSAINQ 13/18, MQSAPUT 24/31, MQSAREP 9/12, MQSASET 13/18, MQSATRG 20/25. Translate only, bare stub: nothing run or proven. The 14 COBOL members counted at that run were the 8 programs and 6 copybooks",
         "engine": "d00f3016d",
         "holes": 8,
         "programs": 8,
@@ -551,19 +549,19 @@
         "whole": 0
        }
       },
-      "horrors": 13,
+      "horrors": 22,
       "issues": [
        4892
       ],
-      "jobs": 1,
+      "jobs": 2,
       "name": "Warlords of the Message Seas",
       "next": [
-       "RRS stubs (CSQBRSTB, CSQBSTUB link-edit)",
-       "an MQ-only back-out fixture",
-       "trigger monitor start-up (MQTMC2)"
+       "MQSTAT (no IBM page read confirms it on z/OS)",
+       "a message handle on MQPUT (MQPMO, z/OS support not yet checked)",
+       "the MQCB callback routine itself"
       ],
-      "pass": 13,
-      "programs": 14,
+      "pass": 22,
+      "programs": 31,
       "region": 3
      },
      {
@@ -613,8 +611,8 @@
       "region": 4
      }
     ],
-    "pass": 130,
-    "ref": "v0.9.0"
+    "pass": 139,
+    "ref": "v0.10.0"
    }
   },
   "det_mutation": {
@@ -1089,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-02T20:37:58Z",
+  "as_of": "2026-12-02T20:49:05Z",
   "core": {
    "closed": 268,
    "open": 14,

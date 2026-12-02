@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `4263077ad` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `e259dedae` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -114,7 +114,7 @@ z/OS: 0 of 202 rules measured. Register of named limits: 149 entries, 74 refuse 
 | COBOL runtime rules | 103 MATCHED, 30 DIFFERS, 55 ASSUMED, 14 REFUSED; 0 measured on z/OS | 202 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 127 programs, 309 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
-| Estate crucible | 130 of 132 horrors pass | pinned at `v0.9.0` | tests/estate_crucible/baseline.json |
+| Estate crucible | 139 of 141 horrors pass | pinned at `v0.10.0` | tests/estate_crucible/baseline.json |
 
 CICS commands not modelled on both runtimes: `(unlisted) ASKTIME NOHANDLE`, `(unlisted) GET`, `(unlisted) INQUIRE`, `(unlisted) INQUIRE URIMAP`, `(unlisted) SET`, `(unlisted) SYNCPOINT NOHANDLE`, `(unparsed)`, `SOAPFAULT CREATE`.
 
@@ -135,7 +135,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-02T20:37:58Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-02T20:49:05Z.
 
 - `scope:core`: 14 open, 268 closed.
 - Milestone 28: 0 open, 136 closed.

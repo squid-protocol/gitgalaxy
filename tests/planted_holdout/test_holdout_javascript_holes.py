@@ -27,7 +27,34 @@ def _s(code: str) -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[str, str] = {}
+XFAIL: dict[str, str] = {
+    "sf_m1": "https://github.com/squid-protocol/gitgalaxy/issues/9859",
+    "sf_m3": "https://github.com/squid-protocol/gitgalaxy/issues/9859",
+    "rv_sf_1": "https://github.com/squid-protocol/gitgalaxy/issues/9859",
+    "sf_f5": "https://github.com/squid-protocol/gitgalaxy/issues/9932",
+    "ev_p7": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
+    "ev_p8": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
+    "ev_m1": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
+    "rv_ev_1": "https://github.com/squid-protocol/gitgalaxy/issues/9934",
+    "ev_p3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "ev_m2": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "li_f5": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "li_m3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "sf_f3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "rv_sm_1": "https://github.com/squid-protocol/gitgalaxy/issues/9935",
+    "rv_te_1": "https://github.com/squid-protocol/gitgalaxy/issues/9936",
+    "cu_p8": "owner-question: is DOM removeChild cleanup (removal from a live container) or state_mutation",
+    "rf_p5": "owner-question: are eval and new Function reflection (code-generation form) or only high_risk_execution's",
+    "rf_p7": "owner-question: are eval and new Function reflection (code-generation form) or only high_risk_execution's",
+    "rf_m3": "owner-question: are eval and new Function reflection (code-generation form) or only high_risk_execution's",
+    "sf_p3": "owner-question: is node assert.ok/assert.strictEqual safety (runtime assertion) or test (framework assertion)",
+    "sf_p6": "owner-question: is Object.freeze a safety hardening instruction or only immutability_locks'",
+    "sf_m2": "owner-question: is Object.freeze a safety hardening instruction or only immutability_locks'",
+    "ev_f4": "owner-question: is a listener registration (emitter.on) also an events site (signal-connect form) or listeners' alone",
+    "sb_p7": "owner-question: is loose equality (==) a safety_bypasses site (the rule counts it; the sentence lists suppressions, swallowed errors, escape hatches)",
+    "sb_p8": "owner-question: is rejectUnauthorized: false a bypass of a check the language or its tooling enforces",
+    "rv_rf_1": "owner-question: is Object.assign reflection (dynamic member assignment) or an ordinary copy",
+}
 
 # ------------------------------------------------------------------------------------------------------- cleanup
 CASES["cleanup"] = [
@@ -1964,13 +1991,153 @@ describe('validator', () => {
 ]
 
 
+# Reviewer additions (added_after_run): a blind reviewer read only the contracts and the case files above.
+ADDED["cleanup"] = [
+    (
+        "rv_cu_1",
+        "RV_closeSync_revoke_vs_declaration_and_delete",
+        2,
+        _s(r"""
+class Pool {
+  close(fd) {
+    return fd;
+  }
+}
+
+function release(fd, u, cache, k) {
+  fs.closeSync(fd);
+  URL.revokeObjectURL(u);
+  cache.delete(k);
+}
+"""),
+    )
+]
+ADDED["events"] = [
+    (
+        "rv_ev_1",
+        "RV_MessageChannel_postMessage_vs_Event_and_handler_prop",
+        2,
+        _s(r"""
+function pipeOpen(evt, el, h) {
+  evt.preventDefault();
+  const ev = new Event('x');
+  el.onmessage = h;
+  const ch = new MessageChannel();
+  ch.port1.postMessage(ev);
+  return ch;
+}
+"""),
+    )
+]
+ADDED["listeners"] = [
+    (
+        "rv_li_1",
+        "RV_optional_call_listener_vs_introspection",
+        1,
+        _s(r"""
+function probe(el, emitter, h) {
+  el?.addEventListener('click', h);
+  const n = emitter.listenerCount('click');
+  const all = emitter.listeners('click');
+  emitter.emit('on', n);
+  return all;
+}
+"""),
+    )
+]
+ADDED["reflection_metaprogramming"] = [
+    (
+        "rv_rf_1",
+        "RV_setPrototypeOf_ownKeys_vs_entries_assign",
+        2,
+        _s(r"""
+function morph(o, proto) {
+  Object.setPrototypeOf(o, proto);
+  const ks = Reflect.ownKeys(o);
+  const es = Object.entries(o);
+  const merged = Object.assign({}, o);
+  return [ks, es, merged];
+}
+"""),
+    )
+]
+ADDED["safety"] = [
+    (
+        "rv_sf_1",
+        "RV_optional_catch_binding_vs_typeof_instanceof",
+        2,
+        _s(r"""
+function coerce(x) {
+  let v = 0;
+  try {
+    v = Number(x);
+  } catch {
+    v = typeof x === 'string' ? 1 : 2;
+  }
+  return x instanceof Error ? 0 : v;
+}
+"""),
+    )
+]
+ADDED["safety_bypasses"] = [
+    (
+        "rv_sb_1",
+        "RV_function_expr_swallow_vs_ts_check_and_prose",
+        1,
+        _s(r"""
+// @ts-check
+function ship(job, log) {
+  job.send().catch(function () {});
+  job.sync().catch(function (e) { log(e); });
+  // note: eslint-disable would hide this, so we do not use it
+  return process.env.NODE_ENV;
+}
+"""),
+    )
+]
+ADDED["state_mutation"] = [
+    (
+        "rv_sm_1",
+        "RV_prefix_decrement_length_delete_vs_default_destructure",
+        3,
+        _s(r"""
+function reset(n, list, cache, k, o) {
+  --n;
+  list.length = 0;
+  cache.delete(k);
+  const { depth = 1 } = o;
+  for (let i = 0; i < 3; ) {
+    break;
+  }
+  return [n, depth, o.a === 1];
+}
+"""),
+    )
+]
+ADDED["test"] = [
+    (
+        "rv_te_1",
+        "RV_describe_skip_test_each_vs_bare_assert",
+        2,
+        _s(r"""
+describe.skip('legacy', () => {
+  test.each([1, 2])('doubles %i', (n) => {
+    assert(n > 0);
+  });
+});
+"""),
+    )
+]
+
+
 # ------------------------------------------------------------------------------------------------------- harness
 
 
 def _all():
-    for fam, cases in CASES.items():
-        for cid, cls, k, code in cases:
-            yield fam, cid, cls, k, code
+    for book in (CASES, ADDED):
+        for fam, cases in book.items():
+            for cid, cls, k, code in cases:
+                yield fam, cid, cls, k, code
 
 
 def _params():

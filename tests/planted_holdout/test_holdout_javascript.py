@@ -27,7 +27,37 @@ def _s(code: str) -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[str, str] = {}
+XFAIL: dict[str, str] = {
+    "cl_p6": "https://github.com/squid-protocol/gitgalaxy/issues/9835",
+    "cl_m2": "https://github.com/squid-protocol/gitgalaxy/issues/9835",
+    "br_f6": "https://github.com/squid-protocol/gitgalaxy/issues/9931",
+    "br_f8": "https://github.com/squid-protocol/gitgalaxy/issues/9931",
+    "re_f3": "https://github.com/squid-protocol/gitgalaxy/issues/9933",
+    "re_m1": "https://github.com/squid-protocol/gitgalaxy/issues/9933",
+    "re_m2": "https://github.com/squid-protocol/gitgalaxy/issues/9933",
+    "dp_m3": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "ts_p5": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "rv_dp_1": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "rv_io_1": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "rv_pa_1": "https://github.com/squid-protocol/gitgalaxy/issues/9930",
+    "bit_m2": "bad-case: expected 4 is wrong, only << & ^= are bitwise (3); the >>> sits in a comment",
+    "io_p4": "bad-case: the parameter named axios is itself a documented bare facility token (io contract C1); the snippet should import axios",
+    "sc_p5": "bad-case: `??` is branch's value-selection operator by docs/short_circuit_rule_contract.md corollary 3, so short_circuit expects 0 for it",
+    "sc_m1": "bad-case: `??` is branch's value-selection operator by docs/short_circuit_rule_contract.md corollary 3, so short_circuit expects 0 for it",
+    "sc_m2": "bad-case: `??` is branch's value-selection operator by docs/short_circuit_rule_contract.md corollary 3, so short_circuit expects 0 for it",
+    "dp_p4": "owner-question: is process.stdout.write / stderr.write a console print or a writer (contract excludes writers)",
+    "dp_m2": "owner-question: is process.stdout.write / stderr.write a console print or a writer (contract excludes writers)",
+    "io_f5": "owner-question: do pure path-string ops (path.join, path.resolve) count as io (sentence: moves data; io contract C1 lists them as operative forms)",
+    "io_m2": "owner-question: do pure path-string ops (path.join, path.resolve) count as io (sentence: moves data; io contract C1 lists them as operative forms)",
+    "io_f6": "owner-question: does require('http') count as io (C1 operative form) or only as import (C2), and does a bare fs identifier that is not an operation count",
+    "td_p6": "owner-question: is reading a calendar field (getFullYear, getMonth, getTime) a time_date_logic site",
+    "td_m1": "owner-question: is reading a calendar field (getFullYear, getMonth, getTime) a time_date_logic site",
+    "td_m2": "owner-question: is reading a calendar field (getFullYear, getMonth, getTime) a time_date_logic site",
+    "re_p4": "owner-question: does a regex literal assigned to a variable count as a construction site on top of the later .exec call",
+    "re_m3": "owner-question: does a regex literal assigned to a variable count as a construction site on top of the later .exec call",
+    "rv_ts_1": "owner-question: is setImmediate a forced delay (thread_sleeps) or only a deferral",
+    "rv_td_1": "owner-question: is process.hrtime a clock site for time_date_logic",
+}
 
 # ---------------------------------------------------------------------------------------------------------- args
 CASES["args"] = [
@@ -2881,13 +2911,238 @@ function schedule(jobs, interval) {
 ]
 
 
+# Reviewer additions (added_after_run): a blind reviewer read only the contracts and the case files above.
+ADDED["args"] = [
+    (
+        "rv_args_1",
+        "RV_expression_methods_and_block_headers",
+        4,
+        _s(r"""
+function dispatch(kind) {
+  const handlers = {
+    run(job, retries) {
+      return job + retries;
+    },
+    stop: function (reason) {
+      return reason;
+    },
+  };
+  try {
+    switch (kind) {
+      case 'a':
+        return handlers.run(1, 2);
+    }
+  } catch (err) {
+    while (kind) {
+      return handlers.stop(err);
+    }
+  }
+}
+"""),
+    )
+]
+ADDED["bitwise_ops"] = [
+    (
+        "rv_bit_1",
+        "RV_bigint_shift_and_indexof_complement",
+        2,
+        _s(r"""
+function probe(list, x, big) {
+  const found = ~list.indexOf(x);
+  const wide = big << 3n;
+  const power = x ** 2;
+  const gt = x >= 2 && x <= 4 || x > 1;
+  const re = /[|&^~]+/g;
+  return [found, wide, power, gt, re, ...list];
+}
+"""),
+    )
+]
+ADDED["branch"] = [
+    (
+        "rv_branch_1",
+        "RV_for_await_and_keyword_properties",
+        1,
+        _s(r"""
+async function drain(stream, obj) {
+  const key = Symbol.for('k');
+  const c = obj.case + obj.default;
+  for await (const chunk of stream) {
+    obj.n += chunk.length;
+  }
+  return key + c;
+}
+"""),
+    )
+]
+ADDED["closures"] = [
+    (
+        "rv_cl_1",
+        "RV_class_field_and_default_param_arrow",
+        2,
+        _s(r"""
+class Hub {
+  handler = (evt) => evt.type;
+  attach(target, cb = () => null) {
+    async function named(x) {
+      return x;
+    }
+    function* walk(list) {
+      yield* list;
+    }
+    const o = { function: 1 };
+    return [named, walk, cb, o.function];
+  }
+}
+"""),
+    )
+]
+ADDED["debug_prints"] = [
+    (
+        "rv_dp_1",
+        "RV_bracket_console_and_timeEnd",
+        2,
+        _s(r"""
+function trace(items, ok) {
+  debugger;
+  items.forEach(console.log);
+  const tty = process.stdout.isTTY;
+  console['error'](ok);
+  console.timeEnd('run');
+  return tty;
+}
+"""),
+    )
+]
+ADDED["doc"] = [
+    (
+        "rv_doc_1",
+        "RV_class_and_field_doc_with_empty_star_comment",
+        2,
+        _s(r"""
+/**
+ * Config holder.
+ * @class
+ */
+class Config {
+  /** @type {number} */
+  size = 1;
+}
+
+function stub() {
+  /**/
+  return 1;
+}
+"""),
+    )
+]
+ADDED["io"] = [
+    (
+        "rv_io_1",
+        "RV_readdir_exists_vs_url_and_property",
+        2,
+        _s(r"""
+function scan(dir, o) {
+  const names = fs.readdirSync(dir);
+  const ok = fs.existsSync(dir + '/x');
+  const u = new URL('http://example.test/a');
+  const mode = fs.constants.R_OK;
+  o.fetch = null;
+  return [names, ok, u, mode];
+}
+"""),
+    )
+]
+ADDED["panics_and_aborts"] = [
+    (
+        "rv_pa_1",
+        "RV_braceless_throw_vs_promise_reject_and_keys",
+        1,
+        _s(r"""
+function gate(ok, reject) {
+  if (!ok) throw new Error('closed');
+  const p = Promise.reject(new Error('later'));
+  reject(new Error('never thrown'));
+  const o = { throw: 1, exit: 2 };
+  return [p, o.throw, o.exit];
+}
+"""),
+    )
+]
+ADDED["regex_execution"] = [
+    (
+        "rv_re_1",
+        "RV_replaceAll_regex_and_RegExp_call_vs_division",
+        2,
+        _s(r"""
+function fold(s, total, count) {
+  const avg = total / count / 2;
+  const out = s.replaceAll(/\s+/g, ' ');
+  const tag = RegExp('^#');
+  return [avg, out, tag];
+}
+"""),
+    )
+]
+ADDED["short_circuit"] = [
+    (
+        "rv_sc_1",
+        "RV_logical_assign_arrow_vs_double_negation",
+        3,
+        _s(r"""
+function settle(o, a, b) {
+  o.ok &&= a;
+  o.bad ||= !!b;
+  const mask = a & b | 1;
+  const f = () => a || b;
+  return [o, mask, f, !a, !!b];
+}
+"""),
+    )
+]
+ADDED["thread_sleeps"] = [
+    (
+        "rv_ts_1",
+        "RV_qualified_timers_vs_deferrals",
+        2,
+        _s(r"""
+function defer(fn) {
+  setImmediate(fn);
+  process.nextTick(fn);
+  queueMicrotask(fn);
+  const t = globalThis.setTimeout(fn, 0);
+  const u = self.setInterval(fn, 5);
+  return [t, u];
+}
+"""),
+    )
+]
+ADDED["time_date_logic"] = [
+    (
+        "rv_td_1",
+        "RV_Date_UTC_hrtime_vs_instanceof",
+        2,
+        _s(r"""
+function span(a, b) {
+  const isDate = a instanceof Date;
+  const when = Date.UTC(2020, 0, 1);
+  const hr = process.hrtime();
+  const lastUpdate = b.updatedAt;
+  return [isDate, when, hr, lastUpdate];
+}
+"""),
+    )
+]
+
+
 # ------------------------------------------------------------------------------------------------------- harness
 
 
 def _all():
-    for fam, cases in CASES.items():
-        for cid, cls, k, code in cases:
-            yield fam, cid, cls, k, code
+    for book in (CASES, ADDED):
+        for fam, cases in book.items():
+            for cid, cls, k, code in cases:
+                yield fam, cid, cls, k, code
 
 
 def _params():

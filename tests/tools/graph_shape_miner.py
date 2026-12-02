@@ -9,6 +9,7 @@ carries the family the accuracy bucketers use (`call_graph_resolution.shape_fami
     python tests/tools/graph_shape_miner.py <dir> [<dir> ...] [--lang python] [--examples 2] [--uncovered]
 
 Needs tree-sitter-language-pack (a test extra). A new language is one extractor in `EXTRACTORS`.
+JavaScript and TypeScript share one; a TypeScript file with JSX is parsed with the tsx grammar.
 See tests/graph_shapes/README.md.
 """
 
@@ -178,8 +179,220 @@ def python_shapes(source: bytes) -> list[Shape]:
     return found
 
 
+# ------------------------------------------------------------------------------------ javascript / typescript
+
+_JS_FUNCTIONS = frozenset(
+    {
+        "function_declaration",
+        "function_expression",
+        "generator_function",
+        "generator_function_declaration",
+        "arrow_function",
+        "method_definition",
+    }
+)
+_JS_BLOCKS = {**dict.fromkeys(_JS_FUNCTIONS, "in-function"), "try_statement": "in-try", "if_statement": "in-if"}
+_JS_CONTEXTS = {"await_expression": "await", "template_substitution": "in-template", "jsx_expression": "in-jsx"}
+_TS_TYPE_POSITIONS = frozenset({"type_annotation", "type_alias_declaration", "type_query", "type_arguments"})
+
+
+def _literal(node: Any) -> str:
+    """The text of a string literal, without its quotes."""
+    return _text(node).strip("'\"`")
+
+
+def _path_features(token: str) -> set[str]:
+    if token in (".", ".."):
+        return {"bare-directory"}
+    if token.startswith("../"):
+        return {"parent"}
+    if token.startswith("./"):
+        return {"relative"}
+    return {"package"}
+
+
+def _block_feature(ancestors: list[Any]) -> set[str]:
+    return next(({_JS_BLOCKS[a.type]} for a in reversed(ancestors) if a.type in _JS_BLOCKS), set())
+
+
+def _js_statement(node: Any, ancestors: list[Any]) -> tuple[str, str] | None:
+    """(shape key, the module token) of an `import` or `export ... from` statement."""
+    source = node.child_by_field_name("source")
+    head = "static" if node.type == "import_statement" else "reexport"
+    kids = list(node.children)
+    for child in node.children:
+        if child.type == "import_require_clause":
+            head, source = "equals", child.child_by_field_name("source")
+        elif child.type in ("import_clause", "export_clause"):
+            kids.extend(child.children)
+    if source is None:
+        return None  # a plain export
+    types = {k.type for k in kids}
+    inside = [n for n, _ in _walk(node)]
+    features: set[str] = set()
+    if head == "static" and "identifier" in types:
+        features.add("default")
+    if types & {"named_imports", "export_clause"}:
+        features.add("named")
+    if types & {"namespace_import", "namespace_export"}:
+        features.add("namespace")
+    elif "*" in types:
+        features.add("star")
+    if head == "static" and "import_clause" not in types:
+        features.add("side-effect")
+    if any(n.type == "type" for n in inside):
+        features.add("type")
+    if any(n.type in ("import_specifier", "export_specifier") and n.child_by_field_name("alias") for n in inside):
+        features.add("alias")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    token = _literal(source)
+    return _key("import", head, features | _path_features(token) | _block_feature(ancestors)), token
+
+
+def _js_load(node: Any, head: str, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the module token) of `require(...)` or `import(...)`."""
+    arguments = node.child_by_field_name("arguments")
+    first = arguments.named_children[0] if arguments is not None and arguments.named_children else None
+    features = _block_feature(ancestors)
+    token = ""
+    if first is not None and first.type == "string":
+        token = _literal(first)
+        features |= _path_features(token)
+    else:
+        features.add("template" if first is not None and first.type == "template_string" else "computed")
+    if head == "dynamic" and any(a.type in _TS_TYPE_POSITIONS for a in ancestors):
+        head = "type-query"
+    depth = len(ancestors) - 1
+    if depth >= 0 and ancestors[depth].type == "await_expression":
+        features.add("await")
+        depth -= 1
+    if head == "require" and depth >= 0:
+        above = ancestors[depth]
+        if above.type == "member_expression":
+            features.add("member")
+        name = above.child_by_field_name("name")
+        if name is not None and name.type == "object_pattern":
+            features.add("destructured")
+    return _key("import", head, features), token
+
+
+def _js_callee(function: Any) -> tuple[str, set[str], str]:
+    """(how the callee is written, its features, the called name)."""
+    if function is None:
+        return "other", set(), ""
+    if function.type in ("identifier", "type_identifier"):
+        return "name", set(), _text(function)
+    if function.type == "super":
+        return "super", {"constructor"}, "super"
+    if function.type != "member_expression":
+        inner = function.named_children[0] if function.type == "parenthesized_expression" else function
+        return ("iife" if inner.type in _JS_FUNCTIONS else "other"), set(), ""
+    receiver = function.child_by_field_name("object")
+    name = _text(function.child_by_field_name("property"))
+    features = {"optional"} if any(c.type in ("optional_chain", "?.") for c in function.children) else set()
+    if receiver.type == "non_null_expression":
+        features.add("non-null")
+        receiver = receiver.named_children[0]
+    if receiver.type == "parenthesized_expression" and receiver.named_children[0].type == "as_expression":
+        return "attribute", features | {"cast"}, name
+    heads = {
+        "identifier": "attribute",
+        "this": "this",
+        "super": "super",
+        "call_expression": "chained",
+        "new_expression": "chained",
+        "member_expression": "dotted-attribute",
+    }
+    return heads.get(receiver.type, "expression-attribute"), features, name
+
+
+def _js_context(ancestors: list[Any]) -> set[str]:
+    features = {_JS_CONTEXTS[a.type] for a in ancestors if a.type in _JS_CONTEXTS}
+    for index in range(len(ancestors) - 1, 0, -1):
+        if ancestors[index].type in _JS_FUNCTIONS:
+            if ancestors[index - 1].type == "arguments":
+                features.add("in-callback")
+            break
+    return features
+
+
+def _js_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a call, `new` or tagged template."""
+    kind = "new" if node.type == "new_expression" else "call"
+    head, features, name = _js_callee(node.child_by_field_name("constructor" if kind == "new" else "function"))
+    features |= _js_context(ancestors)
+    arguments = node.child_by_field_name("arguments")
+    if node.child_by_field_name("type_arguments") is not None:
+        features.add("type-args")
+    if arguments is not None and arguments.type == "template_string":
+        kind = "tagged"
+    elif arguments is not None:
+        if any(a.type == "spread_element" for a in arguments.children):
+            features.add("spread")
+        if any(a.type in ("identifier", "member_expression") for a in arguments.named_children):
+            features.add("name-argument")
+        if arguments.start_point[0] != arguments.end_point[0]:
+            features.add("multiline")
+    return _key(kind, head, features), name
+
+
+def javascript_shapes(source: bytes, grammar: str = "javascript") -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser(grammar).parse(source).root_node
+    if grammar == "typescript" and root.has_error:
+        tsx = tree_sitter_language_pack.get_parser("tsx").parse(source).root_node
+        root = root if tsx.has_error else tsx
+    lines = source.decode("utf-8", "replace").split("\n")
+    found: list[Shape] = []
+
+    def call(key: str, name: str, at: Any) -> None:
+        row = at.start_point[0]
+        found.append(Shape(key, shape_family(lines[row], name), row + 1))
+
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("import_statement", "export_statement"):
+            statement = _js_statement(node, ancestors)
+            if statement:
+                found.append(Shape(statement[0], import_shape(statement[1]), line))
+        elif node.type == "call_expression":
+            function = node.child_by_field_name("function")
+            loader = "dynamic" if function.type == "import" else "require" if _text(function) == "require" else ""
+            if loader:
+                found.append(Shape(_js_load(node, loader, ancestors)[0], "dynamic-import", line))
+            elif not (ancestors and ancestors[-1].type == "decorator"):
+                call(*_js_call(node, ancestors), node.child_by_field_name("arguments") or node)
+        elif node.type == "new_expression":
+            call(*_js_call(node, ancestors), node)
+        elif node.type == "decorator" and node.named_children:
+            target = node.named_children[0]
+            features = set()
+            if target.type == "call_expression":
+                features.add("call")
+                target = target.child_by_field_name("function")
+            head, _, name = _js_callee(target)
+            call(_key("decorator", head, features), name, node)
+        elif node.type in ("jsx_opening_element", "jsx_self_closing_element"):
+            tag = node.child_by_field_name("name")
+            if tag is not None and (tag.type == "member_expression" or _text(tag)[:1].isupper()):
+                head, _, name = _js_callee(tag)
+                call(_key("jsx", head, set()), name, node)
+    return found
+
+
+def typescript_shapes(source: bytes) -> list[Shape]:
+    return javascript_shapes(source, "typescript")
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
+    "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
+    "typescript": ((".ts", ".tsx", ".mts", ".cts"), typescript_shapes),
 }
 
 

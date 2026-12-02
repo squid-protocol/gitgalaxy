@@ -394,3 +394,65 @@ def test_buckets_report_families_that_sum_to_the_causes():
     fns = {n: node for n, _, _, node in cga.ts_functions(src, "python", audit)}
     label = cga._cause("fp", "save", fns["outer"], "python", audit, False)[0]
     assert cga.cause_family(label) == "fp:nested-named-function"
+
+
+def test_crystal_fsharp_embedded_python_are_measured():
+    assert {"crystal", "fsharp", "embedded_python"} <= set(cga.LANGS)
+
+
+@pytest.mark.parametrize(
+    "lang, src, expected",
+    [
+        (
+            "crystal",
+            'def run(x)\n  puts x\n  a.b.save(x)\n  Foo(Int32).new\n  s = "nah(2)" # nope(1)\n  x[0]\nend\n',
+            {"puts", "b", "save", "new"},
+        ),
+        (
+            "embedded_python",
+            'def run(x):\n    a.b.save(x)\n    Foo(1)\n    s = "nah(2)"  # nope(1)\n    x[0]\n',
+            {"save", "Foo"},
+        ),
+    ],
+)
+def test_crystal_and_embedded_python_callee_shapes(lang, src, expected):
+    assert _calls(lang, src) == {"run": expected}
+
+
+@pytest.mark.parametrize(
+    "body, expected",
+    [
+        ("List.map g xs", {"map"}),  # curried and qualified: one call, the head
+        ("(compose a b) x", {"compose"}),  # a parenthesised head names nothing itself
+        ("List<int>()", {"List"}),  # generic constructor
+        ("obj.Make<int>(x)", {"Make"}),
+        ("new Foo(2)", {"Foo"}),
+        ("a.Next().Value(1)", {"Next", "Value"}),
+        ("x |> f |> List.rev", {"f", "rev"}),  # the applied side of a pipe, bare or qualified
+        ("x ||> pair", {"pair"}),
+        ("k <| 1", {"k"}),
+        ("x |> S.make<int>", {"make"}),
+        ("x |> (fun y -> lam y)", {"lam"}),
+        ("a >> b", set()),  # composition applies nothing
+        ("xs.[0]", set()),
+        ('let s = "nah(2)"  // nope(1)\n    s', set()),
+    ],
+)
+def test_fsharp_callee_shapes(body, expected):
+    assert _calls("fsharp", f"let run x =\n    {body}\n") == {"run": expected}
+
+
+def test_fsharp_values_and_properties_are_not_units():
+    """C8: a value binding's calls stay with the enclosing function; a top-level value or an
+    argument-less property starts no unit."""
+    src = (
+        "let top = setup ()\n"
+        "let run x =\n    let v = load x\n    v\n"
+        "type A() =\n    member this.Go(x) = save x\n    member this.P = prop ()\n"
+    )
+    assert _calls("fsharp", src) == {"run": {"load"}, "Go": {"save"}}
+
+
+def test_infix_expression_is_a_call_in_fsharp_only():
+    got = _calls("kotlin", "fun run() {\n  a to b\n  keep()\n}\n")
+    assert got == {"run": {"keep"}}

@@ -72,6 +72,23 @@
     "recall_pct": 97.7,
     "tp": 7575
   },
+  "crystal": {
+    "families": {
+      "fn:bare-name-call": 103,
+      "fn:engine-attributes-to-another-function": 11,
+      "fp:nested-named-function": 1,
+      "fp:not-a-call-in-ts": 73,
+      "fp:outside-ts-function": 38,
+      "fp:ts-parse-error": 12
+    },
+    "fn": 114,
+    "fp": 124,
+    "matched_functions": 393,
+    "parse_failures": 0,
+    "precision_pct": 87.8,
+    "recall_pct": 88.6,
+    "tp": 889
+  },
   "csharp": {
     "families": {
       "fn:bare-name-call": 1,
@@ -102,6 +119,20 @@
     "recall_pct": 98.9,
     "tp": 2882
   },
+  "embedded_python": {
+    "families": {
+      "fn:bare-name-call": 3,
+      "fn:engine-attributes-to-another-function": 1,
+      "fn:receiver-qualified-call": 6
+    },
+    "fn": 10,
+    "fp": 0,
+    "matched_functions": 135,
+    "parse_failures": 0,
+    "precision_pct": 100.0,
+    "recall_pct": 98.4,
+    "tp": 606
+  },
   "fortran": {
     "families": {
       "fn:bare-name-call": 7,
@@ -116,6 +147,24 @@
     "precision_pct": 64.2,
     "recall_pct": 70.7,
     "tp": 280
+  },
+  "fsharp": {
+    "families": {
+      "fn:?": 38,
+      "fn:engine-attributes-to-another-function": 20,
+      "fn:no-callee-field": 255,
+      "fn:no-callee-field+generic": 17,
+      "fp:nested-named-function": 4,
+      "fp:not-a-call-in-ts": 23,
+      "fp:outside-ts-function": 37
+    },
+    "fn": 330,
+    "fp": 64,
+    "matched_functions": 197,
+    "parse_failures": 0,
+    "precision_pct": 78.9,
+    "recall_pct": 42.1,
+    "tp": 240
   },
   "go": {
     "families": {

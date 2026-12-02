@@ -87,6 +87,8 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
+from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
+from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, WIDE_HYPHENS
 from gitgalaxy.standards.string_evidence import LITERAL_SHIELD_LANGS, default_scope_filter
 
@@ -2307,6 +2309,16 @@ def c_repo_macro_body_calls(texts: Any) -> dict[str, frozenset[str]]:
     return out if any(out.values()) else {}
 
 
+# #9971: each AGC program directory's routine entries (agc_syntax.program_entries), built by galaxyscope's pre-pass.
+_AGC_PROGRAM_ENTRIES: dict[str, frozenset[str]] = {}
+
+
+def set_agc_program_entries(table: dict[str, frozenset[str]]) -> None:
+    """#9971: install the scan's AGC entry table in this (worker) process; reset on every scan."""
+    global _AGC_PROGRAM_ENTRIES
+    _AGC_PROGRAM_ENTRIES = dict(table)
+
+
 def set_c_repo_macro_calls(table: dict[str, frozenset[str]]) -> None:
     """#6770: install the scan's macro-body call table in this (worker) process."""
     global _C_REPO_MACRO_CALLS
@@ -4027,6 +4039,10 @@ def _blank_masked_match(m: "re.Match[str]") -> str:
         return re.sub(r"[^\n]", " ", text)
     lo, hi = m.start("mask") - m.start(), m.end("mask") - m.start()
     return text[:lo] + re.sub(r"[^\n]", " ", text[lo:hi]) + text[hi:]
+
+
+# #9972: an AGC comment runs from `#` to the end of the line; the language has no string literals.
+_AGC_COMMENT = re.compile(r"#[^\n]*")
 
 
 def _blank_literals_except_callee(text: str, verb: re.Pattern) -> str:
@@ -7146,6 +7162,10 @@ class StructuralExtractor:
 
         if lang_id == "matlab":
             return _shield_matlab_literals_and_comments(text)
+        if lang_id == "agc_assembly":
+            # #9972: yaYUL has no string literals. An apostrophe is a label character (Luminary `TCF COUNT'EM` /
+            # `# COUNT 'EM, RESET RUPT`), so pairing quotes blanked the jump target; only `#` comments go.
+            return _AGC_COMMENT.sub("", text)
 
         t_start = time.time()
 
@@ -7766,6 +7786,11 @@ class StructuralExtractor:
                     ) or family in ("column_sensitive"):
                         mode_name = "Mode_A_Labels"
                         sats, impact = self._slice_by_labels(code, rules, offset, spatial_map)
+                        if lang_id == "agc_assembly":
+                            # owner ruling 2026-12-02: code no routine owns is a synthetic per-file unit
+                            lead_ins, lead_impact = self._agc_unowned_units(code, sats, rules, offset, spatial_map)
+                            sats.extend(lead_ins)
+                            impact += lead_impact
                         if lang_id == "cobol":
                             # #4302/#7170: the main line is a unit and adds its own impact.
                             entry, entry_impact = self._cobol_procedure_entry_units(
@@ -8237,6 +8262,10 @@ class StructuralExtractor:
                 end_offset = ada_end - start_idx
             elif self.primary_lang_id in _STRUCTURAL_UNIT_END_LANGS:
                 end_offset = self._structural_unit_end(sandbox, match.end() - start_idx, match)
+            elif self.primary_lang_id == "agc_assembly":
+                # #9967: no return ends an AGC routine early (`TC Q` on one path, `EXIT` leaving interpretive
+                # mode, a label named RESUME/GOBACK/EXIT); it runs to the next routine, minus trailing data.
+                end_offset = agc_unit_end(sandbox)
             elif self.assembly_returns:
                 excluded_keywords = _NON_TERMINATING_KEYWORDS_BY_LANG.get(self.primary_lang_id, frozenset())
                 ret_matches = [
@@ -11003,6 +11032,42 @@ class StructuralExtractor:
         sat["references_qualifiers"] = {}
         return sat
 
+    def _agc_unowned_units(
+        self,
+        code: str,
+        satellites: list[FunctionNode],
+        rules: dict[str, Any],
+        offset: int,
+        spatial_map: dict[str, list[int]] | None = None,
+    ) -> tuple[list[FunctionNode], float]:
+        """AGC instructions inside no routine (owner ruling 2026-12-02), one synthetic unit per stretch.
+
+        The interrupt vectors, the ignition tables run through `INDEX WHICH`, a table's word before its label: their
+        jumps (`TCF T4RUPT`) would otherwise reach no unit. The unit is named `<FILE>` after the file's stem, or
+        `<FILE>:LINE` when the file has more than one stretch; `<` and `>` are no label characters, so the name never
+        meets a real label.
+        """
+        owned = [
+            (int(s["start_idx"]), int(s["end_idx"]))
+            for s in satellites
+            if isinstance(s.get("start_idx"), int) and isinstance(s.get("end_idx"), int)
+        ]
+        stretches = agc_unowned_code(code, owned)
+        stem = getattr(self, "agc_file_stem", None) or "file"
+        units: list[FunctionNode] = []
+        impact = 0.0
+        for start, end in stretches:
+            block = code[start:end]
+            start_line = offset + code.count("\n", 0, start) + 1
+            loc = block.count("\n") + 1
+            name = f"<{stem}>" if len(stretches) == 1 else f"<{stem}>:{start_line}"
+            sat, mag = self._calculate_block_metrics(
+                name, block, loc, start_line, start_line + loc - 1, rules, start, end, spatial_map
+            )
+            units.append(sat)
+            impact += mag
+        return units, impact
+
     def _cobol_procedure_entry_units(
         self,
         code: str,
@@ -12444,6 +12509,16 @@ class StructuralExtractor:
             # func_start is the only rule that opts in.
             called = {n.lower() for n in _BATCH_CALL_TARGET_RE.findall(code)}
             return [m for m in matches if m.group(1) and m.group(1).lower() in called]
+        if filter_name == "agc_program_entry":
+            # #9971 (owner ruling 2026-12-02, option B): an AGC label starts a routine only when something in its
+            # program calls it or names it as an address; a jump-only or unreferenced label is a local label of the
+            # routine above. The file's first label is kept: nothing above it in the file can own it. With no
+            # table for the file's program (a lone file, a unit test) every label stays, as before.
+            source_dir = getattr(self, "agc_source_dir", None)
+            entries = _AGC_PROGRAM_ENTRIES.get(source_dir) if source_dir is not None else None
+            if entries is None or not matches:
+                return matches
+            return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
         if filter_name == "perl_literals":
             # #8908: drop a match inside a Perl string or regex literal.
             safe = _build_perl_safe_stream(code)
@@ -14183,6 +14258,10 @@ class StructuralExtractor:
                         seen = qualifiers_seen.setdefault(callee, [])
                         if marked not in seen:
                             seen.append(marked)
+                elif callable(rules.get("_calls_out_scan")):
+                    # #9969: a language whose calls a regex cannot read (AGC interpretive code names its
+                    # call target on a later operand line) scans the shielded block itself.
+                    raw_calls = rules["_calls_out_scan"](safe_block)
                 else:
                     raw_calls = invocation_pattern.findall(safe_block)
                     if invocation_pattern.groups > 1:
@@ -14315,6 +14394,10 @@ class StructuralExtractor:
         if isinstance(transfer_pattern, re.Pattern):
             shielded = self._apply_literal_shield(block, self.primary_lang_id)
             transfers = list(dict.fromkeys(t for t in transfer_pattern.findall(shielded) if t != name))
+        elif callable(transfer_pattern):
+            # #9971: AGC's TCF/BZF and interpretive branches need its line scanner, not a regex.
+            shielded = self._apply_literal_shield(block, self.primary_lang_id)
+            transfers = list(dict.fromkeys(t for t in transfer_pattern(shielded) if t != name))
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -14851,6 +14934,11 @@ class StructuralExtractor:
         # what the rule captured IS the whole name. An unnamed step captures the
         # bare keyword (`run`) instead and passes through this branch unchanged.
         if self.primary_lang_id == "yaml":
+            return match_strip
+
+        # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C
+        # method sigil, turning `-1CHK` into `1CHK` and `-XTRANS` into a second `XTRANS`.
+        if self.primary_lang_id == "agc_assembly":
             return match_strip
 
         # #9200: a Nim backticked operator proc (`+`, `==`, `[]`, `$`) keeps its backticks, as nim.py's

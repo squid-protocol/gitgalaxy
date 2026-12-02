@@ -195,8 +195,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 22,
@@ -243,10 +243,10 @@
         }
       ],
       "metric": "inner-named-expression_function_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. The call sites sit inside nested expression functions `is (...)` (alire-publish, alire-releases, alire-solutions, alire-solver, the test runner, alr-commands); contract C8 gives them to the inner unit, and the engine gives them to the enclosing one."
     },
     "ada/call/inner-named-subprogram_body/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -257,8 +257,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 11,
@@ -305,10 +305,10 @@
         }
       ],
       "metric": "inner-named-subprogram_body",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 11 sit inside nested subprogram bodies (alire-roots Add_Pins / Add_Version_Pin / Add_Link_Pin, alire-solver Is_Better and Expand_Value, alr-commands Execute); contract C8 gives them to the inner unit, and the engine gives them to the enclosing one."
     },
     "ada/call/not-a-call-in-ts:attribute_designator<function_call/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1686,13 +1686,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "apex",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 25,
@@ -1739,10 +1741,10 @@
         }
       ],
       "metric": "object_creation_expression/generic_type+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. All 25 are `new List<..>()` / `Set<..>()` / `Map<..>()` constructors (contract C3); the `<..>` between the name and `(` defeats the call pattern, as in the validated java generic_type shape."
     },
     "apex/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9444,13 +9446,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 38,
@@ -9497,10 +9501,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:func<unit",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 38 are real `name(` call expressions textually inside a unit both readers have (ExplodeZipAndFindJars transform: startsWith/substring/Files.copy; SubversionService constructor: `new ISVNEventHandler()`; Jenkinsfile stage/node blocks; the spring build.gradle getByName block). The tree-sitter groovy grammar parses them as `func` nodes, not calls."
     },
     "groovy/call/not-a-call-in-ts:unit<ERROR/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9736,13 +9740,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 14,
@@ -9789,10 +9795,10 @@
         }
       ],
       "metric": "ts-parse-error",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 14 are real calls in real methods (GpgService constructor `new BcKeyBox`, AsciiDocLinkVerifier verifyLinksAndAnchors, DetermineImportedFilesWorkAction getImportedFiles incl. `*.first()`) that tree-sitter loses in a parse-error region."
     },
     "groovy/import/declaration-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13938,13 +13944,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T06:06:28Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 135,
@@ -13991,10 +13999,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. The 10 that reproduce are real imports: 9 are items on the continuation line of a multi-line `import a,` / `import x/[..],` statement (asyncproc streams/asyncstream; testhttpclient, testhttpserver, testshttpserver chronos and apps/http modules) and 1 is an indented `from \"..\"/chronos/osdefs import` under `when` (testproc). The recorded count is from before later fixes."
     },
     "nim/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -17028,13 +17036,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 12,
@@ -17081,10 +17091,10 @@
         }
       ],
       "metric": "function_call_expression/function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. All 12 are plain `Name(args)` calls inside exiftool's `sub GetImageInfo` (starts line 2108, next sub 3129), which the engine has as a unit with only 20 callees. Why the others are dropped was not traced."
     },
     "perl/call/method_call_expression/method/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -21862,13 +21872,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 13,
@@ -21915,10 +21927,10 @@
         }
       ],
       "metric": "engine-attributes-to-another-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. Every listed call is real and in the named method, mostly inside `#{..}` string interpolation (`.join`, `.chomp`, `.url`, `java_home_shell`, `safe_filename`), also `&.include?`, `.match?` and the paren-less `ohai`; the engine has the name in other units only."
     },
     "ruby/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24101,8 +24113,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 27,
@@ -24149,10 +24161,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 27 sit after a `def` with no braces (SerializersSpec foreach, KafkaApis eligible, LogManager cleaner, Partition numDelayedDelete/partitionId/markFailed, ReplicaManager producerIdCount): the engine's unit runs on past the expression into the following class-level vals, classes and test blocks, and takes their calls."
     },
     "scala/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -29705,9 +29717,9 @@
         "fp:outside-ts-function": 13
       },
       "fortran": {
-        "fn:bare-name-call": 8,
+        "fn:bare-name-call": 7,
         "fn:engine-attributes-to-another-function": 109,
-        "fp:not-a-call-in-ts": 197,
+        "fp:not-a-call-in-ts": 154,
         "fp:outside-ts-function": 2
       },
       "go": {
@@ -29782,11 +29794,11 @@
       },
       "powershell": {
         "fn:engine-attributes-to-another-function": 30,
-        "fn:no-callee-field": 69,
+        "fn:no-callee-field": 66,
         "fp:nested-named-function": 1,
         "fp:not-a-call-in-ts": 19,
-        "fp:outside-ts-function": 26,
-        "fp:ts-parse-error": 25
+        "fp:outside-ts-function": 40,
+        "fp:ts-parse-error": 11
       },
       "python": {
         "fn:bare-name-call": 10,

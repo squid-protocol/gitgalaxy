@@ -322,3 +322,32 @@ def test_both_tools_gate_families_through_regressions():
         }
     }
     assert any("fp:a 10 -> 20" in m for m in iga.regressions(cur, ibase))
+
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def rows_without_families(baseline):
+    """Languages whose baseline row has disagreements but no shape `families` (the gate skips them)."""
+    return sorted(
+        lang
+        for lang, r in baseline.items()
+        if isinstance(r, dict) and int(r.get("fp", 0)) + int(r.get("fn", 0)) > 0 and not r.get("families")
+    )
+
+
+def test_a_row_with_disagreements_and_no_families_is_flagged():
+    assert rows_without_families(
+        {"a": {"fp": 1, "fn": 0}, "b": {"fp": 0, "fn": 0}, "c": {"fp": 1, "families": {"fp:x": 1}}}
+    ) == ["a"]
+
+
+@pytest.mark.parametrize("name", ["call_graph_accuracy_baseline.json", "import_graph_accuracy_baseline.json"])
+def test_every_baseline_row_is_family_gated(name):
+    import json
+
+    base = json.loads((REPO / "tests" / name).read_text())
+    assert rows_without_families(base) == []
+    for lang, r in base.items():
+        if r.get("families"):
+            assert sum(r["families"].values()) == r["fp"] + r["fn"], lang

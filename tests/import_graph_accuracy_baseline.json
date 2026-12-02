@@ -1,4 +1,22 @@
 {
+  "ada": {
+    "engine_edges": 0,
+    "families": {
+      "fn:capture-missed/no-token": 714,
+      "fn:token-unresolved/bare-name": 635,
+      "fn:truth-names-several-files/bare-name": 84,
+      "fn:truth-names-several-files/no-token": 470
+    },
+    "files": 1027,
+    "fn": 1903,
+    "fp": 0,
+    "hub_overlap_at_10": 0.0,
+    "hub_repos": 1,
+    "imports": 1903,
+    "precision_pct": null,
+    "recall_pct": 0.0,
+    "repos": "AdaCore/Ada_Drivers_Library"
+  },
   "c": {
     "engine_edges": 840,
     "families": {},
@@ -29,6 +47,22 @@
     "recall_pct": 100.0,
     "repos": "fmtlib/fmt"
   },
+  "crystal": {
+    "engine_edges": 215,
+    "families": {
+      "fn:truth-names-several-files/no-token": 12
+    },
+    "files": 361,
+    "fn": 12,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
+    "hub_repos": 1,
+    "hub_spearman": 1.0,
+    "imports": 227,
+    "precision_pct": 100.0,
+    "recall_pct": 94.7,
+    "repos": "crystal-ameba/ameba"
+  },
   "csharp": {
     "engine_edges": 143,
     "families": {
@@ -47,6 +81,21 @@
     "precision_pct": 17.5,
     "recall_pct": 66.7,
     "repos": "JamesNK/Newtonsoft.Json, xunit/xunit"
+  },
+  "css": {
+    "engine_edges": 0,
+    "families": {
+      "fn:capture-none-in-file/no-token": 468
+    },
+    "files": 164,
+    "fn": 468,
+    "fp": 0,
+    "hub_overlap_at_10": 0.0,
+    "hub_repos": 1,
+    "imports": 468,
+    "precision_pct": null,
+    "recall_pct": 0.0,
+    "repos": "twbs/bootstrap"
   },
   "dart": {
     "engine_edges": 707,
@@ -177,6 +226,20 @@
     "recall_pct": 0.0,
     "repos": "terraform-aws-modules/terraform-aws-eks"
   },
+  "html": {
+    "engine_edges": 36,
+    "families": {
+      "fn:token-unresolved/dotted-module": 58,
+      "fp:target-not-imported/dotted-module": 1
+    },
+    "files": 140,
+    "fn": 58,
+    "fp": 1,
+    "imports": 93,
+    "precision_pct": 97.2,
+    "recall_pct": 37.6,
+    "repos": "mdn/learning-area"
+  },
   "java": {
     "engine_edges": 1022,
     "families": {},
@@ -254,6 +317,20 @@
     "precision_pct": 100.0,
     "recall_pct": 99.2,
     "repos": "luarocks/luarocks"
+  },
+  "makefile": {
+    "engine_edges": 106,
+    "families": {},
+    "files": 388,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
+    "hub_repos": 1,
+    "hub_spearman": 1.0,
+    "imports": 106,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "repos": "hathach/tinyusb"
   },
   "matlab": {
     "engine_edges": 2,

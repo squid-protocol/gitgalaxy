@@ -14,8 +14,10 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 import subprocess
 import sys
+import time
 from datetime import datetime
 
 REPO = "squid-protocol/gitgalaxy"
@@ -30,6 +32,12 @@ DB2_START_CAUSES = (
 # #9696: Maven Central throttling the runner (equivalence-e2e `db2`): the Db2 e2e test step names "Db2", but its
 # failure was Central answering 429 to the generated port's Maven build, not a Db2 start.
 MAVEN_THROTTLED_MARKER = "status code: 429"
+# #9897: what `gh api` prints for a failure a later try can cure. A 404 (an expired log) or the primary rate limit is not one.
+GH_TRANSIENT = re.compile(
+    r"HTTP (?:5\d\d|429)|secondary rate limit|timeout|timed out|connection (?:reset|refused)|\bEOF\b|error connecting to",
+    re.IGNORECASE,
+)
+GH_BACKOFF_S = (5, 20)  # the waits between tries: three tries in all
 TIMEOUT_SLACK_S = 30  # a job cancelled this close to its cap (or over) hit timeout-minutes, not a person
 
 
@@ -134,7 +142,18 @@ def step_secs(jobs: list[dict], step_name: str) -> list[float]:
 
 
 def _gh_text(path: str, *flags: str) -> str:
-    return subprocess.run(["gh", "api", *flags, path], capture_output=True, text=True, check=True).stdout  # noqa: S603, S607
+    """`gh api path`, retried on a transient failure; the final failure prints gh's own words (capture hides them)."""
+    for wait in (*GH_BACKOFF_S, None):
+        try:
+            return subprocess.run(["gh", "api", *flags, path], capture_output=True, text=True, check=True).stdout  # noqa: S603, S607
+        except subprocess.CalledProcessError as exc:
+            said = (exc.stderr or "").strip()
+            if wait is None or not GH_TRANSIENT.search(said):
+                print(f"gh api {path} failed: {said}", file=sys.stderr)
+                raise
+            print(f"gh api {path}: {said}; retrying in {wait} s", file=sys.stderr)
+            time.sleep(wait)
+    raise AssertionError("unreachable: the last try returns or raises")
 
 
 def _gh(path: str) -> dict:

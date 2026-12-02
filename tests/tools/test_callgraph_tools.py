@@ -350,6 +350,12 @@ def test_a_conversion_operator_edge_with_no_call_text_is_its_own_bucket(scanned,
         ("helper(1);", "helper", ("bare", "")),
         ("parse<T>(x)", "parse", ("bare", "")),
         ("reparse(x)", "parse", ("other", "")),  # a longer identifier is not a call of `parse`
+        ("$user->save($row);", "save", ("qualified", "$user")),  # PHP / C++ member access
+        ("$user?->save();", "save", ("qualified", "$user")),
+        ("$this->save();", "save", ("qualified", "$this")),
+        ("row?.save()", "save", ("qualified", "row")),
+        ("std::move(value)", "move", ("qualified", "std")),
+        ("it->next()->save()", "save", ("chained", "")),
     ],
 )
 def test_call_shape_is_keyed_on_the_callee(line, name, shape):

@@ -1,5 +1,5 @@
 {
- "commit": "6a5609d15",
+ "commit": "f72c93a0b",
  "components": {
   "capabilities": {
    "groups": [
@@ -1089,7 +1089,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-02T01:23:21Z",
+  "as_of": "2026-12-02T03:15:02Z",
   "core": {
    "closed": 267,
    "open": 14,
@@ -1115,9 +1115,9 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 136,
+   "closed": 137,
    "found_last_window": 0,
-   "open": 78,
+   "open": 77,
    "total": 214
   },
   "frontier_milestone": {
@@ -1211,9 +1211,9 @@
     "total": 57
    },
    {
-    "closed": 104,
+    "closed": 105,
     "number": 14,
-    "open": 5,
+    "open": 4,
     "title": "Compiler call-graph comparison",
     "total": 109
    },

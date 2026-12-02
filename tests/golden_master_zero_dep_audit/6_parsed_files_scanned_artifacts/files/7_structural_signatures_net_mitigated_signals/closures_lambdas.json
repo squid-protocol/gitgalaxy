@@ -2274,7 +2274,7 @@
       "html/cesium_sandcastle/HelloWorld.html": 0,
       "html/cesium_sandcastle/LICENSE.md": 0,
       "html/cesium_sandcastle/bucket.html": 0,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 2
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 1
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0,
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 0,
       "html/jquery_test_fixtures/qunit-fixture.html": 0,
       "html/jquery_test_fixtures/table.html": 2,
-      "html/jquery_test_fixtures/trusted-html.html": 3
+      "html/jquery_test_fixtures/trusted-html.html": 2
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0,
@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": 0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 3,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 0,
       "javascript/cesium_particle_emitters/LICENSE.md": 0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 17,
+      "javascript/jquery/ajax.js": 5,
       "javascript/jquery/buildFragment.js": 0,
-      "javascript/jquery/core.js": 32,
-      "javascript/jquery/css.js": 10,
-      "javascript/jquery/deferred.js": 20,
-      "javascript/jquery/event.js": 33,
+      "javascript/jquery/core.js": 4,
+      "javascript/jquery/css.js": 4,
+      "javascript/jquery/deferred.js": 9,
+      "javascript/jquery/event.js": 6,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 0,
       "javascript/react/ReactFiberWorkLoop.js": 20,
-      "javascript/react/ReactFlightServer.js": 65,
+      "javascript/react/ReactFlightServer.js": 61,
       "javascript/react/ReactSymbols.js": 1,
       "javascript/react/build.js": 12
     },
@@ -2418,12 +2418,12 @@
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
-      "javascript/threejs/Editor.js": 41,
-      "javascript/threejs/GLTFLoader.js": 87,
+      "javascript/threejs/Editor.js": 4,
+      "javascript/threejs/GLTFLoader.js": 81,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 5,
-      "javascript/threejs/WebGLRenderer.js": 54
+      "javascript/threejs/WebGLProgram.js": 1,
+      "javascript/threejs/WebGLRenderer.js": 6
     },
     "jcl": {
       "jcl/SOURCES.md": 0

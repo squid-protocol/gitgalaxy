@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 0,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 0,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 1,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
       "html/playwright_dom_fixtures/overflow-large.html": 0,
@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 22,
+      "javascript/jquery/ajax.js": 23,
       "javascript/jquery/buildFragment.js": 4,
-      "javascript/jquery/core.js": 3,
-      "javascript/jquery/css.js": 6,
+      "javascript/jquery/core.js": 4,
+      "javascript/jquery/css.js": 7,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 12,
+      "javascript/jquery/event.js": 14,
       "javascript/jquery/tokenize.js": 4
     },
     "javascript/node_tls_security_tests": {
@@ -2409,9 +2409,9 @@
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 0,
       "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 1,
+      "javascript/react/ReactFlightServer.js": 2,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 3
+      "javascript/react/build.js": 10
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 2
@@ -2422,7 +2422,7 @@
       "javascript/threejs/GLTFLoader.js": 9,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 20,
+      "javascript/threejs/WebGLProgram.js": 21,
       "javascript/threejs/WebGLRenderer.js": 5
     },
     "jcl": {

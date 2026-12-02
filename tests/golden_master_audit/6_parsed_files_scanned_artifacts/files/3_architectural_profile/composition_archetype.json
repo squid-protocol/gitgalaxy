@@ -1498,7 +1498,7 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "Type Conversions Files",
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "Compute Cores Files",
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "Large Core Modules (3)",
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Compute Cores Files",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Large Core Modules",
       "dockerfile/moby/builder/dockerfile/evaluator.go": "Large Core Modules (3)",
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": "Parameter Forwarders Files",
       "dockerfile/moby/builder/dockerfile/imagecontext.go": "Large Core Modules (3)",
@@ -1526,7 +1526,7 @@
       "dockerfile/moby/builder/remotecontext/remote.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/remote_test.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Large Core Modules (2)",
-      "dockerfile/moby/builder/remotecontext/utils_test.go": "Large Core Modules (2)"
+      "dockerfile/moby/builder/remotecontext/utils_test.go": "Type Conversions Files"
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": "Large Core Modules (2)",
@@ -1541,7 +1541,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Data / Markup / Trivial",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Large Core Modules (2)",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Large Core Modules (3)",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "State Mutators Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Large Core Modules (3)",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Interface Declarations Files"
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": "Many-Argument Workhorses Files",
       "javascript/jquery/core.js": "Large Core Modules (3)",
       "javascript/jquery/css.js": "Many-Argument Workhorses Files",
-      "javascript/jquery/deferred.js": "Large Core Modules (3)",
+      "javascript/jquery/deferred.js": "Large Core Modules (2)",
       "javascript/jquery/event.js": "Large Core Modules (3)",
       "javascript/jquery/tokenize.js": "Many-Argument Workhorses Files"
     },
@@ -2408,9 +2408,9 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "Large Core Modules (2)",
       "javascript/react/ReactFiberBeginWork.js": "Many-Argument Workhorses Files",
-      "javascript/react/ReactFiberWorkLoop.js": "Large Core Modules (3)",
-      "javascript/react/ReactFlightServer.js": "Large Core Modules (3)",
-      "javascript/react/ReactSymbols.js": "Compute Cores Files",
+      "javascript/react/ReactFiberWorkLoop.js": "Large Core Modules (2)",
+      "javascript/react/ReactFlightServer.js": "Large Core Modules (2)",
+      "javascript/react/ReactSymbols.js": "Large Core Modules (2)",
       "javascript/react/build.js": "Large Core Modules (3)"
     },
     "javascript/react_error_codes": {
@@ -2418,11 +2418,11 @@
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": "Large Core Modules (3)",
-      "javascript/threejs/Editor.js": "State Mutators Files",
-      "javascript/threejs/GLTFLoader.js": "Large Core Modules (3)",
+      "javascript/threejs/Editor.js": "Large Core Modules (2)",
+      "javascript/threejs/GLTFLoader.js": "Large Core Modules (2)",
       "javascript/threejs/Matrix4.js": "Large Core Modules (3)",
       "javascript/threejs/Nodes.js": "Declarative / Non-Code",
-      "javascript/threejs/WebGLProgram.js": "Large Core Modules (3)",
+      "javascript/threejs/WebGLProgram.js": "Large Core Modules (2)",
       "javascript/threejs/WebGLRenderer.js": "Large Core Modules (3)"
     },
     "jcl": {

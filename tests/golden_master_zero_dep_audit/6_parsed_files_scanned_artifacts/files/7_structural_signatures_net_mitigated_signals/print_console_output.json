@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
       "html/vscode_webviews/github_auth_media_index.html": 0,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 2,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 4,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 0
     },
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 18,
       "javascript/react/ReactFiberWorkLoop.js": 14,
-      "javascript/react/ReactFlightServer.js": 12,
+      "javascript/react/ReactFlightServer.js": 11,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 18
     },

@@ -1485,10 +1485,10 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 11,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/builder.go": 26,
+      "dockerfile/moby/builder/dockerfile/builder.go": 21,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 12,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 9,
       "dockerfile/moby/builder/dockerfile/copy.go": 21,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 6,
@@ -1500,14 +1500,14 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 8,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 12,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 1,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 3,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 9,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 1,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 3,
-      "dockerfile/moby/builder/dockerfile/internals.go": 28,
+      "dockerfile/moby/builder/dockerfile/internals.go": 25,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 3,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 11,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 12,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 3,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/metrics.go": 10,
@@ -1745,24 +1745,24 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 53,
-      "go/core/mgc.go": 127,
+      "go/core/mgc.go": 132,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 568,
-      "go/core/server.go": 224,
-      "go/core/syscall_linux.go": 138,
+      "go/core/proc.go": 582,
+      "go/core/server.go": 238,
+      "go/core/syscall_linux.go": 139,
       "go/core/value.go": 168
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 23
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 42,
-      "go/kubernetes/generic.go": 35,
-      "go/kubernetes/kubelet.go": 9,
+      "go/kubernetes/csi_plugin.go": 43,
+      "go/kubernetes/generic.go": 36,
+      "go/kubernetes/kubelet.go": 10,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 78,
+      "go/kubernetes/proxier.go": 88,
       "go/kubernetes/replica_set.go": 40,
-      "go/kubernetes/scheduler.go": 45
+      "go/kubernetes/scheduler.go": 46
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 3
@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 13
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 16,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 13,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 2,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0,
@@ -2306,10 +2306,10 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 1,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 5,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 4,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
-      "html/playwright_dom_fixtures/overflow-large.html": 2,
+      "html/playwright_dom_fixtures/overflow-large.html": 1,
       "html/playwright_dom_fixtures/window-stop.html": 0
     },
     "html/polyglot_emscripten": {
@@ -2332,11 +2332,11 @@
       "html/revealjs_decks/math.html": 3
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 27,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 31,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 27,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 43,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 30
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 25,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 28,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 25,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 41,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 28
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
       "javascript/jquery/ajax.js": 121,
-      "javascript/jquery/buildFragment.js": 26,
+      "javascript/jquery/buildFragment.js": 23,
       "javascript/jquery/core.js": 45,
       "javascript/jquery/css.js": 52,
       "javascript/jquery/deferred.js": 28,

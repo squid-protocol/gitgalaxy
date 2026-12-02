@@ -115,7 +115,7 @@
       "ada/functional/test_try_map_to_result.adb": -6559.31
     },
     "agc_assembly": {
-      "agc_assembly/SOURCES.md": 1575.34
+      "agc_assembly/SOURCES.md": 1575.36
     },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 4356.02,
@@ -460,7 +460,7 @@
       "batch/SOURCES.md": 12754.41
     },
     "batch/cpython/Tools/buildbot": {
-      "batch/cpython/Tools/buildbot/clean.bat": 2170.08
+      "batch/cpython/Tools/buildbot/clean.bat": 2170.11
     },
     "batch/cpython/Tools/msi": {
       "batch/cpython/Tools/msi/build.bat": -9892.13,
@@ -1485,10 +1485,10 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 3866.37,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 4630.74,
-      "dockerfile/moby/builder/dockerfile/builder.go": 4711.83,
+      "dockerfile/moby/builder/dockerfile/builder.go": 4711.39,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 4818.65,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 3601.61,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5092.59,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5090.05,
       "dockerfile/moby/builder/dockerfile/copy.go": 4199.27,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 3783.06,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 3765.59,
@@ -1500,18 +1500,18 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 3979.46,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 5102.16,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 4036.97,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 3782.08,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 4390.86,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 3808.62,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 4459.36,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 3850.17,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 5169.65,
-      "dockerfile/moby/builder/dockerfile/internals.go": 4547.81,
+      "dockerfile/moby/builder/dockerfile/internals.go": 4547.9,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 4384.02,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 5088.81,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 4694.07,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 4658.49,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 5117.42,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 4192.68,
       "dockerfile/moby/builder/dockerfile/metrics.go": 3781.88,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4867.21,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4902.83,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 5210.06
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -1743,26 +1743,26 @@
       "go/SOURCES.md": -7853.14
     },
     "go/core": {
-      "go/core/PATENTS": 1116.71,
-      "go/core/main.go": 1427.05,
-      "go/core/mgc.go": 1676.44,
-      "go/core/mutex.go": 2302.14,
-      "go/core/proc.go": 1787.67,
-      "go/core/server.go": 1408.77,
-      "go/core/syscall_linux.go": 2223.28,
-      "go/core/value.go": 1908.61
+      "go/core/PATENTS": 1116.66,
+      "go/core/main.go": 1427.03,
+      "go/core/mgc.go": 1676.45,
+      "go/core/mutex.go": 2302.22,
+      "go/core/proc.go": 1787.68,
+      "go/core/server.go": 1408.66,
+      "go/core/syscall_linux.go": 2223.38,
+      "go/core/value.go": 1908.67
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": -10447.68
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": -3485.51,
-      "go/kubernetes/generic.go": -3542.35,
-      "go/kubernetes/kubelet.go": -4181.92,
-      "go/kubernetes/options.go": -3315.06,
-      "go/kubernetes/proxier.go": -3719.07,
-      "go/kubernetes/replica_set.go": -4357.72,
-      "go/kubernetes/scheduler.go": -3991.32
+      "go/kubernetes/csi_plugin.go": -3485.4,
+      "go/kubernetes/generic.go": -3542.43,
+      "go/kubernetes/kubelet.go": -4182.21,
+      "go/kubernetes/options.go": -3314.95,
+      "go/kubernetes/proxier.go": -3719.13,
+      "go/kubernetes/replica_set.go": -4358.26,
+      "go/kubernetes/scheduler.go": -3991.39
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11990.87
@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 8264.75
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": -5243.57,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": -4514.33,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": -4197.04,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": -5526.26,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -5400.44,
@@ -1848,7 +1848,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": -4869.08,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": -4883.38,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": -4607.85,
-      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": -4558.59
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": -5287.6
     },
     "groovy/gradle_dsl_snippets": {
       "groovy/gradle_dsl_snippets/antlr_useAntlrPlugin_groovy_build.gradle": 1564.25,
@@ -2332,11 +2332,11 @@
       "html/revealjs_decks/math.html": 11729.48
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -5444.08,
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -5931.53,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -5415.15,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -5619.39,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -5745.6,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": -5978.67
+      "html/threejs_shader_examples/webgl_custom_attributes.html": -5491.22
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": -3472.24,
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 4824.59,
       "javascript/jquery/ajax.js": 5530.75,
-      "javascript/jquery/buildFragment.js": 5222.46,
+      "javascript/jquery/buildFragment.js": 5222.83,
       "javascript/jquery/core.js": 5303.33,
       "javascript/jquery/css.js": 4820.84,
       "javascript/jquery/deferred.js": 5799.16,
@@ -3005,7 +3005,7 @@
       "m4/nasm_autoconf_macros/configure.ac": -8240.98
     },
     "makefile": {
-      "makefile/SOURCES.md": 2865.49
+      "makefile/SOURCES.md": 2865.52
     },
     "makefile/cosmopolitan_build_mk": {
       "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 9406.8,
@@ -3840,9 +3840,9 @@
       "python/homeassistant_ble_integrations/utils.py": 12254.66
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -4223.97,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -4573.41,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -5004.15
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": -4224.17,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": -4573.61,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": -5004.35
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": -3190.95,
@@ -4546,8 +4546,8 @@
       "sql/mediawiki_mysql/blobs.sql": 6888.86
     },
     "sql/mediawiki_postgresql": {
-      "sql/mediawiki_postgresql/COPYING": -3653.64,
-      "sql/mediawiki_postgresql/tables.sql": -3953.46
+      "sql/mediawiki_postgresql/COPYING": -3653.77,
+      "sql/mediawiki_postgresql/tables.sql": -3953.59
     },
     "sql/spamassassin_mysql": {
       "sql/spamassassin_mysql/NOTICE": 8250.96,
@@ -4806,7 +4806,7 @@
       "tcl/sqlite_json_triggers/LICENSE.md": -11600.38
     },
     "tcl/sqlite_query_planner": {
-      "tcl/sqlite_query_planner/LICENSE.md": -4680.48
+      "tcl/sqlite_query_planner/LICENSE.md": -4680.66
     },
     "tcl/sqlite_rtree": {
       "tcl/sqlite_rtree/LICENSE.md": 11404.59
@@ -4815,8 +4815,8 @@
       "td/SOURCES.md": -10383.15
     },
     "td/tensorflow/compiler/mlir/tfrt": {
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 2987.62,
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 3206.45
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 2987.66,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 3206.48
     },
     "td/tensorflow/core/ir": {
       "td/tensorflow/core/ir/dialect.td": -10054.63,
@@ -4972,10 +4972,10 @@
       "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": 10052.92
     },
     "yacc/gnucobol_cobc": {
-      "yacc/gnucobol_cobc/COPYING": 2802.11,
-      "yacc/gnucobol_cobc/cobc_pplex.l": 2251.68,
-      "yacc/gnucobol_cobc/cobc_ppparse.y": 1846.53,
-      "yacc/gnucobol_cobc/cobc_scanner.l": 2625.39
+      "yacc/gnucobol_cobc/COPYING": 2802.15,
+      "yacc/gnucobol_cobc/cobc_pplex.l": 2251.72,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": 1846.57,
+      "yacc/gnucobol_cobc/cobc_scanner.l": 2625.43
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -7425.9,
@@ -5030,9 +5030,9 @@
       "yaml/moby_workflows/windows-2025.yml": 8851.02
     },
     "yaml/serenity_composite_actions": {
-      "yaml/serenity_composite_actions/cache-restore_action.yml": 1959.86,
-      "yaml/serenity_composite_actions/cache-save_action.yml": 1486.33,
-      "yaml/serenity_composite_actions/setup_action.yml": 1850.84
+      "yaml/serenity_composite_actions/cache-restore_action.yml": 1959.89,
+      "yaml/serenity_composite_actions/cache-save_action.yml": 1486.35,
+      "yaml/serenity_composite_actions/setup_action.yml": 1850.87
     },
     "yaml/sqlmap_openapi": {
       "yaml/sqlmap_openapi/sqlmapapi.yaml": 666.4
@@ -5096,7 +5096,7 @@
       "zig/zig/main.zig": 4609.2
     },
     "zig/zig_std_linux_mips": {
-      "zig/zig_std_linux_mips/mips.zig": 2232.85
+      "zig/zig_std_linux_mips/mips.zig": 2232.89
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": -2997.43,

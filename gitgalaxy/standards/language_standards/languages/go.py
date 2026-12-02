@@ -15,6 +15,11 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 from .._shared_patterns import CALLS_OUT_GO, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
+# an assignment target: `x`, `*p`, `a.b`, `m[k]`, `a.b[i].c` (a blank `_` is an identifier too; callers exclude it)
+_LVALUE = (
+    r"\**[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])*"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Go 1.22+ (Generics, Slog, Workspace paradigms)",
@@ -32,9 +37,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?P<hit>^//go:[a-z]\w*)|//[^\n]*",
             re.M,
         ),
+        # #9917: the directive lines Go reads from comments are `//go:x` (any column: `//go:embed` in a `var (` group), the
+        # legacy `// +build` constraint, cgo's `//export Name` and the compiler's `//line file:N`; the last three are
+        # column-0 lines (a constraint, an export or a line directive indented is prose).
         "decorators": re.compile(
             r"(?s:/\*.*?(?:\*/|\Z))|`[^`]*`|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
-            r"|(?P<hit>^[ \t]*//go:[a-z]\w*)|//[^\n]*",
+            r"|(?P<hit>^[ \t]*//go:[a-z]\w*|^//[ \t]*\+build\b|^//export[ \t]+[A-Za-z_]\w*|^//line[ \t]+\S+:\d+)|//[^\n]*",
             re.M,
         ),
     },
@@ -271,16 +279,19 @@ DEFINITION: dict[str, Any] = {
             # `x := v` is a declaration; `_ = v` discards (the blank identifier is not
             # state); `s = append(s, x)` is one write, counted at its `=`; a channel SEND
             # writes the channel (`ch <- v`), a receive (`<-ch`) reads it.
-            r"(?:^(?![ \t]*_[ \t]*=)|[;{}(),])[ \t]*\**["
-            + ID_START
-            + r"]["
+            # #9924: a blank-only target list (`_ = v`, `_, _ = k, v`) discards and writes nothing; `x, _ = f()` still writes x.
+            # #9925: an assignment (not a `:=` declaration) may open an `if` / `switch` header (`if err = op(); ...`); a `for` header stays
+            # as #2765 pinned it (its paren-less init is not a statement start, the `i++` is).
+            r"(?:^|[;{}(),])(?![ \t]*_[ \t]*=[^=\n])[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?"
+            + _LVALUE
+            + r"[ \t]*(?:[-+*/%&|^]|<<|>>|&\^)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"|(?:^|[;{}])(?=[^\n]*=)[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?(?:_[ \t]*,[ \t]*)*(?!_(?!["
             + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>|&\^)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            + r"]))"
+            + _LVALUE
+            + r"(?:[ \t]*,[ \t]*"
+            + _LVALUE
+            + r")*[ \t]*,[ \t]*_[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*<-[ \t]*\S"
             r"|\batomic\.(?:Add|Store|Swap|CompareAndSwap)[" + ID_CONTINUE + r"]*\(|\bdelete\(",
@@ -316,7 +327,10 @@ DEFINITION: dict[str, Any] = {
             + r"])["
             + ID_CONTINUE
             + r"]+[ \t]*(?:\[[^\]\n]{0,200}\][ \t]*)?\((?:[^()]|\([^()]*\)){0,300}?\btesting\.(?:TB|T|B|F|M)\b"
-            r"|t\.Run\b|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
+            # #9927 / #9928: the calls on a testing.T / B / F / TB / M value (`t.Errorf`, `t.Fatal`, `t.Run`, `f.Fuzz`, a
+            # fixture such as `t.Cleanup`) are read by core/go_bound_calls.py from the receiver's declared type, so
+            # `contest.Run()` (any name ending in `t`) is not a test site; a testify call is `assert.X(` / `require.X(` / `mock.X(`
+            r"|\b(?:assert|require|mock)\.[" + ID_CONTINUE + r"]+\(",
             re.M,
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
@@ -328,12 +342,13 @@ DEFINITION: dict[str, Any] = {
         # with whitespace) after the opening brace. This core
         # concurrency primitive never matched at all, spaced or not.
         "concurrency": re.compile(
-            r"\b(?:go\s+func|go\s+["
-            + ID_CONTINUE
-            + r"]+|chan\s+|context\.(?:WithTimeout|WithCancel)|errgroup\.Group)\b"
+            # #9922: a `chan T` or `errgroup.Group` TYPE (a signature, `make(chan T)`) starts, schedules, awaits and hands off
+            # nothing: only the `go` statement and the context timers are sites here; awaiting (`wg.Wait()` on a
+            # sync.WaitGroup / errgroup.Group) is read by core/go_bound_calls.py from the receiver's declared type (#9921)
+            r"\b(?:go\s+[" + ID_CONTINUE + r"]+|context\.(?:WithTimeout|WithCancel))\b"
             r"|select[ \t]*\{"
-            # #9816: `g.Go(func() error {...})` hands work to another goroutine (errgroup, WaitGroup.Go, pools)
-            r"|(?<=[\w)\]])\.Go[ \t]*\("
+            # #9816: `g.Go(func() error {...})` hands work to another goroutine (errgroup, WaitGroup.Go, pools); TryGo too
+            r"|(?<=[\w)\]])\.(?:Go|TryGo)[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Go is primarily backend; targets templates and web handlers.
@@ -359,8 +374,11 @@ DEFINITION: dict[str, Any] = {
         # #9805: a func TYPE is not a literal: a result type after a signature's `)` (`func f() func(int) int {`) and an
         # element type after `]` (`map[string]func(int) int{`, `[]func(){...}`) are followed by a brace too, but a literal
         # opens an expression (after `=`, `:`, `,`, `(`, `{`, `return`, `go`, `defer`), never directly after `)` or `]`.
+        # #9916: the result type may itself be a func type (`func(a int) func(int) int {`, up to three signatures deep): the
+        # literal is still the one that opens the brace; the inner `func(int) int` follows `)` and is never a literal start.
         "closures": re.compile(
-            r"(?<![\])][ \t])(?<![\])])\bfunc[ \t]{0,4}\([^)]{0,300}\)[ \t]{0,4}(?:\([^)]{0,200}\)|[\w.*\[\]]{1,60})?[ \t]{0,4}\{"
+            r"(?<![\])][ \t])(?<![\])])\bfunc[ \t]{0,4}\([^)]{0,300}\)[ \t]{0,4}"
+            r"(?:func[ \t]{0,4}\([^)]{0,200}\)[ \t]{0,4}){0,2}(?:\([^)]{0,200}\)|[\w.*\[\]]{1,60})?[ \t]{0,4}\{"
         ),
         # 18. globals (Global / Shared State)
         # BUG FIX (#2660): Anchored to true column-0 (no indentation) to prevent
@@ -588,7 +606,11 @@ DEFINITION: dict[str, Any] = {
         # `span.SetAttributes(..)`). #9827: calls on a logger VALUE (`s.logger.Errorf`, `l.Info` on a `*zap.Logger`,
         # `zap.L().Info`) are read by core/go_bound_calls.py.
         "telemetry": re.compile(
-            r"\b(slog|logrus|zap|zerolog|log)\.(?:Info|Warn|Error|Debug|Trace)(?:f|ln)?\b|\btrace\.Span\b"
+            # #9926: `zap.Error(err)` / `zap.String(..)` are FIELD constructors, not log calls, and zap has no package-level
+            # level function (its calls are on a Logger value, read by go_bound_calls); slog's complete package set is
+            # Debug/Info/Warn/Error (+ Context) and Log/LogAttrs.
+            r"\b(?:logrus|zerolog|log)\.(?:Info|Warn|Warning|Error|Debug|Trace)(?:f|ln)?\b|\btrace\.Span\b"
+            r"|\bslog\.(?:(?:Debug|Info|Warn|Error)(?:Context)?|Log(?:Attrs)?)\b"
             r"|\blog\.Print(?:f|ln)?\b"
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
             r"|\b\w*[Tt]racer\w*\.Start[ \t]*\("
@@ -607,6 +629,8 @@ DEFINITION: dict[str, Any] = {
             + r"]*\)|\b(?:int|int8|int16|int32|int64|uint|uint8|uint16|uint32|uint64|float32|float64|byte|rune|uintptr|string)\s*\("
             # #9825: a conversion to a well-known qualified type (a package function of the same capitalised shape cannot be
             # told from a type by name alone, so the named types the standard library defines as conversions)
+            # #9923: a conversion to a type that must be parenthesised (`(*T)(p)`, `([]byte)(s)`, `(<-chan T)(c)`)
+            r"|\((?:\*|\[\d*\]|<-chan\b|chan\b|map\[)[^()\n]{0,80}\)[ \t]*\("
             r"|\b(?:time\.(?:Duration|Month|Weekday)|net\.(?:IP|IPMask|HardwareAddr)|unsafe\.Pointer|os\.FileMode|fs\.FileMode"
             r"|reflect\.Kind|json\.RawMessage|sort\.(?:IntSlice|StringSlice|Float64Slice)|http\.HandlerFunc|template\.(?:HTML|JS|URL))\s*\("
         ),
@@ -632,7 +656,12 @@ DEFINITION: dict[str, Any] = {
         # #9819: TryLock / TryRLock acquire too. #9811: the DECLARATION of a method named like the construct
         # (`func (g *Gate) Lock()`) is not a site: the name follows `func ` or a receiver's `) `.
         "sync_locks": re.compile(
-            r"(?<!func )(?<!\) )\b(Mutex|RWMutex|Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)\b|\b(atomic\.|sync\.Map|sync\.Pool)\b"
+            # Owner ruling Q2 (2026-12-02) and #9929: only calls are sites. A lock TYPE (`mu *sync.Mutex`, a struct field, an
+            # `atomic.Int64` declaration) is not; the call forms are `x.Lock()` / `Unlock` / `RLock` / `RUnlock` / `TryLock` /
+            # `TryRLock` on any receiver (sync.Locker is an interface, so the method name is the construct) and the
+            # sync/atomic package functions (`atomic.AddInt64(..)`, every one). The methods of the typed atomics
+            # (`c.hits.Add(1)`) are read by core/go_bound_calls.py from the receiver's declared type.
+            r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.(?:Map|Pool)\b"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bconst\b"),
@@ -641,10 +670,19 @@ DEFINITION: dict[str, Any] = {
         # ONE site (the match takes the deferred Close/Stop/Cleanup with it). #9818: the builtins `close(ch)` and
         # `clear(m)`. #9811: a method DECLARED as Close/Stop/Cleanup is not a site (`func (c *Conn) Close()`).
         # #2888 C5: Unlock/RUnlock are sync_locks' tokens, so `defer mu.Unlock()` is not a cleanup opener (the release half of coordination)
+        # Owner ruling Q22 (2026-12-02): a Close/Stop/Cleanup inside a deferred closure (`defer func() { _ = f.Close() }()`)
+        # is ONE site, as the direct `defer f.Close()` is: the closure's defer opener is absorbed by the release it holds
+        # (the lookahead walks the closure body, braces nested up to two deep). Owner ruling Q4 (2026-12-02): `delete(m, k)`
+        # is state_mutation's, not cleanup's. #9920: removal of external state the program owns is os.Remove / os.RemoveAll
+        # (the whole removal vocabulary of package os) and the raw syscalls Unlink / Unlinkat / Rmdir.
         "cleanup": re.compile(
-            r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
+            r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)"
+            r"(?![ \t]+func[ \t]*\([^()\n]{0,100}\)[ \t]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\}){0,3000}?"
+            r"(?<![\w])(?:Close|Stop|Cleanup)[ \t\n]*\()"
+            r"(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
+            r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b"
         ),
         # 47. encapsulation (Access Modifiers / Encapsulation)
         # Unexported identifiers (lowercase) in Go are private/internal.
@@ -714,9 +752,13 @@ DEFINITION: dict[str, Any] = {
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression
         # (`re`, `rx`, `reWord`, `wordRe`, ...) or straight after a Compile call.
         "regex_execution": re.compile(
-            r"\b(?:regexp\.Compile|regexp\.MustCompile)\b|\.MatchString\b"
-            r"|\.(?:Find(?:All)?String(?:Index|Submatch(?:Index)?)?|FindAll(?:String)?Submatch(?:Index)?"
-            r"|ReplaceAll(?:Literal)?String|ReplaceAllStringFunc)[ \t]*\("
+            # #9919: the package's complete constructor set (Compile, MustCompile, CompilePOSIX, MustCompilePOSIX) and its
+            # package-level evaluators (Match, MatchString, MatchReader), and every method only a *regexp.Regexp has. The
+            # names other types share (Match, Find, FindAll, FindIndex, ReplaceAll, Split) are read from the receiver's
+            # declared type by core/go_bound_calls.py (`re.Match(b)`, `re.FindIndex(b)`).
+            r"\b(?:regexp\.(?:Must)?Compile(?:POSIX)?|regexp\.Match(?:Reader)?)\b|\.MatchString\b"
+            r"|\.(?:Find(?:All)?(?:String)?(?:Submatch)?Index|Find(?:All)?String(?:Submatch)?|Find(?:All)?(?:String)?Submatch"
+            r"|FindReader(?:Submatch)?Index|MatchReader|ReplaceAll(?:Literal(?:String)?|String(?:Func)?|Func))[ \t]*\("
             r"|(?<![\w.])(?:re|rx|regex|regexp|pattern|(?:re|rx|regex|regexp)[A-Z_\d]\w*|\w*(?:Re|RE|Rx|Regexp?|Pattern))\.Split[ \t]*\("
             r"|\b(?:regexp\.(?:Must)?Compile)\([^()\n]{0,200}\)\.Split[ \t]*\("
         ),
@@ -730,8 +772,11 @@ DEFINITION: dict[str, Any] = {
         # #8868: time.Sleep is a timed wait (thread_sleeps), not a clock or calendar value
         # #8863: `time.Duration(n)` is duration arithmetic; `d time.Duration` (a field or parameter type) is a mention.
         "time_date_logic": re.compile(
-            r"\b(?:time\.Parse|time\.ParseDuration|time\.Since|time\.Until"
-            r"|time\.Date|time\.Unix|time\.UnixMilli|time\.LoadLocation)\b|time\.Now\(\)|time\.Duration\("
+            # #9815: the package's constructors and zone makers, complete (Parse, ParseInLocation, ParseDuration, Date, Unix,
+            # UnixMilli, UnixMicro, Since, Until, LoadLocation, FixedZone, Now); the methods of a time value (`t.In(loc)`,
+            # `d.UTC()`, `e.Created.Format(..)`) are read by core/go_bound_calls.py from the receiver's declared type
+            r"\b(?:time\.(?:Parse(?:InLocation|Duration)?|Since|Until|Date|Unix(?:Milli|Micro)?|LoadLocation|FixedZone))\b"
+            r"|time\.Now\(\)|time\.Duration\("
         ),
         "ipc_rpc_bridges": re.compile(r"\b(net/rpc|grpc\.Dial|grpc\.NewServer|exec\.Command|syscall)\b"),
         # system_config_mutation (#3084): contract-level absence. no dedicated

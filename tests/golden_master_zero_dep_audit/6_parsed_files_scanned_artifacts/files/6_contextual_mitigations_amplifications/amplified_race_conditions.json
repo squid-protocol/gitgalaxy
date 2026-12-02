@@ -69,7 +69,7 @@
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/builder.go": "1 instances",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "8 instances"
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "4 instances"
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": "10 instances"
@@ -92,16 +92,14 @@
       "fsharp/giraffe_web/Csrf.fs": "2 instances"
     },
     "go/core": {
-      "go/core/mgc.go": "5 instances",
-      "go/core/proc.go": "2 instances",
-      "go/core/server.go": "13 instances"
+      "go/core/mgc.go": "3 instances",
+      "go/core/server.go": "9 instances"
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "2 instances",
-      "go/kubernetes/generic.go": "3 instances",
+      "go/kubernetes/generic.go": "2 instances",
       "go/kubernetes/kubelet.go": "2 instances",
-      "go/kubernetes/replica_set.go": "4 instances",
-      "go/kubernetes/scheduler.go": "1 instances"
+      "go/kubernetes/replica_set.go": "6 instances"
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultProject.java": "2 instances"

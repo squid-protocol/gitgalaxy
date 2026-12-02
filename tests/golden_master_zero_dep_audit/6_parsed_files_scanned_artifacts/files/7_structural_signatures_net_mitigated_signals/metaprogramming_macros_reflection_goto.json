@@ -2414,12 +2414,12 @@
       "javascript/react/build.js": 0
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 0
+      "javascript/react_error_codes/extract-errors.js": 1
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 3,
       "javascript/threejs/Editor.js": 1,
-      "javascript/threejs/GLTFLoader.js": 7,
+      "javascript/threejs/GLTFLoader.js": 8,
       "javascript/threejs/Matrix4.js": 1,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,

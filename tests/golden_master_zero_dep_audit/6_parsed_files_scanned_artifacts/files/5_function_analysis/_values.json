@@ -422171,8 +422171,8 @@
       "html/vscode_webviews/github_auth_media_index.html": [],
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": [
         {
-          "Control Flow Branches": 7,
-          "Control Flow Ratio": "58.3%",
+          "Control Flow Branches": 9,
+          "Control Flow Ratio": "64.3%",
           "End Line": 154,
           "Function Name": "createWorker",
           "Has Header Comment": 0,
@@ -422182,11 +422182,11 @@
           "Lines of Code (LOC)": 63,
           "Metaprogramming (Macros, Reflection, goto) Hits": 2,
           "Start Line": 92,
-          "Structural Impact": 21.0
+          "Structural Impact": 25.5
         },
         {
-          "Control Flow Branches": 5,
-          "Control Flow Ratio": "71.4%",
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "77.8%",
           "End Line": 137,
           "Function Name": "onmessage",
           "Has Header Comment": 0,
@@ -422196,7 +422196,7 @@
           "Lines of Code (LOC)": 24,
           "Metaprogramming (Macros, Reflection, goto) Hits": 2,
           "Start Line": 114,
-          "Structural Impact": 9.7
+          "Structural Impact": 12.5
         },
         {
           "Control Flow Branches": 3,
@@ -434613,7 +434613,7 @@
           "Is Documented": 0,
           "Is Public": 0,
           "Lines of Code (LOC)": 63,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 7,
           "Structural Impact": 14.2
         }
@@ -436427,7 +436427,7 @@
           "Is Documented": 1,
           "Is Public": 0,
           "Lines of Code (LOC)": 17,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
           "Start Line": 2306,
           "Structural Impact": 7.8
         },

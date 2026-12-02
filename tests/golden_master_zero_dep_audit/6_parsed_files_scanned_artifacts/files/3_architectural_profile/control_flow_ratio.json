@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": "0.0%",
       "html/vscode_webviews/build_builtin_index.html": "0.0%",
       "html/vscode_webviews/github_auth_media_index.html": "12.3%",
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "15.3%",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "16.9%",
       "html/vscode_webviews/webview_pre_index.html": "0.0%",
       "html/vscode_webviews/workbench.html": "0.0%"
     },

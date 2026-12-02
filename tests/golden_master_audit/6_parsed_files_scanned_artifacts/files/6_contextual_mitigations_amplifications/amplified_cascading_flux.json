@@ -609,8 +609,8 @@
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": "7 instances",
-      "dockerfile/moby/builder/dockerfile/builder.go": "22 instances",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "8 instances",
+      "dockerfile/moby/builder/dockerfile/builder.go": "19 instances",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "7 instances",
       "dockerfile/moby/builder/dockerfile/copy.go": "19 instances",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "6 instances",
       "dockerfile/moby/builder/dockerfile/dispatchers.go": "56 instances",
@@ -618,12 +618,13 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "3 instances",
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "6 instances",
       "dockerfile/moby/builder/dockerfile/evaluator.go": "11 instances",
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": "2 instances",
       "dockerfile/moby/builder/dockerfile/imagecontext.go": "9 instances",
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": "1 instances",
       "dockerfile/moby/builder/dockerfile/imageprobe.go": "3 instances",
-      "dockerfile/moby/builder/dockerfile/internals.go": "15 instances",
+      "dockerfile/moby/builder/dockerfile/internals.go": "12 instances",
       "dockerfile/moby/builder/dockerfile/internals_linux.go": "3 instances",
-      "dockerfile/moby/builder/dockerfile/internals_test.go": "2 instances",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "3 instances",
       "dockerfile/moby/builder/dockerfile/metrics.go": "1 instances"
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -716,22 +717,22 @@
     },
     "go/core": {
       "go/core/main.go": "30 instances",
-      "go/core/mgc.go": "89 instances",
-      "go/core/proc.go": "479 instances",
-      "go/core/server.go": "200 instances",
-      "go/core/syscall_linux.go": "106 instances",
+      "go/core/mgc.go": "91 instances",
+      "go/core/proc.go": "486 instances",
+      "go/core/server.go": "209 instances",
+      "go/core/syscall_linux.go": "107 instances",
       "go/core/value.go": "151 instances"
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": "16 instances"
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": "28 instances",
+      "go/kubernetes/csi_plugin.go": "29 instances",
       "go/kubernetes/generic.go": "33 instances",
-      "go/kubernetes/kubelet.go": "8 instances",
+      "go/kubernetes/kubelet.go": "9 instances",
       "go/kubernetes/proxier.go": "59 instances",
       "go/kubernetes/replica_set.go": "26 instances",
-      "go/kubernetes/scheduler.go": "27 instances"
+      "go/kubernetes/scheduler.go": "28 instances"
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "1 instances"
@@ -884,7 +885,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": "108 instances",
-      "javascript/jquery/buildFragment.js": "26 instances",
+      "javascript/jquery/buildFragment.js": "23 instances",
       "javascript/jquery/core.js": "41 instances",
       "javascript/jquery/css.js": "49 instances",
       "javascript/jquery/deferred.js": "23 instances",

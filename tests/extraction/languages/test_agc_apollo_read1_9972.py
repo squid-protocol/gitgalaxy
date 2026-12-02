@@ -268,8 +268,10 @@ def test_an_index_register_suffix_is_not_part_of_an_interpretive_target():
 def test_labels_named_by_an_indexed_jump_table_are_entries():
     # Luminary INTERPRETER: `INDEX CYR` / `TCF INDJUMP`, then the opcode table of TCF words
     texts = [
-        "DISPATCH\tINDEX\tCYR\n\t\tTCF\tINDJUMP\nINDJUMP\t\tTCF\tLOAD\n\t\tTCF\tVLOAD\n\t\tTCF\tSTORE\n"
-        "\t\tOCT\t00000\nLOAD\t\tCA\tZERO\nVLOAD\t\tCA\tONE\nSTORE\t\tCA\tTWO\nNEVER\t\tTCF\tLOAD\n",
+        (
+            "DISPATCH\tINDEX\tCYR\n\t\tTCF\tINDJUMP\nINDJUMP\t\tTCF\tLOAD\n\t\tTCF\tVLOAD\n\t\tTCF\tSTORE\n"
+            "\t\tOCT\t00000\nLOAD\t\tCA\tZERO\nVLOAD\t\tCA\tONE\nSTORE\t\tCA\tTWO\nNEVER\t\tTCF\tLOAD\n"
+        ),
         # a plain `TCF X` / `TC Y` pair that no indexed jump enters is not a table
         "PLAIN\t\tTCF\tAWAY\n\t\tTC\tELSEWHERE\nAWAY\t\tCA\tZERO\n",
     ]

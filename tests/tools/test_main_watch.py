@@ -2,6 +2,7 @@
 
 import re
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -157,6 +158,80 @@ def test_reverify_waits(run, ahead, active, text, why):
 
 def test_an_old_reverify_marker_does_not_block_another():
     assert mw.reverify_due(NOW, red(), 1, False, f"{mw.REVERIFY_MARK}2026-11-17T12:00:00+00:00 -->") is None
+
+
+# --- an issue closed while its workflow was still red ------------------------------------------------------------------
+
+
+def closed_issue(**kw):
+    i = {"number": 9746, "title": f"main is red: {WF}", "state_reason": "completed",
+         "created_at": "2026-11-17T06:00:00Z", "closed_at": "2026-11-18T07:00:00Z"}  # fmt: skip
+    i.update(kw)
+    return i
+
+
+def green(updated, branch="main", event="schedule"):
+    return {"updated_at": updated, "head_branch": branch, "event": event}
+
+
+@pytest.mark.parametrize(
+    ("issue_kw", "greens", "want"),
+    [
+        ({}, [], True),  # closed by a PR or by hand, never green
+        ({}, [green("2026-11-16T00:00:00Z")], True),  # the only green is older than the red
+        ({}, [green("2026-11-17T09:00:00Z", branch="x"), green("2026-11-17T09:00:00Z", event="pull_request")], True),
+        ({}, [green("2026-11-18T06:59:00Z")], False),  # main-watch closed it on this run
+        ({}, [green("2026-11-18T09:00:00Z")], False),  # a PR closed it and the fix then proved out
+        ({"state_reason": "not_planned"}, [], False),
+        ({"closed_at": "2026-11-10T07:00:00Z"}, [], False),  # closed too long ago
+    ],
+)  # fmt: skip
+def test_closed_while_red(issue_kw, greens, want):
+    assert mw.closed_while_red(NOW, closed_issue(**issue_kw), greens) is want
+
+
+def test_a_failure_reopens_the_issue_closed_while_red():
+    (a,) = mw.decide(snap(reopen=9746))
+    assert a["op"] == "reopen" and a["number"] == 9746 and URL in a["body"] and "Reopened" in a["body"]
+    (b,) = mw.decide(snap(issue=issue(), reopen=9746))
+    assert b["op"] == "comment" and b["number"] == 4840  # an open issue wins
+    assert mw.decide(snap(conclusion="success", reopen=9746)) == []
+
+
+@pytest.mark.parametrize(
+    ("closed", "greens", "op"),
+    [
+        ([closed_issue()], [], "reopen"),
+        ([closed_issue()], [green("2999-01-01T00:00:00Z")], "create"),
+        ([closed_issue(title="main is red: Other"), closed_issue(pull_request={})], [], "create"),
+        ([], [], "create"),
+    ],
+)  # fmt: skip
+def test_event_reopens_or_creates(monkeypatch, closed, greens, op):
+    for k, v in {"WF": WF, "CONCLUSION": "failure", "EVENT": "schedule", "SHA": "a" * 40, "RUN_URL": URL,
+                 "RUN_ID": "101", "RUN_ATTEMPT": "1"}.items():  # fmt: skip
+        monkeypatch.setenv(k, v)
+    for c in closed:
+        c["closed_at"] = datetime.now(UTC).isoformat()
+    applied = []
+    monkeypatch.setattr(mw, "open_issues", lambda repo: {})
+    monkeypatch.setattr(mw, "run_legs", lambda repo, i: ([], []))
+    monkeypatch.setattr(mw, "failed_jobs", lambda repo, i: [])
+    monkeypatch.setattr(mw, "gh", lambda *a: {"workflow_id": 77})
+    monkeypatch.setattr(mw, "paged", lambda path, *a, **k: greens if "/workflows/77/runs" in path else closed)
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    mw.cmd_event("x/y", True)
+    assert [a["op"] for a in applied] == [op]
+
+
+def test_apply_reopen_opens_the_issue_then_comments(monkeypatch):
+    calls = []
+    monkeypatch.setattr(mw, "gh", lambda *a: calls.append(a))
+    mw.apply("x/y", [{"op": "reopen", "number": 9746, "body": "b"}], False)
+    assert calls == [
+        ("api", "-X", "PATCH", "repos/x/y/issues/9746", "-f", "state=open"),
+        ("api", "repos/x/y/issues/9746/comments", "-f", "body=b"),
+    ]
 
 
 # --- the workflows ----------------------------------------------------------------------------------------------------

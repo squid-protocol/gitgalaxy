@@ -34,64 +34,7 @@ def w(body: str, kind: str = "class") -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {
-    ("concurrency", "a4"): "https://github.com/squid-protocol/gitgalaxy/issues/9945",
-    ("concurrency", "a5"): "https://github.com/squid-protocol/gitgalaxy/issues/9945",
-    ("concurrency", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9945",
-    (
-        "concurrency",
-        "a7",
-    ): "owner-question: does awaiting a result (CompletableFuture.join / Future.get) count as a concurrency site? (already open in the first set)",
-    ("events", "a3"): "https://github.com/squid-protocol/gitgalaxy/issues/9946",
-    ("events", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9946",
-    ("events", "a6"): "https://github.com/squid-protocol/gitgalaxy/issues/9947",
-    ("events", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9947",
-    ("events", "r_events"): "https://github.com/squid-protocol/gitgalaxy/issues/9947",
-    (
-        "events",
-        "a4",
-    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction? (already open in the first set)",
-    (
-        "events",
-        "m2",
-    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction? (already open in the first set)",
-    (
-        "generics",
-        "m1",
-    ): "owner-question: a generic method declaration whose parameter has a parameterised type (<K, V> K f(Map<K, V> m)): one site or two?",
-    ("listeners", "a5"): "https://github.com/squid-protocol/gitgalaxy/issues/9948",
-    ("listeners", "a6"): "https://github.com/squid-protocol/gitgalaxy/issues/9948",
-    ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9948",
-    ("reflection_metaprogramming", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9949",
-    ("safety", "a8"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
-    ("safety", "a9"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
-    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
-    ("safety", "r_safety"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
-    (
-        "explicit_casts",
-        "a5",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
-    (
-        "explicit_casts",
-        "a6",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
-    (
-        "explicit_casts",
-        "a10",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
-    (
-        "explicit_casts",
-        "m1",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
-    (
-        "explicit_casts",
-        "m2",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
-    (
-        "explicit_casts",
-        "m3",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
-}
+XFAIL: dict[tuple[str, str], str] = {}
 
 # ---------------------------------------------------------------------------------------------- cleanup
 CASES["cleanup"] = [
@@ -432,7 +375,8 @@ CASES["concurrency"] = [
     (
         "a7",
         "P3_await_join",
-        1,
+        # owner ruling 2026-12-02 (Q16): awaiting a result (`future.join()` / `.get()`) is NOT a concurrency site; the author guessed 1, the ruling makes it 0
+        0,
         w(r"""
         Object f(CompletableFuture<Object> fut) { return fut.join(); }
     """),
@@ -1289,7 +1233,9 @@ CASES["generics"] = [
     (
         "m1",
         M,
-        3,
+        # owner ruling 2026-12-02 (Q15): `<K, V> K f(Map<K, V> m)` counts two sites (the type-parameter list and the parameterised type), so the whole function
+        # reads 4; the author guessed 3 (one site for that line)
+        4,
         w(r"""
         static <K, V extends Comparable<V>> K argMax(Map<K, V> m) {
             K best = null;

@@ -2676,10 +2676,24 @@ def _resolve_call_return_type(
         scope = {d.path} if len(files) > 1 and d.path in files else None
         return ret_lin, scope
 
+    def _temporary(seg: str) -> tuple[list[str], set[str] | None] | None:
+        """#9328: a C++ `T(a)` / `T{a}` segment that no function answers constructs a repo class `T`."""
+        if lang != "cpp" or segments[0] == "std" or not seg.endswith("()"):
+            return None
+        name = seg[:-2]
+        bkt = index.get((group, _key(name, lang)))
+        # a function or method that only shares the class's name wins: only constructors may stand beside it
+        if bkt is not None and any(d.kind == "function" and d.owner_key != _key(name, lang) for d in bkt.defs):
+            return None
+        cls = (class_alias_targets or {}).get(name, name)
+        if not _is_class(index, group, cls, lang):
+            return None
+        return _lineage(cls, group, lang, parents), None
+
     if len(segments) == 1:
         seg = segments[0]
         fn_name = seg[:-2] if seg.endswith("()") else seg
-        return _step("", fn_name, typed, typed_scope)
+        return _step("", fn_name, typed, typed_scope) or _temporary(seg)
 
     cur_lineage: list[str] | None = None
     cur_scope: set[str] | None = None
@@ -2690,7 +2704,7 @@ def _resolve_call_return_type(
         cur_lineage = typed[first]
         cur_scope = typed_scope.get(first)
     elif first.endswith("()"):
-        hit = _step("", first[:-2], typed, typed_scope)
+        hit = _step("", first[:-2], typed, typed_scope) or _temporary(first)
         if hit is None:
             return None
         cur_lineage, cur_scope = hit
@@ -2710,7 +2724,8 @@ def _resolve_call_return_type(
         elif idx == 1:
             hit = _step(first, callee_name, typed, typed_scope)
             if hit is None and lang == "cpp":
-                hit = _step("", callee_name, typed, typed_scope)
+                # `ns::T(a)`: the chain keeps `ns` as its first segment
+                hit = _step("", callee_name, typed, typed_scope) or _temporary(seg)
         else:
             return None
         if hit is None:

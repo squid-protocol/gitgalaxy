@@ -491,12 +491,41 @@ def extract_return_type(lang: str, text: str, parent_class: str | None = None) -
     return _infer_body_return_type(lang, text)
 
 
-def extract_expr_chain(text: str, pos: int, separators: tuple[str, ...], max_segments: int = 6) -> str | None:
+_CPP_NAMED_CASTS = frozenset({"static_cast", "dynamic_cast", "reinterpret_cast", "const_cast"})
+
+
+def _open_of(text: str, close: int, opener: str, closer: str, limit: int) -> int:
+    """The index of the `opener` matching the `closer` at `close`, walking back at most `limit` chars, else -1."""
+    depth = 0
+    for p in range(close, max(0, close - limit) - 1, -1):
+        if text[p] == closer:
+            depth += 1
+        elif text[p] == opener:
+            depth -= 1
+            if depth == 0:
+                return p
+    return -1
+
+
+def _cast_target(type_args: str) -> str | None:
+    """#9328: the class a C++ named cast's `<T&>` / `<const ns::T<U>*>` writes, else None (`std::` types too)."""
+    target = type_args.strip().removeprefix("const ").split("<", 1)[0].rstrip("&* ")
+    if target.startswith("std::"):
+        return None
+    leaf = target.rsplit("::", 1)[-1]
+    return leaf if leaf.isidentifier() else None
+
+
+def extract_expr_chain(
+    text: str, pos: int, separators: tuple[str, ...], max_segments: int = 6, cpp: bool = False
+) -> str | None:
     """Extract a chained call/member receiver before `pos` when `_call_qualifier` sees `(...)`.
 
     For `get_store().save(` -> `"get_store()"`.
     For `self.store.get().save(` -> `"self.store.get()"`.
     Returns None if any segment is an index/literal/complex expression or has no call segment.
+    With `cpp` (#9328) a brace temporary (`T{a}.m(`) reads as `"T()"`, and a named cast
+    (`static_cast<T&>(e).m(`) as `"T()"`: the type is written at the site.
     """
     segments: list[str] = []
     saw_call = False
@@ -516,21 +545,12 @@ def extract_expr_chain(text: str, pos: int, separators: tuple[str, ...], max_seg
         while k > 0 and text[k - 1] in " \t\r\n" and j - k < 80:
             k -= 1
         is_call = False
-        if k > 0 and text[k - 1] == ")":
-            # Walk backwards over balanced (...) up to 400 chars
-            depth = 0
-            p = k - 1
-            limit = max(0, k - 400)
-            while p >= limit:
-                ch = text[p]
-                if ch == ")":
-                    depth += 1
-                elif ch == "(":
-                    depth -= 1
-                    if depth == 0:
-                        break
-                p -= 1
-            if depth != 0:
+        type_args = ""
+        closer = text[k - 1] if k > 0 else ""
+        if closer == ")" or (cpp and closer == "}"):
+            # Walk backwards over balanced (...) / {...} up to 400 chars
+            p = _open_of(text, k - 1, "(" if closer == ")" else "{", closer, 400)
+            if p < 0:
                 return None
             is_call = True
             saw_call = True
@@ -552,6 +572,7 @@ def extract_expr_chain(text: str, pos: int, separators: tuple[str, ...], max_seg
                             break
                     tp -= 1
                 if tdepth == 0:
+                    type_args = text[tp + 1 : k - 1]
                     k = tp
                     while k > 0 and text[k - 1] in " \t\r\n" and tp - k < 40:
                         k -= 1
@@ -561,6 +582,8 @@ def extract_expr_chain(text: str, pos: int, separators: tuple[str, ...], max_seg
         ident = text[start:k].lstrip("$")
         if not ident or ident[0].isdigit():
             return None
+        if cpp and ident in _CPP_NAMED_CASTS:
+            ident = _cast_target(type_args) or ident
         segments.append(f"{ident}()" if is_call else ident)
         i = start
     if not saw_call or not segments:

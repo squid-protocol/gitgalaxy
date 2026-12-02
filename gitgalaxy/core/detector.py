@@ -13985,7 +13985,12 @@ class StructuralExtractor:
                     if marked not in seen:
                         seen.append(marked)
                     if marked == "<expr>" and not is_send:
-                        chain = extract_expr_chain(safe_block, callee_pos, _qualifier_separators(self.primary_lang_id))
+                        chain = extract_expr_chain(
+                            safe_block,
+                            callee_pos,
+                            _qualifier_separators(self.primary_lang_id),
+                            cpp=self.primary_lang_id == "cpp",
+                        )
                         if chain:
                             seen_chains = expr_chains_seen.setdefault(callee, [])
                             if chain not in seen_chains:

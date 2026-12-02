@@ -383,9 +383,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"\b(set\s+-(?:[a-zA-Z]*e[a-zA-Z]*|u|o\s+(?:pipefail|errexit|nounset))|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
-        # Unquoted variables, dynamic evaluation, and blind network-to-shell piping.
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unquoted variables, eval, network-to-shell piping)
         # Unquoted variables, dynamic evaluation, and blind network-to-shell piping.
         "safety_bypasses": re.compile(
             r'\b(eval)\b(?!\s*\()|(?<!")\$(?![\(?])\w+(?!")|\|\|\s*true\b|>\s*/dev/null(?:\s*2>&1)?|\bcurl\s+[^|\n]{1,200}\|[ \t]*(?:bash|sh|zsh)\b'

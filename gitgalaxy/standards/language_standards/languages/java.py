@@ -34,6 +34,12 @@ _JAVA_CAST_TYPE = (
 )
 
 
+# #9938: a declared return type -- a (qualified) name with optional array brackets and type arguments, the arguments written with the blanks
+# and commas Java allows (`Map<String, Integer>`, `Map<String, List<Integer>>`, `Function<? super T, ? extends R>`); the flat form without blanks
+# stays as the second alternative. Not a newline, `;`, `{`, `}` or `=` inside the brackets: a comparison is never a type.
+_JAVA_RETURN_TYPE = r"(?:(?:[\w\[\]?.]|<(?:[^<>()\n;{}=]|<(?:[^<>()\n;{}=]|<[^<>()\n;{}=]*>)*>)*>)+|[\w<>\[\]?.,]+)"
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -87,11 +93,53 @@ DEFINITION: dict[str, Any] = {
     # Receiver types for the call resolver's `typed` step: `Gson gson = ...` / a parameter
     # `JsonReader in` / a field types `gson.toJson()` / `in.peek()` (detector._java_receiver_types).
     "calls_out_receiver_types": True,
+    # #9938-#9950: a call whose meaning is the receiver's TYPE (`client.send(req, h)`, `t.start()`, `producer.send(rec)`) counts only on a receiver the
+    # file declares as that type (detector `typed_receiver` filter, `_receiver_declared_as`): per rule, the regex group that captures the receiver name ->
+    # the types (and, one level, their subclasses in the file). `socket.send(b)` and `task.start()` stay out.
+    "_typed_receivers": {
+        "io": {"r_http": ("HttpClient",)},
+        "concurrency": {"r_thread": ("Thread",)},
+        "events": {
+            "r_producer": (
+                "Producer",
+                "KafkaProducer",
+                "KafkaTemplate",
+                "ReactiveKafkaProducerTemplate",
+                "RabbitTemplate",
+                "AmqpTemplate",
+                "JmsTemplate",
+                "JmsMessagingTemplate",
+                "JMSProducer",
+                "MessageProducer",
+                "MessageChannel",
+                "MessagingTemplate",
+                "StreamBridge",
+            )
+        },
+    },
+    # #9939 / #9940: the `doc` count of a Java file is read from the raw text by a scan that steps over what is not a doc comment -- a string, a text
+    # block, a char literal, a `//` line, any plain block comment (comments do not nest, so a `/**` inside `/* ... */` is text) -- and yields one `hit` per
+    # `/** ... */` block (not the `/**/`, `/***` banner and one-line `/*** t ***/` forms) and per bare doc tag outside any block (`@Operation`, `@Schema`,
+    # a tag after `///`). The engine's `doc` rule below still answers the rule-level tests; the file and function counts come from this scan.
+    "doc_block_scan": re.compile(
+        r"(?P<hit>/\*\*(?!/|\*\*|\*[^\n]{0,200}\*\*/)(?:(?!\*/)[\s\S]){0,15000}\*/"
+        r"|@param\b|@return\b|@throws\b|@deprecated\b|@see\b|@since\b|@apiNote\b|@implSpec\b|@Operation\b|@Schema\b)"
+        r"|/\*[\s\S]*?(?:\*/|\Z)"
+        r"|\"\"\"[\s\S]*?(?:\"\"\"|\Z)|\"(?:\\.|[^\"\\\n])*\"|'(?:\\[^'\n]{1,8}|[^'\\\n])'"
+        r"|(?<!/)//(?!/)[^\n]*",
+    ),
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
+        # #9941 / #9945 / #9947: io, concurrency and events read a call on a receiver of a declared type (`_typed_receivers` above): the literal shield first, then the typed-receiver test.
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            "io": "outside_literals+typed_receiver",
+            "concurrency": "outside_literals+typed_receiver",
+            "events": "outside_literals+typed_receiver",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #3359 C1 annotation guard; #4124 `X<T>(`
         # #3359 (contract C2): keywords and special forms, never calls
@@ -180,7 +228,9 @@ DEFINITION: dict[str, Any] = {
             # (confirmed: `Binder.java`'s `handleBindResult`, 6 real params,
             # measured 1 -- borrowed from a `(dataObjectBinder) ->` lambda
             # three lines into the body).
-            r"^[ \t]*(?:@[\w.]+(?:\([^)]*\))?[ \t\n]*){0,5}(?!(?:new|return|throw|if|else|while|for|switch|catch)\b)(?:(?:public|protected|private|static|final|abstract|synchronized|native|default|strictfp|<(?:[^<>]|<[^<>]*>)*>|@[\w.]+(?:\([^)]*\))?)[ \t\n]+){0,5}(?:[\w<>\[\]?.,]+[ \t\n]+)(["
+            r"^[ \t]*(?:@[\w.]+(?:\([^)]*\))?[ \t\n]*){0,5}(?!(?:new|return|throw|if|else|while|for|switch|catch)\b)(?:(?:public|protected|private|static|final|abstract|synchronized|native|default|strictfp|<(?:[^<>]|<[^<>]*>)*>|@[\w.]+(?:\([^)]*\))?)[ \t\n]+){0,5}(?:"
+            + _JAVA_RETURN_TYPE
+            + r"[ \t\n]+)(["
             + ID_CONTINUE
             + r"]+)[ \t\n]*(\([^)]*\))|"
             # 2. Constructors
@@ -282,7 +332,10 @@ DEFINITION: dict[str, Any] = {
             # #9777 / #9779 / #9781: `Optional.orElse` / `orElseGet` (a fallback), the other validation calls (`Preconditions.check*`,
             # `Validate.*`, Spring's `Assert.notNull`...) and an installed uncaught-exception handler (a failure handler).
             r"\b(try\b(?![ \t\n]*\()|catch|assert|Objects\.requireNonNull|instanceof)\b|@(Valid|Validated|NotNull|NonNull|NotBlank)\b"
-            r"|\.[ \t]*(?:orElse|orElseGet|setDefaultUncaughtExceptionHandler|setUncaughtExceptionHandler)[ \t]*\("
+            r"|\.[ \t]*(?:orElse|orElseGet|getOrDefault|setDefaultUncaughtExceptionHandler|setUncaughtExceptionHandler)[ \t]*\("
+            # #9950: `java.util.Objects`' whole validation / fallback vocabulary beside `requireNonNull`: the fallback forms `requireNonNullElse(Get)` and the
+            # bounds checks `checkIndex`, `checkFromToIndex`, `checkFromIndexSize`. `Map.getOrDefault` above is the Map's own fallback read.
+            r"|\bObjects\.(?:requireNonNullElse(?:Get)?|check(?:Index|FromToIndex|FromIndexSize))[ \t]*\("
             r"|\b(?:Preconditions\.check\w+|Validate\.\w+|Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))[ \t]*\("
         ),
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
@@ -312,6 +365,10 @@ DEFINITION: dict[str, Any] = {
             r"\bFiles\.(?:read\w{0,24}|write\w{0,24}|copy|move|delete\w{0,12}|list|walk|lines|new[A-Z]\w{0,24}|create\w{0,24})[ \t]{0,4}\("
             r"|\bnew[ \t]{1,4}(?:Socket|ServerSocket|DatagramSocket|Scanner)[ \t]{0,4}\("
             r"|\.(?:openConnection|openStream|getInputStream|getOutputStream|sendAsync|readLine|readAllBytes|readAllLines)[ \t]{0,4}\("
+            # #9941: `java.net.http.HttpClient.send(request, handler)` -- the blocking send; `send` alone is a socket's, a queue's, a producer's, so the
+            # receiver must be declared an `HttpClient` (the typed-receiver filter), or be the client factory's own result.
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_http>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*send[ \t]*\("
+            r"|\bHttpClient[ \t]*\.[ \t]*new\w+[ \t]*\([^()]{0,200}\)(?:[ \t\n]*\.[ \t]*\w+[ \t]*\([^()]{0,200}\))*[ \t\n]*\.[ \t]*send[ \t]*\("
             r"|\.(?:executeQuery|executeUpdate|executeBatch|executeLargeUpdate|createNativeQuery|getResultList)[ \t]{0,4}\("
             r"|\b(?:DriverManager|dataSource)\.getConnection[ \t]{0,4}\("
             r"|\.(?:getForObject|getForEntity|postForObject|postForEntity|postForLocation|exchangeToMono|exchangeToFlux)[ \t]{0,4}\("
@@ -450,6 +507,11 @@ DEFINITION: dict[str, Any] = {
             r"|\.[ \t]*(?:execute|submit)[ \t]*\((?![ \t]*\))(?![ \t]*\")"
             r"|\.[ \t]*(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
             r"|\bCompletableFuture\.(?:run|supply)Async\b|\bThread\.(?:ofVirtual|ofPlatform|startVirtualThread)\b"
+            # #9945: a thread constructed (`new Thread(r)`, package-qualified, or an anonymous subclass) and a thread started (`t.start()` on a receiver the file
+            # declares a `Thread`, the typed-receiver filter). Each form alone is a site; `new Thread(r).start()` is one hand-off (the `.start()` has no named
+            # receiver to type), as `producer.send(new ProducerRecord(..))` is one send. Owner Q16 (2026-12-02): awaiting a result (`future.join()` / `.get()`) is not a site.
+            r"|\bnew[ \t]+(?:[a-z]\w*\.)*Thread[ \t]*\("
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_thread>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*start[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the
@@ -517,7 +579,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(reflect\.|native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
             r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
             r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
-            r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass)[ \t]*\("
+            r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass"
+            # #9949: the rest of `java.lang.Class`'s introspection of a type's own structure (its hierarchy, nesting, type parameters, record components and permitted
+            # subclasses), each one call: `getInterfaces`, `getSuperclass`, `getGenericSuperclass`, `getGenericInterfaces`, `getEnclosingClass`, `getDeclaringClass`,
+            # `getEnclosingMethod`, `getEnclosingConstructor`, `getNestHost`, `getNestMembers`, `getRecordComponents`, `getPermittedSubclasses`, `getTypeParameters`,
+            # `getComponentType`, and the type tests `isAssignableFrom` / `isInstance`.
+            r"|getInterfaces|getSuperclass|getGenericSuperclass|getGenericInterfaces|getEnclosingClass|getDeclaringClass|getEnclosingMethod"
+            r"|getEnclosingConstructor|getNestHost|getNestMembers|getRecordComponents|getPermittedSubclasses|getTypeParameters|getComponentType"
+            r"|isAssignableFrom|isInstance)[ \t]*\("
             r"|\.[ \t]*(?:getMethod|getAnnotation|getAnnotationsByType)[ \t]*\([ \t]*[^) \t]"
             r"|(?<!Factory)\.[ \t]*newInstance[ \t]*\(|\bgetClass[ \t]*\([ \t]*\)"
             r"|\b(?:f|fld|field|\w+Field)\.[ \t]*(?:set\w*|get\w*)[ \t]*\([ \t]*[^) \t]"
@@ -563,10 +632,19 @@ DEFINITION: dict[str, Any] = {
             # `kt.send("topic", v)` whose first argument is a topic literal, `fireEvent` / `dispatchEvent`) or a broker client construction
             # (`new KafkaProducer<>(props)`), not the type name `ApplicationEventPublisher` in a signature. `producer.send(new ProducerRecord(...))`
             # is an owner question (one site or two) and stays uncounted; a bare `.send(` / `.post(` is too common (HTTP, sockets) to be an event.
-            r"\.[ \t]*(?:publishEvent|convertAndSend|fireEvent|dispatchEvent|publishEvents)[ \t]*\("
+            # #9946: the JavaBeans / Swing event-source convention -- a `fire<Event>(..)` call (`support.firePropertyChange`, `fireIndexedPropertyChange`,
+            # `fireVetoableChange`, `fireTableDataChanged`, an unqualified `fireStateChanged();` statement) publishes to the registered listeners; a method DECLARED
+            # `fireX(` has a type or modifier before it and starts no statement. #9947: a bus or broker client CONSTRUCTED, package-qualified or not
+            # (`new EventBus("main")`, `new AsyncEventBus(ex)`, `new org.apache.kafka...KafkaProducer<>(p)`): a type named `...EventBus` / `...MessageBus`, or one of the broker
+            # clients (Kafka, Rabbit/AMQP, JMS, ActiveMQ, MQTT). Owner Q10 (2026-12-02): `producer.send(new ProducerRecord(..))` is ONE site, the send; the record is its payload.
+            # The send is read on a receiver declared a producer / template / channel type (`_typed_receivers`), plus the topic-literal form on any receiver.
+            r"\.[ \t]*(?:publishEvent|publishEvents|convertAndSend|dispatchEvent|fire[A-Z]\w*)[ \t]*\("
+            r"|(?:(?m:^)|[;{}])[ \t]*fire[A-Z]\w*[ \t]*\("
             r"|\b\w*[Bb]us\.[ \t]*post[ \t]*\("
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_producer>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*(?:send|sendDefault|sendAndReceive)[ \t]*\((?![ \t]*\"[^\"\n]*\"[ \t]*,)"
             r"|\.[ \t]*send[ \t]*\([ \t]*\"[^\"\n]*\"[ \t]*,"
-            r"|\bnew[ \t]+(?:KafkaProducer|KafkaTemplate|RabbitTemplate|JmsTemplate|AmqpTemplate|ActiveMQConnectionFactory)\b"
+            r"|\bnew[ \t]+(?:[a-z]\w*\.)*(?:\w*EventBus|\w*MessageBus|KafkaProducer|KafkaTemplate|RabbitTemplate|JmsTemplate|AmqpTemplate|ActiveMQConnectionFactory"
+            r"|MqttClient|MqttAsyncClient)\b"
             r"|@EventListener|@KafkaListener|@RabbitListener|@JmsListener"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
@@ -611,6 +689,16 @@ DEFINITION: dict[str, Any] = {
             + r")(?:\s*&\s*(?:"
             + _JAVA_CAST_TYPE
             + r"))*\s*\)\s*(?=[a-zA-Z_$(])"
+            # Owner Q1 (2026-12-02): a conversion call is an explicit cast ("a cast expression, a conversion call or a cast keyword"). The whole static conversion family of
+            # java.lang and java.time: `valueOf` on a type (`String.valueOf`, `Integer.valueOf`, `BigDecimal.valueOf`, an enum's `Color.valueOf`), `parse<X>` /
+            # `decode` of the wrapper classes, the wrappers' value-to-text `toString` / `toHexString` / `toOctalString` / `toBinaryString` / `toUnsignedString`,
+            # `Character`'s `forDigit` / `digit` / `getNumericValue` / `toChars`, and java.time's `parse` / `of*` / `from` factories.
+            r"|\b[A-Z]\w*\.valueOf[ \t]*\("
+            r"|\b(?:Byte|Short|Integer|Long|Float|Double|Boolean)\.(?:parse\w*|decode)[ \t]*\("
+            r"|\b(?:Byte|Short|Integer|Long|Float|Double)\.(?:toString|toHexString|toOctalString|toBinaryString|toUnsignedString)[ \t]*\([ \t]*[^ \t)]"
+            r"|\bCharacter\.(?:forDigit|digit|getNumericValue|toChars)[ \t]*\("
+            r"|\b(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year|YearMonth|MonthDay"
+            r"|DayOfWeek|Month)\.(?:parse|of\w*|from)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/System.exit/halt)
         # #9766 / #9768: `Runtime.getRuntime().exit(n)` / `.halt(n)` end the process as `System.exit` does. The bare words `halt` and `abort` are not anchored
@@ -622,7 +710,12 @@ DEFINITION: dict[str, Any] = {
         # #9764: also a timed `wait(ms)` (a bare `wait()` waits without a timeout), `LockSupport.park*`, and a `ScheduledExecutorService.schedule*` deferral, a timed `Thread.join(ms)`.
         # `Future.get(timeout, unit)` is an owner question and stays uncounted.
         "thread_sleeps": re.compile(
-            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay|CountDownLatch\.await)\b"
+            # #9942: the timed forms of the java.util.concurrent blocking API, read by the method (the receiver is a latch, condition, barrier, executor, TimeUnit...):
+            # `await(n, unit)` (an `await` with an argument; a bare `await()` waits without a timeout, as a bare `wait()` does), `awaitNanos`, `awaitUntil`,
+            # `awaitTermination`, `TimeUnit.timedJoin` / `timedWait`, and the timed `poll` / `offer` / `waitFor` / `exchange` / `tryTransfer` whose last argument is a TimeUnit.
+            r"\b(Thread\.sleep|TimeUnit\.[A-Z_]+\.sleep|delay)\b"
+            r"|\.[ \t]*(?:await[ \t]*\([ \t]*[^ \t)]|(?:awaitNanos|awaitUntil|awaitTermination|timedJoin|timedWait)[ \t]*\()"
+            r"|\.[ \t]*(?:poll|offer|waitFor|exchange|tryTransfer)[ \t]*\((?:[^()\n;]|\([^()\n]{0,80}\)){0,200}?,[ \t]*(?:\w+\.)*(?:TimeUnit\.[A-Z_]+|unit)[ \t]*\)"
             r"|\b(?<!void )wait[ \t]*\([ \t]*[^ \t)]|\bLockSupport\.park\w*\b"
             r"|\.[ \t]*join[ \t]*\([ \t]*(?:\d[\d_]*[lL]?|\w+|\w+(?:\.\w+)*\([ \t]*\d[\d_]*[lL]?[ \t]*\))[ \t]*\)"
             r"|\.[ \t]*(?:schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
@@ -690,7 +783,11 @@ DEFINITION: dict[str, Any] = {
             # a handler method NAMED `onClick` / `onOrder` (declaration, `this::onClick` reference) registers nothing: only the `.onX(...)` call does
             # (`@EventListener` binds a handler by annotation, a listener family hit like `@KafkaListener`).
             r"\.[ \t]*on[A-Z]\w*[ \t]*\(|\b(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener|@EventListener|@JmsListener"
-            r"|\.[ \t]*add\w*Listener[ \t]*\(|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
+            # #9948: the three registration shapes of the JDK and its UI toolkits: an `add<Event>Listener(..)` (Swing / AWT / Beans), a SETTER of a single listener
+            # or handler (`setOnClickListener(..)`, `setActionListener(..)`, JavaFX `setOnAction(..)` / `setOnMouseClicked(..)`: `set<X>Listener` and `setOn<Event>`), and
+            # `Observable.addObserver(..)`; plus a bus handler registration (`bus.register(this)`).
+            r"|\.[ \t]*(?:add\w*Listener|set\w*Listener|setOn[A-Z]\w*|addObserver)[ \t]*\("
+            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"),
@@ -714,14 +811,25 @@ DEFINITION: dict[str, Any] = {
         # predicate, not a regex site; `Pattern.quote` only escapes text, and `Matcher.find` never named a matcher variable.
         "regex_execution": re.compile(
             # #9763: `String.replaceAll` / `replaceFirst` / `split` each take a regular expression and evaluate it at the call.
-            r"\.[ \t]*(?:replaceAll|replaceFirst|split)[ \t]*\("
+            # Owner Q3 (2026-12-02): a regular expression counts where it is BUILT (`Pattern.compile`) and where it is RUN (a `Matcher`'s `find()` / `lookingAt()` /
+            # `results()`, `Pattern.split` / `splitAsStream` / `asPredicate` / `asMatchPredicate`): two sites. `find(int)` and `find(a, b)` are other APIs'
+            # (JPA's `em.find(Type, id)`); the Matcher's own `find()` takes no argument.
+            r"\.[ \t]*(?:replaceAll|replaceFirst|split|splitAsStream|asPredicate|asMatchPredicate|lookingAt|results)[ \t]*\("
+            r"|\.[ \t]*find[ \t]*\([ \t]*\)"
             r"|\bPattern\.(?:compile|matches)\b|(?:\b[a-z][" + ID_CONTINUE + r"]*|[)\"]|(?m:^)[ \t]*)\.matches\("
         ),
         "time_date_logic": re.compile(
             # #8863: a static clock / duration / formatter member, `new Date(` / `new SimpleDateFormat(`, and the tick counters, not a bare
             # `Duration` in a signature or a local declaration (`Duration timeout = cfg.getTimeout();` computes nothing).
-            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock|ChronoUnit|DateTimeFormatter"
-            r"|Calendar|Date|TimeUnit|ZoneId|ZoneOffset)\.[A-Za-z]"
+            # #9944: a unit constant (`TimeUnit.SECONDS`, `ChronoUnit.DAYS`) names a unit and computes nothing: it counts only as the receiver of a call
+            # (`TimeUnit.SECONDS.toMillis(2)`, `TimeUnit.SECONDS.sleep(1)`, `ChronoUnit.DAYS.between(a, b)`).
+            # #9943: duration / date arithmetic on a value -- java.time's whole arithmetic vocabulary: `plus` / `minus` and the unit forms
+            # (`plusDays`, `minusHours`...), `until`, `truncatedTo`, `multipliedBy`, `dividedBy` -- on any receiver (`d.plusDays(3)`).
+            r"\b(?:Instant|Duration|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|Period|Clock|DateTimeFormatter"
+            r"|Calendar|Date|ZoneId|ZoneOffset)\.[A-Za-z]"
+            r"|\b(?:TimeUnit|ChronoUnit)\.[A-Z_]+\.[a-z]"
+            r"|\bTimeUnit\.(?:of|valueOf)[ \t]*\("
+            r"|\.[ \t]*(?:(?:plus|minus)(?:Nanos|Millis|Seconds|Minutes|Hours|Days|Weeks|Months|Years)?|until|truncatedTo|multipliedBy|dividedBy)[ \t]*\("
             r"|\bSystem\.(?:currentTimeMillis|nanoTime)\b|\bnew\s+(?:Date|SimpleDateFormat|GregorianCalendar)\b"
         ),
         # The det port's CICS program control (cobol.py's EXEC CICS LINK / XCTL / RETURN). Not `task.start(`:

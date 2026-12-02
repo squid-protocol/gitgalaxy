@@ -172,7 +172,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards). State reversion, assertions, and defensive modifier usage.
         "safety": re.compile(r"\b(require|assert|revert|modifier|nonReentrant|onlyOwner)\b"),
-        # 7. safety_neg: Safety Bypasses. Bypassing overflow checks (0.8+) or dangerous delegation.
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: unchecked, assembly, delegatecall)
         "safety_bypasses": re.compile(r"\b(unchecked|assembly|delegatecall)\b"),
         # 8. danger: High-Risk Execution. Contract destruction and absolute value termination.
         # #2878 contract C1c: delegatecall runs foreign code in this contract's storage.

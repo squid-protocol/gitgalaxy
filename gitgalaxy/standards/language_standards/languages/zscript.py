@@ -77,7 +77,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards): range clamps and validity guards.
         "safety": re.compile(r"\b(?:clamp|isValid|isActorPlayer)[ \t]*\(", re.I),
-        # 7. safety_bypasses: stepping out of the play/ui scope sandbox.
+        # 7. safety_bypasses (Unsafe Constructs: play/ui scope escapes): stepping out of the play/ui scope sandbox.
         "safety_bypasses": re.compile(r"\b(?:clearscope|virtualscope)\b", re.I),
         # 8. high_risk_execution: no process, shell or dynamic-eval facility exists in the sandboxed VM.
         "high_risk_execution": None,

@@ -1,7 +1,7 @@
 {
-  "ambiguous_precision_pct": 59.0,
+  "ambiguous_precision_pct": 59.2,
   "confident_external": 190,
-  "confident_judged": 2007,
+  "confident_judged": 2009,
   "confident_overload_blind_precision_pct": 99.6,
   "confident_precision_pct": 99.2,
   "confident_strict_precision_pct": 90.6,
@@ -16,7 +16,7 @@
     "fn:not-extracted": 938,
     "fn:other-call-shape": 10,
     "fn:receiver-qualified-call": 42,
-    "fn:scoped-call": 197,
+    "fn:scoped-call": 195,
     "fp:bare-name-call": 83,
     "fp:callee-not-written": 1,
     "fp:chained-call": 4,
@@ -24,11 +24,11 @@
     "fp:scoped-call": 8,
     "fp:wrong-overload": 9
   },
-  "family_fn": 1322,
+  "family_fn": 1320,
   "family_fp": 207,
   "pyan_edges": 3311,
-  "recall_overload_blind_pct": 60.7,
+  "recall_overload_blind_pct": 60.9,
   "recall_pct": 60.1,
   "reference_version": "18.1.1",
-  "resolution_recall_pct": 83.5
+  "resolution_recall_pct": 83.6
 }

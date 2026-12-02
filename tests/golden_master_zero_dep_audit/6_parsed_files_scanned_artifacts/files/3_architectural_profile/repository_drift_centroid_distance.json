@@ -1821,8 +1821,8 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 6.146,
-      "groovy/gradle/DefaultProject.java": 7.089,
-      "groovy/gradle/DefaultTask.java": 6.537
+      "groovy/gradle/DefaultProject.java": 7.087,
+      "groovy/gradle/DefaultTask.java": 6.538
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.971,
@@ -2008,9 +2008,9 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 3.549
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 7.675,
+      "groovy/spock/DeepBlockRewriter.java": 7.69,
       "groovy/spock/SpecParser.java": 7.238,
-      "groovy/spock/SpecRewriter.java": 6.911,
+      "groovy/spock/SpecRewriter.java": 6.929,
       "groovy/spock/SpockTransform.java": 6.35
     },
     "groovy/spock_core_groovy": {
@@ -2367,13 +2367,13 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.611
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 5.831,
-      "java/springboot/Binder.java": 7.291,
+      "java/springboot/AutoConfigurationImportSelector.java": 5.834,
+      "java/springboot/Binder.java": 7.288,
       "java/springboot/JarLauncher.java": 5.506,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 6.432,
+      "java/springboot/OnClassCondition.java": 6.416,
       "java/springboot/ServletWebServerApplicationContext.java": 7.428,
-      "java/springboot/SpringApplication.java": 5.842,
+      "java/springboot/SpringApplication.java": 5.833,
       "java/springboot/WebMvcAutoConfiguration.java": 6.303
     },
     "javascript": {
@@ -2397,7 +2397,7 @@
       "javascript/jquery/tokenize.js": 4.364
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.353,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.395,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.295,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 5.612,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 5.061,

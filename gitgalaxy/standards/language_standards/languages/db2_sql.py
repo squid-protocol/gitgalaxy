@@ -235,7 +235,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bCHECK[ \t]*\(|\bWITH[ \t]+CHECK[ \t]+OPTION\b|\bNOT[ \t]+NULL\b",
             re.I,
         ),
-        # safety_bypasses: logging switched off (NOT LOGGED [INITIALLY]), integrity
+        # safety_bypasses (Unsafe Constructs: logging off, unchecked integrity, drops): logging switched off (NOT LOGGED [INITIALLY]), integrity
         # checking waved through (SET INTEGRITY ... IMMEDIATE UNCHECKED), structural
         # removals (the sqlite DROP shape), and SQL PL's unstructured GOTO (the
         # pli GO TO precedent).

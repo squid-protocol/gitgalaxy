@@ -202,10 +202,46 @@ def test_safety_bypasses_comments_use_the_display_name():
         "apex",
         "dart",
         "perl",
+        "acs",
+        "ada",
+        "agc_assembly",
+        "assembly",
+        "bms",
+        "clist",
+        "cobol",
+        "crystal",
+        "css",
+        "db2_sql",
+        "dockerfile",
+        "embedded_python",
+        "fortran",
+        "fsharp",
+        "groovy",
+        "haskell",
+        "hlasm",
+        "html",
+        "livecode",
+        "lua",
+        "m4",
+        "matlab",
+        "objectivec",
+        "pli",
+        "postgresql",
+        "powershell",
+        "rexx",
+        "scala",
+        "scheme",
+        "shell",
+        "solidity",
+        "sqlite",
+        "swift",
+        "tcl",
+        "zig",
+        "zscript",
     ):
         text = (LANGS / f"{stem}.py").read_text(encoding="utf-8")
         assert f"safety_bypasses ({name}:" in text, stem
-        assert "safety_neg (Safety Bypasses" not in text, stem
+        assert "Safety Bypasses" not in text, stem
 
 
 def test_thread_sleeps_comments_use_the_display_name():

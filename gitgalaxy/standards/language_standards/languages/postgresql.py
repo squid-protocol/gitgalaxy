@@ -132,7 +132,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bCHECK[ \t]*\(|\bWITH[ \t]+CHECK[ \t]+OPTION\b|\bNOT[ \t]+NULL\b",
             re.I,
         ),
-        # safety_bypasses: constraints waved through (NOT VALID), logging off
+        # safety_bypasses (Unsafe Constructs: waved-through constraints, drops): constraints waved through (NOT VALID), logging off
         # (UNLOGGED), triggers and row security switched off, and structural removals.
         "safety_bypasses": re.compile(
             r"\bUNLOGGED\b|\bNOT[ \t]+VALID\b"

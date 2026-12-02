@@ -149,7 +149,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 2: SAFETY & EXECUTION RISK ---
         # safety (Defensive Checks: none): no runtime failure handling exists in a screen definition.
         "safety": None,
-        # safety_bypasses: no type system or error channel to bypass.
+        # safety_bypasses (Unsafe Constructs: none): no type system or error channel to bypass.
         "safety_bypasses": None,
         # high_risk_execution: a map executes nothing (#2878: no site hands
         # control out of the program's own semantics -- there is no program).

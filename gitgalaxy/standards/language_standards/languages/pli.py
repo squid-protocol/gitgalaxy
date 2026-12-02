@@ -219,7 +219,7 @@ DEFINITION: dict[str, Any] = {
             r"|" + _L + r"(?:IF|SELECT)[ \t]*\(?[ \t]*(?:SQLCODE|SQLSTATE)" + _R,
             re.I,
         ),
-        # safety_bypasses: a disabling condition prefix `(NOSIZE):` switches a runtime
+        # safety_bypasses (Unsafe Constructs: disabled checks, null on-units, GO TO): a disabling condition prefix `(NOSIZE):` switches a runtime
         # check off; a null on-unit `ON CONVERSION;` swallows the condition; GO TO is an
         # unstructured jump (cobol's GO TO, same key). The CICS / SQL error-swallowing
         # forms are cobol's: IGNORE CONDITION, NOHANDLE, WHENEVER ... CONTINUE. The GO TO

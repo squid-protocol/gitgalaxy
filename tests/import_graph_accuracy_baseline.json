@@ -1,13 +1,14 @@
 {
   "c": {
-    "engine_edges": 808,
-    "files": 384,
+    "engine_edges": 840,
+    "families": {},
+    "files": 418,
     "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 1.0,
-    "imports": 811,
+    "imports": 843,
     "precision_pct": 100.0,
     "recall_pct": 100.0,
     "repos": "libuv/libuv, redis/hiredis"
@@ -96,12 +97,20 @@
   },
   "fortran": {
     "engine_edges": 612,
+    "families": {
+      "fn:capture-missed/no-token": 2,
+      "fn:token-unresolved/bare-name": 1,
+      "fn:truth-names-several-files/bare-name": 5,
+      "fp:target-not-imported/bare-name": 20,
+      "fp:truth-sees-no-import-in-file/bare-name": 10,
+      "fp:truth-sees-no-import-in-file/no-token": 2
+    },
     "files": 222,
     "fn": 8,
     "fp": 32,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.38,
+    "hub_spearman": 0.381,
     "imports": 635,
     "precision_pct": 94.8,
     "recall_pct": 98.7,
@@ -122,16 +131,21 @@
     "repos": "gin-gonic/gin, prometheus/client_golang, spf13/cobra"
   },
   "groovy": {
-    "engine_edges": 1071,
-    "files": 586,
-    "fn": 41,
-    "fp": 8,
+    "engine_edges": 1199,
+    "families": {
+      "fn:declaration-unresolved/no-token": 44,
+      "fp:target-not-imported/dotted-module": 8,
+      "fp:truth-sees-no-import-in-file/dotted-module": 3
+    },
+    "files": 635,
+    "fn": 44,
+    "fp": 11,
     "hub_overlap_at_10": 0.6,
     "hub_repos": 1,
-    "hub_spearman": -0.098,
-    "imports": 1105,
-    "precision_pct": 99.3,
-    "recall_pct": 96.3,
+    "hub_spearman": 0.146,
+    "imports": 1233,
+    "precision_pct": 99.1,
+    "recall_pct": 96.4,
     "repos": "spockframework/spock"
   },
   "haskell": {
@@ -178,42 +192,51 @@
     "repos": "google/gson"
   },
   "javascript": {
-    "engine_edges": 425,
-    "files": 377,
+    "engine_edges": 427,
+    "families": {
+      "fn:capture-missed/no-token": 1
+    },
+    "files": 380,
     "fn": 1,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 1.0,
-    "imports": 433,
+    "imports": 435,
     "precision_pct": 100.0,
     "recall_pct": 99.8,
     "repos": "axios/axios, expressjs/express"
   },
   "julia": {
-    "engine_edges": 36,
-    "files": 252,
+    "engine_edges": 37,
+    "families": {
+      "fn:capture-missed/no-token": 2,
+      "fn:truth-names-several-files/dotted-module": 1,
+      "fp:target-is-test-file/bare-name": 1
+    },
+    "files": 253,
     "fn": 3,
     "fp": 1,
     "hub_overlap_at_10": 0.7,
     "hub_repos": 1,
     "hub_spearman": 0.641,
-    "imports": 44,
-    "precision_pct": 97.2,
-    "recall_pct": 93.2,
+    "imports": 45,
+    "precision_pct": 97.3,
+    "recall_pct": 93.3,
     "repos": "JuliaGraphs/Graphs.jl"
   },
   "kotlin": {
-    "engine_edges": 218,
+    "engine_edges": 226,
+    "families": {},
     "files": 131,
-    "fn": 3,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 377,
     "precision_pct": 100.0,
-    "recall_pct": 99.2,
+    "recall_pct": 100.0,
     "repos": "square/kotlinpoet"
   },
   "lua": {
@@ -329,14 +352,17 @@
     "repos": "guzzle/guzzle"
   },
   "powershell": {
-    "engine_edges": 81,
-    "files": 262,
+    "engine_edges": 82,
+    "families": {
+      "fn:capture-none-in-file/no-token": 1
+    },
+    "files": 264,
     "fn": 1,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
-    "imports": 83,
+    "imports": 84,
     "precision_pct": 100.0,
     "recall_pct": 98.8,
     "repos": "pester/Pester"
@@ -375,15 +401,18 @@
     "repos": "r-lib/testthat"
   },
   "ruby": {
-    "engine_edges": 239,
+    "engine_edges": 238,
+    "families": {
+      "fn:token-unresolved/bare-name": 1
+    },
     "files": 106,
     "fn": 1,
-    "fp": 1,
+    "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.988,
+    "hub_spearman": 0.976,
     "imports": 239,
-    "precision_pct": 99.6,
+    "precision_pct": 100.0,
     "recall_pct": 99.6,
     "repos": "rack/rack"
   },
@@ -422,7 +451,8 @@
   },
   "shell": {
     "engine_edges": 100,
-    "files": 938,
+    "families": {},
+    "files": 940,
     "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
@@ -434,14 +464,17 @@
     "repos": "Bash-it/bash-it, bats-core/bats-core, ohmybash/oh-my-bash, tfutils/tfenv"
   },
   "solidity": {
-    "engine_edges": 810,
-    "files": 395,
+    "engine_edges": 868,
+    "families": {
+      "fn:token-unresolved/path-with-dirs": 2
+    },
+    "files": 419,
     "fn": 2,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
-    "imports": 812,
+    "imports": 870,
     "precision_pct": 100.0,
     "recall_pct": 99.8,
     "repos": "OpenZeppelin/openzeppelin-contracts"
@@ -464,28 +497,43 @@
   },
   "tcl": {
     "engine_edges": 760,
+    "families": {
+      "fn:capture-missed/no-token": 26,
+      "fn:truth-names-several-files/bare-name": 23,
+      "fn:truth-names-several-files/no-token": 8,
+      "fn:truth-names-several-files/scoped-name": 27,
+      "fp:target-not-imported/bare-name": 3,
+      "fp:target-not-imported/no-token": 22,
+      "fp:target-not-imported/scoped-name": 1,
+      "fp:truth-sees-no-import-in-file/scoped-name": 1
+    },
     "files": 789,
     "fn": 84,
     "fp": 27,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.6,
+    "hub_spearman": 0.597,
     "imports": 836,
     "precision_pct": 96.4,
     "recall_pct": 90.0,
     "repos": "tcltk/tcllib"
   },
   "typescript": {
-    "engine_edges": 828,
-    "files": 470,
-    "fn": 0,
-    "fp": 0,
+    "engine_edges": 963,
+    "families": {
+      "fn:capture-missed/no-token": 2,
+      "fp:target-not-imported/no-token": 1,
+      "fp:truth-sees-no-import-in-file/no-token": 3
+    },
+    "files": 514,
+    "fn": 2,
+    "fp": 4,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
-    "imports": 870,
-    "precision_pct": 100.0,
-    "recall_pct": 100.0,
+    "imports": 1011,
+    "precision_pct": 99.6,
+    "recall_pct": 99.8,
     "repos": "colinhacks/zod"
   },
   "zig": {

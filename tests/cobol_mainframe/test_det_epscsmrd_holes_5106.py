@@ -572,11 +572,57 @@ _NCOD_ITEMS = (
 )
 
 
-def test_ceencod_translates_to_the_library_stand_in_and_owns_no_hole():
+def _ncod(replaced: dict[str, str] | None = None, call: tuple[str, ...] = ()):
+    """The CEENCOD program, with the declaration of each item named in `replaced` swapped for the text given."""
+    decls = [(replaced or {}).get(d.split()[0], f"01 {d}.") for d in _NCOD_ITEMS]
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. HNDL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
-             *(f"01 {d}." for d in _NCOD_ITEMS), "PROCEDURE DIVISION.", "MAIN-PARA.",
-             "    CALL 'CEENCOD' USING SEV MSGNO KASE SEV2 CNTRL FACID", "        ISINFO NEW-CONDITION FC",
+             "01 WS-PGM PIC X(8).", *decls, "PROCEDURE DIVISION.", "MAIN-PARA.", *(call or ("    CALL 'CEENCOD'",)),
+             "        USING SEV MSGNO KASE SEV2 CNTRL FACID", "        ISINFO NEW-CONDITION FC",
              "    STOP RUN."]  # fmt: skip
-    res = _translated("\n".join(" " * 7 + ln for ln in lines) + "\n")
+    return _translated("\n".join(" " * 7 + ln for ln in lines) + "\n")
+
+
+@pytest.mark.parametrize("usage", ["BINARY", "COMP", "COMP-4", "COMPUTATIONAL"])
+def test_ceencod_translates_to_the_library_stand_in_and_owns_no_hole(usage):
+    res = _ncod({"MSGNO": f"01 MSGNO PIC S9(4) {usage}."})
     assert res.stats["holes"] == []
     assert "cobolrt.le.Ceencod.call(" in res.java and ", CS);" in res.java
+
+
+# the stand-ins read bytes big-endian, so an argument held in the oracle's own order would read byte-swapped
+@pytest.mark.parametrize("name", ["SEV", "MSGNO", "KASE", "SEV2", "CNTRL", "ISINFO"])
+@pytest.mark.parametrize(
+    "decl",
+    [
+        "01 {n} PIC S9({d}) COMP-5.",
+        "01 {n} PIC 9({d}) COMP-5.",
+        "01 {n} COMP-5. 05 PART PIC S9({d}).",
+        "01 {n} USAGE INDEX.",
+        "01 {n}. 05 PART USAGE INDEX.",
+        "01 {n} BINARY-SHORT.",
+    ],
+)
+def test_a_ceencod_binary_argument_in_native_order_is_refused_by_name(name, decl):
+    holes = _ncod({name: decl.format(n=name, d=9 if name == "ISINFO" else 4)}).stats["holes"]
+    assert len(holes) == 1 and f"CALL CEENCOD: {name} holds " in holes[0], holes
+    assert _ids(holes) == [["le-condition-handling"]]
+
+
+@pytest.mark.parametrize(
+    "replaced",
+    [
+        {"NEW-CONDITION": "01 NEW-CONDITION COMP-5. 05 PART PIC S9(9)."},
+        {"MSGNO": "01 NATIVE PIC S9(4) COMP-5.\n       01 MSGNO REDEFINES NATIVE PIC S9(4) BINARY."},
+        {"MSGNO": "01 MSGNO. 05 PART PIC S9(4) COMP-5."},
+    ],
+)
+def test_ceencod_refuses_native_bytes_reached_through_a_token_group_or_overlay(replaced):
+    holes = _ncod(replaced).stats["holes"]
+    assert len(holes) == 1 and "COMP-5" in holes[0], holes
+
+
+def test_a_dynamic_call_to_ceencod_refuses_a_native_order_argument_too():
+    call = ("    MOVE 'CEENCOD' TO WS-PGM", "    CALL WS-PGM")
+    assert _ncod(call=call).stats["holes"] == []
+    holes = _ncod({"MSGNO": "01 MSGNO PIC S9(4) COMP-5."}, call).stats["holes"]
+    assert any("CALL CEENCOD: MSGNO holds " in h for h in holes), holes

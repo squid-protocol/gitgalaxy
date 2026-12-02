@@ -57,8 +57,12 @@ def _rule(lang, signal="io"):
 CASES = {
     # --- C1: the ambiguity anchor -------------------------------------------------
     "javascript": (
-        ["const web = fetch;", "axios.get(url)", "const disk = fs;", "require('https')", "path.join(a, b)"],
+        ["const web = fetch;", "axios.get(url)", "const disk = fs;", "https.get(url)"],
         [
+            # owner rulings 2026-12-02: `path.*` is string arithmetic (Q8) and `require('http')` is the import's hit (Q17)
+            "path.join(a, b)",
+            "const h = require('http');",
+            "o.fetch = null;",
             "function probeIo(path) {",
             "const database = connect();",
             "// see https://react.dev/link/x",

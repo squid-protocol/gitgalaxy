@@ -36,7 +36,7 @@ _JS_SIMPLE_CASES = [
     # (signature, positive snippet, text expected to NOT match / None to skip)
     ("branch", "if (x) { y(); }", "throw new Error('x');"),
     ("safety", "try { f(); } catch (e) { g(); }", "f();"),
-    ("safety_bypasses", "if (x == y) {}", "if (x === y) {}"),
+    ("safety_bypasses", "const u = void 0;", "if (x == y) {}"),  # owner ruling 2026-12-02 (Q19): `==` is no bypass
     ("high_risk_execution", "eval(userInput);", "console.log('safe');"),
     ("io", "fetch('/api/data');", "let fetched = true;"),
     ("api", "export default Foo;", "let exported = true;"),
@@ -50,13 +50,13 @@ _JS_SIMPLE_CASES = [
     ("generics", "/** @template T */", "/* template T */"),
     ("comprehensions", "arr.map(x => x * 2);", "arr.length;"),
     ("scientific", "const cv = require('opencv');", "const cv = 1;"),
-    ("reflection_metaprogramming", "Object.assign(target, source);", "let obj = assign(t, s);"),
+    ("reflection_metaprogramming", "Object.defineProperty(target, k, d);", "Object.assign(target, source);"),  # Q13: assign is a copy
     ("ownership", "// @author Jane Doe", "// authorized by Jane Doe"),
     ("planned_debt", "// TODO: refactor this", "// TODONE"),
     ("fragile_debt", "// HACK: temporary workaround", "// HACKATHON"),
     ("spec_exposure", "// [SPEC-123] implements the contract", "// spec sheet"),
     ("ssr_boundaries", "export async function getServerSideProps() {}", "function foo() {}"),
-    ("events", "emitter.on('data', handler);", "onData(handler);"),
+    ("events", "emitter.emit('data', x);", "emitter.on('data', handler);"),  # Q18: `on` is listeners' alone
     ("dependency_injection", "@Injectable()", "let inject = true;"),
     ("memory_alloc", "const buf = new ArrayBuffer(8);", "const e = new Error('x');"),  # 2898: unmanaged only
     ("telemetry", "logger.info('started');", "let logger = info;"),

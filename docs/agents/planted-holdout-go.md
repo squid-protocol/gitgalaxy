@@ -4,7 +4,7 @@
 
 **Validity.** The holdout author did not open the first set, its PRs (#9863, #9875, #9879), issues #9804-#9830 and #9861, the Go extraction tests, `gitgalaxy/core/go_bound_calls.py` or the Go rules before scoring. The two first-set files were `git rm`'d in the worktree (never committed) so they could not be read by accident. The blind set was written from the contracts (`signal_contracts.py`, `docs/branch_rule_contract.md`) and the Go specification, committed ("blind holdout set ... not yet scored", `d3dd09d67d`) before any count or rule read, then scored with a dry run (baseline untouched). One fresh blind reviewer (read only contracts and the case files) added one `added_after_run` case per family (22); they are outside the headline. Note: when the failures were triaged afterwards, the first PR's body and the Go rules were read; that is allowed after scoring and changed only the triage labels listed below, not any case, plant or count.
 
-Files: `tests/planted_holdout/test_holdout_go.py` (13 calibration families), `tests/planted_holdout/test_holdout_go_holes.py` (9 other families). Per family: 5+ plant forms, 5+ fake-out classes, 3 mixed 15+ line functions; 22 families, 363 blind cases (+22 added). Every snippet parses with tree-sitter go (asserted).
+Files: `tests/planted_holdout/test_holdout_go.py` (13 calibration families), `tests/planted_holdout/test_holdout_go_holes.py` (9 other families). Per family: 5+ plant forms, 5+ fake-out classes, 3 mixed 15+ line functions; 22 families, 395 blind cases (+22 added). Every snippet parses with tree-sitter go (asserted).
 
 ## Results per family
 
@@ -36,7 +36,7 @@ Score = min(recall, precision) on the blind set; adjusted drops the 3 bad cases.
 | time_date_logic | 0.826 | R | 0.826 | 0.739 | 1.000 |
 | **mean** | **0.907** | | **0.909** | **0.711** | **0.982** |
 
-Families at 1.000: 8 of 22 blind (9 adjusted), vs 17 of 22 on the first set after the fixes.
+Families at 1.000: 8 of 22 blind (9 adjusted), vs 19 of 22 on the first set after the fixes.
 
 ## Failing blind cases by class (41)
 
@@ -68,7 +68,7 @@ Of the 22 added-after-review cases 16 pass; 6 fail (rx_bytes_methods and co_go_g
 
 ## Conclusion
 
-The holdout mean is **0.907** (adjusted 0.909), against 0.982 for the first set on main: about 0.075 below, and 0.196 above the first set's pre-fix 0.711. So the fixes mostly generalise, but not fully: they did not merely teach to the test (a pure overfit would fall back toward 0.71), yet 14 of 22 families dropped below 1.0 on a set the engine had never seen, against 5 of 22 on the set it was fixed against.
+The holdout mean is **0.907** (adjusted 0.909), against 0.982 for the first set on main: about 0.075 below, and 0.196 above the first set's pre-fix 0.711. So the fixes mostly generalise, but not fully: they did not merely teach to the test (a pure overfit would fall back toward 0.71), yet 14 of 22 families dropped below 1.0 on a set the engine had never seen, against 3 of 22 on the set it was fixed against.
 
 The gap has a clear shape. Four families carry most of it: `concurrency` 0.536, `cleanup` 0.647, `test` 0.696, `sync_locks` 0.800 (the last on an open owner question). In every one the failure is a vocabulary gap next to a fixed item (the fix added `.Go(` but not `wg.Wait`; `close`/`clear` but not `os.Remove`; `Test` functions but not `t.Errorf`; package atomics but not typed atomics) or a type-name token the rule still counts (`chan`, `errgroup.Group`, `zap.Error`). The binding heuristics added in #9879 (`go_bound_calls.py`) have the same character: function-local bindings and closed method lists (the three time cases, the reflect alias). That is the signature of a fix tuned to the spellings in the first set rather than to the contract. Precision stayed high where the rules are plain keywords (branch, short_circuit, bitwise_ops, debug_prints, doc, thread_sleeps, panics all 1.000 on the holdout), so the keyword-style fixes did generalise.
 

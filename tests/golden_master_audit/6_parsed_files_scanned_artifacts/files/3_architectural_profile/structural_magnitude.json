@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 183.48,
-      "groovy/gradle/DefaultProject.java": 723.7,
+      "groovy/gradle/DefaultProject.java": 724.9,
       "groovy/gradle/DefaultTask.java": 153.9
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2371,9 +2371,9 @@
       "java/springboot/Binder.java": 278.88,
       "java/springboot/JarLauncher.java": 8.52,
       "java/springboot/LICENSE.txt": 4.04,
-      "java/springboot/OnClassCondition.java": 91.94,
+      "java/springboot/OnClassCondition.java": 103.94,
       "java/springboot/ServletWebServerApplicationContext.java": 76.58,
-      "java/springboot/SpringApplication.java": 664.38,
+      "java/springboot/SpringApplication.java": 671.38,
       "java/springboot/WebMvcAutoConfiguration.java": 249.84
     },
     "javascript": {

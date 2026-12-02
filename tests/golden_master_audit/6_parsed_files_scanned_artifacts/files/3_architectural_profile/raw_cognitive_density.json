@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 0.695,
       "groovy/spock/SpecParser.java": 1.102,
-      "groovy/spock/SpecRewriter.java": 0.608,
+      "groovy/spock/SpecRewriter.java": 0.632,
       "groovy/spock/SpockTransform.java": 0.06
     },
     "groovy/spock_core_groovy": {
@@ -2368,12 +2368,12 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 0.673,
-      "java/springboot/Binder.java": 0.502,
+      "java/springboot/Binder.java": 0.535,
       "java/springboot/JarLauncher.java": 0.0,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 0.328,
+      "java/springboot/OnClassCondition.java": 0.516,
       "java/springboot/ServletWebServerApplicationContext.java": 0.334,
-      "java/springboot/SpringApplication.java": 0.613,
+      "java/springboot/SpringApplication.java": 0.647,
       "java/springboot/WebMvcAutoConfiguration.java": 0.38
     },
     "javascript": {

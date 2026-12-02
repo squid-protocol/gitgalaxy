@@ -6195,9 +6195,9 @@
         "Stateful Encapsulated Methods": 7
       },
       "groovy/gradle/DefaultProject.java": {
-        "Annotated & Test Methods": 155,
+        "Annotated & Test Methods": 152,
         "Encapsulated Accessors": 18,
-        "Generic / Templated Code": 35,
+        "Generic / Templated Code": 38,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 5,
@@ -7581,14 +7581,14 @@
         "Annotated & Test Methods": 15,
         "Callbacks & Closures": 2,
         "Defensive Guards": 8,
-        "Encapsulated Accessors": 37,
+        "Encapsulated Accessors": 38,
         "Generic / Templated Code": 23,
-        "Interface Declarations": 6,
+        "Interface Declarations": 5,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 15,
         "State Mutators": 4,
-        "Stateful Encapsulated Methods": 22,
-        "Type Conversions": 2
+        "Stateful Encapsulated Methods": 21,
+        "Type Conversions": 3
       },
       "java/springboot/WebMvcAutoConfiguration.java": {
         "Annotated & Test Methods": 21,

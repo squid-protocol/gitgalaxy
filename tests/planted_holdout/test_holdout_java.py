@@ -34,7 +34,32 @@ def w(body: str, kind: str = "class") -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    ("args", "a2"): "https://github.com/squid-protocol/gitgalaxy/issues/9938",
+    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9939",
+    ("doc", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9939",
+    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9939",
+    ("doc", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9940",
+    ("io", "a4"): "https://github.com/squid-protocol/gitgalaxy/issues/9941",
+    ("io", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9941",
+    (
+        "regex_execution",
+        "a7",
+    ): "owner-question: does Matcher.find() on a compiled Pattern count as a regex site beside Pattern.compile? (already open in the first set)",
+    (
+        "regex_execution",
+        "m1",
+    ): "owner-question: does Matcher.find() on a compiled Pattern count as a regex site beside Pattern.compile? (already open in the first set)",
+    ("thread_sleeps", "a8"): "https://github.com/squid-protocol/gitgalaxy/issues/9942",
+    ("thread_sleeps", "r_thread_sleeps"): "https://github.com/squid-protocol/gitgalaxy/issues/9942",
+    ("time_date_logic", "a10"): "https://github.com/squid-protocol/gitgalaxy/issues/9943",
+    ("time_date_logic", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9943",
+    ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9944",
+    (
+        "time_date_logic",
+        "f8",
+    ): "bad-case: TimeUnit.SECONDS.toMillis(2) is a duration conversion the contract (duration arithmetic) arguably counts, so k=0 is wrong; the bare-constant half is issue https://github.com/squid-protocol/gitgalaxy/issues/9944",
+}
 
 # ---------------------------------------------------------------------------------------------- args
 CASES["args"] = [
@@ -3438,10 +3463,105 @@ CASES["time_date_logic"] = [
 ]
 
 
+# Cases added after the blind run (one per family, from the independent blind reviewer); reported separately, never in the headline.
+ADDED["args"] = [
+    ("r_args", "P7_constructors", 3, "class T {\n    T(int a) { }\n    T(int a, String b) { this(a); }\n}\n")
+]
+ADDED["bitwise_ops"] = [
+    (
+        "r_bitwise_ops",
+        "F10_intersection_bound",
+        0,
+        "class T {\n    <N extends Number & Comparable<N>> N max(N a, N b) { return a.compareTo(b) > 0 ? a : b; }\n}\n",
+    )
+]
+ADDED["branch"] = [
+    (
+        "r_branch",
+        "F10_wildcards",
+        0,
+        "class T {\n    int f(Class<?> c, java.util.List<? super Integer> l) { return 0; }\n}\n",
+    )
+]
+ADDED["closures"] = [
+    (
+        "r_closures",
+        "P7_var_params",
+        1,
+        "class T {\n    int f() {\n        java.util.function.BinaryOperator<Integer> op = (var a, var b) -> a + b;\n        return op.apply(1, 2);\n    }\n}\n",
+    )
+]
+ADDED["debug_prints"] = [
+    (
+        "r_debug_prints",
+        "F10_stream_reference_only",
+        0,
+        "class T {\n    void f(java.io.PrintStream ps) {\n        System.setOut(ps);\n        java.io.PrintStream cur = System.out;\n        java.io.PrintStream err = System.err;\n    }\n}\n",
+    )
+]
+ADDED["decorators"] = [("r_decorators", "P7_enum_constant", 1, "class T {\n    enum E { @Deprecated A, B }\n}\n")]
+ADDED["doc"] = [
+    (
+        "r_doc",
+        "P7_enum_constant_doc",
+        1,
+        "class T {\n    enum E {\n        /** The first value. */\n        A,\n        B\n    }\n}\n",
+    )
+]
+ADDED["io"] = [
+    (
+        "r_io",
+        "P7_files_read_write_string",
+        2,
+        "class T {\n    void f(java.nio.file.Path p) throws java.io.IOException {\n        String s = java.nio.file.Files.readString(p);\n        java.nio.file.Files.writeString(p, s);\n    }\n}\n",
+    )
+]
+ADDED["panics_and_aborts"] = [
+    (
+        "r_panics",
+        "P7_throw_in_switch_arm",
+        1,
+        'class T {\n    int f(int x) {\n        return switch (x) {\n            case 1 -> 10;\n            default -> throw new IllegalArgumentException("bad");\n        };\n    }\n}\n',
+    )
+]
+ADDED["regex_execution"] = [
+    (
+        "r_regex",
+        "F10_quote_helpers",
+        0,
+        "class T {\n    String f(String s) {\n        String a = java.util.regex.Pattern.quote(s);\n        String b = java.util.regex.Matcher.quoteReplacement(s);\n        return a + b;\n    }\n}\n",
+    )
+]
+ADDED["short_circuit"] = [
+    (
+        "r_short_circuit",
+        "P7_in_assert",
+        1,
+        "class T {\n    void f(Object a, int b) {\n        assert a != null && b > 0;\n    }\n}\n",
+    )
+]
+ADDED["thread_sleeps"] = [
+    (
+        "r_thread_sleeps",
+        "P7_timeunit_timed_join_wait",
+        2,
+        "class T {\n    void f(Thread t, Object o) throws InterruptedException {\n        java.util.concurrent.TimeUnit.MILLISECONDS.timedJoin(t, 5);\n        java.util.concurrent.TimeUnit.MILLISECONDS.timedWait(o, 5);\n    }\n}\n",
+    )
+]
+ADDED["time_date_logic"] = [
+    (
+        "r_time_date_logic",
+        "P7_clock_factory",
+        1,
+        "class T {\n    java.time.Clock f() { return java.time.Clock.systemUTC(); }\n}\n",
+    )
+]
+
+
 # ---------------------------------------------------------------------------------------------- the suite
 def _params():
     out = []
-    for fam, cases in CASES.items():
+    for fam, cases in [*CASES.items(), *ADDED.items()]:
         for cid, cls, k, code in cases:
             reason = XFAIL.get((fam, cid))
             marks = [pytest.mark.xfail(strict=True, reason=reason)] if reason else []

@@ -34,7 +34,64 @@ def w(body: str, kind: str = "class") -> str:
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+XFAIL: dict[tuple[str, str], str] = {
+    ("concurrency", "a4"): "https://github.com/squid-protocol/gitgalaxy/issues/9945",
+    ("concurrency", "a5"): "https://github.com/squid-protocol/gitgalaxy/issues/9945",
+    ("concurrency", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9945",
+    (
+        "concurrency",
+        "a7",
+    ): "owner-question: does awaiting a result (CompletableFuture.join / Future.get) count as a concurrency site? (already open in the first set)",
+    ("events", "a3"): "https://github.com/squid-protocol/gitgalaxy/issues/9946",
+    ("events", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9946",
+    ("events", "a6"): "https://github.com/squid-protocol/gitgalaxy/issues/9947",
+    ("events", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9947",
+    ("events", "r_events"): "https://github.com/squid-protocol/gitgalaxy/issues/9947",
+    (
+        "events",
+        "a4",
+    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction? (already open in the first set)",
+    (
+        "events",
+        "m2",
+    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction? (already open in the first set)",
+    (
+        "generics",
+        "m1",
+    ): "owner-question: a generic method declaration whose parameter has a parameterised type (<K, V> K f(Map<K, V> m)): one site or two?",
+    ("listeners", "a5"): "https://github.com/squid-protocol/gitgalaxy/issues/9948",
+    ("listeners", "a6"): "https://github.com/squid-protocol/gitgalaxy/issues/9948",
+    ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9948",
+    ("reflection_metaprogramming", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9949",
+    ("safety", "a8"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
+    ("safety", "a9"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
+    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
+    ("safety", "r_safety"): "https://github.com/squid-protocol/gitgalaxy/issues/9950",
+    (
+        "explicit_casts",
+        "a5",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
+    (
+        "explicit_casts",
+        "a6",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
+    (
+        "explicit_casts",
+        "a10",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
+    (
+        "explicit_casts",
+        "m1",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
+    (
+        "explicit_casts",
+        "m2",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
+    (
+        "explicit_casts",
+        "m3",
+    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf, Double.parseDouble) count as cast sites? (already open in the first set: explicit_casts conversion-call owner question)",
+}
 
 # ---------------------------------------------------------------------------------------------- cleanup
 CASES["cleanup"] = [
@@ -2573,10 +2630,86 @@ CASES["sync_locks"] = [
 ]
 
 
+# Cases added after the blind run (one per family, from the independent blind reviewer); reported separately, never in the headline.
+ADDED["cleanup"] = [
+    (
+        "r_cleanup",
+        "P7_remove_if",
+        1,
+        "class T {\n    void f(java.util.List<String> xs) {\n        xs.removeIf(x -> x == null);\n    }\n}\n",
+    )
+]
+ADDED["concurrency"] = [
+    (
+        "r_concurrency",
+        "P7_schedule_with_fixed_delay",
+        1,
+        "class T {\n    void f(java.util.concurrent.ScheduledExecutorService ex, Runnable r) {\n        ex.scheduleWithFixedDelay(r, 0, 1, java.util.concurrent.TimeUnit.SECONDS);\n    }\n}\n",
+    )
+]
+ADDED["events"] = [
+    (
+        "r_events",
+        "P7_kafka_producer_construction",
+        1,
+        "class T {\n    Object f(java.util.Properties props) {\n        return new org.apache.kafka.clients.producer.KafkaProducer<String, String>(props);\n    }\n}\n",
+    )
+]
+ADDED["explicit_casts"] = [
+    (
+        "r_explicit_casts",
+        "P7_array_type_cast",
+        1,
+        "class T {\n    int f(Object o) {\n        int[] a = (int[]) o;\n        return a.length;\n    }\n}\n",
+    )
+]
+ADDED["generics"] = [("r_generics", "P7_generic_record", 1, "class T {\n    record Pair<A, B>(A a, B b) { }\n}\n")]
+ADDED["listeners"] = [
+    (
+        "r_listeners",
+        "P7_add_window_listener",
+        1,
+        "class T {\n    void f(javax.swing.JFrame w, java.awt.event.WindowListener l) {\n        w.addWindowListener(l);\n    }\n}\n",
+    )
+]
+ADDED["reflection_metaprogramming"] = [
+    (
+        "r_reflection",
+        "P7_constructor_newinstance",
+        2,
+        "class T {\n    Object f(Class<?> c) throws Exception {\n        return c.getDeclaredConstructor().newInstance();\n    }\n}\n",
+    )
+]
+ADDED["safety"] = [
+    (
+        "r_safety",
+        "P7_check_index",
+        1,
+        "class T {\n    int f(int i, int n) {\n        return java.util.Objects.checkIndex(i, n);\n    }\n}\n",
+    )
+]
+ADDED["state_mutation"] = [
+    (
+        "r_state_mutation",
+        "P7_deque_mutators",
+        2,
+        "class T {\n    void f(java.util.ArrayDeque<Integer> d) {\n        d.addFirst(1);\n        d.push(2);\n    }\n}\n",
+    )
+]
+ADDED["sync_locks"] = [
+    (
+        "r_sync_locks",
+        "P7_lock_interruptibly",
+        2,
+        "class T {\n    void f(java.util.concurrent.locks.ReentrantLock lock) throws InterruptedException {\n        lock.lockInterruptibly();\n        lock.unlock();\n    }\n}\n",
+    )
+]
+
+
 # ---------------------------------------------------------------------------------------------- the suite
 def _params():
     out = []
-    for fam, cases in CASES.items():
+    for fam, cases in [*CASES.items(), *ADDED.items()]:
         for cid, cls, k, code in cases:
             reason = XFAIL.get((fam, cid))
             marks = [pytest.mark.xfail(strict=True, reason=reason)] if reason else []

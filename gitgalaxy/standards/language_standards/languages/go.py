@@ -282,10 +282,10 @@ DEFINITION: dict[str, Any] = {
             # #9924: a blank-only target list (`_ = v`, `_, _ = k, v`) discards and writes nothing; `x, _ = f()` still writes x.
             # #9925: an assignment (not a `:=` declaration) may open an `if` / `switch` header (`if err = op(); ...`); a `for` header stays
             # as #2765 pinned it (its paren-less init is not a statement start, the `i++` is).
-            r"(?:^|[;{}(),])(?![ \t]*_[ \t]*=[^=])[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?"
+            r"(?:^|[;{}(),])(?![ \t]*_[ \t]*=[^=\n])[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?"
             + _LVALUE
             + r"[ \t]*(?:[-+*/%&|^]|<<|>>|&\^)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|(?:^|[;{}])[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?(?:_[ \t]*,[ \t]*)*(?!_(?!["
+            r"|(?:^|[;{}])(?=[^\n]*=)[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?(?:_[ \t]*,[ \t]*)*(?!_(?!["
             + ID_CONTINUE
             + r"]))"
             + _LVALUE

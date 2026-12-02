@@ -126,18 +126,7 @@ def normalize(written: str, lang: str) -> str:
         return ""
     if lang == "cpp":
         t = re.sub(r"\b(?:const|volatile|struct|class|enum|typename)\b", " ", t)
-        t = re.sub(r"<[^<>]{0,400}>", "", t)
-        t = re.sub(r"<[^<>]{0,400}>", "", t)
-        ptr = "*" in t
-        t = t.replace("*", "").replace("&", "").replace(" ", "").replace("\t", "").replace("\n", "").replace("\r", "")
-        base = t.rsplit("::", 1)[-1]
-        if not base or not re.fullmatch(r"\w+", base):
-            return ""
-        base = _CPP_ALIASES.get(base, base)
-        return base + ("*" if ptr else "")
-    t = re.sub(r"<[^<>]{0,400}>", "", t)
-    if lang == "cpp":
-        t = re.sub(r"\b(?:const|volatile|struct|class|enum|typename)\b", " ", t)
+        t = _CPP_MULTI_WORD.sub(_cpp_builtin, t)
         t = re.sub(r"<[^<>]{0,400}>", "", t)
         t = re.sub(r"<[^<>]{0,400}>", "", t)
         ptr = "*" in t
@@ -237,7 +226,8 @@ def declared_value_types(text: str, lang: str) -> dict[str, str | None]:
             name, typ = m.group("n"), m.group("t")
             if name in _CPP_DECL_STOP or typ in _CPP_DECL_STOP:
                 continue
-            _note(found, name, normalize(typ + (m.group("ptr") or ""), lang) or None)
+            read = normalize(typ + (m.group("ptr") or ""), lang)
+            _note(found, name, (read + "[]" if read and m.group("arr") else read) or None)
         for m in _CPP_AUTO.finditer(text):
             typ = arg_type(_initializer(text, m.end()), {}, {}, lang)
             _note(found, m.group("n"), typ if typ and typ != "nullptr" else None)
@@ -278,21 +268,94 @@ _CPP_ALIASES = {
     "ssize_t": "long",
 }
 _CPP_PRIMS = frozenset({"bool", "char", "short", "int", "unsigned", "long", "size_t", "float", "double"})
+# #9328: `unsigned int`, `long long`, `signed char`: one builtin written as several words
+_CPP_MULTI_WORD = re.compile(
+    r"\b(?:unsigned|signed|long|short)(?:[ \t\r\n]{1,8}(?:unsigned|signed|long|short|int|char|double)\b){1,3}"
+)
+
+
+def _cpp_builtin(m: re.Match[str]) -> str:
+    words = m.group(0).split()
+    return next((w for w in ("unsigned", "char", "short", "double", "long") if w in words), "int")
+
+
 _CPP_TYPE = (
     r"(?:(?:const|volatile|struct|class|typename)[ \t]+){0,3}"
-    r"(?P<t>(?:[A-Za-z_]\w{0,63}::){0,8}[A-Za-z_]\w{0,127})"
+    r"(?P<t>(?:(?:unsigned|signed|long|short)[ \t]+(?:(?:unsigned|signed|long|short)[ \t]+){0,2}"
+    r"(?:int|char|long|short|double|unsigned|signed)(?!\w)"
+    r"|(?:::)?(?:[A-Za-z_]\w{0,63}::){0,8}[A-Za-z_]\w{0,127}))"
     r"(?:[ \t]*<[^;=(){}]{0,200}?>)?"
     r"(?:[ \t]*\bconst\b)?"
-    r"(?P<ptr>(?:[ \t]*[*&]){0,2})"
+    r"(?P<ptr>(?:(?:[ \t]*\bconst\b)?[ \t]*[*&]){0,2}(?:[ \t]*\bconst\b)?)"
 )
-_CPP_DECL = re.compile(r"(?<![\w.:])" + _CPP_TYPE + r"[ \t\r\n]+(?P<n>" + _IDENT + r")[ \t\r\n]*(?=[=;,:)])")
+# between a type and its name: white space, or none after a `*` / `&` written against the name (`T *p`)
+_CPP_NAME_GAP = r"(?:[ \t\r\n]+|(?<=[ \t][*&])|(?<=[ \t][*&]{2}))"
+_CPP_DECL = re.compile(
+    r"(?<![\w.:])" + _CPP_TYPE + _CPP_NAME_GAP + r"(?P<n>" + _IDENT + r")"
+    r"(?P<arr>[ \t]*\[[^\[\]\n;]{0,40}\])?[ \t\r\n]*(?=[=;,:)])"
+)
 _CPP_AUTO = re.compile(r"\b(?:const[ \t]+)?auto(?:[ \t]*[*&]){0,2}[ \t]+(?P<n>" + _IDENT + r")[ \t]*=(?!=)[ \t]*")
 _CPP_DECL_STOP = frozenset(
     {"return", "new", "delete", "throw", "else", "case", "sizeof", "alignof", "decltype", "auto", "using", "typedef"}
 )
 _CPP_PARAM = re.compile(
-    r"[ \t\r\n]*" + _CPP_TYPE + r"(?:[ \t\r\n]+(?P<n>" + _IDENT + r"))?(?:[ \t]*\[[^\]\n]{0,40}\])?[ \t\r\n]*"
+    r"[ \t\r\n]*" + _CPP_TYPE + r"(?:(?:[ \t\r\n]+|(?<=[*&]))(?P<n>" + _IDENT + r"))?"
+    r"(?P<arr>(?:[ \t]*\[[^\]\n]{0,40}\]){0,2})[ \t\r\n]*"
 )
+# #9328: a reference to an array, `const T (&a)[N]`
+_CPP_ARRAY_REF = re.compile(
+    r"[ \t\r\n]*" + _CPP_TYPE + r"[ \t]*\([ \t]*&[ \t]*(?:" + _IDENT + r")?[ \t]*\)"
+    r"[ \t]*\[[^\]\n]{0,40}\][ \t\r\n]*"
+)
+# #9328: parameters whose type this scan does not name, but which are still one parameter: a function, member or
+# array pointer (`R (*f)(A)`, `R (T::*m)()`, `T C::*m`) and a member of a template (`typename F<T>::Args&&`)
+_CPP_OPAQUE_PARAMS = (
+    re.compile(
+        r"[\w:<>,*& \t\r\n]{1,200}\([ \t]*(?:[A-Za-z_][\w<>:]{0,120}::)?\*[ \t]*(?:" + _IDENT + r")?[ \t]*\)"
+        r"[ \t\r\n]*(?:\([^;{}]{0,300}\)(?:[ \t]*(?:const|noexcept)){0,2}(?:[ \t]*&{1,2})?|\[[^\]\n]{0,40}\])[ \t\r\n]*"
+    ),
+    re.compile(
+        r"(?:(?:const|volatile|typename)[ \t]+){0,3}[A-Za-z_][\w:]{0,127}(?:[ \t]*<[^;=(){}]{0,200}>)?"
+        r"[ \t\r\n]+[A-Za-z_][\w<>]{0,120}::\*[ \t]*(?:" + _IDENT + r")?"
+    ),
+    re.compile(
+        r"(?:(?:const|volatile|typename)[ \t]+){0,3}(?:::)?[A-Za-z_][\w:]{0,127}<[^;=(){}]{0,200}>::"
+        + _IDENT
+        + r"(?:[ \t]*\bconst\b)?(?:[ \t]*[*&]){0,2}(?:[ \t\r\n]*"
+        + _IDENT
+        + r")?"
+    ),
+)
+
+
+# #9328: an attribute macro after or before a declaration (`T x FMT_BUILTIN`, `_In_ const char* s`)
+_CPP_TRAILING_MACRO = re.compile(r"(?<=[\w*&>\]])[ \t\r\n]+[A-Z][A-Z0-9]{0,30}(?:_[A-Z0-9]{1,30}){1,6}[ \t\r\n]*\Z")
+_CPP_LEADING_MACRO = re.compile(
+    r"\A[ \t\r\n]*(?:_[A-Z][A-Za-z_]{0,30}_|[A-Z][A-Z0-9]{0,30}(?:_[A-Z0-9]{1,30}){1,6})[ \t\r\n]+(?=[\w:])"
+)
+
+
+def _cpp_param_type(p: str) -> str | None:
+    """`_cpp_declared_type`, retried without an attribute macro when the parameter is unread as written."""
+    read = _cpp_declared_type(p)
+    for macro in (_CPP_TRAILING_MACRO, _CPP_LEADING_MACRO):
+        if read is None:
+            p, found = macro.subn("", p)
+            read = _cpp_declared_type(p) if found else None
+    return read
+
+
+def _cpp_declared_type(p: str) -> str | None:
+    """One declared C++ parameter -> its type ("T[]" for a reference to an array, "T*" for an array parameter,
+    which decays); "" for a form that is one parameter of a type the scan does not name; None when unread."""
+    m = _CPP_PARAM.fullmatch(p)
+    if m is not None:
+        return normalize(m.group("t") + m.group("ptr") + ("*" if m.group("arr") else ""), "cpp")
+    m = _CPP_ARRAY_REF.fullmatch(p)
+    if m is not None:
+        read = normalize(m.group("t") + m.group("ptr"), "cpp")
+        return read + "[]" if read else ""
+    return "" if any(r.fullmatch(p) for r in _CPP_OPAQUE_PARAMS) else None
 
 
 def field_value_types(field_text: str, file_text: str, lang: str) -> dict[str, str | None]:
@@ -434,7 +497,7 @@ def arg_type(
         m = _CPP_ADDR.match(a)
         if m is not None:
             t = (local if m.group("n") in local else fields).get(m.group("n")) or ""
-            return t + "*" if t and not t.endswith("*") else ""
+            return t + "*" if t and not t.endswith(("*", "[]")) else ""  # `&array` points to an array
     if lang == "csharp":
         m = _CS_NEW.match(a)
         if m is not None and _closes_at_end(a, m.start("open")):
@@ -527,6 +590,7 @@ def _trailing_lambda(text: str, callee_end: int) -> bool:
 
 # ------------------------------------------------------------------------------ parameter types
 _ATTRIBUTE = re.compile(r"\[(?=[ \t]*+[A-Za-z_])[^\[\]]{0,300}\]")  # `[NotNull]`, never an array's `[]` / `[,]`
+_CPP_ATTRIBUTE = re.compile(r"\[\[[^\[\]]{0,300}\]\]")  # `[[maybe_unused]]`; `[N]` is an array bound
 _ANNOTATION = re.compile(r"@[\w.:]{1,128}(?:[ \t\r\n]*+\([^()]{0,300}\))?")
 _CS_MODIFIERS = re.compile(r"\b(?:this|ref|out|in|params|scoped|readonly)\b")
 _KT_MODIFIERS = re.compile(r"\b(?:vararg|val|var|noinline|crossinline|override|private|public|internal|protected)\b")
@@ -561,12 +625,14 @@ def param_types(text: str, header_end: int | None, lang: str) -> tuple[list[str]
     fewest, variadic = 0, False
     for i, (lo, hi) in enumerate(spans):
         raw = text[lo:hi]
-        p = _ANNOTATION.sub(" ", raw) if lang == "kotlin" else _ATTRIBUTE.sub(" ", raw)
+        attribute = {"kotlin": _ANNOTATION, "cpp": _CPP_ATTRIBUTE}.get(lang, _ATTRIBUTE)
+        p = attribute.sub(" ", raw)
         if i == 0 and lang == "csharp" and re.match(r"[ \t\r\n]*+this\b", p):
             continue  # an extension method's receiver: `s.FormatWith(a, b)` passes the others only
         p, has_default = _split_default(p)
         is_variadic = bool(re.search(r"\bparams\b" if lang == "csharp" else r"\bvararg\b", p))
-        p = (_CS_MODIFIERS if lang == "csharp" else _KT_MODIFIERS).sub(" ", p).strip()
+        if lang != "cpp":  # `val`, `internal`, `override` are ordinary C++ names and namespaces
+            p = (_CS_MODIFIERS if lang == "csharp" else _KT_MODIFIERS).sub(" ", p).strip()
         if lang == "cpp":
             if p.strip() == "void":
                 continue
@@ -576,18 +642,17 @@ def param_types(text: str, header_end: int | None, lang: str) -> tuple[list[str]
             if "..." in re.sub(r"<[^<>]*>", "", p):
                 is_variadic = True
                 p = re.sub(r"\.\.\.(?![^<]*>)", " ", p)
-            pm = _CPP_PARAM.fullmatch(p.strip())
-            typ = normalize(pm.group("t") + (pm.group("ptr") or ""), lang) if pm else ""
-        elif lang == "csharp":
-            pm = _CS_PARAM.fullmatch(p)
-            typ = normalize(pm.group("t"), lang) if pm else ""
+            read = _cpp_param_type(p.strip())
+            if read is None:
+                return None
+            typ = read
         else:
-            pm = _KT_PARAM.fullmatch(p)
-            typ = normalize(pm.group("t"), lang) if pm else ""
-            if typ and is_variadic:
+            pm = (_CS_PARAM if lang == "csharp" else _KT_PARAM).fullmatch(p)
+            if pm is None:
+                return None
+            typ = normalize(pm.group("t"), lang)
+            if typ and is_variadic and lang == "kotlin":
                 typ += "[]"
-        if pm is None:
-            return None
         out.append(typ)
         variadic = variadic or is_variadic
         if not has_default and not is_variadic:
@@ -717,9 +782,22 @@ _CPP_CHAR_LITERALS = frozenset({"char*", "wchar_t*", "char16_t*", "char32_t*"})
 
 def _cpp_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
     if not arg:
-        return True if _is_type_var(param) else None
+        return True if _is_type_var(param) and not param.endswith("[]") else None
     if param == arg:
         return True
+    if param.endswith("[]"):
+        # #9328: a reference to an array takes an array. A string literal and a pointer to the same element are
+        # written `char*` here too, so those give no verdict
+        element = param[:-2]
+        if arg.endswith("[]"):
+            return True if _is_type_var(element) or element == arg[:-2] else None
+        if _is_type_var(arg) or arg in _CPP_CHAR_LITERALS or arg == element + "*":
+            return None
+        return False if arg == "nullptr" or arg in _CPP_PRIMS or arg.endswith("*") else None
+    if arg.endswith("[]"):
+        arg = arg[:-2] + "*"  # an array argument decays to a pointer to its element
+        if param == arg:
+            return True
     if arg in _CPP_CHAR_LITERALS and param.endswith("*") and param[:-1] in _CPP_CHAR_TPARAMS:
         # #9328: a string literal binds `const Char*` of a char-type template parameter (`string_view("x")` takes the
         # `basic_string_view(const Char*)` ctor, not the `const S&` template, which SFINAE removes)

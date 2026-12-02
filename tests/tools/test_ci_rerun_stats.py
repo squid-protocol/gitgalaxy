@@ -1,6 +1,7 @@
 """#5137: tests/tools/ci_rerun_stats.py and the timeout pin on the Mainframe Ground Truth job."""
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -230,3 +231,56 @@ def test_a_failed_db2_test_step_is_never_a_db2_start(logs, want):
     """#9696: the e2e `db2` job's test step names Db2; its failure is a test failure (or Central's 429), not a start."""
     assert s.classify([_DB2_TESTS], logs=logs) == want
     assert s.has_failed_db2_step(_DB2_TESTS)  # so --logs still fetches the log the 429 is read from
+
+
+def _flaky_gh(monkeypatch, errors):
+    """`gh` fails with each of `errors` in turn, then answers "ok"; returns (calls, waits) and never really sleeps."""
+    left, calls, waits = list(errors), [], []
+
+    def run(cmd, **_kwargs):
+        calls.append(cmd)
+        if left:
+            raise subprocess.CalledProcessError(1, cmd, stderr=left.pop(0))
+        return subprocess.CompletedProcess(cmd, 0, stdout="ok")
+
+    monkeypatch.setattr(s.subprocess, "run", run)
+    monkeypatch.setattr(s.time, "sleep", waits.append)
+    return calls, waits
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "gh: Server Error (HTTP 500)",
+        "gh: Bad Gateway (HTTP 502)",
+        "gh: HTTP 504",
+        "gh: Too Many Requests (HTTP 429)",
+        "gh: You have exceeded a secondary rate limit. (HTTP 403)",
+        "net/http: TLS handshake timeout",
+        "dial tcp 140.82.112.5:443: connect: connection timed out",
+        "read: connection reset by peer",
+        'Get "https://api.github.com/x": unexpected EOF',
+        "error connecting to api.github.com",
+    ],
+)
+def test_a_transient_gh_failure_is_retried(monkeypatch, said):  # #9897
+    calls, waits = _flaky_gh(monkeypatch, [said])
+    assert s._gh_text("repos/x") == "ok"
+    assert (len(calls), waits) == (2, [s.GH_BACKOFF_S[0]])
+
+
+def test_a_gh_failure_that_stays_raises_after_three_tries_and_says_why(monkeypatch, capsys):  # #9897
+    calls, waits = _flaky_gh(monkeypatch, ["gh: Bad Gateway (HTTP 502)"] * 3)
+    with pytest.raises(subprocess.CalledProcessError):
+        s._gh_text("repos/x")
+    assert (len(calls), waits) == (3, list(s.GH_BACKOFF_S))
+    assert "gh api repos/x failed: gh: Bad Gateway (HTTP 502)" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("said", ["gh: Not Found (HTTP 404)", "gh: API rate limit exceeded (HTTP 403)", ""])
+def test_a_lasting_gh_failure_raises_at_once(monkeypatch, capsys, said):  # #9897: job_log relies on a quick 404
+    calls, waits = _flaky_gh(monkeypatch, [said])
+    with pytest.raises(subprocess.CalledProcessError):
+        s._gh_text("repos/x")
+    assert (len(calls), waits) == (1, [])
+    assert f"gh api repos/x failed: {said}" in capsys.readouterr().err

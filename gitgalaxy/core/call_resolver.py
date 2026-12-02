@@ -805,6 +805,20 @@ def _group(lang: str) -> str:
     return _GROUP_OF.get(lang, lang)
 
 
+# #9964: an AGC program is assembled from the files of ONE directory (Virtual AGC's layout: `Comanche055/`,
+# `Luminary099/`, each with its own MAIN.agc) and runs on its own computer, so a name resolves only inside its
+# directory. Keyed on the directory rather than on MAIN.agc, which the aperture may exclude (Luminary's has no code).
+_DIRECTORY_PROGRAM_LANGS = frozenset({"agc_assembly"})
+# #9965: languages whose unit names are whole tokens even when they hold `.` or `::`.
+_VERBATIM_NAME_LANGS = frozenset({"agc_assembly"})
+
+
+def _scoped_group(lang: str, path: str) -> str:
+    """The index group a file defines into and looks up from: its link group, plus its program for #9964's languages."""
+    group = _group(lang)
+    return f"{group}|{_dirname(path)}" if lang in _DIRECTORY_PROGRAM_LANGS else group
+
+
 def _key(name: str, lang: str) -> str:
     return name.casefold() if lang in CASE_INSENSITIVE_CALL_LANGS else name
 
@@ -1077,7 +1091,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
     for f in parsed_files:
         path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
-        group = _group(lang)
+        group = _scoped_group(lang, path)  # #9964
         dir_, stem = _dirname(path), _stem(path)
         parts = _parts(dir_)
         pkg = _package_dir(dir_, lang)
@@ -1094,7 +1108,8 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                 # `kill` helper in the same file is not a recursion through it. A caller, never a target.
                 continue
             name = str(func.get("name") or "")
-            leaf, prefix = _leaf(name)
+            # #9965: an AGC label is one token, dots and slashes included (`CRS61.1`, `P34/P74A`): never `owner.leaf`.
+            leaf, prefix = (name, None) if lang in _VERBATIM_NAME_LANGS else _leaf(name)
             if not leaf:
                 continue
             owner = func.get("parent_class_name") or prefix
@@ -2334,12 +2349,23 @@ def _overloads(
     return [d for d in bucket.defs if d.kind == "function" and d.path == dst.path and d.owner_key == dst.owner_key]
 
 
+def _as_written(params: list[str], sites: list[list[str]], aliases: dict[str, str]) -> list[str]:
+    """#9328: a parameter spelled by an alias (`format_args`) reads as its target class where a call site's argument
+    in that slot is that class, as argument types already do. Only there: elsewhere the alias keeps what it says
+    (`wstring_view` is wide, `basic_string_view` does not tell)."""
+    return [
+        aliases[p] if p in aliases and any(t[i : i + 1] == [aliases[p]] for t in sites) else p
+        for i, p in enumerate(params)
+    ]
+
+
 def _choose_overloads(
     overloads: list[_Definition],
     arities: list[int],
     arg_types: list[list[str]] | None = None,
     subtype: Callable[[str, str], bool | None] | None = None,
     lang: str = "java",
+    aliases: dict[str, str] | None = None,
 ) -> tuple[list[_Definition], bool]:
     """(the overloads the call's argument counts pick, whether any count stays ambiguous).
 
@@ -2353,6 +2379,7 @@ def _choose_overloads(
     picked: list[_Definition] = []
     ambiguous = not arities
     typed = lang in overload_types.LANGS
+    named = aliases or {}
     for n in arities:
         # #8161 (PR 5): C# and Kotlin choose among every overload the count fits (a default or a `params` /
         # `vararg` makes it fit); their types decide, never a tier of counts
@@ -2365,7 +2392,10 @@ def _choose_overloads(
         if typed:
             chosen = [
                 overload_types.choose(
-                    [None if d.params is None else (d.params, d.max_arity is None) for d in match],
+                    [
+                        None if d.params is None else (_as_written(d.params, sites, named), d.max_arity is None)
+                        for d in match
+                    ],
                     t,
                     lang,
                     subtype,
@@ -2746,10 +2776,20 @@ def _resolve_call_return_name(
     typed: dict[str, list[str]],
     typed_scope: dict[str, set[str]],
     static_memo: dict[tuple[int, str], _Bucket],
+    class_alias_targets: dict[str, str] | None = None,
 ) -> str | None:
     """Resolve a call expression (`CodeBlock.of()`, `x.asTypeName()`) to its declared return class leaf name."""
     if not expr:
         return None
+    if lang == "cpp" and expr.startswith("@"):
+        # #9328: `auto buf = memory_buffer();` is typed only as the repo class it constructs, unless a function
+        # shares the name; a factory's return type is not read (a std one would rule out a class it converts to)
+        name = expr[1:-2]
+        bkt = index.get((group, _key(name, lang)))
+        if bkt is not None and any(d.kind == "function" and d.owner_key != _key(name, lang) for d in bkt.defs):
+            return None
+        cls = (class_alias_targets or {}).get(name, name)
+        return cls if _is_class(index, group, cls, lang) else None
     segments = [s for s in expr.split(".") if s]
     if not segments or len(segments) > 6:
         return None
@@ -2896,7 +2936,7 @@ def resolve_calls(
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
-        group = _group(lang)
+        group = _scoped_group(lang, src_path)  # #9964
         file_aliases = (namespace_aliases or {}).get(src_path, {})
         if lang in _INCLUDE_VISIBILITY_LANGS:
             visible, depth, closure = _c_visibility(imports, src_path, lang, c_sources, closures)
@@ -3474,6 +3514,7 @@ def resolve_calls(
                                             typed,
                                             typed_scope,
                                             static_memo,
+                                            class_alias_targets,
                                         )
                                         row_t.append(rn or "")
                                     elif "=@" in a:
@@ -3490,6 +3531,7 @@ def resolve_calls(
                                             typed,
                                             typed_scope,
                                             static_memo,
+                                            class_alias_targets,
                                         )
                                         row_t.append(f"{lbl}={rn or ''}")
                                     else:
@@ -3516,6 +3558,7 @@ def resolve_calls(
                             raw_arg_types,
                             _java_subtype(index, parents, group, lang),
                             lang,
+                            class_alias_targets if lang == "cpp" else None,
                         )
                         targets = [
                             (("file" if d.path == src_path else "import") if vis is not None else step, d)

@@ -229,7 +229,11 @@ def declared_value_types(text: str, lang: str) -> dict[str, str | None]:
             read = normalize(typ + (m.group("ptr") or ""), lang)
             _note(found, name, (read + "[]" if read and m.group("arr") else read) or None)
         for m in _CPP_AUTO.finditer(text):
-            typ = arg_type(_initializer(text, m.end()), {}, {}, lang)
+            init = _initializer(text, m.end())
+            typ = arg_type(init, {}, {}, lang)
+            made = None if typ else _CPP_AUTO_CALL.match(init.strip())
+            if made is not None and _closes_at_end(init.strip(), made.start("open")):
+                typ = f"@@{made.group('n')}()"  # the resolver reads it: a repo class or nothing
             _note(found, m.group("n"), typ if typ and typ != "nullptr" else None)
         return found
     for m in _KT_DECL.finditer(text):
@@ -295,6 +299,10 @@ _CPP_DECL = re.compile(
     r"(?P<arr>[ \t]*\[[^\[\]\n;]{0,40}\])?[ \t\r\n]*(?=[=;,:)])"
 )
 _CPP_AUTO = re.compile(r"\b(?:const[ \t]+)?auto(?:[ \t]*[*&]){0,2}[ \t]+(?P<n>" + _IDENT + r")[ \t]*=(?!=)[ \t]*")
+# #9328: an `auto` initializer that is one construction (or a factory call), `ns::Name<..>(..)`; `std::` is not the repo's
+_CPP_AUTO_CALL = re.compile(
+    r"(?!std::)(?:" + _IDENT + r"::){0,4}(?P<n>" + _IDENT + r")(?:<[^<>()]{0,100}>)?[ \t]*(?P<open>[({])"
+)
 _CPP_DECL_STOP = frozenset(
     {"return", "new", "delete", "throw", "else", "case", "sizeof", "alignof", "decltype", "auto", "using", "typedef"}
 )

@@ -1,21 +1,24 @@
 {
   "groups": {
     "agc_assembly/apollo-11": {
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 123,
+      "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 6,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 158,
       "agc_assembly/apollo-11/EXECUTIVE.agc": 24,
-      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 14,
-      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 135,
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 24,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 160,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": 6,
-      "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": 15,
-      "agc_assembly/apollo-11/WAITLIST.agc": 9
+      "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": 25,
+      "agc_assembly/apollo-11/WAITLIST.agc": 19
     },
     "agc_assembly/apollo-11_comanche055_cm": {
-      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": 33,
-      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 35,
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": 38,
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 50,
+      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 10,
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 6,
+      "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 12,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 13,
       "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 6,
-      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 25
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 30
     },
     "agc_assembly/apollo-11_luminary099_lm": {
       "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": 6,
@@ -24,7 +27,7 @@
       "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": 12,
       "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": 6,
       "agc_assembly/apollo-11_luminary099_lm/P12.agc": 25,
-      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 69
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 109
     },
     "cobol/cics-banking-sample-application-cbsa": {
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": 6,

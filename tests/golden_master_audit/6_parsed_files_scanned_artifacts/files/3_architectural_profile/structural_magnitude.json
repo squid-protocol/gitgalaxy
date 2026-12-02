@@ -1761,7 +1761,7 @@
       "go/kubernetes/kubelet.go": 119.78,
       "go/kubernetes/options.go": 17.68,
       "go/kubernetes/proxier.go": 718.3,
-      "go/kubernetes/replica_set.go": 430.3,
+      "go/kubernetes/replica_set.go": 436.3,
       "go/kubernetes/scheduler.go": 316.76
     },
     "go/kubernetes_kubectl_tls": {
@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 16.48
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 216.48,
-      "groovy/gradle/DefaultProject.java": 705.7,
+      "groovy/gradle/DefaultPluginManager.java": 183.48,
+      "groovy/gradle/DefaultProject.java": 723.7,
       "groovy/gradle/DefaultTask.java": 153.9
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2008,7 +2008,7 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 15.34
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 221.3,
+      "groovy/spock/DeepBlockRewriter.java": 222.3,
       "groovy/spock/SpecParser.java": 182.92,
       "groovy/spock/SpecRewriter.java": 385.86,
       "groovy/spock/SpockTransform.java": 19.44
@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 1.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 375.32
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 365.62
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 1.0,
@@ -2364,16 +2364,16 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 1.0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 62.14
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 80.14
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 237.56,
-      "java/springboot/Binder.java": 274.88,
+      "java/springboot/AutoConfigurationImportSelector.java": 240.56,
+      "java/springboot/Binder.java": 278.88,
       "java/springboot/JarLauncher.java": 8.52,
       "java/springboot/LICENSE.txt": 4.04,
-      "java/springboot/OnClassCondition.java": 99.94,
+      "java/springboot/OnClassCondition.java": 91.94,
       "java/springboot/ServletWebServerApplicationContext.java": 76.58,
-      "java/springboot/SpringApplication.java": 686.38,
+      "java/springboot/SpringApplication.java": 664.38,
       "java/springboot/WebMvcAutoConfiguration.java": 249.84
     },
     "javascript": {
@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 1.0,
-      "javascript/jquery/ajax.js": 856.7,
+      "javascript/jquery/ajax.js": 859.7,
       "javascript/jquery/buildFragment.js": 134.28,
       "javascript/jquery/core.js": 313.26,
       "javascript/jquery/css.js": 382.76,
@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 71.2,
       "javascript/react/ReactFiberBeginWork.js": 2361.84,
-      "javascript/react/ReactFiberWorkLoop.js": 3048.62,
-      "javascript/react/ReactFlightServer.js": 4453.8,
+      "javascript/react/ReactFiberWorkLoop.js": 3026.12,
+      "javascript/react/ReactFlightServer.js": 4451.3,
       "javascript/react/ReactSymbols.js": 37.4,
       "javascript/react/build.js": 468.56
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 40.46
+      "javascript/react_error_codes/extract-errors.js": 39.46
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 489.06,

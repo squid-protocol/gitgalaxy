@@ -100,12 +100,11 @@
       "go/kubernetes/csi_plugin.go": 15,
       "go/kubernetes/generic.go": 19,
       "go/kubernetes/kubelet.go": 12,
-      "go/kubernetes/replica_set.go": 20,
+      "go/kubernetes/replica_set.go": 26,
       "go/kubernetes/scheduler.go": 7
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 34,
-      "groovy/gradle/DefaultProject.java": 6
+      "groovy/gradle/DefaultProject.java": 22
     },
     "groovy/gradle_sample_task_classes": {
       "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": 6
@@ -123,9 +122,8 @@
       "html/vscode_webviews/github_auth_media_index.html": 6,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 29
     },
-    "java/springboot": {
-      "java/springboot/OnClassCondition.java": 8,
-      "java/springboot/SpringApplication.java": 29
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 18
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": 13,

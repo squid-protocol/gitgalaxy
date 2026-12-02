@@ -27,6 +27,14 @@ that baseline in the same PR.
 | Import edges | `tests/tools/import_graph_accuracy.py` | each language's import statements (Python `ast`, tree-sitter), resolved by the language's own rule | pinned real repos, `tests/import_graph_corpus.json` | `tests/import_graph_accuracy_baseline.json` | `graph-accuracy-audit.yml` |
 | Span anchoring | `tests/tools/span_anchor_audit.py` | the declaration line in the raw source | language-crucible | `tests/span_anchor_baseline.json` | `graph-accuracy-audit.yml` |
 
+**Shape-family gate (#3641 step 1).** The Level-1 call and the import baselines also hold, per language, the
+count of each disagreement shape family (`families`: `fp:callback-attribution`, `fn:...`). `--ci` fails a family
+that grew past the baseline by more than 3 occurrences or 0.5% of its side's total (whichever is larger), a new
+family counting from 0, even when precision and recall stay inside tolerance, so a trade of one shape for another
+is visible. Every baseline row with a disagreement now carries `families` (the last 7 call and 12 import rows were
+backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
+that has none, so a new language's row needs a `--regenerate` before it is gated.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 
@@ -297,7 +305,7 @@ The engine did not change.
 | `not_extracted/other` | 137 | 137 | open: macro aliases (`uv__stream_fd` -> `uv___stream_fd`) and `RB_GENERATE` tree functions |
 
 The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
-(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042).
+(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042; design: `docs/c_indirect_calls_design.md`).
 
 **Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
 takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch
@@ -639,6 +647,8 @@ PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py csharp --ci       
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py kotlin --ci       # a JDK 21 (scip-java v0.13.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py php --ci          # php 8.4 + composer (scip-php 0.0.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/span_anchor_audit.py --ci
+python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641); the largest family per side is restated as a headline ("62% of JS FPs are fp:callback-attribution")
+python tests/tools/import_graph_accuracy.py --buckets 2           # + FP/FN by cause and import-token shape (relative-path, dotted-module, ...) with their share (#3641)
 python tests/tools/callgraph_triage.py typescript --samples 3     # ranked buckets of misses and wrong links
 python tests/tools/callgraph_check.py                             # the whole chain, one line per step
 # after an intended improvement: the same commands with --regenerate, committed with the fix

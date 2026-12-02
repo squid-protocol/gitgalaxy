@@ -2971,7 +2971,9 @@ def resolve_calls(
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.
                 for cls_key in lineage:
                     for fname, ftype in (cpp_class_fields.get(cls_key) or {}).items():
-                        if fname not in receiver_types:
+                        # #9328: a file-wide field map that two classes disagree on (`FILE* file_` in one, `file file_`
+                        # in another) types the name "": the caller's own class knows which field it means
+                        if not receiver_types.get(fname):
                             receiver_types[fname] = ftype
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}

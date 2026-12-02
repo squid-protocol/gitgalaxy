@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": "0.0%"
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "1.4%"
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "0.8%"
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": "0.0%",
@@ -2408,13 +2408,13 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "20.0%",
       "javascript/react/ReactFiberBeginWork.js": "16.5%",
-      "javascript/react/ReactFiberWorkLoop.js": "19.8%",
+      "javascript/react/ReactFiberWorkLoop.js": "19.6%",
       "javascript/react/ReactFlightServer.js": "21.1%",
-      "javascript/react/ReactSymbols.js": "56.0%",
-      "javascript/react/build.js": "23.0%"
+      "javascript/react/ReactSymbols.js": "16.0%",
+      "javascript/react/build.js": "22.8%"
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": "17.5%"
+      "javascript/react_error_codes/extract-errors.js": "15.9%"
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": "15.6%",

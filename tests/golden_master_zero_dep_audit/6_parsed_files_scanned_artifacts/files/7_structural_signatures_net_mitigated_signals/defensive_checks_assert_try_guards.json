@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 0
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 6,
-      "groovy/gradle/DefaultProject.java": 7,
+      "groovy/gradle/DefaultPluginManager.java": 5,
+      "groovy/gradle/DefaultProject.java": 6,
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": 13,
       "groovy/spock/SpecParser.java": 3,
       "groovy/spock/SpecRewriter.java": 15,
-      "groovy/spock/SpockTransform.java": 3
+      "groovy/spock/SpockTransform.java": 2
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 0,
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 4
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 9,
-      "java/springboot/Binder.java": 14,
+      "java/springboot/AutoConfigurationImportSelector.java": 16,
+      "java/springboot/Binder.java": 17,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 6,
       "java/springboot/ServletWebServerApplicationContext.java": 8,
-      "java/springboot/SpringApplication.java": 42,
-      "java/springboot/WebMvcAutoConfiguration.java": 6
+      "java/springboot/SpringApplication.java": 58,
+      "java/springboot/WebMvcAutoConfiguration.java": 9
     },
     "javascript": {
       "javascript/SOURCES.md": 0
@@ -2407,11 +2407,11 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
-      "javascript/react/ReactFiberBeginWork.js": 218,
-      "javascript/react/ReactFiberWorkLoop.js": 341,
-      "javascript/react/ReactFlightServer.js": 634,
+      "javascript/react/ReactFiberBeginWork.js": 217,
+      "javascript/react/ReactFiberWorkLoop.js": 327,
+      "javascript/react/ReactFlightServer.js": 625,
       "javascript/react/ReactSymbols.js": 5,
-      "javascript/react/build.js": 50
+      "javascript/react/build.js": 51
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 7
@@ -2423,7 +2423,7 @@
       "javascript/threejs/Matrix4.js": 19,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 38,
-      "javascript/threejs/WebGLRenderer.js": 204
+      "javascript/threejs/WebGLRenderer.js": 203
     },
     "jcl": {
       "jcl/SOURCES.md": 0

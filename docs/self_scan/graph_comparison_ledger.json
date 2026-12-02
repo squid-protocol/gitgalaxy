@@ -195,8 +195,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 22,
@@ -243,10 +243,10 @@
         }
       ],
       "metric": "inner-named-expression_function_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. The call sites sit inside nested expression functions `is (...)` (alire-publish, alire-releases, alire-solutions, alire-solver, the test runner, alr-commands); contract C8 gives them to the inner unit, and the engine gives them to the enclosing one."
     },
     "ada/call/inner-named-subprogram_body/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -257,8 +257,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 11,
@@ -305,10 +305,10 @@
         }
       ],
       "metric": "inner-named-subprogram_body",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 11 sit inside nested subprogram bodies (alire-roots Add_Pins / Add_Version_Pin / Add_Link_Pin, alire-solver Is_Better and Expand_Value, alr-commands Execute); contract C8 gives them to the inner unit, and the engine gives them to the enclosing one."
     },
     "ada/call/not-a-call-in-ts:attribute_designator<function_call/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -1686,13 +1686,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "apex",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 25,
@@ -1739,10 +1741,10 @@
         }
       ],
       "metric": "object_creation_expression/generic_type+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. All 25 are `new List<..>()` / `Set<..>()` / `Map<..>()` constructors (contract C3); the `<..>` between the name and `(` defeats the call pattern, as in the validated java generic_type shape."
     },
     "apex/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9444,13 +9446,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 38,
@@ -9497,10 +9501,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:func<unit",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 38 are real `name(` call expressions textually inside a unit both readers have (ExplodeZipAndFindJars transform: startsWith/substring/Files.copy; SubversionService constructor: `new ISVNEventHandler()`; Jenkinsfile stage/node blocks; the spring build.gradle getByName block). The tree-sitter groovy grammar parses them as `func` nodes, not calls."
     },
     "groovy/call/not-a-call-in-ts:unit<ERROR/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9736,13 +9740,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 14,
@@ -9789,10 +9795,10 @@
         }
       ],
       "metric": "ts-parse-error",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. All 14 are real calls in real methods (GpgService constructor `new BcKeyBox`, AsciiDocLinkVerifier verifyLinksAndAnchors, DetermineImportedFilesWorkAction getImportedFiles incl. `*.first()`) that tree-sitter loses in a parse-error region."
     },
     "groovy/import/declaration-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13938,13 +13944,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T06:06:28Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 135,
@@ -13991,10 +13999,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. The 10 that reproduce are real imports: 9 are items on the continuation line of a multi-line `import a,` / `import x/[..],` statement (asyncproc streams/asyncstream; testhttpclient, testhttpserver, testshttpserver chronos and apps/http modules) and 1 is an indented `from \"..\"/chronos/osdefs import` under `when` (testproc). The recorded count is from before later fixes."
     },
     "nim/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -17028,13 +17036,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 12,
@@ -17081,10 +17091,10 @@
         }
       ],
       "metric": "function_call_expression/function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. All 12 are plain `Name(args)` calls inside exiftool's `sub GetImageInfo` (starts line 2108, next sub 3129), which the engine has as a unit with only 20 callees. Why the others are dropped was not traced."
     },
     "perl/call/method_call_expression/method/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -21862,13 +21872,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 13,
@@ -21915,10 +21927,10 @@
         }
       ],
       "metric": "engine-attributes-to-another-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. Every listed call is real and in the named method, mostly inside `#{..}` string interpolation (`.join`, `.chomp`, `.url`, `java_home_shell`, `safe_filename`), also `&.include?`, `.match?` and the paren-less `ohai`; the engine has the name in other units only."
     },
     "ruby/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24101,8 +24113,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-01",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 27,
@@ -24149,10 +24161,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. All 27 sit after a `def` with no braces (SerializersSpec foreach, KafkaApis eligible, LogManager cleaner, Partition numDelayedDelete/partitionId/markFailed, ReplicaManager producerIdCount): the engine's unit runs on past the expression into the following class-level vals, classes and test blocks, and takes their calls."
     },
     "scala/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -29651,6 +29663,329 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. tree-sitter-zig cannot parse tuple destructuring (`const a, _ = f();`, `_, const x = f();`, typed and `var` variants): the statement and everything after it up to the end of the function becomes an ERROR node, so calls in the rest of the body are missing from the tree. Verified in zig/zig/Sema.zig: the ERROR in `structFields` starts at the signature and its first trigger is line 35179, `const fields_len, _, var extra_index = structZirInfo(zir, zir_index);`. The reference is blind here, not the engine wrong; the harness now labels these calls `ts-parse-error` instead of lumping them with `outside-ts-function`."
+    }
+  },
+  "families": {
+    "call": {
+      "ada": {
+        "fn:bare-name-call": 73,
+        "fn:engine-attributes-to-another-function": 91,
+        "fn:other-call-shape": 113,
+        "fp:nested-named-function": 33,
+        "fp:not-a-call-in-ts": 150,
+        "fp:outside-ts-function": 140
+      },
+      "apex": {
+        "fn:bare-name-call": 1,
+        "fn:engine-attributes-to-another-function": 1,
+        "fn:other-call-shape+generic": 25,
+        "fp:not-a-call-in-ts": 11,
+        "fp:outside-ts-function": 4
+      },
+      "c": {
+        "fn:bare-name-call": 201,
+        "fn:engine-attributes-to-another-function": 201,
+        "fn:other-call-shape": 48,
+        "fn:receiver-qualified-call": 1,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 64,
+        "fp:outside-ts-function": 163,
+        "fp:ts-parse-error": 82
+      },
+      "cpp": {
+        "fn:bare-name-call": 17,
+        "fn:engine-attributes-to-another-function": 111,
+        "fn:other-call-shape": 2,
+        "fn:other-call-shape+generic": 2,
+        "fn:receiver-qualified-call": 44,
+        "fn:receiver-qualified-call+generic": 4,
+        "fp:nested-named-function": 3,
+        "fp:not-a-call-in-ts": 121,
+        "fp:outside-ts-function": 39,
+        "fp:ts-parse-error": 3
+      },
+      "csharp": {
+        "fn:bare-name-call": 1,
+        "fn:bare-name-call+generic": 2,
+        "fn:engine-attributes-to-another-function": 1,
+        "fp:not-a-call-in-ts": 5
+      },
+      "dart": {
+        "fn:engine-attributes-to-another-function": 16,
+        "fn:no-callee-field": 15,
+        "fp:not-a-call-in-ts": 29,
+        "fp:outside-ts-function": 13
+      },
+      "fortran": {
+        "fn:bare-name-call": 7,
+        "fn:engine-attributes-to-another-function": 109,
+        "fp:not-a-call-in-ts": 154,
+        "fp:outside-ts-function": 2
+      },
+      "go": {
+        "fn:engine-attributes-to-another-function": 2,
+        "fn:receiver-qualified-call": 1,
+        "fp:not-a-call-in-ts": 5,
+        "fp:outside-ts-function": 4
+      },
+      "groovy": {
+        "fn:engine-attributes-to-another-function": 21,
+        "fn:no-callee-field": 13,
+        "fn:no-callee-field+generic": 1,
+        "fp:not-a-call-in-ts": 63,
+        "fp:ts-parse-error": 14
+      },
+      "haskell": {
+        "fn:?": 5,
+        "fn:engine-attributes-to-another-function": 33,
+        "fn:no-callee-field": 5,
+        "fn:no-callee-field+generic": 5,
+        "fn:other-call-shape": 9,
+        "fn:other-call-shape+generic": 1,
+        "fn:receiver-qualified-call": 2,
+        "fp:callback-attribution": 5,
+        "fp:not-a-call-in-ts": 83,
+        "fp:outside-ts-function": 52
+      },
+      "java": {},
+      "javascript": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 27,
+        "fn:other-call-shape": 10,
+        "fn:receiver-qualified-call": 3,
+        "fp:not-a-call-in-ts": 3,
+        "fp:ts-parse-error": 42
+      },
+      "kotlin": {
+        "fn:no-callee-field": 45,
+        "fn:no-callee-field+generic": 12,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 3,
+        "fp:outside-ts-function": 5
+      },
+      "lua": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 12,
+        "fn:other-call-shape": 1,
+        "fn:receiver-qualified-call": 4,
+        "fp:nested-named-function": 23,
+        "fp:not-a-call-in-ts": 11
+      },
+      "matlab": {},
+      "objective-c": {
+        "fn:bare-name-call": 59,
+        "fn:engine-attributes-to-another-function": 10,
+        "fp:not-a-call-in-ts": 199,
+        "fp:outside-ts-function": 2,
+        "fp:ts-parse-error": 72
+      },
+      "perl": {
+        "fn:engine-attributes-to-another-function": 61,
+        "fn:other-call-shape": 41,
+        "fp:not-a-call-in-ts": 210,
+        "fp:outside-ts-function": 63
+      },
+      "php": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 5,
+        "fn:other-call-shape": 2,
+        "fp:not-a-call-in-ts": 7,
+        "fp:outside-ts-function": 1
+      },
+      "powershell": {
+        "fn:engine-attributes-to-another-function": 30,
+        "fn:no-callee-field": 66,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 19,
+        "fp:outside-ts-function": 40,
+        "fp:ts-parse-error": 11
+      },
+      "python": {
+        "fn:bare-name-call": 10,
+        "fn:engine-attributes-to-another-function": 3,
+        "fn:other-call-shape": 8
+      },
+      "ruby": {
+        "fn:bare-name-call": 64,
+        "fn:engine-attributes-to-another-function": 13,
+        "fp:outside-ts-function": 57
+      },
+      "rust": {
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 275
+      },
+      "scala": {
+        "fn:bare-name-call": 1,
+        "fn:engine-attributes-to-another-function": 194,
+        "fn:receiver-qualified-call": 32,
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 4,
+        "fp:outside-ts-function": 27
+      },
+      "scheme": {
+        "fn:?": 210,
+        "fn:engine-attributes-to-another-function": 181,
+        "fp:not-a-call-in-ts": 69,
+        "fp:outside-ts-function": 1767
+      },
+      "shell": {
+        "fn:bare-name-call": 27,
+        "fn:engine-attributes-to-another-function": 5,
+        "fp:not-a-call-in-ts": 23,
+        "fp:outside-ts-function": 3,
+        "fp:ts-parse-error": 3
+      },
+      "solidity": {
+        "fn:other-call-shape": 1,
+        "fp:not-a-call-in-ts": 2
+      },
+      "swift": {
+        "fn:engine-attributes-to-another-function": 6,
+        "fn:no-callee-field": 28,
+        "fn:no-callee-field+generic": 1,
+        "fp:not-a-call-in-ts": 6
+      },
+      "tcl": {
+        "fn:?": 1,
+        "fn:bare-name-call": 204,
+        "fn:engine-attributes-to-another-function": 14,
+        "fp:not-a-call-in-ts": 14,
+        "fp:ts-parse-error": 86
+      },
+      "typescript": {
+        "fn:bare-name-call": 21,
+        "fn:engine-attributes-to-another-function": 51,
+        "fn:other-call-shape": 5,
+        "fn:other-call-shape+bang": 3,
+        "fn:other-call-shape+generic": 2,
+        "fn:receiver-qualified-call": 64,
+        "fn:receiver-qualified-call+generic": 1,
+        "fp:callback-attribution": 10,
+        "fp:nested-named-function": 5,
+        "fp:not-a-call-in-ts": 31,
+        "fp:outside-ts-function": 5
+      },
+      "zig": {
+        "fn:engine-attributes-to-another-function": 19,
+        "fn:no-callee-field": 10,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 15,
+        "fp:outside-ts-function": 2,
+        "fp:ts-parse-error": 309
+      }
+    },
+    "import": {
+      "c": {},
+      "cpp": {
+        "fp:target-not-imported/bare-name": 1
+      },
+      "csharp": {
+        "fn:capture-missed/no-token": 5,
+        "fn:token-unresolved/dotted-module": 8,
+        "fp:target-not-imported/dotted-module": 3,
+        "fp:truth-sees-no-import-in-file/dotted-module": 115
+      },
+      "dart": {},
+      "elixir": {
+        "fn:capture-missed/no-token": 2,
+        "fn:capture-none-in-file/no-token": 1,
+        "fp:target-not-imported/bare-name": 4,
+        "fp:truth-sees-no-import-in-file/bare-name": 2
+      },
+      "erlang": {},
+      "fortran": {
+        "fn:capture-missed/no-token": 2,
+        "fn:token-unresolved/bare-name": 1,
+        "fn:truth-names-several-files/bare-name": 5,
+        "fp:target-not-imported/bare-name": 20,
+        "fp:truth-sees-no-import-in-file/bare-name": 10,
+        "fp:truth-sees-no-import-in-file/no-token": 2
+      },
+      "go": {},
+      "groovy": {
+        "fn:declaration-unresolved/no-token": 44,
+        "fp:target-not-imported/dotted-module": 8,
+        "fp:truth-sees-no-import-in-file/dotted-module": 3
+      },
+      "haskell": {},
+      "hcl": {
+        "fn:truth-names-several-files/no-token": 30
+      },
+      "java": {},
+      "javascript": {
+        "fn:capture-missed/no-token": 1
+      },
+      "julia": {
+        "fn:capture-missed/no-token": 2,
+        "fn:truth-names-several-files/dotted-module": 1,
+        "fp:target-is-test-file/bare-name": 1
+      },
+      "kotlin": {},
+      "lua": {
+        "fn:declaration-unresolved/no-token": 3
+      },
+      "matlab": {},
+      "nim": {
+        "fn:capture-missed/no-token": 10,
+        "fp:target-not-imported/path-with-dirs": 1
+      },
+      "objective-c": {
+        "fn:truth-names-several-files/dotted-module": 4,
+        "fn:truth-names-several-files/path-with-dirs": 6
+      },
+      "ocaml": {},
+      "perl": {
+        "fn:truth-names-several-files/scoped-name": 3,
+        "fp:target-not-imported/bare-name": 4,
+        "fp:target-not-imported/scoped-name": 1
+      },
+      "php": {
+        "fp:target-not-imported/scoped-name": 3
+      },
+      "powershell": {
+        "fn:capture-none-in-file/no-token": 1
+      },
+      "python": {
+        "fn:capture-missed/no-token": 1,
+        "fp:target-not-imported/dotted-module": 1
+      },
+      "r": {
+        "fn:capture-missed/no-token": 10,
+        "fn:truth-names-several-files/no-token": 14
+      },
+      "ruby": {
+        "fn:token-unresolved/bare-name": 1
+      },
+      "rust": {
+        "fn:capture-missed/no-token": 6,
+        "fp:target-not-imported/no-token": 2
+      },
+      "scala": {
+        "fn:truth-names-several-files/no-token": 9
+      },
+      "shell": {},
+      "solidity": {
+        "fn:token-unresolved/path-with-dirs": 2
+      },
+      "swift": {
+        "fn:capture-missed/no-token": 6
+      },
+      "tcl": {
+        "fn:capture-missed/no-token": 26,
+        "fn:truth-names-several-files/bare-name": 23,
+        "fn:truth-names-several-files/no-token": 8,
+        "fn:truth-names-several-files/scoped-name": 27,
+        "fp:target-not-imported/bare-name": 3,
+        "fp:target-not-imported/no-token": 22,
+        "fp:target-not-imported/scoped-name": 1,
+        "fp:truth-sees-no-import-in-file/scoped-name": 1
+      },
+      "typescript": {
+        "fn:capture-missed/no-token": 2,
+        "fp:target-not-imported/no-token": 1,
+        "fp:truth-sees-no-import-in-file/no-token": 3
+      },
+      "zig": {}
     }
   }
 }

@@ -23,14 +23,14 @@
       "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": -7298.18
     },
     "abap/abapGit": {
-      "abap/abapGit/package.devc.xml": -6331.28,
-      "abap/abapGit/zabapgit.prog.abap": -5205.72,
-      "abap/abapGit/zcl_abapgit_ajson.clas.abap": -5686.66,
-      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": -6333.11,
-      "abap/abapGit/zcl_abapgit_http_client.clas.abap": -5884.65,
-      "abap/abapGit/zcl_abapgit_objects.clas.abap": -5996.39,
-      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": -5447.16,
-      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": -6137.46
+      "abap/abapGit/package.devc.xml": 10847.6,
+      "abap/abapGit/zabapgit.prog.abap": 11973.17,
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 11492.22,
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 10845.77,
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 11294.24,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": 11182.5,
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 11731.72,
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 11041.42
     },
     "abap/abapgit_objects_core": {
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": -8097.3,
@@ -519,7 +519,7 @@
       "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": -6697.48
     },
     "bms/genapp": {
-      "bms/genapp/ssmap.bms": 3394.53
+      "bms/genapp/ssmap.bms": 3394.52
     },
     "c": {
       "c/SOURCES.md": 1829.85
@@ -1409,9 +1409,9 @@
       "css/tailwindcss_atrules/utilities.css": 832.48
     },
     "css/threejs_app_ui": {
-      "css/threejs_app_ui/editor_main.css": 6082.04,
-      "css/threejs_app_ui/examples_main.css": 5807.58,
-      "css/threejs_app_ui/threejs-lessons.css": 6335.33
+      "css/threejs_app_ui/editor_main.css": 6082.08,
+      "css/threejs_app_ui/examples_main.css": 5807.62,
+      "css/threejs_app_ui/threejs-lessons.css": 6335.38
     },
     "css/wordpress": {
       "css/wordpress/LICENSE.txt": 8434.07
@@ -1480,7 +1480,7 @@
       "db2_sql/db2unit/PROVENANCE.md": 4919.91
     },
     "dockerfile": {
-      "dockerfile/SOURCES.md": 6548.32
+      "dockerfile/SOURCES.md": 6548.37
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 3866.37,
@@ -1555,7 +1555,7 @@
       "dockerfile/moby/test_targets/windows.Dockerfile": 3357.5
     },
     "elixir": {
-      "elixir/SOURCES.md": 12305.62
+      "elixir/SOURCES.md": 12305.05
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": 1880.51,
@@ -1761,7 +1761,7 @@
       "go/kubernetes/kubelet.go": -4181.92,
       "go/kubernetes/options.go": -3315.06,
       "go/kubernetes/proxier.go": -3719.07,
-      "go/kubernetes/replica_set.go": -4357.55,
+      "go/kubernetes/replica_set.go": -4357.72,
       "go/kubernetes/scheduler.go": -3991.32
     },
     "go/kubernetes_kubectl_tls": {
@@ -1820,9 +1820,9 @@
       "groovy/godot_android_gradle/java_settings.gradle": -10556.11
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 8821.84,
-      "groovy/gradle/DefaultProject.java": 8644.68,
-      "groovy/gradle/DefaultTask.java": 8264.84
+      "groovy/gradle/DefaultPluginManager.java": 8821.07,
+      "groovy/gradle/DefaultProject.java": 8644.92,
+      "groovy/gradle/DefaultTask.java": 8264.75
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": -4514.33,
@@ -2008,7 +2008,7 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": -7786.68
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": -1175.28,
+      "groovy/spock/DeepBlockRewriter.java": -1175.24,
       "groovy/spock/SpecParser.java": -1787.9,
       "groovy/spock/SpecRewriter.java": -1515.36,
       "groovy/spock/SpockTransform.java": -945.59
@@ -2121,7 +2121,7 @@
       "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": 6305.47
     },
     "haskell": {
-      "haskell/SOURCES.md": 9353.45
+      "haskell/SOURCES.md": 9356.67
     },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 10817.41,
@@ -2259,11 +2259,11 @@
       "html/SOURCES.md": -7184.07
     },
     "html/angular_adev_templates": {
-      "html/angular_adev_templates/api-reference-list.component.html": 5313.67,
-      "html/angular_adev_templates/app.component.html": 4827.38,
-      "html/angular_adev_templates/navigation.component.html": 5059.11,
-      "html/angular_adev_templates/playground.component.html": 5459.19,
-      "html/angular_adev_templates/update.component.html": 5151.89
+      "html/angular_adev_templates/api-reference-list.component.html": 5313.73,
+      "html/angular_adev_templates/app.component.html": 4827.44,
+      "html/angular_adev_templates/navigation.component.html": 5059.17,
+      "html/angular_adev_templates/playground.component.html": 5459.25,
+      "html/angular_adev_templates/update.component.html": 5151.95
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": -11157.82,
@@ -2325,18 +2325,18 @@
       "html/polyglot_vscode/vscode_builtin.html": 8091.28
     },
     "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": 12554.22,
-      "html/revealjs_decks/auto-animate.html": 12525.22,
-      "html/revealjs_decks/barebones.html": 11991.81,
-      "html/revealjs_decks/demo.html": 12126.62,
-      "html/revealjs_decks/math.html": 11730.32
+      "html/revealjs_decks/500-slides.html": 12553.37,
+      "html/revealjs_decks/auto-animate.html": 12524.36,
+      "html/revealjs_decks/barebones.html": 11990.96,
+      "html/revealjs_decks/demo.html": 12125.77,
+      "html/revealjs_decks/math.html": 11729.46
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -5931.53,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -5415.15,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -5619.39,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -5745.6,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": -5491.22
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -5931.36,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -5414.98,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -5619.22,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -5745.44,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": -5491.05
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": -3472.24,
@@ -2356,25 +2356,25 @@
       "java/SOURCES.md": 9775.28
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 11402.84
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 11402.55
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 1074.53,
       "java/jenkins_cli/SetBuildDescriptionCommand.java": 1002.78
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": 9124.15,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8899.95
+      "java/selenium_grid_session_queue/NOTICE": -9405.93,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9631.84
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 11706.17,
-      "java/springboot/Binder.java": 11548.67,
-      "java/springboot/JarLauncher.java": 11763.35,
-      "java/springboot/LICENSE.txt": 10765.39,
-      "java/springboot/OnClassCondition.java": 11257.16,
-      "java/springboot/ServletWebServerApplicationContext.java": 10949.85,
-      "java/springboot/SpringApplication.java": 11299.04,
-      "java/springboot/WebMvcAutoConfiguration.java": 10934.48
+      "java/springboot/AutoConfigurationImportSelector.java": -5473.13,
+      "java/springboot/Binder.java": -5630.59,
+      "java/springboot/JarLauncher.java": -5416.15,
+      "java/springboot/LICENSE.txt": -6413.32,
+      "java/springboot/OnClassCondition.java": -5921.71,
+      "java/springboot/ServletWebServerApplicationContext.java": -6229.01,
+      "java/springboot/SpringApplication.java": -5880.04,
+      "java/springboot/WebMvcAutoConfiguration.java": -6244.19
     },
     "javascript": {
       "javascript/SOURCES.md": 6201.66
@@ -2387,14 +2387,14 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": -11481.3
     },
     "javascript/jquery": {
-      "javascript/jquery/LICENSE.txt": 4824.61,
-      "javascript/jquery/ajax.js": 5530.73,
-      "javascript/jquery/buildFragment.js": 5222.84,
-      "javascript/jquery/core.js": 5303.32,
-      "javascript/jquery/css.js": 4820.87,
-      "javascript/jquery/deferred.js": 5799.11,
-      "javascript/jquery/event.js": 5818.3,
-      "javascript/jquery/tokenize.js": 5968.77
+      "javascript/jquery/LICENSE.txt": 4824.59,
+      "javascript/jquery/ajax.js": 5530.75,
+      "javascript/jquery/buildFragment.js": 5222.83,
+      "javascript/jquery/core.js": 5303.33,
+      "javascript/jquery/css.js": 4820.84,
+      "javascript/jquery/deferred.js": 5799.16,
+      "javascript/jquery/event.js": 5818.36,
+      "javascript/jquery/tokenize.js": 5968.84
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 12617.28,
@@ -2407,14 +2407,14 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 2765.18,
-      "javascript/react/ReactFiberBeginWork.js": 2556.05,
-      "javascript/react/ReactFiberWorkLoop.js": 3117.09,
+      "javascript/react/ReactFiberBeginWork.js": 2556.06,
+      "javascript/react/ReactFiberWorkLoop.js": 3116.99,
       "javascript/react/ReactFlightServer.js": 2830.88,
-      "javascript/react/ReactSymbols.js": 2486.68,
-      "javascript/react/build.js": 3254.56
+      "javascript/react/ReactSymbols.js": 2486.69,
+      "javascript/react/build.js": 3254.55
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": -1277.65
+      "javascript/react_error_codes/extract-errors.js": -1277.62
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 6206.43,
@@ -2957,8 +2957,8 @@
       "m4/SOURCES.md": 11946.82
     },
     "m4/curl": {
-      "m4/curl/COPYING": 12264.04,
-      "m4/curl/configure.ac": 11845.56
+      "m4/curl/COPYING": 12263.44,
+      "m4/curl/configure.ac": 11844.97
     },
     "m4/curl/m4": {
       "m4/curl/m4/curl-confopts.m4": -10610.34,
@@ -3871,7 +3871,7 @@
       "python/numpy/verify_c_api_version.py": -2454.79
     },
     "python/opencv_dnn_conversion": {
-      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5708.67
+      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5708.73
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/LICENSE.txt": -5681.02,
@@ -3892,8 +3892,8 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 3098.44,
-      "python/thealgorithms_machine_learning/logistic_regression.py": 3778.23,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 3709.44
+      "python/thealgorithms_machine_learning/logistic_regression.py": 3778.22,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 3709.43
     },
     "python/twisted": {
       "python/twisted/defer.py": 10680.61,
@@ -4041,8 +4041,8 @@
       "ruby/rails/routing.rb": -5976.16
     },
     "ruby/rails_http_token_auth": {
-      "ruby/rails_http_token_auth/MIT-LICENSE": -9537.68,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": -9697.92
+      "ruby/rails_http_token_auth/MIT-LICENSE": 8994.6,
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 8834.36
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": -10247.81,
@@ -4560,7 +4560,7 @@
       "sql/sqlite/dotcmd01.sql": -10059.27
     },
     "sql/sqlmap_postgresql": {
-      "sql/sqlmap_postgresql/dns_request.sql": 8926.71
+      "sql/sqlmap_postgresql/dns_request.sql": 8927.28
     },
     "sqlite": {
       "sqlite/SOURCES.md": -8592.19
@@ -4745,7 +4745,7 @@
       "tabular/csv_erp/test.translation.import.model1-translated.csv": 11903.25
     },
     "tabular/devsecops_payloads": {
-      "tabular/devsecops_payloads/weaponized_export.csv": 12617.45
+      "tabular/devsecops_payloads/weaponized_export.csv": 12616.62
     },
     "tabular/tsv_genomics": {
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -4261.74
@@ -5002,7 +5002,7 @@
       "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": -11407.65
     },
     "yaml/ansible/yaml_parsing": {
-      "yaml/ansible/yaml_parsing/playbook.yml": -6058.22
+      "yaml/ansible/yaml_parsing/playbook.yml": -6058.04
     },
     "yaml/ansible/yaml_parsing/tasks": {
       "yaml/ansible/yaml_parsing/tasks/main.yml": 12452.88,
@@ -5054,7 +5054,7 @@
       "yaml/vscode_workflows/telemetry.yml": 6879.07
     },
     "zig": {
-      "zig/SOURCES.md": 11791.32
+      "zig/SOURCES.md": 11790.36
     },
     "zig/bun": {
       "zig/bun/LICENSE.md": 8677.55,

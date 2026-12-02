@@ -325,6 +325,7 @@ _FAMILY_COMMENT_SYNTAX: dict[str, tuple[tuple[str, ...], tuple[tuple[str, str], 
     "recursive_block_haskell": (("--",), (("{-", "-}"),)),
     "recursive_block_lisp": ((";",), (("#|", "|#"),)),
     "recursive_block_ml": ((), (("(*", "*)"),)),
+    "recursive_block_fsharp": (("//",), (("(*", "*)"),)),
     "line_exclusive_dash": (("--",), ()),
     "block_exclusive": ((), (("<!--", "-->"),)),
 }

@@ -29,6 +29,13 @@ def _counts(src: str) -> dict:
     [
         ("@staticmethod\n@property\ndef f(): pass", "decorators", 2),
         ("def f():\n    return time.perf_counter()", "time", 1),
+        # #9611: a calendar value built by its constructor is a time/date site; a `.date()` method call or a `def date` is not
+        ("def f():\n    return datetime(2021, 7, 26)", "time", 1),
+        ("def f():\n    return date(2021, 7, 26)", "time", 1),
+        ("def f(d, t):\n    return datetime.combine(d, t)", "time", 1),
+        ("def f(n):\n    return date.fromordinal(n)", "time", 1),
+        ("def f(x):\n    return x.date()", "time", 0),
+        ("def f(x):\n    return mydate(x)", "time", 0),
         ("def f(p):\n    return Path(p).read_text()", "io", 1),
         ("def f(a, b):\n    return os.path.join(a, b)", "io", 0),
         ("def f():\n    sys.exit(2)", "io", 0),

@@ -1821,7 +1821,7 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 33,
-      "groovy/gradle/DefaultProject.java": 43,
+      "groovy/gradle/DefaultProject.java": 45,
       "groovy/gradle/DefaultTask.java": 13
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2008,7 +2008,7 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 0
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 22,
+      "groovy/spock/DeepBlockRewriter.java": 23,
       "groovy/spock/SpecParser.java": 31,
       "groovy/spock/SpecRewriter.java": 75,
       "groovy/spock/SpockTransform.java": 0
@@ -2367,13 +2367,13 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 10
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 35,
-      "java/springboot/Binder.java": 30,
+      "java/springboot/AutoConfigurationImportSelector.java": 36,
+      "java/springboot/Binder.java": 32,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 13,
       "java/springboot/ServletWebServerApplicationContext.java": 9,
-      "java/springboot/SpringApplication.java": 87,
+      "java/springboot/SpringApplication.java": 90,
       "java/springboot/WebMvcAutoConfiguration.java": 37
     },
     "javascript": {
@@ -2388,7 +2388,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 120,
+      "javascript/jquery/ajax.js": 121,
       "javascript/jquery/buildFragment.js": 23,
       "javascript/jquery/core.js": 45,
       "javascript/jquery/css.js": 52,

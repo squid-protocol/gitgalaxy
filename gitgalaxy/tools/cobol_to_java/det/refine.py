@@ -34,10 +34,15 @@ forms already used (`Cobol.fit`, `Cobol.binary`, `Cobol.zoned`, `Cobol.packed`).
 - Other methods are the program's other paragraphs; calling one is PERFORMing it. `throw new Goback()` ends the \
 program. The `// ...` comments give the COBOL statement each line came from.
 
-What you may do: give the method a Javadoc saying what the paragraph does; restructure conditions (else-if chains, \
+The method starts with a one-line header `/** NAME. */` (the paragraph's COBOL name). KEEP that line exactly as it \
+is, once, directly above the signature: it is how a reader traces the Java back to the COBOL paragraph, and a rewrite \
+without it is rejected. Do not replace it with a longer Javadoc; say what the paragraph does in `//` lines at the \
+top of the method body.
+
+What you may do: say what the paragraph does in `//` lines at the top of the body; restructure conditions (else-if chains, \
 early returns where control flow is unchanged, switch on a value); extract well-named private helper methods \
 (e.g. `boolean isApplAok()`) placed after the method; introduce local variables; drop `if (true)` around a final \
-throw; keep or shorten the COBOL comments (keep the paragraph's COBOL name in the Javadoc).
+throw; keep or shorten the COBOL comments.
 A method returning `int` belongs to a program with GO TO: it returns the index of the paragraph to run next \
 (`return GOTO | n` is a GO TO, the final `return n` falls through). Keep every return -- its value and the \
 conditions under which it happens -- exactly.
@@ -55,6 +60,47 @@ def methods(java: str) -> list[tuple[str, int, int]]:
         end = java.index("\n    }\n", m.end()) + len("\n    }\n")
         out.append((m.group(1), m.start(), end))
     return out
+
+
+_HEADER_RE = re.compile(r"^    (/\*\* [^\n]*\*/)\n    private (?:void|int) (\w+)\(\) \{$", re.M)
+_HEADER_LINE_RE = re.compile(r"^\s*/\*\* [^\n]*\*/\s*$")
+
+
+def header(body: str) -> str | None:
+    """The one-line `/** NAME. */` header of a paragraph method (as `methods()` returns it), or None."""
+    first = body.lstrip("\n").split("\n", 1)[0]
+    return first.strip() if _HEADER_LINE_RE.match(first) else None
+
+
+def headers(java: str) -> dict[str, str]:
+    """{method name: its `/** NAME. */` header line} for every paragraph method `methods()` finds."""
+    return {m.group(2): m.group(1) for m in _HEADER_RE.finditer(java)}
+
+
+def header_problem(name: str, before_body: str, after_code: str) -> str | None:
+    """Why `after_code` does not keep the method's header (None when it does): the same header line, once, directly
+    above the signature."""
+    want = header(before_body)
+    sig = re.search(rf"^ *private (?:void|int) {re.escape(name)}\(\) \{{", after_code, re.M)
+    if want is None:
+        return None
+    if sig is None:  # the signature is not on a line of its own (extract() found it, e.g. after an inline header)
+        return f"Keep the paragraph header `{want}` on its own line directly above `private ... {name}()`."
+    lines = after_code.splitlines()
+    sig_line = after_code[: sig.start()].count("\n")
+    above = lines[sig_line - 1].strip() if sig_line else ""
+    count = sum(1 for ln in lines if ln.strip() == want)
+    if above != want or count != 1:
+        return (f"Keep the paragraph header `{want}` exactly once, as the line directly above `private ... {name}()` "
+                f"(found it {count} time(s); the line above the signature is `{above[:80]}`). Put what the paragraph "
+                "does in `//` lines at the top of the body.")  # fmt: skip
+    return None
+
+
+def missing_headers(before_java: str, after_java: str) -> list[str]:
+    """The paragraph methods of `before_java` whose `/** NAME. */` header `after_java` lost or changed."""
+    after = headers(after_java)
+    return [n for n, h in headers(before_java).items() if after.get(n) != h]
 
 
 def glossary(java: str, method: str) -> list[str]:
@@ -132,6 +178,9 @@ def structural_fidelity_guard(
         if before_jdoc and not after_jdoc:
             para = before_jdoc.group(1).upper()
             return False, f"Structural fidelity check failed: dropped paragraph Javadoc `/** {para}. */`."
+        if before_jdoc and after_jdoc and after_jdoc.group(1).upper() != before_jdoc.group(1).upper():
+            return False, (f"Structural fidelity check failed: paragraph Javadoc `/** {before_jdoc.group(1)}. */` "
+                           f"became `/** {after_jdoc.group(1)}. */`.")  # fmt: skip
 
         b_branches = len(_BRANCH_RE.findall(before_body))
         a_branches = len(_BRANCH_RE.findall(after_code))
@@ -212,6 +261,10 @@ def refine(service: Path, ask: Callable[[str, str, Path], str], prove: Callable[
             if code is None:
                 feedback = "No ```java block with the method's own signature was found in the answer."
                 continue
+            problem = header_problem(name, body, code)  # always on: the guard is optional, the header is not
+            if problem:
+                feedback = problem
+                continue
             if fidelity_check is not None:
                 f_ok, f_fb = fidelity_check(name, body, code)
                 if not f_ok:
@@ -230,5 +283,9 @@ def refine(service: Path, ask: Callable[[str, str, Path], str], prove: Callable[
         if on_step:
             on_step(step)
     record["after"] = metrics(service.read_text(encoding="utf-8"))
+    record["headers"] = {
+        "expected": len(headers(src)),
+        "lost": missing_headers(src, service.read_text(encoding="utf-8")),
+    }
     record["seconds"] = round(time.time() - t0)
     return record

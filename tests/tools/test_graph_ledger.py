@@ -79,6 +79,51 @@ def test_merging_one_symbol_type_never_stales_the_other(tmp_path):
     assert {e["symbol_type"] for e in entries.values()} == {"call", "import"}
 
 
+def _lang_fams(lang, fams):
+    return {lang: {"tp": 1, "fp": 1, "fn": 1, "top_causes": [], "top_families": fams}}
+
+
+def test_merge_writes_each_language_families_beside_entries(tmp_path):
+    """#3641 slice 2: the families block is {symbol_type: {lang: {family: count}}}; the other symbol
+    type and an unmeasured language keep theirs, a bucketed language with no disagreement gets {}."""
+    tl = __import__("tri_comparison_ledger")
+    ledger = tmp_path / "ledger.json"
+    gl.merge(_lang_fams("go", [{"cause": "fp:a", "count": 4}, {"cause": "fn:b", "count": 2}]), "call", ledger)
+    gl.merge(_lang_fams("go", [{"cause": "fn:c", "count": 7}]), "import", ledger)
+    gl.merge(_lang_fams("rust", []), "call", ledger)
+    fams = tl.load_ledger(ledger)["families"]
+    assert fams == {"call": {"go": {"fp:a": 4, "fn:b": 2}, "rust": {}}, "import": {"go": {"fn:c": 7}}}
+    gl.merge(_lang_fams("go", [{"cause": "fp:a", "count": 1}]), "call", ledger)
+    assert tl.load_ledger(ledger)["families"]["call"] == {"go": {"fp:a": 1}, "rust": {}}
+
+
+def test_merge_accepts_a_ledger_written_before_families(tmp_path):
+    tl = __import__("tri_comparison_ledger")
+    ledger = tmp_path / "ledger.json"
+    tl.save_ledger({"entries": {}}, ledger)
+    gl.merge(_lang_fams("go", [{"cause": "fp:a", "count": 1}]), "call", ledger)
+    assert tl.load_ledger(ledger)["families"] == {"call": {"go": {"fp:a": 1}}}
+
+
+def test_committed_ledger_families_match_the_committed_baselines():
+    """The ledger's families are the baselines' `families`, per language and symbol type, so a
+    regenerated baseline without a ledger refresh (or the reverse) is caught here."""
+    import json
+
+    tl = __import__("tri_comparison_ledger")
+    fams = tl.load_ledger(gl.LEDGER).get("families", {})
+    tests_dir = gl.REPO_ROOT / "tests"
+    for symbol_type, name in (
+        ("call", "call_graph_accuracy_baseline.json"),
+        ("import", "import_graph_accuracy_baseline.json"),
+    ):
+        base = json.loads((tests_dir / name).read_text())
+        want = {lang: r["families"] for lang, r in base.items() if "families" in r}
+        got = fams.get(symbol_type, {})
+        assert all(k.startswith(("fp:", "fn:")) for f in got.values() for k in f)
+        assert {k: got.get(k) for k in want} == want
+
+
 @needs_ts
 def test_scala_import_is_not_a_declaration(tmp_path):
     """#3641: `import cats.data.OneAnd` in io.circe declared nothing named `cats`; indexing it
@@ -172,3 +217,137 @@ def test_a_stale_ledger_count_larger_than_the_baseline_side_raises(tmp_path):
     path.write_text(json.dumps({"entries": {g.shape_key: {"status": "validated", "credit_tools": ["gitgalaxy"]}}}))
     with pytest.raises(ValueError, match="stale"):
         gl.validated(results, "call", ("tp", "fp", "tp", "fn"), path)
+
+
+def test_render_families_shares():
+    r = _results("fp:x", 10)
+    r["go"]["top_families"] = [
+        {"cause": "fp:callback-attribution", "count": 5},
+        {"cause": "fn:bare-name-call", "count": 10},
+    ]
+    out = gl.render_families(r, ("tp", "fp", "tp", "fn"))
+    assert "fp:callback-attribution: 5 (50%)" in out
+    assert "fn:bare-name-call: 10 (100%)" in out
+    assert gl.render_families({"go": {"fp": 1, "fn": 1}}, ("tp", "fp", "tp", "fn")) == ""
+
+
+def test_render_headlines_names_the_top_family_per_side():
+    counts = ("tp", "fp", "tp", "fn")
+    r = {
+        "javascript": {
+            "fp": 10,
+            "fn": 4,
+            "top_families": [
+                {"cause": "fp:callback-attribution", "count": 6},
+                {"cause": "fn:bare-name-call", "count": 1},
+                {"cause": "fp:not-a-call-in-ts", "count": 4},
+            ],
+        },
+        "go": {"fp": 0, "fn": 0, "top_families": [{"cause": "fp:x", "count": 0}]},  # zero totals: no line
+        "rust": {"fp": 3, "fn": 3},  # no families: no line
+    }
+    assert gl.render_headlines(r, counts) == [
+        "60% of javascript FPs are fp:callback-attribution",
+        "25% of javascript FNs are fn:bare-name-call",
+    ]
+    assert gl.render_families(r, counts).startswith("60% of javascript FPs")
+    assert gl.render_headlines({}, counts) == []
+
+
+_C = ("tp", "fp", "tp", "fn")
+
+
+def _fam(*pairs):
+    return {"top_families": [{"cause": c, "count": n} for c, n in pairs]}
+
+
+def test_family_baseline_round_trips_and_skips_unbucketed():
+    r = {"go": {"fp": 10, **_fam(("fp:a", 6), ("fn:b", 2))}, "rust": {"fp": 1}}
+    base = gl.family_baseline(r)
+    assert base == {"go": {"fp:a": 6, "fn:b": 2}}
+    assert gl.family_baseline({"zig": {"top_families": []}}) == {"zig": {}}  # clean today: a new family is caught
+    row = {"go": {"fp": 10, "fn": 4, "families": base["go"]}}
+    assert gl.family_regressions(row, row, _C, 0.5) == []
+
+
+def test_family_gate_fails_on_growth_past_tolerance_both_sides():
+    base = {"js": {"fp": 100, "fn": 100, "families": {"fp:callback": 50, "fn:bare": 10}}}
+    cur = {"js": {"families": {"fp:callback": 54, "fn:bare": 15, "fn:new-shape": 4}}}
+    out = gl.family_regressions(cur, base, _C, 0.5)
+    assert out == [
+        "js: shape family fn:bare 10 -> 15 (15% of the side)",
+        "js: shape family fn:new-shape 0 -> 4 (4% of the side)",
+        "js: shape family fp:callback 50 -> 54 (54% of the side)",
+    ]
+
+
+def test_family_gate_allows_noise_shrinkage_and_legacy_baselines():
+    base = {"js": {"fp": 100, "fn": 0, "families": {"fp:a": 10}}, "go": {"fp": 5, "fn": 5}}
+    cur = {"js": {"families": {"fp:a": 13, "fp:b": 3}}, "go": {"families": {"fp:x": 99}}}
+    assert gl.family_regressions(cur, base, _C, 0.5) == []  # +3 is inside the floor; go has no baseline families
+    assert gl.family_regressions({"js": {"families": {"fp:a": 2}}}, base, _C, 0.5) == []
+    clean = {"zig": {"fp": 0, "fn": 0, "families": {}}}
+    assert gl.family_regressions({"zig": {"families": {"fp:a": 4}}}, clean, _C, 0.5) != []
+    assert gl.family_regressions({}, base, _C, 0.5) == []  # a language no longer measured is the P/R gate's call
+    # a large side scales the allowance past the floor
+    big = {"c": {"fp": 4000, "fn": 0, "families": {"fp:a": 100}}}
+    assert gl.family_regressions({"c": {"families": {"fp:a": 115}}}, big, _C, 0.5) == []
+    assert gl.family_regressions({"c": {"families": {"fp:a": 125}}}, big, _C, 0.5) != []
+
+
+def test_both_tools_gate_families_through_regressions():
+    import call_graph_accuracy as cga
+
+    base = {
+        "js": {
+            "matched_functions": 1,
+            "precision_pct": 90.0,
+            "recall_pct": 90.0,
+            "fp": 50,
+            "fn": 5,
+            "families": {"fp:a": 10},
+        }
+    }
+    cur = {"js": {"precision_pct": 90.0, "recall_pct": 90.0, "families": {"fp:a": 20}}}
+    assert any("fp:a 10 -> 20" in m for m in cga.regressions(cur, base))
+    ibase = {
+        "js": {
+            "imports": 999,
+            "engine_edges": 999,
+            "precision_pct": 90.0,
+            "recall_pct": 90.0,
+            "fp": 50,
+            "fn": 5,
+            "families": {"fp:a": 10},
+        }
+    }
+    assert any("fp:a 10 -> 20" in m for m in iga.regressions(cur, ibase))
+
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def rows_without_families(baseline):
+    """Languages whose baseline row has disagreements but no shape `families` (the gate skips them)."""
+    return sorted(
+        lang
+        for lang, r in baseline.items()
+        if isinstance(r, dict) and int(r.get("fp", 0)) + int(r.get("fn", 0)) > 0 and not r.get("families")
+    )
+
+
+def test_a_row_with_disagreements_and_no_families_is_flagged():
+    assert rows_without_families(
+        {"a": {"fp": 1, "fn": 0}, "b": {"fp": 0, "fn": 0}, "c": {"fp": 1, "families": {"fp:x": 1}}}
+    ) == ["a"]
+
+
+@pytest.mark.parametrize("name", ["call_graph_accuracy_baseline.json", "import_graph_accuracy_baseline.json"])
+def test_every_baseline_row_is_family_gated(name):
+    import json
+
+    base = json.loads((REPO / "tests" / name).read_text())
+    assert rows_without_families(base) == []
+    for lang, r in base.items():
+        if r.get("families"):
+            assert sum(r["families"].values()) == r["fp"] + r["fn"], lang

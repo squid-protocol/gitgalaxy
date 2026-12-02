@@ -1761,7 +1761,7 @@
       "go/kubernetes/kubelet.go": 2,
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 0,
-      "go/kubernetes/replica_set.go": 5,
+      "go/kubernetes/replica_set.go": 6,
       "go/kubernetes/scheduler.go": 2
     },
     "go/kubernetes_kubectl_tls": {
@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 0
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 9,
-      "groovy/gradle/DefaultProject.java": 1,
+      "groovy/gradle/DefaultPluginManager.java": 1,
+      "groovy/gradle/DefaultProject.java": 12,
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2364,16 +2364,16 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 0,
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 3,
+      "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
-      "java/springboot/SpringApplication.java": 14,
+      "java/springboot/SpringApplication.java": 0,
       "java/springboot/WebMvcAutoConfiguration.java": 0
     },
     "javascript": {

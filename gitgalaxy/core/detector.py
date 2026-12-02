@@ -22,7 +22,14 @@ import re
 import time
 from typing import Any, ClassVar, TypedDict, cast
 
-from gitgalaxy.core import csharp_interpolation, literal_shields, overload_types, template_holes
+from gitgalaxy.core import (
+    csharp_interpolation,
+    go_bound_calls,
+    literal_shields,
+    overload_types,
+    python_import_aliases,
+    template_holes,
+)
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
@@ -33,6 +40,8 @@ from gitgalaxy.core.call_resolver import (
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
+from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
+from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
 from gitgalaxy.core.fortran_calls import fortran_call_names
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
@@ -1106,6 +1115,12 @@ def _blank_keeping_holes(text: str, hole_open: str) -> str:
         i += 1
     return "".join(out)
 
+
+# #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens at the first `{` after
+# `class`; a member head is `name(params) {` (the keyword is already consumed by the match).
+_JS_CLASS_OPEN_RE = re.compile(r"\bclass\b[^{};]*\{")
+_JS_BRACE_RE = re.compile(r"[{}]")
+_JS_METHOD_HEAD_RE = re.compile(r"[ \t]*\([^()\n]*\)[ \t]*\{")
 
 # #8908: Perl's `perl_literals` scope filter. Strings and quote-like regex literals
 # (`m//`, `s///`, `qr//`, `tr`, `y`, `q`/`qq`/`qw`/`qx`, a bare `/.../` after an operator)
@@ -2523,6 +2538,14 @@ def _c_macro_definition_name(invocation: str, entry: tuple[int, tuple[int, ...]]
 _TEST_MACRO_OPEN = re.compile(r"\s*\w*(?:BOOST_|TEST)")
 
 
+def _named_by_test_macro(invocation: str, name: str) -> bool:
+    """#9328: True for `TEST(suite, name) {` and its family. The unit is `name`, but nothing calls a test by it."""
+    head, paren, args = invocation.partition("(")
+    if not paren or not head.strip().isidentifier() or not _TEST_MACRO_OPEN.match(head):
+        return False
+    return re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", args.partition("{")[0]) is not None
+
+
 def _c_macro_branch_match(safe_code: str, match: Any) -> str | None:
     """#5461: the macro's name when `match` came from the C/C++ function-macro branch of `func_start`, else None."""
     global _C_MACRO_BRANCH
@@ -2860,6 +2883,7 @@ def _haskell_leading_pragmas(code: str, def_idx: int, rule: "re.Pattern[str] | N
 
 
 _GO_PRAGMA_LINE = re.compile(r"//go:[a-z]\w*")
+_GO_DOC_PROSE_LINE = re.compile(r"^//[ \t]+\S", re.M)
 
 
 def _go_leading_pragmas(raw_lines: list[str], func_line: int) -> int:
@@ -2879,6 +2903,34 @@ def _go_leading_pragmas(raw_lines: list[str], func_line: int) -> int:
             break
         if _GO_PRAGMA_LINE.match(line):
             count += 1
+    return count
+
+
+_TS_DECORATOR = r"@[A-Za-z_$][\w$.]*(?:\([^)]*\))?"
+_TS_DECORATOR_LINE = re.compile(rf"(?:{_TS_DECORATOR}[ \t]*)+")
+_TS_DECORATOR_ONE = re.compile(_TS_DECORATOR)
+
+
+def _ts_leading_decorators(raw_lines: list[str], func_line: int) -> int:
+    """Count of decorators on the lines directly above the unit on 1-based `func_line` (#9344).
+
+    A class-member decorator (`@memoize` over `get x()`) is the declaration's attribute, but the unit starts at the
+    member name, so a unit-scoped rule never sees it. Reads the raw lines up through comment lines (a doc may sit
+    between) and counts only lines that are nothing but decorators (`@Input() x: string;` on the line above is the
+    previous member's), stopping at a blank line or any other line.
+    """
+    count = 0
+    for j in range(func_line - 2, max(-1, func_line - 2 - _DECORATOR_LOOKBACK_LINES), -1):
+        if j >= len(raw_lines):
+            continue
+        line = raw_lines[j].strip()
+        if not line:
+            break
+        if line.startswith(("//", "/*", "*")):
+            continue
+        if not _TS_DECORATOR_LINE.fullmatch(line):
+            break
+        count += len(_TS_DECORATOR_ONE.findall(line))
     return count
 
 
@@ -4751,6 +4803,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
 
@@ -5104,7 +5157,11 @@ class StructuralExtractor:
             doc_positional_end_lines: list[int] = []
             _primary_rules = self._rules_of(self.languages.get(self.primary_lang_id, {}))
             _doc_pattern = _primary_rules.get("doc")
-            if _doc_pattern is not None:
+            # #9807: a language that reads a doc comment as a BLOCK directly above a declaration (Go) counts it from the raw text
+            _doc_block_lines = self._doc_block_end_lines(self.primary_lang_id)
+            if _doc_block_lines is not None:
+                doc_positional_end_lines = _doc_block_lines
+            elif _doc_pattern is not None:
                 _doc_end_lines: set[int] = set()
                 for _doc_stream in (positional_comment_stream, code_stream):
                     if not _doc_stream:
@@ -5138,6 +5195,8 @@ class StructuralExtractor:
                     _c_pat = _primary_rules.get(_c_rule)
                     if _c_pat is None:
                         continue
+                    if _c_rule == "doc" and _doc_block_lines is not None:
+                        continue  # the block scan's end lines are attached below
                     _c_key = self.CORE_MAPPING.get(_c_rule, _c_rule)
                     try:
                         _c_matches = (
@@ -5194,6 +5253,11 @@ class StructuralExtractor:
                 ghost_meta["parent_entity"] = ", ".join(list(dict.fromkeys(extracted_parents))[:3])
 
             equations = self.comment_analysis(comment_stream, self.primary_lang_id, equations)
+            if _doc_block_lines is not None:
+                # #9807: the file-level doc count is the block scan's, not the comment stream's line count
+                equations[self.CORE_MAPPING.get("doc", "doc")] = len(_doc_block_lines)
+                if _doc_block_lines:
+                    comment_positional_lines[self.CORE_MAPPING.get("doc", "doc")] = list(_doc_block_lines)
 
             functions, sum_fxn_impact = self._function_slice(
                 segments,
@@ -6897,6 +6961,29 @@ class StructuralExtractor:
                     self.logger.error(
                         f"[DIAGNOSTIC] Regex failure in rule '{rule_name}' for language '{seg_lang}': {e}"
                     )
+
+            # #9590: Python calls through a name an import bound (`from time import sleep as nap`)
+            # #9810: Go's twin, plus method calls on typed values (`t.In(loc)`, `f.SetInt(7)`, `l.Info("up")`)
+            extra_spans: dict[str, list[tuple[int, int]]] = {}
+            if seg_lang == "python":
+                extra_spans = python_import_aliases.alias_hits(seg_code)
+            elif seg_lang == "go":
+                extra_spans = go_bound_calls.extra_hits(
+                    seg_code, self._outside_literals_stream(seg_lang, "debug_prints", seg_code, scope_cache), rules
+                )
+            if extra_spans:
+                for fam, spans in extra_spans.items():
+                    existing = sorted(spatial_map.get(fam, ()))
+                    fresh = []
+                    for a, b in spans:
+                        i = bisect.bisect_left(existing, a)
+                        if i < len(existing) and existing[i] < b:
+                            continue  # the family's own rule already counted this call
+                        fresh.append(a)
+                    if fresh and fam in counts:
+                        counts[fam] += len(fresh)
+                        spatial_map.setdefault(fam, []).extend(fresh)
+                        threat_locations.setdefault(fam, []).extend(_seg_line(i) for i in fresh)
 
             # ---> NEW: SPATIAL CORRELATION (Runs once per segment) <---
 
@@ -8816,6 +8903,7 @@ class StructuralExtractor:
         self._c_local_macro_calls = (
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
+        self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
         self._kt_file_index = None
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
@@ -10233,6 +10321,8 @@ class StructuralExtractor:
                     or macro_body_funcs.get(branch_macro_name) is not None
                 )
 
+            test_named = lang_id in ("c", "cpp") and _named_by_test_macro(match.group(0), name)
+
             block_nl = block.count("\n")  # #3174: scan the (often large) body once, not twice
             sat, mag = self._calculate_block_metrics(
                 name,
@@ -10246,7 +10336,7 @@ class StructuralExtractor:
                 spatial_map,
                 args_search_text,
                 args_count_override,
-                name_is_macro_argument=macro_pasted,
+                name_is_macro_argument=macro_pasted or test_named,
             )
             if lang_id == "c" and branch_macro_name is not None and macro_body_funcs:
                 bf_spec = macro_body_funcs.get(branch_macro_name)
@@ -10281,9 +10371,10 @@ class StructuralExtractor:
                                 sum_fxn_impact += g_mag
             if lang_id in ("typescript", "javascript"):
                 sat["def_shape"] = _ts_js_def_shape(code, match, ts_bodyless)
-            elif macro_pasted:
+            elif macro_pasted or test_named:
                 # #9327: `TEST_IMPL(kill) {` defines `run_test_kill`: the unit is named for the macro's argument, but
-                # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target
+                # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target.
+                # #9328: the same for a test macro (`TEST(chrono, weekday)`), which must not shadow `weekday`.
                 sat["def_shape"] = C_MACRO_NAMED_SHAPE
             elif java_bodyless or (kotlin_bodyless and name != "constructor"):
                 sat["def_shape"] = "signature"
@@ -10316,11 +10407,38 @@ class StructuralExtractor:
                 go_pragmas = _go_leading_pragmas(self.raw_content_lines, current_line_count)
                 if go_pragmas:
                     sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + go_pragmas
+            elif lang_id in ("typescript", "javascript"):
+                # #9344: a member decorator sits on the line(s) above the member name, outside the unit span.
+                ts_decos = _ts_leading_decorators(getattr(self, "raw_content_lines", []), current_line_count)
+                if ts_decos:
+                    sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + ts_decos
 
             satellites.append(sat)
             sum_fxn_impact += mag
 
         return satellites, sum_fxn_impact
+
+    def _doc_block_end_lines(self, lang_id: str | None) -> list[int] | None:
+        """End lines (1-based) of the doc blocks of a language that declares `doc_block_scan`, else None (#9807).
+
+        The scan walks the raw text, skipping strings, rune literals and comments that are not doc, and yields one
+        `hit` per comment block directly above a top-level declaration (no blank line between). A `//` block counts
+        only when one of its lines carries prose (`// text`): a block of `//go:` / `// +build` directives is not
+        documentation. The line is the block's last, which is where the declaration's header window starts."""
+        scan = self.languages.get(lang_id or "", {}).get("doc_block_scan")
+        if scan is None or not self.raw_content_lines:
+            return None
+        raw_text = "\n".join(self.raw_content_lines)
+        nl = [i for i, ch in enumerate(raw_text) if ch == "\n"]
+        lines: list[int] = []
+        for m in scan.finditer(raw_text):
+            hit = m.group("hit")
+            if not hit:
+                continue
+            if hit.startswith("//") and not _GO_DOC_PROSE_LINE.search(hit):
+                continue
+            lines.append(bisect.bisect_left(nl, m.end("hit") - 1) + 1)
+        return lines
 
     def _build_indentation_safe_stream(
         self, code: str, lang_id: str | None = None, keep_interpolations: bool = False
@@ -12320,10 +12438,67 @@ class StructuralExtractor:
             # `from 'openai'` -- is a code construct whose argument is a string, and is kept: requiring
             # the whole span to be identical would drop every one of them.
             return [m for m in matches if self._starts_in_code(m, safe, code)]
+        if filter_name == "outside_literals_anchor":
+            # #9857: `outside_literals` for a rule whose match opens with a lazy line prefix (javascript `doc`): the
+            # test is on the named group `anchor` (where the construct itself starts), not on the prefix.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            kept = []
+            for m in matches:
+                at = m.start("anchor") if "anchor" in m.re.groupindex else -1
+                if at < 0 or safe[at] == code[at]:
+                    kept.append(m)
+            return kept
+        if filter_name == "outside_literals_js_class_member":
+            # #9834: `outside_literals`, and a keyword that names a class METHOD (`if(cond) {` directly in a class body,
+            # where no statement can stand) is a declaration, not a decision.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            kept = [m for m in matches if self._starts_in_code(m, safe, code)]
+            if not kept:
+                return kept
+            if "js_class_member_spans" not in cache:
+                cache["js_class_member_spans"] = self._js_class_member_spans(safe)
+            member_spans: list[tuple[int, int]] = cache["js_class_member_spans"]
+            starts = [a for a, _ in member_spans]
+            out: list[re.Match[str]] = []
+            for m in kept:
+                i = bisect.bisect_right(starts, m.start()) - 1
+                direct = i >= 0 and m.start() < member_spans[i][1]
+                if direct and m.group(0)[:1].isalpha() and _JS_METHOD_HEAD_RE.match(code, m.end()):
+                    continue
+                out.append(m)
+            return out
         self.logger.warning(
             f"[DIAGNOSTIC] Unknown scope filter '{filter_name}' declared for '{seg_lang}::{rule_name}'. Ignoring."
         )
         return matches
+
+    @staticmethod
+    def _js_class_member_spans(safe: str) -> list[tuple[int, int]]:
+        """Spans of a javascript source where the innermost open brace is a class body (a member position).
+
+        `safe` is the literal-shielded stream, so a brace in a string, comment or regex never counts. A class body is the
+        first `{` after a `class` keyword; a method body, object literal, block or static block opens its own frame."""
+        opens = {m.end() - 1 for m in _JS_CLASS_OPEN_RE.finditer(safe)}
+        if not opens:
+            return []
+        spans: list[tuple[int, int]] = []
+        stack: list[bool] = []
+        cur = -1
+        for m in _JS_BRACE_RE.finditer(safe):
+            i = m.start()
+            if m.group() == "{":
+                if stack and stack[-1] and cur >= 0:
+                    spans.append((cur, i))
+                    cur = -1
+                is_class = i in opens
+                stack.append(is_class)
+                if is_class:
+                    cur = i + 1
+            elif stack:
+                if stack.pop() and cur >= 0:
+                    spans.append((cur, i))
+                cur = i + 1 if stack and stack[-1] else -1
+        return spans
 
     @staticmethod
     def _starts_in_code(m: re.Match[str], safe: str, code: str) -> bool:
@@ -13913,6 +14088,8 @@ class StructuralExtractor:
                 if self.languages.get(self.primary_lang_id, {}).get("calls_out_function_refs"):
                     scanned = fortran_call_names(safe_block, rules.get("_calls_out_ignore") or frozenset())
                     raw_calls = scanned + [c for c in raw_calls if c not in scanned]
+            if self._det_dispatch:  # #8151: `perform(a, b)` calls the paragraphs a..b
+                raw_calls += [c for c in det_expand_perform(safe_block, self._det_dispatch) if c not in raw_calls]
 
         macro_calls = _C_REPO_MACRO_CALLS
         if _C_REPO_MACRO_CALLS and self._c_local_macro_calls and self.primary_lang_id == "c":

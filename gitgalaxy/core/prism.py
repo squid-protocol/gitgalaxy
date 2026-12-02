@@ -84,6 +84,10 @@ def extract_mitigations(content: str) -> list[str]:
     return [m.group(1).lower() for m in re.finditer(r"galaxyscope:ignore\s+([a-zA-Z0-9_-]+)", content, re.IGNORECASE)]
 
 
+# #9554: an HTML comment runs to its `-->`, or to the end of the file when unclosed (linear: one lazy scan)
+_HTML_COMMENT_SPAN = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
+
+
 class PrismResult(TypedDict):
     """
     The dual-output of the Prism.
@@ -1088,8 +1092,18 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
 
         triggers.sort(key=lambda x: x["start"])
 
+        # #9554: a `<script>` / `<style>` inside a multi-line `<!-- -->` comment is comment text; splitting there
+        # leaves the `<!--` and its `-->` in different host segments, so neither half strips.
+        comment_spans = (
+            [(m.start(), m.end()) for m in _HTML_COMMENT_SPAN.finditer(content)]
+            if primary_id == "html" and triggers
+            else []
+        )
+
         for t in triggers:
             if t["start"] < last_idx:
+                continue
+            if any(cs >= last_idx and cs < t["start"] < ce for cs, ce in comment_spans):
                 continue
 
             self.logger.debug(

@@ -293,12 +293,13 @@ DEFINITION: dict[str, Any] = {
             # #9599: a tuple-form typed handler `except (A, B) as e:` names types too; a lone parenthesised blanket stays bypass-owned.
             r"|\bexcept\*?\s*\(\s*(?!(?:Base)?Exception\s*\))"
         ),
+        # #9608: `Any` / `cast` count as the typing escape hatch (annotation, `typing.Any`, `cast(` call), not a local named so.
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|\b(Any|cast)\b|=\s*\[\s*\]|=[ \t]*\{\s*\}",
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -317,7 +318,8 @@ DEFINITION: dict[str, Any] = {
         # `sys.argv`, `sys.path` stay with `globals`, #2593), and the Path method forms
         # (`Path(p).read_text()`, `.glob(`) count without the word `pathlib` being present.
         "io": re.compile(
-            r"\bopen[ \t]*\("
+            # #9594: `def open(` declares, it does not open.
+            r"(?<!def )\bopen[ \t]*\("
             # #9311 / io contract C1: the builtin `open` and the I/O module names referenced BARE (`reader = open`,
             # `plug = socket`, the rosetta plant) fire; attribute access (`self.socket`), a name being assigned or
             # keyworded (`socket = s`, `open=True`), a string and an import line do not.
@@ -466,6 +468,9 @@ DEFINITION: dict[str, Any] = {
             # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
             # hasattr is safety's and globals() is globals', so they stay there.
             + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("
+            # #9600: dynamic class construction, the 3-arg `type(name, bases, ns)` only (two top-level commas on one
+            # line); `type(x)` is a type query. Args are one-level-paren-aware and the alternatives are disjoint.
+            + r"|(?<![\w.])(?<!def )(?<!class )type[ \t]*\((?:[^,()\n]|\([^()\n]*\))+,(?:[^,()\n]|\([^()\n]*\))+,"
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,
@@ -524,7 +529,7 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
             r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
-            r"|\b(?:asyncio\.Event|EventDispatcher|emit|send)\b"
+            r"|\b(?:asyncio\.Event|EventDispatcher|(?<!def )(?:emit|send))\b"  # #9594: `def emit(` declares
             # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
             r"|\.\s*(?:publish|dispatch)\s*\("
         ),
@@ -552,9 +557,19 @@ DEFINITION: dict[str, Any] = {
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(?:raise|sys\.exit|os\._exit)\b|\b(?:quit|exit|abort)(?=\s*\()"),
+        "panics_and_aborts": re.compile(
+            r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
+        ),  # #9594: `def exit(` declares
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
-        "thread_sleeps": re.compile(r"\b(?:time\.sleep|asyncio\.sleep|anyio\.sleep|Thread\.join)\b|\bsleep[ \t]*\("),
+        # #9592: timed waits (`ev.wait(timeout=2)`, `ev.wait(2.0)`, `t.join(timeout=1)`, `wait_for(.., timeout=)`),
+        # timer deferral (`threading.Timer(..)`, bare `Timer(..)`) and `loop.call_later` / `call_at`.
+        "thread_sleeps": re.compile(
+            r"\b(?:time\.sleep|asyncio\.sleep|anyio\.sleep|Thread\.join)\b|(?<!def )\bsleep[ \t]*\("  # #9594: `def sleep(` declares
+            r"|\.(?:wait|wait_for|join|acquire|result)[ \t]*\([^\n]{0,100}?\btimeout[ \t]*="
+            r"|\.(?:wait|join)[ \t]*\([ \t]*\d"
+            r"|\bthreading\.Timer\b|(?<!class )(?<!\.)\bTimer[ \t]*\("
+            r"|\.call_(?:later|at)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
         # `None |` type union is not a bitwise operator on values. Characters inside strings still
@@ -600,7 +615,9 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on_event|add_listener|subscribe|callback|handler)\b"),
+        "listeners": re.compile(
+            r"(?<!def )\b(on_event|add_listener|subscribe|callback|handler)\b"
+        ),  # #9594: `def subscribe(` declares
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
       "html/vscode_webviews/github_auth_media_index.html": 0,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 5,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 0
     },
@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 0,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
-      "java/springboot/SpringApplication.java": 9,
+      "java/springboot/SpringApplication.java": 2,
       "java/springboot/WebMvcAutoConfiguration.java": 0
     },
     "javascript": {
@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 9,
+      "javascript/jquery/event.js": 8,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
@@ -3801,7 +3801,7 @@
       "python/fastapi/tests/test_starlette_exception.py": 0,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 0,
       "python/fastapi/tests/test_stream_bare_type.py": 0,
-      "python/fastapi/tests/test_stream_cancellation.py": 2,
+      "python/fastapi/tests/test_stream_cancellation.py": 1,
       "python/fastapi/tests/test_stream_json_validation_error.py": 0,
       "python/fastapi/tests/test_strict_content_type_app_level.py": 0,
       "python/fastapi/tests/test_strict_content_type_nested.py": 0,

@@ -1,0 +1,158 @@
+# C indirect calls: function pointers and dispatch tables (design, #9042)
+
+Status: **design proposal, awaiting owner acceptance** (Part of #9042, follow-on to #8956). Nothing here is
+implemented. It answers the issue's four questions with measurements, and splits the work into slices (last section).
+
+## The gap
+
+C dispatches through function pointers: a struct of function pointers is filled in a table, and code calls through a
+field of it. The engine sees neither half today.
+
+- **Call sites.** `cf->cft->do_recv(cf, data, buf)` has no function named `do_recv`, so the row lands in
+  `fcall_external`. #8956 confirmed this on curl `01798a0`: 20 of 20 dispatch sites were external.
+- **Table initializers.** `static const struct Curl_cftype Curl_cft_h2 = { ..., cf_h2_recv, ... }` is file-scope data.
+  C has no file-scope unit to hang a row on (Python has `__global_context__`, `docs/function_call_graph.md`, "Edge
+  kinds"), and C does not set `reference_edges`. So it emits nothing, and the implementations show fan-in 0.
+- **The reference cannot score it.** The libclang C gate (`tests/tools/call_graph_resolution.py c`, the pinned hiredis
+  and libuv in `tests/import_graph_corpus.json`) skips calls through pointers (`docs/graph_accuracy.md`). No gate
+  moves when this changes. Precision has to be measured by reading source, as below.
+
+## Class table
+
+| shape | example | today | proposed |
+|---|---|---|---|
+| member dispatch | `cft->do_recv(...)`, `h->run->is_alive(...)` | external row | `dispatch` candidates (Q2) |
+| explicit deref | `(*fp)(x)`, `(*s->cb)(x)` | external row | same as member dispatch when `s` is typed; else unchanged |
+| pointer variable or parameter called by name | `cb(x)`, where `void (*cb)(int)` is a parameter | resolved down the ladder by name | guarded (Q3) |
+| designated initializer | `{ .do_recv = cf_h2_recv }` | nothing | `reference` row from the file-scope unit (Q1) |
+| positional initializer | `{ "H2", CF_TYPE_MULTIPLEX, ..., cf_h2_recv, ... }` | nothing | `reference` row, field from the struct declaration's order (Q1) |
+| field assignment | `wildcard->dtor = wc_data_dtor;` | nothing (the name is not a call) | `reference` row from the enclosing function; binds (type, field) |
+| callback argument | `uv_close(h, close_cb)`, `atexit(&cleanup)` | nothing | `reference` row, scoped steps only (slice S4) |
+
+Sibling shapes in other languages, **unverified**: C++ virtual calls (partly typed already, #9328), Go and Rust
+function values in struct fields, JavaScript object-literal handler maps. The proposal below is written for C, and
+shares nothing language-specific with those.
+
+## Measurements
+
+Repos: hiredis `058ebcdf` and libuv `9be264a4` (the C gate pins), and curl `01798a0` (the #8956 repo; `tests/` and
+`docs/` removed). A throwaway text prototype ran next to an engine scan of each (`GITGALAXY_DISABLE_GIT_HISTORY=1`).
+The commands are in the PR body. "Bound" means the prototype found an initializer or assignment naming a repo
+function for that field.
+
+| | hiredis | libuv | curl |
+|---|---|---|---|
+| repo functions | 577 | 2,324 | 4,265 |
+| initializer tables naming a repo function | 13 | 14 | 179 |
+| initializer entries naming a repo function | 23 (11 designated, 12 positional) | 0 | 738 (all positional) |
+| ... of those, found by a scoped step (`file` / `unique`) | 17 / 6 | - | 579 / 159 |
+| field assignments `x->f = func` | 74 | 76 | 35 |
+| ... whose right side is a parameter or local, not the function | 0 | **59** | 1 |
+| member-dispatch call sites | 54 | 137 | 335 |
+| ... with the field bound | 38 | 112 | 198 |
+| ... external today | 29 | 112 | 198 |
+| bound implementations with fan-in 0 today | 86 / 96 | 23 / 24 | 458 / 486 |
+| pointer-variable calls by name (Q3) | 0 | 22 | 16 |
+| ... where the name is also a repo function | 0 | 4 | 1 |
+| ... linked wrongly today | 0 | 0 | 0 |
+| bare-name callback arguments naming a repo function | 113 | 1,673 | 390 |
+
+Hand-judged samples (read in source):
+
+- **Positional binding (curl).** 180 of 180 rows were correct, where the entry's `/* field */` comment names a field and
+  the prototype bound it from the struct's field order. One more (`Curl_cft_h2_proxy`, `keep_alive`) was checked by hand
+  against the `Curl_cftype` layout. 44 of 738 entries could not be bound: the struct is declared in an external header,
+  or a field sits under `#ifdef`.
+- **Dispatch candidates (curl, 15 sites).** For 13, the candidate set was the right struct type's implementations.
+  The other 2 were wrong because bindings were keyed by **field name alone**:
+  - `he->dtor` (`lib/hash.c`) got `wc_data_dtor`, which came from `wildcard->dtor`, a different struct.
+  - `pp->do_recv` (`lib/pingpong.c`) mixed `Curl_cftype.do_recv` implementations with `Curl_cf_recv`. Its real
+    binding is `pp->do_recv = do_recv`, a parameter.
+- **Callback arguments (libuv + curl, 30).** 27 were correct. The 3 wrong ones were all a parameter or variable with
+  a function's name: `&timer` in `test/test-fs-event.c`, the parameter `read_cb` in `src/win/stream.c`, and the
+  parameter `write_cb` in curl `lib/ws.c`.
+
+What the numbers say:
+
+1. The **initializer half is cheap and precise**. Almost all of it resolves by `file` or `unique`, positional binding
+   was right every time it could be checked, and it lifts hundreds of curl implementations out of fan-in 0.
+2. The **call-site half needs types**. Keyed by field name, candidate sets pick up same-named fields from other structs:
+   6 curl field names are bound in 2 or more struct types. libuv's 112 "bound" sites come almost entirely from the 59
+   parameter-to-field copies (`stream->read_cb = read_cb`) and are spurious.
+3. The **wrong-link risk (Q3) is already contained** on these repos. All 5 name collisions were external, not wrong
+   edges, because the colliding definitions are `static` functions in other files, which the resolver already refuses
+   (`_visible_statics`, #8161).
+
+## Q1. Table initializers: what edge, and from where?
+
+**Recommendation: a `reference` row from a synthetic C file-scope unit, kept only on scoped steps.**
+
+- Reuse the Python mechanism: a calls-only unit per file (the detector's `_module_level_unit`, persisted in
+  `synthetic_unit_data` so a delta scan resolves it the same). It owns the file-scope initializers. An initializer in a
+  function body (a local `struct ops o = {...}`) is owned by that function.
+- Set `reference_edges` for C. Only initializer entries, field-assignment right sides and (in S4) callback arguments
+  emit reference names. Plain identifiers elsewhere stay unread.
+- Keep the existing rule: a `reference` survives only on `class`, `qualified`, `typed`, `file` or `import`
+  (`_REFERENCE_STEPS` in `gitgalaxy/core/call_resolver.py`). Add `unique` for C initializer entries only, because a name
+  in an initializer slot of a function-pointer field is a function, not a variable (159 of curl's 738 need it). A field
+  assignment or argument whose right side names a parameter or local of the enclosing function (the shadow filter)
+  emits nothing.
+- Each row also records the binding **(struct type, field)**:
+  - designated `.f = impl`: the field is written;
+  - positional: the field is the n-th field of the struct declaration, when the declaration is in the repo and has no
+    `#if` between the first and the n-th field; otherwise no binding (the row still exists);
+  - assignment `x->f = impl`: the type is `x`'s declared type, when known.
+  The bindings go in a new table, `fptr_binding_data` (file, struct type, field, implementation).
+
+Why `reference` and not `call`: the table does not run the function. A `reference` row already reaches fan-in and
+PageRank and stays out of the file graph and the call-resolution rates, which is right for "this implementation is
+reachable".
+
+## Q2. Member-dispatch calls: link, candidates, or nothing?
+
+**Recommendation: a new `fcall_candidates` kind `dispatch`, never a confident edge.**
+
+- A call `x->f(...)` or `(*x->f)(...)` whose receiver `x` has a known struct type T produces one candidate row per implementation bound to (T, f), with the
+  binding's file and line. With no receiver type, or no binding for (T, f), the row stays external as today.
+- C has no receiver typing today: `receiver_types_of` (`gitgalaxy/core/receiver_types.py`, #8161 X3) covers C++, Go,
+  Rust, TypeScript and JavaScript, and the detector calls it only for those. S3 adds C to it first, reusing the C++
+  scanner for `struct T *x` parameters, locals and fields, so the call records `x`'s type.
+- It is never a confident edge: the target is a runtime value, and candidate sets are large (curl: 102 of 198 bound
+  sites have 10 or more). It works like `variant` (#8161): stored, queryable, not read into PageRank or fan-in.
+- Field-name-only keying is rejected, because the sample above showed it producing wrong candidates.
+
+## Q3. Function-pointer variables and parameters: the wrong-link guard
+
+**Recommendation: never resolve a call through a name the caller declares as a function-pointer parameter or local.**
+
+- Today such a call (`cb(x)` with `void (*cb)(int)`, or a typedef'd pointer type such as `uv_close_cb cb`) resolves
+  down the ladder by name. The 5 collisions measured all fell out as external, because the namesake was a `static` in
+  another file. A non-static namesake would be a wrong confident edge. The guard turns "safe by accident" into a
+  rule; its first test cases are libuv `uv_walk` -> `walk_cb` and `uv__stream_eof` -> `read_cb`.
+- The same declaration list drives the shadow filter in Q1 and S4.
+
+## Q4. Gate and golden impact
+
+- **Golden masters:** the S2 and S4 `reference` rows change C fan-in and PageRank, which moves C
+  function rows and the blast-radius ranks. That needs a re-bless scoped to C, with the drift attributed in the PR.
+  S3 candidates and the S1 guard move only `fcall_candidates` and external counts.
+- **C call-resolution gate:** unchanged. libclang skips pointer calls, and `reference` and candidate rows are not scored
+  (baseline `tests/call_graph_resolution_c_baseline.json` stays put). Report the new rows as their own lines, as the
+  Python decorator and reference lines are.
+- **Precision gate:** a hand-judged sample per slice (at least 30 rows, read in source, curl plus a gate repo),
+  recorded in the PR. No tool here can score it.
+
+## Implementation slices
+
+Each slice is its own PR, and none needs the next.
+
+| slice | change | files (expected) | evidence |
+|---|---|---|---|
+| S1 | Q3 guard: function-pointer parameters and locals are never resolved by name | `gitgalaxy/core/call_resolver.py` (or the C extractor), a C test | the 5 measured collisions stay external; a non-static namesake fixture gets no edge |
+| S2 | C file-scope unit, `reference_edges` for C initializer entries and field-assignment right sides, the shadow filter, `fptr_binding_data` | detector, `gitgalaxy/standards/language_standards/languages/c.py`, `call_resolver.py`, record schema, tests | curl initializer rows; re-bless C goldens |
+| S3 | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `gitgalaxy/core/receiver_types.py`, `call_resolver.py`, candidate recorder, tests | the 15-site curl sample re-judged; candidate-size histogram |
+| S4 | callback-argument `reference` rows (scoped steps, shadow filter) | detector C reference extraction, tests | the 30-row sample re-judged; re-bless |
+| S5 | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the landed state; new reporting lines in `call_graph_resolution.py c` | docs, tool | - |
+
+C++ shares the parser (#9328 types its fields). Extending S2 and S3 to C++ function-pointer members is a follow-on, not
+part of these slices.

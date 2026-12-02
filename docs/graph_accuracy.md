@@ -331,7 +331,7 @@ no call here, and names the caller less precisely. The zod figures are not compa
 - scip-python marks only the first `def` of a name as its definition, so an `@overload`
   implementation or a property setter has no extent.
 - A nested function can get the enclosing method's symbol.
-- A repo module named like a standard-library one (twisted's `http.py`) is indexed as the
+- A repo module named like a standard-library one (twisted has its own `http` module) is indexed as the
   library's: 5 defs where pyan3 finds 148.
 - A `src/` layout needs `pyrightconfig.json` with `{"extraPaths": ["src"]}`, and flask's
   `pyproject.toml` failed to parse. With both fixed in a copy, flask went from 307 edges to 855.

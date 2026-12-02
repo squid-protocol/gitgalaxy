@@ -33,8 +33,8 @@ observed = ["app.py -> pkg/__init__.py"]  # gap / out-of-contract only: what the
 
 Edges are compared exactly, as a set, so an extra edge fails as much as a missing one.
 
-- Import: `src.py -> dst.py` (a file's edge to itself is left out).
-- Call: `src.py:caller -> dst.py:callee`. The caller is `<module>` for a call outside a function. A link that is not a
+- Import: `<source file> -> <target file>` (a file's edge to itself is left out).
+- Call: `<source file>:caller -> <target file>:callee`. The caller is `<module>` for a call outside a function. A link that is not a
   call ends in its kind, e.g. `[decorator]`. A name defined twice in the target file gets `@<line>`. A class with no
   constructor is named by the class.
 

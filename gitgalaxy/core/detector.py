@@ -2538,6 +2538,14 @@ def _c_macro_definition_name(invocation: str, entry: tuple[int, tuple[int, ...]]
 _TEST_MACRO_OPEN = re.compile(r"\s*\w*(?:BOOST_|TEST)")
 
 
+def _named_by_test_macro(invocation: str, name: str) -> bool:
+    """#9328: True for `TEST(suite, name) {` and its family. The unit is `name`, but nothing calls a test by it."""
+    head, paren, args = invocation.partition("(")
+    if not paren or not head.strip().isidentifier() or not _TEST_MACRO_OPEN.match(head):
+        return False
+    return re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", args.partition("{")[0]) is not None
+
+
 def _c_macro_branch_match(safe_code: str, match: Any) -> str | None:
     """#5461: the macro's name when `match` came from the C/C++ function-macro branch of `func_start`, else None."""
     global _C_MACRO_BRANCH
@@ -10313,6 +10321,8 @@ class StructuralExtractor:
                     or macro_body_funcs.get(branch_macro_name) is not None
                 )
 
+            test_named = lang_id in ("c", "cpp") and _named_by_test_macro(match.group(0), name)
+
             block_nl = block.count("\n")  # #3174: scan the (often large) body once, not twice
             sat, mag = self._calculate_block_metrics(
                 name,
@@ -10326,7 +10336,7 @@ class StructuralExtractor:
                 spatial_map,
                 args_search_text,
                 args_count_override,
-                name_is_macro_argument=macro_pasted,
+                name_is_macro_argument=macro_pasted or test_named,
             )
             if lang_id == "c" and branch_macro_name is not None and macro_body_funcs:
                 bf_spec = macro_body_funcs.get(branch_macro_name)
@@ -10361,9 +10371,10 @@ class StructuralExtractor:
                                 sum_fxn_impact += g_mag
             if lang_id in ("typescript", "javascript"):
                 sat["def_shape"] = _ts_js_def_shape(code, match, ts_bodyless)
-            elif macro_pasted:
+            elif macro_pasted or test_named:
                 # #9327: `TEST_IMPL(kill) {` defines `run_test_kill`: the unit is named for the macro's argument, but
-                # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target
+                # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target.
+                # #9328: the same for a test macro (`TEST(chrono, weekday)`), which must not shadow `weekday`.
                 sat["def_shape"] = C_MACRO_NAMED_SHAPE
             elif java_bodyless or (kotlin_bodyless and name != "constructor"):
                 sat["def_shape"] = "signature"

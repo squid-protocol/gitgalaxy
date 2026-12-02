@@ -29717,9 +29717,9 @@
         "fp:outside-ts-function": 13
       },
       "fortran": {
-        "fn:bare-name-call": 8,
+        "fn:bare-name-call": 7,
         "fn:engine-attributes-to-another-function": 109,
-        "fp:not-a-call-in-ts": 197,
+        "fp:not-a-call-in-ts": 154,
         "fp:outside-ts-function": 2
       },
       "go": {
@@ -29794,11 +29794,11 @@
       },
       "powershell": {
         "fn:engine-attributes-to-another-function": 30,
-        "fn:no-callee-field": 69,
+        "fn:no-callee-field": 66,
         "fp:nested-named-function": 1,
         "fp:not-a-call-in-ts": 19,
-        "fp:outside-ts-function": 26,
-        "fp:ts-parse-error": 25
+        "fp:outside-ts-function": 40,
+        "fp:ts-parse-error": 11
       },
       "python": {
         "fn:bare-name-call": 10,

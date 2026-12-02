@@ -31,8 +31,9 @@ that baseline in the same PR.
 count of each disagreement shape family (`families`: `fp:callback-attribution`, `fn:...`). `--ci` fails a family
 that grew past the baseline by more than 3 occurrences or 0.5% of its side's total (whichever is larger), a new
 family counting from 0, even when precision and recall stay inside tolerance, so a trade of one shape for another
-is visible. A language whose baseline has no `families` yet is skipped; its entry is filled the next time
-`--regenerate` runs on the CI corpus.
+is visible. Every baseline row with a disagreement now carries `families` (the last 7 call and 12 import rows were
+backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
+that has none, so a new language's row needs a `--regenerate` before it is gated.
 
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.

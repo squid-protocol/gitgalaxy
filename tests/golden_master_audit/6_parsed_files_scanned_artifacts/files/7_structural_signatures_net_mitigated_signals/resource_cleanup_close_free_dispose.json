@@ -1489,7 +1489,7 @@
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 5,
-      "dockerfile/moby/builder/dockerfile/copy.go": 7,
+      "dockerfile/moby/builder/dockerfile/copy.go": 5,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
@@ -1500,14 +1500,14 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 1,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 2,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 4,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 0,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 0,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 0,
       "dockerfile/moby/builder/dockerfile/internals.go": 1,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 1,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 2,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
@@ -1515,9 +1515,9 @@
       "dockerfile/moby/builder/dockerfile/utils_test.go": 0
     },
     "dockerfile/moby/builder/remotecontext": {
-      "dockerfile/moby/builder/remotecontext/archive.go": 4,
+      "dockerfile/moby/builder/remotecontext/archive.go": 2,
       "dockerfile/moby/builder/remotecontext/detect.go": 7,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 1,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 0,
       "dockerfile/moby/builder/remotecontext/filehash.go": 0,
       "dockerfile/moby/builder/remotecontext/git.go": 2,
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 1,
@@ -1529,8 +1529,8 @@
       "dockerfile/moby/builder/remotecontext/utils_test.go": 0
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 4,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 3
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 3,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 2
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 0,
@@ -1539,7 +1539,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 2,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 14,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 13,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 0

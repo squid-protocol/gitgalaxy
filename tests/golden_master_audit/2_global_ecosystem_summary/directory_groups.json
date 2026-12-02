@@ -1965,20 +1965,20 @@
       "avg_exposures": {
         "api_exposure": 2.89,
         "churn": 0.0,
-        "cognitive_load": 15.98,
-        "concurrency": 4.71,
+        "cognitive_load": 16.44,
+        "concurrency": 5.7,
         "dead_code": 0.0,
         "documentation": 69.94,
-        "safety_score": 33.6,
+        "safety_score": 33.9,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 53.81,
+        "state_flux": 52.29,
         "tech_debt": 64.23,
         "verification": 16.98
       },
       "file_count": 30,
-      "total_mass": 2683.88
+      "total_mass": 2726.88
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {
@@ -1988,7 +1988,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 51.93,
-        "safety_score": 34.09,
+        "safety_score": 35.46,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2007,7 +2007,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 73.08,
-        "safety_score": 53.19,
+        "safety_score": 53.41,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2026,7 +2026,7 @@
         "concurrency": 1.34,
         "dead_code": 0.0,
         "documentation": 29.05,
-        "safety_score": 41.92,
+        "safety_score": 43.75,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.0,
@@ -2045,7 +2045,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 24.64,
+        "safety_score": 25.71,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2402,11 +2402,11 @@
       "avg_exposures": {
         "api_exposure": 3.69,
         "churn": 0.0,
-        "cognitive_load": 40.94,
-        "concurrency": 0.0,
+        "cognitive_load": 41.09,
+        "concurrency": 2.82,
         "dead_code": 1.82,
         "documentation": 29.66,
-        "safety_score": 51.04,
+        "safety_score": 50.86,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -2415,7 +2415,7 @@
         "verification": 60.29
       },
       "file_count": 8,
-      "total_mass": 9689.12
+      "total_mass": 9668.12
     },
     "go/go_runtime_rand": {
       "avg_exposures": {
@@ -2440,20 +2440,20 @@
       "avg_exposures": {
         "api_exposure": 4.92,
         "churn": 0.0,
-        "cognitive_load": 22.69,
-        "concurrency": 29.31,
+        "cognitive_load": 22.5,
+        "concurrency": 30.21,
         "dead_code": 0.0,
         "documentation": 27.11,
-        "safety_score": 47.04,
+        "safety_score": 46.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 82.14,
+        "state_flux": 81.08,
         "tech_debt": 45.24,
         "verification": 68.9
       },
       "file_count": 7,
-      "total_mass": 2429.76
+      "total_mass": 2411.76
     },
     "go/kubernetes_kubectl_tls": {
       "avg_exposures": {
@@ -2463,7 +2463,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 47.42,
+        "safety_score": 49.48,
         "secrets_risk": 100.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2567,7 +2567,7 @@
         "verification": 80.0
       },
       "file_count": 3,
-      "total_mass": 1061.08
+      "total_mass": 1062.28
     },
     "groovy/gradle_buildlogic_groovy": {
       "avg_exposures": {
@@ -2706,7 +2706,7 @@
       "avg_exposures": {
         "api_exposure": 2.99,
         "churn": 0.0,
-        "cognitive_load": 39.87,
+        "cognitive_load": 40.43,
         "concurrency": 0.0,
         "dead_code": 1.3,
         "documentation": 92.86,
@@ -3447,10 +3447,10 @@
       "avg_exposures": {
         "api_exposure": 4.16,
         "churn": 0.0,
-        "cognitive_load": 13.22,
-        "concurrency": 0.0,
+        "cognitive_load": 15.08,
+        "concurrency": 13.24,
         "dead_code": 0.0,
-        "documentation": 59.57,
+        "documentation": 59.72,
         "safety_score": 48.81,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -3460,7 +3460,7 @@
         "verification": 50.59
       },
       "file_count": 8,
-      "total_mass": 1614.74
+      "total_mass": 1633.74
     },
     "javascript": {
       "avg_exposures": {

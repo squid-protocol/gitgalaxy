@@ -69,7 +69,7 @@
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/builder.go": 7,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 24
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 49
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": 74
@@ -92,14 +92,16 @@
       "fsharp/giraffe_web/Csrf.fs": 16
     },
     "go/core": {
-      "go/core/mgc.go": 18,
-      "go/core/server.go": 57
+      "go/core/mgc.go": 31,
+      "go/core/proc.go": 14,
+      "go/core/server.go": 83
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 15,
-      "go/kubernetes/generic.go": 12,
+      "go/kubernetes/generic.go": 19,
       "go/kubernetes/kubelet.go": 12,
-      "go/kubernetes/replica_set.go": 37
+      "go/kubernetes/replica_set.go": 26,
+      "go/kubernetes/scheduler.go": 7
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultProject.java": 22
@@ -122,6 +124,10 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 18
+    },
+    "java/springboot": {
+      "java/springboot/OnClassCondition.java": 12,
+      "java/springboot/SpringApplication.java": 7
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": 13,

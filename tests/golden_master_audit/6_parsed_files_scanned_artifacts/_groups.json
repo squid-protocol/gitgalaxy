@@ -3970,20 +3970,20 @@
     "dockerfile/moby/builder/dockerfile": {
       "Average Risk Exposures": {
         "API Exposure": "2.89%",
-        "Cognitive Load Exposure": "15.98%",
+        "Cognitive Load Exposure": "16.44%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "4.71%",
+        "Concurrency Exposure": "5.7%",
         "Documentation Exposure": "69.94%",
-        "Error & Exception Exposure": "33.6%",
+        "Error & Exception Exposure": "33.9%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "53.81%",
+        "State Flux Exposure": "52.29%",
         "Tech Debt Exposure": "64.23%",
         "Testing Exposure": "16.98%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2683.88,
+      "Directory Group Magnitude": 2726.88,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_11": "10.0%",
         "file_cluster_12": "10.0%",
@@ -4035,7 +4035,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "51.93%",
-        "Error & Exception Exposure": "34.09%",
+        "Error & Exception Exposure": "35.46%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4047,9 +4047,9 @@
       "Directory Group Magnitude": 485.5,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_10": "8.3%",
-        "file_cluster_11": "16.7%",
+        "file_cluster_11": "8.3%",
         "file_cluster_12": "8.3%",
-        "file_cluster_15": "41.7%",
+        "file_cluster_15": "50.0%",
         "file_cluster_2": "16.7%",
         "file_cluster_9": "8.3%"
       },
@@ -4076,7 +4076,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "73.08%",
-        "Error & Exception Exposure": "53.19%",
+        "Error & Exception Exposure": "53.41%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4103,7 +4103,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "1.34%",
         "Documentation Exposure": "29.05%",
-        "Error & Exception Exposure": "41.92%",
+        "Error & Exception Exposure": "43.75%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.0%",
         "Specification Exposure": "0.0%",
@@ -4115,10 +4115,11 @@
       "Directory Group Magnitude": 728.54,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "10.0%",
-        "file_cluster_11": "20.0%",
+        "file_cluster_11": "10.0%",
         "file_cluster_12": "10.0%",
         "file_cluster_15": "40.0%",
-        "file_cluster_4": "20.0%"
+        "file_cluster_4": "20.0%",
+        "file_cluster_9": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -4141,7 +4142,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "50.0%",
-        "Error & Exception Exposure": "24.64%",
+        "Error & Exception Exposure": "25.71%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -4801,11 +4802,11 @@
     "go/core": {
       "Average Risk Exposures": {
         "API Exposure": "3.69%",
-        "Cognitive Load Exposure": "40.94%",
+        "Cognitive Load Exposure": "41.09%",
         "Commented Logic Exposure": "1.82%",
-        "Concurrency Exposure": "0.0%",
+        "Concurrency Exposure": "2.82%",
         "Documentation Exposure": "29.66%",
-        "Error & Exception Exposure": "51.04%",
+        "Error & Exception Exposure": "50.86%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
@@ -4814,7 +4815,7 @@
         "Testing Exposure": "60.29%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 9689.12,
+      "Directory Group Magnitude": 9668.12,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_11": "12.5%",
@@ -4862,20 +4863,20 @@
     "go/kubernetes": {
       "Average Risk Exposures": {
         "API Exposure": "4.92%",
-        "Cognitive Load Exposure": "22.69%",
+        "Cognitive Load Exposure": "22.5%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "29.31%",
+        "Concurrency Exposure": "30.21%",
         "Documentation Exposure": "27.11%",
-        "Error & Exception Exposure": "47.04%",
+        "Error & Exception Exposure": "46.8%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "82.14%",
+        "State Flux Exposure": "81.08%",
         "Tech Debt Exposure": "45.24%",
         "Testing Exposure": "68.9%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 2429.76,
+      "Directory Group Magnitude": 2411.76,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_15": "28.6%",
         "file_cluster_2": "14.3%",
@@ -4900,7 +4901,7 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "100.0%",
-        "Error & Exception Exposure": "47.42%",
+        "Error & Exception Exposure": "49.48%",
         "Hardcoded Payload Artifacts": "100.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
@@ -5083,7 +5084,7 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1061.08,
+      "Directory Group Magnitude": 1062.28,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "33.3%",
         "file_cluster_5": "66.7%"
@@ -5470,7 +5471,7 @@
     "groovy/spock": {
       "Average Risk Exposures": {
         "API Exposure": "2.99%",
-        "Cognitive Load Exposure": "39.87%",
+        "Cognitive Load Exposure": "40.43%",
         "Commented Logic Exposure": "1.3%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "92.86%",
@@ -6759,10 +6760,10 @@
     "java/springboot": {
       "Average Risk Exposures": {
         "API Exposure": "4.16%",
-        "Cognitive Load Exposure": "13.22%",
+        "Cognitive Load Exposure": "15.08%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "59.57%",
+        "Concurrency Exposure": "13.24%",
+        "Documentation Exposure": "59.72%",
         "Error & Exception Exposure": "48.81%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
@@ -6772,7 +6773,7 @@
         "Testing Exposure": "50.59%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1614.74,
+      "Directory Group Magnitude": 1633.74,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_11": "12.5%",

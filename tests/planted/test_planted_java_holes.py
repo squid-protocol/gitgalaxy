@@ -47,11 +47,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "a1",
     ): "owner-question: does assigning fields in a constructor (this.x = x) write into state that already exists?",
     ("generics", "p8_oq"): "owner-question: does the diamond `new ArrayList<>()` count as a generic instantiation?",
-    ("concurrency", "p8_oq"): "owner-question: is `new Thread(r).start()` one site or two",
-    (
-        "concurrency",
-        "p9_oq",
-    ): "owner-question: does awaiting a result (`future.get()`) count as a concurrency site? (it only read 1 through the `Future` type name, #9762)",
     (
         "explicit_casts",
         "m2",
@@ -61,14 +56,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "m2",
     ): "bad case, not an engine miss (#9767 is fixed): the snippet holds three `ex.execute(...)` calls but k=2; the engine counts 3",
     ("sync_locks", "p9_oq"): "owner-question: does constructing a lock (`new ReentrantLock()`) count as a site",
-    (
-        "events",
-        "p8_oq",
-    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction",
-    (
-        "explicit_casts",
-        "p9_oq",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf) count as cast sites",
 }
 
 # Blind SOP-004 Java cases: safety, cleanup, state_mutation, reflection_metaprogramming, generics.
@@ -1786,7 +1773,7 @@ CASES["concurrency"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p8_oq: `new Thread(r).start()` -- is the constructor plus start() one site or two (k=1 guessed)?
+    # OWNER-QUESTION p8_oq: `new Thread(r).start()` -- is the constructor plus start() one site or two (k=1 guessed)? Read as ONE hand-off (the `.start()` after a constructor call has no named receiver); still an open owner question.
     C(
         "p8_oq",
         "P8_thread_start",
@@ -1797,11 +1784,11 @@ CASES["concurrency"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p9_oq: does awaiting a result (`future.get()`) count as a concurrency site (k=1 guessed)?
+    # OWNER-QUESTION p9_oq, RULED 2026-12-02 (Q16): awaiting a result (`future.get()`) is NOT a concurrency site (k=1 was guessed, the ruling makes it 0).
     C(
         "p9_oq",
         "P9_await_get",
-        1,
+        0,
         r"""
         String await(Future<String> future) throws Exception {
             String v = future.get();
@@ -2387,7 +2374,7 @@ CASES["events"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p8_oq: does `producer.send(new ProducerRecord<>(...))` count once (the send), or also the record construction (k=1 guessed)?
+    # OWNER-QUESTION p8_oq, RULED 2026-12-02 (Q10): `producer.send(new ProducerRecord<>(...))` counts ONCE (the send); k=1 stands.
     C(
         "p8_oq",
         "P8_producer_send",
@@ -2951,7 +2938,7 @@ CASES["explicit_casts"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p9_oq: do conversion calls such as `Integer.parseInt(s)` / `String.valueOf(x)` count as cast sites (k=2 guessed)?
+    # OWNER-QUESTION p9_oq, RULED 2026-12-02 (Q1): conversion calls (`Integer.parseInt(s)`, `String.valueOf(x)`) ARE explicit casts; k=2 stands.
     C(
         "p9_oq",
         "P9_conversion_call",

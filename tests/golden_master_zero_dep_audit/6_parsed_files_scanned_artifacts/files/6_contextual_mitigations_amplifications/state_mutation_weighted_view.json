@@ -609,8 +609,8 @@
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 25,
-      "dockerfile/moby/builder/dockerfile/builder.go": 59,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 23,
+      "dockerfile/moby/builder/dockerfile/builder.go": 70,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 28,
       "dockerfile/moby/builder/dockerfile/copy.go": 59,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 18,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 172,
@@ -618,13 +618,12 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 9,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 20,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 34,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 7,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 27,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 3,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 9,
-      "dockerfile/moby/builder/dockerfile/internals.go": 49,
+      "dockerfile/moby/builder/dockerfile/internals.go": 58,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 9,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 18,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 15,
       "dockerfile/moby/builder/dockerfile/metrics.go": 12
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -717,22 +716,22 @@
     },
     "go/core": {
       "go/core/main.go": 113,
-      "go/core/mgc.go": 314,
-      "go/core/proc.go": 1554,
-      "go/core/server.go": 656,
-      "go/core/syscall_linux.go": 353,
+      "go/core/mgc.go": 305,
+      "go/core/proc.go": 1526,
+      "go/core/server.go": 624,
+      "go/core/syscall_linux.go": 350,
       "go/core/value.go": 470
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 55
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 101,
-      "go/kubernetes/generic.go": 102,
-      "go/kubernetes/kubelet.go": 28,
-      "go/kubernetes/proxier.go": 206,
+      "go/kubernetes/csi_plugin.go": 98,
+      "go/kubernetes/generic.go": 101,
+      "go/kubernetes/kubelet.go": 25,
+      "go/kubernetes/proxier.go": 196,
       "go/kubernetes/replica_set.go": 92,
-      "go/kubernetes/scheduler.go": 102
+      "go/kubernetes/scheduler.go": 99
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 5

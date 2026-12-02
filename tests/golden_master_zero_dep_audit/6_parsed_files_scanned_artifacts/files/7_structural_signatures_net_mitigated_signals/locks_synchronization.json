@@ -1745,10 +1745,10 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 0,
-      "go/core/mgc.go": 25,
-      "go/core/mutex.go": 3,
-      "go/core/proc.go": 68,
-      "go/core/server.go": 76,
+      "go/core/mgc.go": 14,
+      "go/core/mutex.go": 10,
+      "go/core/proc.go": 52,
+      "go/core/server.go": 67,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -1757,10 +1757,10 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 0,
-      "go/kubernetes/generic.go": 16,
-      "go/kubernetes/kubelet.go": 2,
+      "go/kubernetes/generic.go": 18,
+      "go/kubernetes/kubelet.go": 1,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 10,
+      "go/kubernetes/proxier.go": 11,
       "go/kubernetes/replica_set.go": 0,
       "go/kubernetes/scheduler.go": 0
     },

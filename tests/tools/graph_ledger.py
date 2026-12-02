@@ -176,6 +176,46 @@ def render_families(results: dict[str, dict[str, Any]], counts: tuple[str, str, 
     return "\n".join(out)
 
 
+# A family may grow by this much (or by TOLERANCE_PP of its side's total, whichever is larger) before
+# the --ci gate calls it a regression: one or two occurrences are scan noise, a shift is not.
+FAMILY_FLOOR = 3
+
+
+def family_baseline(results: dict[str, dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Per language, `{"fp:<family>" | "fn:<family>": count}` for the committed baseline (#3641 step 1).
+    A language that was not bucketed is left out; a bucketed one with no disagreement gets `{}`, so a
+    family that appears later is caught."""
+    return {
+        lang: {f["cause"]: int(f["count"]) for f in r["top_families"]}
+        for lang, r in results.items()
+        if "top_families" in r
+    }
+
+
+def family_regressions(
+    results: dict[str, dict[str, Any]],
+    baseline: dict[str, dict[str, Any]],
+    counts: tuple[str, str, str, str],
+    tolerance_pp: float,
+) -> list[str]:
+    """`results` are the baseline-shaped rows (`families` from `family_baseline`). Shape families that grew past the baseline. A family absent from the baseline grows from 0; a
+    language whose baseline has no `families` (written before the gate) is skipped, never failed."""
+    out = []
+    for lang, base in baseline.items():
+        fams, cur = base.get("families"), results.get(lang)
+        now = (cur or {}).get("families")
+        if fams is None or now is None:
+            continue
+        for cause, n in sorted(now.items()):
+            total = int(base.get(counts[1] if cause.startswith("fp:") else counts[3], 0))
+            allowed = max(FAMILY_FLOOR, total * tolerance_pp / 100.0)
+            was = int(fams.get(cause, 0))
+            if n - was > allowed:
+                share = f" ({100 * n / total:.0f}% of the side)" if total else ""
+                out.append(f"{lang}: shape family {cause} {was} -> {n}{share}")
+    return out
+
+
 def render_validated(results: dict[str, dict[str, Any]], v: dict[str, dict[str, Any]]) -> str:
     lines = [
         "| language | raw precision | raw recall | validated precision | validated recall | open shapes | open |",

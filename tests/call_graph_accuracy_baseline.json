@@ -1,5 +1,13 @@
 {
   "ada": {
+    "families": {
+      "fn:bare-name-call": 73,
+      "fn:engine-attributes-to-another-function": 91,
+      "fn:other-call-shape": 113,
+      "fp:nested-named-function": 33,
+      "fp:not-a-call-in-ts": 150,
+      "fp:outside-ts-function": 140
+    },
     "fn": 277,
     "fp": 323,
     "matched_functions": 928,
@@ -9,6 +17,13 @@
     "tp": 2757
   },
   "apex": {
+    "families": {
+      "fn:bare-name-call": 1,
+      "fn:engine-attributes-to-another-function": 1,
+      "fn:other-call-shape+generic": 25,
+      "fp:not-a-call-in-ts": 11,
+      "fp:outside-ts-function": 4
+    },
     "fn": 27,
     "fp": 15,
     "matched_functions": 200,
@@ -36,6 +51,12 @@
     "tp": 7575
   },
   "csharp": {
+    "families": {
+      "fn:bare-name-call": 1,
+      "fn:bare-name-call+generic": 2,
+      "fn:engine-attributes-to-another-function": 1,
+      "fp:not-a-call-in-ts": 5
+    },
     "fn": 4,
     "fp": 5,
     "matched_functions": 909,
@@ -45,6 +66,12 @@
     "tp": 3210
   },
   "dart": {
+    "families": {
+      "fn:engine-attributes-to-another-function": 16,
+      "fn:no-callee-field": 15,
+      "fp:not-a-call-in-ts": 29,
+      "fp:outside-ts-function": 13
+    },
     "fn": 31,
     "fp": 42,
     "matched_functions": 1906,
@@ -63,6 +90,12 @@
     "tp": 280
   },
   "go": {
+    "families": {
+      "fn:engine-attributes-to-another-function": 2,
+      "fn:receiver-qualified-call": 1,
+      "fp:not-a-call-in-ts": 5,
+      "fp:outside-ts-function": 4
+    },
     "fn": 3,
     "fp": 9,
     "matched_functions": 1314,
@@ -72,6 +105,13 @@
     "tp": 6648
   },
   "groovy": {
+    "families": {
+      "fn:engine-attributes-to-another-function": 21,
+      "fn:no-callee-field": 13,
+      "fn:no-callee-field+generic": 1,
+      "fp:not-a-call-in-ts": 63,
+      "fp:ts-parse-error": 14
+    },
     "fn": 35,
     "fp": 77,
     "matched_functions": 355,
@@ -81,6 +121,18 @@
     "tp": 702
   },
   "haskell": {
+    "families": {
+      "fn:?": 5,
+      "fn:engine-attributes-to-another-function": 33,
+      "fn:no-callee-field": 5,
+      "fn:no-callee-field+generic": 5,
+      "fn:other-call-shape": 9,
+      "fn:other-call-shape+generic": 1,
+      "fn:receiver-qualified-call": 2,
+      "fp:callback-attribution": 5,
+      "fp:not-a-call-in-ts": 83,
+      "fp:outside-ts-function": 52
+    },
     "fn": 60,
     "fp": 140,
     "matched_functions": 580,
@@ -90,6 +142,7 @@
     "tp": 2392
   },
   "java": {
+    "families": {},
     "fn": 0,
     "fp": 0,
     "matched_functions": 802,
@@ -108,6 +161,13 @@
     "tp": 2343
   },
   "kotlin": {
+    "families": {
+      "fn:no-callee-field": 45,
+      "fn:no-callee-field+generic": 12,
+      "fp:nested-named-function": 1,
+      "fp:not-a-call-in-ts": 3,
+      "fp:outside-ts-function": 5
+    },
     "fn": 57,
     "fp": 9,
     "matched_functions": 194,
@@ -117,6 +177,14 @@
     "tp": 701
   },
   "lua": {
+    "families": {
+      "fn:bare-name-call": 8,
+      "fn:engine-attributes-to-another-function": 12,
+      "fn:other-call-shape": 1,
+      "fn:receiver-qualified-call": 4,
+      "fp:nested-named-function": 23,
+      "fp:not-a-call-in-ts": 11
+    },
     "fn": 25,
     "fp": 34,
     "matched_functions": 623,
@@ -126,6 +194,7 @@
     "tp": 1331
   },
   "matlab": {
+    "families": {},
     "fn": 0,
     "fp": 0,
     "matched_functions": 89,
@@ -135,6 +204,13 @@
     "tp": 1459
   },
   "objective-c": {
+    "families": {
+      "fn:bare-name-call": 59,
+      "fn:engine-attributes-to-another-function": 10,
+      "fp:not-a-call-in-ts": 199,
+      "fp:outside-ts-function": 2,
+      "fp:ts-parse-error": 72
+    },
     "fn": 69,
     "fp": 273,
     "matched_functions": 619,
@@ -171,6 +247,11 @@
     "tp": 2651
   },
   "python": {
+    "families": {
+      "fn:bare-name-call": 10,
+      "fn:engine-attributes-to-another-function": 3,
+      "fn:other-call-shape": 8
+    },
     "fn": 21,
     "fp": 0,
     "matched_functions": 4210,
@@ -180,6 +261,11 @@
     "tp": 11562
   },
   "ruby": {
+    "families": {
+      "fn:bare-name-call": 64,
+      "fn:engine-attributes-to-another-function": 13,
+      "fp:outside-ts-function": 57
+    },
     "fn": 77,
     "fp": 57,
     "matched_functions": 441,
@@ -189,6 +275,10 @@
     "tp": 1192
   },
   "rust": {
+    "families": {
+      "fp:nested-named-function": 4,
+      "fp:not-a-call-in-ts": 275
+    },
     "fn": 0,
     "fp": 279,
     "matched_functions": 1956,
@@ -198,6 +288,14 @@
     "tp": 7570
   },
   "scala": {
+    "families": {
+      "fn:bare-name-call": 1,
+      "fn:engine-attributes-to-another-function": 194,
+      "fn:receiver-qualified-call": 32,
+      "fp:nested-named-function": 4,
+      "fp:not-a-call-in-ts": 4,
+      "fp:outside-ts-function": 27
+    },
     "fn": 227,
     "fp": 35,
     "matched_functions": 575,
@@ -207,6 +305,12 @@
     "tp": 3239
   },
   "scheme": {
+    "families": {
+      "fn:?": 210,
+      "fn:engine-attributes-to-another-function": 181,
+      "fp:not-a-call-in-ts": 69,
+      "fp:outside-ts-function": 1767
+    },
     "fn": 391,
     "fp": 1836,
     "matched_functions": 160,
@@ -216,6 +320,13 @@
     "tp": 1020
   },
   "shell": {
+    "families": {
+      "fn:bare-name-call": 27,
+      "fn:engine-attributes-to-another-function": 5,
+      "fp:not-a-call-in-ts": 23,
+      "fp:outside-ts-function": 3,
+      "fp:ts-parse-error": 3
+    },
     "fn": 32,
     "fp": 29,
     "matched_functions": 819,
@@ -225,6 +336,10 @@
     "tp": 1711
   },
   "solidity": {
+    "families": {
+      "fn:other-call-shape": 1,
+      "fp:not-a-call-in-ts": 2
+    },
     "fn": 1,
     "fp": 2,
     "matched_functions": 350,
@@ -234,6 +349,12 @@
     "tp": 336
   },
   "swift": {
+    "families": {
+      "fn:engine-attributes-to-another-function": 6,
+      "fn:no-callee-field": 28,
+      "fn:no-callee-field+generic": 1,
+      "fp:not-a-call-in-ts": 6
+    },
     "fn": 35,
     "fp": 6,
     "matched_functions": 340,
@@ -243,6 +364,13 @@
     "tp": 883
   },
   "tcl": {
+    "families": {
+      "fn:?": 1,
+      "fn:bare-name-call": 204,
+      "fn:engine-attributes-to-another-function": 14,
+      "fp:not-a-call-in-ts": 14,
+      "fp:ts-parse-error": 86
+    },
     "fn": 219,
     "fp": 100,
     "matched_functions": 369,
@@ -252,6 +380,19 @@
     "tp": 1980
   },
   "typescript": {
+    "families": {
+      "fn:bare-name-call": 21,
+      "fn:engine-attributes-to-another-function": 51,
+      "fn:other-call-shape": 5,
+      "fn:other-call-shape+bang": 3,
+      "fn:other-call-shape+generic": 2,
+      "fn:receiver-qualified-call": 64,
+      "fn:receiver-qualified-call+generic": 1,
+      "fp:callback-attribution": 10,
+      "fp:nested-named-function": 5,
+      "fp:not-a-call-in-ts": 31,
+      "fp:outside-ts-function": 5
+    },
     "fn": 147,
     "fp": 51,
     "matched_functions": 8473,
@@ -261,6 +402,14 @@
     "tp": 27383
   },
   "zig": {
+    "families": {
+      "fn:engine-attributes-to-another-function": 19,
+      "fn:no-callee-field": 10,
+      "fp:nested-named-function": 1,
+      "fp:not-a-call-in-ts": 15,
+      "fp:outside-ts-function": 2,
+      "fp:ts-parse-error": 309
+    },
     "fn": 29,
     "fp": 327,
     "matched_functions": 3539,

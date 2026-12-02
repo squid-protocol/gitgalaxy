@@ -207,3 +207,73 @@ def test_render_headlines_names_the_top_family_per_side():
     ]
     assert gl.render_families(r, counts).startswith("60% of javascript FPs")
     assert gl.render_headlines({}, counts) == []
+
+
+_C = ("tp", "fp", "tp", "fn")
+
+
+def _fam(*pairs):
+    return {"top_families": [{"cause": c, "count": n} for c, n in pairs]}
+
+
+def test_family_baseline_round_trips_and_skips_unbucketed():
+    r = {"go": {"fp": 10, **_fam(("fp:a", 6), ("fn:b", 2))}, "rust": {"fp": 1}}
+    base = gl.family_baseline(r)
+    assert base == {"go": {"fp:a": 6, "fn:b": 2}}
+    assert gl.family_baseline({"zig": {"top_families": []}}) == {"zig": {}}  # clean today: a new family is caught
+    row = {"go": {"fp": 10, "fn": 4, "families": base["go"]}}
+    assert gl.family_regressions(row, row, _C, 0.5) == []
+
+
+def test_family_gate_fails_on_growth_past_tolerance_both_sides():
+    base = {"js": {"fp": 100, "fn": 100, "families": {"fp:callback": 50, "fn:bare": 10}}}
+    cur = {"js": {"families": {"fp:callback": 54, "fn:bare": 15, "fn:new-shape": 4}}}
+    out = gl.family_regressions(cur, base, _C, 0.5)
+    assert out == [
+        "js: shape family fn:bare 10 -> 15 (15% of the side)",
+        "js: shape family fn:new-shape 0 -> 4 (4% of the side)",
+        "js: shape family fp:callback 50 -> 54 (54% of the side)",
+    ]
+
+
+def test_family_gate_allows_noise_shrinkage_and_legacy_baselines():
+    base = {"js": {"fp": 100, "fn": 0, "families": {"fp:a": 10}}, "go": {"fp": 5, "fn": 5}}
+    cur = {"js": {"families": {"fp:a": 13, "fp:b": 3}}, "go": {"families": {"fp:x": 99}}}
+    assert gl.family_regressions(cur, base, _C, 0.5) == []  # +3 is inside the floor; go has no baseline families
+    assert gl.family_regressions({"js": {"families": {"fp:a": 2}}}, base, _C, 0.5) == []
+    clean = {"zig": {"fp": 0, "fn": 0, "families": {}}}
+    assert gl.family_regressions({"zig": {"families": {"fp:a": 4}}}, clean, _C, 0.5) != []
+    assert gl.family_regressions({}, base, _C, 0.5) == []  # a language no longer measured is the P/R gate's call
+    # a large side scales the allowance past the floor
+    big = {"c": {"fp": 4000, "fn": 0, "families": {"fp:a": 100}}}
+    assert gl.family_regressions({"c": {"families": {"fp:a": 115}}}, big, _C, 0.5) == []
+    assert gl.family_regressions({"c": {"families": {"fp:a": 125}}}, big, _C, 0.5) != []
+
+
+def test_both_tools_gate_families_through_regressions():
+    import call_graph_accuracy as cga
+
+    base = {
+        "js": {
+            "matched_functions": 1,
+            "precision_pct": 90.0,
+            "recall_pct": 90.0,
+            "fp": 50,
+            "fn": 5,
+            "families": {"fp:a": 10},
+        }
+    }
+    cur = {"js": {"precision_pct": 90.0, "recall_pct": 90.0, "families": {"fp:a": 20}}}
+    assert any("fp:a 10 -> 20" in m for m in cga.regressions(cur, base))
+    ibase = {
+        "js": {
+            "imports": 999,
+            "engine_edges": 999,
+            "precision_pct": 90.0,
+            "recall_pct": 90.0,
+            "fp": 50,
+            "fn": 5,
+            "families": {"fp:a": 10},
+        }
+    }
+    assert any("fp:a 10 -> 20" in m for m in iga.regressions(cur, ibase))

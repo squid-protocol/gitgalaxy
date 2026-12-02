@@ -764,7 +764,7 @@
       "groovy/gradle/DefaultProject.java": 77
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 17,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 20,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": 16,
@@ -845,15 +845,15 @@
       "html/jquery_test_fixtures/trusted-html.html": 17
     },
     "html/playwright_dom_fixtures": {
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 12,
-      "html/playwright_dom_fixtures/overflow-large.html": 3
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 13,
+      "html/playwright_dom_fixtures/overflow-large.html": 4
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 39,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 36,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 31,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 63,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 44
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 41,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 39,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 33,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 65,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 46
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/github_auth_media_index.html": 12,
@@ -884,7 +884,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": 337,
-      "javascript/jquery/buildFragment.js": 69,
+      "javascript/jquery/buildFragment.js": 78,
       "javascript/jquery/core.js": 127,
       "javascript/jquery/css.js": 150,
       "javascript/jquery/deferred.js": 74,

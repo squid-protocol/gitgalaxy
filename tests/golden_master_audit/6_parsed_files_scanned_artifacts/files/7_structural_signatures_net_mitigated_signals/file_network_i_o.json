@@ -2399,11 +2399,11 @@
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
-      "javascript/node_tls_security_tests/test-fs-lchown.js": 14,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 11,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 1,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 1,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 3
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 12,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 10,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 0,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 1
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
@@ -2414,7 +2414,7 @@
       "javascript/react/build.js": 8
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 6
+      "javascript/react_error_codes/extract-errors.js": 3
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
@@ -4893,7 +4893,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 0,
       "typescript/vscode/codeEditorWidget.ts": 0,
-      "typescript/vscode/eslint.config.js": 3,
+      "typescript/vscode/eslint.config.js": 2,
       "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 6,
       "typescript/vscode/instantiationService.ts": 0,

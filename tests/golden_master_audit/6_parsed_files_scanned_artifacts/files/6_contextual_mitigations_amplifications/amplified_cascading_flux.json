@@ -884,7 +884,7 @@
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": "108 instances",
-      "javascript/jquery/buildFragment.js": "23 instances",
+      "javascript/jquery/buildFragment.js": "26 instances",
       "javascript/jquery/core.js": "41 instances",
       "javascript/jquery/css.js": "49 instances",
       "javascript/jquery/deferred.js": "23 instances",

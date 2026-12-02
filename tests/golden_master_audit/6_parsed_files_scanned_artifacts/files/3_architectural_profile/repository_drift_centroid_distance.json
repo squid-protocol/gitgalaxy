@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 6.538
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.971,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.083,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 4.926,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 6.684,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 4.991,
@@ -2274,7 +2274,7 @@
       "html/cesium_sandcastle/HelloWorld.html": 5.211,
       "html/cesium_sandcastle/LICENSE.md": 0.0,
       "html/cesium_sandcastle/bucket.html": 4.454,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 5.883
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 5.986
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0.0,
@@ -2295,8 +2295,8 @@
       "html/jquery_test_fixtures/iframe.html": 2.991,
       "html/jquery_test_fixtures/name.html": 4.526,
       "html/jquery_test_fixtures/qunit-fixture.html": 5.79,
-      "html/jquery_test_fixtures/table.html": 6.123,
-      "html/jquery_test_fixtures/trusted-html.html": 5.418
+      "html/jquery_test_fixtures/table.html": 6.021,
+      "html/jquery_test_fixtures/trusted-html.html": 5.664
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
@@ -2306,10 +2306,10 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 6.064,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 7.502,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 6.836,
       "html/playwright_dom_fixtures/headings.html": 2.886,
       "html/playwright_dom_fixtures/historyapi.html": 5.741,
-      "html/playwright_dom_fixtures/overflow-large.html": 3.305,
+      "html/playwright_dom_fixtures/overflow-large.html": 3.338,
       "html/playwright_dom_fixtures/window-stop.html": 7.181
     },
     "html/polyglot_emscripten": {
@@ -2332,17 +2332,17 @@
       "html/revealjs_decks/math.html": 3.541
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.886,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.861,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.888,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.108,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.89
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.888,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.863,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.89,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.109,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.892
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.607,
-      "html/vscode_webviews/github_auth_media_index.html": 6.089,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 8.052,
+      "html/vscode_webviews/github_auth_media_index.html": 6.077,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.493,
       "html/vscode_webviews/webview_pre_index.html": 2.607,
       "html/vscode_webviews/workbench.html": 5.878
     },
@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": 0.0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.15,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.989,
       "javascript/cesium_particle_emitters/LICENSE.md": 0.0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2388,42 +2388,42 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.685,
-      "javascript/jquery/buildFragment.js": 4.356,
-      "javascript/jquery/core.js": 7.369,
-      "javascript/jquery/css.js": 7.422,
-      "javascript/jquery/deferred.js": 8.234,
-      "javascript/jquery/event.js": 7.136,
+      "javascript/jquery/ajax.js": 6.941,
+      "javascript/jquery/buildFragment.js": 4.438,
+      "javascript/jquery/core.js": 8.372,
+      "javascript/jquery/css.js": 7.829,
+      "javascript/jquery/deferred.js": 8.374,
+      "javascript/jquery/event.js": 7.656,
       "javascript/jquery/tokenize.js": 4.364
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.395,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.417,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.295,
-      "javascript/node_tls_security_tests/test-fs-lchown.js": 5.612,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 5.061,
-      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.609,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4.917,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4.82
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 5.536,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 4.472,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.549,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4.328,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4.258
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 7.2,
-      "javascript/react/ReactFiberBeginWork.js": 5.581,
-      "javascript/react/ReactFiberWorkLoop.js": 7.064,
-      "javascript/react/ReactFlightServer.js": 9.054,
-      "javascript/react/ReactSymbols.js": 6.478,
-      "javascript/react/build.js": 5.9
+      "javascript/react/ReactFiberBeginWork.js": 5.019,
+      "javascript/react/ReactFiberWorkLoop.js": 6.662,
+      "javascript/react/ReactFlightServer.js": 8.178,
+      "javascript/react/ReactSymbols.js": 5.871,
+      "javascript/react/build.js": 5.834
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 7.401
+      "javascript/react_error_codes/extract-errors.js": 7.105
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 5.478,
-      "javascript/threejs/Editor.js": 6.762,
-      "javascript/threejs/GLTFLoader.js": 6.251,
-      "javascript/threejs/Matrix4.js": 5.184,
+      "javascript/threejs/BufferGeometry.js": 5.312,
+      "javascript/threejs/Editor.js": 7.704,
+      "javascript/threejs/GLTFLoader.js": 6.227,
+      "javascript/threejs/Matrix4.js": 5.219,
       "javascript/threejs/Nodes.js": 6.469,
-      "javascript/threejs/WebGLProgram.js": 7.399,
-      "javascript/threejs/WebGLRenderer.js": 8.391
+      "javascript/threejs/WebGLProgram.js": 7.18,
+      "javascript/threejs/WebGLRenderer.js": 8.334
     },
     "jcl": {
       "jcl/SOURCES.md": 0.0
@@ -4893,7 +4893,7 @@
       "typescript/vscode/LICENSE.txt": 0.0,
       "typescript/vscode/async.ts": 8.754,
       "typescript/vscode/codeEditorWidget.ts": 8.015,
-      "typescript/vscode/eslint.config.js": 2.716,
+      "typescript/vscode/eslint.config.js": 2.717,
       "typescript/vscode/extHost.api.impl.ts": 11.38,
       "typescript/vscode/gulpfile.vscode.ts": 7.853,
       "typescript/vscode/instantiationService.ts": 7.452,

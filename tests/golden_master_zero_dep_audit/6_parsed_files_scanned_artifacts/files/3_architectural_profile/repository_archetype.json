@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": "Static: Literature & Documentation"
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": "file_cluster_11",
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "file_cluster_10",
       "javascript/cesium_particle_emitters/LICENSE.md": "Static: Literature & Documentation"
     },
     "javascript/javascript_algorithms_bits": {
@@ -2390,7 +2390,7 @@
       "javascript/jquery/LICENSE.txt": "Static: Literature & Documentation",
       "javascript/jquery/ajax.js": "file_cluster_6",
       "javascript/jquery/buildFragment.js": "file_cluster_1",
-      "javascript/jquery/core.js": "file_cluster_12",
+      "javascript/jquery/core.js": "file_cluster_15",
       "javascript/jquery/css.js": "file_cluster_6",
       "javascript/jquery/deferred.js": "file_cluster_6",
       "javascript/jquery/event.js": "file_cluster_4",

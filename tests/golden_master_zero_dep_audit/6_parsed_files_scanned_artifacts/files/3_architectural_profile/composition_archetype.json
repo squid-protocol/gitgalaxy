@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": "Many-Argument Workhorses Files",
       "javascript/jquery/core.js": "Large Core Modules (3)",
       "javascript/jquery/css.js": "Many-Argument Workhorses Files",
-      "javascript/jquery/deferred.js": "Large Core Modules (2)",
+      "javascript/jquery/deferred.js": "Large Core Modules (3)",
       "javascript/jquery/event.js": "Large Core Modules (3)",
       "javascript/jquery/tokenize.js": "Many-Argument Workhorses Files"
     },
@@ -2408,9 +2408,9 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "Large Core Modules (2)",
       "javascript/react/ReactFiberBeginWork.js": "Many-Argument Workhorses Files",
-      "javascript/react/ReactFiberWorkLoop.js": "Large Core Modules (2)",
-      "javascript/react/ReactFlightServer.js": "Large Core Modules (2)",
-      "javascript/react/ReactSymbols.js": "Large Core Modules (2)",
+      "javascript/react/ReactFiberWorkLoop.js": "Large Core Modules (3)",
+      "javascript/react/ReactFlightServer.js": "Large Core Modules (3)",
+      "javascript/react/ReactSymbols.js": "Compute Cores Files",
       "javascript/react/build.js": "Large Core Modules (3)"
     },
     "javascript/react_error_codes": {
@@ -2418,11 +2418,11 @@
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": "Large Core Modules (3)",
-      "javascript/threejs/Editor.js": "Large Core Modules (2)",
-      "javascript/threejs/GLTFLoader.js": "Large Core Modules (2)",
+      "javascript/threejs/Editor.js": "State Mutators Files",
+      "javascript/threejs/GLTFLoader.js": "Large Core Modules (3)",
       "javascript/threejs/Matrix4.js": "Large Core Modules (3)",
       "javascript/threejs/Nodes.js": "Declarative / Non-Code",
-      "javascript/threejs/WebGLProgram.js": "Large Core Modules (2)",
+      "javascript/threejs/WebGLProgram.js": "Large Core Modules (3)",
       "javascript/threejs/WebGLRenderer.js": "Large Core Modules (3)"
     },
     "jcl": {

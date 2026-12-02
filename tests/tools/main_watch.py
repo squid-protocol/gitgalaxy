@@ -17,7 +17,10 @@ Rules, all in decide() (pure: a snapshot in, actions out):
     no run of it has succeeded on main since it was opened -> reopen it instead of opening a duplicate. A merged PR's
     closing keyword closes the issue before any run proves the fix, and GitHub reads the keyword even in a sentence
     that negates it (#9746 closed that way, and #9906 was its duplicate);
-  * success with an open issue -> comment and close, but only for a run that finished after the issue was opened;
+  * success with an open issue -> comment and close, but only for a run that finished after the issue was opened.
+    A rerun keeps the run's URL, so a green run the issue already lists as a FAILURE still closes it (#9981: attempt 2
+    went green and the issue stayed open); only a URL named by a "Green again" comment is not acted on twice (an issue
+    reopened by hand stays open until another run);
   * a failure with cancelled legs says so, and one with NO failed leg (only cancelled ones) says that it is not a
     verdict on the code;
   * (event path) a first-attempt failure whose every failed job lost its runner ("The hosted runner lost communication
@@ -132,14 +135,24 @@ def closed_while_red(now: str, issue: dict[str, Any], greens: list[dict[str, Any
     )
 
 
+def already_reported(text: str, conclusion: str, url: str) -> bool:
+    """True when the issue (body + comments) already carries this verdict of this run. A failure is carried by any
+    mention of its URL; a success only by a "Green again" line, because a rerun turns a listed failure green under the
+    same URL."""
+    run = re.escape(url) + r"(?!\d)"
+    if conclusion == "success":
+        return re.search(r"^Green again \([^)\n]*\) at `[^`\n]*`: " + run, text, re.MULTILINE) is not None
+    return re.search(run, text) is not None
+
+
 def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     """snapshot -> actions. s: wf, conclusion, event, sha, run_url, via ('event'|'reconcile'), failed, cancelled,
     issue (None | {number, text}), after_issue (the run finished after the issue was opened), reopen (None | the
     number of the issue that was closed while still red)."""
     wf, url, sha, ev = s["wf"], s["run_url"], s["sha"][:12], s["event"]
     issue = s.get("issue")
-    if issue and url in issue["text"]:
-        return []  # this run was already reported on the issue
+    if issue and already_reported(issue["text"], s["conclusion"], url):
+        return []  # this verdict was already reported on the issue (event path or reconcile)
     via = " (found by reconcile)" if s.get("via") == "reconcile" else ""
     if s["conclusion"] == "failure":
         note = legs_note(s.get("failed", []), s.get("cancelled", []))

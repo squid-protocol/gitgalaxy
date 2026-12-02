@@ -137,13 +137,18 @@ jobs:
           fi
           # On a PR: failing languages are re-run against engine main (a corpus that is behind is a notice). On main
           # (dispatch or nightly) there is no baseline: main is the baseline, so every corpus mismatch fails the run.
+          # #9981: an engine merge and its companion re-plant land minutes apart, so a run on main can check the corpus
+          # out between them. Off a PR, a failing audit therefore fetches corpus main and, only if it moved, runs once more.
           baseline=""
+          recheck="--recheck-moved-corpus"
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             baseline="--baseline-bin ${{ github.workspace }}/baseline-venv/bin/galaxyscope"
+            recheck=""
           fi
           python gitgalaxy/tests/tools/rosetta_audit.py \
             --corpus keyword-rosetta \
             $baseline \
+            $recheck \
             $allow
 
       # Baseline-gated: fails only on unreviewed rule-absent (n/a) cells beyond the corpus's
@@ -163,6 +168,11 @@ jobs:
             if ! python tools/na_check.py --ci; then
               echo "::warning::new n/a absences under rosetta:rebless-owed -- must be ledgered in the companion corpus PR (its own na_check gates the merge)"
             fi
-          else
+          elif ! python tools/na_check.py --ci; then
+            # #9981, same race as the audit step: off a PR, run once more only if corpus main has moved since.
+            if [ "${{ github.event_name }}" = "pull_request" ]; then exit 1; fi
+            git fetch --quiet origin main
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then exit 1; fi
+            git checkout --quiet --detach FETCH_HEAD
             python tools/na_check.py --ci
           fi

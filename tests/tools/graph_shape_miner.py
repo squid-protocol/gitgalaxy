@@ -9,7 +9,8 @@ carries the family the accuracy bucketers use (`call_graph_resolution.shape_fami
     python tests/tools/graph_shape_miner.py <dir> [<dir> ...] [--lang python] [--examples 2] [--uncovered]
 
 Needs tree-sitter-language-pack (a test extra). A new language is one extractor in `EXTRACTORS`.
-JavaScript and TypeScript share one; a TypeScript file with JSX is parsed with the tsx grammar.
+JavaScript and TypeScript share one; a TypeScript file with JSX is parsed with the tsx grammar. In Ruby a
+bare word is counted as a call only in statement position and when the file never binds the name.
 See tests/graph_shapes/README.md.
 """
 
@@ -389,10 +390,175 @@ def typescript_shapes(source: bytes) -> list[Shape]:
     return javascript_shapes(source, "typescript")
 
 
+# ------------------------------------------------------------------------------------------------ ruby
+
+# Operators, `a[0]`, `defined?` and `yield` are not keyed: by the calls_out contract they draw no edge.
+_RB_LOADS = frozenset({"require", "require_relative", "load", "autoload"})
+_RB_MIXINS = frozenset({"include", "extend", "prepend"})
+_RB_KEYWORDS = frozenset({"raise", "attr_accessor", "attr_reader", "attr_writer", "module_function"})
+_RB_DISPATCH = frozenset({"send", "public_send", "__send__", "method"})
+_RB_BLOCKS = {"method": "in-method", "if": "in-if", "if_modifier": "in-if", "rescue": "in-rescue", "begin": "in-rescue"}
+_RB_BLOCK_NODES = frozenset({"block", "do_block"})
+_RB_STATEMENT_PARENTS = frozenset({"program", "body_statement", "then", "else", "block_body", "do"})
+_RB_PARAMETERS = frozenset({"method_parameters", "block_parameters", "lambda_parameters"})
+_RB_RECEIVERS = {
+    "identifier": "local",
+    "instance_variable": "ivar",
+    "constant": "constant",
+    "scope_resolution": "scoped",
+    "self": "self",
+    "call": "chained",
+}
+
+
+def _rb_load(node: Any, name: str, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the file token) of `require`, `require_relative`, `load` or `autoload`."""
+    arguments = node.child_by_field_name("arguments")
+    given = arguments.named_children if arguments is not None else []
+    first = given[1 if name == "autoload" and len(given) > 1 else 0] if given else None
+    features = {_RB_BLOCKS[a.type] for a in ancestors if a.type in _RB_BLOCKS}
+    if any(a.type in _RB_BLOCK_NODES for a in ancestors):
+        features.add("in-block")
+    if arguments is not None and _text(arguments).startswith("("):
+        features.add("parenthesized")
+    if node.child_by_field_name("receiver") is not None:
+        features.add("kernel")
+    token = ""
+    if first is None or first.type != "string":
+        features.add("computed")
+    elif any(c.type == "interpolation" for c in first.children):
+        features.add("interpolated")
+    else:
+        token = _literal(first)
+        if token.startswith("../"):
+            features.add("parent")
+        elif token.startswith("./"):
+            features.add("relative")
+        else:
+            features.add("path" if "/" in token else "bare-name")
+        if token.endswith(".rb"):
+            features.add("suffix")
+    return _key("import", name.replace("_", "-"), features), token
+
+
+def _rb_context(ancestors: list[Any]) -> set[str]:
+    features = set()
+    if any(a.type in _RB_BLOCK_NODES for a in ancestors):
+        features.add("in-block")
+    if any(a.type == "interpolation" for a in ancestors):
+        features.add("in-interpolation")
+    return features
+
+
+def _rb_call(node: Any, ancestors: list[Any]) -> tuple[str, str]:
+    """(shape key, the called name) of a `call` node that is not a load."""
+    receiver = node.child_by_field_name("receiver")
+    method = node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    name = _text(method)
+    features = _rb_context(ancestors)
+    operator = _text(node.child_by_field_name("operator"))
+    if method is not None and method.type == "super":
+        head = "super"
+    elif receiver is None:
+        head = "name"
+    elif name == "new":
+        head = "new"
+    else:
+        head = _RB_RECEIVERS.get(receiver.type, "expression-attribute")
+    if method is None:
+        features.add("dot-call")
+    if operator == "&.":
+        features.add("safe-nav")
+    elif operator == "::":
+        features.add("double-colon")
+    if name.endswith("?"):
+        features.add("predicate")
+    elif name.endswith("!"):
+        features.add("bang")
+    if name in _RB_DISPATCH:
+        features.add("symbol-dispatch")
+    block = node.child_by_field_name("block")
+    if block is not None:
+        features.add("block")
+    if arguments is None:
+        if method is not None:
+            features.add("no-parens")
+    else:
+        if method is not None:
+            features.add("parenthesized" if _text(arguments).startswith("(") else "command")
+        kinds = {a.type for a in arguments.named_children}
+        if kinds & {"splat_argument", "hash_splat_argument"}:
+            features.add("spread")
+        if "block_argument" in kinds:
+            features.add("block-pass")
+    last = arguments or method
+    if last is not None and node.start_point[0] != last.end_point[0]:
+        features.add("multiline")
+    return _key("call", head, features), name
+
+
+def ruby_shapes(source: bytes) -> list[Shape]:
+    import tree_sitter_language_pack  # lazy: only mining needs it
+
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root = tree_sitter_language_pack.get_parser("ruby").parse(source).root_node
+    lines = source.decode("utf-8", "replace").split("\n")
+    nodes = list(_walk(root))
+    # a bare word is only maybe a call: not when the file binds the name as a variable or parameter
+    bound = set()
+    for node, _ in nodes:
+        if node.type in ("assignment", "operator_assignment"):
+            bound.update(_text(n) for n, _ in _walk(node.child_by_field_name("left")) if n.type == "identifier")
+        elif node.type in _RB_PARAMETERS:
+            bound.update(_text(n) for n, _ in _walk(node) if n.type == "identifier")
+    found: list[Shape] = []
+
+    def call(key: str, name: str, at: Any) -> None:
+        row = at.start_point[0]
+        found.append(Shape(key, shape_family(lines[row], name), row + 1))
+
+    for node, ancestors in nodes:
+        line = node.start_point[0] + 1
+        parent = ancestors[-1] if ancestors else None
+        written = parent is not None and parent.type in ("assignment", "operator_assignment")
+        written = written and parent.child_by_field_name("left") == node
+        if node.type == "call":
+            receiver = node.child_by_field_name("receiver")
+            name = _text(node.child_by_field_name("method"))
+            arguments = node.child_by_field_name("arguments")
+            given = arguments.named_children if arguments is not None else []
+            if written and receiver is not None:
+                call(_key("call", "writer", _rb_context(ancestors)), name + "=", node)
+            elif name in _RB_LOADS and (receiver is None or _text(receiver) == "Kernel"):
+                key, token = _rb_load(node, name, ancestors)
+                found.append(Shape(key, import_shape(token), line))
+            elif (
+                name in _RB_MIXINS and receiver is None and given and given[0].type in ("constant", "scope_resolution")
+            ):
+                features = {"scoped"} if given[0].type == "scope_resolution" else set()
+                found.append(Shape(_key("import", name, features), import_shape(_text(given[0])), line))
+            elif name not in _RB_KEYWORDS:
+                call(*_rb_call(node, ancestors), node.child_by_field_name("method") or node)
+        elif node.type == "super" and not (parent is not None and parent.type == "call"):
+            call(_key("call", "super", _rb_context(ancestors)), "super", node)
+        elif node.type == "identifier" and parent is not None and parent.type != "call":
+            name = _text(node)
+            if name.endswith(("?", "!")):
+                features = {"no-parens", "predicate" if name.endswith("?") else "bang"}
+                call(_key("call", "name", features | _rb_context(ancestors)), name, node)
+            elif parent.type in _RB_STATEMENT_PARENTS and name not in bound and name not in _RB_KEYWORDS:
+                call(_key("call", "bare", _rb_context(ancestors)), name, node)
+    return found
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
     "typescript": ((".ts", ".tsx", ".mts", ".cts"), typescript_shapes),
+    "ruby": ((".rb", ".rake", ".gemspec", ".ru"), ruby_shapes),
 }
 
 

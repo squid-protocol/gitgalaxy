@@ -1611,7 +1611,7 @@
       "embedded_python/meow_turtle/mpu6050.py": 7.35,
       "embedded_python/meow_turtle/ota.py": 8.375,
       "embedded_python/meow_turtle/pio_programs.py": 6.563,
-      "embedded_python/meow_turtle/sensors.py": 7.599,
+      "embedded_python/meow_turtle/sensors.py": 7.604,
       "embedded_python/meow_turtle/tester.py": 9.078,
       "embedded_python/meow_turtle/tsl2591.py": 6.983,
       "embedded_python/meow_turtle/vibration_driver.py": 9.176

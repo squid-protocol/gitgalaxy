@@ -43,6 +43,8 @@ confident link reaches (`family_fn`). A family is how the call is written (`bare
 `wrong-overload`, `caller-not-extracted`, `not-extracted` (Level 1's miss), `callee-not-written` (no line spells the
 call). The site is the reference's own call line where it reports one, else the caller's first call of that name.
 `callgraph_triage.py <lang> --split` goes one level deeper into a single bucket.
+PHP's committed row has no families yet (its gate is local only), so its family gate is skipped until a `--regenerate`
+on a machine with PHP.
 
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.

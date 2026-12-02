@@ -1,6 +1,7 @@
 """call_graph_resolution.py --ci: the Level 2 gate reads a DROP in a gated python
 metric beyond the tolerance as a regression, and never a rise."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -942,3 +943,35 @@ def test_gated_metrics_carry_the_families():
     scored = {**_scored(99.0, 50.0), "families": {"fn:chained-call": 2}, "family_fp": 0, "family_fn": 2}
     m = cgr.gated_metrics(scored)
     assert (m["families"], m["family_fp"], m["family_fn"]) == ({"fn:chained-call": 2}, 0, 2)
+
+
+# PHP's gate is local only (no scip-php in the audit workflow), so its row has no families until someone with PHP
+# regenerates it. This set only shrinks: a filled row listed here fails below.
+UNBUCKETED_BASELINES = {"php"}
+
+
+def _bucket_errors(row):
+    if "families" not in row:
+        return ["no families"]
+    return [
+        f"{side}: families sum to {total}, row says {row.get(f'family_{side}')}"
+        for side in ("fp", "fn")
+        if (total := sum(n for k, n in row["families"].items() if k.startswith(f"{side}:"))) != row.get(f"family_{side}")
+    ]
+
+
+@pytest.mark.parametrize("lang", sorted(cgr.BASELINES))
+def test_every_committed_baseline_row_and_lane_carries_families(lang):
+    baseline = json.loads(cgr.BASELINES[lang].read_text(encoding="utf-8"))
+    if lang in UNBUCKETED_BASELINES:
+        assert "families" not in baseline, f"{lang} is bucketed now: take it out of UNBUCKETED_BASELINES"
+        return
+    rows = [baseline, *(baseline[lane] for lane in cgr.lanes(lang))]
+    assert [_bucket_errors(row) for row in rows] == [[]] * len(rows)
+
+
+def test_the_baseline_family_check_can_fail():
+    assert _bucket_errors({}) == ["no families"]
+    assert _bucket_errors({"families": {"fn:chained-call": 2}, "family_fp": 0, "family_fn": 3}) == [
+        "fn: families sum to 2, row says 3"
+    ]

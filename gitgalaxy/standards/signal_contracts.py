@@ -620,7 +620,7 @@ _ROWS = [
         "cleanup",
         "resources",
         "site",
-        "A SITE THAT EXPLICITLY DESTROYS STATE OR RELEASES A HELD RESOURCE -- a deallocation or finalization call, a handle or connection close, removal of an entry from a live container or of external state the program owns, or the opener of a guaranteed-teardown region -- in call or statement form.",
+        "A SITE THAT EXPLICITLY DESTROYS STATE OR RELEASES A HELD RESOURCE -- a deallocation or finalization call, a handle or connection close, removal of external state the program owns, or the opener of a guaranteed-teardown region -- in call or statement form.",
         status="stated",
         doc="docs/cleanup_rule_contract.md",
         issue=2888,

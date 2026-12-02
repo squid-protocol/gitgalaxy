@@ -36,8 +36,8 @@ func drop(p string) error {
         ),
         (
             "cu3",
-            "P3_delete_map_entry",
-            1,
+            "F3_delete_is_state_mutation",
+            0,
             r"""
 func forget(m map[string]int, k string) {
     delete(m, k)
@@ -218,7 +218,7 @@ func copyFile(src, dst string) error {
         (
             "cu18",
             "M_mixed",
-            2,
+            1,
             r"""
 func (c *Cache) Evict(k string) {
     c.mu.Lock()
@@ -574,7 +574,7 @@ func view(p *int32) *uint32 {
         (
             "ec7",
             "P7_unsafe_pointer",
-            1,
+            2,
             r"""
 func addr(x *int) uintptr {
     return uintptr(unsafe.Pointer(x))
@@ -780,7 +780,7 @@ type Stack[T any] struct {
         (
             "ge3",
             "P3_instantiation",
-            1,
+            2,
             r"""
 func build() *Stack[int] {
     return NewStack[int]()
@@ -1002,7 +1002,7 @@ type Set[T comparable] map[T]struct{}
         (
             "rf1",
             "P1_typeof",
-            1,
+            2,
             r"""
 func name(x interface{}) string {
     return reflect.TypeOf(x).String()
@@ -2327,89 +2327,10 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {
     "test": [("tt_fuzz_decl", "P_fuzz_declaration", 1, "\nfunc FuzzParseRoundTrip(f *testing.F) {\n    _ = f\n}\n")],
 }
 XFAIL: dict[tuple[str, str], str] = {
-    ("cleanup", "cu2"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
-    (
-        "cleanup",
-        "cu3",
-    ): "owner-question: delete(m, k) is cleanup's by the contract text (removal of an entry from a live container) but state_mutation's container-mutator token by #2888 C5; which family owns it?",
-    ("cleanup", "cu6"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
-    ("cleanup", "cu9"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
-    ("cleanup", "cu17"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
-    (
-        "cleanup",
-        "cu18",
-    ): "owner-question: delete(m, k) is cleanup's by the contract text (removal of an entry from a live container) but state_mutation's container-mutator token by #2888 C5; which family owns it?",
-    (
-        "cleanup",
-        "cu_close_in_defer_closure",
-    ): "owner-question: does a Close inside a deferred closure count 2 (the defer opener plus the Close call) or 1 (one site)?",
-    ("concurrency", "co1"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    ("concurrency", "co2"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    ("concurrency", "co3"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    (
-        "concurrency",
-        "co4",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9922 (type name errgroup.Group, see also https://github.com/squid-protocol/gitgalaxy/issues/9816)",
-    ("concurrency", "co5"): "https://github.com/squid-protocol/gitgalaxy/issues/9921",
-    ("concurrency", "co12"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    ("concurrency", "co16"): "https://github.com/squid-protocol/gitgalaxy/issues/9921",
-    (
-        "concurrency",
-        "co17",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9921 and https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    (
-        "concurrency",
-        "co18",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9921 and https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    ("concurrency", "co_go_generic_call"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
-    ("explicit_casts", "ec6"): "https://github.com/squid-protocol/gitgalaxy/issues/9923",
-    ("explicit_casts", "ec7"): "bad-case: uintptr(unsafe.Pointer(x)) holds two conversions, expected count should be 2",
-    (
-        "explicit_casts",
-        "ec_named_type",
-    ): "owner-question: Celsius(f) is syntactically a call; is a conversion to a user-defined type expected without type resolution?",
-    (
-        "generics",
-        "ge3",
-    ): "bad-case: the return type *Stack[int] is a second instantiation site, expected count should be 2",
-    (
-        "reflection_metaprogramming",
-        "rf1",
-    ): "bad-case: .String() on the reflect.Type is a second reflection call, expected count should be 2",
-    (
-        "reflection_metaprogramming",
-        "rf6",
-    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9810 (closed; reflect is outside the fixed alias-package list)",
-    ("state_mutation", "sm15"): "https://github.com/squid-protocol/gitgalaxy/issues/9924",
-    ("state_mutation", "sm_if_init_assign"): "https://github.com/squid-protocol/gitgalaxy/issues/9925",
     (
         "sync_locks",
-        "sl1",
-    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
-    (
-        "sync_locks",
-        "sl2",
-    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
-    (
-        "sync_locks",
-        "sl3",
-    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
-    (
-        "sync_locks",
-        "sl6",
-    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
-    (
-        "sync_locks",
-        "sl19",
-    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
-    ("sync_locks", "sl_atomic_type_methods"): "https://github.com/squid-protocol/gitgalaxy/issues/9929",
-    ("telemetry", "tl3"): "https://github.com/squid-protocol/gitgalaxy/issues/9926",
-    ("test", "tt2"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
-    ("test", "tt5"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
-    ("test", "tt7"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
-    ("test", "tt16"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
-    ("test", "tt18"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
-    ("test", "tt12"): "https://github.com/squid-protocol/gitgalaxy/issues/9928",
+        "sl_atomic_type_methods",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9929 (open part: this snippet shows only the method; the struct that declares `hits atomic.Int64` is outside it, and a receiver's type is read from a declaration in the same file: `hits atomic.Int64` + `c.hits.Add(1)` in one file reads 2, tests/extraction/languages/test_go_holdout_fixes_9916.py)",
 }
 
 

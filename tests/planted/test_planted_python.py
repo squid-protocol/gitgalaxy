@@ -34,7 +34,6 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("bitwise_ops", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("regex_execution", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",

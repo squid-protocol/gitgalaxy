@@ -592,8 +592,14 @@ DEFINITION: dict[str, Any] = {
             # template or a URL query is text, not an operator); `| None` stays excluded. An operator after
             # a string on the same line is missed: the documented cost of having no per-family string
             # shield (#2535).
-            r"(?m:^(?![ \t]*(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[ \t]*\||[^\n]*->"
-            r"|[\w.\[\], \t|]*\|(?!=)[\w.\[\], \t|]*(?:,|=(?!=))))[^\"'\n]*?)"
+            # #9585: a type union is a chain of type terms. A `|` continuation whose operand is a number, a
+            # group, a display, a unary operator or a call is a value, and so is a line holding two terms
+            # separated only by blank space (`return a`, `if x else b`) or a number outside a subscript.
+            r"(?m:^(?![ \t]*(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[^\n]*->"
+            r"|[ \t]*\|(?![ \t]*(?:[\d({\[~+\-]|[\w.]+[ \t]*\())"
+            # up to the first `|` (a later one adds nothing, and trying each is quadratic), then on to `,` / `=`
+            r"|(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t])*\|(?!=)"
+            r"(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t|])*(?:,|=(?!=))))[^\"'\n]*?)"
             r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
         ),
         # 44. sync_locks (Resource Management & Stability)

@@ -241,6 +241,12 @@ def shape_family(line: str, callee: str) -> str:
     return _SHAPE_FAMILY[shape]
 
 
+def _php_new(name: str) -> str:
+    """PHP's construction of `name` as the source writes it: `new Name;` needs no parentheses, and the class may
+    be namespace-qualified (`new \\App\\Name(`). `new Name::$cls` names no class here."""
+    return rf"(?<![\w$])new\s+\\?(?:\w+\\)*{re.escape(name)}(?![\w$\\])(?!\s*::)"
+
+
 def _bare(name: str) -> str:
     """A reference callee as the engine spells it: no `Cls::` prefix, no template arguments
     (libclang names an out-of-class definition `Foo::bar`; the engine's call names are bare)."""
@@ -263,7 +269,8 @@ class _Source:
 
     def find_call(self, path: str, start: int, end: int, name: str) -> int | None:
         """The first line in [start, end] that calls `name`."""
-        pat = re.compile(rf"(?<![\w$]){re.escape(name)}\s*[(<]")
+        written = rf"(?<![\w$]){re.escape(name)}\s*[(<]"
+        pat = re.compile(f"{written}|{_php_new(name)}" if path.endswith(".php") else written)
         for ln in range(start, end + 1):
             if pat.search(self.line(path, ln)):
                 return ln
@@ -277,7 +284,12 @@ def _site_family(src: _Source, path: str, span: tuple[int, int], caller: str, ca
     if callee == caller and end > start:
         start += 1
     line = src.find_call(path, start, end, callee)
-    return "callee-not-written" if line is None else shape_family(src.line(path, line), callee)
+    if line is None:
+        return "callee-not-written"
+    text = src.line(path, line)
+    if path.endswith(".php") and re.search(_php_new(callee), text):
+        return "constructor-call"
+    return shape_family(text, callee)
 
 
 def _spans(db: Path) -> dict[tuple[str, str, int], tuple[int, int]]:

@@ -43,8 +43,8 @@ confident link reaches (`family_fn`). A family is how the call is written (`bare
 `wrong-overload`, `caller-not-extracted`, `not-extracted` (Level 1's miss), `callee-not-written` (no line spells the
 call). The site is the reference's own call line where it reports one, else the caller's first call of that name.
 `callgraph_triage.py <lang> --split` goes one level deeper into a single bucket.
-PHP's committed row has no families yet (its gate is local only), so its family gate is skipped until a `--regenerate`
-on a machine with PHP.
+PHP's `new Name;` and `new \Ns\Name(` are `constructor-call`. PHP's gate is local only (no scip-php in the audit
+workflow), so a `--ci` run there needs `php` 8.4 and `composer` on PATH (the `php` and `composer:2` container images do).
 
 **Level-1 coverage limits (#3641 step 2).** F# counts the head of an application and the applied side of `|>` /
 `<|`, including a union case applied to a value (`Some x`); its low recall is the engine's C-style rule not reading

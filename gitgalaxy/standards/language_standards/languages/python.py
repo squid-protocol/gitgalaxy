@@ -650,7 +650,12 @@ DEFINITION: dict[str, Any] = {
         # #4136: the code stream keeps string literals, so `"gecko@003"` and an
         # `"a@example.com"` fixture read as matmul. Drop matches that touch a
         # string or comment (detector.py's `_apply_scope_filter`).
-        "_scope_filters": {"vectorized_math": "outside_literals"},
+        # #9585: `bitwise_ops` matches once per accepted line; `python_bitwise_per_operator` then adds that line's further
+        # operators. Only the line-start match can see that a line is a type annotation, so the regex cannot do both.
+        "_scope_filters": {
+            "vectorized_math": "outside_literals",
+            "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+        },
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Python Specifics) ---
         # auth_middleware (#3004): django/flask's gate decorators, the permission
         # query on a user object, and the credential-verification and session

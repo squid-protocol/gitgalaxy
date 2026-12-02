@@ -45,8 +45,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "branch",
         "p8",
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
-    ("closures", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
     (
         "args",

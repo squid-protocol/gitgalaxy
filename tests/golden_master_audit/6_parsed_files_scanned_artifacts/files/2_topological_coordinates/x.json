@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": -8127.88
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 387.88,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 157.87,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 78.24,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 377.62,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": -386.35,
@@ -1848,7 +1848,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": -643.25,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": -404.54,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 670.8,
-      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": 100.63
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": 330.84
     },
     "groovy/gradle_dsl_snippets": {
       "groovy/gradle_dsl_snippets/antlr_useAntlrPlugin_groovy_build.gradle": -4871.65,
@@ -2332,11 +2332,11 @@
       "html/revealjs_decks/math.html": -5380.64
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -11507.37,
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -11723.74,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -11301.3,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -11946.68,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -11512.91,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": -11709.34
+      "html/threejs_shader_examples/webgl_custom_attributes.html": -11492.97
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 11239.82,
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 11823.39,
       "javascript/jquery/ajax.js": 12116.15,
-      "javascript/jquery/buildFragment.js": 12566.95,
+      "javascript/jquery/buildFragment.js": 12567.53,
       "javascript/jquery/core.js": 11609.16,
       "javascript/jquery/css.js": 12141.54,
       "javascript/jquery/deferred.js": 12452.49,

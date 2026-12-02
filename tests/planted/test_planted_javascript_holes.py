@@ -35,29 +35,7 @@ LANGUAGE = "javascript"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {
-    ("safety", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9859",
-    (
-        "safety",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9846; https://github.com/squid-protocol/gitgalaxy/issues/9847; https://github.com/squid-protocol/gitgalaxy/issues/9859",
-    (
-        "events",
-        "f5",
-    ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
-    (
-        "events",
-        "m3",
-    ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
-    (
-        "safety",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9859",
-    (
-        "events",
-        "m1",
-    ): "owner-question: does a listener registration (.on / .off) also count as events ('a signal connect')? the engine counts it",
-}
+XFAIL: dict[tuple[str, str], str] = {}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # state_mutation: a statement that writes a new value into state that already exists (re-assignment plain/compound/++,
@@ -2352,9 +2330,6 @@ ADDED.setdefault("safety_bypasses", []).append(
         }
         """,
     )
-)
-XFAIL[("safety_bypasses", "a1")] = (
-    "owner-question: is loose equality (== / !=) a safety bypass? the contract does not list it; the engine counts it"
 )
 
 

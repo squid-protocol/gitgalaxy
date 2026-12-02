@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": -0.309,
+      "javascript/jquery/ajax.js": 0.152,
       "javascript/jquery/buildFragment.js": -0.97,
-      "javascript/jquery/core.js": -0.235,
-      "javascript/jquery/css.js": 0.826,
-      "javascript/jquery/deferred.js": -0.459,
-      "javascript/jquery/event.js": -0.545,
+      "javascript/jquery/core.js": -0.351,
+      "javascript/jquery/css.js": 0.281,
+      "javascript/jquery/deferred.js": -0.541,
+      "javascript/jquery/event.js": -0.559,
       "javascript/jquery/tokenize.js": -1.06
     },
     "javascript/node_tls_security_tests": {
@@ -2407,23 +2407,23 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 1.451,
-      "javascript/react/ReactFiberBeginWork.js": 0.366,
-      "javascript/react/ReactFiberWorkLoop.js": -0.12,
-      "javascript/react/ReactFlightServer.js": -0.402,
-      "javascript/react/ReactSymbols.js": 1.85,
-      "javascript/react/build.js": -0.357
+      "javascript/react/ReactFiberBeginWork.js": -0.14,
+      "javascript/react/ReactFiberWorkLoop.js": 0.066,
+      "javascript/react/ReactFlightServer.js": -0.672,
+      "javascript/react/ReactSymbols.js": -0.935,
+      "javascript/react/build.js": -0.207
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 2.981
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 0.179,
-      "javascript/threejs/Editor.js": 1.3,
-      "javascript/threejs/GLTFLoader.js": -0.349,
-      "javascript/threejs/Matrix4.js": 1.101,
+      "javascript/threejs/BufferGeometry.js": 0.459,
+      "javascript/threejs/Editor.js": 1.047,
+      "javascript/threejs/GLTFLoader.js": -0.157,
+      "javascript/threejs/Matrix4.js": 1.067,
       "javascript/threejs/Nodes.js": 0.823,
-      "javascript/threejs/WebGLProgram.js": -0.332,
-      "javascript/threejs/WebGLRenderer.js": 0.262
+      "javascript/threejs/WebGLProgram.js": 0.299,
+      "javascript/threejs/WebGLRenderer.js": 0.5
     },
     "jcl": {
       "jcl/SOURCES.md": 0.0

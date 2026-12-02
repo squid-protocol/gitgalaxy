@@ -203,5 +203,6 @@ written.** Corollaries every audited contract has needed so far:
 | `_named_token_capture` | capture group(s) = the exact imported symbol names (AI/ML pack) |
 | `_scope_filters` | {rule: filter_name} -- a structural filter detector.py applies after the regex (CRITICAL ENGINE RULE 17) |
 | `_transfers_out` | regex whose one group names the target of an unconditional transfer of control (COBOL GO TO) -- recorded per function as transfers_to beside calls_out_to, never in it (calls_out contract C4, #3362) |
+| `_unit_header_hits` | {rule: regex} -- the pattern of a unit's OWN header that the rule also matches (javascript `name = function () {}` / `name: function () {}` for closures, #9835); when a unit's text opens with it, detector.py drops that one hit from the unit's own hit_vector count only (the file-level count and an enclosing unit's count keep it) |
 | `_visibility_export` | per-function export-statement form, for the api orphan census (#2727/#2729) |
 | `_visibility_export_list` | capture group(s) = a region holding MANY exported names, same census (#2823) |

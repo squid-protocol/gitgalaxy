@@ -263,3 +263,19 @@ def test_an_index_register_suffix_is_not_part_of_an_interpretive_target():
     calls, transfers = agc_syntax.scan_control_flow("\t\tCALL\n\t\t\tS40.2,3\n\t\tGOTO\n\t\t\tJUMPTAB,1\n")
     assert calls == ["S40.2,3"]
     assert transfers == ["JUMPTAB"]
+
+
+def test_labels_named_by_an_indexed_jump_table_are_entries():
+    # Luminary INTERPRETER: `INDEX CYR` / `TCF INDJUMP`, then the opcode table of TCF words
+    texts = [
+        "DISPATCH\tINDEX\tCYR\n\t\tTCF\tINDJUMP\nINDJUMP\t\tTCF\tLOAD\n\t\tTCF\tVLOAD\n\t\tTCF\tSTORE\n"
+        "\t\tOCT\t00000\nLOAD\t\tCA\tZERO\nVLOAD\t\tCA\tONE\nSTORE\t\tCA\tTWO\nNEVER\t\tTCF\tLOAD\n",
+        # a plain `TCF X` / `TC Y` pair that no indexed jump enters is not a table
+        "PLAIN\t\tTCF\tAWAY\n\t\tTC\tELSEWHERE\nAWAY\t\tCA\tZERO\n",
+    ]
+    entries = agc_syntax.program_entries(texts)
+    assert {"LOAD", "VLOAD", "STORE"} <= entries
+    # the interpreter's own form: the INDEX turns a raw `7 INDJUMP -1` word into `TCF INDJUMP + op` (:132-133)
+    raw = ["ITR15\t\tINDEX\tCYR\n\t\t7\tINDJUMP -1\nINDJUMP\t\tTCF\tVLOAD\n\t\tTCF\tTAD\nVLOAD\t\tCA\tZERO\n"]
+    assert {"VLOAD", "TAD"} <= agc_syntax.program_entries(raw)
+    assert "AWAY" not in entries and "NEVER" not in entries

@@ -319,8 +319,15 @@ def program_entries(texts) -> frozenset[str]:
     Calls and dispatch-helper targets (`scan_control_flow`), every address-constant operand, and every jump whose
     target is not a label of the jumping file (a jump into another file enters it: the interrupt lead-ins'
     `TCF T4RUPTA`). An alias (`CKMDMORE = UPERROR`) passes entry-ness to the name it stands for.
+
+    Jump tables (owner ruling 2026-12-02): a table is a labelled run of `TC`/`TCF` words that code enters by an
+    indexed jump (`INDEX X` then `TCF TABLE`); every label the table names is an entry. The interpreter's opcode
+    handlers (`INDJUMP`, `MISCJUMP`), the extended-verb fan (`LST2FAN`) and the landing-guidance phase tables
+    (`WHATGUID`) are reached no other way.
     """
     names: set[str] = set()
+    code_lines: list[list[tuple[str | None, list[str]]]] = []
+    indexed: set[str] = set()
     aliases: dict[str, str] = {}
     declared: set[str] = set()
     every_label: set[str] = set()
@@ -328,6 +335,8 @@ def program_entries(texts) -> frozenset[str]:
         calls, transfers = scan_control_flow(text)
         names.update(calls)
         defined: set[str] = set()
+        lines: list[tuple[str | None, list[str]]] = []
+        previous = ""
         for line in text.splitlines():
             header = _HEADER_NAME.match(line)
             if header:
@@ -335,6 +344,15 @@ def program_entries(texts) -> frozenset[str]:
             label, tokens = _fields(line)
             if label is not None and not _NUMBER.match(label):
                 defined.add(label)
+            if tokens:
+                lines.append((label, tokens))
+                op = _base(tokens[0])
+                # `INDEX X` then the jump: `TCF TABLE`, or the interpreter's raw word `7 INDJUMP -1` (the INDEX
+                # adds the op code to the word, making it `TCF INDJUMP + op`)
+                jump = op in _JUMP_WORDS or _RAW_OPCODE_WORD.match(tokens[0]) is not None
+                if previous == "INDEX" and jump and len(tokens) > 1 and is_name(tokens[1]):
+                    indexed.add(tokens[1])
+                previous = op
             if not tokens or len(tokens) < 2:
                 continue
             op = _base(tokens[0])
@@ -344,6 +362,9 @@ def program_entries(texts) -> frozenset[str]:
                 aliases[label] = tokens[1]
         names.update(t for t in transfers if t not in defined)
         every_label |= defined
+        code_lines.append(lines)
+    for lines in code_lines:
+        names.update(_table_targets(lines, indexed))
     names |= declared & every_label
     for _ in range(4):  # alias chains are short; bounded
         grown = {target for alias, target in aliases.items() if alias in names} - names
@@ -351,3 +372,24 @@ def program_entries(texts) -> frozenset[str]:
             break
         names |= grown
     return frozenset(names)
+
+
+_JUMP_WORDS = frozenset({"TC", "TCF"})
+_RAW_OPCODE_WORD = re.compile(r"^[0-7]$")
+
+
+def _table_targets(lines: list[tuple[str | None, list[str]]], indexed: set[str]) -> set[str]:
+    """The labels named by the jump tables in one file's code lines: runs of two or more `TC`/`TCF X` words that
+    start at a label some indexed jump enters."""
+    targets: set[str] = set()
+    for i, (label, _tokens) in enumerate(lines):
+        if label not in indexed:
+            continue
+        run: list[str] = []
+        for _label, tokens in lines[i:]:
+            if _base(tokens[0]) not in _JUMP_WORDS or len(tokens) < 2 or not is_name(tokens[1]):
+                break
+            run.append(tokens[1])
+        if len(run) >= 2:
+            targets.update(run)
+    return targets

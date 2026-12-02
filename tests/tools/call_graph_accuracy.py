@@ -716,9 +716,7 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 if lang == "groovy":
                     stack.extend((child, owners) for child in reversed(node.named_children[1:]))
                     continue
-        elif (
-            _is_call_node(node, lang) or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)
-        ) and owners:
+        elif (_is_call_node(node, lang) or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)) and owners:
             if lang == "fortran" and node.type != "subroutine_call":
                 pass
             else:

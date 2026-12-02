@@ -1,5 +1,5 @@
 {
- "commit": "f14b129d0",
+ "commit": "d828c2f29",
  "components": {
   "capabilities": {
    "groups": [
@@ -1089,7 +1089,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-02T12:33:48Z",
+  "as_of": "2026-12-02T12:38:52Z",
   "core": {
    "closed": 268,
    "open": 14,
@@ -1127,9 +1127,9 @@
    "total": 63
   },
   "infra": {
-   "closed": 292,
-   "open": 55,
-   "total": 347
+   "closed": 355,
+   "open": 60,
+   "total": 415
   },
   "measured": true,
   "milestones": [
@@ -1365,11 +1365,11 @@
     "total": 20
    },
    {
-    "closed": 68,
+    "closed": 72,
     "number": 36,
     "open": 5,
     "title": "Pit Crew \ud83d\udd27 \u2014 CI, Shepherd & the Churn Factory",
-    "total": 73
+    "total": 77
    },
    {
     "closed": 23,
@@ -1393,11 +1393,11 @@
     "total": 5
    },
    {
-    "closed": 107,
+    "closed": 167,
     "number": 40,
-    "open": 45,
+    "open": 49,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 152
+    "total": 216
    },
    {
     "closed": 0,

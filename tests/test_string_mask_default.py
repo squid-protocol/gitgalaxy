@@ -234,7 +234,7 @@ def test_the_same_construct_in_code_still_counts(lang, family, src, want):
 _NEXT_TO_A_STRING = [
     ("python", "io", 'f = open("f")\n'),
     ("python", "state_mutation", 'd["k"] = 1\n'),
-    ("javascript", "io", 'const p = require("path");\n'),
+    ("javascript", "io", 'const r = fetch("/x");\n'),
     ("javascript", "api", 'app.get("/x", h);\n'),
     ("javascript", "cryptography", 'const c = require("crypto");\n'),
     ("typescript", "llm_api", 'import OpenAI from "openai";\n'),

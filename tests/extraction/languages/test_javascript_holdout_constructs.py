@@ -130,3 +130,34 @@ ROWS = [
 @pytest.mark.parametrize(("family", "code", "expected"), ROWS, ids=[f"{r[0]}-{i}" for i, r in enumerate(ROWS)])
 def test_construct(family, code, expected):
     assert run_snippet("javascript", family, code + "\n") == expected, code
+
+
+def _unit_closures(code: str) -> dict[str, int]:
+    from tests.tools import family_planted_runner as runner
+
+    run_snippet("javascript", "closures", code)  # builds the shared extractor and Prism
+    streams = runner._PRISM.split_streams(code, "javascript")
+    res = runner._EXTRACTORS["javascript"].splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=code
+    )
+    return {f["name"]: f.get("hit_vector", {}).get("closures", 0) for f in res["functions"]}
+
+
+def test_unit_header_is_not_its_own_closure_9835():
+    """`name: function () {}` / `name = function* () {}` is the unit ITSELF: the file counts it, the unit's own count does not."""
+    code = (
+        "const api = {\n"
+        "  ajaxSetup: function (a) { return a; },\n"
+        "  other: function (b) { return [1].map(function (x) { return x; }); },\n"
+        "};\n"
+        "function setup() {\n"
+        "  const gen = function* () { yield 1; };\n"
+        "  return { run: () => 1 };\n"
+        "}\n"
+    )
+    units = _unit_closures(code)
+    assert units["ajaxSetup"] == 0
+    assert units["other"] == 1  # the callback inside it
+    assert units["gen"] == 0
+    assert units["setup"] == 2  # `function*` and the arrow are defined inside it
+    assert run_snippet("javascript", "closures", code) == 5

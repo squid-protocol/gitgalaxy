@@ -13517,17 +13517,12 @@ class StructuralExtractor:
                 for ex_a, ex_b in exclude_spans or ():
                     count -= bisect.bisect_left(indices, ex_b) - bisect.bisect_left(indices, ex_a)
                 # #9835: a rule may name the unit's OWN header as a hit that is not the unit's (a `name = function () {}` /
-                # `name: function () {}` unit is that function itself, not a callable defined inside it). The hit at
-                # the header's keyword is dropped from this unit's count, and only from it: the file-level count and
-                # an enclosing unit's count keep it.
+                # `name: function () {}` unit is that function itself, not a callable defined inside it). When the unit's
+                # text opens with that header, its hit (the first in the unit's span) is dropped from THIS unit's count only:
+                # the file-level count and an enclosing unit's count keep it.
                 own_header = (rules.get("_unit_header_hits") or {}).get(key)
-                if own_header is not None and count > 0 and block:
-                    hm = own_header.match(block)
-                    if hm is not None:
-                        h_pos = start_idx + hm.end()
-                        i = bisect.bisect_left(indices, h_pos)
-                        if i < len(indices) and indices[i] == h_pos and start_idx <= h_pos < end_idx:
-                            count -= 1
+                if own_header is not None and count > 0 and block and own_header.match(block) is not None:
+                    count -= 1
                 if count > 0:
                     hit_vector[key] = count
 

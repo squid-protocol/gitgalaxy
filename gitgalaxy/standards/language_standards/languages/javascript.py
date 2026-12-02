@@ -721,13 +721,13 @@ DEFINITION: dict[str, Any] = {
         # `\s*\(`, so the rule is provably line-local); eligibility is re-proven at
         # cache build, a later edit that breaks it demotes the rule, never miscounts.
         "_line_gates": ("state_mutation",),
-        # #9835: the unit's own `name = function` / `name: function` header (see `closures`): the match ends where the
-        # header's `function` keyword begins, the position of the hit the unit does not count.
+        # #9835: the unit's own `name = function` / `name: function` header (see `closures`): the unit's text opens with an
+        # anonymous function expression (the `closures` hit the unit does not count).
         "_unit_header_hits": {
             "closures": re.compile(
                 r"[ \t\n]*(?:async[ \t]+)?(?:\[[^\]\n]+\]|[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
                 r"(?:\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*)*(?:\[[^\]\n]+\])?)"
-                r"[ \t\n]*[=:][ \t\n]*(?:async[ \t\n]+)?(?=function\b)"
+                r"[ \t\n]*[=:][ \t\n]*(?:async[ \t\n]+)?(?=function\s*\*?\s*\()"
             )
         },
     },

@@ -498,15 +498,15 @@
   "r": {
     "engine_edges": 0,
     "families": {
-      "fn:capture-missed/no-token": 10,
-      "fn:truth-names-several-files/no-token": 14
+      "fn:capture-missed/no-token": 7,
+      "fn:truth-names-several-files/no-token": 13
     },
     "files": 265,
-    "fn": 24,
+    "fn": 20,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "imports": 24,
+    "imports": 20,
     "precision_pct": null,
     "recall_pct": 0.0,
     "repos": "r-lib/testthat"
@@ -645,21 +645,17 @@
       "fn:capture-missed/no-token": 26,
       "fn:truth-names-several-files/bare-name": 23,
       "fn:truth-names-several-files/no-token": 8,
-      "fn:truth-names-several-files/scoped-name": 27,
-      "fp:target-not-imported/bare-name": 3,
-      "fp:target-not-imported/no-token": 22,
-      "fp:target-not-imported/scoped-name": 1,
-      "fp:truth-sees-no-import-in-file/scoped-name": 1
+      "fn:truth-names-several-files/scoped-name": 27
     },
     "files": 789,
     "fn": 84,
-    "fp": 27,
+    "fp": 0,
     "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.597,
-    "imports": 836,
-    "precision_pct": 96.4,
-    "recall_pct": 90.0,
+    "hub_spearman": 0.611,
+    "imports": 863,
+    "precision_pct": 100.0,
+    "recall_pct": 90.3,
     "repos": "tcltk/tcllib"
   },
   "typescript": {

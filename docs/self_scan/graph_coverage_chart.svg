@@ -34,7 +34,7 @@
 <rect class="stripe" x="16" y="106" width="1212" height="34"/>
 <text class="lang" x="22" y="127.0">ada</text>
 <text class="none" x="120" y="126.0">not measured</text>
-<g><title>ada callee names: precision 90.7% of 3,080, recall 90.9% of 3,034 (raw 89.5% / 90.9%; 18 shapes without a verdict)</title>
+<g><title>ada callee names: precision 90.7% of 3,080, recall 90.9% of 3,034 (raw 89.5% / 90.9%; 16 shapes without a verdict)</title>
 <text class="pr" x="426" y="120.5">Precision</text>
 <rect class="track" x="472" y="113" width="110" height="8" rx="2"/>
 <rect x="472" y="113" width="99.8" height="8" rx="2" fill="#4a3aa7"/>
@@ -50,7 +50,7 @@
 <text class="none" x="1038" y="126.0">not measured</text>
 <text class="lang" x="22" y="161.0">apex</text>
 <text class="none" x="120" y="160.0">not measured</text>
-<g><title>apex callee names: precision 97.0% of 506, recall 94.8% of 518 (raw 97.0% / 94.8%; 9 shapes without a verdict)</title>
+<g><title>apex callee names: precision 97.0% of 506, recall 94.8% of 518 (raw 97.0% / 94.8%; 8 shapes without a verdict)</title>
 <text class="pr" x="426" y="154.5">Precision</text>
 <rect class="track" x="472" y="147" width="110" height="8" rx="2"/>
 <rect x="472" y="147" width="106.7" height="8" rx="2" fill="#4a3aa7"/>
@@ -138,15 +138,15 @@
 <text class="n" x="630" y="223">n=7,755 calls</text>
 <text class="n" x="630" y="235">functions 1,291</text>
 </g>
-<g><title>cpp call resolution: precision 98.9% of 1,929, recall 57.6% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
+<g><title>cpp call resolution: precision 99.2% of 2,002, recall 59.9% of 3,311; vs libclang (c++) 18.1.1; corpus import_graph</title>
 <text class="pr" x="732" y="222.5">Precision</text>
 <rect class="track" x="778" y="215" width="110" height="8" rx="2"/>
-<rect x="778" y="215" width="108.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="893" y="223">98.9%</text>
+<rect x="778" y="215" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="893" y="223">99.2%</text>
 <text class="pr" x="732" y="234.5">Recall</text>
 <rect class="track" x="778" y="227" width="110" height="8" rx="2"/>
-<rect x="778" y="227" width="63.4" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="893" y="235">57.6%</text>
+<rect x="778" y="227" width="65.9" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="893" y="235">59.9%</text>
 <text class="n" x="936" y="223">n=3,311 edges</text>
 <text class="n" x="936" y="235">vs libclang (c++) 18.1.1</text>
 </g>
@@ -400,11 +400,11 @@
 <text class="n" x="324" y="461">n=1,233 imports</text>
 <text class="n" x="324" y="473">repos 1 · files 635</text>
 </g>
-<g><title>groovy callee names: precision 90.1% of 779, recall 95.3% of 737 (raw 90.1% / 95.3%; 12 shapes without a verdict)</title>
+<g><title>groovy callee names: precision 96.8% of 779, recall 95.3% of 737 (raw 90.1% / 95.3%; 10 shapes without a verdict)</title>
 <text class="pr" x="426" y="460.5">Precision</text>
 <rect class="track" x="472" y="453" width="110" height="8" rx="2"/>
-<rect x="472" y="453" width="99.1" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="461">90.1%*</text>
+<rect x="472" y="453" width="106.5" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="461">96.8%*</text>
 <text class="pr" x="426" y="472.5">Recall</text>
 <rect class="track" x="472" y="465" width="110" height="8" rx="2"/>
 <rect x="472" y="465" width="104.8" height="8" rx="2" fill="#eda100"/>
@@ -734,7 +734,7 @@
 <text class="n" x="1240" y="733">repos=1</text>
 </g>
 <text class="lang" x="22" y="773.0">nim</text>
-<g><title>nim imports: precision 99.7% of 288, recall 96.7% of 301 (raw 99.7% / 96.7%; 2 shapes without a verdict); corpus status-im/nim-chronos</title>
+<g><title>nim imports: precision 99.7% of 288, recall 96.7% of 301 (raw 99.7% / 96.7%; 1 shapes without a verdict); corpus status-im/nim-chronos</title>
 <text class="pr" x="120" y="766.5">Precision</text>
 <rect class="track" x="166" y="759" width="110" height="8" rx="2"/>
 <rect x="166" y="759" width="109.7" height="8" rx="2" fill="#4a3aa7"/>
@@ -742,7 +742,7 @@
 <text class="pr" x="120" y="778.5">Recall</text>
 <rect class="track" x="166" y="771" width="110" height="8" rx="2"/>
 <rect x="166" y="771" width="106.4" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="779">96.7%*</text>
+<text class="val" x="281" y="779">96.7%</text>
 <text class="n" x="324" y="767">n=301 imports</text>
 <text class="n" x="324" y="779">repos 1 · files 102</text>
 </g>
@@ -837,7 +837,7 @@
 <text class="n" x="324" y="869">n=397 imports</text>
 <text class="n" x="324" y="881">repos 2 · files 269</text>
 </g>
-<g><title>perl callee names: precision 98.6% of 4,695, recall 97.7% of 4,524 (raw 94.2% / 97.7%; 4 shapes without a verdict)</title>
+<g><title>perl callee names: precision 98.6% of 4,695, recall 97.7% of 4,524 (raw 94.2% / 97.7%; 3 shapes without a verdict)</title>
 <text class="pr" x="426" y="868.5">Precision</text>
 <rect class="track" x="472" y="861" width="110" height="8" rx="2"/>
 <rect x="472" y="861" width="108.5" height="8" rx="2" fill="#4a3aa7"/>
@@ -845,7 +845,7 @@
 <text class="pr" x="426" y="880.5">Recall</text>
 <rect class="track" x="472" y="873" width="110" height="8" rx="2"/>
 <rect x="472" y="873" width="107.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="881">97.7%*</text>
+<text class="val" x="587" y="881">97.7%</text>
 <text class="n" x="630" y="869">n=4,524 calls</text>
 <text class="n" x="630" y="881">functions 943</text>
 </g>
@@ -1033,7 +1033,7 @@
 <text class="n" x="324" y="1039">n=239 imports</text>
 <text class="n" x="324" y="1051">repos 1 · files 106</text>
 </g>
-<g><title>ruby callee names: precision 95.4% of 1,249, recall 93.9% of 1,269 (raw 95.4% / 93.9%; 1 shapes without a verdict)</title>
+<g><title>ruby callee names: precision 95.4% of 1,249, recall 93.9% of 1,269</title>
 <text class="pr" x="426" y="1038.5">Precision</text>
 <rect class="track" x="472" y="1031" width="110" height="8" rx="2"/>
 <rect x="472" y="1031" width="104.9" height="8" rx="2" fill="#4a3aa7"/>
@@ -1041,7 +1041,7 @@
 <text class="pr" x="426" y="1050.5">Recall</text>
 <rect class="track" x="472" y="1043" width="110" height="8" rx="2"/>
 <rect x="472" y="1043" width="103.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1051">93.9%*</text>
+<text class="val" x="587" y="1051">93.9%</text>
 <text class="n" x="630" y="1039">n=1,269 calls</text>
 <text class="n" x="630" y="1051">functions 441</text>
 </g>
@@ -1119,7 +1119,7 @@
 <text class="n" x="324" y="1107">n=529 imports</text>
 <text class="n" x="324" y="1119">repos 1 · files 234</text>
 </g>
-<g><title>scala callee names: precision 98.9% of 3,274, recall 93.5% of 3,466 (raw 98.9% / 93.5%; 7 shapes without a verdict)</title>
+<g><title>scala callee names: precision 98.9% of 3,274, recall 93.5% of 3,466 (raw 98.9% / 93.5%; 6 shapes without a verdict)</title>
 <text class="pr" x="426" y="1106.5">Precision</text>
 <rect class="track" x="472" y="1099" width="110" height="8" rx="2"/>
 <rect x="472" y="1099" width="108.8" height="8" rx="2" fill="#4a3aa7"/>

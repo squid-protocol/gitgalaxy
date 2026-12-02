@@ -1201,8 +1201,6 @@ _DECLARED_NAMES_9594 = [
     ("events", "emit", "self.emit(record)"),
     ("events", "send", "chan.send(m)"),
     ("listeners", "subscribe", "hub.subscribe(topic)"),
-    ("listeners", "handler", "reg(handler)"),
-    ("listeners", "callback", "run(callback)"),
     ("listeners", "on_event", "x.on_event(h)"),
     ("listeners", "add_listener", "x.add_listener(h)"),
     ("io", "open", "f = open(p)"),
@@ -1298,3 +1296,32 @@ def test_python_events_broker_client_redos_9602():
     for head in ("pika", "pika.adapters", "confluent_kafka", "KafkaProducer"):
         evil = (head + " " * 5000 + ".") * 20
         assert_cpu_below(lambda p=evil: PY_RULES["events"].search(p), 1.0, what="broker client branches")
+
+
+@pytest.mark.parametrize("word", ["callback", "handler"])
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def wire(bus, {w}):",
+        "reg({w})",
+        "{w} = make()",
+        "self.{w} = x",
+        "x.{w}(item)",
+        "{w}(item)",
+        "run({w}=fn)",
+    ],
+)
+def test_python_listeners_bare_identifier_is_not_a_registration_9604(word, src):
+    assert not PY_RULES["listeners"].search(src.format(w=word))
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def wire(bus, handler):\n    bus.subscribe('topic', handler)\n",
+        "x.on_event(callback)",
+        "x.add_listener(handler)",
+    ],
+)
+def test_python_listeners_registration_counts_once_9604(src):
+    assert len(PY_RULES["listeners"].findall(src)) == 1

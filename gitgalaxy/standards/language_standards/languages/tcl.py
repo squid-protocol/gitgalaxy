@@ -459,7 +459,7 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards, validation)
         # Safe evaluation and error catching.
         "safety": re.compile(r"\b(?:catch|try|trap|finally|info[ \t]+exists|assert)\b"),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: eval, uplevel, upvar)
         # Unrestricted evaluation and context manipulation.
         "safety_bypasses": re.compile(r"\b(?:eval|uplevel|upvar)\b"),
         # 8. danger (High-Risk Execution / System Calls)

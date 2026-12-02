@@ -461,7 +461,7 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:IF|EVALUATE)\s+(?:SQLCODE|SQLSTATE)\b",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Bypassing logic or unpredictable jumps.
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: GO TO, NEXT SENTENCE, ignored conditions)
         # #2485: `EXEC CICS IGNORE CONDITION <cond>` switches OFF the handler
         # for a condition for the rest of the task -- error handling
         # deliberately disabled, which is what this key means. The issue

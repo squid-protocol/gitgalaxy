@@ -182,7 +182,7 @@ DEFINITION: dict[str, Any] = {
             r"Option\.(?:defaultValue|defaultWith|bind|map|orElse|ofObj)|Result\.(?:bind|map|mapError))\b"
             r"|\bNone[ \t]*->"
         ),
-        # safety_bypasses: partial accessors, a defaulted null and warning suppression.
+        # safety_bypasses (Unsafe Constructs: partial accessors, warning suppression): partial accessors, a defaulted null and warning suppression.
         "safety_bypasses": re.compile(
             r"\b(?:Option\.get|List\.(?:head|tail|last|item|exactlyOne)|Seq\.(?:head|last|item|exactlyOne)"
             r"|Array\.(?:head|last|exactlyOne)|Unchecked\.defaultof)\b|^[ \t]*#nowarn\b",

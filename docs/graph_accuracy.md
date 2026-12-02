@@ -132,6 +132,28 @@ see (`__import__('x')`) counts against precision even when the engine got it rig
 references to same-namespace classes that no `use` statement names are not statements, so an
 engine edge for one counts as a false positive.
 
+### Import coverage: the gap map (#3641 step 2)
+
+Every tree-sitter-comparable language with an import statement that names files has a baseline row.
+(Languages outside that set are not this sweep's: the mainframe ones are scored by their own ledger.)
+The rows added last are listed here; the numbers move, so read them from `tests/import_graph_accuracy_baseline.json`.
+No burned mainframe estate needs any of these gaps. Each is what the pinned repos showed.
+
+| language | what the engine misses or gets wrong |
+|---|---|
+| fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
+| scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
+| embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
+| sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
+| crystal | a glob `require` draws no edge |
+| css | Sass `@use` / `@forward` are not captured; partials are not resolved |
+| html | a relative `src` / `href` often goes unresolved, and the suffix fallback can pick a file in another directory |
+| ada | `with` clauses are not resolved |
+| makefile | no disagreement on the pinned repo |
+
+Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
+time; dockerfile's capture names images and build stages, not files in the repo.
+
 ## Call resolution in TypeScript
 
 The Python check scores the engine's links against pyan3, a static analyser that infers edges

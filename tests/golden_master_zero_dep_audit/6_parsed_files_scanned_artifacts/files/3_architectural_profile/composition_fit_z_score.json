@@ -1494,11 +1494,11 @@
       "dockerfile/moby/builder/dockerfile/copy_unix.go": -0.485,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 1.335,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 0.172,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 0.846,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 1.187,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 1.307,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": -0.784,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0.144,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": -0.828,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 3.192,
       "dockerfile/moby/builder/dockerfile/evaluator.go": -0.638,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 2.605,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 0.489,
@@ -1507,26 +1507,26 @@
       "dockerfile/moby/builder/dockerfile/internals.go": 0.376,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": -0.352,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 2.97,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 2.215,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 2.02,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": -0.065,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 3.028,
       "dockerfile/moby/builder/dockerfile/metrics.go": 2.853,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 2.546,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 2.311,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 1.453
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": -0.054,
       "dockerfile/moby/builder/remotecontext/detect.go": 0.043,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 0.653,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 0.937,
       "dockerfile/moby/builder/remotecontext/filehash.go": 1.614,
       "dockerfile/moby/builder/remotecontext/git.go": 1.793,
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 0.724,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 2.526,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0.079,
       "dockerfile/moby/builder/remotecontext/remote.go": -0.053,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 0.017,
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": -0.043,
-      "dockerfile/moby/builder/remotecontext/utils_test.go": 2.053
+      "dockerfile/moby/builder/remotecontext/remote_test.go": -0.071,
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 0.541,
+      "dockerfile/moby/builder/remotecontext/utils_test.go": -0.698
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": -0.088,
@@ -1541,7 +1541,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 0.045,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0.414,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0.055,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 0.339,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": -0.097
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
@@ -1745,12 +1745,12 @@
     "go/core": {
       "go/core/PATENTS": 0.0,
       "go/core/main.go": -0.068,
-      "go/core/mgc.go": 1.616,
+      "go/core/mgc.go": 1.533,
       "go/core/mutex.go": 0.192,
-      "go/core/proc.go": 0.352,
-      "go/core/server.go": -0.038,
+      "go/core/proc.go": 0.354,
+      "go/core/server.go": -0.063,
       "go/core/syscall_linux.go": 0.164,
-      "go/core/value.go": -0.542
+      "go/core/value.go": -0.169
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1.815

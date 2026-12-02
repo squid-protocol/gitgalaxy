@@ -1965,20 +1965,20 @@
       "avg_exposures": {
         "api_exposure": 2.89,
         "churn": 0.0,
-        "cognitive_load": 16.44,
-        "concurrency": 5.7,
+        "cognitive_load": 15.98,
+        "concurrency": 4.71,
         "dead_code": 0.0,
         "documentation": 69.94,
-        "safety_score": 33.9,
+        "safety_score": 33.6,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 52.29,
+        "state_flux": 53.81,
         "tech_debt": 64.23,
         "verification": 16.98
       },
       "file_count": 30,
-      "total_mass": 2726.88
+      "total_mass": 2683.88
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {
@@ -1988,7 +1988,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 51.93,
-        "safety_score": 35.46,
+        "safety_score": 34.09,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2007,7 +2007,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 73.08,
-        "safety_score": 53.41,
+        "safety_score": 53.19,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2026,7 +2026,7 @@
         "concurrency": 1.34,
         "dead_code": 0.0,
         "documentation": 29.05,
-        "safety_score": 43.75,
+        "safety_score": 41.92,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.0,
@@ -2045,7 +2045,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 25.71,
+        "safety_score": 24.64,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2402,11 +2402,11 @@
       "avg_exposures": {
         "api_exposure": 3.69,
         "churn": 0.0,
-        "cognitive_load": 41.09,
-        "concurrency": 2.82,
+        "cognitive_load": 40.94,
+        "concurrency": 0.0,
         "dead_code": 1.82,
         "documentation": 29.66,
-        "safety_score": 50.86,
+        "safety_score": 51.04,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -2415,7 +2415,7 @@
         "verification": 60.29
       },
       "file_count": 8,
-      "total_mass": 9668.12
+      "total_mass": 9689.12
     },
     "go/go_runtime_rand": {
       "avg_exposures": {
@@ -2440,20 +2440,20 @@
       "avg_exposures": {
         "api_exposure": 4.92,
         "churn": 0.0,
-        "cognitive_load": 22.5,
-        "concurrency": 30.21,
+        "cognitive_load": 22.69,
+        "concurrency": 29.31,
         "dead_code": 0.0,
         "documentation": 27.11,
-        "safety_score": 46.8,
+        "safety_score": 47.04,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 81.08,
+        "state_flux": 82.14,
         "tech_debt": 45.24,
         "verification": 68.9
       },
       "file_count": 7,
-      "total_mass": 2411.76
+      "total_mass": 2429.76
     },
     "go/kubernetes_kubectl_tls": {
       "avg_exposures": {
@@ -2463,7 +2463,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 49.48,
+        "safety_score": 47.42,
         "secrets_risk": 100.0,
         "spec_match": 0.0,
         "stability": 50.0,

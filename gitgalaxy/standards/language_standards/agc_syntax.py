@@ -138,9 +138,11 @@ ROUTINE_OPCODES = BASIC_OPCODES | INTERPRETIVE_OPCODES
 
 # A label (#9965): the assembler's column-1 token -- letters, digits and `_ + - / . * = ?`. A pure signed number in
 # column 1 (`-1`, `+2`) is a location offset, not a label.
-LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?']"  # `'`: Luminary's COUNT'EM
+# `'`: Luminary's COUNT'EM; `,()`: STORE,1, S40.2,3, R10,R11, BOV(B), MU(P) (blind batch 3)
+LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?',()]"
 _LABEL_TOKEN = re.compile(rf"^{LABEL_CHARS}+$")
 _NUMBER = re.compile(r"^[+-]?\d+D?$")
+_INDEX_SUFFIX = re.compile(r",[12]$")
 # Register and memory-cell operands that a `TC` returns through rather than calls (#9968).
 RETURN_REGISTERS = frozenset({"A", "L", "Q", "Z"})
 
@@ -212,6 +214,9 @@ def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
         known = known or op in STORE_FORMS
         if pending and not known:
             kind = pending.pop(0)
+            if kind != "data":
+                # an interpretive address may carry an index register (`GOTO / TABLE,1`): the label is before it
+                tokens[0] = _INDEX_SUFFIX.sub("", tokens[0])
             if is_name(tokens[0]):
                 if kind == "call":
                     calls.append(tokens[0])

@@ -250,3 +250,16 @@ def test_an_apostrophe_is_a_label_character():
     # Luminary LUNAR_LANDING_GUIDANCE_EQUATIONS :1174
     assert agc_syntax.scan_transfers("\t\tTCF\tCOUNT'EM\n") == ["COUNT'EM"]
     assert "COUNT'EM" in _units("COUNT'EM\tCAF\tBIT13\n\t\tTC\tQ\n")
+
+
+@pytest.mark.parametrize("name", ["S40.2,3", "R10,R11", "STORE,1", "BOV(B)", "X(T2)PRE"])
+def test_commas_and_parentheses_are_label_characters(name):
+    # Comanche P40-P47 :70 `CALL / S40.2,3`; Luminary SERVICER `2CADR R10,R11`; INTERPRETER `TC STORE,1`, `TCF BOV(B)`
+    assert name in _units(f"{name}\t\tCA\tZERO\n\t\tTC\tQ\n")
+    assert agc_syntax.scan_calls(f"\t\tTC\t{name}\n") == [name]
+
+
+def test_an_index_register_suffix_is_not_part_of_an_interpretive_target():
+    calls, transfers = agc_syntax.scan_control_flow("\t\tCALL\n\t\t\tS40.2,3\n\t\tGOTO\n\t\t\tJUMPTAB,1\n")
+    assert calls == ["S40.2,3"]
+    assert transfers == ["JUMPTAB"]

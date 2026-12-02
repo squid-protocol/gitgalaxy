@@ -1,4 +1,4 @@
-# ruff: noqa: S101, ARG001
+# ruff: noqa: S101
 """SOP-004 blind HOLDOUT for Go, the other 9 families (cleanup, concurrency, explicit_casts, generics, reflection,
 state_mutation, sync_locks, telemetry, test). Same method, rulings and harness as test_holdout_go.py (read its docstring).
 
@@ -2259,8 +2259,158 @@ func TestDouble(t *testing.T) {
     ],
 }
 
-ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+ADDED: dict[str, list[tuple[str, str, int, str]]] = {
+    "cleanup": [
+        (
+            "cu_close_in_defer_closure",
+            "P_close_in_deferred_closure",
+            1,
+            "\nfunc closeLater(f *os.File) {\n    defer func() {\n        _ = f.Close()\n    }()\n}\n",
+        )
+    ],
+    "concurrency": [
+        (
+            "co_go_generic_call",
+            "P_go_generic_instantiation",
+            1,
+            "\nfunc fanout[T any](ch chan T) {\n    go drain[T](ch)\n}\n",
+        )
+    ],
+    "explicit_casts": [
+        (
+            "ec_named_type",
+            "P_named_type_conversion",
+            2,
+            "\ntype Celsius float64\n\ntype Handler func(int) int\n\nfunc conv(f float64, fn func(int) int) (Celsius, Handler) {\n    return Celsius(f * 9 / 5), Handler(fn)\n}\n",
+        )
+    ],
+    "generics": [
+        (
+            "ge_constraint_iface",
+            "P_constraint_interface_plus_func",
+            1,
+            "\ntype Number interface {\n    ~int | ~float64\n}\n\nfunc Total[T Number](xs ...T) T {\n    var t T\n    for _, x := range xs {\n        t += x\n    }\n    return t\n}\n",
+        )
+    ],
+    "reflection_metaprogramming": [
+        (
+            "rf_type_assertion",
+            "F_comma_ok_type_assertion",
+            0,
+            '\nfunc str(x interface{}) string {\n    if s, ok := x.(fmt.Stringer); ok {\n        return s.String()\n    }\n    return ""\n}\n',
+        )
+    ],
+    "state_mutation": [
+        (
+            "sm_if_init_assign",
+            "P_assign_in_if_init",
+            1,
+            "\nfunc try(op func() error) error {\n    var err error\n    if err = op(); err != nil {\n        return err\n    }\n    return nil\n}\n",
+        )
+    ],
+    "sync_locks": [
+        (
+            "sl_atomic_type_methods",
+            "P_atomic_typed_methods",
+            2,
+            "\nfunc (c *Counter) Hit() int64 {\n    c.hits.Add(1)\n    return c.hits.Load()\n}\n",
+        )
+    ],
+    "telemetry": [
+        (
+            "tl_observe_sugar",
+            "P_histogram_and_sugared_logger",
+            2,
+            '\nfunc observe(latency prometheus.Histogram, sugar *zap.SugaredLogger, d time.Duration) {\n    latency.Observe(d.Seconds())\n    sugar.Infow("observed", "seconds", d.Seconds())\n}\n',
+        )
+    ],
+    "test": [("tt_fuzz_decl", "P_fuzz_declaration", 1, "\nfunc FuzzParseRoundTrip(f *testing.F) {\n    _ = f\n}\n")],
+}
+XFAIL: dict[tuple[str, str], str] = {
+    ("cleanup", "cu2"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
+    (
+        "cleanup",
+        "cu3",
+    ): "owner-question: delete(m, k) is cleanup's by the contract text (removal of an entry from a live container) but state_mutation's container-mutator token by #2888 C5; which family owns it?",
+    ("cleanup", "cu6"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
+    ("cleanup", "cu9"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
+    ("cleanup", "cu17"): "https://github.com/squid-protocol/gitgalaxy/issues/9920",
+    (
+        "cleanup",
+        "cu18",
+    ): "owner-question: delete(m, k) is cleanup's by the contract text (removal of an entry from a live container) but state_mutation's container-mutator token by #2888 C5; which family owns it?",
+    (
+        "cleanup",
+        "cu_close_in_defer_closure",
+    ): "owner-question: does a Close inside a deferred closure count 2 (the defer opener plus the Close call) or 1 (one site)?",
+    ("concurrency", "co1"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    ("concurrency", "co2"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    ("concurrency", "co3"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    (
+        "concurrency",
+        "co4",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9922 (type name errgroup.Group, see also https://github.com/squid-protocol/gitgalaxy/issues/9816)",
+    ("concurrency", "co5"): "https://github.com/squid-protocol/gitgalaxy/issues/9921",
+    ("concurrency", "co12"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    ("concurrency", "co16"): "https://github.com/squid-protocol/gitgalaxy/issues/9921",
+    (
+        "concurrency",
+        "co17",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9921 and https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    (
+        "concurrency",
+        "co18",
+    ): "https://github.com/squid-protocol/gitgalaxy/issues/9921 and https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    ("concurrency", "co_go_generic_call"): "https://github.com/squid-protocol/gitgalaxy/issues/9922",
+    ("explicit_casts", "ec6"): "https://github.com/squid-protocol/gitgalaxy/issues/9923",
+    ("explicit_casts", "ec7"): "bad-case: uintptr(unsafe.Pointer(x)) holds two conversions, expected count should be 2",
+    (
+        "explicit_casts",
+        "ec_named_type",
+    ): "owner-question: Celsius(f) is syntactically a call; is a conversion to a user-defined type expected without type resolution?",
+    (
+        "generics",
+        "ge3",
+    ): "bad-case: the return type *Stack[int] is a second instantiation site, expected count should be 2",
+    (
+        "reflection_metaprogramming",
+        "rf1",
+    ): "bad-case: .String() on the reflect.Type is a second reflection call, expected count should be 2",
+    (
+        "reflection_metaprogramming",
+        "rf6",
+    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9810 (closed; reflect is outside the fixed alias-package list)",
+    ("state_mutation", "sm15"): "https://github.com/squid-protocol/gitgalaxy/issues/9924",
+    ("state_mutation", "sm_if_init_assign"): "https://github.com/squid-protocol/gitgalaxy/issues/9925",
+    (
+        "sync_locks",
+        "sl1",
+    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
+    (
+        "sync_locks",
+        "sl2",
+    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
+    (
+        "sync_locks",
+        "sl3",
+    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
+    (
+        "sync_locks",
+        "sl6",
+    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
+    (
+        "sync_locks",
+        "sl19",
+    ): "owner-question: is the sync.Mutex TYPE named in a parameter list a site ('a mutex ... in its own invocation form') or only calls?",
+    ("sync_locks", "sl_atomic_type_methods"): "https://github.com/squid-protocol/gitgalaxy/issues/9929",
+    ("telemetry", "tl3"): "https://github.com/squid-protocol/gitgalaxy/issues/9926",
+    ("test", "tt2"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
+    ("test", "tt5"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
+    ("test", "tt7"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
+    ("test", "tt16"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
+    ("test", "tt18"): "https://github.com/squid-protocol/gitgalaxy/issues/9927",
+    ("test", "tt12"): "https://github.com/squid-protocol/gitgalaxy/issues/9928",
+}
 
 
 # ---------------------------------------------------------------------------------------------------------------------

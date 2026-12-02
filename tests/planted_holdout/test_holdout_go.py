@@ -1,4 +1,4 @@
-# ruff: noqa: S101, ARG001
+# ruff: noqa: S101
 """SOP-004 blind HOLDOUT for Go, calibration-style families (13).
 
 Written from `gitgalaxy/standards/signal_contracts.py` (the contract per family), `docs/branch_rule_contract.md`
@@ -3212,8 +3212,127 @@ func report(start time.Time, n int) string {
     ],
 }
 
-ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {}
+ADDED: dict[str, list[tuple[str, str, int, str]]] = {
+    "args": [
+        (
+            "ar_multiline",
+            "P_multiline_trailing_comma",
+            3,
+            "\nfunc send(\n    to string,\n    body []byte,\n    opts map[string]int,\n) error {\n    _ = to\n    return nil\n}\n",
+        )
+    ],
+    "bitwise_ops": [
+        ("bw_typeset_union", "F_type_set_union", 0, "\nfunc Sum[N ~int | ~float64](a, b N) N {\n    return a + b\n}\n")
+    ],
+    "branch": [
+        (
+            "br_switch_init_fallthrough",
+            "P_switch_init_multi_case",
+            3,
+            "\nfunc bucket(n int) int {\n    switch r := n % 4; r {\n    case 0, 1:\n        n++\n        fallthrough\n    case 2:\n        n *= 2\n    }\n    return n\n}\n",
+        )
+    ],
+    "closures": [
+        (
+            "cl_method_value",
+            "F_method_value_and_expression",
+            0,
+            "\ntype S struct{ n int }\n\nfunc (s *S) Do(x int) int {\n    return x + s.n\n}\n\nfunc bind(s *S) int {\n    f := s.Do\n    g := (*S).Do\n    h := strings.ToUpper\n    _ = h\n    return f(1) + g(s, 2)\n}\n",
+        )
+    ],
+    "debug_prints": [
+        (
+            "dp_defer_print",
+            "P_deferred_print",
+            2,
+            '\nfunc finish(name string, n int) {\n    defer fmt.Println("done", name)\n    defer fmt.Printf("n=%d\\n", n)\n}\n',
+        )
+    ],
+    "decorators": [
+        (
+            "de_trailing_directive",
+            "F_trailing_directive",
+            0,
+            "\nfunc inc(n int) int {\n    m := n + 1 //go:noinline\n    return m\n}\n",
+        )
+    ],
+    "doc": [
+        (
+            "dc_interface_doc",
+            "P_interface_doc",
+            1,
+            "\n// Shape is anything with an area.\ntype Shape interface {\n    Area() float64\n}\n\nfunc unit() float64 {\n    return 1\n}\n",
+        )
+    ],
+    "io": [
+        (
+            "io_readdir_openfile",
+            "P_readdir_openfile",
+            2,
+            "\nfunc scan(dir, logPath string) error {\n    ents, err := os.ReadDir(dir)\n    if err != nil {\n        return err\n    }\n    f, err := os.OpenFile(logPath, os.O_APPEND|os.O_WRONLY, 0644)\n    if err != nil {\n        return err\n    }\n    _, _ = ents, f\n    return nil\n}\n",
+        )
+    ],
+    "panics_and_aborts": [
+        (
+            "pa_repanic",
+            "P_repanic_in_deferred",
+            1,
+            "\nfunc guard(f func()) {\n    defer func() {\n        if r := recover(); r != nil {\n            panic(r)\n        }\n    }()\n    f()\n}\n",
+        )
+    ],
+    "regex_execution": [
+        (
+            "rx_bytes_methods",
+            "P_byte_slice_methods",
+            2,
+            "\nfunc probe(re *regexp.Regexp, b []byte) (bool, []int) {\n    ok := re.Match(b)\n    return ok, re.FindIndex(b)\n}\n",
+        )
+    ],
+    "short_circuit": [
+        (
+            "sc_switch_case",
+            "P_in_switch_case",
+            2,
+            '\nfunc sign(x, y int) string {\n    switch {\n    case x > 0 && y > 0:\n        return "pp"\n    case x < 0 || y < 0:\n        return "n"\n    }\n    return "z"\n}\n',
+        )
+    ],
+    "thread_sleeps": [
+        (
+            "ts_in_goroutine",
+            "P_sleep_in_goroutine",
+            1,
+            "\nfunc later(d time.Duration, f func()) {\n    go func() {\n        time.Sleep(d)\n        f()\n    }()\n}\n",
+        )
+    ],
+    "time_date_logic": [
+        (
+            "td_zone",
+            "P_timezone_calls",
+            2,
+            "\nfunc zone(t time.Time, name string) time.Time {\n    loc, err := time.LoadLocation(name)\n    if err != nil {\n        return t\n    }\n    return t.In(loc)\n}\n",
+        )
+    ],
+}
+XFAIL: dict[tuple[str, str], str] = {
+    ("closures", "cl6"): "https://github.com/squid-protocol/gitgalaxy/issues/9916",
+    ("decorators", "de3"): "https://github.com/squid-protocol/gitgalaxy/issues/9917",
+    ("decorators", "de6"): "https://github.com/squid-protocol/gitgalaxy/issues/9917",
+    ("io", "io5"): "https://github.com/squid-protocol/gitgalaxy/issues/9918",
+    ("regex_execution", "rx6"): "https://github.com/squid-protocol/gitgalaxy/issues/9919",
+    ("regex_execution", "rx_bytes_methods"): "https://github.com/squid-protocol/gitgalaxy/issues/9919",
+    (
+        "time_date_logic",
+        "td6",
+    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9815 (closed; fix covers a closed method list and function-local bindings: UTC/Weekday and field receivers like e.Created.Format stay uncounted)",
+    (
+        "time_date_logic",
+        "td17",
+    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9815 (closed; fix covers a closed method list and function-local bindings: UTC/Weekday and field receivers like e.Created.Format stay uncounted)",
+    (
+        "time_date_logic",
+        "td18",
+    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9815 (closed; fix covers a closed method list and function-local bindings: UTC/Weekday and field receivers like e.Created.Format stay uncounted)",
+}
 
 
 # ---------------------------------------------------------------------------------------------------------------------

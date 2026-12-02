@@ -110,4 +110,4 @@ def test_the_workflow_rechecks_both_gates_off_pull_requests_only():
     assert re.search(rf'recheck="{FLAG}"\s+if \[ "\$\{{\{{ github\.event_name \}}\}}" = "pull_request" \]', wf)
     assert re.search(r'recheck=""\s+fi', wf) and "$recheck" in wf
     na = wf.split("n/a review audit")[1]
-    assert na.index('= "pull_request" ]; then exit 1') < na.index("git fetch --quiet origin main")
+    assert na.index('= "pull_request" ]; then exit 1') < na.index("ci_retry.sh 4 10 -- git fetch --quiet origin main")

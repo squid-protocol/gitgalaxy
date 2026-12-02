@@ -171,7 +171,7 @@ jobs:
           elif ! python tools/na_check.py --ci; then
             # #9981, same race as the audit step: off a PR, run once more only if corpus main has moved since.
             if [ "${{ github.event_name }}" = "pull_request" ]; then exit 1; fi
-            git fetch --quiet origin main
+            "$GITHUB_WORKSPACE"/gitgalaxy/tests/tools/ci_retry.sh 4 10 -- git fetch --quiet origin main
             if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then exit 1; fi
             git checkout --quiet --detach FETCH_HEAD
             python tools/na_check.py --ci

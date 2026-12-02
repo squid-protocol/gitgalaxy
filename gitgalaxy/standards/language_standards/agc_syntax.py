@@ -32,7 +32,7 @@ import re
 # Basic and extended machine instructions, plus the assembler's implied-address spellings (yaYUL).
 BASIC_OPCODES = frozenset(
     {
-        *("TC", "TCR", "TCF", "CCS", "DAS", "LXCH", "INCR", "ADS", "CA", "CAE", "CAF", "CS", "INDEX", "NDX"),
+        *("TC", "TCR", "TCF", "CCS", "-CCS", "DAS", "LXCH", "INCR", "ADS", "CA", "CAE", "CAF", "CS", "INDEX", "NDX"),
         *("RESUME", "DXCH", "TS", "XCH", "AD", "MASK", "MSK", "RETURN", "RELINT", "INHINT", "EXTEND", "NOOP"),
         *("XXALQ", "XLQ", "OVSK", "TCAA", "DOUBLE", "DDOUBL", "COM", "ZL", "ZQ", "DTCF", "DTCB", "SQUARE"),
         *("READ", "WRITE", "RAND", "WAND", "ROR", "WOR", "RXOR", "EDRUPT", "DV", "BZF", "MSU", "QXCH", "AUG"),
@@ -53,8 +53,12 @@ _FLAG_JUMP = ("data", "transfer")  # BON flag / target
 _TWO = ("data", "address")  # SSP cell / value: a label value is an address stored for a later GOTO
 _NONE: tuple[str, ...] = ()
 INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
-    **dict.fromkeys(("CALL", "RTB", "CALRB", "ITC", "CCALL"), _CALL),
-    **dict.fromkeys(("GOTO", "BHIZ", "BMN", "BOV", "BOVB", "BPL", "BZE", "CGOTO"), _JUMP),
+    **dict.fromkeys(("CALL", "RTB", "CALRB", "ITC"), _CALL),
+    **dict.fromkeys(("GOTO", "BHIZ", "BMN", "BOV", "BOVB", "BPL", "BZE"), _JUMP),
+    # computed GO TO / CALL: the index, then the address table they go through (ORBITAL_INTEGRATION `DMP CGOTO`
+    # / -1/12 / MPAC / DIFEQTAB); the table's CADRs name the real targets
+    "CGOTO": ("data", "transfer"),
+    "CCALL": ("data", "call"),
     **dict.fromkeys(("BOF", "BOFF", "BOFCLR", "BOFINV", "BOFSET", "BON", "BONCLR", "BONINV"), _FLAG_JUMP),
     **dict.fromkeys(("BONSET", "CLRGO", "INVGO", "SETGO"), _FLAG_JUMP),
     **dict.fromkeys(("TIX",), _JUMP),
@@ -64,6 +68,8 @@ INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
             *("DDV", "BDDV", "SIGN", "VAD", "VSU", "BVSU", "VXSC", "V/SC", "VXV", "VXM", "MXV", "DOT", "VPROJ"),
             *("NORM", "SL", "SR", "SLR", "SRR", "VSL", "VSR", "SET", "CLEAR", "CLR", "INVERT", "INV"),
             *("AXC", "AXT", "LXA", "LXC", "SXA", "XAD", "XSU", "XCHX", "INCR", "STQ"),
+            # checked against the interpreter's own op tables (Luminary INTERPRETER INDJUMP/MISCJUMP/UNAJUMP)
+            *("TAD", "ITA"),
         ),
         _ONE,
     ),
@@ -72,7 +78,7 @@ INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             *("ABS", "ABVAL", "ACOS", "ARCCOS", "ASIN", "ARCSIN", "COS", "COSINE", "SIN", "SINE", "DCOMP", "DSQ"),
-            *("ROUND", "SQRT", "UNIT", "VCOMP", "VDEF", "VSQ", "PUSH", "EXIT", "RVQ"),
+            *("ROUND", "SQRT", "UNIT", "VCOMP", "VDEF", "VSQ", "PUSH", "EXIT", "RVQ", "STADR"),
         ),
         _NONE,
     ),

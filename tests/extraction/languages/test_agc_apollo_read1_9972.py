@@ -311,3 +311,14 @@ def test_an_address_stored_by_ssp_is_an_entry():
 def test_an_operand_named_like_a_machine_opcode_is_still_an_operand():
     # Comanche P37_P70 :1468-1470: DSU's operand is the erasable DV, then BMN's target
     assert agc_syntax.scan_transfers("\t\tDSU\tBMN\n\t\t\tDV\n\t\t\tV2T155\n") == ["V2T155"]
+
+
+def test_ita_starts_a_routine_and_takes_one_operand():
+    # Comanche IMU_CALIBRATION_AND_ALIGNMENT EARTHR :338-340, called by `CALL / EARTHR` at :365-366
+    assert "EARTHR" in _units("EARTHR\t\tITA\tRTB\n\t\t\tS2\n\t\t\tLOADTIME\n\t\tRVQ\n")
+    assert agc_syntax.scan_calls("EARTHR\t\tITA\tRTB\n\t\t\tS2\n\t\t\tLOADTIME\n") == ["LOADTIME"]
+
+
+def test_computed_goto_takes_an_index_then_its_table():
+    # Luminary ORBITAL_INTEGRATION :489-492
+    assert agc_syntax.scan_transfers("\t\tDMP\tCGOTO\n\t\t\t-1/12\n\t\t\tMPAC\n\t\t\tDIFEQTAB\n") == ["DIFEQTAB"]

@@ -42,73 +42,13 @@ def _u(*numbers: int) -> str:
     return "; ".join(f"{_ISSUES}{n}" for n in numbers)
 
 
-_Q1 = "owner-question: args unit -- equations['args'] counts parameter lists (func f() reads 1), the per-function arity counts parameters (the parser oracle's unit)"
-_Q2 = "owner-question: does `else if` count as one arm (like elif) or two (else + if)? engine reads 2 per else-if"
+# Owner ruling (`else if` counts two: the construct and its arm): P7 expected 4 (one per else-if), the engine's 6 is right.
 _Q3 = "owner-question: is runtime.Goexit() a panic/abort site (it ends the goroutine)?"
 XFAIL: dict[tuple[str, str], str] = {
-    ("args", "a1"): _Q1,
-    ("closures", "a1"): _u(9805),
-    ("decorators", "a1"): _u(9806),
-    ("panics_and_aborts", "a1"): _u(9812),
-    ("regex_execution", "a1"): _u(9813),
-    ("time_date_logic", "a1"): _u(9815),
-    ("args", "p1"): _Q1,
-    ("args", "p2"): _Q1,
-    ("args", "p3"): _Q1,
-    ("args", "p4"): _Q1,
-    ("args", "p5"): _Q1,
-    ("args", "f1"): _Q1,
-    ("args", "f2"): _Q1,
-    ("args", "f4"): _Q1,
-    ("args", "f5"): _Q1,
-    ("args", "f6"): _Q1,
-    ("args", "m1"): _Q1,
-    ("args", "m2"): _Q1,
-    ("args", "m3"): _Q1,
-    ("args", "f3"): _u(9830) + "; " + _Q1,
-    ("args", "f7"): _u(9830) + "; " + _Q1,
-    ("branch", "p7"): _Q2,
-    ("bitwise_ops", "p4"): _u(9804),
-    ("closures", "p1"): _u(9805),
-    ("closures", "p4"): _u(9805),
-    ("closures", "p6"): _u(9805),
-    ("debug_prints", "p6"): _u(9810),
-    ("debug_prints", "f8"): _u(9811),
-    ("decorators", "p1"): _u(9806),
-    ("decorators", "p2"): _u(9806),
-    ("decorators", "p3"): _u(9806),
-    ("decorators", "p4"): _u(9806),
-    ("decorators", "p5"): _u(9806),
-    ("decorators", "m1"): _u(9806),
-    ("decorators", "m2"): _u(9806),
-    ("decorators", "m3"): _u(9806),
-    ("doc", "p2"): _u(9807),
-    ("doc", "f1"): _u(9807),
-    ("doc", "f2"): _u(9807),
-    ("doc", "f4"): _u(9807),
-    ("doc", "f5"): _u(9807),
-    ("doc", "f6"): _u(9807),
-    ("doc", "m1"): _u(9807),
-    ("doc", "m2"): _u(9807),
-    ("doc", "m3"): _u(9807),
-    ("doc", "p3"): _u(9808),
-    ("doc", "f7"): _u(9809),
-    ("io", "p6"): _u(9810),
-    ("panics_and_aborts", "p3"): _u(9812),
-    ("panics_and_aborts", "m2"): _u(9812),
-    ("panics_and_aborts", "p6"): _u(9812) + "; " + _Q3,
-    ("regex_execution", "p4"): _u(9813),
-    ("regex_execution", "p6"): _u(9813),
-    ("regex_execution", "m1"): _u(9813),
-    ("regex_execution", "m2"): _u(9813),
-    ("regex_execution", "m3"): _u(9813),
-    ("thread_sleeps", "p7"): _u(9810),
-    ("thread_sleeps", "f5"): _u(9814),
-    ("thread_sleeps", "m2"): _u(9814),
-    ("time_date_logic", "p4"): _u(9815),
-    ("time_date_logic", "p7"): _u(9815),
-    ("time_date_logic", "m2"): _u(9815),
-    ("time_date_logic", "m3"): _u(9815),
+    ("args", "p5"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
+    ("args", "m1"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
+    ("args", "m2"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
+    ("panics_and_aborts", "p6"): _Q3,
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -782,7 +722,7 @@ CASES["branch"] = [
     C(
         "p7",
         "P7_else_if_chain",
-        4,
+        6,
         r"""
         func bucket(total int) string {
             status := "tiny"

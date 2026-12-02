@@ -119,3 +119,35 @@ def test_mutant_rule_makes_the_live_run_go_red(monkeypatch):
         monkeypatch.undo()
         fpr._EXTRACTORS.clear()
     assert row["score"] == 0.0 and row["hits"] == 0 and row["classes"]["P1_minimal"] == "fail"
+
+
+# ---- `args` is scored from the function-level arity (owner ruling 2026-12-01), not from `equations['args']` ----
+
+
+def test_args_counts_parameters_not_parameter_lists():
+    assert fpr.run_snippet("python", "args", "def f():\n    return 1\n") == 0  # an empty list is zero parameters
+    assert fpr.run_snippet("python", "args", "def g(a, b, c):\n    return a\n") == 3
+    two = "def f(a):\n    return a\n\ndef g(b, c):\n    return b\n"
+    assert fpr.run_snippet("python", "args", two) == 3  # summed over the snippet's functions
+
+
+def test_args_counter_is_the_sum_of_function_arities():
+    res = {"functions": [{"args": 2}, {"args": 0}, {"args": None}, {}], "equations": {"args": 99}}
+    assert fpr._args_from_functions(res) == 2
+    assert fpr._args_from_functions({}) == 0
+
+
+def test_args_mutant_counter_makes_the_live_run_go_red(monkeypatch):
+    """A counter that counts parameter LISTS (one per function) must fail the 3-parameter plant."""
+    cases = [("p1", "P1_minimal", 3, "def g(a, b, c):\n    return a\n")]
+    assert fpr.score_cases("python", "args", cases, [])["score"] == 1.0
+    monkeypatch.setitem(fpr.FAMILY_COUNTERS, "args", lambda res: len(res.get("functions") or []))
+    row = fpr.score_cases("python", "args", cases, [])
+    assert row["hits"] == 1 and row["recall"] < 1.0 and row["classes"]["P1_minimal"] == "fail"
+
+
+def test_other_families_still_read_equations(monkeypatch):
+    assert set(fpr.FAMILY_COUNTERS) == {"args"}
+    code = CASES[0][3]
+    monkeypatch.setitem(fpr.FAMILY_COUNTERS, "args", lambda res: 12345)  # must not leak into another family
+    assert fpr.run_snippet("python", "branch", code) == 1

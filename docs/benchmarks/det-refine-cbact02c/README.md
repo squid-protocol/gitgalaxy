@@ -17,3 +17,7 @@ state is the next step, under the same proof.
 
 The model only ever rewrites code that is already proven; a rewrite the proof rejects is reverted, so the port is
 proven after every step.
+
+Since #8151 `det_refine.py` also keeps the paragraph map: a rewrite must keep each method's one-line `/** NAME. */`
+header (an answer without it is retried), and the run fails if any header is lost. The `.refined.java` files in
+`docs/benchmarks/det-refine-*` predate the rule and show the multi-line Javadoc that replaced those headers.

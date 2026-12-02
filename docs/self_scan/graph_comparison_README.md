@@ -93,6 +93,14 @@ python tests/tools/call_graph_accuracy.py --ci          # raw regression gate
 shapes -- is published to the `generated` branch after merge by `.github/workflows/graph-comparison-history.yml` (#4847; the ledger on `main` stays the verdict source and the seed), the twin
 of `tri-comparison-history.yml`, which never touches a verdict or the raw baseline.
 
+**Shape families.** Beside `entries` the ledger carries a top-level `families` block,
+`{call | import: {language: {"fp:<family>" | "fn:<family>": count}}}`: each language's causes rolled
+up into the families the bucketer reports (`--buckets`, "62% of javascript FPs are ..."). It is a count
+with no verdict, so it never moves the validated numbers and nothing is validated there. `--ledger`
+writes it (replacing only the languages that run measured; the other symbol type keeps its own), and a
+test pins it to the `families` in the committed baselines (`call_graph_accuracy_baseline.json`,
+`import_graph_accuracy_baseline.json`), which the `--ci` family gate ratchets.
+
 The ledger lives here, not in a sibling repo: an engine fix and the verdicts it retires land in
 one PR, and the contract, issues, tool and gate it references are all in this repo. Bulk
 per-occurrence evidence, if ever needed, belongs in `gitgalaxy-raw-output`.

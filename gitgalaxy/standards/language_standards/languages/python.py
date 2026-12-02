@@ -293,12 +293,13 @@ DEFINITION: dict[str, Any] = {
             # #9599: a tuple-form typed handler `except (A, B) as e:` names types too; a lone parenthesised blanket stays bypass-owned.
             r"|\bexcept\*?\s*\(\s*(?!(?:Base)?Exception\s*\))"
         ),
+        # #9608: `Any` / `cast` count as the typing escape hatch (annotation, `typing.Any`, `cast(` call), not a local named so.
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowed errors, wildcard imports, and Any bypasses.
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|\b(Any|cast)\b|=\s*\[\s*\]|=[ \t]*\{\s*\}",
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
@@ -531,6 +532,16 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:asyncio\.Event|EventDispatcher|(?<!def )(?:emit|send))\b"  # #9594: `def emit(` declares
             # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
             r"|\.\s*(?:publish|dispatch)\s*\("
+            # #9602: a broker or bus client construction (call form). Generic names (`Producer`, `Connection`, `connect`,
+            # `Client`) count only module-qualified; renamed imports are read by core/python_import_aliases.py.
+            r"|(?<!def )(?<!class )\b(?:AIO)?Kafka(?:Producer|Consumer|AdminClient)\s*\("
+            r"|\bconfluent_kafka\s*\.\s*(?:admin\s*\.\s*)?(?:Serializing|Deserializing)?(?:Producer|Consumer|AdminClient)\s*\("
+            r"|\bpika\s*\.\s*(?:adapters\s*\.\s*(?:\w{1,40}\s*\.\s*)?)?"
+            r"(?:Blocking|Select|Tornado|TwistedProtocol|Gevent|Asyncio)Connection\s*\("
+            r"|\baio_pika\s*\.\s*connect(?:_robust)?\s*\("
+            r"|\bkombu\s*\.\s*(?:Connection|Producer|Consumer)\s*\("
+            r"|\bnats\s*\.\s*connect\s*\("
+            r"|\bpulsar\s*\.\s*Client\s*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -624,8 +635,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"(?<!def )\b(on_event|add_listener|subscribe|callback|handler)\b"
-        ),  # #9594: `def subscribe(` declares
+            r"(?<!def )\b(on_event|add_listener|subscribe)\b"
+        ),  # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

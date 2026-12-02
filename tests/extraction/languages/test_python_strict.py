@@ -1194,13 +1194,42 @@ def test_python_state_mutation_augmented_redos_immunity_9596():
     assert_redos_immune(PY_RULES["state_mutation"], "x" + "[a" * 200 + " +")
 
 
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x: Any = 1",
+        "def f() -> Any:\n    pass",
+        "d: Dict[str, Any] = {}",
+        "x: typing.Any",
+        "y = cast(int, v)",
+        "y = typing.cast(int, v)",
+        "from typing import Any, cast",
+    ],
+)
+def test_python_safety_bypasses_any_cast_typing_positions_9608(src):
+    assert PY_RULES["safety_bypasses"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def shadow(rows):\n    cast = rows[0]\n    return cast + 1",
+        "Any = 1",
+        "return Any + 1",
+        "v = self.cast",
+        "np.cast(x)",
+        "obj.Any",
+    ],
+)
+def test_python_safety_bypasses_any_cast_identifiers_not_hits_9608(src):
+    assert not PY_RULES["safety_bypasses"].search(src)
+
+
 _DECLARED_NAMES_9594 = [
     ("thread_sleeps", "sleep", "sleep(1)"),
     ("events", "emit", "self.emit(record)"),
     ("events", "send", "chan.send(m)"),
     ("listeners", "subscribe", "hub.subscribe(topic)"),
-    ("listeners", "handler", "reg(handler)"),
-    ("listeners", "callback", "run(callback)"),
     ("listeners", "on_event", "x.on_event(h)"),
     ("listeners", "add_listener", "x.add_listener(h)"),
     ("io", "open", "f = open(p)"),
@@ -1216,3 +1245,112 @@ def test_python_declaration_named_like_the_construct_is_not_a_hit_9594(signature
     declaration = f"{prefix}def {name}(self, x):\n{prefix}    pass\n"
     assert not pattern.search(declaration), declaration
     assert pattern.search(call), call
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "KafkaProducer(bootstrap_servers=s)",
+        "kafka.KafkaConsumer('t')",
+        "KafkaAdminClient()",
+        "AIOKafkaProducer(loop=loop)",
+        "aiokafka.AIOKafkaConsumer('t')",
+        "confluent_kafka.Producer(conf)",
+        "confluent_kafka.DeserializingConsumer(conf)",
+        "confluent_kafka.admin.AdminClient(conf)",
+        "pika.BlockingConnection(params)",
+        "pika . SelectConnection (params)",
+        "pika.adapters.asyncio_connection.AsyncioConnection(params)",
+        "pika.BlockingConnection(\n    params,\n)",
+        "await aio_pika.connect_robust(url)",
+        "aio_pika.connect(url)",
+        "kombu.Connection(url)",
+        "kombu.Producer(channel)",
+        "await nats.connect(url)",
+        "pulsar.Client(url)",
+    ],
+)
+def test_python_events_broker_client_construction_9602(src):
+    assert len(PY_RULES["events"].findall(src)) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "class KafkaProducer(Base): pass",
+        "def KafkaConsumer(topic): pass",
+        "from kafka import KafkaProducer",
+        "x: KafkaProducer = None",
+        "isinstance(x, KafkaProducer)",
+        "MyKafkaProducer()",
+        "kafka_producer()",
+        "Producer(conf)",
+        "Connection(url)",
+        "db.connect(url)",
+        "pika.ConnectionParameters('h')",
+        "pika.PlainCredentials('u', 'p')",
+        "pulsar.ClientConfiguration()",
+    ],
+)
+def test_python_events_ignores_non_construction_9602(src):
+    assert not PY_RULES["events"].search(src)
+
+
+@pytest.mark.parametrize(
+    ("src", "n"),
+    [
+        ("from confluent_kafka import Producer\np = Producer(conf)\n", 1),
+        ("from pika import BlockingConnection as BC\nc = BC(params)\n", 1),
+        ("import confluent_kafka as ck\nc = ck.Consumer(conf)\n", 1),
+        ("from nats import connect\nnc = await connect(url)\n", 1),
+        # the rule and the import binding see the same call: one site
+        ("from kafka import KafkaProducer\np = KafkaProducer()\n", 1),
+        # another library's Producer is not a broker client
+        ("from factory import Producer\np = Producer()\n", 0),
+    ],
+)
+def test_python_events_import_bound_broker_client_9602(src, n):
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "python")
+    res = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=src
+    )
+    assert res["equations"].get("events", 0) == n
+
+
+def test_python_events_broker_client_redos_9602():
+    for head in ("pika", "pika.adapters", "confluent_kafka", "KafkaProducer"):
+        evil = (head + " " * 5000 + ".") * 20
+        assert_cpu_below(lambda p=evil: PY_RULES["events"].search(p), 1.0, what="broker client branches")
+
+
+@pytest.mark.parametrize("word", ["callback", "handler"])
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def wire(bus, {w}):",
+        "reg({w})",
+        "{w} = make()",
+        "self.{w} = x",
+        "x.{w}(item)",
+        "{w}(item)",
+        "run({w}=fn)",
+    ],
+)
+def test_python_listeners_bare_identifier_is_not_a_registration_9604(word, src):
+    assert not PY_RULES["listeners"].search(src.format(w=word))
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def wire(bus, handler):\n    bus.subscribe('topic', handler)\n",
+        "x.on_event(callback)",
+        "x.add_listener(handler)",
+    ],
+)
+def test_python_listeners_registration_counts_once_9604(src):
+    assert len(PY_RULES["listeners"].findall(src)) == 1

@@ -27,6 +27,31 @@ that baseline in the same PR.
 | Import edges | `tests/tools/import_graph_accuracy.py` | each language's import statements (Python `ast`, tree-sitter), resolved by the language's own rule | pinned real repos, `tests/import_graph_corpus.json` | `tests/import_graph_accuracy_baseline.json` | `graph-accuracy-audit.yml` |
 | Span anchoring | `tests/tools/span_anchor_audit.py` | the declaration line in the raw source | language-crucible | `tests/span_anchor_baseline.json` | `graph-accuracy-audit.yml` |
 
+**Shape-family gate (#3641 step 1).** The Level-1 call and the import baselines also hold, per language, the
+count of each disagreement shape family (`families`: `fp:callback-attribution`, `fn:...`). `--ci` fails a family
+that grew past the baseline by more than 3 occurrences or 0.5% of its side's total (whichever is larger), a new
+family counting from 0, even when precision and recall stay inside tolerance, so a trade of one shape for another
+is visible. Every baseline row with a disagreement now carries `families` (the last 7 call and 12 import rows were
+backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
+that has none, so a new language's row needs a `--regenerate` before it is gated.
+
+**Level-2 shape families (#3641 step 1).** `call_graph_resolution.py` gates its families the same way, per language
+and lane. `fp:` is a confident link the reference judges wrong or external (`family_fp`), `fn:` a reference edge no
+confident link reaches (`family_fn`). A family is how the call is written (`bare-name-call`,
+`receiver-qualified-call`, `self-receiver-call`, `scoped-call`, `chained-call`, `constructor-call`, `spread-call`,
+`template-call`, `other-call-shape`), never the callee's name, or why there is no shape to read:
+`wrong-overload`, `caller-not-extracted`, `not-extracted` (Level 1's miss), `callee-not-written` (no line spells the
+call). The site is the reference's own call line where it reports one, else the caller's first call of that name.
+`callgraph_triage.py <lang> --split` goes one level deeper into a single bucket.
+PHP's `new Name;` and `new \Ns\Name(` are `constructor-call`. PHP's gate is local only (no scip-php in the audit
+workflow), so a `--ci` run there needs `php` 8.4 and `composer` on PATH (the `php` and `composer:2` container images do).
+
+**Level-1 coverage limits (#3641 step 2).** F# counts the head of an application and the applied side of `|>` /
+`<|`, including a union case applied to a value (`Some x`); its low recall is the engine's C-style rule not reading
+`f x`. Value bindings and argument-less members are no units (C8). The Crystal grammar misreads some stdlib macro
+code, so a few of its misses are not calls. The engine's make rule reads only `$(call name,...)`, and no make unit
+matched on the pinned crucible holds one, so make has no row.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 
@@ -106,6 +131,28 @@ A disagreement is a lead, not a verdict. Check it against the source before quot
 see (`__import__('x')`) counts against precision even when the engine got it right, and PHP
 references to same-namespace classes that no `use` statement names are not statements, so an
 engine edge for one counts as a false positive.
+
+### Import coverage: the gap map (#3641 step 2)
+
+Every tree-sitter-comparable language with an import statement that names files has a baseline row.
+(Languages outside that set are not this sweep's: the mainframe ones are scored by their own ledger.)
+The rows added last are listed here; the numbers move, so read them from `tests/import_graph_accuracy_baseline.json`.
+No burned mainframe estate needs any of these gaps. Each is what the pinned repos showed.
+
+| language | what the engine misses or gets wrong |
+|---|---|
+| fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
+| scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
+| embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
+| sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
+| crystal | a glob `require` draws no edge |
+| css | Sass `@use` / `@forward` are not captured; partials are not resolved |
+| html | a relative `src` / `href` often goes unresolved, and the suffix fallback can pick a file in another directory |
+| ada | `with` clauses are not resolved |
+| makefile | no disagreement on the pinned repo |
+
+Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
+time; dockerfile's capture names images and build stages, not files in the repo.
 
 ## Call resolution in TypeScript
 
@@ -218,6 +265,78 @@ python tests/tools/scip_callgraph.py contract <index.scip> <source-root> --lang 
 python tests/tools/callgraph_refs.py <lang> <repo> > native.json
 python tests/tools/scip_callgraph.py compare native.json scip.json
 ```
+
+`compare` splits each side's one-sided edges by why the other side lacks them: the caller is
+not a def there, the callee is not, or both are defs and there is no edge.
+
+### The SCIP pilot for TypeScript, JavaScript and Python (#3641)
+
+**Verdict (2026-12-02): neither indexer replaces a reference.** tsc 6.0.2 and pyan3 2.9.0 stay.
+The rule was fixed before the numbers were read: replace only if the new edges hold up in
+source **and** the indexer covers at least 90% of the incumbent's correct edges. The JS/TS
+precision gap that #3641 recorded (79.5% / 86.2% against tree-sitter) was closed by other
+work; SCIP had no part in it. These are one-off measurements, not a gate.
+
+Pinned: `@sourcegraph/scip-typescript@0.6.2` and `@sourcegraph/scip-python@0.6.8` (npm).
+Corpora: the pinned zod, express, axios and flask of `tests/import_graph_corpus.json`, and
+the language-crucible Python folders. Index a **copy**: the indexers read or need a
+`tsconfig.json` (give it an explicit `files` list) and write beside the source.
+
+```sh
+scip-typescript index --output index.scip        # in the copy
+scip-python index . --project-name p --environment env.json --output index.scip   # env.json: []
+```
+
+**TypeScript and JavaScript** (reference: tsc, `allowJs` for JavaScript):
+
+| corpus | tsc edges | SCIP edges | in both | only tsc: caller / callee / no edge | only SCIP | SCIP covers |
+|---|---|---|---|---|---|---|
+| zod | 2661 | 1206 | 1169 | 1226 / 164 / 102 | 37 | 43.9% |
+| axios | 499 | 143 | 117 | 331 / 45 / 6 | 26 | 23.4% |
+| express | 29 | 1 | 1 | 23 / 5 / 0 | 0 | 3.4% |
+
+All 63 SCIP-only edges (37 zod, 26 axios) are calls tsc has too, at the same line, under a
+nested function inside the caller SCIP names. scip-typescript gives a local function a
+`local` symbol with no `enclosing_range`, so its calls go to the surrounding method. It adds
+no call here, and names the caller less precisely. The zod figures are not comparable with
+#3783's (another indexer version and `tsconfig.json`).
+
+**Python** (reference: pyan3):
+
+| corpus | pyan3 edges | SCIP edges | in both | only pyan3 | only SCIP |
+|---|---|---|---|---|---|
+| flask | 749 | 863 | 311 | 438 | 552 |
+| fastapi | 1758 | 825 | 688 | 1070 | 137 |
+| the other 18 folders | 1807 | 1300 | 1181 | 626 | 119 |
+
+- **SCIP finds real calls pyan3 misses.** 808 edges are SCIP's only; 758 of them are between
+  two functions pyan3 also defines. Two deterministic samples of 24 of those were correct, 24 of
+  24 each: calls through a module attribute (`flask.jsonify(...)`), construction of an imported
+  class (`FastAPI()`), decorator factories called inside a test body.
+- **Most pyan3-only edges are not calls in the caller's body.** Of the 2,000 with both ends
+  known: 822 are in the caller's decorator, 629 name the callee without calling it (165 of
+  those targets are a `@property`, which does run), 292 never name it in the caller, 152 are
+  only in the signature and 105 are called in the body. Samples of the last group are mostly
+  pyan3 errors (the built-in `open`, `unittest.mock.patch` and `app.get` linked to same-named
+  repo functions); SCIP does miss inherited constructors and some instance-method calls.
+- **Why it still does not replace pyan3.** `call_graph_resolution.py` also judges the engine's
+  decorator and reference links against the reference's edges, and a call-only SCIP contract
+  has neither. Coverage of pyan3's *correct* edges is not established: the raw figure is
+  50.5% (2,180 of 4,314), and how far the rest are real calls rests on samples, not on a
+  ruled ledger.
+- **Use it as a second opinion:** `compare` a pyan3 contract with a scip-python one when a
+  Python link is in dispute.
+
+**Traps** (the adapter handles the first two):
+- scip-python marks only the first `def` of a name as its definition, so an `@overload`
+  implementation or a property setter has no extent.
+- A nested function can get the enclosing method's symbol.
+- A repo module named like a standard-library one (twisted has its own `http` module) is indexed as the
+  library's: 5 defs where pyan3 finds 148.
+- A `src/` layout needs `pyrightconfig.json` with `{"extraPaths": ["src"]}`, and flask's
+  `pyproject.toml` failed to parse. With both fixed in a copy, flask went from 307 edges to 855.
+- Not followed: an inherited `__init__`, and a call in a nested function's parameter default
+  (it is given to the nested function; Python runs it in the outer one).
 
 ## Call resolution in Go (#3782)
 
@@ -639,7 +758,7 @@ PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py csharp --ci       
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py kotlin --ci       # a JDK 21 (scip-java v0.13.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py php --ci          # php 8.4 + composer (scip-php 0.0.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/span_anchor_audit.py --ci
-python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641)
+python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641); the largest family per side is restated as a headline ("62% of JS FPs are fp:callback-attribution")
 python tests/tools/import_graph_accuracy.py --buckets 2           # + FP/FN by cause and import-token shape (relative-path, dotted-module, ...) with their share (#3641)
 python tests/tools/callgraph_triage.py typescript --samples 3     # ranked buckets of misses and wrong links
 python tests/tools/callgraph_check.py                             # the whole chain, one line per step

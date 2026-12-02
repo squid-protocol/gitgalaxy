@@ -43,7 +43,7 @@ dependencies = []
 # See #1104: it was a hard install-time dependency by accident, never
 # revisited after being added, which broke the "0 dependencies" README claim.
 [project.optional-dependencies]
-yaml = ["PyYAML>=6.0"]
+yaml = ["PyYAML>=6.0.4"]
 
 # Full precision: every optional engine galaxyscope can use. Without any one of
 # them a scan runs in Zero-Dependency Mode -- see docs/zero_dependency_mode.md
@@ -52,7 +52,7 @@ yaml = ["PyYAML>=6.0"]
 # Engines" in .github/workflows/gitgalaxy.yml). Opt-in like every other extra:
 # a plain `pip install gitgalaxy` still installs nothing.
 # #8430: the XGBoost malware classifier is removed, so xgboost, scikit-learn, pandas and numpy are gone.
-full = ["PyYAML>=6.0", "tiktoken"]
+full = ["PyYAML>=6.0.4", "tiktoken"]
 
 # Unlike `yaml` above, this extra is never imported by anything under gitgalaxy/ and changes no
 # behavior of the shipped engine -- it exists purely so a contributor can

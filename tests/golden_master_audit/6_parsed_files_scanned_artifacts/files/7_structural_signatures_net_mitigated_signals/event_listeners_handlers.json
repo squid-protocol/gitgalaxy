@@ -531,11 +531,11 @@
       "c/cpython/Makefile.pre.in": 0,
       "c/cpython/ceval.c": 0,
       "c/cpython/compile.c": 0,
-      "c/cpython/dictobject.c": 2,
-      "c/cpython/frameobject.c": 6,
-      "c/cpython/gc.c": 20,
+      "c/cpython/dictobject.c": 0,
+      "c/cpython/frameobject.c": 0,
+      "c/cpython/gc.c": 0,
       "c/cpython/object.c": 0,
-      "c/cpython/typeobject.c": 13
+      "c/cpython/typeobject.c": 0
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
@@ -567,7 +567,7 @@
       "c/micropython/objtype.h": 0,
       "c/micropython/vfs.c": 0,
       "c/micropython/vfs.h": 0,
-      "c/micropython/vm.c": 8
+      "c/micropython/vm.c": 0
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 39,
+      "cobol/gnucobol_internals/codegen.c": 0,
       "cobol/gnucobol_internals/fileio.c": 3,
       "cobol/gnucobol_internals/numeric.c": 0,
       "cobol/gnucobol_internals/parser.y": 0,
@@ -1201,11 +1201,11 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 79,
-      "cpp/NVDA/braille.py": 41,
+      "cpp/NVDA/__init__.py": 0,
+      "cpp/NVDA/braille.py": 0,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 3,
+      "cpp/NVDA/core.py": 0,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
       "cpp/NVDA/inProcess.cpp": 0,
@@ -2371,8 +2371,8 @@
       "java/springboot/Binder.java": 6,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 8,
-      "java/springboot/ServletWebServerApplicationContext.java": 3,
+      "java/springboot/OnClassCondition.java": 0,
+      "java/springboot/ServletWebServerApplicationContext.java": 2,
       "java/springboot/SpringApplication.java": 1,
       "java/springboot/WebMvcAutoConfiguration.java": 0
     },
@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 8,
+      "javascript/jquery/event.js": 7,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
@@ -3567,7 +3567,7 @@
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
       "python/airflow/s3.py": 0,
-      "python/airflow/scheduler_job_runner.py": 35
+      "python/airflow/scheduler_job_runner.py": 0
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3600,11 +3600,11 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0,
       "python/fastapi/fastapi/__main__.py": 0,
-      "python/fastapi/fastapi/applications.py": 2,
+      "python/fastapi/fastapi/applications.py": 1,
       "python/fastapi/fastapi/background.py": 0,
       "python/fastapi/fastapi/cli.py": 0,
       "python/fastapi/fastapi/concurrency.py": 0,
-      "python/fastapi/fastapi/datastructures.py": 2,
+      "python/fastapi/fastapi/datastructures.py": 0,
       "python/fastapi/fastapi/encoders.py": 0,
       "python/fastapi/fastapi/exception_handlers.py": 0,
       "python/fastapi/fastapi/exceptions.py": 0,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
-      "python/fastapi/fastapi/routing.py": 12,
+      "python/fastapi/fastapi/routing.py": 0,
       "python/fastapi/fastapi/sse.py": 0,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3831,7 +3831,7 @@
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0,
-      "python/homeassistant_anthropic/coordinator.py": 2
+      "python/homeassistant_anthropic/coordinator.py": 0
     },
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0,
@@ -3840,8 +3840,8 @@
       "python/homeassistant_ble_integrations/utils.py": 0
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 6,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 4,
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 0,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 0,
       "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 0
     },
     "python/micropython_usb_tls": {
@@ -3896,8 +3896,8 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 39,
-      "python/twisted/http.py": 1,
+      "python/twisted/defer.py": 0,
+      "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0
     },
@@ -4178,7 +4178,7 @@
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 0,
       "scheme/racket/eval.c": 0,
-      "scheme/racket/fun.c": 18,
+      "scheme/racket/fun.c": 0,
       "scheme/racket/io.ss": 0,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0

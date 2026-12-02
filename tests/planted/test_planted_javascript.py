@@ -41,113 +41,21 @@ LANGUAGE = "javascript"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("bitwise_ops", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9831",
-    ("branch", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9832",
     (
         "branch",
         "p8",
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
-    ("branch", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9833",
-    ("branch", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
     ("closures", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    ("debug_prints", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("debug_prints", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("debug_prints", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9836",
-    ("doc", "f1"): "https://github.com/squid-protocol/gitgalaxy/issues/9858",
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
-    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    ("doc", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9858",
-    ("doc", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    ("doc", "f9"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9857",
-    (
-        "doc",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9857; https://github.com/squid-protocol/gitgalaxy/issues/9858",
-    ("io", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9837",
-    ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
-    ("panics_and_aborts", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
-    ("regex_execution", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9838",
-    ("regex_execution", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9838",
-    ("regex_execution", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9839",
-    ("regex_execution", "f5b"): "https://github.com/squid-protocol/gitgalaxy/issues/9840",
-    ("regex_execution", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9838",
-    ("thread_sleeps", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9841",
-    ("thread_sleeps", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9834",
-    ("time_date_logic", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    ("time_date_logic", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9842",
-    (
-        "args",
-        "p1",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
     (
         "args",
         "p2",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "p3",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "p4",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "p6",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f1",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f2",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f3",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f4",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f5",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f6",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f7",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f8",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f9",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
+    ): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     (
         "args",
         "m1",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "m2",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "m3",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
+    ): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -3655,6 +3563,77 @@ ADDED.setdefault("regex_execution", []).append(
         """,
     )
 )
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a2",
+        "A_line_leading_v_flag",
+        1,
+        r"""
+        function f(ok) {
+          ok(
+            /[\p{L}--[a-z]]/v.test("x"));
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a3",
+        "A_line_leading_statements",
+        4,
+        r"""
+        function f(s) {
+          /[\p{L}--[a-z]]/v.test(s);
+          /x/u.test(s);
+          /x/g.exec(s);
+          /x/.test(s);
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a4",
+        "A_literal_after_arrow_paren_yield",
+        3,
+        r"""
+        function* f(list, s) {
+          list.filter(x => /a/.test(x));
+          if (s) /b/.test(s);
+          yield /c/.exec(s);
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a5",
+        "A_tested_literal_counts_once",
+        3,
+        r"""
+        function f(ok, s) {
+          ok(/x/v.test(s));
+          const a = /y/.exec(s);
+          const b = /z/
+            .test(s);
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a6",
+        "A_line_leading_division_and_text",
+        0,
+        r"""
+        function f(total, count, c) {
+          const mean = total
+            / count / c.size;
+          const text = '/x/v.test("x");';
+        }
+        """,
+    )
+)
 ADDED.setdefault("short_circuit", []).append(
     C(
         "a1",
@@ -3692,12 +3671,6 @@ ADDED.setdefault("time_date_logic", []).append(
         """,
     )
 )
-
-XFAIL[("args", "a1")] = (
-    "owner-question: args unit -- equations['args'] counts one hit per parameter list, the parser oracle counts parameters"
-)
-XFAIL[("bitwise_ops", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9864"
-XFAIL[("io", "a1")] = "https://github.com/squid-protocol/gitgalaxy/issues/9837"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

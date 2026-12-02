@@ -23,6 +23,25 @@ python tests/tools/callgraph_triage.py <lang> --samples 5 --json /tmp/before.jso
 
 Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
 
+### Local measurement traps (call and import graph)
+
+- **Graph-ledger counts go stale.** `last_seen_count` in `docs/self_scan/graph_comparison_ledger.json` can be far
+  off (nim: 135 recorded, 10 live): run the accuracy tool and read the current instances before sizing a slice (#9895).
+- **Match CI's parser pack.** A local venv's `tree-sitter-language-pack` can trail the pin (1.21.0 vs 1.24.0), which
+  shows as a failing tree-sitter step (php, powershell) that is not drift. Measure and regenerate graph baselines with
+  `ci/requirements/treesitter.txt` in a private venv, or in a scratch `pip --target` dir first on `PYTHONPATH`
+  (`heavy-run.sh` resets `PYTHONPATH`) (#9896, #9902).
+- **C++: local libclang can score slightly differently from CI.** Fill a call-resolution baseline from a dispatched
+  Graph Accuracy Audit log, not a local run (#9900).
+- **PHP on a box without PHP:** put `php` / `composer` wrappers on `PATH` that `docker run` an image of php:8.4-cli
+  plus composer:2, mounting `/tmp` and the scip-php cache (#9909).
+- **`import_graph_accuracy.py --ledger` rewrites every language's entries.** For a new language merge only its own
+  results: `graph_ledger.merge(iga.measure(iga.CORPUS, (lang,), 1, 0, graph_ledger.LEDGER_EXAMPLES), "import")` (#9905).
+- **A committed baseline's `families` block can be stale while the gate passes.** Before blaming your diff for a family
+  change, measure `origin/main` in a detached scratch worktree (set `IMPORT_GRAPH_CORPUS_PATH`) (#9907).
+- **To attribute drift in a call-resolution row,** run today's `tests/tools` against `git archive <sha> gitgalaxy`
+  unpacked in a scratch tree; the cached reference is reused (#9909).
+
 ## 2. Pick one bucket
 
 Rank by edges at stake (the count column), with two adjustments:
@@ -76,6 +95,9 @@ zod (269 edges) split into:
 | C/C++ `resolved_outside` / `external`, `fmt::system_error(..)` (fmt, #9328 slice 7) | a `struct X {` inside a `\`-continued `#define` body (fmt `FMT_STRING_IMPL`: `struct FMT_VISIBILITY("hidden") FMT_COMPILE_STRING : base {`) was read as a class that owned every later function of the file, so a namespace-qualified call (free functions only) reached nothing | detector class loop: `_c_directive_spans` skips a class match inside a multi-line directive (c, cpp). fmt linked 1887 -> 1895 of 3311 (recall 57.0 -> 57.2%), `wrong` 29 -> 28; `external` 165 -> 183 is 5 unqualified `system_error(..)` inside `FMT_THROW(..)` that now link to `fmt::system_error`, which is right by source (the reference expands `FMT_THROW` away) | none yet |
 | C++ `wrong` / `confident_other_target`, `string_view("lit")` -> `basic_string_view@549` (fmt, #9328 slice 8) | the chooser read `const Char*` (a char-type template parameter) as a pointer to an unknown class, so a string literal fit only the `const S&` template ctor, which libclang drops (SFINAE) for an array | `overload_types._cpp_compat`: a narrow or wide literal binds `Char*` / `CharT*` / `Ch*`. fmt recall 57.2 -> 57.4%, resolution 79.2 -> 79.7%, `wrong` 28 -> 21, `confident_wrong_overload` 15 -> 8; strict precision 90.0 -> 90.3% against main (the 90.7% in the old baseline predates #9737's 18 `external` links) | none yet |
 | C++ `missed` / `ambiguous`, `file_.close()` in an inline method whose class shares a field name with another class of the file (fmt `os.h`, #9328 slice 9) | the detector's file-wide field map types a name `""` when two classes disagree (`FILE* file_` in `buffered_file`, `file file_` in `ostream`), and the resolver's lineage merge kept the empty type (`fname not in receiver_types`), so `ostream::close` never reached `file::close` in os.cc | `call_resolver.py` cpp lineage merge: an empty receiver type yields to the caller's own class field type (`if not receiver_types.get(fname)`); recall 57.4 -> 57.6%, resolution 79.7 -> 79.9%, precision unchanged. The +2 `external` / +2 `unconfirmed` that appeared were read against the source: correct engine links on dependent (template) types, libclang's reference blind spot, not wrong links. A local declared with the field name keeps its own type (test pins it). The principled home is the detector's per-class field map (sibling gap) |
+| C++ `resolved_outside` / `ambiguous/overload`, `fmt::weekday(6)` inside `TEST(chrono_test, weekday)` (fmt, #9328 slice 10) | a gtest unit is named for the macro's argument and was an ordinary free function: it shadowed the real `weekday` in its own file, took links from other callers, and a same-named call in its body was dropped as recursion | detector `_named_by_test_macro` (c, cpp): the unit gets `def_shape` `C_MACRO_NAMED_SHAPE` (#9327: a caller, never a target) and keeps its same-named calls. fmt linked 1907 -> 1984 of 3311, `ambiguous/overload` 308 -> 246, `resolved_outside` 47 -> 35, `wrong` 21 -> 17. Open: `BOOST_FIXTURE_TEST_CASE(name, Fixture)` names the unit `Fixture` | none yet |
+| C++ `ambiguous/receiver` / `resolved_outside`, member call on a temporary: `T(a).m()`, `T{a}.m()`, `static_cast<T&>(e).m()` (fmt, #9328 slice 11) | the receiver's type is written at the site, but `X()` was only typed through `X`'s return type (a class has none), a `{}` temporary gave no chain, and a named cast read as a call to `static_cast` | `extract_expr_chain(cpp=True)` writes `T()` for braces and named casts; resolver `_temporary` types it as the class when no non-ctor function shares the name, never `std::`. fmt linked 1984 -> 1989 of 3311. libclang files 4 of the new links `external` although it maps no call at all to those three members (reference gap) | none yet |
+| C++ `missed` / `ambiguous/overload`, one unreadable parameter (fmt, #9328 slice 12) | `param_types` returns None when ANY parameter of ANY candidate is unread, so the chooser drops the whole set: `T *name`, `::std::T*`, `unsigned long long`, `T (&a)[N]`, function / member pointers, `X<C>::type`, attribute macros; the C#/Kotlin modifier strip also ate `val` / `internal` | `overload_types._cpp_param_type`: read the spelling, or return "" (unknown), never None. Typing a new argument kind (`char buf[N]`) wakes old compat rules (`T*` rejected a `char*`): read every NEW link, `unconfirmed` too (+2 linked) |
 
 A pattern found in one language usually exists in its neighbours. Bodyless signatures apply to
 Java, C#, Go interfaces and Rust traits. String interpolation applies to Kotlin, Swift and Ruby.

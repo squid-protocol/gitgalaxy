@@ -38,148 +38,24 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
 XFAIL: dict[tuple[str, str], str] = {
-    ("safety", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
-    ("safety", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9779",
-    ("safety", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9781",
-    ("safety", "f11"): "https://github.com/squid-protocol/gitgalaxy/issues/9783",
-    ("safety", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
-    ("safety", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9777",
-    (
-        "safety",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9777; https://github.com/squid-protocol/gitgalaxy/issues/9781",
-    ("cleanup", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9785",
-    ("cleanup", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9785",
-    ("cleanup", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9787",
-    ("cleanup", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    ("cleanup", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9787",
-    (
-        "cleanup",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9785; https://github.com/squid-protocol/gitgalaxy/issues/9787",
-    (
-        "cleanup",
-        "m2",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9785; https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    (
-        "cleanup",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9787; https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
-    ("state_mutation", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
     (
         "state_mutation",
         "p10_oq",
     ): "owner-question: does StringBuilder.append count as a collection-mutator write into existing state?",
-    ("state_mutation", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9789",
     (
         "state_mutation",
         "a1",
     ): "owner-question: does assigning fields in a constructor (this.x = x) write into state that already exists?",
-    ("reflection_metaprogramming", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9791",
-    ("reflection_metaprogramming", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    ("reflection_metaprogramming", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
     ("generics", "p8_oq"): "owner-question: does the diamond `new ArrayList<>()` count as a generic instantiation?",
     (
-        "concurrency",
-        "p1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
-    (
-        "concurrency",
-        "p2",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
-    (
-        "concurrency",
-        "p6",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
-    (
-        "concurrency",
-        "p7",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
-    ("concurrency", "p8_oq"): "owner-question: is `new Thread(r).start()` one site or two",
-    ("concurrency", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9762",
-    ("concurrency", "f6"): "https://github.com/squid-protocol/gitgalaxy/issues/9762",
-    ("concurrency", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9767",
-    (
-        "concurrency",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9762; https://github.com/squid-protocol/gitgalaxy/issues/9767",
-    ("sync_locks", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9769",
-    (
-        "sync_locks",
-        "p2",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    (
-        "sync_locks",
-        "p3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("sync_locks", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("sync_locks", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("sync_locks", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    (
-        "sync_locks",
-        "p8",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("sync_locks", "p9_oq"): "owner-question: does constructing a lock (`new ReentrantLock()`) count as a site",
-    ("sync_locks", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9769",
-    (
-        "sync_locks",
-        "m1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("sync_locks", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    (
-        "sync_locks",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("events", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9772",
-    ("events", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
-    ("events", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9775",
-    ("events", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
-    ("events", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
-    (
-        "events",
-        "p8_oq",
-    ): "owner-question: does producer.send(new ProducerRecord(...)) count once or also the record construction",
-    ("events", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
-    (
-        "events",
-        "m3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9774; https://github.com/squid-protocol/gitgalaxy/issues/9775",
-    ("listeners", "p1"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
-    ("listeners", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
-    ("listeners", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9778",
-    ("listeners", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
-    ("listeners", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
-    ("listeners", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
-    ("listeners", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9778",
-    ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9776",
-    ("explicit_casts", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    ("explicit_casts", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
-    ("explicit_casts", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
-    ("explicit_casts", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
-    ("explicit_casts", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9782",
-    (
         "explicit_casts",
-        "p9_oq",
-    ): "owner-question: do conversion calls (Integer.parseInt, String.valueOf) count as cast sites",
-    ("explicit_casts", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
+        "m2",
+    ): "bad case, not an engine miss (#9780): the snippet holds three `(byte)` casts (`(byte) id`, `(byte) (stamp >>> ...)`, `(byte) name.charAt(i)`) but k=2; it read 2 only because the parenthesised operand was missed",
     (
-        "cleanup",
-        "r1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9787; https://github.com/squid-protocol/gitgalaxy/issues/9788",
-    ("reflection_metaprogramming", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9790",
-    (
-        "sync_locks",
-        "r1",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9769; https://github.com/squid-protocol/gitgalaxy/issues/9771",
-    ("events", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9774",
-    ("explicit_casts", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9780",
+        "concurrency",
+        "m2",
+    ): "bad case, not an engine miss (#9767 is fixed): the snippet holds three `ex.execute(...)` calls but k=2; the engine counts 3",
+    ("sync_locks", "p9_oq"): "owner-question: does constructing a lock (`new ReentrantLock()`) count as a site",
 }
 
 # Blind SOP-004 Java cases: safety, cleanup, state_mutation, reflection_metaprogramming, generics.
@@ -1897,7 +1773,7 @@ CASES["concurrency"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p8_oq: `new Thread(r).start()` -- is the constructor plus start() one site or two (k=1 guessed)?
+    # OWNER-QUESTION p8_oq: `new Thread(r).start()` -- is the constructor plus start() one site or two (k=1 guessed)? Read as ONE hand-off (the `.start()` after a constructor call has no named receiver); still an open owner question.
     C(
         "p8_oq",
         "P8_thread_start",
@@ -1908,11 +1784,11 @@ CASES["concurrency"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p9_oq: does awaiting a result (`future.get()`) count as a concurrency site (k=1 guessed)?
+    # OWNER-QUESTION p9_oq, RULED 2026-12-02 (Q16): awaiting a result (`future.get()`) is NOT a concurrency site (k=1 was guessed, the ruling makes it 0).
     C(
         "p9_oq",
         "P9_await_get",
-        1,
+        0,
         r"""
         String await(Future<String> future) throws Exception {
             String v = future.get();
@@ -2498,7 +2374,7 @@ CASES["events"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p8_oq: does `producer.send(new ProducerRecord<>(...))` count once (the send), or also the record construction (k=1 guessed)?
+    # OWNER-QUESTION p8_oq, RULED 2026-12-02 (Q10): `producer.send(new ProducerRecord<>(...))` counts ONCE (the send); k=1 stands.
     C(
         "p8_oq",
         "P8_producer_send",
@@ -3062,7 +2938,7 @@ CASES["explicit_casts"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p9_oq: do conversion calls such as `Integer.parseInt(s)` / `String.valueOf(x)` count as cast sites (k=2 guessed)?
+    # OWNER-QUESTION p9_oq, RULED 2026-12-02 (Q1): conversion calls (`Integer.parseInt(s)`, `String.valueOf(x)`) ARE explicit casts; k=2 stands.
     C(
         "p9_oq",
         "P9_conversion_call",

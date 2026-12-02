@@ -94,3 +94,9 @@ def test_stopped_by_cap_reads_the_timeout_annotation(monkeypatch):
     monkeypatch.setattr(chr_.ci_rerun_stats, "_gh", lambda path: notes[int(path.split("/")[-2])])
     assert chr_.stopped_by_cap(1) is True
     assert chr_.stopped_by_cap(2) is False
+
+
+def test_path_independence_cap_clears_its_fuse_rescan_run():  # #9897: 14.9 min measured against a 20 min cap
+    text = (chr_.WORKFLOWS / "crucible-path-independence.yml").read_text(encoding="utf-8")
+    cap = chr_.literal_caps(text)["path-independence"]
+    assert chr_.tight({"path-independence": (cap, 14.9, cap / 14.9)}) == []

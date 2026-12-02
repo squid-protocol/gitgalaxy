@@ -1523,7 +1523,7 @@
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 0,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/remote.go": 0,
+      "dockerfile/moby/builder/remotecontext/remote.go": 1,
       "dockerfile/moby/builder/remotecontext/remote_test.go": 0,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 0,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 0
@@ -2367,7 +2367,7 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 0,
+      "java/springboot/AutoConfigurationImportSelector.java": 1,
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
@@ -2397,21 +2397,21 @@
       "javascript/jquery/tokenize.js": 4
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 122,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 98,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 2,
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 0,
       "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 3,
+      "javascript/react/ReactFlightServer.js": 2,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 11
+      "javascript/react/build.js": 10
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 2
@@ -2419,10 +2419,10 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
       "javascript/threejs/Editor.js": 0,
-      "javascript/threejs/GLTFLoader.js": 10,
+      "javascript/threejs/GLTFLoader.js": 9,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 22,
+      "javascript/threejs/WebGLProgram.js": 21,
       "javascript/threejs/WebGLRenderer.js": 5
     },
     "jcl": {

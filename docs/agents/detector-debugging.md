@@ -39,5 +39,7 @@ few minutes this way, instead of hours of pure static reading):
   comments and dead `#if 0` branches blanked); rule counts (`coding_analysis`) run on the raw
   segment (dead branches blanked by `_blank_dead_preproc_branches`). A fix must shield both, keep
   masking length-preserving, and never blank live directive lines in the count path.
+- When the `outside_literals` scope filter seems to lose a construct, print the rule's raw `finditer` matches before
+  blaming the shield: a dropped match that starts inside a literal can span the real one (#9910).
 - Suspected scan non-determinism: rerun with `GALAXYSCOPE_MAX_WORKERS=1` (serial extraction)
   before assuming a race (#2988).

@@ -555,7 +555,8 @@ DEFINITION: dict[str, Any] = {
         # Physical Reality: Static functions/variables are internal/private to the translation unit.
         "encapsulation": re.compile(r"^[ \t]*static\b", re.M),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on_event|handler|callback|signal\(|sigaction\()"),
+        # #9604: bare `callback` / `handler` are identifiers, not registrations.
+        "listeners": re.compile(r"\b(on_event|signal\(|sigaction\()"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (Rule 10): `mock\(`/`fake\(` end in a literal `(` but
         # shared a trailing `\b` with word-ending siblings -- broke on

@@ -38,151 +38,22 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 
 
 XFAIL: dict[tuple[str, str], str] = {
-    (
-        "args",
-        "p1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p2",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p3",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p4",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p5",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p7",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "p10_oq",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f2",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f4",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f5",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f6",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f7",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "m1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "m2",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "m3",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f3",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9784; owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    (
-        "args",
-        "f8",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9786; owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9792",
-    ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9793",
-    ("bitwise_ops", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9794",
-    ("branch", "p11_oq"): "owner-question: does a do-while loop count once (loop) or twice (do and while)?",
-    ("branch", "f7"): "https://github.com/squid-protocol/gitgalaxy/issues/9795",
-    ("branch", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
-    ("closures", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9798",
-    ("closures", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
-    ("closures", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9799",
+    ("args", "p9_oq"): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     ("closures", "p9_oq"): "owner-question: does a method reference (String::length) open an anonymous callable?",
     ("closures", "p10_oq"): "owner-question: does an anonymous inner class count as an inline callback?",
-    ("debug_prints", "p8"): "https://github.com/squid-protocol/gitgalaxy/issues/9802",
-    ("decorators", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9801",
-    ("decorators", "p7"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
-    ("decorators", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
     (
         "decorators",
         "p10_oq",
     ): "owner-question: does a type-use annotation inside a type argument (List<@NonNull String>) count as a declaration attribute?",
     ("decorators", "f7_oq"): "owner-question: is the @interface declaration of an annotation type a decorator hit?",
-    ("branch", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9796",
-    ("doc", "f1"): "https://github.com/squid-protocol/gitgalaxy/issues/9770",
-    (
-        "doc",
-        "f2",
-    ): "owner-question: does a bare @tag inside a plain /* */ block (not /**) count as a tagged documentation block?",
-    ("doc", "f3"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "f4"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
-    ("doc", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("doc", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9640",
-    ("panics_and_aborts", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9766",
-    ("panics_and_aborts", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9768",
-    ("panics_and_aborts", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9768",
-    ("regex_execution", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    (
-        "regex_execution",
-        "p8_oq",
-    ): "owner-question: does Matcher.find()/matcher() on an already-compiled Pattern count as a second regex site?",
-    ("regex_execution", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("regex_execution", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("thread_sleeps", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
     (
         "thread_sleeps",
         "p8_oq",
     ): "owner-question: does a timed Future.get(timeout, unit) block count as a thread sleep (timed wait)?",
-    ("thread_sleeps", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("thread_sleeps", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
-    ("time_date_logic", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9765",
     (
         "time_date_logic",
         "p8_oq",
     ): "owner-question: in LocalDate.now().plusDays(3).format(f), is it one site (the clock read) or one per chained arithmetic/format call?",
-    ("time_date_logic", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9765",
-    (
-        "args",
-        "r1",
-    ): "owner-question: args counts one hit per declared parameter list (engine, zero-parameter signatures count) or one per declared parameter (contract: 'the parameters a callable declares')?",
-    ("closures", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9797",
-    ("decorators", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9800",
-    ("doc", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9773",
-    ("regex_execution", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9763",
-    ("thread_sleeps", "r1"): "https://github.com/squid-protocol/gitgalaxy/issues/9764",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

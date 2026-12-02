@@ -532,8 +532,8 @@
       "c/cpython/ceval.c": 5.684,
       "c/cpython/compile.c": 4.207,
       "c/cpython/dictobject.c": 9.986,
-      "c/cpython/frameobject.c": 6.09,
-      "c/cpython/gc.c": 6.452,
+      "c/cpython/frameobject.c": 6.088,
+      "c/cpython/gc.c": 6.414,
       "c/cpython/object.c": 6.387,
       "c/cpython/typeobject.c": 8.16
     },
@@ -567,7 +567,7 @@
       "c/micropython/objtype.h": 4.321,
       "c/micropython/vfs.c": 6.338,
       "c/micropython/vfs.h": 3.561,
-      "c/micropython/vm.c": 6.381
+      "c/micropython/vm.c": 6.36
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
@@ -1171,7 +1171,7 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 9.549,
+      "cobol/gnucobol_internals/codegen.c": 9.546,
       "cobol/gnucobol_internals/fileio.c": 7.903,
       "cobol/gnucobol_internals/numeric.c": 6.365,
       "cobol/gnucobol_internals/parser.y": 9.611,
@@ -1201,11 +1201,11 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.542,
-      "cpp/NVDA/braille.py": 7.616,
+      "cpp/NVDA/__init__.py": 7.405,
+      "cpp/NVDA/braille.py": 7.568,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 7.161,
+      "cpp/NVDA/core.py": 7.158,
       "cpp/NVDA/ensureuv.ps1": 8.623,
       "cpp/NVDA/espeak.py": 7.217,
       "cpp/NVDA/inProcess.cpp": 4.987,
@@ -1485,52 +1485,52 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 4.974,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 6.624,
-      "dockerfile/moby/builder/dockerfile/builder.go": 6.434,
-      "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.647,
+      "dockerfile/moby/builder/dockerfile/builder.go": 6.385,
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": 7.372,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 6.182,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 6.041,
-      "dockerfile/moby/builder/dockerfile/copy.go": 5.513,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 6.236,
+      "dockerfile/moby/builder/dockerfile/copy.go": 5.574,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 4.799,
-      "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.923,
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": 6.03,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 2.852,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 7.105,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 7.386,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 6.994,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 5.34,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 7.106,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 7.388,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 7.244,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 5.584,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 7.013,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 5.211,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": 6.093,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 7.251,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 5.346,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": 6.098,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 7.326,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 5.127,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 6.453,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 5.342,
-      "dockerfile/moby/builder/dockerfile/internals.go": 6.446,
+      "dockerfile/moby/builder/dockerfile/internals.go": 6.447,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 7.342,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 5.414,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 5.563,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 5.612,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 6.737,
-      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 5.387,
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 5.565,
       "dockerfile/moby/builder/dockerfile/metrics.go": 5.989,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 4.7,
-      "dockerfile/moby/builder/dockerfile/utils_test.go": 6.92
+      "dockerfile/moby/builder/dockerfile/utils_test.go": 7.716
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 6.299,
       "dockerfile/moby/builder/remotecontext/detect.go": 7.436,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 5.983,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 6.072,
       "dockerfile/moby/builder/remotecontext/filehash.go": 6.42,
-      "dockerfile/moby/builder/remotecontext/git.go": 6.704,
-      "dockerfile/moby/builder/remotecontext/lazycontext.go": 6.794,
+      "dockerfile/moby/builder/remotecontext/git.go": 6.819,
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": 6.719,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 6.862,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 6.596,
-      "dockerfile/moby/builder/remotecontext/remote.go": 7.61,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 6.325,
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 6.503,
-      "dockerfile/moby/builder/remotecontext/utils_test.go": 6.865
+      "dockerfile/moby/builder/remotecontext/remote.go": 7.635,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 6.341,
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 6.529,
+      "dockerfile/moby/builder/remotecontext/utils_test.go": 7.12
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 6.696,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 7.172
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 6.722,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 7.192
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 5.605,
@@ -1539,10 +1539,10 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 7.206,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 6.914,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.455,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 7.515,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 5.34,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 5.139,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 4.07
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 3.607
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": 5.123,
@@ -1611,7 +1611,7 @@
       "embedded_python/meow_turtle/mpu6050.py": 7.35,
       "embedded_python/meow_turtle/ota.py": 8.375,
       "embedded_python/meow_turtle/pio_programs.py": 6.563,
-      "embedded_python/meow_turtle/sensors.py": 7.599,
+      "embedded_python/meow_turtle/sensors.py": 7.604,
       "embedded_python/meow_turtle/tester.py": 9.078,
       "embedded_python/meow_turtle/tsl2591.py": 6.983,
       "embedded_python/meow_turtle/vibration_driver.py": 9.176
@@ -1744,28 +1744,28 @@
     },
     "go/core": {
       "go/core/PATENTS": 0.0,
-      "go/core/main.go": 8.511,
-      "go/core/mgc.go": 6.644,
-      "go/core/mutex.go": 6.278,
-      "go/core/proc.go": 7.629,
-      "go/core/server.go": 8.263,
-      "go/core/syscall_linux.go": 6.775,
-      "go/core/value.go": 7.875
+      "go/core/main.go": 8.566,
+      "go/core/mgc.go": 6.672,
+      "go/core/mutex.go": 6.219,
+      "go/core/proc.go": 7.857,
+      "go/core/server.go": 8.279,
+      "go/core/syscall_linux.go": 7.219,
+      "go/core/value.go": 8.023
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 7.603
+      "go/go_runtime_rand/rand.go": 7.788
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 5.846,
-      "go/kubernetes/generic.go": 6.936,
-      "go/kubernetes/kubelet.go": 6.485,
+      "go/kubernetes/csi_plugin.go": 5.863,
+      "go/kubernetes/generic.go": 7.011,
+      "go/kubernetes/kubelet.go": 6.428,
       "go/kubernetes/options.go": 5.644,
-      "go/kubernetes/proxier.go": 6.77,
-      "go/kubernetes/replica_set.go": 6.133,
-      "go/kubernetes/scheduler.go": 7.019
+      "go/kubernetes/proxier.go": 6.965,
+      "go/kubernetes/replica_set.go": 6.197,
+      "go/kubernetes/scheduler.go": 7.029
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 6.584
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 6.635
     },
     "groovy": {
       "groovy/SOURCES.md": 0.0
@@ -1820,9 +1820,9 @@
       "groovy/godot_android_gradle/java_settings.gradle": 2.944
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 6.18,
-      "groovy/gradle/DefaultProject.java": 7.063,
-      "groovy/gradle/DefaultTask.java": 6.517
+      "groovy/gradle/DefaultPluginManager.java": 6.146,
+      "groovy/gradle/DefaultProject.java": 7.087,
+      "groovy/gradle/DefaultTask.java": 6.538
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 7.971,
@@ -2008,10 +2008,10 @@
       "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": 3.549
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": 7.721,
-      "groovy/spock/SpecParser.java": 7.117,
-      "groovy/spock/SpecRewriter.java": 6.89,
-      "groovy/spock/SpockTransform.java": 6.778
+      "groovy/spock/DeepBlockRewriter.java": 7.69,
+      "groovy/spock/SpecParser.java": 7.238,
+      "groovy/spock/SpecRewriter.java": 6.929,
+      "groovy/spock/SpockTransform.java": 6.35
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": 7.948,
@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.607,
       "html/vscode_webviews/github_auth_media_index.html": 6.089,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.921,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 8.052,
       "html/vscode_webviews/webview_pre_index.html": 2.607,
       "html/vscode_webviews/workbench.html": 5.878
     },
@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0.0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 6.911
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 6.656
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0.0,
@@ -2364,23 +2364,23 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0.0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.494
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.611
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 5.82,
-      "java/springboot/Binder.java": 7.046,
+      "java/springboot/AutoConfigurationImportSelector.java": 5.834,
+      "java/springboot/Binder.java": 7.288,
       "java/springboot/JarLauncher.java": 5.506,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 6.381,
-      "java/springboot/ServletWebServerApplicationContext.java": 7.277,
-      "java/springboot/SpringApplication.java": 5.745,
-      "java/springboot/WebMvcAutoConfiguration.java": 6.279
+      "java/springboot/OnClassCondition.java": 6.416,
+      "java/springboot/ServletWebServerApplicationContext.java": 7.428,
+      "java/springboot/SpringApplication.java": 5.833,
+      "java/springboot/WebMvcAutoConfiguration.java": 6.303
     },
     "javascript": {
       "javascript/SOURCES.md": 0.0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.035,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.15,
       "javascript/cesium_particle_emitters/LICENSE.md": 0.0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2393,37 +2393,37 @@
       "javascript/jquery/core.js": 7.369,
       "javascript/jquery/css.js": 7.422,
       "javascript/jquery/deferred.js": 8.234,
-      "javascript/jquery/event.js": 7.153,
+      "javascript/jquery/event.js": 7.136,
       "javascript/jquery/tokenize.js": 4.364
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.505,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.395,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.295,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 5.612,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 5.061,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.609,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 5.099,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4.917,
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4.82
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 7.2,
-      "javascript/react/ReactFiberBeginWork.js": 5.635,
-      "javascript/react/ReactFiberWorkLoop.js": 7.049,
-      "javascript/react/ReactFlightServer.js": 8.736,
-      "javascript/react/ReactSymbols.js": 6.745,
-      "javascript/react/build.js": 5.835
+      "javascript/react/ReactFiberBeginWork.js": 5.581,
+      "javascript/react/ReactFiberWorkLoop.js": 7.064,
+      "javascript/react/ReactFlightServer.js": 9.054,
+      "javascript/react/ReactSymbols.js": 6.478,
+      "javascript/react/build.js": 5.9
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 7.397
+      "javascript/react_error_codes/extract-errors.js": 7.401
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 5.478,
-      "javascript/threejs/Editor.js": 6.709,
-      "javascript/threejs/GLTFLoader.js": 6.253,
+      "javascript/threejs/Editor.js": 6.762,
+      "javascript/threejs/GLTFLoader.js": 6.251,
       "javascript/threejs/Matrix4.js": 5.184,
       "javascript/threejs/Nodes.js": 6.469,
-      "javascript/threejs/WebGLProgram.js": 7.406,
-      "javascript/threejs/WebGLRenderer.js": 8.39
+      "javascript/threejs/WebGLProgram.js": 7.399,
+      "javascript/threejs/WebGLRenderer.js": 8.391
     },
     "jcl": {
       "jcl/SOURCES.md": 0.0
@@ -3565,9 +3565,9 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 7.456,
+      "python/airflow/dag.py": 7.509,
       "python/airflow/s3.py": 6.972,
-      "python/airflow/scheduler_job_runner.py": 7.368
+      "python/airflow/scheduler_job_runner.py": 7.282
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3604,7 +3604,7 @@
       "python/fastapi/fastapi/background.py": 7.913,
       "python/fastapi/fastapi/cli.py": 5.961,
       "python/fastapi/fastapi/concurrency.py": 7.398,
-      "python/fastapi/fastapi/datastructures.py": 8.074,
+      "python/fastapi/fastapi/datastructures.py": 7.755,
       "python/fastapi/fastapi/encoders.py": 14.084,
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 8.229,
       "python/fastapi/fastapi/requests.py": 4.783,
       "python/fastapi/fastapi/responses.py": 7.102,
-      "python/fastapi/fastapi/routing.py": 9.237,
+      "python/fastapi/fastapi/routing.py": 9.239,
       "python/fastapi/fastapi/sse.py": 7.635,
       "python/fastapi/fastapi/staticfiles.py": 4.853,
       "python/fastapi/fastapi/templating.py": 4.853,
@@ -3831,7 +3831,7 @@
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0.0,
-      "python/homeassistant_anthropic/coordinator.py": 6.647
+      "python/homeassistant_anthropic/coordinator.py": 6.487
     },
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0.0,
@@ -3840,9 +3840,9 @@
       "python/homeassistant_ble_integrations/utils.py": 7.471
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 8.081,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 8.057,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 7.817
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 7.776,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 7.904,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 7.426
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 6.999,
@@ -3896,8 +3896,8 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.723
     },
     "python/twisted": {
-      "python/twisted/defer.py": 6.561,
-      "python/twisted/http.py": 6.37,
+      "python/twisted/defer.py": 6.42,
+      "python/twisted/http.py": 6.371,
       "python/twisted/reflect.py": 7.181,
       "python/twisted/transport.py": 6.263
     },
@@ -4178,7 +4178,7 @@
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 9.992,
       "scheme/racket/eval.c": 8.821,
-      "scheme/racket/fun.c": 8.032,
+      "scheme/racket/fun.c": 8.031,
       "scheme/racket/io.ss": 8.992,
       "scheme/racket/schemify.rkt": 6.858,
       "scheme/racket/thread.rkt": 7.769
@@ -4897,7 +4897,7 @@
       "typescript/vscode/extHost.api.impl.ts": 11.38,
       "typescript/vscode/gulpfile.vscode.ts": 7.853,
       "typescript/vscode/instantiationService.ts": 7.452,
-      "typescript/vscode/ipc.ts": 6.624,
+      "typescript/vscode/ipc.ts": 6.523,
       "typescript/vscode/lifecycle.ts": 7.886,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 9.234

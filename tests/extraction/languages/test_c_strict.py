@@ -659,3 +659,27 @@ def test_c_io_counts_libc_transfer_calls_8868(call):
 )
 def test_c_io_ignores_look_alikes_and_cleanup_8868(text):
     assert not C_RULES["io"].search(text), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "void (*callback)(int);",
+        "int run(fn_t handler);",
+        "handler(x);",
+        "callback(ctx);",
+        "h = handler;",
+        "s.callback = fn;",
+        "ops->handler(ev);",
+    ],
+)
+def test_c_listeners_bare_identifier_is_not_a_registration_9604(text):
+    assert not C_RULES["listeners"].search(text), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["signal(SIGINT, handler);", "sigaction(SIGTERM, &callback, NULL);", "on_event(handler);"],
+)
+def test_c_listeners_registration_counts_once_9604(text):
+    assert len(C_RULES["listeners"].findall(text)) == 1, text

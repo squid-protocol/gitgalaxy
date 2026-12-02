@@ -13,6 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .. import agc_syntax
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -35,11 +36,20 @@ DEFINITION: dict[str, Any] = {
     "lexical_family": "line_exclusive",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": re.compile(r"(?m)\bTC\s+([A-Z][A-Z0-9]*)"),
+        # #9968: a whole label token (`TC 2PHSCHNG`, `TC -1CHK`, `TC P34/P74A` -- the old `[A-Z][A-Z0-9]*`
+        # dropped the first two and cut the third to `P34`, a wrong link). `_calls_out_scan` below is what
+        # the detector uses; this pattern stays for readers of the plain rule.
+        "calls_out": re.compile(rf"(?m)\bTCR?[ \t]+({agc_syntax.LABEL_CHARS}+)"),
+        # #9968-#9970: the calls a regex cannot read -- interpretive CALL/STCALL/RTB/CALRB whose target is
+        # on a following operand line, and the CADR/2CADR after BANKCALL, POSTJUMP, WAITLIST, NOVAC ...
+        # -- and register returns (`TC L`, `TC A`) skipped.
+        "_calls_out_scan": agc_syntax.scan_calls,
+        # TCF/BZF/BZMF and interpretive GOTO/BPL/BON... reach a routine without calling it (contract C4).
+        "_transfers_out": agc_syntax.scan_transfers,
         # #3359 (contract C4): `TC Q` transfers control through the Q register --
         # the return idiom, not a call. Upper-case: agc is not declared
         # `identifier_case: insensitive`, so this set is compared exactly.
-        "_calls_out_ignore": frozenset({"Q"}),
+        "_calls_out_ignore": frozenset(agc_syntax.RETURN_REGISTERS),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions only. EXCLUDES fatal alarms (bailout_hits) and, since #2764,
@@ -116,12 +126,13 @@ DEFINITION: dict[str, Any] = {
         # positives against data/constant pseudo-ops (OCT/OCTAL/DEC/
         # 2DEC/ADRES/CADR/EQUALS/etc. all correctly stay excluded --
         # those mark data declarations, not subroutine entries).
-        "func_start": re.compile(
-            r"^([A-Z0-9_-]+)(?=[ \t]+(?:TC|TCF|CA|CAF|CS|TS|DXCH|LXCH|QXCH|XCH|CCS|DLOAD|STORE|CALL|INDEX|"
-            r"EXTEND|INHINT|RELINT|EDRUPT|BZF|BZMF|BPL|BMI|BZE|BMN|RESUME|RETURN|TCR|GOTO|OVSK|BVBZ|"
-            r"AD|ADS|SU|MULT|DV|MASK|INCR|AUG|DIM|DAS|RVQ)\b)",
-            re.M | re.I,
-        ),
+        # #9965 / #9966 (Apollo-11 read 1, epic #9972): the hand-kept 41-opcode list missed every
+        # interpretive entry (`SETINTG STQ`, `INTGRCAL STQ` -- ~800 labelled interpretive lines) and
+        # basic CAE/DOUBLE/ZL/COM/NDX, and the `[A-Z0-9_-]+` label class missed real labels with
+        # `+ / . * = ?` (`M/SOUT`, `CRS61.1`, `CM/DAPON`, `R61C+L01`). Both now come from the full
+        # instruction set and the assembler's label syntax in agc_syntax.py. A column-1 signed number
+        # (`-1 CAE BANKSET`) is a location offset, not a label.
+        "func_start": re.compile(agc_syntax.func_start_pattern(), re.M | re.I),
         # 5. class_start
         # AGC lacks native objects.
         "class_start": None,

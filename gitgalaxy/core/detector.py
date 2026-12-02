@@ -43,6 +43,7 @@ from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inlin
 from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
 from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
 from gitgalaxy.core.fortran_calls import fortran_call_names
+from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
 from gitgalaxy.core.java_arg_types import mask_literals as java_mask_literals
@@ -8231,6 +8232,10 @@ class StructuralExtractor:
                 end_offset = ada_end - start_idx
             elif self.primary_lang_id in _STRUCTURAL_UNIT_END_LANGS:
                 end_offset = self._structural_unit_end(sandbox, match.end() - start_idx, match)
+            elif self.primary_lang_id == "agc_assembly":
+                # #9967: no return ends an AGC routine early (`TC Q` on one path, `EXIT` leaving interpretive
+                # mode, a label named RESUME/GOBACK/EXIT); it runs to the next routine, minus trailing data.
+                end_offset = agc_unit_end(sandbox)
             elif self.assembly_returns:
                 excluded_keywords = _NON_TERMINATING_KEYWORDS_BY_LANG.get(self.primary_lang_id, frozenset())
                 ret_matches = [
@@ -14160,6 +14165,10 @@ class StructuralExtractor:
                         seen = qualifiers_seen.setdefault(callee, [])
                         if marked not in seen:
                             seen.append(marked)
+                elif callable(rules.get("_calls_out_scan")):
+                    # #9969: a language whose calls a regex cannot read (AGC interpretive code names its
+                    # call target on a later operand line) scans the shielded block itself.
+                    raw_calls = rules["_calls_out_scan"](safe_block)
                 else:
                     raw_calls = invocation_pattern.findall(safe_block)
                     if invocation_pattern.groups > 1:
@@ -14292,6 +14301,10 @@ class StructuralExtractor:
         if isinstance(transfer_pattern, re.Pattern):
             shielded = self._apply_literal_shield(block, self.primary_lang_id)
             transfers = list(dict.fromkeys(t for t in transfer_pattern.findall(shielded) if t != name))
+        elif callable(transfer_pattern):
+            # #9971: AGC's TCF/BZF and interpretive branches need its line scanner, not a regex.
+            shielded = self._apply_literal_shield(block, self.primary_lang_id)
+            transfers = list(dict.fromkeys(t for t in transfer_pattern(shielded) if t != name))
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -14828,6 +14841,11 @@ class StructuralExtractor:
         # what the rule captured IS the whole name. An unnamed step captures the
         # bare keyword (`run`) instead and passes through this branch unchanged.
         if self.primary_lang_id == "yaml":
+            return match_strip
+
+        # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C
+        # method sigil, turning `-1CHK` into `1CHK` and `-XTRANS` into a second `XTRANS`.
+        if self.primary_lang_id == "agc_assembly":
             return match_strip
 
         # #9200: a Nim backticked operator proc (`+`, `==`, `[]`, `$`) keeps its backticks, as nim.py's

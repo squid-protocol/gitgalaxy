@@ -805,6 +805,20 @@ def _group(lang: str) -> str:
     return _GROUP_OF.get(lang, lang)
 
 
+# #9964: an AGC program is assembled from the files of ONE directory (Virtual AGC's layout: `Comanche055/`,
+# `Luminary099/`, each with its own MAIN.agc) and runs on its own computer, so a name resolves only inside its
+# directory. Keyed on the directory rather than on MAIN.agc, which the aperture may exclude (Luminary's has no code).
+_DIRECTORY_PROGRAM_LANGS = frozenset({"agc_assembly"})
+# #9965: languages whose unit names are whole tokens even when they hold `.` or `::`.
+_VERBATIM_NAME_LANGS = frozenset({"agc_assembly"})
+
+
+def _scoped_group(lang: str, path: str) -> str:
+    """The index group a file defines into and looks up from: its link group, plus its program for #9964's languages."""
+    group = _group(lang)
+    return f"{group}|{_dirname(path)}" if lang in _DIRECTORY_PROGRAM_LANGS else group
+
+
 def _key(name: str, lang: str) -> str:
     return name.casefold() if lang in CASE_INSENSITIVE_CALL_LANGS else name
 
@@ -1077,7 +1091,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
     for f in parsed_files:
         path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
-        group = _group(lang)
+        group = _scoped_group(lang, path)  # #9964
         dir_, stem = _dirname(path), _stem(path)
         parts = _parts(dir_)
         pkg = _package_dir(dir_, lang)
@@ -1094,7 +1108,8 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                 # `kill` helper in the same file is not a recursion through it. A caller, never a target.
                 continue
             name = str(func.get("name") or "")
-            leaf, prefix = _leaf(name)
+            # #9965: an AGC label is one token, dots and slashes included (`CRS61.1`, `P34/P74A`): never `owner.leaf`.
+            leaf, prefix = (name, None) if lang in _VERBATIM_NAME_LANGS else _leaf(name)
             if not leaf:
                 continue
             owner = func.get("parent_class_name") or prefix
@@ -2896,7 +2911,7 @@ def resolve_calls(
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
-        group = _group(lang)
+        group = _scoped_group(lang, src_path)  # #9964
         file_aliases = (namespace_aliases or {}).get(src_path, {})
         if lang in _INCLUDE_VISIBILITY_LANGS:
             visible, depth, closure = _c_visibility(imports, src_path, lang, c_sources, closures)

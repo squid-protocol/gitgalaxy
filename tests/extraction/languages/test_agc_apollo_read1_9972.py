@@ -1,0 +1,190 @@
+"""Epic #9972: AGC shapes found by the Apollo-11 hand-read (read 1), each pinned on lines from the real listings.
+
+#9963 gate, #9964 program scope, #9965 label syntax, #9966 opcode set, #9967 routine ends,
+#9968 TC capture, #9969 interpretive calls, #9970 dispatch-helper targets, #9971 (transfers part).
+"""
+
+import pytest
+
+from gitgalaxy.core.aperture import ApertureFilter
+from gitgalaxy.core.call_resolver import resolve_calls
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.standards.gitgalaxy_config import APERTURE_CONFIG
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+from gitgalaxy.standards.language_standards import agc_syntax
+
+
+def _units(code: str) -> dict[str, dict]:
+    functions = StructuralExtractor("agc_assembly", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    return {f["name"]: f for f in functions}
+
+
+# --- #9963: the monotony gate measured the comment header -------------------------------------------
+
+
+def test_a_long_agc_listing_with_a_comment_header_is_kept(tmp_path):
+    engine = ApertureFilter(root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=APERTURE_CONFIG)
+    header = "".join(f"# Page {i}  THE PINBALL GAME  -- BUTTONS AND LIGHTS\n" for i in range(480))
+    body = "".join(f"LBL{i}\t\tCAF\tZERO\n\t\tTC\tNEXT{i}\n" for i in range(1000))
+    path = tmp_path / "PINBALL_GAME_BUTTONS_AND_LIGHTS.agc"
+    content = header + body
+    path.write_text(content, encoding="utf-8")
+    assert engine.is_in_scope(path, content=content)["is_in_scope"] is True
+
+
+# --- #9965 / #9966: which labels start a routine ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "line, name",
+    [
+        ("M/SOUT\t\tTC\tBANKCALL", "M/SOUT"),  # Comanche PINBALL :1571
+        ("CRS61.1\t\tSTQ\tCALL", "CRS61.1"),  # Comanche P20-P25 :1517
+        ("R61C+L01\tCAF\tTRACKBIT", "R61C+L01"),  # Luminary P20-P25
+        ("CM/DAPON\tCA\tEBAOG", "CM/DAPON"),  # Comanche CM_ENTRY_DIGITAL_AUTOPILOT :167
+        ("B*RNB*B*\tEXTEND", "B*RNB*B*"),  # Luminary BURN_BABY_BURN :169
+        ("SETINTG\t\tSTQ\tCALL", "SETINTG"),  # interpretive entry, Comanche P20-P25 :1185
+        ("SLEFT5\t\tDOUBLE", "SLEFT5"),  # Comanche PINBALL :3406
+        ("RATEAVG\t\tCOM", "RATEAVG"),  # CM_ENTRY_DIGITAL_AUTOPILOT :150
+        ("P20LEMC1\tCAE\tRADMODES", "P20LEMC1"),  # Luminary P20-P25 :393
+        ("KEPLERN\t\tSETPD\tBOV", "KEPLERN"),  # interpretive pair, CONIC_SUBROUTINES
+        ("-1CHK\t\tCCS\tA", "-1CHK"),  # AGC_BLOCK_TWO_SELF-CHECK :184
+    ],
+)
+def test_real_agc_entries_start_a_routine(line, name):
+    assert name in _units(line + "\n\t\tTC\tQ\n")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "-1\t\tLXCH\tLOC",  # a column-1 location offset (EXECUTIVE :209), not a label
+        "+2\t\tTC\tPOODOO1",
+        "ERASCON1\tOCTAL\t00061",  # data, not code
+        "TSKOVCDR\tGENADR\tTASKOVER",
+    ],
+)
+def test_offsets_and_data_do_not_start_a_routine(line):
+    pattern = LANGUAGE_DEFINITIONS["agc_assembly"]["rules"]["func_start"]
+    assert pattern.search(line) is None
+
+
+def test_a_leading_minus_is_kept_in_the_name():
+    assert set(_units("-1CHK\t\tCCS\tA\n\t\tTC\tQ\n")) == {"-1CHK"}
+
+
+# --- #9967: where a routine ends --------------------------------------------------------------------
+
+
+def test_exit_leaves_interpretive_mode_without_ending_the_routine():
+    # Comanche P20-P25 PROG20 :139-141: EXIT, then the R22 job is started in basic code.
+    code = "PROG20\t\tTC\tINTPRET\n\t\tCALL\n\t\t\tSETINTG\n\t\tEXIT\n\t\tTC\tFINDVAC\n\t\t2CADR\tR22\n\n\t\tTC\tENDOFJOB\n"
+    unit = _units(code)["PROG20"]
+    assert unit["loc"] == 8
+    assert {"SETINTG", "FINDVAC", "R22", "ENDOFJOB"} <= set(unit["calls_out_to"])
+
+
+def test_code_after_an_early_return_stays_in_the_routine():
+    # Comanche PINBALL FIXRANGE :1399-1408: `TC Q` on one path, a CCS skip continues on another.
+    code = "FIXRANGE\tCCS\tA\n\t\tTC\tQ\n\t\tTC\tQ\n\t\tINDEX\tQ\n\t\tTC\t1\n"
+    assert _units(code)["FIXRANGE"]["loc"] == 5
+
+
+@pytest.mark.parametrize("name", ["RESUME", "GOBACK", "EXIT"])
+def test_a_label_named_like_a_return_does_not_end_itself(name):
+    assert _units(f"{name}\t\tDXCH\tARUPT\n\t\tCA\tBBANK\n\t\tTC\tQ\n")[name]["loc"] == 3
+
+
+def test_trailing_tables_are_not_part_of_the_routine():
+    # PINBALL_NOUN_TABLES GTSFIN :179-183, then the noun tables.
+    code = "GTSFIN\t\tTS\tSFTEMP1\n\t\tTCF\tSFCOM\n\nNNADTAB\t\tOCT\t00000\n\t\tOCT\t40000\n\t\t2DEC\t1.0\n"
+    assert _units(code)["GTSFIN"]["loc"] == 2
+
+
+def test_a_dispatch_constant_ending_a_routine_stays_with_its_call():
+    unit = _units("GOP40\t\tTC\tBANKCALL\n\t\tCADR\tP40AUTO\n")["GOP40"]
+    assert unit["loc"] == 2
+    assert "P40AUTO" in unit["calls_out_to"]
+
+
+# --- #9968: TC operands -----------------------------------------------------------------------------
+
+
+def test_tc_reads_the_whole_label_and_skips_registers():
+    code = (
+        "CALLER\t\tTC\t2PHSCHNG\n\t\tTC\t-1CHK\n\t\tTC\tP34/P74A\n\t\tTC\tCD*TR*GS\n"
+        "\t\tTC\tL\n\t\tTC\tA\n\t\tTC\tQ\n\t\tTC\t+2\n"
+    )
+    assert _units(code)["CALLER"]["calls_out_to"] == ["2PHSCHNG", "-1CHK", "P34/P74A", "CD*TR*GS"]
+
+
+def test_an_offset_field_after_a_blank_is_not_the_operation():
+    # Luminary WAITLIST :562
+    assert agc_syntax.scan_calls(" +2\t\tTC\tPOODOO1\n") == ["POODOO1"]
+
+
+# --- #9969: interpretive calls ----------------------------------------------------------------------
+
+
+def test_interpretive_call_targets_on_the_next_operand_line():
+    # Comanche P20-P25 :115-118 and :664-668
+    code = "\t\tRTB\n\t\t\tLOADTIME\n\t\tSTCALL\tMARKTIME\n\t\t\tSETINTG\n\t\tCALL\n\t\t\tCRS61.1\n\t\tEXIT\n"
+    assert agc_syntax.scan_calls(code) == ["LOADTIME", "SETINTG", "CRS61.1"]
+
+
+def test_paired_operations_consume_their_operands_in_order():
+    # CONIC_SUBROUTINES: SETPD's operand, then BOV's target; SR1 has none, BOFF takes a flag then a target.
+    code = "\t\tSETPD\tBOV\n\t\t\t0\n\t\t\t+1\n\t\tSR1\tBOFF\n\t\t\tORDERSW\n\t\t\tSGNCHECK\n\t\tBPL\tDLOAD\n\t\t\t1REV\n\t\t\t-50SC\n"
+    calls, transfers = agc_syntax.scan_control_flow(code)
+    assert calls == []
+    assert transfers == ["SGNCHECK", "1REV"]
+
+
+# --- #9970: the real target of a dispatch helper ----------------------------------------------------
+
+
+def test_dispatch_helpers_name_their_target_in_the_next_constant():
+    code = (
+        "\t\tTC\tBANKCALL\n\t\tCADR\tP40AUTO\n"
+        "\t\tTC\tWAITLIST\n\t\tEBANK=\tDT\n\t\t2CADR\tNBDONLY\n"
+        "\t\tTC\tPOSTJUMP\n\t\tCADR\tADVAN\n"
+        "\t\tTC\tPHASCHNG\n\t\tOCT\t00035\n"
+    )
+    assert agc_syntax.scan_calls(code) == ["BANKCALL", "P40AUTO", "WAITLIST", "NBDONLY", "POSTJUMP", "ADVAN", "PHASCHNG"]
+
+
+# --- #9971 (transfers): TCF and branches reach a routine without calling it --------------------------
+
+
+def test_tcf_and_branches_are_transfers():
+    code = "EJSCAN\t\tCCS\tPRIORITY\n\t\tTCF\tEJ2\n\t\tBZF\tNOVAC3\n\t\tBZMF\tEJSCAN\n"
+    unit = _units(code)["EJSCAN"]
+    assert {"EJ2", "NOVAC3"} <= set(unit.get("transfers_to") or [])
+    assert "EJ2" not in unit["calls_out_to"]
+
+
+# --- #9964: each program directory is its own namespace ---------------------------------------------
+
+
+def _file(path: str, code: str) -> dict:
+    functions = StructuralExtractor("agc_assembly", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    return {"path": path, "lang_id": "agc_assembly", "functions": functions, "classes": []}
+
+
+def test_calls_resolve_inside_their_own_program_only():
+    files = [
+        _file("Comanche055/PINBALL.agc", "FALTON\t\tCA\tBIT7\n\t\tTC\tQ\n"),
+        _file("Comanche055/EXTENDED_VERBS.agc", "GOPIN\t\tTC\tFALTON\n"),
+        _file("Luminary099/PINBALL.agc", "FALTON\t\tCA\tBIT7\n\t\tTC\tQ\n"),
+        _file("Luminary099/EXTENDED_VERBS.agc", "GOPIN\t\tTC\tFALTON\n"),
+        _file("Luminary099/ONLY_HERE.agc", "LONER\t\tTC\tCMONLY\n"),
+        _file("Comanche055/CM.agc", "CMONLY\t\tTC\tQ\n"),
+    ]
+    rows = resolve_calls(files)[0]
+    by_caller = {(r["src_path"], r["callee"]): r for r in rows}
+    for prog in ("Comanche055", "Luminary099"):
+        row = by_caller[(f"{prog}/EXTENDED_VERBS.agc", "FALTON")]
+        assert row["dst_path"] == f"{prog}/PINBALL.agc"
+        assert row["resolution"] in ("scoped", "unique")
+    loner = by_caller.get(("Luminary099/ONLY_HERE.agc", "CMONLY"))
+    assert loner is None or loner.get("dst_path") is None

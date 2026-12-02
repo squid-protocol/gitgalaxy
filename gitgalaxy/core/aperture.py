@@ -1071,11 +1071,14 @@ class ApertureFilter:
         # --- Gate 5.1: Lexical Monotony Sensor ---
         # Fixed-format mainframe source (COBOL, PL/I #2502) is uniformly indented by
         # construction, which this indentation-frequency sensor reads as machine output.
+        # #9963: so is AGC assembly (`.agc`): labels sit in column 1, and every listing opens with
+        # hundreds of column-1 `#` comment lines, so the 500-line sample measured the header. It
+        # dropped Luminary's PINBALL (0.916) and kept Comanche's 94%-identical copy (0.836).
         if (
             loc > 2000
             and not has_intent
             and not port
-            and not low_path.endswith((".cpy", ".cbl", ".cob", ".pli", ".pl1"))
+            and not low_path.endswith((".cpy", ".cbl", ".cob", ".pli", ".pl1", ".agc"))
         ):
             sample_lines = lines_list[:500]
             meaningful_lines = [l for l in sample_lines if l.strip()]

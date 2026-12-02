@@ -1,0 +1,269 @@
+# ==============================================================================
+# GitGalaxy
+# Copyright (c) 2026 Joe Esquibel
+#
+# This source code is licensed under the PolyForm Noncommercial License 1.0.0.
+# You may not use this file except in compliance with the License.
+# A copy of the license can be found in the LICENSE file in the root directory
+# of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
+# ==============================================================================
+"""Apollo Guidance Computer source syntax: opcodes, labels, calls and routine ends (epic #9972).
+
+An AGC listing line is `LABEL <tab> OPCODE <tab> OPERAND # comment`, the label in column 1. Code runs in two
+languages. BASIC code is the machine's own instructions, one per line with its operand (`TC NOVAC`). INTERPRETIVE
+code (entered by `TC INTPRET`, left by `EXIT`) is a virtual machine for vector arithmetic: a line holds one or two
+operations and their operands follow, one per line, in order::
+
+    KEPLERN     SETPD   BOV             # two operations ...
+                        0               # ... SETPD's operand
+                        +1              # ... BOV's branch target
+                STCALL  MARKTIME        # a store form carries its first operand on the line
+                        SETINTG         # ... and STCALL's call target follows
+
+Read 1 of the Apollo-11 review (#9972) found the engine blind to most of this: #9965 (label syntax), #9966 (opcode
+set), #9967 (routine ends), #9968-#9970 (calls). This module is the one place that knowledge lives; the
+agc_assembly rules and the detector's label slicer use it.
+"""
+
+from __future__ import annotations
+
+import re
+
+# Basic and extended machine instructions, plus the assembler's implied-address spellings (yaYUL).
+BASIC_OPCODES = frozenset(
+    {
+        *("TC", "TCR", "TCF", "CCS", "DAS", "LXCH", "INCR", "ADS", "CA", "CAE", "CAF", "CS", "INDEX", "NDX"),
+        *("RESUME", "DXCH", "TS", "XCH", "AD", "MASK", "MSK", "RETURN", "RELINT", "INHINT", "EXTEND", "NOOP"),
+        *("XXALQ", "XLQ", "OVSK", "TCAA", "DOUBLE", "DDOUBL", "COM", "ZL", "ZQ", "DTCF", "DTCB", "SQUARE"),
+        *("READ", "WRITE", "RAND", "WAND", "ROR", "WOR", "RXOR", "EDRUPT", "DV", "BZF", "MSU", "QXCH", "AUG"),
+        *("DIM", "DCA", "DCS", "DCOM", "SU", "BZMF", "MP", "MULT"),
+        # Kept from the pre-#9966 list (#857 pinned them): not in the Block II set, harmless to accept.
+        *("BMI", "BVBZ"),
+    }
+)
+
+# Interpretive operations -> how many operand lines follow, and what each one is.
+#   "call"     -- the operand is a routine the interpreter calls (returns by RVQ)
+#   "transfer" -- the operand is a branch target
+#   "data"     -- any other operand (an address, a constant, a flag, a push-down offset)
+_CALL = ("call",)
+_JUMP = ("transfer",)
+_ONE = ("data",)
+_FLAG_JUMP = ("data", "transfer")  # BON flag / target
+_NONE: tuple[str, ...] = ()
+INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
+    **dict.fromkeys(("CALL", "RTB", "CALRB", "ITC", "CCALL"), _CALL),
+    **dict.fromkeys(("GOTO", "BHIZ", "BMN", "BOV", "BOVB", "BPL", "BZE", "CGOTO"), _JUMP),
+    **dict.fromkeys(("BOF", "BOFF", "BOFCLR", "BOFINV", "BOFSET", "BON", "BONCLR", "BONINV"), _FLAG_JUMP),
+    **dict.fromkeys(("BONSET", "CLRGO", "INVGO", "SETGO"), _FLAG_JUMP),
+    **dict.fromkeys(("TIX",), _JUMP),
+    **dict.fromkeys(
+        (
+            *("DLOAD", "TLOAD", "SLOAD", "VLOAD", "PDDL", "PDVL", "SETPD", "DAD", "DSU", "BDSU", "DMP", "DMPR"),
+            *("DDV", "BDDV", "SIGN", "VAD", "VSU", "BVSU", "VXSC", "V/SC", "VXV", "VXM", "MXV", "DOT", "VPROJ"),
+            *("NORM", "SL", "SR", "SLR", "SRR", "VSL", "VSR", "SET", "CLEAR", "CLR", "INVERT", "INV"),
+            *("AXC", "AXT", "LXA", "LXC", "SXA", "XAD", "XSU", "XCHX", "INCR", "SSP"),
+        ),
+        _ONE,
+    ),
+    **dict.fromkeys(
+        (
+            *("ABS", "ABVAL", "ACOS", "ARCCOS", "ASIN", "ARCSIN", "COS", "COSINE", "SIN", "SINE", "DCOMP", "DSQ"),
+            *("ROUND", "SQRT", "UNIT", "VCOMP", "VDEF", "VSQ", "PUSH", "EXIT", "RVQ"),
+        ),
+        _NONE,
+    ),
+}
+# Store forms: their first operand is written on the operation's own line; these follow on the next lines.
+STORE_FORMS: dict[str, tuple[str, ...]] = {
+    "STORE": _NONE,
+    "STQ": _NONE,
+    "STODL": _ONE,
+    "STOVL": _ONE,
+    "STCALL": _CALL,
+}
+# Numbered shifts (`SR1`, `VSL4`, `SL2R`) carry their count in the name: no operand.
+_NUMBERED_SHIFT = re.compile(r"^V?S[LR]\d+R?$")
+
+
+def _base(token: str) -> str:
+    """`TIX,2` -> `TIX`, `VLOAD*` -> `VLOAD`, `SL*` -> `SL`."""
+    return token.split(",", 1)[0].rstrip("*")
+
+
+def interpretive_operands(token: str) -> tuple[str, ...] | None:
+    """The operand kinds of interpretive operation `token`, or None when it is not one."""
+    base = _base(token)
+    if base in INTERPRETIVE_OPERANDS:
+        return INTERPRETIVE_OPERANDS[base]
+    if _NUMBERED_SHIFT.match(base):
+        return _NONE
+    return None
+
+
+INTERPRETIVE_OPCODES = frozenset(INTERPRETIVE_OPERANDS) | frozenset(STORE_FORMS)
+
+# Assembler directives and data words: they reserve or name storage, they do not run.
+DATA_PSEUDO_OPS = frozenset(
+    {
+        *("OCT", "OCTAL", "DEC", "2DEC", "DEC*", "2DEC*", "2OCT", "ADRES", "CADR", "FCADR", "ECADR", "GENADR"),
+        *("2CADR", "2FCADR", "2BCADR", "BBCON", "BBCON*", "REMADR", "DNCHAN", "DNPTR", "MM", "VN", "NV"),
+        *("1DNADR", "2DNADR", "3DNADR", "4DNADR", "5DNADR", "6DNADR", "-1DNADR", "-2DNADR", "-3DNADR"),
+        *("-4DNADR", "-5DNADR", "-6DNADR", "EQUALS", "=", "=MINUS", "=ECADR", "ERASE", "SETLOC", "BANK", "BLOCK"),
+        *("COUNT", "COUNT*", "EBANK=", "SBANK=", "MEMORY", "SUBRO", "CHECK=", "BNKSUM", "-GENADR", "-2CADR", "-CADR"),
+    }
+)
+
+# A dispatch helper takes its real target from the address constant written after the `TC` (#9970):
+# `TC BANKCALL` / `CADR P40AUTO`, `TC WAITLIST` / `EBANK= X` / `2CADR TASK`.
+DISPATCH_HELPERS = frozenset(
+    {
+        *("BANKCALL", "IBNKCALL", "POSTJUMP", "ISWCALL", "SWCALL", "BANKJUMP", "WAITLIST", "LONGCALL"),
+        *("TWIDDLE", "NOVAC", "FINDVAC", "SPVAC", "KILLTASK"),
+    }
+)
+_TARGET_WORDS = frozenset({"CADR", "2CADR", "ADRES", "GENADR", "FCADR", "2FCADR", "2BCADR"})
+_BANK_LINES = frozenset({"EBANK=", "SBANK="})
+
+# Every opcode a routine may begin on (#9966): the whole basic and interpretive sets.
+ROUTINE_OPCODES = BASIC_OPCODES | INTERPRETIVE_OPCODES
+
+# A label (#9965): the assembler's column-1 token -- letters, digits and `_ + - / . * = ?`. A pure signed number in
+# column 1 (`-1`, `+2`) is a location offset, not a label.
+LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?]"
+_LABEL_TOKEN = re.compile(rf"^{LABEL_CHARS}+$")
+_NUMBER = re.compile(r"^[+-]?\d+D?$")
+# Register and memory-cell operands that a `TC` returns through rather than calls (#9968).
+RETURN_REGISTERS = frozenset({"A", "L", "Q", "Z"})
+
+
+def _opcode_alternation() -> str:
+    # Longest first so `TCF` is tried before `TC`; `re.escape` for `V/SC`.
+    return "|".join(re.escape(op) for op in sorted(ROUTINE_OPCODES, key=lambda s: (-len(s), s)))
+
+
+def func_start_pattern() -> str:
+    """`func_start`: a column-1 label followed, on the same line, by an instruction (never data)."""
+    return (
+        rf"^(?![+-]?\d+[ \t])({LABEL_CHARS}+)"
+        rf"(?=[ \t]+(?:{_opcode_alternation()})(?:,[12])?\*?(?=[ \t#]|$))"
+    )
+
+
+def _fields(line: str) -> tuple[str | None, list[str]]:
+    """(label or None, the remaining whitespace-separated tokens) of one line, comment removed."""
+    code = line.split("#", 1)[0].rstrip()
+    if not code.strip():
+        return None, []
+    tokens = code.split()
+    if code[0] not in " \t":
+        return tokens[0], tokens[1:]
+    # ` +2  TC POODOO1` (Luminary WAITLIST :562): a location offset written after a blank is still the label
+    # field, not the operation.
+    if len(tokens) > 1 and _NUMBER.match(tokens[0]) and _base(tokens[1]) in ROUTINE_OPCODES:
+        return tokens[0], tokens[1:]
+    return None, tokens
+
+
+def is_name(token: str) -> bool:
+    """Whether an operand token names a label (not a number, offset or register)."""
+    return bool(_LABEL_TOKEN.match(token)) and not _NUMBER.match(token) and token not in RETURN_REGISTERS
+
+
+def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
+    """(calls, transfers) named in `text`, in source order, duplicates kept.
+
+    Calls: `TC X` (#9968: the whole label token; registers and offsets skipped), interpretive `CALL`/`STCALL`/
+    `RTB`/`CALRB` with their target on a following operand line (#9969), and the address constant after a dispatch
+    helper (#9970). Transfers: `TCF`/`BZF`/`BZMF X` and interpretive branches (`GOTO`, `BPL`, `BON` ...).
+    """
+    calls: list[str] = []
+    transfers: list[str] = []
+    pending: list[str] = []  # operand kinds still owed by the last interpretive line
+    after_helper = False
+    for line in text.splitlines():
+        _label, tokens = _fields(line)
+        if not tokens:
+            continue
+        op = _base(tokens[0])
+        if after_helper:
+            if op in _BANK_LINES:
+                continue
+            after_helper = False
+            if op in _TARGET_WORDS and len(tokens) > 1 and is_name(tokens[1]):
+                calls.append(tokens[1])
+                continue
+        known = op in BASIC_OPCODES or op in DATA_PSEUDO_OPS or interpretive_operands(tokens[0]) is not None
+        known = known or op in STORE_FORMS
+        if pending and not known:
+            kind = pending.pop(0)
+            if is_name(tokens[0]):
+                if kind == "call":
+                    calls.append(tokens[0])
+                elif kind == "transfer":
+                    transfers.append(tokens[0])
+            continue
+        pending = []
+        # `INCR,2` (index suffix) is the interpretive INCR; a bare `INCR` is the machine's.
+        if op in BASIC_OPCODES and "," not in tokens[0]:
+            target = tokens[1] if len(tokens) > 1 else ""
+            if not is_name(target):
+                continue
+            if op in ("TC", "TCR"):
+                calls.append(target)
+                after_helper = target in DISPATCH_HELPERS
+            elif op in ("TCF", "BZF", "BZMF"):
+                transfers.append(target)
+            continue
+        if op in STORE_FORMS:
+            pending = list(STORE_FORMS[op])
+            continue
+        # Up to two interpretive operations on the line, their operands queued in order.
+        for tok in tokens[:2]:
+            kinds = interpretive_operands(tok)
+            if kinds is None:
+                break
+            pending.extend(kinds)
+    return calls, transfers
+
+
+def scan_calls(text: str) -> list[str]:
+    """The `_calls_out_scan` hook: the calls of `scan_control_flow`."""
+    return scan_control_flow(text)[0]
+
+
+def scan_transfers(text: str) -> list[str]:
+    """The `_transfers_out` hook: the transfers of `scan_control_flow`."""
+    return scan_control_flow(text)[1]
+
+
+def unit_end(sandbox: str) -> int:
+    """#9967: where a routine that starts at `sandbox[0]` really ends, as an offset into `sandbox`.
+
+    `sandbox` runs from the routine's label to the next routine's. An AGC routine has no closing statement: `TC Q`
+    returns from one path while another continues (a CCS skip), `EXIT` only leaves interpretive mode, and `RESUME`,
+    `GOBACK` or `EXIT` may be a label's own name. So nothing inside ends it early. What does not belong to it is the
+    data after its last instruction -- constant tables, `SETLOC`/`BANK` directives -- which the next label would
+    otherwise inherit (PINBALL_NOUN_TABLES' GTSFIN was 5 lines of code and 680 of tables). The address constant a
+    dispatch helper reads (`TC BANKCALL` / `CADR X`) is part of the call, not trailing data.
+    """
+    end = 0
+    pos = 0
+    after_helper = False
+    for line in sandbox.splitlines(keepends=True):
+        line_end = pos + len(line.rstrip("\r\n"))
+        pos += len(line)
+        label, tokens = _fields(line)
+        if not tokens:
+            if label is not None and end == 0:
+                end = line_end
+            continue
+        op = _base(tokens[0])
+        if after_helper and (op in _BANK_LINES or op in _TARGET_WORDS):
+            end = line_end
+            after_helper = op in _BANK_LINES
+            continue
+        after_helper = op in ("TC", "TCR") and len(tokens) > 1 and tokens[1] in DISPATCH_HELPERS
+        if op not in DATA_PSEUDO_OPS:
+            end = line_end
+    return end if end else len(sandbox)

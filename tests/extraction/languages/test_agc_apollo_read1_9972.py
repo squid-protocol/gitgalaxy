@@ -334,3 +334,17 @@ def test_supdxchz_is_dxch_z_with_superbank_switching():
         assert "V82CALL" in agc_syntax.scan_transfers(jump)
     finally:
         agc_syntax.set_program_constants({})
+
+
+def test_a_label_may_contain_an_ampersand():
+    # Luminary FINDCDUW--GUIDAP_INTERFACE :560 `BZMF TSL&TCQ`, :611 `TCF 1TO2&TCQ`
+    assert agc_syntax.scan_transfers("\t\tBZMF\tTSL&TCQ\n\t\tTCF\t1TO2&TCQ\n") == ["TSL&TCQ", "1TO2&TCQ"]
+    assert "TSL&TCQ" in _units("X\t\tTC\tTSL&TCQ\nTSL&TCQ\t\tTS\tA\n\t\tTC\tQ\n")
+
+
+def test_a_bare_equals_label_names_the_instruction_after_it():
+    # Comanche UPDATE_PROGRAM :480-482, called by `TC UPOUT +1`
+    code = "UPOUT\t\tEQUALS\n\t\tTC\tINTWAKEU\n\t+1\tCAE\tUPOLDMOD\n\t\tTC\tQ\n"
+    assert "UPOUT" in _units(code)
+    # ... but not when the next word is data (DOWNLINK_LISTS `CMPOWEDL EQUALS` / `DNPTR ...`)
+    assert "CMPOWEDL" not in _units("CMPOWEDL\tEQUALS\n\t\tDNPTR\tCMPOWE07\n")

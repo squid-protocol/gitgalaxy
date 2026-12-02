@@ -145,7 +145,7 @@ ROUTINE_OPCODES = BASIC_OPCODES | INTERPRETIVE_OPCODES
 # A label (#9965): the assembler's column-1 token -- letters, digits and `_ + - / . * = ?`. A pure signed number in
 # column 1 (`-1`, `+2`) is a location offset, not a label.
 # `'`: Luminary's COUNT'EM; `,()`: STORE,1, S40.2,3, R10,R11, BOV(B), MU(P) (blind batch 3)
-LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?',()]"
+LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?',()&]"  # `TSL&TCQ`, `BITS4&5` (Luminary FINDCDUW, constants)
 _LABEL_TOKEN = re.compile(rf"^{LABEL_CHARS}+$")
 _NUMBER = re.compile(r"^[+-]?\d+D?$")
 _INDEX_SUFFIX = re.compile(r",[12]$")
@@ -159,11 +159,17 @@ def _opcode_alternation() -> str:
 
 
 def func_start_pattern() -> str:
-    """`func_start`: a column-1 label followed, on the same line, by an instruction (never data)."""
+    """`func_start`: a column-1 label followed, on the same line, by an instruction (never data).
+
+    A bare `LABEL EQUALS` names the next word, so it starts a routine when the next code line is an unlabelled
+    instruction (Comanche UPDATE_PROGRAM :480 `UPOUT EQUALS` / `TC INTWAKEU`).
+    """
+    instruction = rf"(?:{_opcode_alternation()}|V?S[LR]\d+R?)(?:,[12])?\*?(?=[ \t#]|$)"
     return (
         rf"^(?![+-]?\d+[ \t])({LABEL_CHARS}+)"
         # numbered shifts (`DHOOKYQ7 SR1 DDV`) carry their count in the name, so they are matched by shape
-        rf"(?=[ \t]+(?:{_opcode_alternation()}|V?S[LR]\d+R?)(?:,[12])?\*?(?=[ \t#]|$))"
+        rf"(?=[ \t]+{instruction}"
+        rf"|[ \t]+(?:EQUALS|=)[ \t]*(?:#[^\n]*)?\n(?:[ \t]*(?:#[^\n]*)?\n)*[ \t]+{instruction})"
     )
 
 

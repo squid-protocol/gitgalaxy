@@ -12,8 +12,8 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
-from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 from .. import agc_syntax
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -133,6 +133,8 @@ DEFINITION: dict[str, Any] = {
         # instruction set and the assembler's label syntax in agc_syntax.py. A column-1 signed number
         # (`-1 CAE BANKSET`) is a location offset, not a label.
         "func_start": re.compile(agc_syntax.func_start_pattern(), re.M | re.I),
+        # #9971 (owner ruling 2026-12-02, option B): only a called or address-named label is a routine.
+        "_scope_filters": {"func_start": "agc_program_entry"},
         # 5. class_start
         # AGC lacks native objects.
         "class_start": None,

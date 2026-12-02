@@ -50,6 +50,7 @@ _CALL = ("call",)
 _JUMP = ("transfer",)
 _ONE = ("data",)
 _FLAG_JUMP = ("data", "transfer")  # BON flag / target
+_TWO = ("data", "data")  # SSP address / value
 _NONE: tuple[str, ...] = ()
 INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(("CALL", "RTB", "CALRB", "ITC", "CCALL"), _CALL),
@@ -62,10 +63,12 @@ INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
             *("DLOAD", "TLOAD", "SLOAD", "VLOAD", "PDDL", "PDVL", "SETPD", "DAD", "DSU", "BDSU", "DMP", "DMPR"),
             *("DDV", "BDDV", "SIGN", "VAD", "VSU", "BVSU", "VXSC", "V/SC", "VXV", "VXM", "MXV", "DOT", "VPROJ"),
             *("NORM", "SL", "SR", "SLR", "SRR", "VSL", "VSR", "SET", "CLEAR", "CLR", "INVERT", "INV"),
-            *("AXC", "AXT", "LXA", "LXC", "SXA", "XAD", "XSU", "XCHX", "INCR", "SSP"),
+            *("AXC", "AXT", "LXA", "LXC", "SXA", "XAD", "XSU", "XCHX", "INCR", "STQ"),
         ),
         _ONE,
     ),
+    # SSP stores a constant: its address, then the value (CONIC_SUBROUTINES `SSP CALL / GEOMSGN / 37777 / GEOM`).
+    "SSP": _TWO,
     **dict.fromkeys(
         (
             *("ABS", "ABVAL", "ACOS", "ARCCOS", "ASIN", "ARCSIN", "COS", "COSINE", "SIN", "SINE", "DCOMP", "DSQ"),
@@ -75,9 +78,9 @@ INTERPRETIVE_OPERANDS: dict[str, tuple[str, ...]] = {
     ),
 }
 # Store forms: their first operand is written on the operation's own line; these follow on the next lines.
+# STQ is not one: it pairs like any operation (`STQ CALL`, `STQ SETPD`) and its operand is on the next line.
 STORE_FORMS: dict[str, tuple[str, ...]] = {
     "STORE": _NONE,
-    "STQ": _NONE,
     "STODL": _ONE,
     "STOVL": _ONE,
     "STCALL": _CALL,
@@ -114,6 +117,11 @@ DATA_PSEUDO_OPS = frozenset(
     }
 )
 
+# Assembler directives: they emit no word, so an interpretive operand queue runs on across them.
+_DIRECTIVES = frozenset({"SETLOC", "BANK", "BLOCK", "COUNT", "COUNT*", "EBANK=", "SBANK=", "MEMORY", "SUBRO", "BNKSUM"})
+# Constant words that can stand as an interpretive operand.
+OPERAND_WORDS = DATA_PSEUDO_OPS - _DIRECTIVES - {"EQUALS", "=", "=MINUS", "=ECADR", "ERASE", "CHECK="}
+
 # A dispatch helper takes its real target from the address constant written after the `TC` (#9970):
 # `TC BANKCALL` / `CADR P40AUTO`, `TC WAITLIST` / `EBANK= X` / `2CADR TASK`.
 DISPATCH_HELPERS = frozenset(
@@ -130,7 +138,7 @@ ROUTINE_OPCODES = BASIC_OPCODES | INTERPRETIVE_OPCODES
 
 # A label (#9965): the assembler's column-1 token -- letters, digits and `_ + - / . * = ?`. A pure signed number in
 # column 1 (`-1`, `+2`) is a location offset, not a label.
-LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?]"
+LABEL_CHARS = r"[A-Za-z0-9_+\-/.*=?']"  # `'`: Luminary's COUNT'EM
 _LABEL_TOKEN = re.compile(rf"^{LABEL_CHARS}+$")
 _NUMBER = re.compile(r"^[+-]?\d+D?$")
 # Register and memory-cell operands that a `TC` returns through rather than calls (#9968).
@@ -193,6 +201,13 @@ def scan_control_flow(text: str) -> tuple[list[str], list[str]]:
             if op in _TARGET_WORDS and len(tokens) > 1 and is_name(tokens[1]):
                 calls.append(tokens[1])
                 continue
+        if pending and op in OPERAND_WORDS:
+            # an operand written as a constant word (`SSP RTB / QMAJ / FCADR P63SPOT2 / R51P63`): it fills the
+            # next slot as data, and the operation's later operands still follow
+            pending.pop(0)
+            continue
+        if pending and op in _DIRECTIVES:
+            continue
         known = op in BASIC_OPCODES or op in DATA_PSEUDO_OPS or interpretive_operands(tokens[0]) is not None
         known = known or op in STORE_FORMS
         if pending and not known:
@@ -267,3 +282,67 @@ def unit_end(sandbox: str) -> int:
         if op not in DATA_PSEUDO_OPS:
             end = line_end
     return end if end else len(sandbox)
+
+
+# --- #9971 (owner ruling 2026-12-02, option B): which labels are routines ------------------------------------------
+# A routine is a label something CALLS or names as an address; a label only jumped to (TCF, BZF, interpretive GOTO,
+# branches, loops) or not referenced at all is a local label inside the routine above it. Calls come from every file
+# of the program (`NOVAC` is called from 34 files), so the engine builds one entry set per program directory before
+# extraction (galaxyscope's pre-pass) and the `agc_program_entry` func_start filter applies it.
+
+# Address constants: a label named here is reached by address -- a task, a job, a restart point, a dispatch target.
+ADDRESS_CONSTANTS = frozenset(
+    {"CADR", "2CADR", "ADRES", "GENADR", "FCADR", "2FCADR", "2BCADR", "BBCON", "BBCON*", "-2CADR", "-CADR", "-GENADR"}
+)
+_ALIASES = frozenset({"EQUALS", "="})
+# The listings' formal header block: `# PROGRAM NAME: IMUOP.`, `# SUBROUTINE NAME: V89CALL`, `# PROGRAM NAMES:
+# DNTMFAST, UPTMFAST`. A label it names is a declared entry even when only a jump reaches it (the T4RUPT monitors,
+# entered from the interrupt's dispatch table by TCF). Free-text "ENTRY" comments are not read: too loose to check.
+_HEADER_NAME = re.compile(r"^\s*#.*?\b(?:PROGRAM|SUBROUTINE|ROUTINE)\s+NAMES?\b[\s.:\-=]*(.*)", re.I)
+_HEADER_TOKEN = re.compile(rf"{LABEL_CHARS}+")
+
+
+def program_dir(rel_path: str) -> str:
+    """The program a file belongs to: its directory, `/`-separated, `""` at the repository root."""
+    rel = rel_path.replace("\\", "/")
+    return rel.rsplit("/", 1)[0] if "/" in rel else ""
+
+
+def program_entries(texts) -> frozenset[str]:
+    """Every name the program's files call or name as an address -- the routine entries of #9971's option B.
+
+    Calls and dispatch-helper targets (`scan_control_flow`), every address-constant operand, and every jump whose
+    target is not a label of the jumping file (a jump into another file enters it: the interrupt lead-ins'
+    `TCF T4RUPTA`). An alias (`CKMDMORE = UPERROR`) passes entry-ness to the name it stands for.
+    """
+    names: set[str] = set()
+    aliases: dict[str, str] = {}
+    declared: set[str] = set()
+    every_label: set[str] = set()
+    for text in texts:
+        calls, transfers = scan_control_flow(text)
+        names.update(calls)
+        defined: set[str] = set()
+        for line in text.splitlines():
+            header = _HEADER_NAME.match(line)
+            if header:
+                declared.update(t.rstrip(".,:;") for t in _HEADER_TOKEN.findall(header.group(1)))
+            label, tokens = _fields(line)
+            if label is not None and not _NUMBER.match(label):
+                defined.add(label)
+            if not tokens or len(tokens) < 2:
+                continue
+            op = _base(tokens[0])
+            if op in ADDRESS_CONSTANTS and is_name(tokens[1]):
+                names.add(tokens[1])
+            elif op in _ALIASES and label is not None and is_name(tokens[1]):
+                aliases[label] = tokens[1]
+        names.update(t for t in transfers if t not in defined)
+        every_label |= defined
+    names |= declared & every_label
+    for _ in range(4):  # alias chains are short; bounded
+        grown = {target for alias, target in aliases.items() if alias in names} - names
+        if not grown:
+            break
+        names |= grown
+    return frozenset(names)

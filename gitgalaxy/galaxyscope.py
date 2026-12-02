@@ -262,6 +262,7 @@ def _init_worker(
     c_unset_toggles: frozenset[str] | None = None,
     c_macro_calls: dict[str, frozenset[str]] | None = None,
     c_macro_body_funcs: tuple[dict[str, Any], dict[str, Any]] | None = None,
+    agc_entries: dict[str, frozenset[str]] | None = None,
 ):
     """
     Initializes the CPU-bound optical modules within the worker process's isolated memory.
@@ -275,11 +276,14 @@ def _init_worker(
     """
     from gitgalaxy.core.detector import StructuralExtractor as OpticalDetector
     from gitgalaxy.core.detector import (
+        set_agc_program_entries,
         set_c_repo_macro_args,
         set_c_repo_macro_body_funcs,
         set_c_repo_macro_calls,
         set_c_repo_unset_toggles,
     )
+
+    set_agc_program_entries(agc_entries or {})  # #9971: reset like the C tables, so no scan inherits the last one
 
     set_c_repo_unset_toggles(c_unset_toggles or frozenset())  # #6770: reset like the macro table below
     set_c_repo_macro_calls(c_macro_calls or {})  # #6770: the macro-body call table, reset the same way
@@ -1001,6 +1005,11 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     detector_cache[lang_id] = OpticalDetector(lang_id, lang_defs, parent_logger=logger)
 
                 opt_detector = detector_cache[lang_id]
+                if lang_id == "agc_assembly":
+                    # #9971: the program whose entry table decides which of this file's labels are routines
+                    from gitgalaxy.standards.language_standards.agc_syntax import program_dir
+
+                    opt_detector.agc_source_dir = program_dir(rel_path)
 
                 # --- INJECTED DEBUG TRACE ---
                 logger.debug(f"[WORKER-TRACE] >>> ENTERING DETECTOR: {rel_path} (Lang: {lang_id})")
@@ -2621,6 +2630,24 @@ class Orchestrator:
 
         return c_repo_macro_name_args(texts())
 
+    def _agc_program_entries(self) -> dict[str, frozenset[str]]:
+        """#9971: per AGC program directory, the names its files call or name as an address (its routine entries)."""
+        from gitgalaxy.standards.language_standards.agc_syntax import program_dir, program_entries
+
+        rels = {*self.stem_map.values(), *self.ram_cache.keys()}
+        by_dir: dict[str, list[str]] = {}
+        for rel in sorted(r for r in rels if r.lower().endswith(".agc")):
+            by_dir.setdefault(program_dir(rel), []).append(rel)
+
+        def texts(members: list[str]):
+            for rel in members:
+                try:
+                    yield read_source(self.root / self.disk_paths.get(rel, rel), limit=2_000_000).text
+                except OSError:
+                    continue
+
+        return {d: program_entries(texts(members)) for d, members in by_dir.items()}
+
     def _c_repo_macro_body_funcs(self) -> tuple[dict[str, Any], dict[str, Any]]:
         """Collect C header function-generator `#define` tables for worker processes."""
         from gitgalaxy.core.detector import c_repo_macro_body_functions
@@ -2743,6 +2770,7 @@ class Orchestrator:
             self._c_repo_unset_toggles(),
             self._c_repo_macro_calls(),
             self._c_repo_macro_body_funcs(),
+            self._agc_program_entries(),
         )
         # #3913: never more workers than files, and none at all for a small scan (or a pinned
         # single worker) -- the files are extracted in this process, by the same worker code.

@@ -10,8 +10,7 @@ from gitgalaxy.core.aperture import ApertureFilter
 from gitgalaxy.core.call_resolver import resolve_calls
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.gitgalaxy_config import APERTURE_CONFIG
-from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-from gitgalaxy.standards.language_standards import agc_syntax
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS, agc_syntax
 
 
 def _units(code: str) -> dict[str, dict]:
@@ -23,7 +22,9 @@ def _units(code: str) -> dict[str, dict]:
 
 
 def test_a_long_agc_listing_with_a_comment_header_is_kept(tmp_path):
-    engine = ApertureFilter(root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=APERTURE_CONFIG)
+    engine = ApertureFilter(
+        root_dir=tmp_path, language_definitions=LANGUAGE_DEFINITIONS, aperture_config=APERTURE_CONFIG
+    )
     header = "".join(f"# Page {i}  THE PINBALL GAME  -- BUTTONS AND LIGHTS\n" for i in range(480))
     body = "".join(f"LBL{i}\t\tCAF\tZERO\n\t\tTC\tNEXT{i}\n" for i in range(1000))
     path = tmp_path / "PINBALL_GAME_BUTTONS_AND_LIGHTS.agc"
@@ -150,7 +151,15 @@ def test_dispatch_helpers_name_their_target_in_the_next_constant():
         "\t\tTC\tPOSTJUMP\n\t\tCADR\tADVAN\n"
         "\t\tTC\tPHASCHNG\n\t\tOCT\t00035\n"
     )
-    assert agc_syntax.scan_calls(code) == ["BANKCALL", "P40AUTO", "WAITLIST", "NBDONLY", "POSTJUMP", "ADVAN", "PHASCHNG"]
+    assert agc_syntax.scan_calls(code) == [
+        "BANKCALL",
+        "P40AUTO",
+        "WAITLIST",
+        "NBDONLY",
+        "POSTJUMP",
+        "ADVAN",
+        "PHASCHNG",
+    ]
 
 
 # --- #9971 (transfers): TCF and branches reach a routine without calling it --------------------------
@@ -188,3 +197,56 @@ def test_calls_resolve_inside_their_own_program_only():
         assert row["resolution"] in ("scoped", "unique")
     loner = by_caller.get(("Luminary099/ONLY_HERE.agc", "CMONLY"))
     assert loner is None or loner.get("dst_path") is None
+
+
+# --- blind batch 2: operand counts the interpretive queue got wrong ---------------------------------
+
+
+def test_ssp_takes_an_address_and_a_value():
+    # Comanche CONIC_SUBROUTINES PARAM :1150-1153
+    code = "\t\tSSP\tCALL\n\t\t\tGEOMSGN\n\t\t\t37777\n\t\t\tGEOM\n"
+    assert agc_syntax.scan_calls(code) == ["GEOM"]
+
+
+def test_stq_pairs_and_takes_its_operand_on_the_next_line():
+    # Comanche CONIC_SUBROUTINES PARAM :1145-1147 and P20-P25 CRS61.1
+    assert agc_syntax.scan_control_flow("PARAM\t\tSTQ\tCLEAR\n\t\t\tRTNPRM\n\t\t\tNORMSW\n") == ([], [])
+    assert agc_syntax.scan_calls("CRS61.1\t\tSTQ\tCALL\n\t\t\tQMIN\n\t\t\tINTSTALL\n") == ["INTSTALL"]
+
+
+# --- #9971 (owner ruling 2026-12-02, option B): only called or address-named labels are routines -----
+
+
+def test_program_entries_are_calls_addresses_headers_and_jumps_from_other_files():
+    texts = [
+        "# PROGRAM NAME: IMUMON\nIMUMON\t\tCA\tIMODES30\nLOOP\t\tTCF\tLOOP\n\t\tTC\tNOVAC\n\t\t2CADR\tJOBX\n\t\tTCF\tT4RUPTA\n",
+        "T4RUPTA\t\tCA\tZERO\n\t\tTC\tQ\nJOBX\t\tCA\tONE\nNEVER\t\tCA\tTWO\n\t\tCADR\tTASKY\nALIASD\t=\tJOBX\n",
+    ]
+    entries = agc_syntax.program_entries(texts)
+    assert {"IMUMON", "NOVAC", "JOBX", "T4RUPTA", "TASKY"} <= entries
+    assert "LOOP" not in entries and "NEVER" not in entries
+
+
+def test_jump_only_labels_stay_inside_their_routine(monkeypatch):
+    from gitgalaxy.core import detector
+
+    monkeypatch.setattr(detector, "_AGC_PROGRAM_ENTRIES", {"Comanche055": frozenset({"EJSCAN"})})
+    ext = StructuralExtractor("agc_assembly", LANGUAGE_DEFINITIONS)
+    ext.agc_source_dir = "Comanche055"
+    funcs = ext.splice("EJSCAN\t\tCCS\tPRIORITY\n\t\tTCF\tEJ2\nEJ2\t\tCCS\tPRIORITY\n\t\tTCF\tEJSCAN\n", "")[
+        "functions"
+    ]
+    assert [f["name"] for f in funcs] == ["EJSCAN"]
+    assert funcs[0]["loc"] == 4
+
+
+def test_a_constant_word_fills_an_operand_slot():
+    # Luminary THE_LUNAR_LANDING ASTNRET :212-216: SSP's value is a FCADR word, then RTB's target
+    code = "ASTNRET\t\tTC\tINTPRET\n\t\tSSP\tRTB\n\t\t\tQMAJ\n\t\tFCADR\tP63SPOT2\n\t\t\tR51P63\n"
+    assert agc_syntax.scan_calls(code) == ["INTPRET", "R51P63"]
+
+
+def test_an_apostrophe_is_a_label_character():
+    # Luminary LUNAR_LANDING_GUIDANCE_EQUATIONS :1174
+    assert agc_syntax.scan_transfers("\t\tTCF\tCOUNT'EM\n") == ["COUNT'EM"]
+    assert "COUNT'EM" in _units("COUNT'EM\tCAF\tBIT13\n\t\tTC\tQ\n")

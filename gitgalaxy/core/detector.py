@@ -43,7 +43,6 @@ from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inlin
 from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
 from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
 from gitgalaxy.core.fortran_calls import fortran_call_names
-from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.core.import_renames import RENAME_LANGS, import_renames
 from gitgalaxy.core.java_arg_types import declared_value_types as java_value_types
 from gitgalaxy.core.java_arg_types import mask_literals as java_mask_literals
@@ -88,6 +87,7 @@ from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
+from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, WIDE_HYPHENS
 from gitgalaxy.standards.string_evidence import LITERAL_SHIELD_LANGS, default_scope_filter
 
@@ -2300,6 +2300,16 @@ def c_repo_macro_body_calls(texts: Any) -> dict[str, frozenset[str]]:
         for name, calls in table.items()
     }  # fmt: skip
     return out if any(out.values()) else {}
+
+
+# #9971: each AGC program directory's routine entries (agc_syntax.program_entries), built by galaxyscope's pre-pass.
+_AGC_PROGRAM_ENTRIES: dict[str, frozenset[str]] = {}
+
+
+def set_agc_program_entries(table: dict[str, frozenset[str]]) -> None:
+    """#9971: install the scan's AGC entry table in this (worker) process; reset on every scan."""
+    global _AGC_PROGRAM_ENTRIES
+    _AGC_PROGRAM_ENTRIES = dict(table)
 
 
 def set_c_repo_macro_calls(table: dict[str, frozenset[str]]) -> None:
@@ -12443,6 +12453,16 @@ class StructuralExtractor:
             # func_start is the only rule that opts in.
             called = {n.lower() for n in _BATCH_CALL_TARGET_RE.findall(code)}
             return [m for m in matches if m.group(1) and m.group(1).lower() in called]
+        if filter_name == "agc_program_entry":
+            # #9971 (owner ruling 2026-12-02, option B): an AGC label starts a routine only when something in its
+            # program calls it or names it as an address; a jump-only or unreferenced label is a local label of the
+            # routine above. The file's first label is kept: nothing above it in the file can own it. With no
+            # table for the file's program (a lone file, a unit test) every label stays, as before.
+            source_dir = getattr(self, "agc_source_dir", None)
+            entries = _AGC_PROGRAM_ENTRIES.get(source_dir) if source_dir is not None else None
+            if entries is None or not matches:
+                return matches
+            return [m for i, m in enumerate(matches) if i == 0 or m.group(1) in entries]
         if filter_name == "perl_literals":
             # #8908: drop a match inside a Perl string or regex literal.
             safe = _build_perl_safe_stream(code)

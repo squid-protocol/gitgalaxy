@@ -796,8 +796,8 @@ def _cpp_compat(param: str, arg: str, subtype: Subtype | None) -> bool | None:
         return False if arg == "nullptr" or arg in _CPP_PRIMS or arg.endswith("*") else None
     if arg.endswith("[]"):
         arg = arg[:-2] + "*"  # an array argument decays to a pointer to its element
-        if param == arg:
-            return True
+        if param == arg or (param.endswith("*") and _is_type_var(param[:-1])):
+            return True  # `fill_n(T* out, ..)` takes a `char buf[N]`
     if arg in _CPP_CHAR_LITERALS and param.endswith("*") and param[:-1] in _CPP_CHAR_TPARAMS:
         # #9328: a string literal binds `const Char*` of a char-type template parameter (`string_view("x")` takes the
         # `basic_string_view(const Char*)` ctor, not the `const S&` template, which SFINAE removes)

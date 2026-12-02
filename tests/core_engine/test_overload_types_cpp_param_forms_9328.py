@@ -142,3 +142,9 @@ def test_long_input_stays_linear(unit: str) -> None:
         ot.declared_value_types(text, "cpp")
 
     assert_scales_linearly(read, 2000, 16000)
+
+
+def test_an_array_argument_fits_a_template_pointer_and_does_not_pick_the_generic_overload():
+    generic, pointer = ["OutputIt", "Size", "T"], ["T*", "Size", "char"]
+    assert ot._compat("T*", "char[]", "cpp", None) is True
+    assert ot.choose([(generic, False), (pointer, False)], ["char[]", "", "char"], "cpp") is None

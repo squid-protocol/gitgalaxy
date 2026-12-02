@@ -41,6 +41,8 @@ reading `equations[family]` for the function. Never `rule.search()` alone.
 
 For each case let `found` be the family's count and `k` the expected count.
 
+`found` is `equations[family]`, with one exception: **`args` is scored from the function-level arity**, the sum of `functions[].args` over the snippet's functions. `equations['args']` counts one hit per declared parameter *list* (an empty `f()` reads 1, zero-parameter signatures count), but the contract says args counts "the parameters a callable declares", and the parser oracle counts parameters through the same function-level arity. The runner reads that surface (`FAMILY_COUNTERS` in `tests/tools/family_planted_runner.py`; owner ruling 2026-12-01); the engine's `args` rule is not changed. Anonymous function literals and lambdas have no `functions[]` entry, so their parameters are not counted yet (#9890).
+
 - `hits = min(found, k)` (planted constructs found), `extra = max(found - k, 0)` (false hits).
 - **recall = sum(hits) / sum(k)** over all cases.
 - **precision = sum(hits) / (sum(hits) + sum(extra))**; if nothing fired at all, precision is undefined and the cell scores 0.

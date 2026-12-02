@@ -50,72 +50,12 @@ XFAIL: dict[tuple[str, str], str] = {
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
     (
         "args",
-        "p1",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
         "p2",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "p3",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "p4",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "p6",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f1",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f2",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f3",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f4",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f5",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f6",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f7",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f8",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "f9",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
+    ): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
     (
         "args",
         "m1",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "m2",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
-    (
-        "args",
-        "m3",
-    ): "owner-question: args unit -- equations['args'] counts one hit per parameter list (an empty list too), the parser oracle counts parameters",
+    ): "#9890 anonymous function literal / lambda parameters get no functions[] entry (args arity)",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -3659,10 +3599,6 @@ ADDED.setdefault("time_date_logic", []).append(
         }
         """,
     )
-)
-
-XFAIL[("args", "a1")] = (
-    "owner-question: args unit -- equations['args'] counts one hit per parameter list, the parser oracle counts parameters"
 )
 
 

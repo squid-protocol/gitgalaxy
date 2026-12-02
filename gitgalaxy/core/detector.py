@@ -4034,6 +4034,10 @@ def _blank_masked_match(m: "re.Match[str]") -> str:
     return text[:lo] + re.sub(r"[^\n]", " ", text[lo:hi]) + text[hi:]
 
 
+# #9972: an AGC comment runs from `#` to the end of the line; the language has no string literals.
+_AGC_COMMENT = re.compile(r"#[^\n]*")
+
+
 def _blank_literals_except_callee(text: str, verb: re.Pattern) -> str:
     """`text` with every quoted literal's contents blanked (offsets preserved),
     except a literal whose opening quote directly follows `verb` -- the callee a
@@ -7151,6 +7155,10 @@ class StructuralExtractor:
 
         if lang_id == "matlab":
             return _shield_matlab_literals_and_comments(text)
+        if lang_id == "agc_assembly":
+            # #9972: yaYUL has no string literals. An apostrophe is a label character (Luminary `TCF COUNT'EM` /
+            # `# COUNT 'EM, RESET RUPT`), so pairing quotes blanked the jump target; only `#` comments go.
+            return _AGC_COMMENT.sub("", text)
 
         t_start = time.time()
 

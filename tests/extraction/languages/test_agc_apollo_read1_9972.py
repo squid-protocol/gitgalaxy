@@ -369,3 +369,9 @@ def test_usprcadr_calls_the_interpretive_routine_in_the_next_constant():
     # Luminary POWERED_FLIGHT_SUBROUTINES :94-109: `TC USPRCADR` / `CADR COSINE` runs COSINE and returns to L+2
     code = "\t\tTC\tUSPRCADR\n\t\tCADR\tCDULOGIC\n\t\tTC\tUSPRCADR\n\t\tCADR\tSINE \t+1\n"
     assert agc_syntax.scan_calls(code) == ["USPRCADR", "CDULOGIC", "USPRCADR", "SINE"]
+
+
+def test_an_apostrophe_pair_across_code_and_comment_is_not_a_string():
+    # Luminary LUNAR_LANDING_GUIDANCE_EQUATIONS :1164-1165: `TCF COUNT'EM  # Y: COUNT 'EM, ...`; AGC has no strings
+    code = "REDESMON\tEXTEND\n\t\tCCS\tL\n\t\tTCF\tCOUNT'EM\t#\tY: \tCOUNT 'EM, RESET RUPT\n\t\tTCF\tPREMON1\n"
+    assert _units(code)["REDESMON"]["transfers_to"] == ["COUNT'EM", "PREMON1"]

@@ -22,6 +22,12 @@ if _LANGUAGES_DIR not in sys.path:
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
 from _timing import assert_cpu_below  # noqa: E402
 
+_TOOLS_DIR = str(Path(__file__).resolve().parents[2] / "tools")
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from family_planted_runner import run_snippet  # noqa: E402
+
 # ==============================================================================
 # PYTHON: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #606)
 # ==============================================================================
@@ -403,7 +409,10 @@ def _py_vectorized(code: str) -> tuple[int, list[int]]:
 
 
 def test_python_vectorized_math_declares_outside_literals_filter():
-    assert PY_RULES["_scope_filters"] == {"vectorized_math": "outside_literals"}
+    assert PY_RULES["_scope_filters"] == {
+        "vectorized_math": "outside_literals",
+        "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+    }
 
 
 @pytest.mark.parametrize(
@@ -527,15 +536,19 @@ def test_python_bitwise_ops_ignores_type_union_and_comparison(src):
 
 
 def test_python_bitwise_ops_operator_after_a_quote_is_skipped_documented():
-    """On a line that can hold a value expression the FIRST operator counts only before the first quote character.
-    Operators inside string literals are dropped by the family's string shield in a real scan (#9585: the raw rule
-    now also matches continuation operators, the shield removes the ones that begin in a literal)."""
+    """Documented behaviour (#8863, which narrowed #2535 / #8866's "no string shielding").
+
+    On a line that can hold a value expression the operator counts only BEFORE the first quote character: `&` / `^` / `<<` inside a
+    string literal, a C-code template or a URL query is text, not an operator. The cost is stated in the rule: an operator after a
+    string on the same line is missed, and there is still no per-family string shield. Operators before the quote still count."""
     rule = PY_RULES["bitwise_ops"]
+    assert not rule.search('re.compile(r"^a~b<<")'), "an operator inside a string literal is text"
     assert rule.search('mask = flags & 0xFF  # 0x"ff"'), "an operator before the first quote still counts"
     assert rule.search("mask = flags & 0xFF"), "a plain bitwise expression counts"
 
 
-# #9585: one hit per bitwise operator (augmented forms once), not one per line.
+# #9585: one hit per bitwise operator (augmented forms once), not one per line. The rule matches a line once; the further
+# operators are added by the detector, so the count is read through the real pipeline.
 @pytest.mark.parametrize(
     "src,expected",
     [
@@ -554,17 +567,38 @@ def test_python_bitwise_ops_operator_after_a_quote_is_skipped_documented():
         ("m |= b", 1),
         ("m ^= b", 1),
         ("m = ~a & ~b | c ^ d", 5),
-        ("def f(x: str | None) -> None: ...", 0),
-        ("y = x < 2 and z > 1", 0),
+        ("f = lambda: a | b | c", 2),
+        ("m = a | b  # c | d", 1),
+        ('m = a | f("x|y") | b', 2),
+        ('m = a | b | f("x|y")', 2),
+        ("def pack(r, g, b):\n    value = (r << 16) | (g << 8) | b\n    f &= ~0x1\n", 6),
     ],
 )
 def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
-    assert len(PY_RULES["bitwise_ops"].findall(src)) == expected, src
+    assert run_snippet("python", "bitwise_ops", src + "\n") == expected, src
 
 
-def test_python_bitwise_ops_counts_per_operator_on_multiline_source_9585():
-    src = "def pack(r, g, b):\n    value = (r << 16) | (g << 8) | b\n    return value\n\ndef aug(f):\n    f &= ~0x1\n    return f\n"
-    assert len(PY_RULES["bitwise_ops"].findall(src)) == 6
+# #9585: counting per operator must not reach a type union of any length.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "def f(a: int | str | bytes) -> None: ...",
+        "def f() -> int | str | bytes:",
+        "async def f(a: int | str | bytes) -> None: ...",
+        "def f(self, a: A | B | C | D) -> X:",
+        "x: int | str | bytes",
+        "self.x: int | str | bytes = 1",
+        "    a: int | str | bytes,",
+        ") -> int | str | bytes:",
+        "    | A | B",
+        "    A | B | C,",
+        "def f(x: str | None) -> None: ...",
+        "y = x < 2 and z > 1",
+    ],
+)
+def test_python_bitwise_ops_type_union_lines_count_zero_9585(src):
+    assert PY_RULES["bitwise_ops"].findall(src) == [], src
+    assert run_snippet("python", "bitwise_ops", src + "\n") == 0, src
 
 
 # #8865: every subprocess entry point that spawns a process counts as high_risk_execution;

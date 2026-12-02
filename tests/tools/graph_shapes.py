@@ -189,7 +189,6 @@ def scan_catalog(lang: str, only: list[str] | None = None) -> dict[str, list[str
             capture_output=True,
             text=True,
             encoding="utf-8",
-            errors="replace",
         )
         if proc.returncode != 0 or not out.exists():
             raise RuntimeError(f"shape scan failed ({proc.returncode}): {proc.stderr[-2000:]}")

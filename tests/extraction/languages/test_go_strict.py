@@ -176,7 +176,9 @@ def test_go_concurrency_select_boundary_regression():
     pattern = GO_RULES["concurrency"]
     assert pattern.search("select {\ncase <-ch:\n}"), "spaced select { still didn't match"
     assert pattern.search("select{\ncase <-ch:\n}"), "unspaced select{ still didn't match"
-    assert pattern.search("ch := make(chan int)")
+    # #9922: a `chan T` TYPE (a signature, `make(chan T)`) starts, schedules, awaits and hands off nothing; the `go` statement does
+    assert pattern.search("go worker(ch)")
+    assert not pattern.search("ch := make(chan int)")
 
 
 def test_go_generics_approximation_constraint_boundary_regression():

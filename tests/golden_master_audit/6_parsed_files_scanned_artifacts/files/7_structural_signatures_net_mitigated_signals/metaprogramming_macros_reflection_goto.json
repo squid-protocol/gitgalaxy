@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 0,
       "groovy/spock/SpecParser.java": 6,
-      "groovy/spock/SpecRewriter.java": 7,
+      "groovy/spock/SpecRewriter.java": 10,
       "groovy/spock/SpockTransform.java": 0
     },
     "groovy/spock_core_groovy": {
@@ -2368,12 +2368,12 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 4,
-      "java/springboot/Binder.java": 0,
+      "java/springboot/Binder.java": 2,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 1,
       "java/springboot/ServletWebServerApplicationContext.java": 2,
-      "java/springboot/SpringApplication.java": 7,
+      "java/springboot/SpringApplication.java": 8,
       "java/springboot/WebMvcAutoConfiguration.java": 5
     },
     "javascript": {
@@ -2414,12 +2414,12 @@
       "javascript/react/build.js": 0
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 1
+      "javascript/react_error_codes/extract-errors.js": 0
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 3,
       "javascript/threejs/Editor.js": 1,
-      "javascript/threejs/GLTFLoader.js": 8,
+      "javascript/threejs/GLTFLoader.js": 7,
       "javascript/threejs/Matrix4.js": 1,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 0,

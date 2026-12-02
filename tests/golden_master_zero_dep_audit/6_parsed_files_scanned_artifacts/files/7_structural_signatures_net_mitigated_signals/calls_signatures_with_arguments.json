@@ -1821,8 +1821,8 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 33,
-      "groovy/gradle/DefaultProject.java": 219,
-      "groovy/gradle/DefaultTask.java": 54
+      "groovy/gradle/DefaultProject.java": 225,
+      "groovy/gradle/DefaultTask.java": 55
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 14,
@@ -2367,13 +2367,13 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 12
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 48,
-      "java/springboot/Binder.java": 58,
+      "java/springboot/AutoConfigurationImportSelector.java": 49,
+      "java/springboot/Binder.java": 59,
       "java/springboot/JarLauncher.java": 3,
       "java/springboot/LICENSE.txt": 0,
       "java/springboot/OnClassCondition.java": 16,
       "java/springboot/ServletWebServerApplicationContext.java": 19,
-      "java/springboot/SpringApplication.java": 147,
+      "java/springboot/SpringApplication.java": 148,
       "java/springboot/WebMvcAutoConfiguration.java": 55
     },
     "javascript": {

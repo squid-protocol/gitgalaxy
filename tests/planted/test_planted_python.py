@@ -34,15 +34,10 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("bitwise_ops", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("bitwise_ops", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("bitwise_ops", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("bitwise_ops", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
-    ("bitwise_ops", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
     ("regex_execution", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
     ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
-    ("bitwise_ops", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9585",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

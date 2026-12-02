@@ -132,7 +132,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(INHINT|RELINT|TC\s+DOWNRUPT|CS\s+ERESTORE|MUST\s+RESTORE|EDRUPT)\b",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: job sleep/wake, TASKOVER and alarm jumps)
         # Bypassing predictable flow or task management risks.
         "safety_bypasses": re.compile(r"\b(TC\s+JOBSLEEP|TC\s+JOBWAKE|TCF\s+2|TASKOVER|TCF\s+ADRERR)\b", re.I),
         # 8. danger (High-Risk Execution / System Calls)

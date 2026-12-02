@@ -1485,10 +1485,10 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": -98.29,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 48.22,
-      "dockerfile/moby/builder/dockerfile/builder.go": 45.1,
+      "dockerfile/moby/builder/dockerfile/builder.go": 45.01,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 76.83,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": -190.44,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 34.59,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 34.14,
       "dockerfile/moby/builder/dockerfile/copy.go": -136.58,
       "dockerfile/moby/builder/dockerfile/copy_test.go": -148.4,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": -179.67,
@@ -1500,18 +1500,18 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": -96.61,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 158.18,
       "dockerfile/moby/builder/dockerfile/evaluator.go": -53.61,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": -150.01,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": -70.2,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": -91.39,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": -18.87,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": -98.77,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 121.99,
-      "dockerfile/moby/builder/dockerfile/internals.go": -84.12,
+      "dockerfile/moby/builder/dockerfile/internals.go": -84.09,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": -39.66,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 63.12,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": -6.43,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 14.03,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 60.86,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": -104.64,
       "dockerfile/moby/builder/dockerfile/metrics.go": -162.77,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 59.39,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 38.94,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 108.37
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -1743,26 +1743,26 @@
       "go/SOURCES.md": -122.51
     },
     "go/core": {
-      "go/core/PATENTS": 67.55,
+      "go/core/PATENTS": 67.53,
       "go/core/main.go": 140.13,
       "go/core/mgc.go": 143.87,
-      "go/core/mutex.go": 330.39,
+      "go/core/mutex.go": 330.41,
       "go/core/proc.go": 203.93,
-      "go/core/server.go": 99.47,
-      "go/core/syscall_linux.go": 315.75,
-      "go/core/value.go": 212.26
+      "go/core/server.go": 99.44,
+      "go/core/syscall_linux.go": 315.77,
+      "go/core/value.go": 212.27
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 196.39
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": -69.84,
-      "go/kubernetes/generic.go": -114.48,
-      "go/kubernetes/kubelet.go": -279.15,
-      "go/kubernetes/options.go": -64.72,
+      "go/kubernetes/csi_plugin.go": -69.78,
+      "go/kubernetes/generic.go": -114.49,
+      "go/kubernetes/kubelet.go": -279.25,
+      "go/kubernetes/options.go": -64.68,
       "go/kubernetes/proxier.go": -181.22,
-      "go/kubernetes/replica_set.go": -175.8,
-      "go/kubernetes/scheduler.go": -41.81
+      "go/kubernetes/replica_set.go": -175.88,
+      "go/kubernetes/scheduler.go": -41.8
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": -124.61
@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 232.25
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 260.16,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 263.87,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 251.94,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 276.16,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 238.45,
@@ -1848,7 +1848,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": 222.61,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": 276.9,
       "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": 197.24,
-      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": 247.18
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": 243.47
     },
     "groovy/gradle_dsl_snippets": {
       "groovy/gradle_dsl_snippets/antlr_useAntlrPlugin_groovy_build.gradle": 115.74,
@@ -2332,11 +2332,11 @@
       "html/revealjs_decks/math.html": 198.68
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 60.43,
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -75.96,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -101.94,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -105.5,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -42.6,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": -128.3
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 8.1
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": -267.01,
@@ -2367,14 +2367,14 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 187.48
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 4.84,
+      "java/springboot/AutoConfigurationImportSelector.java": 4.86,
       "java/springboot/Binder.java": -65.68,
-      "java/springboot/JarLauncher.java": 6.32,
-      "java/springboot/LICENSE.txt": -160.74,
-      "java/springboot/OnClassCondition.java": -134.57,
-      "java/springboot/ServletWebServerApplicationContext.java": -53.59,
+      "java/springboot/JarLauncher.java": 6.34,
+      "java/springboot/LICENSE.txt": -160.76,
+      "java/springboot/OnClassCondition.java": -134.67,
+      "java/springboot/ServletWebServerApplicationContext.java": -53.6,
       "java/springboot/SpringApplication.java": -57.51,
-      "java/springboot/WebMvcAutoConfiguration.java": -69.82
+      "java/springboot/WebMvcAutoConfiguration.java": -69.84
     },
     "javascript": {
       "javascript/SOURCES.md": 209.11
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 206.99,
       "javascript/jquery/ajax.js": 187.58,
-      "javascript/jquery/buildFragment.js": 202.35,
+      "javascript/jquery/buildFragment.js": 202.37,
       "javascript/jquery/core.js": 206.19,
       "javascript/jquery/css.js": 212.66,
       "javascript/jquery/deferred.js": 245.8,

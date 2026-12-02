@@ -1488,7 +1488,7 @@
       "dockerfile/moby/builder/dockerfile/builder.go": 2,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 9,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 4,
       "dockerfile/moby/builder/dockerfile/copy.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
@@ -1511,7 +1511,7 @@
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 2,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 0,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 0
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -1745,10 +1745,10 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 0,
-      "go/core/mgc.go": 6,
+      "go/core/mgc.go": 3,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 4,
-      "go/core/server.go": 18,
+      "go/core/proc.go": 2,
+      "go/core/server.go": 12,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -1757,12 +1757,12 @@
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 5,
-      "go/kubernetes/generic.go": 4,
+      "go/kubernetes/generic.go": 2,
       "go/kubernetes/kubelet.go": 2,
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 0,
-      "go/kubernetes/replica_set.go": 6,
-      "go/kubernetes/scheduler.go": 2
+      "go/kubernetes/replica_set.go": 7,
+      "go/kubernetes/scheduler.go": 1
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 0
@@ -2371,9 +2371,9 @@
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 0,
+      "java/springboot/OnClassCondition.java": 2,
       "java/springboot/ServletWebServerApplicationContext.java": 0,
-      "java/springboot/SpringApplication.java": 0,
+      "java/springboot/SpringApplication.java": 2,
       "java/springboot/WebMvcAutoConfiguration.java": 0
     },
     "javascript": {

@@ -130,7 +130,9 @@ RESOLUTION RULES (the language's, never the engine's)
               namespace|assembly` names no file; a `. $f` is dynamic.
   tcl         `source p`: a literal path against the file, else its literal tail by suffix
               (`[file join $d a b.tcl]` -> a/b.tcl); a fully dynamic path is not scored.
-              `package require X`: the files that `package provide X` (or a `X-1.0.tm` module).
+              `package require X`: the files that `package provide X` (or a `X-1.0.tm` module), including a
+              provide a plugin manager `eval`s into its child interpreter. A require the grammar loses (before
+              a `;# comment`, or after a parse error) is read from command position in the text.
 
   csharp      by NAMESPACE and NAME, never by path (a .cs file's directory means nothing):
               `using A.B;` names a namespace (block or file-scoped declaration), which has
@@ -219,7 +221,9 @@ RESOLUTION RULES (the language's, never the engine's)
               is the `Package:` of a DESCRIPTION file in the repo: every `R/*.R` file of that package is a right
               target (the importing file excluded). Any other package is external, as is `pkg::fn` (no
               statement) and a call whose argument is not a literal (`source(file.path(...))`, `library(p,
-              character.only = TRUE)`). `#` comments and multi-line strings are blanked first.
+              character.only = TRUE)`). `#` comments and multi-line strings are blanked first, and a call spelled
+              inside a string is not one. When several DESCRIPTIONs declare one `Package:` name, the package
+              whose directory holds the importing file is the one named.
 
   hcl         by DIRECTORY: a Terraform `module "x" { source = "./m" }` (or `../m`) names a directory, so every
               `.tf` file in it is a right target (the importing file excluded). A registry address, a `git::` or
@@ -292,6 +296,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import bisect
 import collections
 import concurrent.futures
 import fnmatch
@@ -872,6 +877,13 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
     return imports
 
 
+def _lua_shadowed(init: str, group: Group) -> bool:
+    """Whether `X/init.lua` sits beside an `X.lua` the scan left out: Lua loads `?.lua` first, so
+    `require "X"` names that file and never the directory's init.lua."""
+    plain = init[: -len("/init.lua")] + ".lua"
+    return group.root is not None and plain not in group.files and (group.root / plain).is_file()
+
+
 def lua_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("lua", src)):
@@ -887,7 +899,8 @@ def lua_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             continue
         if fn == "require":
             m = spec.replace(".", "/")
-            out.append(group.suffix(m + ".lua") | group.suffix(m + "/init.lua"))
+            inits = {f for f in group.suffix(m + "/init.lua") if not _lua_shadowed(f, group)}
+            out.append(group.suffix(m + ".lua") | inits)
         else:
             out.append(group.suffix(spec))
     return out
@@ -1929,6 +1942,15 @@ def powershell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+# a `package provide` at line start, or the one a plugin manager evals into its child interpreter
+_TCL_PROVIDE = re.compile(r"(?:^|\beval[ \t]+\{)[ \t]*package[ \t]+provide[ \t]+([^\s\"'{}\[\]]+)", re.M)
+# `package require` in command position: line start, after `;`, or opening a `catch {` body
+_TCL_REQUIRE = re.compile(
+    r"(?:^|;|\bcatch[ \t]+\{)[ \t]*package[ \t]+require[ \t]+(?:-exact[ \t]+)?([\w:.]+)(?![\w:.$\[-])", re.M
+)
+_TCL_COMMENT = re.compile(r"(?:^|;)[ \t]*#[^\n]*", re.M)
+
+
 def _tcl_provides(group: Group) -> dict[str, set[str]]:
     """package name -> files that `package provide` it, or are its `name-1.0.tm` module file."""
     if "tcl" not in group._cache:
@@ -1945,7 +1967,7 @@ def _tcl_provides(group: Group) -> dict[str, set[str]]:
                 text = read_source(group.root / f).text
             except OSError:
                 continue
-            for m in re.finditer(r"^[ \t]*package[ \t]+provide[ \t]+([^\s\"'{}\[\]]+)", text, re.M):
+            for m in _TCL_PROVIDE.finditer(text):
                 index[m.group(1)].add(f)
         group._cache["tcl"] = index
     return group._cache["tcl"]
@@ -1978,6 +2000,7 @@ def _tcl_source_tail(arg: Any, src: bytes, keep: list[str]) -> str | None:
 def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     provides = _tcl_provides(group)
+    seen: set[tuple[int, str]] = set()  # (line, package) the grammar already read
     for n in _walk(_ts_tree("tcl", src)):
         if n.type != "command":
             continue
@@ -1995,7 +2018,13 @@ def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         elif verb == "package" and words and _text(words[0], src) == "require":
             names = [_text(w, src) for w in words[1:] if not _text(w, src).startswith("-")]
             if names and re.fullmatch(r"[\w:.]+", names[0]):
+                seen.add((n.start_point[0], names[0]))
                 out.append(set(provides.get(names[0], ())))
+    # tree-sitter-tcl loses requires: a `;# comment` after one, and error recovery over a whole file
+    text = _TCL_COMMENT.sub("", src.decode("utf-8", "replace"))  # keeps every newline
+    for m in _TCL_REQUIRE.finditer(text):
+        if (text.count("\n", 0, m.start(1)), m.group(1)) not in seen:
+            out.append(set(provides.get(m.group(1), ())))
     return out
 
 
@@ -2592,10 +2621,10 @@ def _r_mask(text: str) -> str:
     return _R_TOKEN.sub(blank, text)
 
 
-def _r_packages(group: Group) -> dict[str, set[str]]:
-    """Package name -> its `R/*.R` files, for every DESCRIPTION in the repo (read from disk)."""
+def _r_packages(group: Group) -> dict[str, dict[str, set[str]]]:
+    """Package name -> {package dir: its `R/*.R` files}, for every DESCRIPTION in the repo (read from disk)."""
     if "r" not in group._cache:
-        pkgs: dict[str, set[str]] = {}
+        pkgs: dict[str, dict[str, set[str]]] = {}
         for desc in sorted(group.root.rglob("DESCRIPTION")) if group.root is not None else []:
             f = desc.relative_to(group.root).as_posix()
             if "/vendor/" in f"/{f}":
@@ -2605,10 +2634,10 @@ def _r_packages(group: Group) -> dict[str, set[str]]:
             except OSError:
                 continue
             if m:
-                rdir = posixpath.join(posixpath.dirname(f), "R")
-                pkgs.setdefault(m.group(1), set()).update(
-                    x for x in group.by_dir.get(rdir, ()) if x.lower().endswith(".r")
-                )
+                pdir = posixpath.dirname(f)
+                pkgs.setdefault(m.group(1), {})[pdir] = {
+                    x for x in group.by_dir.get(posixpath.join(pdir, "R"), ()) if x.lower().endswith(".r")
+                }
         group._cache["r"] = pkgs
     return group._cache["r"]
 
@@ -2617,7 +2646,12 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     text = _r_mask(decode_bytes(src))
     base = posixpath.dirname(rel)
     out = []
+    # a call spelled inside a string (`"library(x)"`) is text; the one-line strings stay for their arguments
+    strings = [t.span() for t in _R_TOKEN.finditer(text) if t.group(0)[0] != "#"]
     for m in _R_CALL.finditer(text):
+        i = bisect.bisect_right(strings, (m.start(), len(text))) - 1
+        if i >= 0 and m.start() < strings[i][1]:
+            continue
         fn, dq, sq, bare, rest = m.groups()
         lit = dq if dq is not None else sq
         found: set[str] = set()
@@ -2630,7 +2664,10 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         else:
             if bare is not None and re.search(r"\bcharacter\.only[ \t]*=[ \t]*(?:TRUE|T)\b", rest):
                 continue
-            found = _r_packages(group).get(lit if lit is not None else bare or "", set())
+            dirs = _r_packages(group).get(lit if lit is not None else bare or "", {})
+            # several packages may declare one name (test fixtures): the one holding the importer wins
+            own = [d for d in dirs if not d or rel.startswith(d + "/")]
+            found = dirs[max(own, key=len)] if own else set().union(*dirs.values())
         out.append(found - {rel})
     return out
 
@@ -3060,6 +3097,9 @@ def _scm_name(form: Any) -> str:
 
 def _scm_declared(forms: list[Any]) -> Iterable[str]:
     for form in _scm_forms(forms):
+        # `(library (srfi 151))` with nothing after the name is a `cond-expand` requirement, not a declaration
+        if form[0] == "library" and len(form) < 3:
+            continue
         if form[0] in ("define-library", "library", "define-module") and len(form) > 1:
             if name := _scm_name(form[1]):
                 yield name

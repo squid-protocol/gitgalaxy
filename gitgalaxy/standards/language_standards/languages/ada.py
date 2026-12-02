@@ -161,7 +161,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!')\brange\b",
             re.I,
         ),
-        # safety_bypasses: Unchecked_Conversion (raw memory
+        # safety_bypasses (Unsafe Constructs: unchecked conversion, suppressed checks): Unchecked_Conversion (raw memory
         # reinterpretation -- Rule 2's own canonical example),
         # pragma Suppress (disables compiler-inserted runtime checks),
         # pragma Import (FFI boundary bypassing Ada's normal safety),

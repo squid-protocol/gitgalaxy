@@ -2295,7 +2295,7 @@
       "html/jquery_test_fixtures/iframe.html": 0,
       "html/jquery_test_fixtures/name.html": 0,
       "html/jquery_test_fixtures/qunit-fixture.html": 0,
-      "html/jquery_test_fixtures/table.html": 1,
+      "html/jquery_test_fixtures/table.html": 0,
       "html/jquery_test_fixtures/trusted-html.html": 0
     },
     "html/odoo_mako": {
@@ -2367,7 +2367,7 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 0
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 0,
+      "java/springboot/AutoConfigurationImportSelector.java": 1,
       "java/springboot/Binder.java": 0,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": 0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 1,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 0,
       "javascript/cesium_particle_emitters/LICENSE.md": 0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2393,17 +2393,17 @@
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 8,
+      "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 9,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 5,
-      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 2
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 0,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0,
@@ -2411,14 +2411,14 @@
       "javascript/react/ReactFiberWorkLoop.js": 0,
       "javascript/react/ReactFlightServer.js": 0,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 2
+      "javascript/react/build.js": 0
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 1,
-      "javascript/threejs/Editor.js": 1,
+      "javascript/threejs/Editor.js": 24,
       "javascript/threejs/GLTFLoader.js": 0,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,

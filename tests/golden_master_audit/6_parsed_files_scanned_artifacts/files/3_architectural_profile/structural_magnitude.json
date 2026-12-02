@@ -1485,10 +1485,10 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 91.32,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 17.4,
-      "dockerfile/moby/builder/dockerfile/builder.go": 224.7,
+      "dockerfile/moby/builder/dockerfile/builder.go": 213.7,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 1.68,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 6.4,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 133.46,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 103.46,
       "dockerfile/moby/builder/dockerfile/copy.go": 296.32,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 18.54,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 49.52,
@@ -1500,18 +1500,18 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 63.0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 13.68,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 141.04,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 25.3,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 31.3,
       "dockerfile/moby/builder/dockerfile/imagecontext.go": 73.18,
       "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 27.2,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 38.56,
-      "dockerfile/moby/builder/dockerfile/internals.go": 187.16,
+      "dockerfile/moby/builder/dockerfile/internals.go": 178.16,
       "dockerfile/moby/builder/dockerfile/internals_linux.go": 51.8,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 17.12,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 75.0,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 78.0,
       "dockerfile/moby/builder/dockerfile/internals_windows.go": 49.98,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 11.06,
       "dockerfile/moby/builder/dockerfile/metrics.go": 15.72,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 76.32,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 74.32,
       "dockerfile/moby/builder/dockerfile/utils_test.go": 10.62
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -1745,24 +1745,24 @@
     "go/core": {
       "go/core/PATENTS": 1.0,
       "go/core/main.go": 215.36,
-      "go/core/mgc.go": 714.88,
+      "go/core/mgc.go": 710.88,
       "go/core/mutex.go": 8.72,
-      "go/core/proc.go": 3662.46,
-      "go/core/server.go": 1986.22,
-      "go/core/syscall_linux.go": 972.34,
+      "go/core/proc.go": 3678.46,
+      "go/core/server.go": 1992.22,
+      "go/core/syscall_linux.go": 975.34,
       "go/core/value.go": 2107.14
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 114.3
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 451.78,
-      "go/kubernetes/generic.go": 351.16,
-      "go/kubernetes/kubelet.go": 119.78,
+      "go/kubernetes/csi_plugin.go": 454.78,
+      "go/kubernetes/generic.go": 345.16,
+      "go/kubernetes/kubelet.go": 122.78,
       "go/kubernetes/options.go": 17.68,
-      "go/kubernetes/proxier.go": 718.3,
-      "go/kubernetes/replica_set.go": 436.3,
-      "go/kubernetes/scheduler.go": 316.76
+      "go/kubernetes/proxier.go": 728.3,
+      "go/kubernetes/replica_set.go": 447.3,
+      "go/kubernetes/scheduler.go": 313.76
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 33.58
@@ -1821,11 +1821,11 @@
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 183.48,
-      "groovy/gradle/DefaultProject.java": 723.7,
+      "groovy/gradle/DefaultProject.java": 724.9,
       "groovy/gradle/DefaultTask.java": 153.9
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 37.74,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 40.74,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 2.66,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 11.4,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 2.06,
@@ -2332,17 +2332,17 @@
       "html/revealjs_decks/math.html": 0.07
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 0.05,
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 0.06,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 0.05,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 0.04,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 0.09,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 0.05,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 0.1,
       "html/threejs_shader_examples/webgl_custom_attributes.html": 0.06
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 1.0,
       "html/vscode_webviews/build_builtin_index.html": 0.03,
       "html/vscode_webviews/github_auth_media_index.html": 0.26,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0.12,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0.11,
       "html/vscode_webviews/webview_pre_index.html": 0.03,
       "html/vscode_webviews/workbench.html": 0.05
     },
@@ -2371,9 +2371,9 @@
       "java/springboot/Binder.java": 278.88,
       "java/springboot/JarLauncher.java": 8.52,
       "java/springboot/LICENSE.txt": 4.04,
-      "java/springboot/OnClassCondition.java": 91.94,
+      "java/springboot/OnClassCondition.java": 103.94,
       "java/springboot/ServletWebServerApplicationContext.java": 76.58,
-      "java/springboot/SpringApplication.java": 664.38,
+      "java/springboot/SpringApplication.java": 671.38,
       "java/springboot/WebMvcAutoConfiguration.java": 249.84
     },
     "javascript": {
@@ -2389,7 +2389,7 @@
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 1.0,
       "javascript/jquery/ajax.js": 859.7,
-      "javascript/jquery/buildFragment.js": 134.28,
+      "javascript/jquery/buildFragment.js": 143.28,
       "javascript/jquery/core.js": 313.26,
       "javascript/jquery/css.js": 382.76,
       "javascript/jquery/deferred.js": 323.54,

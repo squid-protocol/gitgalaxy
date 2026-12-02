@@ -226,3 +226,13 @@ When you write a new language's `state_mutation` rule, answer these in order:
 5. If the language has no assignment at all, pick the construct that performs a write (a store
    mnemonic, a data-modifying statement, a `SET`), add it to the fallback table above, and record
    any deliberate dual with another rule in keyword-rosetta's ledger as `keyword-overlap`.
+
+## JavaScript: destructuring defaults and the DOM child-list mutators (holdout, 2026-12-02)
+
+- A default inside a destructuring PATTERN is part of a declaration, not a write (corollary 1): `const { depth = 1 } = o`,
+  `for (const { a = 1 } of xs)`, `function f({ depth = 1 }) {}`. The rule recognises a `{` that opens a pattern (after
+  `const` / `let` / `var`, `(`, `,` or `=`; not `:`, since `case 1: {` opens a block) and does not read the first property inside it as a statement start (#9935).
+  Residue: a default in a NESTED pattern (`const { a: { b = 1 } } = o`) and the last property of a pattern written over several lines with no trailing comma still reads as a statement.
+- Removing an entry from a live container is a write (owner ruling 2026-12-02, Q4: see `docs/cleanup_rule_contract.md`, C5b).
+  The mutator vocabulary is the container methods (`push` ... `clear`, `delete`) and the four DOM Node child-list methods
+  (`removeChild`, `replaceChild`, `appendChild`, `insertBefore`).

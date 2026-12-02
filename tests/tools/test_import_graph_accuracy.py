@@ -496,6 +496,29 @@ def test_powershell_import_module_dot_source_and_using_module(tmp_path):
 
 
 @needs_ts
+def test_tcl_requires_the_grammar_loses_are_still_read(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "a.tcl": "package provide a 1\n",
+            "b.tcl": "package provide b 1\n",
+            "c.tcl": "$ip eval {package provide c::plugin 1}\n",
+            "d.tcl": "# package provide d 1\nputs {package provide d 1}\n",
+        },
+    )
+    comments = b"package require a;   # one\npackage require b;   # two\npackage require c::plugin ; # three\n"
+    assert sorted(map(sorted, iga.tcl_imports(comments, "m.tcl", g))) == [["a.tcl"], ["b.tcl"], ["c.tcl"]]
+    nested = (
+        b"switch $x {\n  one {\n    if {![catch {package require a}]\n        || $y} {}\n  }\n}\n"
+        b"if { 0 } {\n    package require b\n}\n"
+    )
+    assert sorted(map(sorted, iga.tcl_imports(nested, "m.tcl", g))) == [["a.tcl"], ["b.tcl"]]
+    not_code = b'# package require a\nset x 1 ;# package require a\nputs "package require a"\n'
+    assert iga.tcl_imports(not_code, "m.tcl", g) == []
+    assert iga.tcl_imports(b"package require d\n", "m.tcl", g) == [set()]
+
+
+@needs_ts
 def test_tcl_source_literal_tail_and_package_provide(tmp_path):
     g = _group(
         tmp_path,
@@ -1083,6 +1106,33 @@ def test_r_source_by_path_and_library_by_local_package(tmp_path):
     assert iga.r_imports(b'source("helper.R")\n', "tests/helper.R", g) == [set()]
 
 
+def test_r_call_inside_a_string_is_not_a_call(tmp_path):
+    g = _group(tmp_path, {"DESCRIPTION": "Package: mypkg\n", "R/a.R": "", "x.R": ""})
+    src = (
+        b"lines <- c(\"library(mypkg)\", 'require(mypkg)')\n"
+        b"y <- 'source(\"x.R\")'\n"
+        b'z <- "say \\"library(mypkg)\\""\n'
+        b'cat("it\'s"); library(mypkg)  # "library(mypkg)"\n'
+        b'source("x.R")\n'
+    )
+    assert iga.r_imports(src, "main.R", g) == [{"R/a.R"}, {"x.R"}]
+
+
+def test_r_duplicate_package_name_means_the_importers_own_package(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/f.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/t.R": "",
+        },
+    )
+    assert iga.r_imports(b"library(ok)\n", "fx/one/t.R", g) == [{"fx/one/R/f.R"}]
+    assert iga.r_imports(b"library(ok)\n", "fx/two/t.R", g) == [set()]  # its own package has no R/
+    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [{"fx/one/R/f.R"}]
+
+
 def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):
     g = _group(
         tmp_path,
@@ -1304,6 +1354,11 @@ def test_scheme_import_forms_name_libraries_and_included_files(tmp_path):
     )
     a, b, c = {"lib/a.sld"}, {"lib/b.sls"}, {"lib/c.scm"}
     assert iga.scheme_imports(src, "app/main.scm", g) == [set(), a, b, c, set(), c, a, b, a]
+    # a cond-expand `(library (my a))` requirement does not make its file declare (my a)
+    needs = "(define-library (my d) (cond-expand ((library (my a)) (import (my a))) (else)))\n"
+    (tmp_path / "lib/d.sld").write_text(needs)
+    g = iga.Group(g.files | {"lib/d.sld"}, tmp_path)
+    assert iga.scheme_imports(b"(import (my a))", "app/main.scm", g) == [a]
     own = iga.scheme_imports((tmp_path / "lib/a.sld").read_bytes(), "lib/a.sld", g)
     assert own == [{"lib/decl.scm"}, {"lib/a-impl.scm"}]
     racket = b'(require racket/list "a-impl.scm" (only-in "c.scm" z) (prefix-in p: (file "decl.scm")) (quote m))\n'
@@ -1387,3 +1442,13 @@ def test_score_group_families_cover_every_fp_and_fn(tmp_path):
     r = iga.score_group(tmp_path, langs, edges, ("python",), raw={"pkg/a.py": ["pkg.beta", "pkg.gamma"]})["python"]
     assert len(r["shapes"]) == len(r["causes"]) == len(r["fp"]) + len(r["fn"])
     assert "fn:token-unresolved/dotted-module" in r["shapes"]
+
+
+def test_lua_require_does_not_fall_back_to_init_past_an_unscanned_module(tmp_path):
+    """`require "lr.cmd"` loads cmd.lua; a scan that left cmd.lua out must not turn it into cmd/init.lua."""
+    (tmp_path / "lr/cmd").mkdir(parents=True)
+    (tmp_path / "lr/cmd.lua").write_text("return {}\n")
+    (tmp_path / "lr/cmd/init.lua").write_text("return {}\n")
+    scanned = iga.Group({"main.lua", "lr/cmd/init.lua"}, tmp_path)
+    assert iga.lua_imports(b'require("lr.cmd")', "main.lua", scanned) == [set()]
+    assert iga.lua_imports(b'require("lr.cmd.init")', "main.lua", scanned) == [{"lr/cmd/init.lua"}]

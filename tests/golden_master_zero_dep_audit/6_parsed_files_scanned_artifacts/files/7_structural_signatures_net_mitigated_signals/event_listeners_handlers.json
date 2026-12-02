@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 0,
       "javascript/jquery/deferred.js": 0,
-      "javascript/jquery/event.js": 7,
+      "javascript/jquery/event.js": 5,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
@@ -2411,7 +2411,7 @@
       "javascript/react/ReactFiberWorkLoop.js": 0,
       "javascript/react/ReactFlightServer.js": 3,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 4
+      "javascript/react/build.js": 3
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 0

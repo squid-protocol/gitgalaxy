@@ -45,8 +45,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "branch",
         "p8",
     ): "owner-question: does `else if` count as one arm or two hits (else + if)? engine counts 4, the case says 3",
-    ("closures", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
-    ("closures", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9835",
     ("doc", "f2"): "owner-question: is a plain /* */ block that carries JSDoc tags a 'tagged block' (doc contract)?",
     (
         "args",
@@ -3559,6 +3557,77 @@ ADDED.setdefault("regex_execution", []).append(
         r"""
         function f(s) {
           return s.replaceAll(/a/g, "b");
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a2",
+        "A_line_leading_v_flag",
+        1,
+        r"""
+        function f(ok) {
+          ok(
+            /[\p{L}--[a-z]]/v.test("x"));
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a3",
+        "A_line_leading_statements",
+        4,
+        r"""
+        function f(s) {
+          /[\p{L}--[a-z]]/v.test(s);
+          /x/u.test(s);
+          /x/g.exec(s);
+          /x/.test(s);
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a4",
+        "A_literal_after_arrow_paren_yield",
+        3,
+        r"""
+        function* f(list, s) {
+          list.filter(x => /a/.test(x));
+          if (s) /b/.test(s);
+          yield /c/.exec(s);
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a5",
+        "A_tested_literal_counts_once",
+        3,
+        r"""
+        function f(ok, s) {
+          ok(/x/v.test(s));
+          const a = /y/.exec(s);
+          const b = /z/
+            .test(s);
+        }
+        """,
+    )
+)
+ADDED.setdefault("regex_execution", []).append(
+    C(
+        "a6",
+        "A_line_leading_division_and_text",
+        0,
+        r"""
+        function f(total, count, c) {
+          const mean = total
+            / count / c.size;
+          const text = '/x/v.test("x");';
         }
         """,
     )

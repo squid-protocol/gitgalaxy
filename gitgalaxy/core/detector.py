@@ -138,6 +138,12 @@ _SHELL_ONELINE_FUNCTION = re.compile(
     r"[A-Za-z_][\w.:-]*[ \t]*\(\)[ \t]*)"
     r"\{[^\n]*\}[ \t]*(?:;[ \t]*)?\r?\n?$"
 )
+# #9585: a python bitwise operator after the first on its line (augmented forms once; a `| None` union is not one). A `|`
+# followed only by names up to a `,` or `=` default closes a parameter type-union chain and is skipped.
+_PY_FURTHER_BITWISE_OP = re.compile(
+    r"<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)(?![\w.\[\], \t|]*(?:,|=(?!=)))"
+)
+
 _INDENT_TABS_PATTERN = re.compile(r"^\t+(?=\S)", flags=re.MULTILINE)
 _INDENT_SPACES_PATTERN = re.compile(r"^[ ]{2,}(?=\S)", flags=re.MULTILINE)
 
@@ -2882,7 +2888,7 @@ def _haskell_leading_pragmas(code: str, def_idx: int, rule: "re.Pattern[str] | N
     return count
 
 
-_GO_PRAGMA_LINE = re.compile(r"//go:[a-z]\w*")
+_GO_PRAGMA_LINE = re.compile(r"//go:[a-z]\w*|//[ \t]*\+build\b|//export[ \t]+[A-Za-z_]\w*|//line[ \t]+\S+:\d+")
 _GO_DOC_PROSE_LINE = re.compile(r"^//[ \t]+\S", re.M)
 
 
@@ -3135,6 +3141,36 @@ def _java_field_text(text: str) -> str:
         if ch == "(":
             depth += 1
     return "".join(out)
+
+
+def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: dict[str, Any]) -> bool:
+    """Whether `code` declares `recv` as one of `types` (#9941): a parameter, field or local of that type (package-qualified,
+    generic, array or `final` included), a local bound to `new T(..)` / `T.factory(..)` through `var` or an assignment, or a
+    type that extends / implements one of `types` in this file (one level). The scan is lexical and per segment, cached by
+    (identifier, types)."""
+    key = f"typed_receiver:{recv}:{'|'.join(types)}"
+    hit = cache.get(key)
+    if hit is not None:
+        return bool(hit)
+    names = list(types)
+    for t in types:
+        names.extend(
+            sub.group(1)
+            for sub in re.finditer(
+                rf"\b(?:class|interface|record|enum)[ \t\n]+(\w+)[^{{;]{{0,200}}?\b(?:extends|implements)\b[^{{;]{{0,200}}?\b{re.escape(t)}\b",
+                code,
+            )
+        )
+    alt = "|".join(re.escape(n) for n in dict.fromkeys(names))
+    r = re.escape(recv)
+    pat = re.compile(
+        rf"(?<![\w$])(?:[a-z]\w*\.)*(?:{alt})(?:[ \t]*<[^;(){{}}]{{0,200}}>)?(?:[ \t]*\[[ \t]*\])*[ \t\n]+(?:final[ \t]+)?{r}\b(?![ \t]*\()"
+        rf"|\b{r}[ \t]*=[ \t\n]*new[ \t]+(?:[a-z]\w*\.)*(?:{alt})\b"
+        rf"|\bvar[ \t]+{r}[ \t]*=[ \t\n]*(?:[a-z]\w*\.)*(?:{alt})\.\w+[ \t]*\("
+    )
+    out = pat.search(code) is not None
+    cache[key] = out
+    return out
 
 
 def _java_receiver_types(
@@ -12412,6 +12448,38 @@ class StructuralExtractor:
             # #8908: drop a match inside a Perl string or regex literal.
             safe = _build_perl_safe_stream(code)
             return [m for m in matches if safe[m.start() : m.end()] == code[m.start() : m.end()]]
+        if "+" in filter_name:
+            # several filters in a row, each seeing what the one before kept (`outside_literals+typed_receiver`)
+            for part in filter_name.split("+"):
+                matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
+            return matches
+        if filter_name == "python_bitwise_per_operator":
+            # #9585: one hit per operator. The rule matches a line once, up to its first operator, and only on a line that
+            # can hold a value expression; the further operators of that line are added here, from the shielded copy.
+            safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+            expanded = []
+            for m in matches:
+                eol = safe.find("\n", m.end())
+                expanded.append(m)
+                expanded.extend(_PY_FURTHER_BITWISE_OP.finditer(safe, m.end(), len(safe) if eol < 0 else eol))
+            return expanded
+        if filter_name == "typed_receiver":
+            # #9941 / #9945 / #9947: a call on a receiver is the construct only when the receiver is DECLARED as the API's type
+            # (`HttpClient c` ... `c.send(r, h)`; `Thread t` ... `t.start()`), which no name test can say (`socket.send`, `task.start`).
+            # The language names the type per rule in `_typed_receivers: {rule: {group: (type, ...)}}`; a match whose regex
+            # group `group` captured an identifier is kept only when the segment declares that identifier as one of the types
+            # (or as a class that extends / implements one); a match with no such group is kept as it is.
+            spec = (self._rules_of(self.languages.get(seg_lang, {})).get("_typed_receivers") or {}).get(rule_name) or {}
+
+            def _typed(m: re.Match[str]) -> bool:
+                gd = m.groupdict()
+                for group, types in spec.items():
+                    recv = gd.get(group)
+                    if recv:
+                        return _receiver_declared_as(code, recv, tuple(types), cache)
+                return True
+
+            return [m for m in matches if _typed(m)]
         if filter_name == "outside_literals":
             # #4136: drop a match that touches a string literal or a comment.
             # The code stream keeps string literals (the stream contract), so
@@ -13516,6 +13584,13 @@ class StructuralExtractor:
                 # #8913: hits inside a nested unit's span belong to that unit, not this one.
                 for ex_a, ex_b in exclude_spans or ():
                     count -= bisect.bisect_left(indices, ex_b) - bisect.bisect_left(indices, ex_a)
+                # #9835: a rule may name the unit's OWN header as a hit that is not the unit's (a `name = function () {}` /
+                # `name: function () {}` unit is that function itself, not a callable defined inside it). When the unit's
+                # text opens with that header, its hit (the first in the unit's span) is dropped from THIS unit's count only:
+                # the file-level count and an enclosing unit's count keep it.
+                own_header = (rules.get("_unit_header_hits") or {}).get(key)
+                if own_header is not None and count > 0 and block and own_header.match(block) is not None:
+                    count -= 1
                 if count > 0:
                     hit_vector[key] = count
 

@@ -514,7 +514,7 @@ docs/self_scan/tree_sitter_accuracy_history.csv	tests/tools/test_generated_branc
 docs/self_scan/tri_comparison_chart.svg	tests/tools/tri_comparison_chart.py
 docs/self_scan/tri_comparison_ledger.json	tests/tools/test_generated_branch.py,tests/tools/tri_comparison_chart.py,tests/tools/tri_comparison_ledger.py
 docs/setup.md	tests/extraction
-docs/short_circuit_rule_contract.md	gitgalaxy
+docs/short_circuit_rule_contract.md	gitgalaxy,tests/planted_holdout
 docs/signal_contracts.md	tests/signal_contract_audit.py
 docs/signals.md	tests/core_engine
 docs/state_mutation_rule_contract.md	gitgalaxy
@@ -659,6 +659,7 @@ tests/README.md	tests/tools/test_post_merge_dispatch.py,tests/tools/test_progres
 tests/equivalence/det_mutation/notes.md	tests/tools/test_docs_only_required_checks.py
 tests/extraction/how_to_extend_class_start_named_extraction.md	tests/tools/tree_sitter_accuracy_audit.py
 tests/golden_master_audit_notes.md	tests/tools/test_rebase_rebless.py,tests/tools/test_rebless_batch.py
+tests/graph_shapes/README.md	tests/tools/test_graph_shapes.py
 tests/tools/referees/README.md	tests/tools/referees
 tilde.md	tests/core_engine
 transferability.md	tests/tools/test_status_page_snapshots.py

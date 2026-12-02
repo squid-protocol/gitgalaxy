@@ -279,7 +279,7 @@ DEFINITION: dict[str, Any] = {
         "safety": re.compile(
             r"(?<![^ \t\n\r(\[])(guard|dynamic-wind|with-exception-handler|call-with-current-continuation|call/cc|assert|check)(?![^ \t)\]\n\r])"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_neg: safety_bypasses (Unsafe Constructs: cons mutation and interaction-environment)
         # Explicit, raw manipulation of cons cells or unrestricted environments.
         "safety_bypasses": re.compile(
             r"(?<![^ \t\n\r(\[])(set-car!|set-cdr!|interaction-environment)(?![^ \t)\]\n\r])"

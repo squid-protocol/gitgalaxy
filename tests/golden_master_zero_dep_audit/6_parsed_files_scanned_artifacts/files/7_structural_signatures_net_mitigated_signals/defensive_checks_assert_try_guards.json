@@ -1825,7 +1825,7 @@
       "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0,
@@ -2274,7 +2274,7 @@
       "html/cesium_sandcastle/HelloWorld.html": 0,
       "html/cesium_sandcastle/LICENSE.md": 0,
       "html/cesium_sandcastle/bucket.html": 0,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 3
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 1
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 0,
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 0,
       "html/jquery_test_fixtures/qunit-fixture.html": 69,
       "html/jquery_test_fixtures/table.html": 0,
-      "html/jquery_test_fixtures/trusted-html.html": 2
+      "html/jquery_test_fixtures/trusted-html.html": 0
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 1,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 1,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 0,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
       "html/playwright_dom_fixtures/overflow-large.html": 0,
@@ -2341,8 +2341,8 @@
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
-      "html/vscode_webviews/github_auth_media_index.html": 1,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 14,
+      "html/vscode_webviews/github_auth_media_index.html": 0,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 0
     },
@@ -2388,42 +2388,42 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 48,
-      "javascript/jquery/buildFragment.js": 2,
-      "javascript/jquery/core.js": 30,
-      "javascript/jquery/css.js": 32,
-      "javascript/jquery/deferred.js": 32,
-      "javascript/jquery/event.js": 42,
+      "javascript/jquery/ajax.js": 6,
+      "javascript/jquery/buildFragment.js": 0,
+      "javascript/jquery/core.js": 2,
+      "javascript/jquery/css.js": 1,
+      "javascript/jquery/deferred.js": 4,
+      "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 2,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 0,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 3,
-      "javascript/node_tls_security_tests/test-https-host-headers.js": 1,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 0,
       "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
-      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 0,
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
-      "javascript/react/ReactFiberBeginWork.js": 217,
-      "javascript/react/ReactFiberWorkLoop.js": 327,
-      "javascript/react/ReactFlightServer.js": 625,
-      "javascript/react/ReactSymbols.js": 5,
-      "javascript/react/build.js": 51
+      "javascript/react/ReactFiberBeginWork.js": 1,
+      "javascript/react/ReactFiberWorkLoop.js": 23,
+      "javascript/react/ReactFlightServer.js": 52,
+      "javascript/react/ReactSymbols.js": 0,
+      "javascript/react/build.js": 6
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 7
+      "javascript/react_error_codes/extract-errors.js": 3
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 28,
-      "javascript/threejs/Editor.js": 28,
-      "javascript/threejs/GLTFLoader.js": 247,
-      "javascript/threejs/Matrix4.js": 19,
+      "javascript/threejs/BufferGeometry.js": 1,
+      "javascript/threejs/Editor.js": 4,
+      "javascript/threejs/GLTFLoader.js": 10,
+      "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 38,
-      "javascript/threejs/WebGLRenderer.js": 203
+      "javascript/threejs/WebGLProgram.js": 0,
+      "javascript/threejs/WebGLRenderer.js": 7
     },
     "jcl": {
       "jcl/SOURCES.md": 0

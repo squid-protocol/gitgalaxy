@@ -1,12 +1,12 @@
 {
-  "ambiguous_precision_pct": 53.9,
-  "confident_external": 185,
-  "confident_judged": 1929,
-  "confident_overload_blind_precision_pct": 99.3,
-  "confident_precision_pct": 98.9,
-  "confident_strict_precision_pct": 90.3,
-  "confident_unmapped": 287,
-  "confident_wrong_overload": 8,
+  "ambiguous_precision_pct": 58.8,
+  "confident_external": 186,
+  "confident_judged": 2002,
+  "confident_overload_blind_precision_pct": 99.6,
+  "confident_precision_pct": 99.2,
+  "confident_strict_precision_pct": 90.7,
+  "confident_unmapped": 289,
+  "confident_wrong_overload": 9,
   "families": {
     "fn:bare-name-call": 83,
     "fn:callee-not-written": 23,
@@ -28,8 +28,8 @@
   "family_fn": 1394,
   "family_fp": 206,
   "pyan_edges": 3311,
-  "recall_overload_blind_pct": 58.1,
-  "recall_pct": 57.6,
+  "recall_overload_blind_pct": 60.6,
+  "recall_pct": 59.9,
   "reference_version": "18.1.1",
-  "resolution_recall_pct": 79.9
+  "resolution_recall_pct": 83.3
 }

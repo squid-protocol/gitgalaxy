@@ -23,6 +23,25 @@ python tests/tools/callgraph_triage.py <lang> --samples 5 --json /tmp/before.jso
 
 Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
 
+### Local measurement traps (call and import graph)
+
+- **Graph-ledger counts go stale.** `last_seen_count` in `docs/self_scan/graph_comparison_ledger.json` can be far
+  off (nim: 135 recorded, 10 live): run the accuracy tool and read the current instances before sizing a slice (#9895).
+- **Match CI's parser pack.** A local venv's `tree-sitter-language-pack` can trail the pin (1.21.0 vs 1.24.0), which
+  shows as a failing tree-sitter step (php, powershell) that is not drift. Measure and regenerate graph baselines with
+  `ci/requirements/treesitter.txt` in a private venv, or in a scratch `pip --target` dir first on `PYTHONPATH`
+  (`heavy-run.sh` resets `PYTHONPATH`) (#9896, #9902).
+- **C++: local libclang can score slightly differently from CI.** Fill a call-resolution baseline from a dispatched
+  Graph Accuracy Audit log, not a local run (#9900).
+- **PHP on a box without PHP:** put `php` / `composer` wrappers on `PATH` that `docker run` an image of php:8.4-cli
+  plus composer:2, mounting `/tmp` and the scip-php cache (#9909).
+- **`import_graph_accuracy.py --ledger` rewrites every language's entries.** For a new language merge only its own
+  results: `graph_ledger.merge(iga.measure(iga.CORPUS, (lang,), 1, 0, graph_ledger.LEDGER_EXAMPLES), "import")` (#9905).
+- **A committed baseline's `families` block can be stale while the gate passes.** Before blaming your diff for a family
+  change, measure `origin/main` in a detached scratch worktree (set `IMPORT_GRAPH_CORPUS_PATH`) (#9907).
+- **To attribute drift in a call-resolution row,** run today's `tests/tools` against `git archive <sha> gitgalaxy`
+  unpacked in a scratch tree; the cached reference is reused (#9909).
+
 ## 2. Pick one bucket
 
 Rank by edges at stake (the count column), with two adjustments:

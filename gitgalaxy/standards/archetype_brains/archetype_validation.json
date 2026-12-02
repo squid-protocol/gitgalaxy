@@ -367,11 +367,27 @@
         "file": "UNVALIDATED",
         "function": "DEGRADED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": 0.8927,
+        "composition_repo": null,
+        "file": null,
+        "function": 0.9111
+      },
+      "date": "2026-12-02",
+      "engine_commit": "46a9394b",
+      "state": {
+        "composition_file": "DEGRADED",
+        "composition_repo": "INVALID",
+        "file": "UNVALIDATED",
+        "function": "DEGRADED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.8957,
+      "agreement": 0.8927,
       "eroding": {
         "Callbacks & Closures Files": {
           "files": 43,
@@ -411,7 +427,7 @@
         "Large Core Modules (2)": {
           "files": 234,
           "mostly_to": "Large Core Modules (3)",
-          "retained": 0.9103
+          "retained": 0.8761
         },
         "Large Core Modules (3)": {
           "files": 292,
@@ -435,7 +451,7 @@
         }
       },
       "files_compared": 2722,
-      "fit_shift": -0.124
+      "fit_shift": -0.125
     },
     "composition_repo": {
       "crucible_label": {
@@ -445,7 +461,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.8604,
+      "agreement": 0.8597,
       "eroding": {
         "file_cluster_0": {
           "files": 90,
@@ -465,7 +481,7 @@
         "file_cluster_12": {
           "files": 206,
           "mostly_to": "file_cluster_13",
-          "retained": 0.8252
+          "retained": 0.8155
         },
         "file_cluster_13": {
           "files": 76,
@@ -526,11 +542,11 @@
       "files_compared": 2722
     },
     "function": {
-      "agreement": 0.9163,
+      "agreement": 0.9111,
       "eroding": {
         "Annotated & Test Methods": {
           "functions": 822,
-          "retained": 0.9757
+          "retained": 0.972
         },
         "C Struct Operations": {
           "functions": 82,
@@ -538,15 +554,15 @@
         },
         "Callbacks & Closures": {
           "functions": 1118,
-          "retained": 0.4195
+          "retained": 0.4258
         },
         "Compute Cores": {
           "functions": 3763,
-          "retained": 0.9346
+          "retained": 0.9349
         },
         "Defensive Guards": {
           "functions": 3651,
-          "retained": 0.9282
+          "retained": 0.8683
         },
         "Encapsulated Accessors": {
           "functions": 2135,
@@ -554,27 +570,27 @@
         },
         "Generic / Templated Code": {
           "functions": 2507,
-          "retained": 0.86
+          "retained": 0.8592
         },
         "I/O & Config Routines": {
           "functions": 7440,
-          "retained": 0.9245
+          "retained": 0.9247
         },
         "Interface Declarations": {
           "functions": 7837,
-          "retained": 0.9564
+          "retained": 0.9553
         },
         "Parameter Forwarders": {
           "functions": 5094,
-          "retained": 0.8967
+          "retained": 0.895
         },
         "State Mutators": {
           "functions": 3313,
-          "retained": 0.9288
+          "retained": 0.9291
         },
         "Stateful Encapsulated Methods": {
           "functions": 2506,
-          "retained": 0.8472
+          "retained": 0.8476
         },
         "Type Conversions": {
           "functions": 736,
@@ -587,8 +603,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 0.9862,
-    "engine_commit": "bc9f39f6",
-    "measured_at": "2026-11-30"
+    "engine_commit": "46a9394b",
+    "measured_at": "2026-12-02"
   },
   "retrain_issue": 8012,
   "schema": 1,

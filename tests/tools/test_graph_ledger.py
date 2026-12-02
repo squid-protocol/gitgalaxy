@@ -79,6 +79,51 @@ def test_merging_one_symbol_type_never_stales_the_other(tmp_path):
     assert {e["symbol_type"] for e in entries.values()} == {"call", "import"}
 
 
+def _lang_fams(lang, fams):
+    return {lang: {"tp": 1, "fp": 1, "fn": 1, "top_causes": [], "top_families": fams}}
+
+
+def test_merge_writes_each_language_families_beside_entries(tmp_path):
+    """#3641 slice 2: the families block is {symbol_type: {lang: {family: count}}}; the other symbol
+    type and an unmeasured language keep theirs, a bucketed language with no disagreement gets {}."""
+    tl = __import__("tri_comparison_ledger")
+    ledger = tmp_path / "ledger.json"
+    gl.merge(_lang_fams("go", [{"cause": "fp:a", "count": 4}, {"cause": "fn:b", "count": 2}]), "call", ledger)
+    gl.merge(_lang_fams("go", [{"cause": "fn:c", "count": 7}]), "import", ledger)
+    gl.merge(_lang_fams("rust", []), "call", ledger)
+    fams = tl.load_ledger(ledger)["families"]
+    assert fams == {"call": {"go": {"fp:a": 4, "fn:b": 2}, "rust": {}}, "import": {"go": {"fn:c": 7}}}
+    gl.merge(_lang_fams("go", [{"cause": "fp:a", "count": 1}]), "call", ledger)
+    assert tl.load_ledger(ledger)["families"]["call"] == {"go": {"fp:a": 1}, "rust": {}}
+
+
+def test_merge_accepts_a_ledger_written_before_families(tmp_path):
+    tl = __import__("tri_comparison_ledger")
+    ledger = tmp_path / "ledger.json"
+    tl.save_ledger({"entries": {}}, ledger)
+    gl.merge(_lang_fams("go", [{"cause": "fp:a", "count": 1}]), "call", ledger)
+    assert tl.load_ledger(ledger)["families"] == {"call": {"go": {"fp:a": 1}}}
+
+
+def test_committed_ledger_families_match_the_committed_baselines():
+    """The ledger's families are the baselines' `families`, per language and symbol type, so a
+    regenerated baseline without a ledger refresh (or the reverse) is caught here."""
+    import json
+
+    tl = __import__("tri_comparison_ledger")
+    fams = tl.load_ledger(gl.LEDGER).get("families", {})
+    tests_dir = gl.REPO_ROOT / "tests"
+    for symbol_type, name in (
+        ("call", "call_graph_accuracy_baseline.json"),
+        ("import", "import_graph_accuracy_baseline.json"),
+    ):
+        base = json.loads((tests_dir / name).read_text())
+        want = {lang: r["families"] for lang, r in base.items() if "families" in r}
+        got = fams.get(symbol_type, {})
+        assert all(k.startswith(("fp:", "fn:")) for f in got.values() for k in f)
+        assert {k: got.get(k) for k in want} == want
+
+
 @needs_ts
 def test_scala_import_is_not_a_declaration(tmp_path):
     """#3641: `import cats.data.OneAnd` in io.circe declared nothing named `cats`; indexing it

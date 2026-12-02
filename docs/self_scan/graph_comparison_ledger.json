@@ -29652,5 +29652,328 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy right. tree-sitter-zig cannot parse tuple destructuring (`const a, _ = f();`, `_, const x = f();`, typed and `var` variants): the statement and everything after it up to the end of the function becomes an ERROR node, so calls in the rest of the body are missing from the tree. Verified in zig/zig/Sema.zig: the ERROR in `structFields` starts at the signature and its first trigger is line 35179, `const fields_len, _, var extra_index = structZirInfo(zir, zir_index);`. The reference is blind here, not the engine wrong; the harness now labels these calls `ts-parse-error` instead of lumping them with `outside-ts-function`."
     }
+  },
+  "families": {
+    "call": {
+      "ada": {
+        "fn:bare-name-call": 73,
+        "fn:engine-attributes-to-another-function": 91,
+        "fn:other-call-shape": 113,
+        "fp:nested-named-function": 33,
+        "fp:not-a-call-in-ts": 150,
+        "fp:outside-ts-function": 140
+      },
+      "apex": {
+        "fn:bare-name-call": 1,
+        "fn:engine-attributes-to-another-function": 1,
+        "fn:other-call-shape+generic": 25,
+        "fp:not-a-call-in-ts": 11,
+        "fp:outside-ts-function": 4
+      },
+      "c": {
+        "fn:bare-name-call": 201,
+        "fn:engine-attributes-to-another-function": 201,
+        "fn:other-call-shape": 48,
+        "fn:receiver-qualified-call": 1,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 64,
+        "fp:outside-ts-function": 163,
+        "fp:ts-parse-error": 82
+      },
+      "cpp": {
+        "fn:bare-name-call": 17,
+        "fn:engine-attributes-to-another-function": 111,
+        "fn:other-call-shape": 2,
+        "fn:other-call-shape+generic": 2,
+        "fn:receiver-qualified-call": 44,
+        "fn:receiver-qualified-call+generic": 4,
+        "fp:nested-named-function": 3,
+        "fp:not-a-call-in-ts": 121,
+        "fp:outside-ts-function": 39,
+        "fp:ts-parse-error": 3
+      },
+      "csharp": {
+        "fn:bare-name-call": 1,
+        "fn:bare-name-call+generic": 2,
+        "fn:engine-attributes-to-another-function": 1,
+        "fp:not-a-call-in-ts": 5
+      },
+      "dart": {
+        "fn:engine-attributes-to-another-function": 16,
+        "fn:no-callee-field": 15,
+        "fp:not-a-call-in-ts": 29,
+        "fp:outside-ts-function": 13
+      },
+      "fortran": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 109,
+        "fp:not-a-call-in-ts": 197,
+        "fp:outside-ts-function": 2
+      },
+      "go": {
+        "fn:engine-attributes-to-another-function": 2,
+        "fn:receiver-qualified-call": 1,
+        "fp:not-a-call-in-ts": 5,
+        "fp:outside-ts-function": 4
+      },
+      "groovy": {
+        "fn:engine-attributes-to-another-function": 21,
+        "fn:no-callee-field": 13,
+        "fn:no-callee-field+generic": 1,
+        "fp:not-a-call-in-ts": 63,
+        "fp:ts-parse-error": 14
+      },
+      "haskell": {
+        "fn:?": 5,
+        "fn:engine-attributes-to-another-function": 33,
+        "fn:no-callee-field": 5,
+        "fn:no-callee-field+generic": 5,
+        "fn:other-call-shape": 9,
+        "fn:other-call-shape+generic": 1,
+        "fn:receiver-qualified-call": 2,
+        "fp:callback-attribution": 5,
+        "fp:not-a-call-in-ts": 83,
+        "fp:outside-ts-function": 52
+      },
+      "java": {},
+      "javascript": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 27,
+        "fn:other-call-shape": 10,
+        "fn:receiver-qualified-call": 3,
+        "fp:not-a-call-in-ts": 3,
+        "fp:ts-parse-error": 42
+      },
+      "kotlin": {
+        "fn:no-callee-field": 45,
+        "fn:no-callee-field+generic": 12,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 3,
+        "fp:outside-ts-function": 5
+      },
+      "lua": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 12,
+        "fn:other-call-shape": 1,
+        "fn:receiver-qualified-call": 4,
+        "fp:nested-named-function": 23,
+        "fp:not-a-call-in-ts": 11
+      },
+      "matlab": {},
+      "objective-c": {
+        "fn:bare-name-call": 59,
+        "fn:engine-attributes-to-another-function": 10,
+        "fp:not-a-call-in-ts": 199,
+        "fp:outside-ts-function": 2,
+        "fp:ts-parse-error": 72
+      },
+      "perl": {
+        "fn:engine-attributes-to-another-function": 61,
+        "fn:other-call-shape": 41,
+        "fp:not-a-call-in-ts": 210,
+        "fp:outside-ts-function": 63
+      },
+      "php": {
+        "fn:bare-name-call": 8,
+        "fn:engine-attributes-to-another-function": 5,
+        "fn:other-call-shape": 2,
+        "fp:not-a-call-in-ts": 7,
+        "fp:outside-ts-function": 1
+      },
+      "powershell": {
+        "fn:engine-attributes-to-another-function": 30,
+        "fn:no-callee-field": 69,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 19,
+        "fp:outside-ts-function": 26,
+        "fp:ts-parse-error": 25
+      },
+      "python": {
+        "fn:bare-name-call": 10,
+        "fn:engine-attributes-to-another-function": 3,
+        "fn:other-call-shape": 8
+      },
+      "ruby": {
+        "fn:bare-name-call": 64,
+        "fn:engine-attributes-to-another-function": 13,
+        "fp:outside-ts-function": 57
+      },
+      "rust": {
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 275
+      },
+      "scala": {
+        "fn:bare-name-call": 1,
+        "fn:engine-attributes-to-another-function": 194,
+        "fn:receiver-qualified-call": 32,
+        "fp:nested-named-function": 4,
+        "fp:not-a-call-in-ts": 4,
+        "fp:outside-ts-function": 27
+      },
+      "scheme": {
+        "fn:?": 210,
+        "fn:engine-attributes-to-another-function": 181,
+        "fp:not-a-call-in-ts": 69,
+        "fp:outside-ts-function": 1767
+      },
+      "shell": {
+        "fn:bare-name-call": 27,
+        "fn:engine-attributes-to-another-function": 5,
+        "fp:not-a-call-in-ts": 23,
+        "fp:outside-ts-function": 3,
+        "fp:ts-parse-error": 3
+      },
+      "solidity": {
+        "fn:other-call-shape": 1,
+        "fp:not-a-call-in-ts": 2
+      },
+      "swift": {
+        "fn:engine-attributes-to-another-function": 6,
+        "fn:no-callee-field": 28,
+        "fn:no-callee-field+generic": 1,
+        "fp:not-a-call-in-ts": 6
+      },
+      "tcl": {
+        "fn:?": 1,
+        "fn:bare-name-call": 204,
+        "fn:engine-attributes-to-another-function": 14,
+        "fp:not-a-call-in-ts": 14,
+        "fp:ts-parse-error": 86
+      },
+      "typescript": {
+        "fn:bare-name-call": 21,
+        "fn:engine-attributes-to-another-function": 51,
+        "fn:other-call-shape": 5,
+        "fn:other-call-shape+bang": 3,
+        "fn:other-call-shape+generic": 2,
+        "fn:receiver-qualified-call": 64,
+        "fn:receiver-qualified-call+generic": 1,
+        "fp:callback-attribution": 10,
+        "fp:nested-named-function": 5,
+        "fp:not-a-call-in-ts": 31,
+        "fp:outside-ts-function": 5
+      },
+      "zig": {
+        "fn:engine-attributes-to-another-function": 19,
+        "fn:no-callee-field": 10,
+        "fp:nested-named-function": 1,
+        "fp:not-a-call-in-ts": 15,
+        "fp:outside-ts-function": 2,
+        "fp:ts-parse-error": 309
+      }
+    },
+    "import": {
+      "c": {},
+      "cpp": {
+        "fp:target-not-imported/bare-name": 1
+      },
+      "csharp": {
+        "fn:capture-missed/no-token": 5,
+        "fn:token-unresolved/dotted-module": 8,
+        "fp:target-not-imported/dotted-module": 3,
+        "fp:truth-sees-no-import-in-file/dotted-module": 115
+      },
+      "dart": {},
+      "elixir": {
+        "fn:capture-missed/no-token": 2,
+        "fn:capture-none-in-file/no-token": 1,
+        "fp:target-not-imported/bare-name": 4,
+        "fp:truth-sees-no-import-in-file/bare-name": 2
+      },
+      "erlang": {},
+      "fortran": {
+        "fn:capture-missed/no-token": 2,
+        "fn:token-unresolved/bare-name": 1,
+        "fn:truth-names-several-files/bare-name": 5,
+        "fp:target-not-imported/bare-name": 20,
+        "fp:truth-sees-no-import-in-file/bare-name": 10,
+        "fp:truth-sees-no-import-in-file/no-token": 2
+      },
+      "go": {},
+      "groovy": {
+        "fn:declaration-unresolved/no-token": 44,
+        "fp:target-not-imported/dotted-module": 8,
+        "fp:truth-sees-no-import-in-file/dotted-module": 3
+      },
+      "haskell": {},
+      "hcl": {
+        "fn:truth-names-several-files/no-token": 30
+      },
+      "java": {},
+      "javascript": {
+        "fn:capture-missed/no-token": 1
+      },
+      "julia": {
+        "fn:capture-missed/no-token": 2,
+        "fn:truth-names-several-files/dotted-module": 1,
+        "fp:target-is-test-file/bare-name": 1
+      },
+      "kotlin": {},
+      "lua": {
+        "fn:declaration-unresolved/no-token": 3
+      },
+      "matlab": {},
+      "nim": {
+        "fn:capture-missed/no-token": 10,
+        "fp:target-not-imported/path-with-dirs": 1
+      },
+      "objective-c": {
+        "fn:truth-names-several-files/dotted-module": 4,
+        "fn:truth-names-several-files/path-with-dirs": 6
+      },
+      "ocaml": {},
+      "perl": {
+        "fn:truth-names-several-files/scoped-name": 3,
+        "fp:target-not-imported/bare-name": 4,
+        "fp:target-not-imported/scoped-name": 1
+      },
+      "php": {
+        "fp:target-not-imported/scoped-name": 3
+      },
+      "powershell": {
+        "fn:capture-none-in-file/no-token": 1
+      },
+      "python": {
+        "fn:capture-missed/no-token": 1,
+        "fp:target-not-imported/dotted-module": 1
+      },
+      "r": {
+        "fn:capture-missed/no-token": 10,
+        "fn:truth-names-several-files/no-token": 14
+      },
+      "ruby": {
+        "fn:token-unresolved/bare-name": 1
+      },
+      "rust": {
+        "fn:capture-missed/no-token": 6,
+        "fp:target-not-imported/no-token": 2
+      },
+      "scala": {
+        "fn:truth-names-several-files/no-token": 9
+      },
+      "shell": {},
+      "solidity": {
+        "fn:token-unresolved/path-with-dirs": 2
+      },
+      "swift": {
+        "fn:capture-missed/no-token": 6
+      },
+      "tcl": {
+        "fn:capture-missed/no-token": 26,
+        "fn:truth-names-several-files/bare-name": 23,
+        "fn:truth-names-several-files/no-token": 8,
+        "fn:truth-names-several-files/scoped-name": 27,
+        "fp:target-not-imported/bare-name": 3,
+        "fp:target-not-imported/no-token": 22,
+        "fp:target-not-imported/scoped-name": 1,
+        "fp:truth-sees-no-import-in-file/scoped-name": 1
+      },
+      "typescript": {
+        "fn:capture-missed/no-token": 2,
+        "fp:target-not-imported/no-token": 1,
+        "fp:truth-sees-no-import-in-file/no-token": 3
+      },
+      "zig": {}
+    }
   }
 }

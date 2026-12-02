@@ -126,6 +126,11 @@ def merge(results: dict[str, dict[str, Any]], symbol_type: str, ledger_path: Pat
     # other symbol type's entries of that language were not measured here, so restore them.
     ledger = tl.load_ledger(ledger_path)
     ledger["entries"].update(other)
+    # The shape FAMILIES (roll-ups of the causes, no verdict of their own) live beside `entries`:
+    # {symbol_type: {lang: {"fp:<family>" | "fn:<family>": count}}}. Only the languages this run
+    # bucketed are replaced; a language it did not bucket and the other symbol type keep theirs.
+    families = ledger.setdefault("families", {}).setdefault(symbol_type, {})
+    families.update(family_baseline(results))
     tl.save_ledger(ledger, ledger_path)
 
 

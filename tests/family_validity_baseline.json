@@ -2230,12 +2230,12 @@
    "decorators": {
     "corpus": "language-crucible v1.9.0",
     "functions": 6263,
-    "n_family": 1,
+    "n_family": 2,
     "n_oracle": 2,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.5,
-    "status": "misses"
+    "recall": 1.0,
+    "status": "ok"
    },
    "doc": {
     "corpus": "language-crucible v1.9.0",

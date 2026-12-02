@@ -183,7 +183,8 @@ def _fields(line: str) -> tuple[str | None, list[str]]:
         return tokens[0], tokens[1:]
     # ` +2  TC POODOO1` (Luminary WAITLIST :562): a location offset written after a blank is still the label
     # field, not the operation.
-    if len(tokens) > 1 and _NUMBER.match(tokens[0]) and _base(tokens[1]) in ROUTINE_OPCODES:
+    # The same for a data word: Comanche TVCRESTARTS :249 `\t+1\tGENADR\tEXECCOPY +1`, a restart table.
+    if len(tokens) > 1 and _NUMBER.match(tokens[0]) and _base(tokens[1]) in ROUTINE_OPCODES | DATA_PSEUDO_OPS:
         return tokens[0], tokens[1:]
     return None, tokens
 
@@ -327,7 +328,21 @@ def unit_end(sandbox: str) -> int:
 
 # Address constants: a label named here is reached by address -- a task, a job, a restart point, a dispatch target.
 ADDRESS_CONSTANTS = frozenset(
-    {"CADR", "2CADR", "ADRES", "GENADR", "FCADR", "2FCADR", "2BCADR", "BBCON", "BBCON*", "-2CADR", "-CADR", "-GENADR"}
+    {
+        "CADR",
+        "2CADR",
+        "ADRES",
+        "GENADR",
+        "FCADR",
+        "2FCADR",
+        "2BCADR",
+        "BBCON",
+        "BBCON*",
+        "-2CADR",
+        "-CADR",
+        "-GENADR",
+        "REMADR",
+    }
 )
 _ALIASES = frozenset({"EQUALS", "="})
 # The listings' formal header block: `# PROGRAM NAME: IMUOP.`, `# SUBROUTINE NAME: V89CALL`, `# PROGRAM NAMES:

@@ -348,3 +348,18 @@ def test_a_bare_equals_label_names_the_instruction_after_it():
     assert "UPOUT" in _units(code)
     # ... but not when the next word is data (DOWNLINK_LISTS `CMPOWEDL EQUALS` / `DNPTR ...`)
     assert "CMPOWEDL" not in _units("CMPOWEDL\tEQUALS\n\t\tDNPTR\tCMPOWE07\n")
+
+
+def test_remadr_names_an_entry():
+    # Luminary EXTENDED_VERBS :1185 `LDNDUMPI REMADR DNDUMPI`; DNDUMPI is DOWN_TELEMETRY_PROGRAM :393
+    texts = ["LDNDUMPI\tREMADR\tDNDUMPI\n", "DNDUMPI\t\tCA\tZERO\n\t\tTS\tDUMPLOC\n"]
+    assert "DNDUMPI" in agc_syntax.program_entries(texts)
+
+
+def test_an_offset_before_an_address_constant_is_the_label_field():
+    # Comanche TVCRESTARTS :248-250: restart-point table, entries at offsets of TVCEXADR
+    texts = [
+        "TVCEXADR\tOCT\t37772\n\t+1\tGENADR\tEXECCOPY +1\n\t+2\tGENADR\t1SHOTCHK\n",
+        "EXECCOPY\tINCR\tTVCEXPHS\n1SHOTCHK\tCAE\tCNTR\n",
+    ]
+    assert {"EXECCOPY", "1SHOTCHK"} <= agc_syntax.program_entries(texts)

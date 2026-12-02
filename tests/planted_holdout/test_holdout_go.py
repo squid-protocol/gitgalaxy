@@ -3313,26 +3313,7 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {
         )
     ],
 }
-XFAIL: dict[tuple[str, str], str] = {
-    ("closures", "cl6"): "https://github.com/squid-protocol/gitgalaxy/issues/9916",
-    ("decorators", "de3"): "https://github.com/squid-protocol/gitgalaxy/issues/9917",
-    ("decorators", "de6"): "https://github.com/squid-protocol/gitgalaxy/issues/9917",
-    ("io", "io5"): "https://github.com/squid-protocol/gitgalaxy/issues/9918",
-    ("regex_execution", "rx6"): "https://github.com/squid-protocol/gitgalaxy/issues/9919",
-    ("regex_execution", "rx_bytes_methods"): "https://github.com/squid-protocol/gitgalaxy/issues/9919",
-    (
-        "time_date_logic",
-        "td6",
-    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9815 (closed; fix covers a closed method list and function-local bindings: UTC/Weekday and field receivers like e.Created.Format stay uncounted)",
-    (
-        "time_date_logic",
-        "td17",
-    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9815 (closed; fix covers a closed method list and function-local bindings: UTC/Weekday and field receivers like e.Created.Format stay uncounted)",
-    (
-        "time_date_logic",
-        "td18",
-    ): "already-known: https://github.com/squid-protocol/gitgalaxy/issues/9815 (closed; fix covers a closed method list and function-local bindings: UTC/Weekday and field receivers like e.Created.Format stay uncounted)",
-}
+XFAIL: dict[tuple[str, str], str] = {}
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -2888,7 +2888,7 @@ def _haskell_leading_pragmas(code: str, def_idx: int, rule: "re.Pattern[str] | N
     return count
 
 
-_GO_PRAGMA_LINE = re.compile(r"//go:[a-z]\w*")
+_GO_PRAGMA_LINE = re.compile(r"//go:[a-z]\w*|//[ \t]*\+build\b|//export[ \t]+[A-Za-z_]\w*|//line[ \t]+\S+:\d+")
 _GO_DOC_PROSE_LINE = re.compile(r"^//[ \t]+\S", re.M)
 
 

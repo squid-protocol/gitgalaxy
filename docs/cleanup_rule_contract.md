@@ -5,7 +5,7 @@ description: "> **One hit is a site that explicitly destroys state or releases a
 
 > **One hit is a site that explicitly destroys state or releases a held
 > resource — a deallocation or finalization call, a handle or connection
-> close, removal of an entry from a live container or of external state the
+> close, removal of external state the
 > program owns, or the opener of a guaranteed-teardown region — in call or
 > statement form.**
 
@@ -76,6 +76,18 @@ flags-with-f family is cleanup's. Kept deliberate duals: haskell/scala
 safety ceded these in #2869), agc `RESUME` (cleanup+branch, batch4's
 itemised dual), makefile `clean:`'s **api** half (the lifecycle-surface
 reading survives; only the cleanup half retired).
+
+**Owner ruling 2026-12-02 (Q4, holdout questions) · removing an entry from a
+live collection is `state_mutation`'s.** `delete(m, k)` (Go), `.delete(` (js/ts)
+and their kin write the container they leave alive; the sentence above no longer
+names them, which ends the conflict between it and the C5 rule just above.
+Cleanup is releasing a resource or destroying external state (files, handles,
+connections). Go's `os.Remove` / `os.RemoveAll` (and the raw `syscall.Unlink` /
+`Unlinkat` / `Rmdir`) are the removal of external state (#9920). Same day (Q22),
+in Go a `Close` / `Stop` / `Cleanup` inside a deferred closure
+(`defer func() { _ = f.Close() }()`) is ONE site, like the direct
+`defer f.Close()`: the closure's `defer` opener is absorbed by the release it
+holds.
 
 **#2843 resolved · destruction of external state is cleanup's.** The sqlite
 precedent (`DROP TABLE`, `DELETE FROM`, `DETACH` have always been its rule)

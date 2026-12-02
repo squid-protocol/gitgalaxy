@@ -43,7 +43,9 @@ def _u(*numbers: int) -> str:
 
 
 _Q1 = (
-    "owner-question: is delete(m, k) cleanup's or state_mutation's (cleanup C5 gives js/ts .delete to state_mutation)?"
+    "ruled 2026-12-02 (Q4): delete(m, k) is state_mutation's, not cleanup's, so this case's expected count (it counts the delete "
+    "as cleanup) is superseded; kept as an xfail because the first set is frozen and m2 would need k=0, which the mixed-case "
+    "shape rule (k >= 1) forbids"
 )
 XFAIL: dict[tuple[str, str], str] = {
     ("cleanup", "p4"): _Q1,

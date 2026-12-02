@@ -872,6 +872,13 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
     return imports
 
 
+def _lua_shadowed(init: str, group: Group) -> bool:
+    """Whether `X/init.lua` sits beside an `X.lua` the scan left out: Lua loads `?.lua` first, so
+    `require "X"` names that file and never the directory's init.lua."""
+    plain = init[: -len("/init.lua")] + ".lua"
+    return group.root is not None and plain not in group.files and (group.root / plain).is_file()
+
+
 def lua_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("lua", src)):
@@ -887,7 +894,8 @@ def lua_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             continue
         if fn == "require":
             m = spec.replace(".", "/")
-            out.append(group.suffix(m + ".lua") | group.suffix(m + "/init.lua"))
+            inits = {f for f in group.suffix(m + "/init.lua") if not _lua_shadowed(f, group)}
+            out.append(group.suffix(m + ".lua") | inits)
         else:
             out.append(group.suffix(spec))
     return out
@@ -3060,6 +3068,9 @@ def _scm_name(form: Any) -> str:
 
 def _scm_declared(forms: list[Any]) -> Iterable[str]:
     for form in _scm_forms(forms):
+        # `(library (srfi 151))` with nothing after the name is a `cond-expand` requirement, not a declaration
+        if form[0] == "library" and len(form) < 3:
+            continue
         if form[0] in ("define-library", "library", "define-module") and len(form) > 1:
             if name := _scm_name(form[1]):
                 yield name

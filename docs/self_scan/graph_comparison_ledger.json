@@ -1438,13 +1438,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-12-02T07:20:00Z",
       "last_seen_count": 714,
@@ -1491,22 +1493,24 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. Nearly all are `with` clauses of a dotted unit it captured but cannot map to the GNAT file name (Nrf.Gpio -> nrf-gpio.ads); the rest are `private with` / `limited with`, which the pattern in languages/ada.py does not read."
     },
     "ada/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-12-02T07:20:00Z",
       "last_seen_count": 635,
@@ -1553,10 +1557,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. Bare unit names (mostly `with HAL;` -> hal/src/hal.ads) are captured and left unresolved."
     },
     "ada/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -5203,8 +5207,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -5219,10 +5223,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. fmt/chrono.h includes the system `<ostream>`; the engine drew an edge to the repo's include/fmt/ostream.h."
     },
     "crystal/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -5874,13 +5878,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
       "last_reconciled_at": "2026-12-02T07:20:00Z",
       "last_seen_count": 468,
@@ -5927,10 +5933,10 @@
         }
       ],
       "metric": "capture-none-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All are Sass `@use` / `@forward` of a file or partial in the repo (e.g. scss/_accordion.scss `@use \"functions\" as *;`); the engine's capture reads only `@import`."
     },
     "dart/call/argument_part/-+generic+bang/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -7148,13 +7154,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T01:49:30Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 2,
@@ -7177,22 +7185,24 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. test/plug/conn_test.exs and session_test.exs `alias Plug.ProcessStore`, which test/test_helper.exs declares."
     },
     "elixir/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T01:49:30Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -7207,10 +7217,10 @@
         }
       ],
       "metric": "capture-none-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. lib/plug/debugger.ex:132 `import Plug.Conn`."
     },
     "elixir/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7221,8 +7231,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-12T01:49:30Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 4,
@@ -7261,10 +7271,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. All four are `require Logger`, Elixir's own Logger; the engine drew an edge to lib/plug/logger.ex, which declares Plug.Logger."
     },
     "elixir/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7275,8 +7285,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-12T01:49:30Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 2,
@@ -7299,10 +7309,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. lib/plug.ex and lib/plug/session/cookie.ex `require Logger`, the standard library, not Plug.Logger in lib/plug/logger.ex."
     },
     "embedded_python/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -9052,13 +9062,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
       "last_reconciled_at": "2026-12-02T09:12:03Z",
       "last_seen_count": 1,
@@ -9073,22 +9085,24 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. tests/Argu.Tests/SeparatorAttributeTests.fs:103 has an indented `open Argu.Tests.Main`, the module Tests.fs declares."
     },
     "fsharp/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
       "last_reconciled_at": "2026-12-02T09:12:03Z",
       "last_seen_count": 1,
@@ -9103,10 +9117,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. samples/Argu.Samples.Introspect/Program.fs:12 `open Argu.Samples.Introspect.Arguments` is the module Arguments.fs declares."
     },
     "fsharp/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -12567,8 +12581,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
       "last_reconciled_at": "2026-12-02T07:20:00Z",
       "last_seen_count": 1,
@@ -12583,22 +12597,24 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. javascript/apis/video-audio/start/index.html:28 names custom-player.js, which start/ does not have; the engine drew the edge to finished/custom-player.js."
     },
     "html/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
       "last_reconciled_at": "2026-12-02T07:20:00Z",
       "last_seen_count": 58,
@@ -12645,10 +12661,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. All are bare relative src/href to a sibling file that exists, left unresolved because the basename repeats elsewhere in the repo (accessibility/aria/form-validation-updated.html src=\"validation.js\")."
     },
     "java/call/inner-named-method_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -13606,13 +13622,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T08:09:09Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -13627,22 +13645,24 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. tests/setup/browser.setup.js:2 is a side-effect `import './nativeCookieStore.js';`."
     },
     "julia/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T05:33:15Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 2,
@@ -13665,10 +13685,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. Both are the second name of a `using A, B` list (benchmark/benchmarks.jl:1 Graphs; test/experimental/shortestpaths.jl:1 Graphs.Experimental.ShortestPaths)."
     },
     "julia/import/target-is-test-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -13679,8 +13699,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-12T05:33:15Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -13695,22 +13715,24 @@
         }
       ],
       "metric": "target-is-test-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. test/simplegraphs/generators/binomial.jl:7 `using Test` is the standard library; the engine drew an edge to src/Test/Test.jl (the package's own Graphs.Test)."
     },
     "julia/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T05:33:15Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -13725,10 +13747,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. test/parallel/runtests.jl:2 `using Graphs.Parallel` is src/Parallel/Parallel.jl; the harness also offers src/Experimental/Parallel/Parallel.jl, and the engine drew neither."
     },
     "kotlin/call/call_expression/-+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -20078,13 +20100,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-25T04:26:56Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 3,
@@ -20115,10 +20139,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. t/HTTP-Server-PSGI/*.t `use HTTP::Server::PSGI;` is lib/HTTP/Server/PSGI.pm; the harness's suffix match also offers Plack/Handler/HTTP/Server/PSGI.pm, and the engine drew neither."
     },
     "perl/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -20961,8 +20985,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 3,
@@ -20993,10 +21017,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. The tests `use GuzzleHttp\\Psr7\\Utils` and `use Psr\\Http\\Client\\ClientInterface`, both from other packages; the engine drew edges to this repo's same-named src/Utils.php and src/ClientInterface.php."
     },
     "powershell/call/command/-+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -21912,13 +21936,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T19:18:17Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -21933,10 +21959,10 @@
         }
       ],
       "metric": "capture-none-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. publish/release.ps1:65 dot-sources `$files = . \"$PSScriptRoot/filesToPublish.ps1\"` on the right of an assignment."
     },
     "python/call/call/attribute/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -22712,13 +22738,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 1,
@@ -22733,10 +22761,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. test/cgi/rackup_stub.rb:5 `require 'rack'` is lib/rack.rb."
     },
     "ruby/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24209,8 +24237,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-25T06:35:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 2,
@@ -24233,10 +24261,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. complete/bash.rs and powershell.rs:5 `use crate::flags::defs::FLAGS;` names flags/defs.rs; the engine drew the edge to flags/mod.rs."
     },
     "scala/call/call_expression/call_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25602,13 +25630,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-12-02T09:12:03Z",
       "last_seen_count": 1272,
@@ -25655,22 +25685,24 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. Every instance was classified: later import sets of a multi-set `(import ...)` (the large majority, e.g. lib/chibi/net/servlet.sld), `include` forms (no include capture) and wrapped first sets. All name a library or file in the repo."
     },
     "scheme/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-12-02T09:12:03Z",
       "last_seen_count": 158,
@@ -25717,22 +25749,24 @@
         }
       ],
       "metric": "capture-none-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. The engine's pattern needs a closing paren right after one import set, so files with several sets or an `include` yield nothing."
     },
     "scheme/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-12-02T09:12:03Z",
       "last_seen_count": 281,
@@ -25779,22 +25813,24 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. The import is captured but not resolved: mostly `(scheme base)` captured as a bare `base` that several files end in, the rest later import sets and `include` forms."
     },
     "scheme/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-12-02T09:12:03Z",
       "last_seen_count": 95,
@@ -25841,10 +25877,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. After the harness fix (a cond-expand `(library ...)` requirement is no longer read as a declaration) what remains is tests/snow/repo{1,2}/leonardo/fibonacci-test.scm importing `(leonardo fibonacci)`, declared in the sibling fixture of each: a real import with no edge."
     },
     "shell/call/command/command_name/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -27016,13 +27052,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
       "last_reconciled_at": "2026-11-12T06:06:28Z",
       "last_seen_count": 2,
@@ -27045,10 +27083,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. scripts/upgradeable/alias/*.sol import `@openzeppelin/contracts/proxy/utils/...`, the repo's own package (contracts/package.json), so the files are contracts/proxy/utils/."
     },
     "solidity/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [

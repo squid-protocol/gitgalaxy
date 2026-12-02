@@ -215,6 +215,9 @@ finds every construct but also fires on strings does not look good.
   of recall and precision like a parser cell. It is more rigorous than a decoy test and less than a parser, so it sits
   between the grey and the blue, and the figure prints its score. Where a parser cell also has a planted score, the cell shows
   both: the parser number on top and the planted number, starred, in a green strip underneath.
+  A planted score on the set a rule was tuned against is optimistic (the Java, Go and JavaScript first sets read 0.04 to 0.08 above their
+  blind holdouts); the blind-holdout mean is the honest figure
+  ([protocol section 10](docs/agents/planted-test-protocol.md)).
 - Limit: one corpus per language, and the parser's reading is our interpretation of each contract, not ground truth.
   Cells marked † come from repositories that are not pinned, so they are exploratory
   ([epic #8863](https://github.com/squid-protocol/gitgalaxy/issues/8863)). The full 73 x 72 matrix, with hover numbers, is

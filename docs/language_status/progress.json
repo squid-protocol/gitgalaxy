@@ -1,5 +1,5 @@
 {
- "commit": "93def77e9",
+ "commit": "9563ed1ed",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T14:28:32Z",
+  "as_of": "2026-12-03T15:06:42Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1114,15 +1114,15 @@
   "eta": "84 days",
   "frontier": {
    "closed": 152,
-   "found_last_window": 15,
-   "open": 80,
-   "total": 232
+   "found_last_window": 16,
+   "open": 81,
+   "total": 233
   },
   "frontier_milestone": {
    "closed": 23,
    "number": 30,
-   "open": 45,
-   "total": 68
+   "open": 46,
+   "total": 69
   },
   "infra": {
    "closed": 548,
@@ -1323,9 +1323,9 @@
    {
     "closed": 23,
     "number": 30,
-    "open": 45,
+    "open": 46,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 68
+    "total": 69
    },
    {
     "closed": 51,
@@ -1421,8 +1421,8 @@
   ],
   "sweep": {
    "closed": 108,
-   "open": 1,
-   "total": 109
+   "open": 2,
+   "total": 110
   },
   "title_counts": {
    "cics": {

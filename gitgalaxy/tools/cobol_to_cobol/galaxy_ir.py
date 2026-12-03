@@ -794,6 +794,9 @@ class EngineJobFlow:
     recfm: str | None = None  # #4268: the record format a DD row states (FB / VB / ...), None when not stated
     # #8886: a STEP row's enclosing IF constructs, outermost first: [line of the IF, its condition, in its ELSE clause]
     if_chain: list | None = None
+    # #7065: a PROC call's `PARM.procstep=` [{step, parm}] and `COND.procstep=` [{step, cond}], in coded order
+    parm_overrides: list | None = None
+    cond_overrides: list | None = None
 
 
 @dataclass
@@ -4504,7 +4507,8 @@ class GalaxyIR:
         """Every job's steps in order (#3451): per JCL file with a JOB card, `file`,
         `job`, `cond` (JOB COND=) and `steps` -- `ordinal`, `step`, `program`, `proc`,
         `cond`, `if_cond`, `line`, and for a PROC call `proc_file` plus `expands_to`
-        (the procedure's own steps with their program and conditions)."""
+        (the procedure's own steps with their program and conditions, as the procedure writes them; the
+        call's `cond`, `parm`, `parm_overrides` and `cond_overrides` are not applied to them, the reader does that)."""
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             job = next((r for r in f.job_flow if r.kind == "JOB"), None)
@@ -4527,6 +4531,9 @@ class GalaxyIR:
                     **({"if_chain": r.if_chain} if r.if_chain else {}),  # #8886: presence-keyed
                 }
                 if r.proc:
+                    for key in ("parm_overrides", "cond_overrides"):  # presence-keyed
+                        if getattr(r, key):
+                            entry[key] = getattr(r, key)
                     where, inner = self._proc_steps(f, r.proc)
                     entry["proc_file"] = where
                     entry["expands_to"] = [
@@ -4538,6 +4545,7 @@ class GalaxyIR:
                             "parm": s_.parm,
                             "runner_programs": self.runner_runs(s_, where or f.file_path),
                             **({"if_chain": s_.if_chain} if s_.if_chain else {}),
+                            **({"proc": s_.proc} if s_.proc else {}),  # a nested call: not expanded here
                         }
                         for s_ in inner
                     ]
@@ -6999,9 +7007,14 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             instream_col = "instream" if _has_column(cur, "job_flow_data", "instream") else "NULL"  # #4268
             dcb_cols = "lrecl, recfm" if _has_column(cur, "job_flow_data", "lrecl") else "NULL, NULL"  # #4268
             chain_col = "if_chain" if _has_column(cur, "job_flow_data", "if_chain") else "NULL"  # #8886
+            over_cols = (  # #7065
+                "parm_overrides, cond_overrides"
+                if _has_column(cur, "job_flow_data", "parm_overrides")
+                else "NULL, NULL"
+            )
             for row in cur.execute(
                 "SELECT file_id, kind, job_name, step_ordinal, step_name, program, proc_name, cond, if_cond, in_proc, "  # noqa: S608 -- normal_col / runner_cols are literals
-                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col} FROM job_flow_data "
+                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols} FROM job_flow_data "
                 "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, line_number, id",
                 (repo_name, commit_hash),
             ):
@@ -7031,6 +7044,8 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             lrecl=int(row[21]) if row[21] else None,
                             recfm=row[22],
                             if_chain=json.loads(row[23]) if row[23] else None,
+                            parm_overrides=json.loads(row[24]) if row[24] else None,
+                            cond_overrides=json.loads(row[25]) if row[25] else None,
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

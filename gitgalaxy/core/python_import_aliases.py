@@ -4,7 +4,8 @@ The python rules for `regex_execution`, `thread_sleeps`, `io`, `events`, `time_d
 (`re.sub`, `time.sleep`, `urllib.request.urlopen`). A file's own import line picks other names:
 `from time import sleep as nap`, `import urllib.request as ur`, `from re import sub`. No static regex can know those
 names, so this module reads the segment's import lines, resolves each local name to its dotted target, and reports
-the call sites that reach a target of one of the families in `SIGNAL_TARGETS`.
+the call sites that reach a target of one of the families in `SIGNAL_TARGETS`. It also reads `name = re.compile(...)`
+assignments and reports the pattern-method calls on those names (#9591, `compiled_pattern_hits`).
 
 Bounded and linear: line-anchored import patterns over disjoint character classes, one call pattern per bound name.
 The detector adds the hits that the family's own rule did not already count (`alias_hits`).
@@ -185,13 +186,42 @@ def _family(full: str, attrs: str) -> str | None:
     return None
 
 
+# #9591: a name bound to a compiled pattern (`header = re.compile(...)`, `self._kv = re.compile(...)`). The python
+# `regex_execution` rule counts the method form (`.match(` ...) only on a receiver whose NAME reads as a pattern, so a
+# compiled pattern under any other name (`header`, `kvPair`, `cont1`) is recovered here from its assignment.
+_COMPILED_BINDING = re.compile(
+    r"(?m)^[ \t]*(?:(?:self|cls)\.)?([A-Za-z_]\w{0,80})[ \t]*(?::[^=\n]{0,80})?=[ \t]*re\.compile[ \t]*\("
+)
+_PATTERN_METHODS = r"(?:finditer|fullmatch|findall|subn|match|search)"
+
+
+def compiled_pattern_hits(code: str) -> list[tuple[int, int]]:
+    """Spans of `.match(`-family calls on a name the file binds to `re.compile(...)` (bare, `self.`/`cls.`
+    attribute, or indexed). A name the file also `def`s or `class`es is the file's own and is skipped."""
+    if "compile" not in code:
+        return []
+    names = {m.group(1) for m in _COMPILED_BINDING.finditer(code)}
+    spans: list[tuple[int, int]] = []
+    for name in sorted(names):
+        if re.search(r"\b(?:def|class)[ \t]+" + re.escape(name) + r"\b", code):
+            continue
+        call = re.compile(
+            r"(?<![\w'\"])" + re.escape(name) + r"(?:\[[^\[\]\n]{0,40}\])?\." + _PATTERN_METHODS + r"[ \t]*\("
+        )
+        spans.extend((m.start(), m.end()) for m in call.finditer(code))
+    return spans
+
+
 def alias_hits(code: str) -> dict[str, list[tuple[int, int]]]:
     """`{family: [(start, end), ...]}`: calls of a bound name that resolve to a target of the family. A name the file
-    also `def`s or `class`es is the file's own and is skipped."""
-    if "import" not in code or not _PREFILTER.search(code):
-        return {}
-    bindings = import_bindings(code)
+    also `def`s or `class`es is the file's own and is skipped. Includes `compiled_pattern_hits` as `regex_execution`."""
     hits: dict[str, list[tuple[int, int]]] = {}
+    compiled = compiled_pattern_hits(code)
+    if compiled:
+        hits["regex_execution"] = compiled
+    if "import" not in code or not _PREFILTER.search(code):
+        return hits
+    bindings = import_bindings(code)
     for local, dotted in bindings.items():
         if re.search(r"\b(?:def|class)[ \t]+" + re.escape(local) + r"\b", code):
             continue

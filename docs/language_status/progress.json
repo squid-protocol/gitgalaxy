@@ -1,5 +1,5 @@
 {
- "commit": "67d8bd4e7",
+ "commit": "7f3f016d6",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,15 +1087,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T06:03:20Z",
+  "as_of": "2026-12-03T06:42:24Z",
   "core": {
-   "closed": 269,
-   "open": 13,
+   "closed": 270,
+   "open": 12,
    "total": 282
   },
   "core_last_window": {
-   "closed": 5,
-   "net_closed": 0,
+   "closed": 6,
+   "net_closed": 1,
    "opened": 5
   },
   "core_milestone": {
@@ -1111,7 +1111,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "not converging",
+  "eta": "84 days",
   "frontier": {
    "closed": 152,
    "found_last_window": 12,
@@ -1125,8 +1125,8 @@
    "total": 65
   },
   "infra": {
-   "closed": 544,
-   "open": 31,
+   "closed": 545,
+   "open": 30,
    "total": 575
   },
   "measured": true,
@@ -1162,9 +1162,9 @@
    {
     "closed": 65,
     "number": 6,
-    "open": 0,
+    "open": 1,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 65
+    "total": 66
    },
    {
     "closed": 170,
@@ -1391,9 +1391,9 @@
     "total": 5
    },
    {
-    "closed": 272,
+    "closed": 273,
     "number": 40,
-    "open": 10,
+    "open": 9,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
     "total": 282
    },
@@ -1405,9 +1405,9 @@
     "total": 0
    },
    {
-    "closed": 7,
+    "closed": 8,
     "number": 42,
-    "open": 2,
+    "open": 1,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 9
    },
@@ -1421,8 +1421,8 @@
   ],
   "sweep": {
    "closed": 107,
-   "open": 0,
-   "total": 107
+   "open": 1,
+   "total": 108
   },
   "title_counts": {
    "cics": {

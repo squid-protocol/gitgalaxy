@@ -581,3 +581,184 @@ expect = []
 [case.files]
 "app.py" = "def main(session):\n    return session.refresh_cache()\n"
 "helpers.py" = "def refresh_cache():\n    return 1\n"
+
+# ---------------------------------------- frequent shapes from the miner report
+
+[[case]]
+id = "CALL-PY-026"
+kind = "call"
+title = "module .factory() as a decorator"
+shape = "decorator:attribute+call"
+status = "supported"
+expect = ["app.py:<module> -> helpers.py:tag", "app.py:main -> helpers.py:tag [decorator]", "helpers.py:tag -> helpers.py:wrap [reference]"]
+[case.files]
+"app.py" = "import helpers\n\n\n@helpers.tag(\"a\")\ndef main():\n    return 1\n"
+"helpers.py" = "def tag(name):\n    def wrap(func):\n        return func\n\n    return wrap\n"
+
+[[case]]
+id = "CALL-PY-027"
+kind = "call"
+title = "multi-line call in a parameter default"
+shape = "call:name+in-default+multiline"
+status = "supported"
+expect = ["app.py:main -> app.py:defaults"]
+[case.files]
+"app.py" = "def defaults(a, b):\n    return {}\n\n\ndef main(\n    options=defaults(\n        1,\n        2,\n    ),\n):\n    return options\n"
+
+[[case]]
+id = "CALL-PY-028"
+kind = "call"
+title = "module .function() with arguments over several lines"
+shape = "call:attribute+multiline"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers\n\n\ndef main():\n    return helpers.fetch_rows(\n        1,\n    )\n"
+"helpers.py" = "def fetch_rows(limit=0):\n    return []\n"
+
+[[case]]
+id = "IMP-PY-027"
+kind = "import"
+title = "from a import b, c"
+shape = "import:from+list"
+status = "supported"
+expect = ["app.py -> helpers.py"]
+[case.files]
+"app.py" = "from helpers import load, run\n"
+"helpers.py" = "def load():\n    return 1\n\n\ndef run():\n    return 2\n"
+
+[[case]]
+id = "CALL-PY-029"
+kind = "call"
+title = "method on a subscripted value"
+shape = "call:expression-attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "def main(clients):\n    return clients[0].fetch_rows()\n"
+"helpers.py" = "class Client:\n    def fetch_rows(self, limit=0):\n        return []\n"
+
+[[case]]
+id = "CALL-PY-030"
+kind = "call"
+title = "awaited module .function()"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers\n\n\nasync def main():\n    return await helpers.fetch_rows()\n"
+"helpers.py" = "async def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-031"
+kind = "call"
+title = "bare module .decorator"
+shape = "decorator:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:traced [decorator]"]
+[case.files]
+"app.py" = "import helpers\n\n\n@helpers.traced\ndef main():\n    return 1\n"
+"helpers.py" = "def traced(func):\n    return func\n"
+
+[[case]]
+id = "CALL-PY-032"
+kind = "call"
+title = "module .function() inside a comprehension"
+shape = "call:attribute+in-comprehension"
+status = "supported"
+expect = ["app.py:main -> helpers.py:clean"]
+[case.files]
+"app.py" = "import helpers\n\n\ndef main(rows):\n    return [helpers.clean(r) for r in rows]\n"
+"helpers.py" = "def clean(row):\n    return row\n"
+
+[[case]]
+id = "IMP-PY-028"
+kind = "import"
+title = "from a.b import c, d"
+shape = "import:from+dotted+list"
+status = "supported"
+expect = ["app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "from pkg.mod import load, run\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def load():\n    return 1\n\n\ndef run():\n    return 2\n"
+
+[[case]]
+id = "CALL-PY-033"
+kind = "call"
+title = "self.attr.method() over several lines"
+shape = "call:dotted-attribute+multiline"
+status = "supported"
+expect = ["app.py:__init__ -> helpers.py:Client", "app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "from helpers import Client\n\n\nclass App:\n    def __init__(self):\n        self.client = Client()\n\n    def main(self):\n        return self.client.fetch_rows(\n            1,\n        )\n"
+"helpers.py" = "class Client:\n    def fetch_rows(self, limit=0):\n        return []\n"
+
+[[case]]
+id = "CALL-PY-034"
+kind = "call"
+title = "self.method() over several lines"
+shape = "call:self+multiline"
+status = "supported"
+expect = ["app.py:main -> app.py:fetch_rows"]
+[case.files]
+"app.py" = "class App:\n    def fetch_rows(self, limit):\n        return limit\n\n    def main(self):\n        return self.fetch_rows(\n            1,\n        )\n"
+
+[[case]]
+id = "IMP-PY-029"
+kind = "import"
+title = "from .mod import name as alias"
+shape = "import:from-relative+alias"
+status = "supported"
+expect = ["pkg/app.py -> pkg/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/app.py" = "from .mod import run as go\n"
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "CALL-PY-035"
+kind = "call"
+title = "method on a call result, arguments over several lines"
+shape = "call:chained+multiline"
+status = "supported"
+expect = ["app.py:main -> helpers.py:make_client", "app.py:main -> helpers.py:fetch_rows", "helpers.py:make_client -> helpers.py:Client"]
+[case.files]
+"app.py" = "from helpers import make_client\n\n\ndef main():\n    return make_client().fetch_rows(\n        1,\n    )\n"
+"helpers.py" = "class Client:\n    def fetch_rows(self, limit=0):\n        return []\n\n\ndef make_client():\n    return Client()\n"
+
+[[case]]
+id = "IMP-PY-030"
+kind = "import"
+title = "from ..mod import name"
+shape = "import:from-parent"
+status = "supported"
+expect = ["pkg/sub/app.py -> pkg/mod.py"]
+[case.files]
+"pkg/__init__.py" = ""
+"pkg/sub/__init__.py" = ""
+"pkg/sub/app.py" = "from ..mod import run\n"
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-031"
+kind = "import"
+title = "from a.b import name as alias"
+shape = "import:from+alias+dotted"
+status = "supported"
+expect = ["app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "from pkg.mod import run as go\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "CALL-PY-036"
+kind = "call"
+title = "decorator factory"
+shape = "decorator:name+call"
+status = "supported"
+expect = ["app.py:<module> -> helpers.py:tag", "app.py:main -> helpers.py:tag [decorator]", "helpers.py:tag -> helpers.py:wrap [reference]"]
+[case.files]
+"app.py" = "from helpers import tag\n\n\n@tag(\"a\")\ndef main():\n    return 1\n"
+"helpers.py" = "def tag(name):\n    def wrap(func):\n        return func\n\n    return wrap\n"

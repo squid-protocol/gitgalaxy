@@ -821,3 +821,137 @@ expect = []
 "app.js" = "export function main(x) {\n  function run() {}\n  return x;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
 "other.js" = "export function go() {\n  return 1;\n}\n"
+
+# ---------------------------------------- frequent shapes from the miner report
+
+[[case]]
+id = "CALL-JS-038"
+kind = "call"
+title = "namespace .function() inside a callback"
+shape = "call:attribute+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(() => h.run());\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-039"
+kind = "call"
+title = "multi-line call inside a callback"
+shape = "call:name+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return x.map(() => run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-040"
+kind = "call"
+title = "method on a call result inside a callback"
+shape = "call:chained+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:make", "app.js:main -> helpers.js:go", "helpers.js:make -> helpers.js:Parser"]
+[case.files]
+"app.js" = "import { make } from './helpers';\nexport function main(x) {\n  return x.map(() => make().go());\n}\n"
+"helpers.js" = "export class Parser {\n  go(a) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-JS-041"
+kind = "call"
+title = "bare call inside a callback"
+shape = "call:name+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return x.map(() => run());\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-042"
+kind = "call"
+title = "namespace .function(value) inside a callback"
+shape = "call:attribute+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map((v) => h.run(v));\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-043"
+kind = "call"
+title = "call passing a variable"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run(x);\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-044"
+kind = "call"
+title = "multi-line namespace .function() inside a callback"
+shape = "call:attribute+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(() => h.run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-045"
+kind = "call"
+title = "method(value) on a call result inside a callback"
+shape = "call:chained+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:make", "app.js:main -> helpers.js:go", "helpers.js:make -> helpers.js:Parser"]
+[case.files]
+"app.js" = "import { make } from './helpers';\nexport function main(x) {\n  return x.map(() => make().go(x));\n}\n"
+"helpers.js" = "export class Parser {\n  go(a) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-JS-046"
+kind = "call"
+title = "awaited namespace .function() inside a callback"
+shape = "call:attribute+await+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(async () => await h.run());\n}\n"
+"helpers.js" = "export async function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-047"
+kind = "call"
+title = "constructor inside a callback"
+shape = "new:name+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Box"]
+[case.files]
+"app.js" = "import { Box } from './helpers';\nexport function main(x) {\n  return x.map(() => new Box());\n}\n"
+"helpers.js" = "export class Box {\n  size() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-048"
+kind = "call"
+title = "awaited multi-line namespace .function() inside a callback"
+shape = "call:attribute+await+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(async () => await h.run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export async function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-049"
+kind = "call"
+title = "awaited call passing a variable inside a callback"
+shape = "call:name+await+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x, y) {\n  return x.map(async () => await run(y));\n}\n"
+"helpers.js" = "export async function run(a) {\n  return 1;\n}\n"

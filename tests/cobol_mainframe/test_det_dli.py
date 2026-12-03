@@ -1207,7 +1207,7 @@ def _gsam_name_program() -> str:
     for n in (1, 2):
         lines += [f"01  PCB{n}.", f"    05 P{n}-DBD PIC X(8).", f"    05 P{n}-LEVEL PIC X(2).",
                   f"    05 P{n}-STATUS PIC X(2).", "    05 FILLER PIC X(8).", f"    05 P{n}-SEGNAME PIC X(8).",
-                  "    05 FILLER PIC X(8)."]  # fmt: skip
+                  "    05 FILLER PIC X(8).", "    05 FILLER PIC X(10)."]  # fmt: skip
     lines += ["PROCEDURE DIVISION.", "MAIN-PARA.", "    ENTRY 'DLITCBL' USING PCB1 PCB2.",
               "    DISPLAY 'DB [' P1-SEGNAME ']'", "    DISPLAY 'GS [' P2-LEVEL '][' P2-SEGNAME ']'",
               "    CALL 'CBLTDLI' USING F-ISRT PCB2 IOA",

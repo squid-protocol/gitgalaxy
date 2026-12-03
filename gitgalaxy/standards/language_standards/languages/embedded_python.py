@@ -20,6 +20,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
+# One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
+_NAME = r"[A-Za-z_]\w*"
+_TARGET = r"\*?" + _NAME + r"(?:\." + _NAME + r"|\[[^\]\n]{0,80}\])*"
+_WRAPPED = r"[(\[][ \t]*" + _TARGET + r"(?:[ \t]*,[ \t]*" + _TARGET + r"){0,40}(?:[ \t]*,)?[ \t]*[)\]]"
+_ITEM = r"(?:" + _TARGET + r"|" + _WRAPPED + r")"
+_UNPACK_LVALUE = (
+    r"(?:" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r"){1,40}(?:[ \t]*,)?|" + _WRAPPED + r"|" + _ITEM + r"[ \t]*,)"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Embedded Python (MicroPython / CircuitPython / Bare-Metal)",
@@ -198,7 +208,9 @@ DEFINITION: dict[str, Any] = {
             #     read as a mutation.
             # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
             # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
-            r"(?:^|;)[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=)(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
+            r"(?:^|;)[ \t]*(?:"
+            + _UNPACK_LVALUE
+            + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
             r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,

@@ -1570,15 +1570,15 @@
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>
-<g><title>typescript callee names: precision 99.8% of 27,434, recall 99.5% of 27,530</title>
+<g><title>typescript callee names: precision 99.8% of 27,468, recall 99.6% of 27,530</title>
 <text class="pr" x="426" y="1548.5">Precision</text>
 <rect class="track" x="472" y="1541" width="110" height="8" rx="2"/>
 <rect x="472" y="1541" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1549">99.8%</text>
 <text class="pr" x="426" y="1560.5">Recall</text>
 <rect class="track" x="472" y="1553" width="110" height="8" rx="2"/>
-<rect x="472" y="1553" width="109.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1561">99.5%</text>
+<rect x="472" y="1553" width="109.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1561">99.6%</text>
 <text class="n" x="630" y="1549">n=27,530 calls</text>
 <text class="n" x="630" y="1561">functions 8,473</text>
 </g>

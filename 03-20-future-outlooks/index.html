@@ -13000,14 +13000,14 @@ By defining files mathematically rather than semantically, we have established a
 <h3 id="79-the-x-ray-machine-reconceptualizing-malicious-package-inspection">7.9. The X-Ray Machine: Reconceptualizing Malicious Package Inspection</h3>
 <p>The cybersecurity industry’s current approach to malicious package inspection is functionally Victorian. Traditional static analysis tools search for specific, hardcoded strings, known malicious URLs, or exact byte signatures. They are searching for threats using the digital equivalent of a Sherlock Holmes magnifying glass—effective only if the attacker leaves a perfectly recognizable fingerprint at the scene.</p>
 <p>GitGalaxy fundamentally reconceptualizes this process by operating as an X-ray machine. By relying on structural DNA (regex-based heuristics) rather than semantic signatures, we map the underlying "physics" of the code.</p>
-<p>The Genomic Advantage Against Zero-Days
-The algorithms underpinning GitGalaxy are descended from bioinformatics—tools originally designed to detect heavily mutated fragments of a flu virus within the sequenced genome of an extinct ape. These algorithms are mathematically built to handle extreme permutations, mutations, and noise.</p>
-<p>This makes the system uniquely suited to detect zero-day attack vectors. An attacker can obfuscate their variables, encrypt their payloads, and constantly shift their command-and-control servers to evade traditional scanners. However, they cannot escape the structural physics of what their code must do to execute the attack.</p>
-<p>Just as every cold virus must possess specific genes to breach a cell and replicate, every digital attack vector has inescapable structural markers:</p>
-<p>The Glassworm: To hide a payload, an attacker must use high-entropy strings, base64 encoding, or invisible Unicode characters, paired with dynamic execution (eval, exec).</p>
-<p>The Trojan: To bypass environments, it must actively suppress safety nets, alter runtime configurations, or suppress errors.</p>
-<p>The Exfiltration Vector: To steal data or pull down a secondary payload, it must utilize network I/O boundaries.</p>
-<p>The Supply Chain attack: When a payload is snuck into a random file on the outskirts of a project, its structural composition changes entirely. A simple differential scan during a pull request will immediately flag the sudden spike in regex hits and the deviation from its expected Archetype. Regardless of who made the change, manual review could be required with human verification before the mutated architecture is accepted. Even if the change was slowly dripped in over the course of days, one could easily employ a weekly or monthly diff analysis to look for outliers.</p>
+<p>An Untested Hypothesis: Structural Shapes and New Attacks
+The algorithms underpinning GitGalaxy are descended from bioinformatics tools designed to find mutated fragments of a sequence. The idea carried over is that an attacker can rename variables or move servers, but the code still has to execute, decode or send something, and those operations have recognizable shapes.</p>
+<p>This is a hypothesis, not a measured capability. GitGalaxy has no labelled benchmark of malicious and benign code, so no recall or precision is known, and nothing here shows that it detects zero-day or obfuscated attacks. A payload built from constructs the regexes do not list is not seen.</p>
+<p>Shapes the security lens does count, each a reason to look rather than proof of an attack:</p>
+<p>Hidden payloads: high-entropy strings, base64 decoding, invisible Unicode characters, dynamic execution (eval, exec).</p>
+<p>Disabled safety: suppressed safety nets, altered runtime configuration.</p>
+<p>Network use: I/O calls that could fetch or send data.</p>
+<p>Change over time: comparing two scans can show a rise in these counts in one file for a person to review.</p>
 <p><br><br></p>
 <hr />
 <h3 id="powered-by-the-blast-engine">🌌 Powered by the blAST Engine</h3>

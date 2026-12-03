@@ -43739,9 +43739,9 @@
         "test_callproc_with_int_params@114": "Annotated & Test Methods",
         "test_callproc_without_params@108": "Annotated & Test Methods",
         "test_format_number@47": "Parameter Forwarders",
-        "test_split_identifier@37": "Parameter Forwarders",
+        "test_split_identifier@37": "Annotated & Test Methods",
         "test_split_tzname_delta@76": "Compute Cores",
-        "test_truncate_name@21": "Parameter Forwarders",
+        "test_truncate_name@21": "Annotated & Test Methods",
         "test_unsupported_callproc_kparams_raises_error@133": "Annotated & Test Methods"
       }
     },

@@ -4,7 +4,7 @@
     "Function Archetype Distribution"
   ],
   "value": {
-    "Annotated & Test Methods": "3.5% (2128)",
+    "Annotated & Test Methods": "3.5% (2130)",
     "C Struct Operations": "0.1% (86)",
     "Callbacks & Closures": "2.0% (1239)",
     "Compute Cores": "10.3% (6340)",
@@ -14,7 +14,7 @@
     "I/O & Config Routines": "14.9% (9141)",
     "Interface Declarations": "15.5% (9507)",
     "Many-Argument Workhorses": "6.6% (4032)",
-    "Parameter Forwarders": "13.0% (7958)",
+    "Parameter Forwarders": "13.0% (7956)",
     "State Mutators": "8.6% (5281)",
     "Stateful Encapsulated Methods": "4.2% (2570)",
     "Type Conversions": "3.2% (1974)"

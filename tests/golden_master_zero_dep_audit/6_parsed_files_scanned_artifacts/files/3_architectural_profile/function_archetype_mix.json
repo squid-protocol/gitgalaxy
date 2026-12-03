@@ -11408,10 +11408,10 @@
         "Parameter Forwarders": 4
       },
       "python/django_db_tests/test_utils.py": {
-        "Annotated & Test Methods": 4,
+        "Annotated & Test Methods": 6,
         "Compute Cores": 1,
         "Encapsulated Accessors": 1,
-        "Parameter Forwarders": 4
+        "Parameter Forwarders": 2
       }
     },
     "python/fastapi": {

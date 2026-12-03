@@ -7103,8 +7103,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   PAUTBPCB, is the estate's copybook, and the harness builds the area IMS would pass from the PSB (36 bytes and its
   KEYLEN).
 - **Assumed.** IBM is silent on the mask's contents at entry (beyond the data-availability status code) and on the feedback after GE or II beyond "the last segment it encounters that satisfied your call" (Table 35, note 2); the rest is ours.
-  - At entry the mask holds the DBD name, level `00`, status blank, the PCB's PROCOPT, reserved 0, a blank segment
-    name, key feedback length 0, the number of sensitive segments, and X'00' through the key feedback area. Every byte
+  - At entry the mask holds the DBD name, level `00` (blank for a GSAM PCB, register I5), status blank, the PCB's
+    PROCOPT, reserved 0, the segment name `GSAM` for a GSAM PCB and blank for any other, key feedback length 0, the number of sensitive segments, and X'00' through the key feedback area. Every byte
     past it that the program's mask names is X'00' too: z/OS has the PCB control block there, which no program should
     read.
   - A successful get or ISRT sets the level, segment name and concatenated key of the segment, and the key feedback
@@ -7129,14 +7129,19 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     feedback area to indicate the portion of the area that is valid" (bytes past the length keep what they held). For
     ISRT's GE, Application Programming APIs "ISRT call": "If the level number in the DB PCB is 00, IMS did not find any
     of the segments you specified. A 01 means that IMS found only the root segment" (the runtime's level `00` for none).
-  - **DIFFERS, entry segment name (RT-DLI-ENTRY).** Note 6: "When a program is initially scheduled, the name of the
-    database type is put in the SEGNAME field. For example, the field contains DEDB when the database type is DEDB;
-    GSAM when the database type is GSAM; HDAM, or PHDAM when the database type is HDAM or PHDAM." The runtime (and
-    `ggdli.c`) leaves the segment name blank at entry (the Assumed paragraph above). IBM names the database type; the
-    text gives no value for a HIDAM, HISAM or HSAM database, so the runtime's blank cannot be called right for any
-    database. A program that reads the name before its first call sees blanks where z/OS has the type. Not reached:
-    PAUDBUNL reads the name only after a call. Note 3 also says the status at scheduling is a data-availability code
-    when the program issued INIT; the runtime refuses INIT (`RT-DLI-CALL`), so blank is the no-INIT answer.
+  - **Entry segment name (RT-DLI-ENTRY): GSAM MATCHED, the rest DIFFERS.** Note 6: "When a program is initially
+    scheduled, the name of the database type is put in the SEGNAME field. For example, the field contains DEDB when the
+    database type is DEDB; GSAM when the database type is GSAM; HDAM, or PHDAM when the database type is HDAM or
+    PHDAM." A GSAM PCB's mask holds `GSAM` on both runtimes (#4893). GSAM calls do not write it again: "PCB masks for
+    GSAM databases" says the segment name "is not used by GSAM". **Still blank:** the name for the hierarchical types
+    the model takes (HIDAM, PHIDAM, HISAM, SHISAM): IBM says the type's name goes there but the text gives no value for
+    these, so the blank cannot be called right. HDAM, PHDAM and DEDB are not modelled. No burned program is known to
+    read the name before its first call (PAUDBUNL reads it only after one; DBUNLDGS never reads a GSAM mask's).
+    Note 3 also says the status at scheduling is a data-availability code when the program issued INIT; the runtime
+    refuses INIT (`RT-DLI-CALL`), so blank is the no-INIT answer.
+  - **DIFFERS, GSAM key feedback length (RT-DLI-ENTRY).** "PCB masks for GSAM databases", note 7: the field "contains
+    the decimal value of 12 (or 16 for large format data sets)". Both runtimes store 0. The model does not state a data
+    set's format, and the text does not say when the value is set. DBUNLDGS names the field but never reads it.
   - **Still ASSUMED (RT-DLI-FEEDBACK).** IBM is silent on the mask after GB, REPL, DLET and II (the "as they were" and
     "parent of the segment ISRT tried to insert" choices), and on GNP's GE feedback. Application Programming "Position
     after an unsuccessful retrieval or ISRT call": the key feedback area "reflects the positions that IMS has at the

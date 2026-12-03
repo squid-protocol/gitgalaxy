@@ -7,6 +7,9 @@ and the definition's own header are no calls. C has no literal operators.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS, resolve_calls
@@ -95,3 +98,19 @@ def test_the_call_links_to_the_literal_operator():
     sites, _ = resolve_calls(parsed, [{"src": "use.cc", "dst": "lit.h"}])
     rows = [s for s in sites if s["src_name"] == "use" and s["callee"] == 'operator""_a']
     assert [(r["dst_path"], r["dst_line"]) for r in rows if r["resolution"] in CONFIDENT_RESOLUTIONS] == [("lit.h", 3)]
+
+
+def test_the_doom_oracle_reads_the_same_literals():
+    pack = pytest.importorskip("tree_sitter_language_pack")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "doom_speedrun"))
+    import callgraph_oracle
+
+    code = b'void use() { wait(500_ms); log("x"_a, L"y"_w, std_one("z"s)); }'
+    tree = pack.get_parser("cpp").parse(code)
+    body = callgraph_oracle.Body(callgraph_oracle.function_nodes(tree)[0])
+    assert {c for c in body.calls if c.startswith("operator")} == {'operator""_ms', 'operator""_a', 'operator""_w'}
+    # the text fallback, used where tree-sitter loses the function: same literals, none from comments or `#define`
+    fallback = callgraph_oracle.TextBody(
+        b'void use() {\n  // 1_c\n#define N 2_d\n  wait(0.0_s, 1\'000, "x"_a);\n}\n', 1
+    )
+    assert {c for c in fallback.calls if c.startswith("operator")} == {'operator""_s', 'operator""_a'}

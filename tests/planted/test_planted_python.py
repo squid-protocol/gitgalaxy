@@ -36,8 +36,6 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
     ("regex_execution", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
     ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
-    ("time_date_logic", "f5"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
-    ("time_date_logic", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9595",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

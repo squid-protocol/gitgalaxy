@@ -4672,7 +4672,7 @@ class GalaxyIR:
         def row(f: EngineFile, job: str, step: str, proc_step: str | None, ordinal: int, r: EngineJobFlow) -> dict:
             # #4891: only a DD row names a dataset (`DUMMY,DSN=X` creates nothing); the others say what they are
             dsn = resolved.get((f.file_path, r.line), r.dsn) if r.kind == "DD" else None
-            unnamed = {} if r.kind == "DD" else {"kind": r.kind}
+            unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
             if r.kind == "SYSOUT":
                 unnamed.update({"sysout": r.sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
             gen = r.generation

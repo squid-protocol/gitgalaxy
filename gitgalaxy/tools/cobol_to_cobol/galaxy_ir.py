@@ -4694,7 +4694,7 @@ class GalaxyIR:
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             job_file = f.file_path
-            for job_key, job, rows in self._jobs_of(f):
+            for job_key, job, rows in self._jobs_of(f):  # noqa: B007 -- row() reads job_key
                 mine = by_step(rows, None)
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:

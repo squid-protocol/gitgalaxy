@@ -25,7 +25,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 1 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 
-202 rules: 103 MATCHED, 30 DIFFERS, 14 REFUSED, 55 ASSUMED; 0 measured on z/OS (#4702).
+202 rules: 104 MATCHED, 29 DIFFERS, 14 REFUSED, 55 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -289,7 +289,7 @@ A batch DL/I program's CALL 'CBLTDLI' through a DB PCB on a stated database: the
 | RT-DLI-EXEC-ISRT | EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ... SEGMENT(t) FROM(area) [SEGLENGTH(n)] under CICS: the CBLTDLI ISRT of the same SSAs against PCB n of the scheduled PSB; segments are fixed length, so a SEGLENGTH that differs from the DBD's stops the run; DIBSTAT the PCB's status | `ims-apis` ISRT command | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-EXEC-CHANGE | EXEC DLI REPL / DLET USING PCB(n) SEGMENT(s) FROM(area) under CICS: the CBLTDLI REPL / DLET of the segment the previous get on this PCB held (DJ with none, DA for a changed key); SEGMENT must name the held segment's type; DIBSTAT the PCB's status | `ims-apis` REPL command; DLET command | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-ISRT | ISRT: the segment under the parent its SSAs (or current position) locate, among its twins by sequence field; II for a key its twins hold, GE for a parent not found; with command code D, a path insert from the root (each D-coded level kept or created from its slice of the I/O area); on a load-mode PCB (PROCOPT L / LS) the segment is appended in sequence, LB / LC / LD / LE for a duplicate, out-of-sequence, parentless or type-order violation | `ims-apis` ISRT call | - | I1 (ASSUMED); I3 (ASSUMED) | ASSUMED | uncalibrated |
-| RT-DLI-CHANGE | REPL / DLET on the segment the previous get-hold call returned; DJ without one, DA when the I/O area changed the sequence field; DLET removes the segment's dependents | `ims-apis` REPL call; DLET call | - | I1 (ASSUMED); I3 (ASSUMED) | DIFFERS | uncalibrated |
+| RT-DLI-CHANGE | REPL / DLET on the segment a get-hold call returned: more than one REPL, or a DLET after a REPL, may follow one get-hold; DJ with no hold, DA when the I/O area changed the sequence field; DLET removes the segment's dependents; a hold IBM does not state is refused | `ims-apis` REPL call; DLET call | - | I1 (ASSUMED); I3 (ASSUMED) | MATCHED | uncalibrated |
 | RT-DLI-CALL | CALL 'CBLTDLI' USING function pcb io-area [ssa ...]: the PCB the program was passed, the function's dispatch (AD for an unknown function, AM for one PROCOPT does not allow), any other DL/I call refused | `ims-codes` DL/I status codes | - | I1 (ASSUMED); I5 (REFUSED) | MATCHED | uncalibrated |
 | RT-DLI-GSAM | A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an SSA or an I/O area shorter than the record is refused | `ims-codes` DL/I status codes | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-SCHD | EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first | `ims-apis` EXEC DLI SCHD / TERM | - | I5 (REFUSED) | ASSUMED | uncalibrated |

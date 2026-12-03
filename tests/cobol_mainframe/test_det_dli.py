@@ -1376,10 +1376,17 @@ def test_a_hold_survives_a_successful_repl_and_ends_at_a_dlet_on_both_runtimes(t
 
 # where IBM does not say whether a hold is left, neither runtime guesses a status
 UNSTATED_HOLDS = {
-    "after-an-unsuccessful-repl": [("GHU", 1, ("D1", "E1"), ""), ("REPL", 1, (), "MOVE 'E009' TO IOA(1:4)"),
-                                   ("REPL", 1, (), "MOVE 'E001' TO IOA(1:4)")],  # fmt: skip
-    "after-another-pcb-deleted-it": [("GHU", 2, ("D1", "E1", "S1"), ""), ("GHU", 1, ("D1", "E1"), ""),
-                                     ("DLET", 1, (), ""), ("REPL", 2, (), "")],  # fmt: skip
+    "after-an-unsuccessful-repl": [
+        ("GHU", 1, ("D1", "E1"), ""),
+        ("REPL", 1, (), "MOVE 'E009' TO IOA(1:4)"),
+        ("REPL", 1, (), "MOVE 'E001' TO IOA(1:4)"),
+    ],  # fmt: skip
+    "after-another-pcb-deleted-it": [
+        ("GHU", 2, ("D1", "E1", "S1"), ""),
+        ("GHU", 1, ("D1", "E1"), ""),
+        ("DLET", 1, (), ""),
+        ("REPL", 2, (), ""),
+    ],  # fmt: skip
 }
 
 

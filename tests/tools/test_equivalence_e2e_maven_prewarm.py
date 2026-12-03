@@ -144,9 +144,9 @@ def test_a_db2_proof_job_saves_only_a_maven_cache_that_holds_jcc():
         if (workflow, name) in db2:
             continue
         for s in steps:
-            if s.get("uses", "").startswith(("actions/cache@", "actions/cache/save@")):
-                if s["with"]["path"] == "~/.m2/repository":
-                    assert s["with"]["key"].split("${{")[0] not in keys.values(), (workflow, name)
+            saving = s.get("uses", "").startswith(("actions/cache@", "actions/cache/save@"))
+            if saving and s["with"]["path"] == "~/.m2/repository":
+                assert s["with"]["key"].split("${{")[0] not in keys.values(), (workflow, name)
 
 
 def test_the_pin_the_fetch_reads_is_found_by_its_sed():

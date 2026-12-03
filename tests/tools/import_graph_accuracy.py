@@ -3461,6 +3461,24 @@ def import_cause(kind: str, truth: set[str], union: set[str], tokens: list[str],
     return "fp:target-not-imported"
 
 
+def ada_several_files_cause(importer: str, truth: set[str]) -> str:
+    """Split Ada's several-file answers (#3799): one unit name declared in several directories, of which a
+    build compiles one (its .gpr Source_Dirs). The importer's path picks it when exactly one candidate is in
+    the importer's own directory, or the candidates are parallel trees differing in exactly one directory and
+    exactly one of those directory names is on the importer's path (contract C8's shape). Otherwise nothing in
+    the path picks, and the contract draws no edge (#261)."""
+    here = posixpath.dirname(importer)
+    if sum(posixpath.dirname(p) == here for p in truth) == 1:
+        return "fn:several-files-path-picks-one"
+    split = [p.split("/")[:-1] for p in truth]
+    if len({len(parts) for parts in split}) == 1:
+        differ = [i for i in range(len(split[0])) if len({parts[i] for parts in split}) > 1]
+        on_path = set(here.split("/"))
+        if len(differ) == 1 and sum(parts[differ[0]] in on_path for parts in split) == 1:
+            return "fn:several-files-path-picks-one"
+    return "fn:several-files-no-path-pick"
+
+
 def import_shape(token: str | None) -> str:
     """The syntactic shape a raw import token is spelled in (#3641 step 1), not what it names."""
     if not token or not token.strip():
@@ -3604,6 +3622,8 @@ def score_group(
                 edge = f"{rel} -> {sorted(t)[0]}" + (f" (+{len(t) - 1})" if len(t) > 1 else "")
                 r["fn"].append(edge)
                 cause = import_cause("fn", t, union, tokens, bool(mine))
+                if lang == "ada" and cause == "fn:truth-names-several-files":
+                    cause = ada_several_files_cause(rel, t)
                 r["causes"].append((cause, rel, edge))
                 r["shapes"].append(import_family(cause, t, tokens))
         for d in mine:

@@ -12,7 +12,7 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 |---|---|---|---|---|---|
 | pip | 61 | 0 | 0 | 0 | 0 |
 | os-packages | 1 | 0 | 0 | 0 | 0 |
-| node-packages | 2 | 0 | 0 | 0 | 0 |
+| node-packages | 3 | 0 | 0 | 0 | 0 |
 | toolchain | 1 | 0 | 0 | 0 | 0 |
 | docker | 4 | 0 | 0 | 0 | 10 |
 | maven-gradle | 8 | 0 | 0 | 0 | 0 |
@@ -25,7 +25,7 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | cache | 0 | 60 | 0 | 93 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 80 | 0 |
 | tool-entry | 0 | 0 | 55 | 0 | 0 |
-| **total** | 131 | 84 | 55 | 209 | 20 |
+| **total** | 132 | 84 | 55 | 209 | 20 |
 
 ## Bare steps (the shrink-only backlog)
 

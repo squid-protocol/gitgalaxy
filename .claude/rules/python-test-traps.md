@@ -43,12 +43,19 @@ paths:
 * **`read_text(errors="replace")` on a corpus file in a test fails `tests/test_source_reads.py`:** use
   `gitgalaxy.core.source_text.read_source` (#5658). The same test flags `.decode(..., errors="replace")` in `tests/tools`:
   use `gitgalaxy.core.source_text.decode_bytes` (#6521).
+* **`read_source` returns a `SourceText`, not a `str`:** pass `.text`. `str()` of it is a repr, so a measurement script
+  silently reads 0 hits (#9985).
+* **A before/after delta over a Python corpus includes `.pyx` and `.pyi`:** they scan as python, so a `*.py` glob misses
+  golden drift (#9985).
 * **`dead_key_audit` flags a constant dict subscript that is read only once** (#5627).
 * **`tree_sitter_accuracy_audit.py` takes `--lang <name>`, not `--language`** (#5503).
 * **C evaluation order:** `memcpy(b, f(&n), n)` reads `n` before `f` runs; take the pointer into a local first (ASan
   catches it) (#5887).
 * **Fixed-format COBOL test input past column 72 is silently truncated by `_code`:** one statement per line in lowering
   tests (#5887).
+* **Inline JCL in a test is cut at column 72 too:** use a continuation line for a long `COND` (#10043).
+* **Test a JCL IF operator through the parser (`evaluate_if`), not the `_IF_OPS` table:** the table lists `!=` but the
+  tokenizer refuses it (#10043).
 * **Count maps summed by key are a `Counter`, not `{}`** (a bare dict crashed `--oracle` without tree_sitter, #5533).
 * **A bare `(?m)` inside a joined alternation breaks the scan:** use `(?m:...)`. An uppercase `<< CONST` shift reads as a
   heredoc and swallows the file (#5695).

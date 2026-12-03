@@ -3119,8 +3119,9 @@
       "Directory Group Magnitude": 835.18,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "16.7%",
-        "file_cluster_10": "33.3%",
+        "file_cluster_10": "25.0%",
         "file_cluster_11": "25.0%",
+        "file_cluster_15": "8.3%",
         "file_cluster_16": "16.7%",
         "file_cluster_2": "8.3%"
       },

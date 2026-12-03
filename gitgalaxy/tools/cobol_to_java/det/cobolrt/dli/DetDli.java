@@ -531,7 +531,9 @@ public final class DetDli {
         int o = p.mask.offset();
         Arrays.fill(b, o, o + 36, (byte) ' ');
         text(p.mask, 0, 8, p.gsam ? p.dbname : DBS.get(p.db));
-        if (!p.gsam) { // a GSAM PCB has no segment level: blank (ASSUMED, register I5)
+        if (p.gsam) { // at scheduling the segment name is the database type (register I4); the level stays blank (I5)
+            text(p.mask, 20, 8, "GSAM");
+        } else {
             text(p.mask, 8, 2, "00");
         }
         text(p.mask, 12, 4, p.procopt);

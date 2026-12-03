@@ -41,5 +41,13 @@ few minutes this way, instead of hours of pure static reading):
   masking length-preserving, and never blank live directive lines in the count path.
 - When the `outside_literals` scope filter seems to lose a construct, print the rule's raw `finditer` matches before
   blaming the shield: a dropped match that starts inside a literal can span the real one (#9910).
+- A signal rule is a plain regex over the payload: it cannot bind a name to an earlier assignment. When narrowing a
+  rule would drop true sites that an assignment identifies, recover them in the detector's per-segment extra-hits hook
+  (`python_import_aliases.alias_hits`, `go_bound_calls.extra_hits`) instead of asking the owner to accept a recall
+  loss (#9758).
+- The C++ detector's shielded stream blanks `""`, so `operator""_x` reads as `operator _x` there: take a literal
+  operator's name from the unshielded code (#9989).
+- `tests/tools/redos_recheck.py` reads patterns as ECMAScript, whose multiline line starts differ from Python's: time a
+  `MULTILINE` warning in Python before changing the pattern (#10042).
 - Suspected scan non-determinism: rerun with `GALAXYSCOPE_MAX_WORKERS=1` (serial extraction)
   before assuming a race (#2988).

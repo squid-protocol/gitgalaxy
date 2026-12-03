@@ -1468,7 +1468,9 @@ import java.util.regex.Pattern;
  *   IF (expression) THEN: RC, step.RC, relational operators, AND / & / OR / | / NOT; RC alone is the
  *   highest return code so far. step.RUN is true when the step ran (a return code or an abend); ABEND is true
  *   once any step abended, step.ABEND once that step did, step.ABENDCC = code when its completion code is
- *   `code` (false for a step that did not abend). Each reads and drops its own `= value`.
+ *   `code` (false for a step that did not abend). Each reads and drops its own `= value`. A step.RC, step.ABEND
+ *   or step.ABENDCC relation on a step that did not execute is false. Text the engine refuses (jcl_flow's
+ *   flow_refusal) never reaches this class: such a job's steps fail by name.
  */
 public final class JclConditions {
 
@@ -1579,11 +1581,11 @@ public final class JclConditions {
     static boolean compare(int left, String op, int right) {
         return switch (op) {
             case "GT", ">" -> left > right;
-            case "GE", ">=", "NL" -> left >= right;  // NL: not less than
-            case "EQ", "=" -> left == right;
+            case "GE", ">=", "NL", "\\u00ac<" -> left >= right;  // NL: not less than
+            case "EQ", "=", "==" -> left == right;
             case "LT", "<" -> left < right;
-            case "LE", "<=", "NG" -> left <= right;  // NG: not greater than
-            case "NE", "\\u00ac=", "^=" -> left != right;
+            case "LE", "<=", "NG", "\\u00ac>" -> left <= right;  // NG: not greater than
+            case "NE", "\\u00ac=", "^=", "<>" -> left != right;
             default -> throw new IllegalArgumentException("unknown operator " + op);
         };
     }
@@ -1602,7 +1604,7 @@ public final class JclConditions {
     }
 
     private static List<String> tokens(String text) {
-        Matcher m = Pattern.compile("[A-Z0-9#@$]+(?:\\\\.[A-Z0-9#@$]+)*|>=|<=|\\u00ac=|\\\\^=|[=<>()&|\\u00ac]")
+        Matcher m = Pattern.compile("[A-Z0-9#@$]+(?:\\\\.[A-Z0-9#@$]+)*|>=|<=|<>|==|\\u00ac[=<>]|\\\\^=|[=<>()&|\\u00ac]")
                 .matcher(text.toUpperCase(Locale.ROOT));
         List<String> out = new ArrayList<>();
         while (m.find()) {
@@ -1668,22 +1670,24 @@ public final class JclConditions {
             }
             if (!left.endsWith("RC")) {
                 String step = left.contains(".") ? left.substring(0, left.lastIndexOf('.')) : "";
-                boolean v = left.endsWith("RUN") ? rcs.containsKey(step) || abends.containsKey(step)
-                        : step.isEmpty() ? !abends.isEmpty() : abends.containsKey(step);
-                return operand(v);
+                boolean ran = rcs.containsKey(step) || abends.containsKey(step);
+                if (left.endsWith("RUN")) {
+                    return operand(ran);
+                }
+                boolean v = operand(step.isEmpty() ? !abends.isEmpty() : abends.containsKey(step));
+                return (step.isEmpty() || ran) && v;  // a step that did not execute: the relation is false
             }
             String op = t.get(i++);
             int right = Integer.parseInt(t.get(i++));
             String step = left.equals("RC") ? "" : left.substring(0, left.length() - 3);
-            if (abends.containsKey(step)) {
-                return false;  // an abended step has no return code
+            if (left.equals("RC")) {
+                return compare(rcs.values().stream().mapToInt(Integer::intValue).max().orElse(0), op, right);
             }
-            int rc = left.equals("RC") ? rcs.values().stream().mapToInt(Integer::intValue).max().orElse(0)
-                    : rcs.getOrDefault(step, 0);
-            return compare(rc, op, right);
+            Integer rc = rcs.get(step);  // none: the step abended or did not execute, so the relation is false
+            return rc != null && compare(rc, op, right);
         }
 
-        /** `[step.]ABENDCC = code` (or NE): the step's completion code, else the latest abend's; none abended is false. */
+        /** `[step.]ABENDCC = code` (or NE, in any spelling): the step's completion code, else the latest abend's; none abended is false. */
         private boolean abendCode(String step) {
             String op = peek();
             i++;
@@ -1693,20 +1697,28 @@ public final class JclConditions {
             if (have == null) {
                 return false;
             }
-            return op.equals("=") == have.equals(want);
+            return isEqual(op) == have.equals(want);
+        }
+
+        private static boolean isEqual(String op) {
+            return op.equals("=") || op.equals("==") || op.equals("EQ");
+        }
+
+        private static boolean isNotEqual(String op) {
+            return op.equals("NE") || op.equals("<>") || op.equals("\\u00ac=") || op.equals("^=");
         }
 
         /** `value`, after reading the `= TRUE|FALSE` that follows a flag; none leaves it as is. */
         private boolean operand(boolean value) {
             String op = peek();
-            if (!(op.equals("=") || op.equals("\\u00ac=") || op.equals("^="))) {
+            if (!(isEqual(op) || isNotEqual(op))) {
                 return value;
             }
             i++;
             String operand = peek();
             i++;
             boolean same = operand.equals("TRUE") == value;
-            return op.equals("=") ? same : !same;
+            return isEqual(op) ? same : !same;
         }
     }
 }

@@ -1263,7 +1263,7 @@
       "crystal/crystal_stdlib_http/content.cr": 6.452,
       "crystal/crystal_stdlib_http/cookie.cr": 7.238,
       "crystal/crystal_stdlib_http/cookies.cr": 6.912,
-      "crystal/crystal_stdlib_http/formdata.cr": 6.578,
+      "crystal/crystal_stdlib_http/formdata.cr": 6.564,
       "crystal/crystal_stdlib_http/formdata_builder.cr": 7.157,
       "crystal/crystal_stdlib_http/formdata_parser.cr": 6.186,
       "crystal/crystal_stdlib_http/formdata_part.cr": 6.736,
@@ -1277,11 +1277,11 @@
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 6.665
     },
     "crystal/kemal_framework": {
-      "crystal/kemal_framework/kemal.cr": 7.656,
+      "crystal/kemal_framework/kemal.cr": 7.736,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 6.162,
       "crystal/kemal_framework/kemal_cli.cr": 8.415,
-      "crystal/kemal_framework/kemal_config.cr": 7.577,
-      "crystal/kemal_framework/kemal_dsl.cr": 9.02,
+      "crystal/kemal_framework/kemal_config.cr": 7.55,
+      "crystal/kemal_framework/kemal_dsl.cr": 9.137,
       "crystal/kemal_framework/kemal_event_stream.cr": 7.911,
       "crystal/kemal_framework/kemal_exception_handler.cr": 7.549,
       "crystal/kemal_framework/kemal_ext_context.cr": 6.21,

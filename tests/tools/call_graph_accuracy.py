@@ -1029,9 +1029,166 @@ def _in_parameter_word(node: Any) -> bool:
     return re.search(rb"(?:^|\s)-\S*$", before) is not None
 
 
+# Where a Scheme `(name ...)` list can sit without applying `name`. Pattern-matching forms map to the index of
+# their first clause.
+_SCHEME_CLAUSE_FORMS = {"case": 2, "match": 2, "record-case": 2, "nanopass-case": 3, "syntax-case": 3}
+_SCHEME_DEFINES = ("define", "define-public", "define*")
+_SCHEME_VALUES_FORMS = ("let-values", "let*-values", "letrec-values")
+
+
+def _scheme_kids(node: Any) -> list[Any]:
+    return [c for c in node.named_children if c.type not in ("comment", "block_comment")]
+
+
+def _scheme_head(node: Any) -> str | None:
+    if node.type == "list":
+        kids = _scheme_kids(node)
+        if kids and kids[0].type == "symbol":
+            return str(kids[0].text.decode("utf-8", "replace"))
+    return None
+
+
+def _scheme_index(parent: Any, child: Any) -> int:
+    return next((i for i, k in enumerate(_scheme_kids(parent)) if k.id == child.id), -1)
+
+
+def _scheme_is_signature(signature: Any) -> bool:
+    parent = signature.parent
+    return parent is not None and _scheme_head(parent) in _SCHEME_DEFINES and _scheme_index(parent, signature) == 1
+
+
+def _scheme_position(form: Any, fn: Any) -> str:
+    """What the list `form` is, inside the define `fn`: "call", or why its head is not applied there."""
+    x = form
+    while x.id != fn.id and x.parent is not None:
+        p = x.parent
+        if x.type == "quote" or _scheme_head(x) == "quote":
+            return "quoted"
+        unquoted = any(a.type in ("unquote", "unquote_splicing") for a in _scheme_up(form, x))
+        if (x.type == "quasiquote" or _scheme_head(x) == "quasiquote") and not unquoted:
+            return "quoted"
+        head, at = _scheme_head(p), _scheme_index(p, x)
+        if x.id == form.id:
+            if head == "make-port-handler":
+                return "method-clause"
+            if head in _SCHEME_DEFINES and at == 1:
+                return "declaration"
+            # `[test body]` in a cond: a bare symbol in front is a value that is tested, not applied.
+            if (head == "cond" and at >= 1) or (head == "syntax-case" and at >= 3):
+                return "clause-head"
+            if head in ("lambda", "case-lambda") and at == 1:
+                return "binder"
+            # `#:name [name default]` in a define's formals.
+            before = x.prev_named_sibling
+            if _scheme_is_signature(p) and before is not None and before.text.startswith(b"#:"):
+                return "binder"
+            if head in ("nanopass-case", "with-output-language") and at == 1:
+                return "clause-head"
+        g = p.parent
+        if g is not None:
+            outer, i = _scheme_head(g), _scheme_index(g, p)
+            first = _scheme_index(p, x) == 0
+            if first and outer in _SCHEME_CLAUSE_FORMS and i >= _SCHEME_CLAUSE_FORMS[outer]:
+                return "clause-head"
+            if first and outer == "case-lambda" and i >= 1:
+                return "binder"
+            gg = g.parent
+            if first and gg is not None:
+                form_name, j = _scheme_head(gg), _scheme_index(gg, g)
+                if form_name == "with-syntax" and j == 1:
+                    return "clause-head"
+                if form_name in _SCHEME_VALUES_FORMS and j == 1:
+                    return "binder"
+            if x.id == form.id and first:
+                named = outer == "let" and len(_scheme_kids(g)) > 2 and _scheme_kids(g)[1].type == "symbol"
+                binds = i == (2 if named else 1) and outer in ("let", "let*", "letrec", "letrec*", "do")
+                if binds or (outer or "").startswith("for"):
+                    return "binder"
+        x = p
+    # An argument of nanopass `%seq` that is not under an unquote is an output-language template.
+    x = form
+    while x.id != fn.id and x.parent is not None and x.type not in ("unquote", "unquote_splicing"):
+        if _scheme_head(x.parent) == "%seq":
+            return "template"
+        x = x.parent
+    return "call"
+
+
+def _scheme_up(node: Any, top: Any) -> list[Any]:
+    """The ancestors of `node` below `top`."""
+    out = []
+    while node.id != top.id and node.parent is not None:
+        node = node.parent
+        if node.id != top.id:
+            out.append(node)
+    return out
+
+
+def _scheme_defined_name(node: Any) -> bytes | None:
+    """The name a `(define (name ...) ...)` or `(define name (lambda ...))` gives its procedure, else None."""
+    kids = _scheme_kids(node)
+    if _scheme_head(node) not in _SCHEME_DEFINES or len(kids) < 2:
+        return None
+    if kids[1].type == "list":
+        signature = _scheme_kids(kids[1])
+        return signature[0].text if signature else None
+    if len(kids) > 2 and _scheme_head(kids[2]) in ("lambda", "case-lambda"):
+        return kids[1].text
+    return None
+
+
+def _scheme_in_inner_define(form: Any, fn: Any) -> bool:
+    """Whether the nearest named procedure around `form` is one nested in `fn` under another name.
+
+    A nested define that repeats `fn`'s name is not told apart: the edge is keyed by that name.
+    """
+    p = form.parent
+    while p is not None and p.id != fn.id:
+        name = _scheme_defined_name(p)
+        if name is not None:
+            return name != _scheme_defined_name(fn)
+        p = p.parent
+    return False
+
+
+# Used when no occurrence applies the name; the first position in the source picks the label.
+_SCHEME_FN_LABELS = {
+    "method-clause": "fn:method-clause-read-as-call",
+    "binder": "fn:binding-formals-read-as-call",
+    "clause-head": "fn:clause-head-read-as-call",
+    "quoted": "fn:quoted-template-read-as-call",
+}
+
+
+def _scheme_split(kind: str, callee: str, fn: Any, label: str) -> str:
+    """A narrower label for a Scheme shape, read from where the name sits in the define (#3799).
+
+    A tree-sitter-only name keeps `label` when any occurrence applies it: the label then means a real call."""
+    forms = [n for n in _walk(fn) if n.id != fn.id and _scheme_head(n) == callee]
+    forms.sort(key=lambda n: n.start_byte)
+    positions = [(n, _scheme_position(n, fn)) for n in forms]
+    if kind == "fn":
+        seen = [q for _, q in positions if q != "declaration"]
+        if not seen or "call" in seen:
+            return label
+        return "fn:output-template-form" if "template" in seen else _SCHEME_FN_LABELS[seen[0]]
+    if not label.startswith("fp:not-a-call-in-ts"):
+        return label
+    applied = [n for n, q in positions if q == "call"]
+    if any(not _scheme_in_inner_define(n, fn) for n in applied):
+        return "fp:applied-form-the-walker-skips"
+    if applied:
+        return "fp:inner-named-define"
+    if any(q in ("quoted", "template") for _, q in positions):
+        return label
+    return "fp:reference-not-applied"
+
+
 def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
     """`_base_cause`, narrowed where one syntactic shape holds two different answers."""
     label, node = _base_cause(kind, callee, fn, lang, audit, engine_elsewhere)
+    if lang == "scheme":  # its calls are plain `list` nodes, which `_is_call_node` cannot see
+        return _scheme_split(kind, callee, fn, label), node
     calls = [
         n
         for n in [*_walk(fn), *(n for b in _bodies_of(fn) for n in _walk(b))]
@@ -1055,6 +1212,11 @@ _OWN_FAMILY_FN = (
     "pattern-read-as-command",
     "wrapper-prefix-word",
     "fragment-read-as-command",
+    "method-clause-read-as-call",
+    "binding-formals-read-as-call",
+    "clause-head-read-as-call",
+    "quoted-template-read-as-call",
+    "output-template-form",
 )
 
 

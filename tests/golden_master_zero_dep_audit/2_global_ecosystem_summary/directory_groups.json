@@ -5522,13 +5522,13 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 90.0,
-        "safety_score": 48.82,
+        "safety_score": 43.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 58.99,
         "tech_debt": 99.21,
-        "verification": 2.38
+        "verification": 2.33
       },
       "file_count": 2,
       "total_mass": 64.5

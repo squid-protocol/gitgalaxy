@@ -33,6 +33,9 @@ Edits to `.github/workflows/*` are in scope under the owner's standing grant (20
 workflows (`shepherd-*.yml`), which still need the owner's OK per PR. Workflow traps (YAML, `run:` quoting, retries):
 `.claude/rules/python-test-traps.md` ("CI and workflow traps"); merge labels and the critical path: `docs/ci.md`.
 
+**A new network command in a workflow step (`git fetch` included) goes through `tests/tools/ci_retry.sh`,** or
+`test_ci_network_inventory.py` fails (#9984).
+
 **An oracle tool installed by apt (`universal-ctags`) pins its runner image, never `ubuntu-latest`** (#8158): the label moved
 noble -> resolute (ctags 5.9 -> 6.2.1) and every doom-rosetta golden diff went red on every PR, while main (which does not run
 the check) looked green. `test_a_job_that_installs_ctags_runs_on_a_pinned_image` pins it.

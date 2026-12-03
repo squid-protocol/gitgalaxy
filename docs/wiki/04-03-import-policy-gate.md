@@ -23,7 +23,7 @@ Imports are normalized to a root package name (relative imports dropped, deep mo
 * **Audit mode (default):** a package in `BLACKLISTED_IMPORTS` is blocked; everything else passes. `BLACKLISTED_IMPORTS` ships empty, so audit mode blocks nothing until you add entries.
 * **Strict mode (`STRICT_IMPORT_MODE = True`):** anything not in `APPROVED_IMPORTS` is also blocked.
 
-The function can resolve an aliased package to its true name before the blacklist check (`test_alias_spoofing_detection`, on a hand-built alias map). **This does not work in a `galaxyscope` scan today:** the scan keys the map by absolute manifest directory while file paths are repository-relative, so the lookup misses and an `npm:` alias of a blacklisted package is not blocked. The standalone CLI passes an empty alias map, so it does not resolve aliases either.
+The function can resolve an aliased package to its true name before the blacklist check (`test_alias_spoofing_detection`, on a hand-built alias map). A `galaxyscope` scan follows an `npm:` alias from the nearest manifest directory that renames the name: the import is blocked if either the written name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI passes an empty alias map, so it does not resolve aliases.
 
 ### Manifest Flags (scan only)
 Inside a scan, each of these counts as a threat in both modes (`manifest_flag_findings`):
@@ -32,7 +32,7 @@ Inside a scan, each of these counts as a threat in both modes (`manifest_flag_fi
 * **Direct reference:** a parsed dependency value that starts with `file:`, `github:`, `git+`, `http:`, `hg+`, `svn+` or `bzr+`. An `https:` tarball URL is not flagged.
 * **Insecure registry:** an `http://` repository in `build.gradle` / `build.gradle.kts`, or a direct reference to an ngrok or localtunnel host.
 
-The parser also has code for `package-lock.json`, `pip.conf`, `.pypirc` and `pip.ini`, but a scan does not pass those files to it. The standalone CLI reads no manifests, so none of these flags apply there.
+A scan reads `package.json`, `package-lock.json`, `requirements.txt`, `pip.conf`, `pip.ini`, `.pypirc`, `pyproject.toml`, `yarn.lock`, `build.gradle` and `build.gradle.kts` outside ignored directories, including files it does not parse as source. Symlinked manifests are skipped, and nothing is reported when the scan parses no file at all. The standalone CLI reads no manifests, so none of these flags apply there.
 
 ### Behavioural Gate
 The gate reads one risk vector from `SignalProcessor.RISK_SCHEMA`: `secrets_risk`, labelled "Secrets Leak Risk" (`_IMPORT_GATE_RISK_MAP` in `import_policy_gate.py`). A file is flagged when the score, after multipliers, reaches 50 (`_IMPORT_GATE_BLOCK_THRESHOLD`). No other risk category is gated. This vector is REWORK-flagged as a formula artifact (#2979); see [`docs/vectors.md`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md).

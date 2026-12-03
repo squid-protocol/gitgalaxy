@@ -13,7 +13,9 @@ name: Archetype Validation
 #     number actually moved, so a push that relabels nothing publishes nothing;
 #   * opens (or updates) one "Retrain archetype brains" issue when any level is
 #     DEGRADED or INVALID, and closes it once every level is back to VALIDATED
-#     or DRIFTING.
+#     or DRIFTING. It only ever edits or closes an issue it opened itself (#8012):
+#     the Actions bot's, with RETRAIN_TITLE or the body marker. The label alone
+#     selects nothing (archetype_drift.py find-issue).
 #
 # Nothing here gates a PR. The PR-side view is the report-only drift table the
 # Golden Crucible job writes to its summary (tests/test_golden_crucible.py).
@@ -96,8 +98,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh issue list --repo ${{ github.repository }} --state open --label "$RETRAIN_LABEL" \
-                --json number -q '.[0].number')
+          cd gitgalaxy
+          # A file, not a pipe: without pipefail a failed `gh` would read as "no issue" and open a duplicate.
+          gh issue list --repo ${{ github.repository }} --state open --label "$RETRAIN_LABEL" --limit 100 \
+            --json number,title,body,author > ../issues.json
+          n=$(python tests/tools/archetype_drift.py find-issue --issues ../issues.json --title "$RETRAIN_TITLE")
           echo "number=${n}" >> "$GITHUB_OUTPUT"
 
       # The series is appended to, so it starts from what `generated` last published (the copy committed on main is

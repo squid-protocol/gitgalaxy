@@ -21,7 +21,9 @@ The lens returns per-file counts, snippets and line positions. It does not read 
 
 Coverage is tested on planted inputs (`tests/security_auditing/test_security_lens.py` and the `*_4108` probe tests). There is no measured real-world recall or precision.
 
-**Long lines.** `SecurityLens._armor` empties every line of 250 or more characters before the first regex pass, to keep the regexes from backtracking. A second pass reads those lines (#8429): in overlapping 200-character pieces for the signatures, whole for the invisible-Unicode patterns and the entropy check. `dead_code` and `homoglyphs` stay blind on such a line, and a match longer than the 80-character overlap can be missed. [`docs/known_blind_spots.md`](../known_blind_spots.md) tracks the limits.
+**Long lines.** `SecurityLens._armor` empties every line of 250 or more characters before the first regex pass, to keep the regexes from backtracking. A second pass reads those lines (#8429): in overlapping 200-character pieces for the signatures, whole for the invisible-Unicode patterns and the entropy check. `dead_code` and `homoglyphs` stay blind on such a line, and a match longer than the 80-character overlap can be missed. All of this applies only to a file the [aperture filter](02-03-aperture-filter.md) admits: an excluded file (for example one with a line over 500 characters in its first 100, with no exemption) is never read by this lens. [`docs/known_blind_spots.md`](../known_blind_spots.md) tracks the limits.
+
+**Mainframe credential shapes.** For `jcl`, `rexx`, `clist` and `cobol` files, matches from `mainframe_secrets.py` (for example a short JCL `PASSWORD=` value) are added to `hardcoded_secrets` (#8625).
 
 ## Pipeline Integration
 Inputs: file text, the comment-blanked code stream from prism, and the file's language id.

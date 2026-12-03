@@ -44,6 +44,7 @@ import zlib
 from dataclasses import dataclass, field
 from typing import Any
 
+from gitgalaxy.core.jcl_flow import flow_refusal
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 from gitgalaxy.tools.cobol_to_java.det import dfsort, idcams, idcams_model, ims_region, tso
@@ -91,6 +92,7 @@ class Step:
     if_chain: list[list] = field(
         default_factory=list
     )  # #8886: [IF line key, condition, in its ELSE clause], outermost first
+    job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -291,6 +293,18 @@ class BatchForge:
         for st in steps:
             if names.count(st.jcl) > 1:
                 st.name = f"{st.jcl}#{st.ordinal}"
+        seen: set[str] = set()  # the name keys the step's RC, abend and IF chain: never shared (#10025)
+        for at, st in enumerate(steps, 1):
+            if st.name in seen:
+                st.name = f"{st.name}.{at}"
+            seen.add(st.name)
+        why = flow_refusal(
+            (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
+            for st in steps
+        )
+        if why:
+            for st in steps:
+                st.job_refused = why
         # A TSO runner running commands only (DSN FREE / BIND, RACF) is utility work, not an unknown program.
         progs: set[str] = {st.program for st in steps if st.program is not None and not st.commands_only}
         progs |= {f"{st.program} (TSO commands)" for st in steps if st.commands_only}
@@ -694,10 +708,12 @@ class BatchForge:
         bean = j.cls[0].lower() + j.cls[1 : -len("Config")]  # unique, as the class is
         java += ["    @Bean", f"    public Job {bean}({', '.join(params)}) {{"]
         for st in j.steps:
-            if st.if_chain:  # #8886: the IF constructs of the step, by job and step (JclConditions.bypassed)
+            if (
+                st.if_chain and not st.job_refused
+            ):  # #8886: the IF constructs of the step, by job and step (JclConditions.bypassed)
                 rows = ", ".join("{" + ", ".join(_jstr(c if isinstance(c, str) else str(c).lower()) for c in r) + "}"
                                  for r in st.if_chain)  # fmt: skip
-                java.append(f"        steps.ifChain({_jstr(j.spring)}, {_jstr(st.jcl)}, new String[][] {{{rows}}});")
+                java.append(f"        steps.ifChain({_jstr(j.spring)}, {_jstr(st.name)}, new String[][] {{{rows}}});")
         java += [
             f"        return new JobBuilder({_jstr(j.spring)}, jobRepository)",
             "                .listener(steps.abends())",
@@ -752,6 +768,8 @@ class BatchForge:
 
     def _step_todo(self, st: Step) -> str | None:
         p = st.program or "?"
+        if st.job_refused:
+            return f"TODO: {st.jcl} is in a job whose step flow is refused: {st.job_refused} -- not run"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
         if st.runner and st.refused:
@@ -796,7 +814,12 @@ class BatchForge:
 
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
-        head = f"{_jstr(st.name)}, {_jstr(st.jcl)}, {_jstr(j.cond)}, {_jstr(st.cond)}, {_jstr(st.if_cond)}"
+        # the second argument keys the step's RC and abend: the unique name, so a repeated stepname overwrites none
+        head = f"{_jstr(st.name)}, {_jstr(st.name)}, {_jstr(j.cond)}, {_jstr(st.cond)}, {_jstr(st.if_cond)}"
+        if st.job_refused:  # no COND / IF is evaluated: the step fails by name and never runs its program
+            todo = self._step_todo(st) or ""
+            return (f"steps.utility({_jstr(st.name)}, {_jstr(st.name)}, null, null, null, {_jstr(st.program)}, "
+                    f"{_jstr(todo.split(': ', 1)[-1])})")  # fmt: skip
         if st.runner and st.refused:
             todo = self._step_todo(st) or ""
             return f"steps.utility({head}, {_jstr(st.program)}, {_jstr(todo.split(': ', 1)[-1])})"
@@ -1465,10 +1488,10 @@ public final class JclConditions {
     static boolean compare(int left, String op, int right) {
         return switch (op) {
             case "GT", ">" -> left > right;
-            case "GE", ">=" -> left >= right;
+            case "GE", ">=", "NL" -> left >= right;  // NL: not less than
             case "EQ", "=" -> left == right;
             case "LT", "<" -> left < right;
-            case "LE", "<=" -> left <= right;
+            case "LE", "<=", "NG" -> left <= right;  // NG: not greater than
             case "NE", "\\u00ac=", "^=" -> left != right;
             default -> throw new IllegalArgumentException("unknown operator " + op);
         };

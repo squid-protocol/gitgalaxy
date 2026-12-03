@@ -371,8 +371,14 @@ CALLS_OUT_DART = re.compile(
 #   - opens a statement as a command with an argument (`puts x`, `raise Foo`,
 #     `command! ""`): a lowercase non-keyword, blanks, then an argument start,
 #     and not a modifier (`value if cond`) -- no `?` suffix there, so a ternary
-#     `ready ? a : b` is not a call.
-# A bare word with no dot, paren or argument (`foo`) is never matched: without
+#     `ready ? a : b` is not a call;
+#   - #3641 (CALL-RB-045 / 060): is a bare name given only a block (`run do`,
+#     `wrap { }`), which a local variable cannot take. Statement position only:
+#     before `{` that is a line start or `; { = ( | &` (so `-> x {`, `%w{`,
+#     `\u{` and `of {` are out, as are the macros `{%` / `{{`); before `do` a
+#     line start, `;`, `{` or an assignment `=` (so `while x do` is out). `loop`
+#     and `previous_def` are not counted this way.
+# A bare word with no dot, paren, argument or block (`foo`) is never matched: without
 # a symbol table Ruby cannot tell a local variable from a call (issue #3377).
 # #3814: every name class is UAX #31 (a receiver `பெயர்.save` ends in a virama, not `\w`); the
 # cheap `(?<=\.)` runs first so the wide class is only tried after a dot.
@@ -382,6 +388,9 @@ _RUBY_KEYWORD = (
     r"(?![" + ID_CONTINUE + r"?!])"
 )
 _RUBY_CALLEE = rf"[{ID_START}][{ID_CONTINUE}]*(?:[?!](?![=~:]))?"
+# #3641: words that take a block but are not a call to a method of the project (Kernel#loop,
+# and Crystal's `previous_def`, a `super`).
+_RUBY_NOT_A_BLOCK_CALL = r"(?!(?:loop|previous_def)(?![" + ID_CONTINUE + r"?!]))"
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE
@@ -400,7 +409,24 @@ CALLS_OUT_RUBY = re.compile(
     + ID_CONTINUE
     + r"]*[?!](?![=~:]))"
     r"|^[ \t]*(?!" + _RUBY_KEYWORD + r")(?=[a-z_][" + ID_CONTINUE + r"]*!?[ \t]+"
-    r"(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[" + ID_CONTINUE + r":\"'@$\[%]))"
+    r"(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[" + ID_CONTINUE + r":\"'@$\[%])"
+    # #3641: a bare name given only a block
+    r"|(?:^|(?<=[;{=(|&]))[ \t]*(?!"
+    + _RUBY_KEYWORD
+    + r")"
+    + _RUBY_NOT_A_BLOCK_CALL
+    + r"(?=[a-z_]["
+    + ID_CONTINUE
+    + r"]*[ \t]*\{(?![%{]))"
+    r"|(?:^|(?<=[;{])|(?<=(?<![=<>!~])=))[ \t]*(?!"
+    + _RUBY_KEYWORD
+    + r")"
+    + _RUBY_NOT_A_BLOCK_CALL
+    + r"(?=[a-z_]["
+    + ID_CONTINUE
+    + r"]*[ \t]+do(?!["
+    + ID_CONTINUE
+    + r"?!:])))"
     r"(" + _RUBY_CALLEE + r")",
     re.M,
 )

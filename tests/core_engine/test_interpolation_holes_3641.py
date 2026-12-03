@@ -126,6 +126,10 @@ def test_line_count_is_kept(lang):
     assert expose(UNITS[lang], lang).count("\n") == UNITS[lang].count("\n")
 
 
+def test_a_backslash_newline_inside_a_string_keeps_its_line():
+    assert expose('x = "a \\\n#{f()}"\ny\n', "ruby") == 'x = ""\n+(f())\ny\n'
+
+
 def test_deep_nesting_is_bounded():
     assert expose('"${' * 5000, "kotlin") == '"${' * 5000
 

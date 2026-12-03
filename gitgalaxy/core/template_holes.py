@@ -359,6 +359,7 @@ def _literal(text: str, i: int, lang: str, holes: list[str], nesting: int = 0) -
             continue
         ch = text[j]
         if ch == "\\" and escapes:
+            newlines += text.startswith("\n", j + 1)  # a line continuation still counts as a line
             j += 2
             continue
         if text.startswith(quote, j):

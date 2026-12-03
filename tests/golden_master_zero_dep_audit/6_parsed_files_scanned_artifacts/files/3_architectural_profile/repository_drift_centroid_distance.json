@@ -1602,18 +1602,18 @@
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": 6.471,
-      "embedded_python/meow_turtle/app.py": 9.425,
+      "embedded_python/meow_turtle/app.py": 9.426,
       "embedded_python/meow_turtle/bldc_driver.py": 7.824,
-      "embedded_python/meow_turtle/boot.py": 9.49,
+      "embedded_python/meow_turtle/boot.py": 9.493,
       "embedded_python/meow_turtle/diagnostics.py": 6.979,
       "embedded_python/meow_turtle/logging.py": 6.786,
-      "embedded_python/meow_turtle/meowprotocol.py": 7.149,
+      "embedded_python/meow_turtle/meowprotocol.py": 7.151,
       "embedded_python/meow_turtle/mpu6050.py": 7.35,
       "embedded_python/meow_turtle/ota.py": 8.375,
       "embedded_python/meow_turtle/pio_programs.py": 6.563,
-      "embedded_python/meow_turtle/sensors.py": 7.604,
+      "embedded_python/meow_turtle/sensors.py": 7.605,
       "embedded_python/meow_turtle/tester.py": 9.078,
-      "embedded_python/meow_turtle/tsl2591.py": 6.983,
+      "embedded_python/meow_turtle/tsl2591.py": 6.984,
       "embedded_python/meow_turtle/vibration_driver.py": 9.176
     },
     "erlang": {
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 7.019
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 7.345,
+      "python/django_db_tests/test_iterator.py": 7.351,
       "python/django_db_tests/test_utils.py": 7.226
     },
     "python/fastapi": {
@@ -3852,23 +3852,23 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 7.222,
+      "python/numpy/_linalg.py": 7.227,
       "python/numpy/cfuncs.py": 9.724,
-      "python/numpy/core.py": 8.014,
+      "python/numpy/core.py": 8.015,
       "python/numpy/crackfortran.py": 9.59,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 11.436,
       "python/numpy/genapi.py": 6.296,
-      "python/numpy/generate_numpy_api.py": 7.339,
+      "python/numpy/generate_numpy_api.py": 7.34,
       "python/numpy/generate_ufunc_api.py": 6.516,
       "python/numpy/generate_umath.py": 6.803,
       "python/numpy/generate_umath_doc.py": 5.783,
       "python/numpy/lapack_litemodule.c": 7.031,
-      "python/numpy/numpy_api.py": 5.386,
-      "python/numpy/symbolic.py": 6.001,
-      "python/numpy/testutils.py": 6.391,
+      "python/numpy/numpy_api.py": 5.387,
+      "python/numpy/symbolic.py": 6.004,
+      "python/numpy/testutils.py": 6.392,
       "python/numpy/ufunc_docstrings.py": 6.588,
-      "python/numpy/verify_c_api_version.py": 7.079
+      "python/numpy/verify_c_api_version.py": 7.082
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 5.073
@@ -3879,7 +3879,7 @@
     },
     "python/scikit-learn_examples": {
       "python/scikit-learn_examples/COPYING": 0.0,
-      "python/scikit-learn_examples/linear_model_plot_nnls.py": 4.025,
+      "python/scikit-learn_examples/linear_model_plot_nnls.py": 4.061,
       "python/scikit-learn_examples/svm_plot_custom_kernel.py": 5.919
     },
     "python/tensorflow_ml_ops": {
@@ -3892,21 +3892,21 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 0.0,
-      "python/thealgorithms_machine_learning/logistic_regression.py": 5.738,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.723
+      "python/thealgorithms_machine_learning/logistic_regression.py": 5.746,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.73
     },
     "python/twisted": {
-      "python/twisted/defer.py": 6.418,
-      "python/twisted/http.py": 6.371,
-      "python/twisted/reflect.py": 7.181,
-      "python/twisted/transport.py": 6.263
+      "python/twisted/defer.py": 6.419,
+      "python/twisted/http.py": 6.372,
+      "python/twisted/reflect.py": 7.182,
+      "python/twisted/transport.py": 6.266
     },
     "python/wtfpython": {
-      "python/wtfpython/2_tricky_strings.py": 4.638,
+      "python/wtfpython/2_tricky_strings.py": 4.653,
       "python/wtfpython/README.md": 0.0,
       "python/wtfpython/insert_ids.py": 7.352,
       "python/wtfpython/mixed_tabs_and_spaces.py": 6.071,
-      "python/wtfpython/notebook_generator.py": 11.153,
+      "python/wtfpython/notebook_generator.py": 11.155,
       "python/wtfpython/noxfile.py": 5.435
     },
     "r": {

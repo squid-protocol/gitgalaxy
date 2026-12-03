@@ -53,7 +53,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 | Key | What it captures for Python |
 |---|---|
 | `safety` | `try except except* finally assert faulthandler.enable() signal.alarm(n) setitimer(ITIMER_REAL) isinstance issubclass hasattr getattr dataclass BaseModel Field TypeGuard override` |
-| `safety_bypasses` | Bare `pass`, bare/untyped `except:`/`except Exception`, wildcard `from x import *`, `# type: ignore`, `Any` annotations and `cast(...)` calls (a local named `cast`/`Any` is not a hit), empty `[]`/`{}` literal init |
+| `safety_bypasses` | Bare `pass`, bare/untyped `except:`/`except Exception`, wildcard `from x import *`, lint and type-checker pragma comments (`# type: ignore`, `# noqa`, `# pylint: disable`, `# pyright: ignore`, `# nosec` and kin; one per comment, file-level, #9607), `Any` annotations and `cast(...)` calls (a local named `cast`/`Any` is not a hit), empty `[]`/`{}` literal init |
 | `high_risk_execution` | `eval exec subprocess.call/Popen/run os.system pickle.loads yaml.unsafe_load shell=True` |
 | `io` | `open requests httpx aiohttp boto3 os. sys. pathlib socket sqlalchemy psycopg2 asyncpg` |
 | `api` | Top-level `def`/`class` without a leading underscore, `__all__ =`, FastAPI/Flask-style `@app.get/post/put/delete` route decorators (implicit-public-by-default, per Rule 1 of the engine's generation rules) |

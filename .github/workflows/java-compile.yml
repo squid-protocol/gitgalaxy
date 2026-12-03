@@ -124,6 +124,7 @@ jobs:
       GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
       GITGALAXY_MAINFRAME_CORPORA: ${{ github.workspace }}/.mainframe_corpora
       PYTHONUTF8: "1"
+      GRADLE_VERSION: "8.10.2"  # the one pin: installed by Setup Gradle, checked before the builds
     steps:
       - name: Checkout GitGalaxy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -233,10 +234,23 @@ jobs:
 
       - name: Setup Gradle
         if: steps.same.outputs.identical != 'true'
+        timeout-minutes: 8  # #10056: it hung for 19 minutes (normally seconds)
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          gradle-version: "8.10.2"
+          gradle-version: ${{ env.GRADLE_VERSION }}
           cache-disabled: true  # #4968: its own key ends in the run's sha (64 gradle-home-v2 entries); keyed on hashes below
+
+      # #10056: Setup Gradle can report success without installing anything, and the builds then run on whatever Gradle
+      # the runner image ships. Say so here instead of failing later as if the generated Java did not compile.
+      - name: Check Gradle is the pinned release
+        id: gradle
+        if: steps.same.outputs.identical != 'true'
+        run: |
+          got="$(gradle --version | sed -n 's/^Gradle //p')"
+          if [ "$got" != "$GRADLE_VERSION" ]; then
+            echo "::error::runner setup fault, not a compile failure: Gradle '$got' is on PATH, not the pinned $GRADLE_VERSION. Rerun the job."
+            exit 1
+          fi
 
       # #4968: the dependency caches are keyed on the files that decide what the builds download, and restore-only on a
       # PR ref (one copy per PR otherwise); main saves them.
@@ -273,8 +287,8 @@ jobs:
             "${ONLY[@]}"
 
       - name: Generate and compile (engine scan, verified skeleton)
-        # report both paths even when the first fails; skipped when the Java is unchanged
-        if: ${{ !cancelled() && steps.same.outputs.identical != 'true' }}
+        # report both paths even when the first fails; skipped when the Java is unchanged or Gradle is not the pinned one
+        if: ${{ !cancelled() && steps.same.outputs.identical != 'true' && steps.gradle.outcome == 'success' }}
         env:
           CORPUS: ${{ matrix.corpus }}
           CONFIGS: ${{ matrix.configs }}

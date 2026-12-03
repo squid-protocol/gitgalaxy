@@ -68150,7 +68150,7 @@
           "body"
         ],
         "basic_auth@262": [
-          "strict_encode",
+          "before_request",
           "headers"
         ],
         "before_request@397": [
@@ -68299,8 +68299,7 @@
           "new"
         ],
         "raise_invalid_host@172": [
-          "new",
-          "inspect"
+          "new"
         ],
         "read_timeout=@283": [
           "read_timeout",
@@ -68399,8 +68398,7 @@
           "new",
           "IO?",
           "description",
-          "mandatory_body?",
-          "code"
+          "mandatory_body?"
         ],
         "keep_alive?@48": [
           "keep_alive?"
@@ -68506,8 +68504,7 @@
         ],
         "quote_string@448": [
           "each_char",
-          "new",
-          "inspect"
+          "new"
         ],
         "quote_string@473": [
           "build"
@@ -68568,8 +68565,7 @@
           "empty?",
           "to_slice",
           "any?",
-          "new",
-          "inspect"
+          "new"
         ],
         "validate_token@548": [
           "valid_token?",
@@ -68787,9 +68783,7 @@
           "build"
         ],
         "to_set_cookie_header@147": [
-          "to_cookie_header",
-          "format_time",
-          "to_i"
+          "to_cookie_header"
         ],
         "valid?@213": [
           "valid_secure_prefix?",
@@ -68842,6 +68836,7 @@
         "add_request_headers@181": [
           "empty?",
           "delete",
+          "sum",
           "name",
           "bytesize",
           "value",
@@ -68850,6 +68845,7 @@
         ],
         "add_response_headers@198": [
           "delete",
+          "each",
           "add",
           "to_set_cookie_header"
         ],
@@ -69085,8 +69081,7 @@
         ],
         "check_invalid_header_content@450": [
           "invalid_value_char",
-          "new",
-          "inspect"
+          "new"
         ],
         "check_invalid_header_name@446": [
           "validate_token"
@@ -69438,7 +69433,8 @@
       },
       "crystal/crystal_stdlib_http/server.cr": {
         "addresses@420": [
-          "Array"
+          "Array",
+          "each_address"
         ],
         "bind@380": [
           "parse"
@@ -69543,6 +69539,7 @@
           "Channel",
           "new",
           "each",
+          "spawn",
           "accept?",
           "handle_exception",
           "dispatch",
@@ -69622,9 +69619,7 @@
           "env",
           "addresses",
           "join",
-          "scheme",
-          "info",
-          "app_name"
+          "info"
         ],
         "run@16": [
           "Int32?"
@@ -69659,13 +69654,10 @@
           "config",
           "running",
           "info",
-          "app_name",
           "shutdown_message",
           "stop"
         ],
         "stop@94": [
-          "config",
-          "app_name",
           "running",
           "server",
           "close",
@@ -69713,10 +69705,7 @@
         "parse_port@56": [
           "to_i?",
           "includes?",
-          "abort",
-          "inspect",
-          "begin",
-          "end"
+          "abort"
         ]
       },
       "crystal/kemal_framework/kemal_config.cr": {
@@ -69862,8 +69851,6 @@
           "puts",
           "to_s",
           "negative?",
-          "total_milliseconds",
-          "to_u64",
           "each_sse_line"
         ],
         "serve@20": [
@@ -78109,7 +78096,6 @@
           "withContextMessages",
           "MapEntry",
           "DiagnosticMessageImpl",
-          "toString",
           "atSourceSpan"
         ],
         "incompatibleLintFiles@289": [
@@ -78119,7 +78105,6 @@
           "withContextMessages",
           "MapEntry",
           "DiagnosticMessageImpl",
-          "toString",
           "atSourceSpan"
         ],
         "incompatibleLintIncluded@321": [
@@ -78129,7 +78114,6 @@
           "withContextMessages",
           "MapEntry",
           "DiagnosticMessageImpl",
-          "toString",
           "atSourceSpan"
         ],
         "invalidOverride@356": [
@@ -79950,7 +79934,6 @@
           "where",
           "contains",
           "ErrorHint",
-          "debugGetCreatorChain",
           "_reportException"
         ],
         "_debugCheckForCycles@4604": [],
@@ -79968,9 +79951,7 @@
           "_findAncestorRenderObjectElement",
           "fromParts",
           "ErrorSummary",
-          "toStringShort",
           "ErrorDescription",
-          "debugGetCreatorChain",
           "ErrorHint"
         ],
         "_debugCheckOwnerBuildTargetExists@5196": [
@@ -80035,7 +80016,6 @@
           "fromParts"
         ],
         "_defaultErrorWidgetBuilder@5667": [
-          "_stringify",
           "withDetails"
         ],
         "_dirtyElementIndexAfter@2846": [
@@ -80209,9 +80189,7 @@
           "FlutterErrorDetails",
           "fromParts",
           "ErrorSummary",
-          "toStringShort",
           "ErrorDescription",
-          "debugGetCreatorChain",
           "ErrorHint",
           "insertRenderObjectChild",
           "_findAncestorParentDataElements",
@@ -80477,7 +80455,6 @@
           "fromParts",
           "ErrorSummary",
           "ErrorDescription",
-          "join",
           "clear",
           "_reportException",
           "finishSync"
@@ -80716,7 +80693,6 @@
         ],
         "scheduleBuildFor@2936": [
           "debugPrintStack",
-          "contains",
           "fromParts",
           "ErrorSummary",
           "describeElement",
@@ -80760,19 +80736,12 @@
           "toJsonMap",
           "toString"
         ],
-        "toString@107": [
-          "describeIdentity",
-          "objectRuntimeType"
-        ],
-        "toString@212": [
-          "shortHash",
-          "describeIdentity"
-        ],
+        "toString@107": [],
+        "toString@212": [],
         "toString@263": [
           "objectRuntimeType",
           "endsWith",
-          "substring",
-          "describeIdentity"
+          "substring"
         ],
         "toString@7381": [
           "debugGetCreatorChain"
@@ -80781,8 +80750,7 @@
           "objectRuntimeType"
         ],
         "toStringShort@5256": [
-          "toStringShort",
-          "describeIdentity"
+          "toStringShort"
         ],
         "unmount@4850": [
           "debugMaybeDispatchDisposed",
@@ -81840,12 +81808,8 @@
           "toString"
         ],
         "toString@6446": [],
-        "toString@662": [
-          "objectRuntimeType"
-        ],
-        "toString@750": [
-          "objectRuntimeType"
-        ],
+        "toString@662": [],
+        "toString@750": [],
         "update@6101": [
           "toSet",
           "_finalizeEntry",
@@ -82121,7 +82085,6 @@
           "describeForError"
         ],
         "_scheduleSystemFontsUpdate@4691": [
-          "objectRuntimeType",
           "scheduleFrameCallback",
           "systemFontsDidChange"
         ],
@@ -82813,9 +82776,7 @@
           "toStringShort"
         ],
         "toString@63": [],
-        "toString@850": [
-          "objectRuntimeType"
-        ],
+        "toString@850": [],
         "toStringDeep@4017": [
           "toStringDeep",
           "_withDebugActiveLayoutCleared"
@@ -83128,8 +83089,7 @@
         "_traversalTransform@2827": [],
         "_tristateFromBoolOrNull@7067": [],
         "_unimplemented@204": [
-          "FlutterError",
-          "getSemanticsData"
+          "FlutterError"
         ],
         "_updateChildMergeFlagRecursively@3177": [
           "_updateChildrenMergeFlags"
@@ -83283,7 +83243,6 @@
           "getAsTranslation",
           "shift",
           "getAsScale",
-          "toStringAsFixed",
           "isIdentity",
           "split",
           "take",
@@ -83291,7 +83250,6 @@
           "substring",
           "join",
           "IterableProperty",
-          "_debugIsActionBlocked",
           "toList",
           "sort",
           "toStrings",
@@ -83823,13 +83781,9 @@
         "toString@5130": [
           "describeIdentity"
         ],
-        "toString@608": [
-          "objectRuntimeType"
-        ],
+        "toString@608": [],
         "toString@764": [],
-        "toString@874": [
-          "objectRuntimeType"
-        ],
+        "toString@874": [],
         "toStringDeep@4449": [
           "toStringDeep",
           "toDiagnosticsNode"
@@ -83840,9 +83794,7 @@
         "toStringShort@2740": [
           "objectRuntimeType"
         ],
-        "toStringShort@4305": [
-          "objectRuntimeType"
-        ],
+        "toStringShort@4305": [],
         "tooltip@3492": [],
         "tooltip@6113": [],
         "tooltip@6115": [],
@@ -84112,10 +84064,7 @@
           "_"
         ],
         "scaffoldBackgroundColor@3006": [],
-        "toStringShort@3366": [
-          "toStringShort",
-          "debugFormatDouble"
-        ],
+        "toStringShort@3366": [],
         "type@136": [],
         "type@92": []
       }
@@ -98958,7 +98907,6 @@
           "substring",
           "length",
           "warn",
-          "getUserIDs",
           "PGPSecretKeyRingCollection",
           "BcKeyFingerprintCalculator",
           "getSecretKey",
@@ -100497,10 +100445,10 @@
           "ApiChange",
           "describe",
           "accept",
-          "getHumanExplanation",
           "shouldAcceptForUpgradedProperty",
           "AcceptedApiChange",
           "error",
+          "getHumanExplanation",
           "stripIndent"
         ],
         "getCurrentVersion@212": [
@@ -100852,7 +100800,6 @@
         ],
         "transform@13": [
           "dir",
-          "get",
           "println",
           "getFileChanges",
           "File",
@@ -100902,9 +100849,7 @@
       },
       "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": {
         "apply@30": [
-          "println",
-          "getClass",
-          "getSimpleName"
+          "println"
         ]
       }
     },
@@ -101031,8 +100976,7 @@
           "touch",
           "outputContains",
           "only",
-          "deleteDir",
-          "withPlatformPath"
+          "deleteDir"
         ],
         "\"invalidates cache upon change to presence of valid buildSrc in #parentBuild build by creating #buildSrcNewFile\"@177": [
           "newBuildOperationsFixture",
@@ -101402,11 +101346,7 @@
           "name",
           "toLowerCase"
         ],
-        "toString@289": [
-          "name",
-          "toLowerCase",
-          "replace"
-        ],
+        "toString@289": [],
         "toString@299": [
           "name",
           "toLowerCase",
@@ -101666,7 +101606,6 @@
           "pwd"
         ],
         "recordIssues@155": [
-          "capitalize",
           "java",
           "excludeFile",
           "javaDoc",
@@ -101676,7 +101615,6 @@
           "styleLint"
         ],
         "stage@141": [
-          "capitalize",
           "split",
           "discoverGitReferenceBuild",
           "recordCoverage",
@@ -101691,11 +101629,9 @@
           "nonresumable"
         ],
         "stage@82": [
-          "capitalize",
           "checkoutSCM"
         ],
         "stage@89": [
-          "capitalize",
           "timeout",
           "contains",
           "withCredentials",
@@ -102633,7 +102569,6 @@
       },
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": {
         "asArguments@39": [
-          "get",
           "toString"
         ],
         "getName@27": []
@@ -102810,17 +102745,13 @@
         "compile@104": [
           "doCompile"
         ],
-        "compileFeatureBody@121": [
-          "trim"
-        ],
+        "compileFeatureBody@121": [],
         "compileSpecBody@115": [
-          "compileWithImports",
-          "trim"
+          "compileWithImports"
         ],
         "compileWithImports@108": [
           "addPackageImport",
-          "doCompile",
-          "trim"
+          "doCompile"
         ],
         "doCompile@171": [
           "clearCache",
@@ -102845,19 +102776,16 @@
         ],
         "transpileFeatureBody@146": [
           "of",
-          "transpileSpecBody",
-          "trim"
+          "transpileSpecBody"
         ],
         "transpileSpecBody@137": [
           "of",
-          "transpileWithImports",
-          "trim"
+          "transpileWithImports"
         ],
         "transpileWithImports@127": [
           "of",
           "addPackageImport",
-          "doTranspile",
-          "trim"
+          "doTranspile"
         ]
       },
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": {
@@ -173802,9 +173730,7 @@
           "java_home",
           "to_s"
         ],
-        "overridable_java_home_env@80": [
-          "java_home_shell"
-        ]
+        "overridable_java_home_env@80": []
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
         "audit_formula@14": [
@@ -173980,8 +173906,6 @@
           "to_s",
           "_find_action_name",
           "new",
-          "class",
-          "name",
           "process_action"
         ],
         "process_action@223": [
@@ -174215,7 +174139,6 @@
           "dry_run?",
           "any?",
           "puts",
-          "join",
           "exit"
         ],
         "generate_epub@74": [
@@ -174235,7 +174158,6 @@
           "render",
           "warn_about_broken_links",
           "any?",
-          "join",
           "open",
           "write",
           "dry_run?"
@@ -174337,6 +174259,7 @@
       },
       "ruby/rails/metal.rb": {
         "action@315": [
+          "lambda",
           "new",
           "make_response!",
           "dispatch",
@@ -174435,8 +174358,12 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
-        "authenticate@24": [],
-        "authenticate_long_credentials@38": [],
+        "authenticate@24": [
+          "authenticate_or_request_with_http_token"
+        ],
+        "authenticate_long_credentials@38": [
+          "authenticate_or_request_with_http_token"
+        ],
         "authenticate_with_request@30": [
           "request_http_token_authentication"
         ],
@@ -174545,12 +174472,10 @@
           "enable_logging",
           "empty?",
           "class",
-          "directory",
           "map",
           "encode_extension"
         ],
         "validate_extension@230": [
-          "inspect",
           "file?",
           "extname"
         ]
@@ -174597,9 +174522,7 @@
           "join",
           "to_s"
         ],
-        "self@123": [
-          "inspect"
-        ]
+        "self@123": []
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": {
         "add_credential@37": [
@@ -174653,7 +174576,6 @@
           "include?",
           "logger",
           "debug",
-          "inspect",
           "request"
         ],
         "close@48": [],
@@ -174670,7 +174592,6 @@
           "logger",
           "debug",
           "include?",
-          "inspect",
           "empty?",
           "new",
           "parse"
@@ -174681,9 +174602,7 @@
           "include?",
           "dup",
           "force_encoding",
-          "encode",
-          "message",
-          "inspect"
+          "encode"
         ],
         "ensure_utf8_encoding@96": [
           "encode_string_to_utf8",
@@ -174693,9 +174612,7 @@
         "quit_errors@44": [],
         "request@92": [],
         "server_url@86": [],
-        "user_agent@37": [
-          "os"
-        ]
+        "user_agent@37": []
       }
     },
     "rust/bevy": {
@@ -187718,7 +187635,6 @@
         ],
         "handle@153": [
           "handleError",
-          "requestDesc",
           "trace",
           "isApiEnabled",
           "IllegalStateException",
@@ -188156,8 +188072,7 @@
         ],
         "handleError@154": [
           "handleError",
-          "error",
-          "requestDesc"
+          "error"
         ],
         "handleExpireTokenRequest@2291": [
           "allowTokenRequests",
@@ -188658,7 +188573,6 @@
           "StreamsGroupHeartbeatResponseData",
           "setErrorCode",
           "setErrorMessage",
-          "mkString",
           "StreamsGroupHeartbeatResponse",
           "filterNot",
           "filterByAuthorized",
@@ -188675,6 +188589,7 @@
           "get",
           "setStatusDetail",
           "statusDetail",
+          "mkString",
           "add",
           "Status",
           "setStatusCode",
@@ -189185,8 +189100,7 @@
           "logsInDir",
           "checkpointRecoveryOffsetsInDir",
           "checkpointLogStartOffsetsInDir",
-          "KafkaStorageException",
-          "mkString"
+          "KafkaStorageException"
         ],
         "asyncDelete@1348": [
           "getLog",
@@ -189254,7 +189168,6 @@
           "flushDir",
           "add",
           "KafkaException",
-          "mkString",
           "maybeAddOfflineLogDir",
           "fatal",
           "halt"
@@ -189332,7 +189245,6 @@
         "getOrCreateLog@1028": [
           "getLog",
           "KafkaStorageException",
-          "mkString",
           "filterNot",
           "Seq",
           "containsKey",
@@ -189348,6 +189260,7 @@
           "createLogDirectory",
           "getOrElse",
           "Failure",
+          "mkString",
           "fetchLogConfig",
           "create",
           "ConcurrentHashMap",
@@ -189366,7 +189279,6 @@
           "remove",
           "File",
           "fatal",
-          "mkString",
           "halt",
           "removeOfflineLogs",
           "filter",
@@ -189439,7 +189351,6 @@
           "Some",
           "loadLog",
           "decNumRemainingLogs",
-          "localLogStartOffset",
           "map",
           "addLogRecoveryMetrics",
           "foreach",
@@ -189776,7 +189687,6 @@
         "followerReplicaOrThrow@1336": [
           "getReplica",
           "debug",
-          "mkString",
           "exception"
         ],
         "futureLocalLogOrException@408": [
@@ -189826,7 +189736,6 @@
           "markFailed",
           "CommittedPartitionState",
           "info",
-          "mkString",
           "markIsrExpand",
           "markIsrShrink",
           "exists",
@@ -189929,7 +189838,6 @@
           "info",
           "updateAssignmentAndIsr",
           "createLogInAssignedDirectoryId",
-          "mkString",
           "assignEpochStartOffset",
           "resetReplicaState",
           "contains",
@@ -190640,7 +190548,6 @@
           "removeFutureLocalReplica",
           "markPartitionOffline",
           "maybeRemoveTopicMetrics",
-          "mkString",
           "File",
           "fatal",
           "halt",
@@ -191336,7 +191243,6 @@
           "isApiEnabled",
           "isApiVersionSupported",
           "InvalidRequestException",
-          "apiKey",
           "UnsupportedVersionException"
         ],
         "poll@991": [
@@ -191429,7 +191335,6 @@
         "reconfigure@319": [
           "info",
           "updateMaxConnectionsPerIp",
-          "mkString",
           "updateMaxConnectionsPerIpOverride",
           "intValue",
           "updateBrokerMaxConnections",
@@ -198610,7 +198515,6 @@
         ],
         "install_formula!@547": [
           "dup",
-          "join",
           "present?",
           "puts",
           "brew",
@@ -198640,7 +198544,6 @@
           "keg_only?",
           "present?",
           "capitalize",
-          "join",
           "puts",
           "brew"
         ],
@@ -198745,7 +198648,6 @@
         ],
         "upgradable_formulae@94": [],
         "upgrade_formula!@563": [
-          "join",
           "present?",
           "puts",
           "brew"
@@ -198798,7 +198700,6 @@
           "tap_git_head",
           "tap",
           "full_name",
-          "basename",
           "enqueue",
           "symlink_location",
           "exist?",
@@ -198897,7 +198798,6 @@
           "let",
           "one?",
           "fetch",
-          "safe_filename",
           "nilable",
           "must"
         ],
@@ -198956,7 +198856,8 @@
         ],
         "clone_repo@290": [],
         "clone_repo@962": [
-          "fetch_repo"
+          "fetch_repo",
+          "externals"
         ],
         "combined_mirrors@773": [
           "must",
@@ -199030,8 +198931,7 @@
           "nil?",
           "detect_from_url",
           "is_a?",
-          "detect_from_symbol",
-          "inspect"
+          "detect_from_symbol"
         ],
         "detect_from_symbol@1691": [],
         "detect_from_url@1653": [],
@@ -199089,7 +198989,6 @@
           "shift",
           "artifact_domain",
           "sub",
-          "chomp",
           "artifact_domain_no_fallback?",
           "ohai",
           "exist?",
@@ -199099,7 +198998,6 @@
           "start_with?",
           "is_a?",
           "mtime",
-          "iso8601",
           "nonzero?",
           "size",
           "puts",
@@ -199112,7 +199010,6 @@
           "to_s",
           "create_symlink_to_cached_download",
           "empty?",
-          "url",
           "unlock"
         ],
         "fetch@72": [],
@@ -199347,6 +199244,7 @@
           "map",
           "curl_response_follow_redirections",
           "new",
+          "lambda",
           "parse",
           "sub",
           "parameters",
@@ -199565,7 +199463,6 @@
         "source_download@46": [
           "default_download_queue",
           "ruby_source_path",
-          "name",
           "tap_git_head",
           "tap",
           "full_name",
@@ -204764,23 +204661,15 @@
       },
       "swift/alamofire/Response.swift": {
         "description@398": [
-          "description",
-          "indentingNewlines"
+          "description"
         ],
-        "description@410": [
-          "description",
-          "indentingNewlines"
-        ],
+        "description@410": [],
         "description@418": [
-          "sorted",
           "indentingNewlines"
         ],
         "description@428": [
           "compactMap",
-          "contains",
-          "String",
-          "trimmingCharacters",
-          "indentingNewlines"
+          "contains"
         ],
         "indentingNewlines@449": [
           "String",
@@ -204931,8 +204820,7 @@
           "performDownloadRequest",
           "performDataStreamRequest",
           "performWebSocketRequest",
-          "fatalError",
-          "type"
+          "fatalError"
         ],
         "performDataRequest@1186": [
           "dispatchPrecondition",
@@ -205139,15 +205027,9 @@
         "init@32": [
           "stableID"
         ],
-        "stableID@239": [
-          "ObjectIdentifier"
-        ],
-        "stableID@252": [
-          "ObjectIdentifier"
-        ],
-        "stableID@257": [
-          "ObjectIdentifier"
-        ],
+        "stableID@239": [],
+        "stableID@252": [],
+        "stableID@257": [],
         "tabIndex@112": [
           "firstIndex",
           "map"
@@ -205209,21 +205091,15 @@
         "valueCompletion@330": [
           "map",
           "shellEscapeForSingleQuotedString",
-          "joined",
-          "commonCustomCompletionCall"
+          "joined"
         ]
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": {
         "argumentActionAndSetupScript@187": [
-          "map",
           "shellEscapeForSingleQuotedString",
-          "joined",
-          "variableName",
-          "commonCustomCompletionCall"
+          "variableName"
         ],
-        "variableName@233": [
-          "shellEscapeForVariableName"
-        ],
+        "variableName@233": [],
         "zshEscapeForSingleQuotedDescribeCompletion@276": [
           "replacing",
           "shellEscapeForSingleQuotedString"

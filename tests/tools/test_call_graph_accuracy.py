@@ -534,7 +534,8 @@ def test_split_labels_a_fortran_call_past_the_units_own_end(monkeypatch):
 
 def test_split_labels_ada_statement_calls_apart_from_expressions():
     elsewhere = "fn:engine-attributes-to-another-function"
-    statement, expression = _fake(type="procedure_call_statement"), _fake(type="function_call")
+    node = {"text": b"", "parent": None, "start_byte": 0}
+    statement, expression = _fake(type="procedure_call_statement", **node), _fake(type="function_call", **node)
     assert _split("ada", elsewhere, calls=[statement]) == "fn:engine-attributes-statement-call"
     assert _split("ada", elsewhere, calls=[expression]) == elsewhere
     assert _split("shell", elsewhere, calls=[statement]) == elsewhere
@@ -703,3 +704,74 @@ def test_the_cause_reader_applies_the_scheme_split_and_only_to_scheme():
     fns = {n: node for n, _, _, node in cga.ts_functions(src, "scheme", audit)}
     assert cga._cause("fn", "x", fns["run"], "scheme", audit, False)[0] == "fn:binding-formals-read-as-call"
     assert _labels("python", "def run(a):\n    return a\n", "fn", "x") == "fn:?"
+
+
+def _label(lang: str, kind: str, callee: str, src: str, elsewhere: bool = False) -> str:
+    """The label `callee` gets in the unit `Run` of `src`, from a real parse."""
+    fns = {n: node for n, _, _, node in cga.ts_functions(src.encode(), lang, audit)}
+    return cga._cause(kind, callee, fns["Run"], lang, audit, elsewhere)[0]
+
+
+@pytest.mark.parametrize(
+    "callee, body, label",
+    [
+        ("StreamWriter", "$w = New-Object System.IO.StreamWriter($p)", "fp:new-object-constructor"),
+        ("Foo", "New-Object -TypeName Foo ($p)", "fp:new-object-constructor"),
+        ("Common", "$p = Common\\Get-Thing -Uri $u", "fp:module-qualifier"),
+        ("config-file", "[string]${config-file}", "fp:braced-variable-name"),
+        ("env", "$a = \"${env:HOME}/b\"\n  $env:CI = 'true'", "fp:braced-variable-name"),
+        ("out", "${out} = 1", "fp:braced-variable-name"),
+        ("Scans", "<#\n  .SYNOPSIS\n  Scans the items\n  #>\n  Real-One", "fp:comment-word"),
+        ("Fetches", "# Fetches the thing\n  Real-One", "fp:comment-word"),
+        # Negatives: the name is also a command, or the source says nothing about it.
+        ("out", "${out} = 1\n  out -x", "fp:outside-ts-function"),
+        ("Fetches", "# Fetches the thing\n  Write-Host 'Fetches'", "fp:outside-ts-function"),
+        ("Common", "$p = .\\Common\\Get-Thing.ps1", "fp:outside-ts-function"),
+        ("tDone", 'Write-Host "`tDone"', "fp:outside-ts-function"),
+    ],
+)
+def test_split_labels_powershell_names_that_have_no_call_node(callee, body, label):
+    src = f"function Run {{\n  {body}\n}}\n"
+    fns = {n: node for n, _, _, node in cga.ts_functions(src.encode(), "powershell", audit)}
+    assert cga._split_cause("fp:outside-ts-function", None, callee, fns["Run"], "powershell", audit, []) == label
+    # Another language keeps its label.
+    assert cga._split_cause("fp:outside-ts-function", None, callee, fns["Run"], "ada", audit, []) == (
+        "fp:outside-ts-function"
+    )
+
+
+def _ada(body: str, extra: str = "") -> str:
+    return f"package body P is\n{extra}   procedure Run (V : Item) is\n   begin\n      {body}\n   end Run;\nend P;\n"
+
+
+def test_split_labels_ada_attribute_prefixes_and_class_wide_conversions():
+    plain = "fn:function_call/identifier"
+    attribute = "fn:attribute-prefix-read-as-call"
+    assert _label("ada", "fn", "Natural", _ada("Put (Natural'Image (V.N));")) == attribute
+    assert _label("ada", "fn", "Kind", _ada("Put (Pkg.Kind'Value (V.S));")) == attribute
+    assert _label("ada", "fn", "Node", _ada("Visit (Node'Class (V));")) == plain
+    assert _label("ada", "fn", "Node", _ada("Visit (Node'Class (V));"), True) == (
+        "fn:engine-attributes-class-wide-conversion"
+    )
+    # A qualified expression is no attribute, and one plain call among attribute uses keeps the label.
+    assert _label("ada", "fn", "Tree", _ada("Visit (Tree'(Make (V)));")) != attribute
+    assert _label("ada", "fn", "Natural", _ada("Put (Natural'Image (Natural (V.N)));")) != attribute
+
+
+def test_split_labels_ada_calls_to_a_function_declared_in_the_same_file():
+    mixed = "fn:engine-attributes-to-another-function"
+    own = "fn:engine-attributes-function-of-this-file"
+    body = "Put (This.Image (V));"
+    for keyword in ("function", "overriding function", "not overriding function"):
+        extra = f"   {keyword} Image (V : Item) return String;\n"
+        assert _label("ada", "fn", "Image", _ada(body, extra), True) == own
+    # Indexing is spelled the same: no declaration, a commented-out one, or an object of that name.
+    for extra in (
+        "",
+        "   -- function Image (V : Item) return String;\n",
+        "   function Image (V : Item) return String;\n   Image : Table;\n",
+        "   function Image (V : Item) return String;\n   procedure Q (A, Image : Table) is null;\n",
+    ):
+        assert _label("ada", "fn", "Image", _ada(body, extra), True) == mixed
+    assert cga.cause_family(own) == own
+    assert "attribute-prefix-read-as-call" in cga.cause_family("fn:attribute-prefix-read-as-call")

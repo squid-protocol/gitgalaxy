@@ -3097,10 +3097,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "ce1bff9ee8baf6cfd70a077182a7759aa68c1bc1",
+   "sha": "76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
    "translator": {
-    "files": 190,
-    "sha256": "c2bc23aefac7b0d3f99d312d369d266512f7af7baa08000bca57875919799536"
+    "files": 191,
+    "sha256": "c6f306720174ca15b97986006f020070eed210146672851c45449fa1fa87cccd"
    }
   },
   "sweeps": {}
@@ -6391,7 +6391,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:b068381defa3993b9193b825599fe9fe9ec0e9778afc78d50d9a3f55e54a6297",
+       "oracle_image": "sha256:e6aa5a81b858cefd030c3cdcb5a33391aca3b6e6f9893d1bf750160f2fd3a356",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -6442,7 +6442,7 @@
       "fault_runs": 14,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:b068381defa3993b9193b825599fe9fe9ec0e9778afc78d50d9a3f55e54a6297",
+      "oracle_image": "sha256:e6aa5a81b858cefd030c3cdcb5a33391aca3b6e6f9893d1bf750160f2fd3a356",
       "oracle_matches_pin": true,
       "records_compared": 175,
       "records_equal": 175,
@@ -6984,7 +6984,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:b068381defa3993b9193b825599fe9fe9ec0e9778afc78d50d9a3f55e54a6297",
+       "oracle_image": "sha256:e6aa5a81b858cefd030c3cdcb5a33391aca3b6e6f9893d1bf750160f2fd3a356",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -26135,8 +26135,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha ce1bff9ee8baf6cfd70a077182a7759aa68c1bc1",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha ce1bff9ee8baf6cfd70a077182a7759aa68c1bc1",
+   "python tests/tools/cics_census.py survey --baseline --sha 76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-billpay,carddemo-billpay-generated,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-tranadd,carddemo-tranlist,carddemo-tranview,carddemo-tranview-generated,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-userdel,carddemo-userdel-generated,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated  # Db2 cases (8) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
@@ -26148,13 +26148,13 @@
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
    "cics": "v0.19.0",
-   "estate": "v0.9.0",
+   "estate": "v0.10.0",
    "language": "v1.9.0"
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:b068381defa3993b9193b825599fe9fe9ec0e9778afc78d50d9a3f55e54a6297",
+   "sha256:e6aa5a81b858cefd030c3cdcb5a33391aca3b6e6f9893d1bf750160f2fd3a356",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
@@ -26162,13 +26162,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "ce1bff9ee8baf6cfd70a077182a7759aa68c1bc1",
+   "sha": "76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
    "translator": {
-    "files": 190,
-    "sha256": "c2bc23aefac7b0d3f99d312d369d266512f7af7baa08000bca57875919799536"
+    "files": 191,
+    "sha256": "c6f306720174ca15b97986006f020070eed210146672851c45449fa1fa87cccd"
    }
   },
-  "translator_commit": "ce1bff9ee8baf6cfd70a077182a7759aa68c1bc1",
+  "translator_commit": "76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -26211,6 +26211,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "c2bc23aefac7b0d3f99d312d369d266512f7af7baa08000bca57875919799536"
+  "fingerprint": "c6f306720174ca15b97986006f020070eed210146672851c45449fa1fa87cccd"
  }
 }

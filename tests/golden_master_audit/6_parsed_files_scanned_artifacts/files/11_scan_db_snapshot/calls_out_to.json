@@ -68150,6 +68150,7 @@
           "body"
         ],
         "basic_auth@262": [
+          "before_request",
           "headers"
         ],
         "before_request@397": [
@@ -68835,6 +68836,7 @@
         "add_request_headers@181": [
           "empty?",
           "delete",
+          "sum",
           "name",
           "bytesize",
           "value",
@@ -68843,6 +68845,7 @@
         ],
         "add_response_headers@198": [
           "delete",
+          "each",
           "add",
           "to_set_cookie_header"
         ],
@@ -69430,7 +69433,8 @@
       },
       "crystal/crystal_stdlib_http/server.cr": {
         "addresses@420": [
-          "Array"
+          "Array",
+          "each_address"
         ],
         "bind@380": [
           "parse"
@@ -69535,6 +69539,7 @@
           "Channel",
           "new",
           "each",
+          "spawn",
           "accept?",
           "handle_exception",
           "dispatch",
@@ -173612,6 +173617,7 @@
         "command@42": [
           "find",
           "command_name",
+          "sig",
           "returns",
           "must",
           "start_with?",
@@ -173642,6 +173648,7 @@
         "dev_cmd?@45": [
           "must",
           "start_with?",
+          "sig",
           "returns",
           "include?",
           "new",
@@ -173667,6 +173674,7 @@
         ],
         "parser@51": [
           "new",
+          "sig",
           "params",
           "proc",
           "bind",
@@ -173678,6 +173686,7 @@
         ],
         "ruby_cmd?@48": [
           "include?",
+          "sig",
           "returns",
           "new",
           "params",
@@ -174254,6 +174263,7 @@
       },
       "ruby/rails/metal.rb": {
         "action@315": [
+          "lambda",
           "new",
           "make_response!",
           "dispatch",
@@ -174352,8 +174362,12 @@
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
-        "authenticate@24": [],
-        "authenticate_long_credentials@38": [],
+        "authenticate@24": [
+          "authenticate_or_request_with_http_token"
+        ],
+        "authenticate_long_credentials@38": [
+          "authenticate_or_request_with_http_token"
+        ],
         "authenticate_with_request@30": [
           "request_http_token_authentication"
         ],
@@ -198846,7 +198860,8 @@
         ],
         "clone_repo@290": [],
         "clone_repo@962": [
-          "fetch_repo"
+          "fetch_repo",
+          "externals"
         ],
         "combined_mirrors@773": [
           "must",
@@ -199233,6 +199248,7 @@
           "map",
           "curl_response_follow_redirections",
           "new",
+          "lambda",
           "parse",
           "sub",
           "parameters",

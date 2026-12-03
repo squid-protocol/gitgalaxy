@@ -6974,7 +6974,6 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     Both runtimes: a successful REPL keeps the hold (and a path get-hold's segments); a successful DLET, any other call on
     the PCB and a CHKP end it. The command level differs and is unchanged: "you can issue only one REPL command for each
     Get command", and the same for DLET ("REPL command", "DLET command"), so EXEC DLI leaves no hold (a second one is DJ).
-    I3's "A hold lasts until the next call on that PCB" and its "Hold" trace predate this and are superseded here.
     Burned estates: PAUDBUNL issues only GN. DJ with no get-hold before, and DA: "tried to modify the key field in the
     segment" (Volume 4, DA); DLET "deletes the held segment, along with all its physical dependents".
   - **Refused: a hold IBM does not state.** The IBM text read does not say whether a hold survives a REPL / DLET that did
@@ -7047,7 +7046,10 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     leaves position past the parent's last dependent. PAUDBUNL relies on this: its next GN of a root continues from
     there.
   - ISRT sets position on the segment inserted. DLET sets position just before where the deleted segment was, so the
-    next GN goes on past it. REPL leaves position alone. A hold lasts until the next call on that PCB.
+    next GN goes on past it. REPL leaves position alone.
+  - At the CALL interface a successful REPL keeps the hold; a successful DLET, any other call on the PCB and a CHKP
+    end it. EXEC DLI REPL / DLET leave none. After a REPL / DLET that did not succeed on a hold, or after another PCB
+    deleted the held segment, the next REPL / DLET is refused by name (I1, `RT-DLI-CHANGE`).
 - **Left open, so refused.** IBM describes position after other unsuccessful calls in terms of IMS's own search:
   after a GE from GU or ISRT, after II, or after a qualified GN / GNP that finds nothing, where the search stopped
   depends on the access path. The model marks position (and, after GU, GN or ISRT, parentage) as open. A later
@@ -7073,8 +7075,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       "Position after REPL": unchanged; "Position after ISRT": "current position immediately follows the new segment
       occurrence".
   - **Hold.** "The segment is freed as soon as the current position changes—when you issue another call to the same PCB
-    you used for the Get Hold call": the runtime clears the hold on every call on the PCB, which is where it differs
-    from IBM for REPL / DLET (see I1, `RT-DLI-CHANGE`).
+    you used for the Get Hold call": the runtime ends the hold on every call on the PCB but a successful REPL, after
+    which IBM allows another REPL or a DLET (the quotes and the refused cases are in I1, `RT-DLI-CHANGE`).
   - **Refused where IBM answers (stricter than IBM, never different).**
     - II: "The current position after an II status code is just before the duplicate of the segment you tried to
       insert" (Volume 4). The model marks position open.
@@ -7178,7 +7180,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     `carddemo-cbpaup0c` proof compares the Java side with it. **Not settled by the sections read:** neither runtime keeps parentage or a held segment
     across a CHKP (a GNP answers GP, a REPL / DLET answers DJ). That is the model's ASSUMPTION from the lost position; the
     text read (the sections above, and a search of both Application Programming books for parentage or hold beside
-    CHKP, checkpoint and commit point) names no status for it. CBPAUP0C does neither: a GN comes first. **GSAM:** both
+    CHKP, checkpoint and commit point) names no status for it. For the held segment this is superseded: I1's trace of
+    `RT-DLI-CHANGE` cites Volume 4's DJ for a checkpoint between the get-hold and the REPL / DLET; parentage stays
+    ASSUMED. CBPAUP0C does neither: a GN comes first. **GSAM:** both
     runtimes clear a GSAM PCB's position fields too, which its load-mode ISRT never reads. IBM says "Basic CHKP calls
     cannot checkpoint GSAM databases" (Application Programming, the list under "If your application program accesses GSAM
     databases"); the runtimes do not refuse a basic CHKP

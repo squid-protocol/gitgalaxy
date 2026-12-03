@@ -12904,11 +12904,10 @@
 * <strong>Candidate files:</strong> only <code>.js</code>, <code>.py</code>, <code>.ts</code>, <code>.php</code> and <code>.rs</code> files are candidates. With the dependency cache they are ordered entry points first (<code>index</code>, <code>main</code>, <code>__init__</code>, <code>app</code>, <code>setup</code>), then shallow before deep; without it, at most five files per directory are scanned.
 * <strong>What is read:</strong> only the <strong>first 8,192 bytes</strong> of each sampled file. Anything later in the file is not inspected.
 * <strong>Two checks per file;</strong> either one marks the whole package <code>SPOOF_DETECTED</code>:
-  * <em>Entropy:</em> any quoted string of 64 to 1,024 characters, with fewer than three spaces, whose Shannon entropy is above 4.8. Base64 data, hashes, minified bundles and embedded keys all qualify, so one such string is enough. Files that look machine-generated are skipped by this check. The check runs on the engine's ReDoS-armored text, where every line of 250+ characters is blanked, so a string on a long line is never checked (<a href="https://github.com/squid-protocol/gitgalaxy/issues/8429">#8429</a>).
+  * <em>Entropy:</em> any quoted string of 64 to 1,024 characters, with fewer than three spaces, whose Shannon entropy is above 4.8. Base64 data, hashes, minified bundles and embedded keys all qualify, so one such string is enough. Files that look machine-generated are skipped by this check. Strings on lines of 250+ characters are checked too (<a href="https://github.com/squid-protocol/gitgalaxy/issues/8429">#8429</a>; <code>test_an_entropic_literal_on_a_long_line_is_counted_8429</code>).
   * <em>Language identity:</em> the language detector's <code>anomaly_flags</code> (content that conflicts with the file's extension).
 * <strong><code>SPOOF_DETECTED</code> is an anomaly flag, not a verdict.</strong> It means a sampled file tripped one of the two checks. No false-positive rate has been measured, and <code>tests/tools_recorders/test_sbom_generator.py</code> tests the status logic with the security lens mocked, not detection on real packages. <code>VERIFIED_SAFE</code> means only that no sampled file tripped either check.
-* <strong>Stateful Caching:</strong> File contents are hashed, and verdicts cached per file hash across scan sessions, respecting <code>fresh_scan_budget</code>.
-* <strong>Stateful Caching:</strong> File contents are hashed, and verdicts cached per file hash across scan sessions, respecting <code>fresh_scan_budget</code>.</p>
+* <strong>Stateful Caching:</strong> File contents are hashed, and verdicts cached per file hash across scan sessions, respecting <code>fresh_scan_budget</code>. The cache key does not include the GitGalaxy version, so an unchanged file keeps the verdict an earlier release gave it.</p>
 <h3 id="cyclonedx-14-serialization">CycloneDX 1.4 Serialization</h3>
 <p>The final report is a CycloneDX 1.4 JSON document enriched with custom properties: <code>gitgalaxy:trust_status</code> (<code>VERIFIED_SAFE</code>, <code>SPOOF_DETECTED</code>, <code>PARTIALLY_VERIFIED</code>, <code>UNVERIFIED_MISSING_ON_DISK</code>) and <code>gitgalaxy:anomaly_notes</code> (which check fired, in which file).</p>
 <h2 id="pipeline-integration">Pipeline Integration</h2>
@@ -12930,7 +12929,7 @@
 <li>If <code>fresh_scan_budget</code> is exceeded, deep nested files in large packages may be marked <code>PARTIALLY_VERIFIED</code> and left uninspected until subsequent runs.</li>
 <li>Without the dependency cache, at most five candidate files per directory are scanned; coverage is reported as <code>scanned/total</code> in the record.</li>
 <li>Only the first 8 KB of each file is read, and only the five extensions above are candidates (no <code>.mjs</code>, <code>.cjs</code>, native binaries or data files).</li>
-<li>Strings on lines of 250+ characters and strings longer than 1,024 characters are not entropy-checked.</li>
+<li>Strings longer than 1,024 characters, and files that look machine-generated, are not entropy-checked.</li>
 <li>Detection on real malicious packages has not been measured.</li>
 <li>Highly dynamic dependency loading that bypasses package managers cannot be tracked.</li>
 </ul>

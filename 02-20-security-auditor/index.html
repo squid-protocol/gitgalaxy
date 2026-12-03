@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The XGBoost malware classifier was removed on 2026-11-19 (research pending, #8430). What the module does today: exact upstream/downstream reach counts and a manual shadow-patch alert.">
+        <meta name="description" content="The XGBoost malware classifier was removed on 2026-11-19 (research pending, #8430). What the module does today: exact upstream/downstream reach counts and a manual shadow-patch alert. Git-ref shadow-patch comparison lives in shadow_patch.py.">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -12813,10 +12813,12 @@
 <ul>
 <li><strong>Dependency graph reach (every scan):</strong> counts every file each file transitively depends on (<code>total_upstream</code>) and every file that transitively depends on it (<code>total_downstream</code>), with their ratios. The counts are exact: one native computation (<code>graph_engine.reach_counts</code>: cycle condensation plus reachability bitsets, #3040). It is bounded by a deterministic work budget (<code>PATH_METRICS_WORK_BUDGET = 50_000_000</code> edge scans per search, <code>gitgalaxy/core/network_risk_sensor.py</code>), which counts work, not time; past it the totals are <code>None</code>.</li>
 <li><strong>Shadow patch (manual hint):</strong> <code>--shadow-patch-detected</code> is a manual flag. No hash or version is compared; when it is set, every file with <code>file_impact &gt; 0.5</code> gets the alert "SHADOW PATCH (manually asserted via --shadow-patch-detected; no hash or version was compared)". It assigns no class and no score (<a href="https://github.com/squid-protocol/gitgalaxy/issues/8431">#8431</a>).</li>
+<li><strong>Shadow patch (git-ref comparison, separate module):</strong> <code>--shadow-patch-base REF</code> is handled by <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/security/shadow_patch.py"><code>gitgalaxy/security/shadow_patch.py</code></a>, not by this class. It flags a modified tracked file when the <code>version</code> in its nearest <code>package.json</code>, <code>pyproject.toml</code> (<code>[project]</code>) or <code>Cargo.toml</code> is the same at <code>REF</code> and in the working tree. Added files, manifest edits and files under no readable manifest never flag, and an unreadable <code>REF</code> flags nothing without an error. A flag does not mean the change is malicious: a fix that forgot the version bump flags too. Tested in <code>tests/security_auditing/test_shadow_patch_8431.py</code>.</li>
+<li><strong>Where the result goes:</strong> a full scan stores it in the file's in-memory <code>telemetry["shadow_patch"]</code>. No recorder writes that field, so it does not appear in the scan's output files or log. The incremental scan path does not run the comparison.</li>
 </ul>
 <h2 id="pipeline-integration">Pipeline Integration</h2>
 <ul>
-<li><strong>Inputs:</strong> the repository graph with per-file metrics and resolved dependencies; the <code>--shadow-patch-detected</code> flag.</li>
+<li><strong>Inputs:</strong> the repository graph with per-file metrics and resolved dependencies; the <code>--shadow-patch-detected</code> flag (<code>--shadow-patch-base</code> is read by the pipeline, not by the auditor).</li>
 <li><strong>Outputs:</strong> upstream/downstream reach counts on every scan.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>graph LR
@@ -12826,13 +12828,14 @@
 </code></pre></div>
 <h2 id="limitations">Limitations</h2>
 <ul>
-<li>The shadow patch is a manual hint, not a detection (#8431).</li>
+<li><code>--shadow-patch-detected</code> is a manual hint, not a detection (#8431).</li>
+<li>The <code>--shadow-patch-base</code> result is not written to any output yet.</li>
 <li>There is no malware classifier. Structural counts describe code; they do not identify malicious code.</li>
 </ul>
 <h2 id="future-work">Future Work</h2>
 <ul>
 <li>A classifier returns only with a labelled, date-locked held-out evaluation against a baseline (#96).</li>
-<li>Replace the shadow-patch hint with real detection: a hash against the previous scan plus the manifest version (#8431).</li>
+<li>Report the <code>--shadow-patch-base</code> result in the scan outputs.</li>
 </ul>
 <h2 id="related-components">Related Components</h2>
 <ul>

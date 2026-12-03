@@ -9,7 +9,7 @@ A procedure whose member name is in two libraries is not expanded (the JCLLIB OR
 the forged job holds one step for the call, which names the procedure and refuses to run. `REFUSED` pins those calls; the
 test fails if one starts to expand, so the list is the measurement.
 
-The `resolve` answers are covered only for what the calling EXEC states (`COND=` / `PARM=` and their `.procstep` forms),
+The `resolve` answers are covered only for what the calling EXEC states (`COND=` / `PARM=` and their `.procstep` forms).
 Symbolic parameters, DD overrides, INCLUDE and which library a call searches are not checked here.
 """
 

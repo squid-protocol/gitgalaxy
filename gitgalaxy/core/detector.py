@@ -141,10 +141,12 @@ _SHELL_ONELINE_FUNCTION = re.compile(
     r"\{[^\n]*\}[ \t]*(?:;[ \t]*)?\r?\n?$"
 )
 # #9585: a python bitwise operator after the first on its line (augmented forms once; a `| None` union is not one). A `|`
-# followed only by names up to a `,` or `=` default closes a parameter type-union chain and is skipped.
-_PY_FURTHER_BITWISE_OP = re.compile(
-    r"<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)(?![\w.\[\], \t|]*(?:,|=(?!=)))"
-)
+# followed only by type terms up to a `,` or `=` default closes a type-union chain, and is skipped, when the line has an
+# annotation colon before it or the chain holds `None`; the terms are the ones python.py's `bitwise_ops` line test uses.
+_PY_FURTHER_BITWISE_OP = re.compile(r"<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)")
+_PY_ANNOTATION_COLON = re.compile(r":(?!=)")
+_PY_NONE_TERM = re.compile(r"\bNone\b")
+_PY_UNION_TAIL = re.compile(r"(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t|])*(?:,|=(?!=))")
 
 _INDENT_TABS_PATTERN = re.compile(r"^\t+(?=\S)", flags=re.MULTILINE)
 _INDENT_SPACES_PATTERN = re.compile(r"^[ ]{2,}(?=\S)", flags=re.MULTILINE)
@@ -12566,8 +12568,14 @@ class StructuralExtractor:
             expanded = []
             for m in matches:
                 eol = safe.find("\n", m.end())
+                eol = len(safe) if eol < 0 else eol
                 expanded.append(m)
-                expanded.extend(_PY_FURTHER_BITWISE_OP.finditer(safe, m.end(), len(safe) if eol < 0 else eol))
+                colon = _PY_ANNOTATION_COLON.search(safe, m.start(), eol)  # once per line: `m` starts it
+                for op in _PY_FURTHER_BITWISE_OP.finditer(safe, m.end(), eol):
+                    tail = _PY_UNION_TAIL.match(safe, op.end(), eol) if op.group() == "|" else None
+                    annotated = colon is not None and colon.start() < op.start()
+                    if not (tail and (annotated or _PY_NONE_TERM.search(tail.group()))):
+                        expanded.append(op)
             return expanded
         if filter_name == "typed_receiver":
             # #9941 / #9945 / #9947: a call on a receiver is the construct only when the receiver is DECLARED as the API's type

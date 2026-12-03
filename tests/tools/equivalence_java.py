@@ -468,8 +468,10 @@ def prepare_project(case: dict[str, Any], corpus: Path, work: Path, test_source:
             # #3828: a case's `culture` (e.g. {"db2_date_format": "eur"}) is the Java side's target config too
             config = {**jtm.MATRIX["h2"], "culture": case["culture"]} if case.get("culture") else jtm.MATRIX["h2"]
             if (case.get("forged_job") or {}).get("dcb"):
-                state_dcb(clean, case["forged_job"])
-            project = jtm.generate(clean, "h2", config, work)
+                state_dcb(clean, case["forged_job"])  # (edits the clean room: never the estate's kept project)
+                project = jtm.generate(clean, "h2", config, work)
+            else:
+                project = equivalence_cache.generate(corpus, clean, "h2", config, work, scan=True)  # (#8599)
     (project / OVERLAY_FILE).write_text(json.dumps(overlay) + "\n", encoding="utf-8")
     sources = {rel: (port_dir / rel if (port_dir / rel).is_file() else next(d / r for d, r in used if r == rel))
                for rel in overlay}  # fmt: skip

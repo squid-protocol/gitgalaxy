@@ -127,10 +127,10 @@ def test_require_clone_names_the_fetch_command(upstream, tmp_path, monkeypatch):
 
 def _archive_of(upstream, tmp_path, monkeypatch, **override):
     """#9631: the pin's upstream removed, and an archive holding the same tree under a new, parentless commit."""
-    source = Path(upstream["url"].removeprefix("file://"))
-    tree = _git("rev-parse", f"{upstream['ref']}^{{tree}}", cwd=source)
     archive = tmp_path / "archive"
-    _git("clone", "-q", "--no-local", str(source), str(archive), cwd=tmp_path)
+    # #10000: the URL goes to git as it is; cutting its scheme off is not a path on Windows (`/C:/...`).
+    _git("clone", "-q", upstream["url"], str(archive), cwd=tmp_path)
+    tree = _git("rev-parse", f"{upstream['ref']}^{{tree}}", cwd=archive)
     who = ("-c", "user.email=a@b", "-c", "user.name=n")
     commit = _git(*who, "commit-tree", tree, "-m", "archive", cwd=archive)
     _git("update-ref", "refs/heads/archived", commit, cwd=archive)

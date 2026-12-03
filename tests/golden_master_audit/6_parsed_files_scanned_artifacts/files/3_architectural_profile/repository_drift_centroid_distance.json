@@ -3589,8 +3589,8 @@
       "python/cython/Nodes.py": 7.019
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 7.345,
-      "python/django_db_tests/test_utils.py": 7.226
+      "python/django_db_tests/test_iterator.py": 7.532,
+      "python/django_db_tests/test_utils.py": 7.341
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0.0,

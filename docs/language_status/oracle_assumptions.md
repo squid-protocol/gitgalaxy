@@ -7159,9 +7159,14 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   - **GSAM key feedback length, MATCHED for 12 (RT-DLI-ENTRY, #10046).** "PCB masks for GSAM databases", note 7: the
     field "contains the decimal value of 12 (or 16 for large format data sets)". Both runtimes store 12 in a GSAM PCB's
     mask; GSAM calls do not change it. **Assumed:** it is there from scheduling (the text states no time), and the data
-    set is not large format (the model states no data set format), so 16 is never stored. The key feedback area stays
-    X'00': IBM puts a record search argument there after a successful retrieval, and GSAM retrieval is not modelled
-    (#10046). DBUNLDGS names the length but never reads it.
+    set is not large format (the model states no data set format), so 16 is never stored. DBUNLDGS names the
+    length but never reads it.
+  - **GSAM key feedback area, NOT MODELLED (#10046, open).** Note 9: "After a successful retrieval call, GSAM places the
+    address of the record that is returned to your program in this field. This is called a record search argument (RSA)",
+    "8 bytes for basic format data sets or 12 bytes for large format data sets". The page states no byte layout. GSAM
+    retrieval is not modelled and no burned program needs it, so no RSA bytes are made up: both runtimes refuse by name a
+    GSAM PCB that is not PROCOPT LS (register I5). **Assumed:** in load mode the area stays X'00'. Note 9 speaks of
+    retrieval only; whether z/OS also returns an RSA after a load-mode ISRT is not settled from the manual.
   - **Still ASSUMED (RT-DLI-FEEDBACK).** IBM is silent on the mask after GB, REPL, DLET and II (the "as they were" and
     "parent of the segment ISRT tried to insert" choices), and on GNP's GE feedback. Application Programming "Position
     after an unsuccessful retrieval or ISRT call": the key feedback area "reflects the positions that IMS has at the
@@ -7402,9 +7407,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     appending one record of n bytes from the I/O area; the harness compares the records in order, by field when the case
     names a copybook (`ims.gsam`). ASSUMPTION (no IBM text cited): any function but ISRT on a GSAM PCB answers AM, and the
     PCB mask's segment level is blank (a GSAM PCB has no segment). Refused by name on both runtimes: an ISRT with an SSA,
-    an I/O area shorter than the record, and two GSAM PCBs on one database. Burned estate (pinned by
+    an I/O area shorter than the record, two GSAM PCBs on one database, and (#10046) a GSAM PCB with a PROCOPT but LS,
+    which would otherwise answer AM to a read (a read fills the mask's key feedback area, register I4). Burned estate (pinned by
     `test_gsam_burned_5233.py`): only DBUNLDGS / DLIGSAMP.PSB use GSAM, both PCBs PROCOPT=LS and ISRT-only; reading a
-    GSAM file (PROCOPT G) is needed by no burned program and stays refused by name in the harness (`equivalence_ims.psb`).
+    GSAM file (PROCOPT G) is needed by no burned program and stays refused by name, in the harness (`equivalence_ims.psb`)
+    and in both runtimes.
   - Load mode on a DB PCB (#5233, rule RT-DLI-ISRT; proof `test_det_dli.py::test_load_mode_*`): a PCB with PROCOPT L or LS alone
     loads an empty database; ISRT is the only call that works and every other function answers AM. An ISRT names its segment
     type and loads it as the last child of the last loaded segment of the parent type (an unqualified parent SSA is not

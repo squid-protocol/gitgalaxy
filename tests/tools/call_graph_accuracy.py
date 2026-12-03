@@ -856,7 +856,7 @@ def _is_call_node(node: Any, lang: str) -> bool:
     return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
 
 
-def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
+def _base_cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
     """Why one side has `callee` in `fn` and the other does not, as a shape label.
 
     `kind` is "fp" (engine only) or "fn" (tree-sitter only). Returns the label and
@@ -907,12 +907,155 @@ def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewh
     return f"fn:{shape}{flags}", n
 
 
+# #3799: shapes that mix two answers split by what the source says. Labels only: no count changes.
+_FORTRAN_MIXED_NODES = tuple(f"call_expression<{p}" for p in ("assignment_", "math_", "logical_", "relational_"))
+_SHELL_KEYWORDS = frozenset({"then", "fi", "do", "done", "else", "elif", "esac"})
+_OBJC_PLATFORMS = frozenset({"ios", "macos", "macosx", "tvos", "watchos"})
+_SHELL_PREFIXES = frozenset({"sudo", "nohup", "nice", "time"})  # #5640: they name the command after them
+_POWERSHELL_KEYWORDS = frozenset({"else", "elseif"})
+_OBJC_AVAILABILITY = re.compile(r"[A-Z]+(?:_[A-Z]+)*_(?:AVAILABLE|UNAVAILABLE|DEPRECATED)\w*")
+
+
+def _is_indexed_target(start: int, end: int, source: bytes) -> bool:
+    """`name(...) = ...` opening a Fortran statement, not a line that continues the one above."""
+    before = source[:start].decode("utf-8", "replace").split("\n")
+    if before[-1].strip():
+        return False
+    code = [ln.split("!")[0].rstrip() for ln in before[:-1]]
+    if next((ln for ln in reversed(code) if ln), "").endswith("&"):
+        return False
+    rest = source[end : end + 400].decode("utf-8", "replace").lstrip()
+    depth = 0
+    for i, ch in enumerate(rest):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0:
+            return i > 0 and re.match(r"\s*=(?!=)", rest[i + 1 :]) is not None
+    return False
+
+
+def _is_later_selector_keyword(text: str, start: int) -> bool:
+    """The `name:` at `start` follows another keyword of the same Objective-C message."""
+    depth, seen = 0, []
+    for ch in reversed(text[:start]):
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                return ch == "[" and re.search(r"\w:", "".join(seen)) is not None
+            depth -= 1
+        elif depth == 0:
+            if ch == ";":
+                return False
+            seen.insert(0, ch)
+    return False
+
+
+def _in_attribute(node: Any) -> bool:
+    while node is not None:
+        if node.type == "attribute":
+            return True
+        node = node.parent
+    return False
+
+
+def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: Any, calls: list[Any]) -> str:
+    """A narrower label for one occurrence of a mixed shape, or `label` unchanged."""
+    elsewhere = label == "fn:engine-attributes-to-another-function"
+    if lang == "fortran" and elsewhere and calls:
+        # The ground truth's unit runs on past its own `end` and holds a sibling's calls.
+        name = _func_name_for_lang(fn, lang, audit) or ""
+        end = re.search(rb"(?im)^\s*end\s*(?:subroutine|function)\s+%s\b" % re.escape(name).encode(), fn.text)
+        if name and end and all(n.start_byte - fn.start_byte >= end.end() for n in calls):
+            return "fn:engine-attributes-past-unit-end"
+    if lang == "fortran" and label.startswith("fp:not-a-call-in-ts:") and node is not None:
+        if not any(part in label for part in _FORTRAN_MIXED_NODES):
+            return label
+        root = node
+        while root.parent is not None:
+            root = root.parent
+        source = root.text
+        scope = [*_walk(fn), *(n for b in _bodies_of(fn) for n in _walk(b))]
+        ids = [n for n in scope if n.text == callee.encode() and not n.children]
+        at = root.start_byte
+        if any(_is_indexed_target(n.start_byte - at, n.end_byte - at, source) for n in ids):
+            return "fp:indexed-assignment-target"
+        declared = rb"(?im)^(?!\s*end\b)[^!\n'\"]*\b(?:function|subroutine)\s+%s\b" % re.escape(callee).encode()
+        if re.search(declared, source):
+            return "fp:function-of-this-file"
+    if lang == "ada" and elsewhere and any(n.type == "procedure_call_statement" for n in calls):
+        # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
+        return "fn:engine-attributes-statement-call"
+    if lang == "ada" and callee == "Class" and label.startswith("fp:not-a-call-in-ts:attribute_designator<"):
+        return "fp:class-wide-conversion"  # `T'Class (X)` converts to a class-wide type; `Class` is no function
+    if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:ERROR<") and callee in _OBJC_PLATFORMS:
+        annotation = rf"_AVAILABLE\w*\([^;{{]*(?<![\w.]){callee}\("  # `API_AVAILABLE(ios(10), ...)`
+        if re.search(annotation.encode(), fn.text):
+            return "fp:availability-annotation"
+    if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:method_declaration"):
+        if _OBJC_AVAILABILITY.fullmatch(callee):
+            return "fp:availability-annotation"
+        text = fn.text.decode("utf-8", "replace")
+        word = re.escape(callee)
+        keywords = [m.start() for m in re.finditer(rf"(?<![\w.@]){word}:", text)]
+        called = re.search(rf"(?<![\w@]){word}\s*\(", text)
+        if keywords and not called and all(_is_later_selector_keyword(text, i) for i in keywords):
+            return "fp:selector-keyword"
+    if lang == "shell" and label == "fn:command/command_name":
+        if callee in _SHELL_KEYWORDS:
+            return "fn:keyword-read-as-call"
+        if "*" in callee:
+            return "fn:pattern-read-as-command"
+        if calls and all(any(c.type == "ERROR" for c in n.children) for n in calls):
+            return "fn:in-ts-parse-error"
+        if callee in _SHELL_PREFIXES:
+            return "fn:wrapper-prefix-word"
+    if lang == "powershell" and label == "fn:command/-":
+        if callee.lower() in _POWERSHELL_KEYWORDS:
+            return "fn:keyword-read-as-call"
+        # `--diff-filter=d`, `-R2RVerification`: the "command" is part of a parameter word.
+        if callee.endswith("..") or (calls and all(_in_parameter_word(n) for n in calls)):
+            return "fn:fragment-read-as-command"
+    if lang == "powershell" and elsewhere and calls and all(_in_attribute(n) for n in calls):
+        return "fn:engine-attributes-inside-attribute"
+    return label
+
+
+def _in_parameter_word(node: Any) -> bool:
+    """The whitespace-delimited word `node` starts in opens with `-`."""
+    root = node
+    while root.parent is not None:
+        root = root.parent
+    before = root.text[max(0, node.start_byte - 200) - root.start_byte : node.start_byte - root.start_byte]
+    return re.search(rb"(?:^|\s)-\S*$", before) is not None
+
+
+def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
+    """`_base_cause`, narrowed where one syntactic shape holds two different answers."""
+    label, node = _base_cause(kind, callee, fn, lang, audit, engine_elsewhere)
+    calls = [
+        n
+        for n in [*_walk(fn), *(n for b in _bodies_of(fn) for n in _walk(b))]
+        if _is_call_node(n, lang) and _callee(n) == callee
+    ]
+    return _split_cause(label, node, callee, fn, lang, audit, calls), node
+
+
 # A function node type that is no named unit: a call inside one is a callback's, and C8 gives it to the
 # enclosing function (#3641). Substring match over every grammar's spelling (arrow_function, lambda_expression,
 # closure_expression, function_literal, anonymous_function, do_block, ...); `function` alone is the JS expression.
 _ANON_UNIT_HINTS = ("arrow", "lambda", "closure", "anonymous", "literal", "function_expression", "block")
 _RECEIVER_HINTS = ("member", "attribute", "field", "selector", "navigation", "scoped", "qualified", "dot", "access")
 _BARE_HINTS = ("identifier", "name", "simple")
+
+
+_OWN_FAMILY_FN = (
+    "?",
+    "in-ts-parse-error",
+    "keyword-read-as-call",
+    "pattern-read-as-command",
+    "wrapper-prefix-word",
+    "fragment-read-as-command",
+)
 
 
 def cause_family(label: str) -> str:
@@ -927,7 +1070,7 @@ def cause_family(label: str) -> str:
         if rest.startswith("not-a-call-in-ts"):
             return "fp:not-a-call-in-ts"
         return label
-    if rest.startswith("engine-attributes") or rest in ("?", "in-ts-parse-error", "keyword-read-as-call"):
+    if rest.startswith("engine-attributes") or rest in _OWN_FAMILY_FN:
         return label
     shape, plus, _ = rest.partition("+")
     field = shape.partition("/")[2]

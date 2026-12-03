@@ -1183,6 +1183,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
 # name the constructor after the class (java, c#, c++, dart); go, rust, c and
 # the rest have no constructor method at all, and keep the class as the target.
 _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
+    "crystal": ("initialize",),
     "python": ("__init__", "__new__"),
     "embedded_python": ("__init__", "__new__"),
     "javascript": ("constructor",),
@@ -1575,6 +1576,96 @@ def _is_unique_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: 
     classes like Kotlin's `AnnotationSpec.Builder` / `FunSpec.Builder` / `TypeSpec.Builder`)."""
     bucket = index.get((group, _key(name, lang)))
     return bucket is not None and sum(1 for d in bucket.defs if d.kind == "class") == 1
+
+
+# #3641: Ruby and Crystal write a construction as a message to the class (`Const.new`), recorded as the
+# callee `new` with the constant as its qualifier. An unscoped core class name is left alone: a repo
+# class of that name is a reopening or nested in a module (class records carry no module path).
+_NEW_MESSAGE_LANGS = frozenset({"ruby", "crystal"})
+_CORE_CLASS_NAMES = frozenset(
+    {
+        "Array",
+        "BasicObject",
+        "Class",
+        "Data",
+        "Date",
+        "DateTime",
+        "Dir",
+        "Enumerator",
+        "Exception",
+        "File",
+        "Hash",
+        "IO",
+        "Logger",
+        "Module",
+        "Mutex",
+        "Object",
+        "OpenStruct",
+        "Pathname",
+        "Proc",
+        "Queue",
+        "Random",
+        "Range",
+        "Regexp",
+        "Set",
+        "StandardError",
+        "String",
+        "StringIO",
+        "Struct",
+        "Tempfile",
+        "Thread",
+        "Time",
+    }
+)
+
+
+def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> str | None:
+    """The leaf class `chain.new` constructs, or None when the scan cannot say it is a repository class.
+
+    Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
+    `HTTP`). A class with its own `new` keeps the call. Same-named classes in one file, or a scoped
+    name whose leaf is declared in several files, cannot be told apart.
+    """
+    segments = chain.split(".")
+    if not all(s[:1].isupper() and _is_class(index, group, s, lang) for s in segments):
+        return None
+    leaf = segments[-1]
+    if len(segments) == 1 and leaf in _CORE_CLASS_NAMES:
+        return None
+    defs = index[(group, _key(leaf, lang))].defs
+    paths = {d.path for d in defs}
+    if any(d.kind != "class" for d in defs) or len(paths) != len(defs) or (len(segments) > 1 and len(paths) > 1):
+        return None
+    news = index.get((group, _key("new", lang)))
+    if news is not None and news.by_owner.get(_key(leaf, lang)):
+        return None
+    return leaf
+
+
+def _expand_new_calls(
+    calls: list[str],
+    quals: dict[str, list[str]],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    lang: str,
+) -> tuple[list[str], dict[str, list[str]]]:
+    """#3641: one call per class a unit constructs with `Const.new`, in place of the `new` it covers.
+
+    Returns new lists (the unit's recorded calls are left as extracted). `new` stays for any receiver
+    that is not a known repository class (a variable, a library class, a bare `new`).
+    """
+    chains = quals.get("new") or []
+    built = {q: _constructed_class(index, group, q, lang) for q in chains if q}
+    classes = list(dict.fromkeys(c for c in built.values() if c))
+    if "new" not in calls or not classes:
+        return calls, quals
+    rest = [q for q in chains if not built.get(q)]
+    out = [c for c in calls if c != "new" or rest]
+    out += [c for c in classes if c not in out]
+    new_quals = {**quals, "new": rest}
+    for c in classes:
+        new_quals.setdefault(c, [""])
+    return out, new_quals
 
 
 def _lineage(owner: str | None, group: str, lang: str, parents: dict[tuple[str, str], set[str]]) -> list[str]:
@@ -2992,7 +3083,11 @@ def resolve_calls(
             # its own `kind`: it never counts toward the call-resolution rates.
             if lang in OVERLOAD_LANGS and lang != "kotlin" and "super" in (func.get("calls_out_to") or []):
                 _expand_super_ctor(func, index, parents, group, lang, file_parents)
-            callees = [(c, "call") for c in func.get("calls_out_to") or []]
+            calls: list[str] = func.get("calls_out_to") or []
+            qualifier_map = func.get("calls_out_qualifiers") or {}
+            if lang in _NEW_MESSAGE_LANGS:
+                calls, qualifier_map = _expand_new_calls(calls, qualifier_map, index, group, lang)
+            callees = [(c, "call") for c in calls]
             callees += [(t, "transfer") for t in func.get("transfers_to") or []]
             # Decorators: the decorated function -> each decorator applied to it
             # (its wrapper runs around every call). Same ladder, own `kind`, and
@@ -3014,7 +3109,6 @@ def resolve_calls(
             caller_line = int(func.get("start_line", 0) or 0)
             caller_end = caller_line + int(func.get("loc", 0) or 0) - 1
             lineage = _lineage(func.get("parent_class_name") or _leaf(caller_name)[1], group, lang, parents)
-            qualifier_map = func.get("calls_out_qualifiers") or {}
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}
             # receiver -> its class's lineage, for receivers whose class the scan

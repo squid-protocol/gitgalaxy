@@ -509,10 +509,8 @@ id = "CALL-RB-014"
 kind = "call"
 title = "constructor Cls.new"
 shape = "call:new+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
@@ -522,10 +520,8 @@ id = "CALL-RB-015"
 kind = "call"
 title = "chained call on a constructor"
 shape = "call:chained+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:hello", "app.rb:main -> greeter.rb:Greeter"]
-observed = ["app.rb:main -> greeter.rb:hello"]
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new.hello\nend\n"
 "greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
@@ -832,10 +828,8 @@ id = "CALL-RB-042"
 kind = "call"
 title = "constructor Cls.new with parentheses"
 shape = "call:new+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new(1)\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
@@ -845,10 +839,8 @@ id = "CALL-RB-043"
 kind = "call"
 title = "constructor of a class with no initialize"
 shape = "call:new+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:Greeter"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  g = Greeter.new\n  g\nend\n"
 "greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
@@ -858,10 +850,8 @@ id = "CALL-RB-044"
 kind = "call"
 title = "constructor of a scoped class"
 shape = "call:new+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> client.rb:initialize"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"client\"\n\ndef main\n  Api::Client.new(1)\nend\n"
 "client.rb" = "module Api\n  class Client\n    def initialize(n)\n      @n = n\n    end\n  end\nend\n"
@@ -1031,10 +1021,8 @@ id = "CALL-RB-059"
 kind = "call"
 title = "Const.new() inside a block"
 shape = "call:new+in-block+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:initialize"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    Greeter.new(x)\n  end\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
@@ -1134,10 +1122,86 @@ id = "CALL-RB-068"
 kind = "call"
 title = "paren-less Const.new inside a block"
 shape = "call:new+in-block+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:Greeter"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    Greeter.new\n  end\nend\n"
 "greeter.rb" = "class Greeter\n  def hello(a = 0, b = 0)\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-069"
+kind = "call"
+title = "decoy: Const.new of a class the repo does not define"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(klass = nil)\n  Widget.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-070"
+kind = "call"
+title = "decoy: a partly external scope"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(klass = nil)\n  Net::Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-071"
+kind = "call"
+title = "decoy: new sent to a variable"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(klass = nil)\n  klass.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-072"
+kind = "call"
+title = "decoy: Const.new in a comment and a string"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(klass = nil)\n  # Greeter.new\n  \"Greeter.new\"\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-073"
+kind = "call"
+title = "two classes constructed in one unit"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize", "app.rb:main -> other.rb:Other"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\nrequire_relative \"other\"\n\ndef main(klass = nil)\n  Greeter.new\n  Other.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
+"other.rb" = "class Other\nend\n"
+
+[[case]]
+id = "CALL-RB-074"
+kind = "call"
+title = "a class that defines its own new keeps the call"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:new"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(klass = nil)\n  Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def self.new\n    1\n  end\n\n  def initialize\n    @n = 1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-075"
+kind = "call"
+title = "decoy: a reopened core class"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"core_ext\"\n\ndef main(klass = nil)\n  Hash.new\nend\n"
+"core_ext.rb" = "class Hash\n  def deep\n    1\n  end\nend\n"

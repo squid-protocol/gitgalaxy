@@ -61,6 +61,11 @@ calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion t
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
+resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
+so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
+unscoped core class name (`Hash.new`), or classes of one name it cannot tell apart; a class's own
+`def self.new` keeps the call.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

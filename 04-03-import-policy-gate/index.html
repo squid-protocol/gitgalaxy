@@ -12915,7 +12915,7 @@
 <li><strong>Audit mode (default):</strong> a package in <code>BLACKLISTED_IMPORTS</code> is blocked; everything else passes. <code>BLACKLISTED_IMPORTS</code> ships empty, so audit mode blocks nothing until you add entries.</li>
 <li><strong>Strict mode (<code>STRICT_IMPORT_MODE = True</code>):</strong> anything not in <code>APPROVED_IMPORTS</code> is also blocked.</li>
 </ul>
-<p>The function can resolve an aliased package to its true name before the blacklist check (<code>test_alias_spoofing_detection</code>, on a hand-built alias map). <strong>This does not work in a <code>galaxyscope</code> scan today:</strong> the scan keys the map by absolute manifest directory while file paths are repository-relative, so the lookup misses and an <code>npm:</code> alias of a blacklisted package is not blocked. The standalone CLI passes an empty alias map, so it does not resolve aliases either.</p>
+<p>The function can resolve an aliased package to its true name before the blacklist check (<code>test_alias_spoofing_detection</code>, on a hand-built alias map). A <code>galaxyscope</code> scan follows an <code>npm:</code> alias from the nearest manifest directory that renames the name: the import is blocked if either the written name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI passes an empty alias map, so it does not resolve aliases.</p>
 <h3 id="manifest-flags-scan-only">Manifest Flags (scan only)</h3>
 <p>Inside a scan, each of these counts as a threat in both modes (<code>manifest_flag_findings</code>):</p>
 <ul>
@@ -12923,7 +12923,7 @@
 <li><strong>Direct reference:</strong> a parsed dependency value that starts with <code>file:</code>, <code>github:</code>, <code>git+</code>, <code>http:</code>, <code>hg+</code>, <code>svn+</code> or <code>bzr+</code>. An <code>https:</code> tarball URL is not flagged.</li>
 <li><strong>Insecure registry:</strong> an <code>http://</code> repository in <code>build.gradle</code> / <code>build.gradle.kts</code>, or a direct reference to an ngrok or localtunnel host.</li>
 </ul>
-<p>The parser also has code for <code>package-lock.json</code>, <code>pip.conf</code>, <code>.pypirc</code> and <code>pip.ini</code>, but a scan does not pass those files to it. The standalone CLI reads no manifests, so none of these flags apply there.</p>
+<p>A scan reads <code>package.json</code>, <code>package-lock.json</code>, <code>requirements.txt</code>, <code>pip.conf</code>, <code>pip.ini</code>, <code>.pypirc</code>, <code>pyproject.toml</code>, <code>yarn.lock</code>, <code>build.gradle</code> and <code>build.gradle.kts</code> outside ignored directories, including files it does not parse as source. Symlinked manifests are skipped, and nothing is reported when the scan parses no file at all. The standalone CLI reads no manifests, so none of these flags apply there.</p>
 <h3 id="behavioural-gate">Behavioural Gate</h3>
 <p>The gate reads one risk vector from <code>SignalProcessor.RISK_SCHEMA</code>: <code>secrets_risk</code>, labelled "Secrets Leak Risk" (<code>_IMPORT_GATE_RISK_MAP</code> in <code>import_policy_gate.py</code>). A file is flagged when the score, after multipliers, reaches 50 (<code>_IMPORT_GATE_BLOCK_THRESHOLD</code>). No other risk category is gated. This vector is REWORK-flagged as a formula artifact (#2979); see <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md"><code>docs/vectors.md</code></a>.</p>
 <h3 id="multipliers">Multipliers</h3>

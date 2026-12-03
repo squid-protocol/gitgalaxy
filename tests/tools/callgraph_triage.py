@@ -111,12 +111,17 @@ _C_FAMILY = frozenset({"c", "cpp"})
 _MACRO_CALL = re.compile(r"(?<![\w$])[A-Z][A-Z0-9_]{2,}\s*\(")
 
 
-def _no_call_text_bucket(lang: str, callee: str, line: str) -> str | None:
+def _no_call_text_bucket(lang: str, callee: str, line: str, defined_on_line: bool = False) -> str | None:
     """C/C++: a miss whose callee the site line does not name, split by why. An operator used as syntax
     (`a = b`) never spells `operator`; a macro's expansion or an implicit converting constructor puts a name
-    in the compiler's AST that is not in the text. None when the line names the callee (an extractable miss)."""
+    in the compiler's AST that is not in the text. None when the line names the callee (an extractable miss).
+
+    `defined_on_line`: the callee is defined on the site line itself. An `operator()` so defined on a macro call's
+    line (`FMT_COMPILE("{}")`) is the macro's own lambda, called by its expansion: no operator syntax to read."""
     if lang not in _C_FAMILY or not line:
         return None
+    if callee == "operator()" and defined_on_line and _MACRO_CALL.search(line):
+        return "not_extracted/macro_expanded"
     if re.match(r"operator\s*(?:[^\w\s]|\"\")", callee):
         return None if "operator" in line else "not_extracted/operator_syntax"
     if re.search(rf"(?<![\w$]){re.escape(callee)}(?![\w$])", line):
@@ -209,7 +214,10 @@ def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dic
             elif site and _is_implicit_conversion(callee, src.line(ks[0], site)):
                 bucket = "not_extracted/implicit_conversion"
             else:
-                bucket = (site and _no_call_text_bucket(lang, callee, src.line(ks[0], site))) or "not_extracted/other"
+                here = (kd[0], kd[2]) == (ks[0], site)
+                bucket = (
+                    site and _no_call_text_bucket(lang, callee, src.line(ks[0], site), here)
+                ) or "not_extracted/other"
         else:
             options = by_pair.get((ks, callee), [])
             conf = [o for o in options if o[0] in cgr.CONFIDENT and o[2]]

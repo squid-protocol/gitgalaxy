@@ -114,6 +114,11 @@ CLOSES_CONDITIONAL = re.compile(r"[ \t]*#[ \t]*endif\b")
 # Text fallback for a region tree-sitter misparsed (an ERROR node, or an ``else if`` split by ``#ifdef`` read as a
 # nested function definition): comments and literals blanked, then every ``name (`` that is not a keyword.
 STRIP = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
+# A comment (skipped), or a number / string / char literal with the suffix written on it (group 1).
+LITERAL_SUFFIX = re.compile(
+    r"""/\*.*?\*/|//[^\n]*|(?:(?<![\w.])\.?[0-9](?:'?[0-9A-Za-z.])*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')(_\w*)?""",
+    re.S,
+)
 # An explicit destructor call (`p->~T(`, `x.~T(`, `T::~T(`) names the unit `~T`, as tree-sitter's destructor_name does.
 TEXT_CALL = re.compile(
     r"(?:(?<=->)|(?<=\.)|(?<=::))\s*~\s*([A-Za-z_]\w*)\s*(?:<[^;{}()]*>\s*)?\(|\b([A-Za-z_]\w*)\s*\("
@@ -394,6 +399,10 @@ class Body:
                     # `p->~T<A>()`: the destructor's unit is `~T`, template arguments dropped
                     self.calls.setdefault(decode_bytes(name.text).split("<", 1)[0], shape(n))
                     callees.add(name.id)
+            elif n.type == "user_defined_literal":  # `500_ms` calls `operator""_ms`; no `_`: a std suffix (#9328)
+                suffix = next((decode_bytes(c.text) for c in n.children if c.type == "literal_suffix"), "")
+                if suffix.startswith("_"):
+                    self.calls.setdefault('operator""' + suffix, "literal")
             elif n.type == "destructor_name" and n.id not in callees and _templated_dtor(n):
                 self.calls.setdefault(decode_bytes(n.text), "statement")  # `p->~T<A>()` parses as `p->~T < A > ()`
             elif n.type == "identifier" and n.id not in callees:  # a struct field is never a function reference
@@ -417,7 +426,13 @@ class Body:
                 stack.extend(d.children)
         return self._local_names
 
+    def _literal_calls(self, text):
+        for suffix in LITERAL_SUFFIX.findall(text):
+            if suffix:
+                self.calls.setdefault('operator""' + suffix, "unparsed")
+
     def _text_calls(self, raw):
+        self._literal_calls(decode_bytes(raw))
         text = STRIP.sub(" ", decode_bytes(raw))
         for m in TEXT_CALL.finditer(text):
             name = "~" + m.group(1) if m.group(1) else m.group(2)
@@ -596,6 +611,8 @@ class TextBody(Body):
             self._text_calls(_member_initializers(body).encode())
         else:
             self._text_calls(body.encode())
+            # `body` has its literals blanked; a macro class's literals belong to its members, so only here
+            self._literal_calls(re.sub(DIRECTIVE, " ", raw[open_at : end + 1], flags=re.M))
         head = text[:open_at]
         ctor = re.match(
             r"\s*(?:[\w:<>~*&\s]*?[\s*&:])?([A-Za-z_]\w*)\s*\(", head

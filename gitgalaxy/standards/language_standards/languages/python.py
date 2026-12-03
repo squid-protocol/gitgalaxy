@@ -719,8 +719,11 @@ DEFINITION: dict[str, Any] = {
         # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);
         # `datetime.now` after `from datetime import datetime` matches via the `datetime.` prefix.
+        # #9595: `datetime.datetime`, `timedelta` and `calendar` count at a use only (a call, or a member read of the
+        # first two, a call or table read of `calendar`); an annotation, import, `isinstance` or base-class mention is a
+        # reference. Renamed imports are read by core/python_import_aliases.py.
         "time_date_logic": re.compile(
-            r"\b(?:datetime\.datetime|timedelta|time\.time|calendar"
+            r"\b(?:time\.time"
             r"|time\.(?:perf_counter|monotonic|process_time|thread_time)(?:_ns)?"
             r"|time\.(?:time_ns|gmtime|localtime|mktime|strftime|strptime|ctime|asctime)"
             r"|datetime\.(?:now|utcnow|today|fromtimestamp|utcfromtimestamp|fromisoformat|strptime)"
@@ -732,6 +735,9 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w.])(?<!def )(?<!class )(?:datetime|date)(?=[ \t]*\()"
             r"|\bdatetime\.(?:date|time|timezone|combine)(?=[ \t]*\()"
             r"|\bdate\.(?:fromisoformat|fromordinal|fromtimestamp|today)\b"
+            # the member is consumed, so `datetime.datetime.now()` is one site
+            r"|(?<!def )(?<!class )\b(?:datetime\.datetime|timedelta)(?:[ \t]*(?=\()|\.(?!__)\w+)"
+            r"|(?<![\w.])calendar\.(?!__)\w+(?=[ \t]*[(\[])"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg

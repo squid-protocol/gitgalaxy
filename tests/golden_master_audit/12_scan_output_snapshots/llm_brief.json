@@ -221,7 +221,7 @@
     "| io | 9594 | 1085 | 4 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",
     "| ipc | 1629 | 320 | 0 | `cobol/gnucobol/numeric-dump.cob` |",
-    "| time | 1186 | 281 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
+    "| time | 1178 | 281 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
     "| serialization | 1042 | 202 | 0 | `cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl` |",
     "| regex | 4409 | 363 | 0 | `perl/exiftool/ExifTool.pm` |",
     "| events | 3992 | 546 | 1 | `m4/curl/configure.ac` |",

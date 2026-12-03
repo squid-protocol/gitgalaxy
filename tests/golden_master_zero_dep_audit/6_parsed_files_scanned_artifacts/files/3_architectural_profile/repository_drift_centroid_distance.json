@@ -3565,9 +3565,9 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 7.509,
+      "python/airflow/dag.py": 7.501,
       "python/airflow/s3.py": 6.972,
-      "python/airflow/scheduler_job_runner.py": 7.282
+      "python/airflow/scheduler_job_runner.py": 7.28
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 7.019
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 7.503,
+      "python/django_db_tests/test_iterator.py": 7.345,
       "python/django_db_tests/test_utils.py": 7.226
     },
     "python/fastapi": {
@@ -3605,7 +3605,7 @@
       "python/fastapi/fastapi/cli.py": 5.961,
       "python/fastapi/fastapi/concurrency.py": 7.398,
       "python/fastapi/fastapi/datastructures.py": 7.755,
-      "python/fastapi/fastapi/encoders.py": 14.084,
+      "python/fastapi/fastapi/encoders.py": 14.068,
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
       "python/fastapi/fastapi/logger.py": 3.668,
@@ -3831,7 +3831,7 @@
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0.0,
-      "python/homeassistant_anthropic/coordinator.py": 6.487
+      "python/homeassistant_anthropic/coordinator.py": 6.405
     },
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0.0,

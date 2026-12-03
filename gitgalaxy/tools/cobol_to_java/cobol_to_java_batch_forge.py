@@ -123,6 +123,57 @@ def _jstr(v: Any, text: bool = False) -> str:
     return '"' + out + '"'
 
 
+# A step name where JCL refers to one: `(4,LT,Q1)` in COND=, `Q1.RC` / `Q1.RUN` / `Q1.ABEND` in an IF relation.
+_COND_NAME = re.compile(r"(\(\s*\d+\s*,\s*[A-Z]{2}\s*,\s*)([A-Z@#$][A-Z0-9@#$]*)(?=\s*[,)])", re.I)
+_IF_NAME = re.compile(r"(?<![A-Z0-9@#$.])([A-Z@#$][A-Z0-9@#$]*)(?=\.(?:RC|RUN|ABENDCC|ABEND)\b)", re.I)
+
+
+def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
+    """The procedure steps one EXEC of a procedure runs, as that call states them, or why the call is refused.
+
+    IBM JCL Reference, EXEC parameters on a call of a procedure: `PARM=` goes to the first step and nullifies the
+    others', `COND=` replaces every step's, and `PARM.procstep=` / `COND.procstep=` replace one step's. A name in a
+    COND or IF relation that is one of the procedure's steps is that step under this call, `CALL.PROCSTEP`; the
+    EXEC's own unqualified COND= is taken as written."""
+    proc, steps = call["proc"], call.get("expands_to") or []
+    if not steps:
+        return None, (f"calls procedure {proc}, which is not expanded (not in the repository, or more than one "
+                      "member of that name)")  # fmt: skip
+    names = {str(ps["step"] or "").upper() for ps in steps}
+    parms = {o["step"]: o["parm"] for o in call.get("parm_overrides") or []}
+    conds = {o["step"]: o["cond"] for o in call.get("cond_overrides") or []}
+    parm, cond = call.get("parm"), call.get("cond")
+    if (parm is not None or cond or parms or conds) and any(ps.get("proc") for ps in steps):
+        return None, f"passes PARM= / COND= to procedure {proc}, which calls procedures: not answered"
+    if (parm is not None and parms) or (cond and conds):
+        return None, f"codes a keyword both with and without .procstep on its call of {proc}: not answered"
+    if absent := sorted((set(parms) | set(conds)) - names):
+        return None, f"overrides {', '.join(absent)}, which procedure {proc} has no step named"
+
+    def under_call(pattern: re.Pattern, text: str | None) -> str | None:
+        def name(m: re.Match) -> str:
+            head, step = (m[1], m[2]) if m.re is _COND_NAME else ("", m[1])
+            return f"{head}{call['step']}.{step}" if step.upper() in names else m[0]
+
+        return pattern.sub(name, text) if text else text
+
+    out = []
+    for at, ps in enumerate(steps):
+        step = str(ps["step"] or "").upper()
+        new = dict(ps)
+        if parm is not None:
+            new["parm"] = parm if at == 0 else None
+        new["parm"] = parms.get(step, new.get("parm"))
+        if new["parm"] != ps.get("parm") and any(r.get("source") == "parm" for r in ps.get("runner_programs") or []):
+            return None, f"overrides the PARM= that names the program of {step} in {proc}: not answered"
+        new["cond"] = cond or under_call(_COND_NAME, conds.get(step, ps.get("cond")))
+        new["if_cond"] = under_call(_IF_NAME, ps.get("if_cond"))
+        if ps.get("if_chain"):
+            new["if_chain"] = [[line, under_call(_IF_NAME, expr), other] for line, expr, other in ps["if_chain"]]
+        out.append(new)
+    return out, None
+
+
 class BatchForge:
     """Plans every JCL job: classified, and the application ones as Spring Batch jobs."""
 
@@ -199,7 +250,13 @@ class BatchForge:
     def _plan(self, j: dict, dds: dict) -> Job:
         steps: list[Step] = []
         for s in j["steps"]:
-            inner = s.get("expands_to") if s.get("proc") else None
+            inner, refused = _called_steps(s) if s.get("proc") else (None, None)
+            if refused:  # one step for the whole call, which says why and does not run
+                st = Step(s["step"], s["step"], None, s.get("cond"), s.get("if_cond"), s.get("line"), s["ordinal"],
+                          None, [], None)  # fmt: skip
+                st.refused, st.if_chain = refused, self._if_chain(s, s, False)
+                steps.append(st)
+                continue
             for ps in inner if inner is not None else [s]:
                 jcl = f"{s['step']}.{ps['step']}" if inner is not None else s["step"]
                 prog = (ps.get("program") or "").upper() or None
@@ -216,6 +273,8 @@ class BatchForge:
                 elif prog in SORTS:
                     st.refused = self._sort_refusal(j["file"], s["ordinal"], st)
                 self._through_runner(st, ps.get("runner_programs") or [], j["file"], s["ordinal"])
+                if inner is not None and not prog and ps.get("proc"):
+                    st.refused = f"calls procedure {ps['proc']}, which is not expanded (a nested procedure call)"
                 steps.append(st)
         names = [st.jcl for st in steps]
         for st in steps:
@@ -681,6 +740,8 @@ class BatchForge:
 
     def _step_todo(self, st: Step) -> str | None:
         p = st.program or "?"
+        if st.program is None and st.refused:
+            return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
         if st.runner and st.refused:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
         if p in IDCAMS and st.refused:

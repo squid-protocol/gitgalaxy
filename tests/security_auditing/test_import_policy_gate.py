@@ -970,7 +970,6 @@ def test_real_scan_resolves_aliases_and_reads_every_manifest(census, tmp_path):
         + ["--output", str(tmp_path / "out" / "r.json")],
         capture_output=True,
         encoding="utf-8",
-        errors="replace",
         env=env,
         timeout=120,
     )

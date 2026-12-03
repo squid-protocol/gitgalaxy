@@ -1,0 +1,279 @@
+"""#4891: the GENERATED Spring Batch jobs against the seven IBM-written data-flow answers (`&&` temporaries, system-named
+temporaries, DUMMY / NULLFILE, concatenations, SYSOUT).
+
+`tests/equivalence/jcl/dataflow/scenarios.json` was written from IBM's JCL Reference before any evaluator ran on it
+(`test_jcl_dataflow_case.py` holds the evaluator to it). Here the jobs are scanned, read back through `galaxy_ir` and
+forged, and each answer is set against the generated `List<Dd>` constants and the step tasklets; the runtime behaviour
+(`DatasetResolver`, `JclSteps`) is run as Java.
+
+What the forged job does NOT carry is pinned by name in `NOT_CARRIED`: `galaxy_ir.job_dds` emits only DDs that name a
+dataset, so a DUMMY, SYSOUT or system-named temporary DD is absent from the generated list, and a step that asks the
+resolver for it is refused. The test fails if one starts to be carried, so the list is the measurement.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[0] / "tools"))
+import equivalence_forged_spring as efs  # noqa: E402
+import test_jcl_forged_job_carddemo as slice1  # noqa: E402
+import test_jcl_forged_job_proc as proc  # noqa: E402
+from scan_server import scan_to_db  # noqa: E402
+
+from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir  # noqa: E402
+
+DOC = json.loads((HERE.parent / "equivalence/jcl/dataflow/scenarios.json").read_text(encoding="utf-8"))
+# the programs of the answer jobs (not utilities) and the DD names each opens: what `dataset_lineage` would state
+PROGRAMS = {
+    "RPT": ["IN"], "RPT2": ["IN"], "MAKE": ["OUT"], "USE": ["IN"], "USE2": ["IN"], "CHK": [], "COPY": ["SYSUT1"],
+    "MERGE": ["IN", "IN2", "OUT"], "MERGE2": ["IN"],
+}  # fmt: skip
+# (job, STEP.DDNAME) the answers give and the generated job holds no `Dd` for
+NOT_CARRIED = {
+    "dummy": {("DUMJOB", "D1.SYSUT1"), ("DUMJOB", "D1.SYSUT2"), ("DUMJOB", "D1.SYSPRINT")},
+    "system-named": {("TMPJOB", "S1.WORK")},
+    "sysout": {("BYPJOB", "B3.OUT"), ("SYSJOB", "R1.SYSPRINT"), ("SYSJOB", "R1.REPORT"), ("SYSJOB", "R1.SPECIAL"),
+               ("SYSJOB", "R1.ONE"), ("SYSJOB", "R1.TWO"), ("SYSJOB", "R2.LATE")},
+}  # fmt: skip
+# (job, step) refused by name because the program opens a concatenation
+CONCAT_REFUSED = {("CATJOB", "M1"): "IN, IN2", ("CATJOB", "M2"): "IN", ("CATTMP", "K3"): "IN"}
+
+
+@pytest.fixture(scope="module")
+def forge(tmp_path_factory):
+    """One forge over the seven jobs, from a real scan of them."""
+    tmp = tmp_path_factory.mktemp("jclflow")
+    repo = tmp / "repo"
+    for job, lines in proc._jobs(DOC["flow_jcl"]).items():
+        proc._write(repo / f"jcl/{job}.jcl", lines)
+    ir = load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    skeletons = {
+        name: {
+            "program": {"program_ids": [name], "file": f"cbl/{name}.cbl"},
+            "sections": {"dataset_lineage": {"facts": [{"dd_name": dd, "modes": ["INPUT"]} for dd in dds]}},
+        }
+        for name, dds in PROGRAMS.items()
+    }
+    sections = {"job_steps": {"facts": ir.job_steps()}, "job_dds": {"facts": ir.job_dds()}}
+    return slice1.forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
+
+
+@pytest.fixture(scope="module")
+def configs(forge) -> dict[str, str]:
+    """job name -> its generated JobConfig source."""
+    (batch,) = [group for key, group in forge.sources().items() if key[1] == "batch"]
+    return {j.job: batch[j.cls] for j in forge.applications}
+
+
+def _generated(config: str) -> dict[str, list[tuple[str, str, str | None]]]:
+    """STEP.DDNAME -> the (DD, dsn, generation) entries of the step's generated `List<Dd>`, in order."""
+    out: dict[str, list] = {}
+    for step, body in re.findall(r"List<Dd> DDS_(\w+) = List\.of\((.*)\);", config):
+        for name, dsn, gen in re.findall(r'new Dd\("([^"]+)", "([^"]+)", [^,]+, [^,]+, ([^)]+)\)', body):
+            out.setdefault(f"{step}.{name}", []).append((name, dsn, None if gen == "null" else gen.strip('"')))
+    return out
+
+
+def test_the_seven_answers_are_all_here(configs):
+    assert len(DOC["scenarios"]) == 7
+    assert {s["job"] for s in DOC["scenarios"]} == set(configs)
+
+
+@pytest.mark.parametrize("case", DOC["scenarios"], ids=lambda s: s["id"])
+def test_each_bound_dd_is_the_answers_and_each_unbound_one_is_named(case, configs):
+    got = _generated(configs[case["job"]])
+    for key, want in case["expect"].items():
+        if "datasets" in want:
+            read = [dsn if gen is None else f"{dsn}({gen})" for _, dsn, gen in got.get(key, [])]
+            assert read == want["datasets"], key
+            continue
+        kind = "dummy" if want.get("dummy") else "system-named" if want.get("temporary") else "sysout"
+        assert (case["job"], key) in NOT_CARRIED[kind], key
+        assert key not in got, key
+
+
+def test_the_not_carried_list_holds_nothing_the_answers_do_not(configs):
+    expected = {(s["job"], k) for s in DOC["scenarios"] for k, v in s["expect"].items() if "datasets" not in v}
+    assert set().union(*NOT_CARRIED.values()) == expected
+    assert "PAY.REAL" not in configs["DUMJOB"]  # DUMMY creates nothing
+
+
+@pytest.mark.parametrize("case", DOC["scenarios"], ids=lambda s: s["id"])
+def test_a_temporary_is_deleted_after_the_answers_step(case, configs):
+    wrapped = set(re.findall(r'steps\.dropping\(steps\.\w+\("(\w+)"', configs[case["job"]]))
+    want = {t["deleted_after"] for t in case.get("temporaries", {}).values()} - {"JOB"}
+    assert wrapped == want
+
+
+def test_a_program_that_opens_a_concatenation_is_refused_by_name(forge):
+    refused = {(j.job, st.jcl): st.concat_refused for j in forge.applications for st in j.steps if st.concat_refused}
+    assert set(refused) == set(CONCAT_REFUSED)
+    for where, names in CONCAT_REFUSED.items():
+        assert refused[where].startswith(f"reads the concatenation {names},"), where
+    todo = {forge._step_todo(st) for j in forge.applications for st in j.steps if st.concat_refused}
+    assert all("not run: a utility step to port" in t for t in todo)
+
+
+# ---- the generated runtime, run ----------------------------------------------------------------------------------
+
+PROBE = """package com.gitgalaxy.batch;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.core.step.tasklet.Tasklet;
+import org.springframework.batch.repeat.RepeatStatus;
+import org.springframework.transaction.PlatformTransactionManager;
+
+public class ProbeJobConfig {
+    private static Dd dd(String name, String dsn, String status, String end) {
+        return new Dd(name, dsn, status, end, null);
+    }
+
+    /** Prints every file the datasets directory holds now, a job execution's number taken out of its directory. */
+    private static Tasklet look(String label) {
+        return (contribution, chunk) -> {
+            Path root = Path.of(System.getProperty("probe.dir"));
+            try (Stream<Path> all = Files.walk(root)) {
+                all.filter(Files::isRegularFile).map(p -> root.relativize(p).toString().replace('\\\\', '/')).sorted()
+                        .forEach(f -> System.out.println("SEEN\\t" + label + "\\t" + f.replaceAll("/J[0-9]+/", "/J/")
+                                + "\\t" + read(root, f)));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return RepeatStatus.FINISHED;
+        };
+    }
+
+    private static String read(Path root, String f) {
+        try {
+            return Files.readString(root.resolve(f));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public Job probe(JobRepository repo, PlatformTransactionManager tx, JclSteps steps) {
+        List<Dd> make = List.of(dd("K", "&&KEPT", "NEW", "PASS"), dd("G", "&&GONE", "NEW", null));
+        List<Dd> join = List.of(dd("SYSUT1", "A.FIRST", "SHR", null), dd("SYSUT1", "A.SECOND", "SHR", null),
+                dd("SYSUT2", "&&JOINED", "NEW", "PASS"));
+        List<Dd> take = List.of(dd("SYSUT1", "&&JOINED", "OLD", "DELETE"), dd("SYSUT2", "SEEN", "NEW", "CATLG"));
+        Tasklet unbound = (contribution, chunk) -> {
+            try {
+                new DatasetResolver(System.getProperty("probe.dir")).path(null);
+            } catch (UnsupportedOperationException e) {
+                System.out.println("UNBOUND\\t" + e.getMessage());
+            }
+            return RepeatStatus.FINISHED;
+        };
+        return new JobBuilder("probe", repo).listener(steps.abends())
+                .start(step(repo, tx, "make", steps.dropping(
+                        steps.iefbr14("MAKE", "MAKE", null, null, null, make), make)))
+                .next(step(repo, tx, "after make", look("after make")))
+                .next(step(repo, tx, "join", steps.copy("JOIN", "JOIN", null, null, null, join)))
+                .next(step(repo, tx, "after join", look("after join")))
+                .next(step(repo, tx, "take", steps.dropping(
+                        steps.copy("TAKE", "TAKE", null, null, null, take), take)))
+                .next(step(repo, tx, "after take", look("after take")))
+                .next(step(repo, tx, "unbound", unbound))
+                .build();
+    }
+
+    private static Step step(JobRepository repo, PlatformTransactionManager tx, String name, Tasklet t) {
+        return new StepBuilder(name, repo).tasklet(t, tx).build();
+    }
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def ran(forge, tmp_path_factory):
+    """Every generated source (the seven JobConfigs included) compiled once, the probe job run once."""
+    jars = efs.classpath()
+    if jars is None or shutil.which("javac") is None or shutil.which("java") is None:
+        pytest.skip("no JDK or no Spring jars in the local Maven repository")
+    work = tmp_path_factory.mktemp("jclflowjava")
+    src = work / "src" / "com" / "gitgalaxy"
+    for (_, where), group in forge.sources().items():
+        (src / where).mkdir(parents=True, exist_ok=True)
+        for name, text in group.items():
+            if name != "BatchJobController":
+                (src / where / f"{name}.java").write_text(text, encoding="utf-8")
+    (src / "service").mkdir(exist_ok=True)
+    for name in PROGRAMS:
+        cls = efs._service_class(name)
+        (src / "service" / f"{cls}.java").write_text(efs.STUB.replace("{cls}", cls), encoding="utf-8")
+    (src / "batch" / "ProbeJobConfig.java").write_text(PROBE, encoding="utf-8")
+    (src / "batch" / "SpringDrive.java").write_text(efs.DRIVE.replace("{pkg}", efs.PKG), encoding="utf-8")
+    cp = ":".join(map(str, jars))
+    classes = work / "classes"
+    classes.mkdir()
+    javac = subprocess.run(
+        ["javac", "-encoding", "UTF-8", "-cp", cp, "-d", str(classes), *map(str, (work / "src").rglob("*.java"))],
+        capture_output=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert javac.returncode == 0, javac.stderr[-4000:]
+    ds = work / "datasets"
+    ds.mkdir()
+    (ds / "A.FIRST").write_bytes(b"one;")
+    (ds / "A.SECOND").write_bytes(b"two;")
+    out = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dprobe.dir={ds}", "-cp", f"{classes}:{cp}",
+         f"{efs.PKG}.SpringDrive", str(ds), "false", f"{efs.PKG}.ProbeJobConfig"],
+        capture_output=True, encoding="utf-8", check=False, timeout=120,
+    )  # fmt: skip
+    assert out.returncode == 0, out.stderr[-4000:]
+    rows = [line.split("\t") for line in out.stdout.splitlines()]
+    seen: dict[str, dict[str, str]] = {}
+    for row in rows:
+        if row[0] == "SEEN":
+            seen.setdefault(row[1], {})[row[2]] = row[3] if len(row) > 3 else ""
+    left = sorted(p.relative_to(ds).as_posix() for p in ds.rglob("*") if p.is_file())
+    return rows, seen, left
+
+
+def test_the_probe_job_completes(ran):
+    rows, _, _ = ran
+    assert ["JOB", "probe", "COMPLETED", "COMPLETED"] in rows, rows
+
+
+def test_a_temporary_is_the_jobs_own_and_goes_when_its_step_ends_it(ran):
+    _, seen, _ = ran
+    assert "_TEMP/J/&&KEPT" in seen["after make"] and "_TEMP/J/&&GONE" not in seen["after make"]
+    assert "_TEMP/J/&&JOINED" in seen["after join"]
+    assert "_TEMP/J/&&JOINED" not in seen["after take"] and "_TEMP/J/&&KEPT" in seen["after take"]
+
+
+def test_a_concatenation_is_copied_whole_in_the_order_coded(ran):
+    _, seen, _ = ran
+    assert seen["after join"]["_TEMP/J/&&JOINED"] == "one;two;"
+    assert seen["after take"]["SEEN"] == "one;two;"
+
+
+def test_no_temporary_is_left_when_the_job_ends(ran):
+    _, _, left = ran
+    assert left == ["A.FIRST", "A.SECOND", "SEEN"]
+
+
+def test_a_dd_the_job_binds_nothing_to_is_refused_by_name(ran):
+    rows, _, _ = ran
+    (message,) = [r[1] for r in rows if r[0] == "UNBOUND"]
+    assert "DUMMY, SYSOUT, in-stream or system-named temporary DD is not carried" in message

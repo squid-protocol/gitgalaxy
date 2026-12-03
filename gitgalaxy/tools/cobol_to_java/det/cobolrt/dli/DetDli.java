@@ -451,7 +451,7 @@ public final class DetDli {
     /**
      * The batch entry (ENTRY 'DLITCBL' USING pcb ...): the stated databases loaded, each DB PCB of the PSB (in order)
      * bound to the area passed, its mask filled -- DBD name, level '00', status blank, PROCOPT, the number of
-     * sensitive segments, key feedback length 0 (register I4).
+     * sensitive segments, key feedback length 0, 12 for a GSAM PCB (register I4).
      */
     // [rule RT-DLI-ENTRY]
     public static void enter(Field... areas) {
@@ -525,18 +525,21 @@ public final class DetDli {
         return "  ";
     }
 
-    /** A PCB mask at its start: DBD name, level '00', status blank, PROCOPT, sensitive segments, key feedback zero. */
+    /** A PCB mask at its start: DBD name, level '00', status blank, PROCOPT, sensitive segments, key feedback zero
+     *  (a GSAM PCB's key feedback length is 12, register I4; its area is zero too). */
     private static void initMask(Pcb p) {
         byte[] b = p.mask.storage().bytes;
         int o = p.mask.offset();
         Arrays.fill(b, o, o + 36, (byte) ' ');
         text(p.mask, 0, 8, p.gsam ? p.dbname : DBS.get(p.db));
-        if (!p.gsam) { // a GSAM PCB has no segment level: blank (ASSUMED, register I5)
+        if (p.gsam) { // at scheduling the segment name is the database type (register I4); the level stays blank (I5)
+            text(p.mask, 20, 8, "GSAM");
+        } else {
             text(p.mask, 8, 2, "00");
         }
         text(p.mask, 12, 4, p.procopt);
         fullword(p.mask, 16, 0);
-        fullword(p.mask, 28, 0);
+        fullword(p.mask, 28, p.gsam ? 12 : 0); // GSAM: 12, not a large format data set (16 is not modelled)
         fullword(p.mask, 32, p.sensegs);
         // the key feedback area, and the bytes past it the program's mask may name: X'00' (register I4)
         Arrays.fill(b, o + 36, o + p.mask.length(), (byte) 0);

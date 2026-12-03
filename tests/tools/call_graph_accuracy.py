@@ -856,7 +856,7 @@ def _is_call_node(node: Any, lang: str) -> bool:
     return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
 
 
-def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
+def _base_cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
     """Why one side has `callee` in `fn` and the other does not, as a shape label.
 
     `kind` is "fp" (engine only) or "fn" (tree-sitter only). Returns the label and
@@ -907,12 +907,319 @@ def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewh
     return f"fn:{shape}{flags}", n
 
 
+# #3799: shapes that mix two answers split by what the source says. Labels only: no count changes.
+_FORTRAN_MIXED_NODES = tuple(f"call_expression<{p}" for p in ("assignment_", "math_", "logical_", "relational_"))
+_SHELL_KEYWORDS = frozenset({"then", "fi", "do", "done", "else", "elif", "esac"})
+_OBJC_PLATFORMS = frozenset({"ios", "macos", "macosx", "tvos", "watchos"})
+_SHELL_PREFIXES = frozenset({"sudo", "nohup", "nice", "time"})  # #5640: they name the command after them
+_POWERSHELL_KEYWORDS = frozenset({"else", "elseif"})
+_OBJC_AVAILABILITY = re.compile(r"[A-Z]+(?:_[A-Z]+)*_(?:AVAILABLE|UNAVAILABLE|DEPRECATED)\w*")
+
+
+def _is_indexed_target(start: int, end: int, source: bytes) -> bool:
+    """`name(...) = ...` opening a Fortran statement, not a line that continues the one above."""
+    before = source[:start].decode("utf-8", "replace").split("\n")
+    if before[-1].strip():
+        return False
+    code = [ln.split("!")[0].rstrip() for ln in before[:-1]]
+    if next((ln for ln in reversed(code) if ln), "").endswith("&"):
+        return False
+    rest = source[end : end + 400].decode("utf-8", "replace").lstrip()
+    depth = 0
+    for i, ch in enumerate(rest):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0:
+            return i > 0 and re.match(r"\s*=(?!=)", rest[i + 1 :]) is not None
+    return False
+
+
+def _is_later_selector_keyword(text: str, start: int) -> bool:
+    """The `name:` at `start` follows another keyword of the same Objective-C message."""
+    depth, seen = 0, []
+    for ch in reversed(text[:start]):
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                return ch == "[" and re.search(r"\w:", "".join(seen)) is not None
+            depth -= 1
+        elif depth == 0:
+            if ch == ";":
+                return False
+            seen.insert(0, ch)
+    return False
+
+
+def _in_attribute(node: Any) -> bool:
+    while node is not None:
+        if node.type == "attribute":
+            return True
+        node = node.parent
+    return False
+
+
+def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: Any, calls: list[Any]) -> str:
+    """A narrower label for one occurrence of a mixed shape, or `label` unchanged."""
+    elsewhere = label == "fn:engine-attributes-to-another-function"
+    if lang == "fortran" and elsewhere and calls:
+        # The ground truth's unit runs on past its own `end` and holds a sibling's calls.
+        name = _func_name_for_lang(fn, lang, audit) or ""
+        end = re.search(rb"(?im)^\s*end\s*(?:subroutine|function)\s+%s\b" % re.escape(name).encode(), fn.text)
+        if name and end and all(n.start_byte - fn.start_byte >= end.end() for n in calls):
+            return "fn:engine-attributes-past-unit-end"
+    if lang == "fortran" and label.startswith("fp:not-a-call-in-ts:") and node is not None:
+        if not any(part in label for part in _FORTRAN_MIXED_NODES):
+            return label
+        root = node
+        while root.parent is not None:
+            root = root.parent
+        source = root.text
+        scope = [*_walk(fn), *(n for b in _bodies_of(fn) for n in _walk(b))]
+        ids = [n for n in scope if n.text == callee.encode() and not n.children]
+        at = root.start_byte
+        if any(_is_indexed_target(n.start_byte - at, n.end_byte - at, source) for n in ids):
+            return "fp:indexed-assignment-target"
+        declared = rb"(?im)^(?!\s*end\b)[^!\n'\"]*\b(?:function|subroutine)\s+%s\b" % re.escape(callee).encode()
+        if re.search(declared, source):
+            return "fp:function-of-this-file"
+    if lang == "ada" and elsewhere and any(n.type == "procedure_call_statement" for n in calls):
+        # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
+        return "fn:engine-attributes-statement-call"
+    if lang == "ada" and callee == "Class" and label.startswith("fp:not-a-call-in-ts:attribute_designator<"):
+        return "fp:class-wide-conversion"  # `T'Class (X)` converts to a class-wide type; `Class` is no function
+    if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:ERROR<") and callee in _OBJC_PLATFORMS:
+        annotation = rf"_AVAILABLE\w*\([^;{{]*(?<![\w.]){callee}\("  # `API_AVAILABLE(ios(10), ...)`
+        if re.search(annotation.encode(), fn.text):
+            return "fp:availability-annotation"
+    if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:method_declaration"):
+        if _OBJC_AVAILABILITY.fullmatch(callee):
+            return "fp:availability-annotation"
+        text = fn.text.decode("utf-8", "replace")
+        word = re.escape(callee)
+        keywords = [m.start() for m in re.finditer(rf"(?<![\w.@]){word}:", text)]
+        called = re.search(rf"(?<![\w@]){word}\s*\(", text)
+        if keywords and not called and all(_is_later_selector_keyword(text, i) for i in keywords):
+            return "fp:selector-keyword"
+    if lang == "shell" and label == "fn:command/command_name":
+        if callee in _SHELL_KEYWORDS:
+            return "fn:keyword-read-as-call"
+        if "*" in callee:
+            return "fn:pattern-read-as-command"
+        if calls and all(any(c.type == "ERROR" for c in n.children) for n in calls):
+            return "fn:in-ts-parse-error"
+        if callee in _SHELL_PREFIXES:
+            return "fn:wrapper-prefix-word"
+    if lang == "powershell" and label == "fn:command/-":
+        if callee.lower() in _POWERSHELL_KEYWORDS:
+            return "fn:keyword-read-as-call"
+        # `--diff-filter=d`, `-R2RVerification`: the "command" is part of a parameter word.
+        if callee.endswith("..") or (calls and all(_in_parameter_word(n) for n in calls)):
+            return "fn:fragment-read-as-command"
+    if lang == "powershell" and elsewhere and calls and all(_in_attribute(n) for n in calls):
+        return "fn:engine-attributes-inside-attribute"
+    return label
+
+
+def _in_parameter_word(node: Any) -> bool:
+    """The whitespace-delimited word `node` starts in opens with `-`."""
+    root = node
+    while root.parent is not None:
+        root = root.parent
+    before = root.text[max(0, node.start_byte - 200) - root.start_byte : node.start_byte - root.start_byte]
+    return re.search(rb"(?:^|\s)-\S*$", before) is not None
+
+
+# Where a Scheme `(name ...)` list can sit without applying `name`. Pattern-matching forms map to the index of
+# their first clause.
+_SCHEME_CLAUSE_FORMS = {"case": 2, "match": 2, "record-case": 2, "nanopass-case": 3, "syntax-case": 3}
+_SCHEME_DEFINES = ("define", "define-public", "define*")
+_SCHEME_UNSYNTAX = ("unsyntax", "unsyntax_splicing")
+_SCHEME_VALUES_FORMS = ("let-values", "let*-values", "letrec-values")
+
+
+def _scheme_kids(node: Any) -> list[Any]:
+    return [c for c in node.named_children if c.type not in ("comment", "block_comment")]
+
+
+def _scheme_head(node: Any) -> str | None:
+    if node.type == "list":
+        kids = _scheme_kids(node)
+        if kids and kids[0].type == "symbol":
+            return str(kids[0].text.decode("utf-8", "replace"))
+    return None
+
+
+def _scheme_index(parent: Any, child: Any) -> int:
+    return next((i for i, k in enumerate(_scheme_kids(parent)) if k.id == child.id), -1)
+
+
+def _scheme_is_signature(signature: Any) -> bool:
+    parent = signature.parent
+    return parent is not None and _scheme_head(parent) in _SCHEME_DEFINES and _scheme_index(parent, signature) == 1
+
+
+def _scheme_position(form: Any, fn: Any) -> str:
+    """What the list `form` is, inside the define `fn`: "call", or why its head is not applied there."""
+    x = form
+    while x.id != fn.id and x.parent is not None:
+        p = x.parent
+        escaped = any(a.type in _SCHEME_UNSYNTAX for a in _scheme_up(form, x))
+        if (x.type == "quote" or _scheme_head(x) == "quote") and not escaped:
+            return "quoted"
+        unquoted = any(a.type in ("unquote", "unquote_splicing") for a in _scheme_up(form, x))
+        if (x.type == "quasiquote" or _scheme_head(x) == "quasiquote") and not unquoted:
+            return "quoted"
+        head, at = _scheme_head(p), _scheme_index(p, x)
+        if x.id == form.id:
+            if head == "make-port-handler":
+                return "method-clause"
+            if head in _SCHEME_DEFINES and at == 1:
+                return "declaration"
+            # `[test body]` in a cond: a bare symbol in front is a value that is tested, not applied.
+            if (head == "cond" and at >= 1) or (head == "syntax-case" and at >= 3):
+                return "clause-head"
+            if head in ("lambda", "case-lambda") and at == 1:
+                return "binder"
+            # `#:name [name default]` in a define's formals.
+            before = x.prev_named_sibling
+            if _scheme_is_signature(p) and before is not None and before.text.startswith(b"#:"):
+                return "binder"
+            if head in ("nanopass-case", "with-output-language") and at == 1:
+                return "clause-head"
+        g = p.parent
+        if g is not None:
+            outer, i = _scheme_head(g), _scheme_index(g, p)
+            first = _scheme_index(p, x) == 0
+            if first and outer in _SCHEME_CLAUSE_FORMS and i >= _SCHEME_CLAUSE_FORMS[outer]:
+                return "clause-head"
+            if first and outer == "case-lambda" and i >= 1:
+                return "binder"
+            gg = g.parent
+            if first and gg is not None:
+                form_name, j = _scheme_head(gg), _scheme_index(gg, g)
+                if form_name == "with-syntax" and j == 1:
+                    return "clause-head"
+                if form_name in _SCHEME_VALUES_FORMS and j == 1:
+                    return "binder"
+            if x.id == form.id and first:
+                named = outer == "let" and len(_scheme_kids(g)) > 2 and _scheme_kids(g)[1].type == "symbol"
+                binds = i == (2 if named else 1) and outer in ("let", "let*", "letrec", "letrec*", "do")
+                if binds or (outer or "").startswith("for"):
+                    return "binder"
+        x = p
+    # An argument of nanopass `%seq`, or code inside a syntax template, that no unquote or unsyntax evaluates.
+    x = form
+    while x.id != fn.id and x.parent is not None and x.type not in ("unquote", "unquote_splicing", *_SCHEME_UNSYNTAX):
+        if _scheme_head(x.parent) == "%seq" or x.parent.type in ("syntax_quote", "quasisyntax"):
+            return "template"
+        x = x.parent
+    return "call"
+
+
+def _scheme_up(node: Any, top: Any) -> list[Any]:
+    """The ancestors of `node` below `top`."""
+    out = []
+    while node.id != top.id and node.parent is not None:
+        node = node.parent
+        if node.id != top.id:
+            out.append(node)
+    return out
+
+
+def _scheme_defined_name(node: Any) -> bytes | None:
+    """The name a `(define (name ...) ...)` or `(define name (lambda ...))` gives its procedure, else None."""
+    kids = _scheme_kids(node)
+    if _scheme_head(node) not in _SCHEME_DEFINES or len(kids) < 2:
+        return None
+    if kids[1].type == "list":
+        signature = _scheme_kids(kids[1])
+        return signature[0].text if signature else None
+    if len(kids) > 2 and _scheme_head(kids[2]) in ("lambda", "case-lambda"):
+        return kids[1].text
+    return None
+
+
+def _scheme_in_inner_define(form: Any, fn: Any) -> bool:
+    """Whether the nearest named procedure around `form` is one nested in `fn` under another name.
+
+    A nested define that repeats `fn`'s name is not told apart: the edge is keyed by that name.
+    """
+    p = form.parent
+    while p is not None and p.id != fn.id:
+        name = _scheme_defined_name(p)
+        if name is not None:
+            return name != _scheme_defined_name(fn)
+        p = p.parent
+    return False
+
+
+# Used when no occurrence applies the name; the first position in the source picks the label.
+_SCHEME_FN_LABELS = {
+    "method-clause": "fn:method-clause-read-as-call",
+    "binder": "fn:binding-formals-read-as-call",
+    "clause-head": "fn:clause-head-read-as-call",
+    "quoted": "fn:quoted-template-read-as-call",
+}
+
+
+def _scheme_split(kind: str, callee: str, fn: Any, label: str) -> str:
+    """A narrower label for a Scheme shape, read from where the name sits in the define (#3799).
+
+    A tree-sitter-only name keeps `label` when any occurrence applies it: the label then means a real call."""
+    forms = [n for n in _walk(fn) if n.id != fn.id and _scheme_head(n) == callee]
+    forms.sort(key=lambda n: n.start_byte)
+    positions = [(n, _scheme_position(n, fn)) for n in forms]
+    if kind == "fn":
+        seen = [q for _, q in positions if q != "declaration"]
+        if not seen or "call" in seen:
+            return label
+        return "fn:output-template-form" if "template" in seen else _SCHEME_FN_LABELS[seen[0]]
+    if not label.startswith("fp:not-a-call-in-ts"):
+        return label
+    applied = [n for n, q in positions if q == "call"]
+    if any(not _scheme_in_inner_define(n, fn) for n in applied):
+        return "fp:applied-form-the-walker-skips"
+    if applied:
+        return "fp:inner-named-define"
+    if any(q in ("quoted", "template") for _, q in positions):
+        return label
+    return "fp:reference-not-applied"
+
+
+def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
+    """`_base_cause`, narrowed where one syntactic shape holds two different answers."""
+    label, node = _base_cause(kind, callee, fn, lang, audit, engine_elsewhere)
+    if lang == "scheme":  # its calls are plain `list` nodes, which `_is_call_node` cannot see
+        return _scheme_split(kind, callee, fn, label), node
+    calls = [
+        n
+        for n in [*_walk(fn), *(n for b in _bodies_of(fn) for n in _walk(b))]
+        if _is_call_node(n, lang) and _callee(n) == callee
+    ]
+    return _split_cause(label, node, callee, fn, lang, audit, calls), node
+
+
 # A function node type that is no named unit: a call inside one is a callback's, and C8 gives it to the
 # enclosing function (#3641). Substring match over every grammar's spelling (arrow_function, lambda_expression,
 # closure_expression, function_literal, anonymous_function, do_block, ...); `function` alone is the JS expression.
 _ANON_UNIT_HINTS = ("arrow", "lambda", "closure", "anonymous", "literal", "function_expression", "block")
 _RECEIVER_HINTS = ("member", "attribute", "field", "selector", "navigation", "scoped", "qualified", "dot", "access")
 _BARE_HINTS = ("identifier", "name", "simple")
+
+
+_OWN_FAMILY_FN = (
+    "?",
+    "in-ts-parse-error",
+    "keyword-read-as-call",
+    "pattern-read-as-command",
+    "wrapper-prefix-word",
+    "fragment-read-as-command",
+    "method-clause-read-as-call",
+    "binding-formals-read-as-call",
+    "clause-head-read-as-call",
+    "quoted-template-read-as-call",
+    "output-template-form",
+)
 
 
 def cause_family(label: str) -> str:
@@ -927,7 +1234,7 @@ def cause_family(label: str) -> str:
         if rest.startswith("not-a-call-in-ts"):
             return "fp:not-a-call-in-ts"
         return label
-    if rest.startswith("engine-attributes") or rest in ("?", "in-ts-parse-error", "keyword-read-as-call"):
+    if rest.startswith("engine-attributes") or rest in _OWN_FAMILY_FN:
         return label
     shape, plus, _ = rest.partition("+")
     field = shape.partition("/")[2]

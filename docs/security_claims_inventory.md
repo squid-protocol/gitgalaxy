@@ -26,6 +26,9 @@ pages (museum-of-code teardowns, per-repo agent pages, LLM reports) are out of s
 112 claims: **5 MEASURED** (all about whether structural vectors predict defects; none about detection), **44
 TESTED**, **10 UNTESTED**, **39 FALSE**, **14 VAGUE**.
 
+These counts are as audited. Rows fixed since are retagged in place; the rows for #8429, #8431, #8432 and #8434
+were re-checked on 2026-12-03.
+
 - **No security detector has a measured recall, precision or false-positive rate on real-world samples.** Nothing in
   this inventory is MEASURED for detection. `docs/readme_evidence_roadmap.md:36` already says "No labeled ground truth
   exists".
@@ -51,38 +54,20 @@ TESTED**, **10 UNTESTED**, **39 FALSE**, **14 VAGUE**.
    (`audit_recorder.py:709,811,859`). Reproduced: strict mode with `requests` blacklisted passes with 0 unknown, 0
    threats, exit 0. Its tests feed only the old JSON shape. This repo's own CI pre-gate runs it
    (`.github/workflows/gitgalaxy.yml:92-96`). The engine-internal gate path works.
-3. **Lines of 250+ characters are invisible to every engine security regex**, and no doc or known_blind_spots.md says
-   so. `SecurityLens._armor` (`security_lens.py:808-814`) blanks them; `long_lines.chunk_long_lines` is used only by
-   Vault Sentinel. Reproduced: an AWS key alone reads `hardcoded_secrets: 1`; on a 300-character line it reads nothing.
-   Entropy also scans the armored text, so string literals longer than about 248 characters are never entropy-checked,
-   which contradicts "payloads hidden inside massive string literals" (gitgalaxy/security/README.md).
+3. **(Mostly fixed under #8429; kept for the record.) Lines of 250+ characters were invisible to every engine
+   security regex.** `SecurityLens._armor` still empties them for the first pass, and a second pass now reads them
+   (#8603, #8615, #8622, #10017). `dead_code`, `homoglyphs` and literals over 1,024 characters stay unread, and a
+   file excluded by the 500-character saturation gate is not read at all (known_blind_spots.md, "Blind spot 2").
 4. **Removed features documented as live:** taint/data-flow analysis (02-06, 08-21; the SecurityLens docstrings were fixed in #8616; removed
    #3101), Obscured Payload Exposure (08-19; `_calc_obscured_payload` no longer exists, removed #1020), agentic-RCE and
    "RCE Funnels" (02-06, wiki/index.md; removed #1020/#1102).
-5. **"Shadow patch detection" detects nothing.** `--shadow-patch-detected` is a manual flag; no hash or version is
-   compared, yet the alert text says "Hash mutated without version bump!" (`security_auditor.py:191-198`). It labels
-   every file with `file_impact > 0.5` a Trojan, and it sits after `if not self.model: return` (`:146`), so it never
-   fires.
-6. **The gate's documented scope is mostly fiction.** Its only behavioural input is `secrets_risk`
-   (`_IMPORT_GATE_RISK_MAP`, `import_policy_gate.py:33-35`), a vector docs/vectors.md marks REWORK. Claims of malware,
-   data injection, network calls, I/O hooks, typosquatting, homoglyphs, steganography, tainted I/O and npm install hooks
-   are false. `package.json` is skipped by the `.json` shield before the 10x build-script multiplier applies;
-   `node_modules`/`venv` are excluded from the scan; manifest-parser flags (insecure registry, ngrok, direct URI) are
-   written but never read. It also skips any path containing `/test/`, `/tests/`, `test_` or `_test`, an evasion path
-   that is not disclosed.
-7. **Privacy statements are too broad.** wiki/index.md:216-218 says source "is never transmitted to any API … or
-   third-party LLM" and is processed in "a volatile memory buffer". `tools/cobol_to_java/port_runner.py` can POST source
-   to OpenAI-compatible or Anthropic endpoints (opt-in), zips are extracted to an on-disk `mkdtemp`, and scans write
-   `<target>/.gitgalaxy/dependency_cache.db`.
-8. **Claims that contradict temporal-crucible's own results:** vectors.md:41-43 and validation.md:320-322, :468 say the
-   vectors "cleanly"/"reliably" track a security-fix gradient; temporal-crucible's ledger says that gradient collapses at
-   patch grain into fix-vs-nonfix (bystander artifact), and the openssl replication is pending. validation.md still
-   lists the security-fix experiment as future work while reporting its results on the same page.
-
-Docs that undersell (also wrong): signals.md calls `threat_extension_mismatch` "never set", but the disguised-executable
-check (#4126) sets it and is tested; signal_coverage_verdicts.md:39 lists camelCase secret names as missed although :24
-and the tests show them fixed. github-action-readme.md:71 says gates do not run on `--incremental` scans; they do
-(`galaxyscope.py:4234`, `test_cli_contract.py::test_gates_run_on_an_incremental_scan_and_catch_an_added_secret`).
+5. **(Fixed in #8611 and #8629; kept for the record.) "Shadow patch detection" detected nothing.**
+   `--shadow-patch-detected` was an unreachable manual flag with an alert claiming a hash mutation. It is now labelled
+   as manual, and opt-in `--shadow-patch-base REF` does the comparison; that result reaches no report output yet.
+6. **(Partly fixed in #8602; kept for the record.) The gate's documented scope was mostly fiction.** `package.json`
+   is now read and its install hooks and the manifest-parser flags are counted inside a scan, the test-path skip is
+   anchored to `test` / `tests` directories, and the docs were narrowed. Still true: `secrets_risk` is the only
+   behavioural score gated, `node_modules`/`venv` are not scanned, and alias resolution does not work in a scan.
 
 ## A. Engine security lens, ML auditor, exposure pages
 
@@ -98,14 +83,14 @@ and the tests show them fixed. github-action-readme.md:71 says gates do not run 
 | `threat_api_near_db_sink` has about 0% precision | 08-21:43-46 | UNTESTED | Number cited only to #3018/#3019; no artifact | Commit the count or cite as issue-reported |
 | Threat density "scaled exponentially by network centrality" | 02-06:18,21,23; README.md:5 | FALSE | Lens never reads centrality; only the opt-in import policy gate applies a linear multiplier (`import_policy_gate.py:225-240`). The `security_lens.py` docstring and `galaxyscope.py` comments now say so (FIXED #8616, #8694); the doc pages still claim it | Scope to the gate, linear, opt-in |
 | Entropy threshold "> 7.9" detects packing | 02-06:34 | FALSE | Strings use 4.8 (`security_lens.py:970`); 7.95 is `scan_binary` (`:1019`), reached only from X-Ray | State 4.8 for strings, 7.95 for binaries in X-Ray |
-| Entropy finds payloads in "massive string literals"; "thousands of strings in milliseconds" | security/README.md:20,50 | FALSE | Literal extractor caps at 1024 chars and reads armored text; nothing past ~248 chars is checked; no benchmark | "String literals of 64 to ~248 chars" |
+| Entropy finds payloads in "massive string literals"; "thousands of strings in milliseconds" | security/README.md:20,50 | FIXED (#8622) | Literals of 64 to 1,024 characters are checked, on lines of 250+ characters too; the README states that range and no longer says "massive" | A literal over 1,024 characters is still not checked |
 | Entropy skips machine-generated files | 02-06:34 | UNTESTED | `security_lens.py:279-283,962`; the auto-gen test does not assert entropy | Add the assertion |
 | "C-level" / "C-optimized" entropy | security/README.md:19-20,50 | VAGUE | Pure Python `Counter` (`security_lens.py:708-720`) | "Single-pass Counter-based entropy" |
-| Minification guard (>250 chars) avoids ReDoS | 02-06:38,42 | TESTED | `test_security_lens.py::test_minified_fallback_*`, `test_redos_poison.py` | Say it blanks every long line in every file |
+| Minification guard (>250 chars) avoids ReDoS | 02-06:38,42 | TESTED | `test_security_lens.py::test_minified_fallback_*`, `test_redos_poison.py`; 02-06 "Long lines" now says the lines are emptied and then re-read (#8429) | Blind there: `dead_code`, `homoglyphs` |
 | "Hardware-optimized regular expression engines" | 02-06:42 | FALSE | Stdlib `re` only | "Stdlib regex with literal prefilter gates" |
 | Detects zero-days and custom obfuscation that bypasses standard signatures | 02-06:9,15; security/README.md:9,50; 02-20:8,14 | VAGUE | No evaluation set exists | "Flags structural shapes worth review" |
 | A multiclass ML model predicts Trojans, Stealers, Droppers, Botnets | 02-20; tests/security_auditing/readme.md | REMOVED (#8430) | Classifier removed 2026-11-19; no model ever shipped | 02-20 says "Removed: research pending" |
-| Shadow patch: hash mutated without version bump, overrides the removed classifier | security/README.md:23,56; 02-20:24,27,45,52; CLI ref:83 | FIXED (#8611) | Now documented as a manual hint: alerts files with `file_impact > 0.5`, assigns no class or score, runs without a model; no hash/version logic exists | Real detection is open (#8431) |
+| Shadow patch: hash mutated without version bump, overrides the removed classifier | security/README.md:23,56; 02-20:24,27,45,52; CLI ref:83 | FIXED (#8611, #8629) | `--shadow-patch-detected` is documented as a manual hint; opt-in `--shadow-patch-base REF` compares content and manifest versions (`tests/security_auditing/test_shadow_patch_8431.py`). Its result reaches no report or database output, and an `--incremental` scan does not run it | No further work planned (owner decision) |
 | Feature vector integrates Gini, signature counts and "global architectural distances" | 02-20:19 | FALSE (partly) | Distances are frozen constants (`security_auditor.py:453-458`, #1159) | Say so |
 | Exact transitive upstream/downstream counts, no 500-file cap | 02-20:18; security/README.md:34,52 | TESTED | `test_security_auditor.py::test_dependency_graph_*` | — |
 | "Graph BFS capped at 10,000 nodes" | 02-20:48 | FALSE | No BFS; a 50M work budget (`network_risk_sensor.py:186`) | Describe the work budget |
@@ -114,7 +99,7 @@ and the tests show them fixed. github-action-readme.md:71 says gates do not run 
 | Dev agent firewall: context exhaustion, hallucination risk, state flux, HITL | security/README.md:39,55-56 | TESTED | `test_dev_agent_firewall.py` (state flux: `test_silent_mutation_risk_detection`) | "Summed risk > 200", not "Technical Debt" |
 | Context budget check flags "O(N^3) files" | tests/security_auditing/readme.md:31 | FALSE | Only `token_mass > 8000` | "Token mass > 8,000" |
 | Pipeline pins flag unpinned installs across YAML, Docker, shell, GitLab | security/README.md:33 | TESTED | `tests/core_engine/test_pipeline_pins.py` | — |
-| Manifest parser flags non-standard registries, VCS/file/http refs, ngrok | security/README.md:31 | TESTED | `tests/core_engine/test_manifest_parser.py` | "Prevents" → "flags" |
+| Manifest parser flags non-standard registries, VCS/file/http refs, ngrok | security/README.md:31 | TESTED | `tests/core_engine/test_manifest_parser.py`; the security README says the parser blocks nothing itself | Done |
 | Obscured Payload Exposure metric (biaxial mass, sigmoid 15/2) | 08-19:8-129 | FALSE | `_calc_obscured_payload` no longer exists; removed #1020 | Mark REMOVED like 08-21 |
 | Hardcoded Secrets Exposure formula (base, amplifiers, LLM x3, sigmoid 3.0/1.0; paranoid 0.5/2.0) | 08-23:28-89 | TESTED | Matches `signal_processor.py:1964-2008`; `test_signal_processor.py::test_signal_processor_*secrets*` | Document the 100.0 override |
 | Amplifiers are prints "near" secrets, dead code "containing" keys | 08-23:23-25 | FALSE | Whole-file counts, no proximity | "File-level counts" |
@@ -129,9 +114,9 @@ and the tests show them fixed. github-action-readme.md:71 says gates do not run 
 | Action runs ML inference with `full_precision` and a supplied model | github-action-readme.md:71,99 | REMOVED (#8430) | Classifier removed; no model input exists | Drop |
 | Gates do not run on `--incremental` scans | github-action-readme.md:71 | FALSE | They do (`galaxyscope.py:4234`; `test_cli_contract.py`) | Delete the sentence |
 | `--fail-on-malware` gate | CLI ref:71; zero_dependency_mode.md:71-77,83 | REMOVED (#8430) | Flag removed 2026-11-19 with the classifier | Drop from CLI ref and zero_dependency_mode.md |
-| `--fail-on-secrets` fails on "any" unmitigated hardcoded secret | CLI ref:70,176; github-action-readme.md:71 | TESTED | `test_cli_contract.py::test_a_tripped_gate_exits_1_with_every_report_written`; misses long lines and some config types | "A detected secret"; link blind spots |
+| `--fail-on-secrets` fails on "any" unmitigated hardcoded secret | CLI ref:70,176; github-action-readme.md:71 | TESTED | `tests/tools/test_cli_contract.py::test_a_tripped_gate_exits_1_with_every_report_written`; long lines are read since #8429. Still missed: files the scan excludes (probed: `.ini`, `.toml`, and a line over 500 characters in the first 100 lines of a file) | "A detected secret"; link blind spots |
 | `--max-risk-exposure`; gates off by default | github-action-readme.md:71; CLI ref:66-68,152 | TESTED | `test_cli_contract.py` | — |
-| `--max-systemic-threat` | CLI ref:73 | UNTESTED | `test_galaxyscope.py::test_cicd_policy_enforcement_gates` reimplements the logic inline and never calls the gate | Add a CLI-contract test |
+| `--max-systemic-threat` | CLI ref:73 | TESTED (#8605) | `tests/core_engine/test_galaxyscope.py` calls `_enforce_policy_gates` (`test_cicd_policy_enforcement_gates`, `test_max_systemic_threat_gate_at_threshold_and_below`, `test_max_systemic_threat_not_evaluated_without_blast_radius`) | Done |
 | `--paranoid` changes only secrets thresholds | CLI ref:81; github-action-readme.md:103-106 | TESTED | `test_signal_processor.py::..._paranoid_mode_skips_clamp`; the log line and `--paranoid` help were reworded (FIXED #8642); `ThreatPolicy` "paranoid" is dead code | Doc pages only |
 | `--ai-guardrails` off by default; NULL vs 0 columns | CLI ref:82 | TESTED | `test_record_keeper.py`, `test_galaxyscope.py::test_ai_guardrails_off_by_default` | — |
 | AI sensors hunt "RCE Funnels, God-Mode Agents, Context Window Shredders" | wiki/index.md:52 | FALSE | RCE detectors removed | Describe the heuristics plainly |
@@ -155,15 +140,15 @@ and the tests show them fixed. github-action-readme.md:71 says gates do not run 
 | Claim | Where | Tag | Evidence | Fix |
 |---|---|---|---|---|
 | Standalone gate blocks blacklisted/unknown imports and behavioural threats, exit 1 | enforce-import-policy-gate.md:39-67; supply_chain_security/README.md:79-98,123-139; 04-03:55 | TESTED | Reader fixed in #8595: `_audit_file_to_node` translates the audit JSON; `test_import_policy_gate.py::test_real_audit_json_blacklisted_import_blocks` runs a real scan, then the CLI (exit 1) | Config lists ship empty: say to set them first |
-| Gate scans every dependency file inside `node_modules`/`venv` | supply_chain_security/README.md:7,16; enforce…md:10,17 | FALSE | Both are excluded by config (`gitgalaxy_config.py:191,212`) | "Gates the repo's own imports" |
-| Gate flags network requests, typosquatting, I/O hooks, install-time hooks | supply_chain_security/README.md:16,30; tools/README.md:46,72 | FALSE | Gate reads only `secrets_risk`; the engine's typosquat radar only logs | List only what is gated |
+| Gate scans every dependency file inside `node_modules`/`venv` | supply_chain_security/README.md:7,16; enforce…md:10,17 | FIXED (docs) | Code unchanged: both are excluded by config; the supply-chain README and the cookbook now say so | Done |
+| Gate flags network requests, typosquatting, I/O hooks, install-time hooks | supply_chain_security/README.md:16,30; tools/README.md:46,72 | FIXED (#8602, docs) | Inside a scan the gate also counts `package.json` install hooks; network requests, typosquatting and I/O hooks are still not gated, and the docs say so | Done |
 | Risk categories "Hidden Malware, Data Injection, Secrets Leak" | 04-03:24 | FALSE | One mapped vector, `secrets_risk` | Name it; link the vectors.md caveat |
 | Gate hunts homoglyphs, shadow-import steganography, tainted I/O | enforce…md:23-28 | FALSE | Never calls SecurityLens; taint removed | Delete the section |
-| 10x multiplier on `package.json` hooks and setup scripts trips on any I/O or execution | supply_chain_security/README.md:40; 04-03:27,49 | FALSE | `package.json` skipped by the `.json` shield; npm scripts never parsed; multiplier scales only secrets risk. setup.py/build.rs/*install.js part tested (`test_build_time_execution_multiplier`) | "10x on secrets risk for setup.py, build.rs, *install.js" |
+| 10x multiplier on `package.json` hooks and setup scripts trips on any I/O or execution | supply_chain_security/README.md:40; 04-03:27,49 | FIXED (#8602) | `package.json` is no longer skipped (`test_package_json_is_not_shielded_and_gets_build_multiplier`) and its install hooks are matched by pattern; the multiplier still scales `secrets_risk` only, which the docs now say | Done |
 | Audit mode blocks blacklist; strict mode blocks anything not approved | enforce…md:19-20; 04-03:48 | TESTED | `test_zero_trust_import_verification`, `::test_strict_mode_enforcement` (logic) and, on a real scan plus the CLI, `::test_real_audit_json_blacklisted_import_blocks`, `::test_real_audit_json_strict_mode_unapproved_fails_approved_passes` (#8595) | — |
-| Alias dereferencing catches dependency confusion | 04-03:21; supply_chain_security/README.md:41 | TESTED | `test_alias_spoofing_detection`; engine path only, needs a blacklist entry | Say so |
-| Manifest flags hand entries to the gate to block | supply_chain_security/README.md:33,41 | FALSE | Detection tested; nothing reads the flags | Wire them in, or say "logged only" |
-| Centrality multiplier | 04-03:28 | TESTED | `test_network_weighting_*`; off by default, undisclosed | Say opt-in |
+| Alias dereferencing catches dependency confusion | 04-03:21; supply_chain_security/README.md:41 | FALSE in a scan | The function resolves a hand-built map (`test_alias_spoofing_detection`); a scan keys the map by absolute manifest directory and looks it up by relative path, so nothing resolves. The docs now say so | Fix the lookup (#8427) |
+| Manifest flags hand entries to the gate to block | supply_chain_security/README.md:33,41 | FIXED in part (#8602) | The engine gate counts the flags (`test_manifest_flags_are_threats_with_near_misses`) but does not fail the scan; the standalone CLI does not enforce them | Docs say "counted", not "blocked", in a scan |
+| Centrality multiplier | 04-03:28 | TESTED | `test_network_weighting_*`; off by default, and 04-03 and the supply-chain README now say opt-in | Done |
 | "RAM-exclusive, zero disk I/O, sub-second across tens of thousands of dependencies" | supply_chain_security/README.md:39; 04-03:52 | VAGUE | CLI spawns a full scan; no benchmark | Drop scale claims |
 | Showcase results (Terraform, tRPC, pwntools) | supply_chain_security/README.md:51,58,79-98 | REMOVED | No committed command or output ever existed; the tRPC and pwntools runs were removed from the README in #8604 (the Terraform one was gone earlier) | Re-add only with a committed command and output |
 | Sentinel Tier 0 blocks `.pem`, `id_rsa`, `.env` by path | supply_chain_security/README.md:19,32; 04-04:22; deploy-vault-sentinel.md:25 | TESTED | `test_vault_sentinel_control.py::test_a_secret_file_fails_by_its_name_alone`; not zero-I/O | Drop "zero-I/O" |
@@ -213,7 +198,7 @@ and the tests show them fixed. github-action-readme.md:71 says gates do not run 
 | Signatures cover secrets, injection surface, dynamic execution, entropy, "other characteristics" | validation.md:350-363 | VAGUE | Injection surface removed | Use the concrete signal list |
 | Gate 50.0 cutoff is an uncalibrated sigmoid midpoint | vectors.md:612-622 | TESTED | `test_import_policy_gate.py` | — (honest) |
 | FP/FN rates are gated on labelled ground truth | readme_evidence_roadmap.md:36 | TESTED (honest) | No labelled security artifact exists | List the security detectors as gated |
-| known_blind_spots.md covers the engine's blind spots | known_blind_spots.md | UNTESTED (omission) | Omits the 250-char blind spot (problem 3) | Add it |
+| known_blind_spots.md covers the engine's blind spots | known_blind_spots.md | FIXED | "Blind spot 2" records the long-line state and the whole-file exclusion | Done |
 
 ## What exists as evidence today
 
@@ -233,9 +218,10 @@ and the tests show them fixed. github-action-readme.md:71 says gates do not run 
 
 1. **Fix the FALSE claims**, smallest blast radius first: remove or reword the ML classifier, taint, Obscured Payload,
    shadow-patch, privacy and firewall-scope claims. Split into PRs of at most 5 files each.
-2. **Code bugs this audit found** (issues, not doc edits): the gate CLI JSON-key mismatch; the 250-char blind spot
-   in the engine security pass; shadow patch unreachable and mislabelled; manifest-parser flags never enforced;
-   `package.json` install hooks never read; the tautological `--max-systemic-threat` test.
+2. **Code bugs this audit found** (issues, not doc edits): the gate CLI JSON-key mismatch, the 250-char blind spot,
+   the shadow-patch flag, the unread `package.json` hooks and manifest flags, and the tautological
+   `--max-systemic-threat` test are fixed as recorded above. Open: alias resolution in a scan, and the
+   `--shadow-patch-base` result reaching no output (no further work planned).
 3. **Then measure.** A labelled benchmark (known malicious npm and PyPI packages plus reconstructions of recent
    incidents, against benign packages and the population corpus), recall and false alarms per layer, GuardDog as the
    comparison, and a test set locked by date so tuning cannot see it. Until that exists, no security doc should claim

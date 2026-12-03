@@ -11,7 +11,7 @@ the repository and invoked as an external, unmodified tool.
 | `engine_adapter.py` | the engine: a scanned corpus's master DB through GalaxyIR (+ the unit graph `cobol_answer_key.py` reads) |
 | `cobrix_adapter.py` + `java/CobrixFacts.java` | Cobrix: copybook record layouts (offsets, sizes) |
 | `treesitter_adapter.py` | Spantree tree-sitter-cobol-enterprise: units, extents, edges, calls, COPY, data items, typed EXEC CICS / SQL |
-| `che4z_adapter.py` | Eclipse Che4z COBOL LSP, driven over LSP (`documentSymbol`, #4438): PROGRAM-IDs, units, extents, COPY, data item level + name; `--mode cli` keeps the headless `analysis` CLI (all channels, but fragile) |
+| `che4z_adapter.py` | Eclipse Che4z COBOL LSP, driven over LSP (`documentSymbol`, #4438): PROGRAM-IDs, units, extents, COPY, data item level + name; `--mode cli` keeps the headless `analysis` CLI (all channels; see the observed limits under Installing) |
 | `mapa_adapter.py` | mapa's CallTree: PROGRAM-IDs, COPY / INCLUDE, CALL / LINK / XCTL targets, DB2 tables, CICS file commands |
 | `translator_adapter.py` | the det COBOL-to-Java translator's own parse (not a referee: the engine's sibling inside GitGalaxy), for the engine-vs-translator cross-check `tests/tools/fact_crosscheck.py` (#4273) |
 | `estate_key.py` | estate-crucible's generated key (#4317) in the answer-key shape, so every adapter runs on it unchanged |
@@ -65,8 +65,12 @@ copybooks (`copybook/resolve`, then `file/content`); the adapter answers from th
 carries no PERFORM / GO TO edges and no PIC / USAGE / OCCURS / REDEFINES / VALUE clauses, so LSP mode does not produce
 those channels (the scorecard shows n/a, not a miss) and reads a data item's level from its source line. A section's
 extent ends where its first paragraph starts and trailing blank / comment lines are dropped. Compared with
-`--mode cli`, which exits 1 on any program containing a `CALL`, overflows / runs out of memory on large CICS
-programs, and serialises OCCURS without DEPENDING ON, LSP mode parses those members. A member that gets no diagnostics
+`--mode cli`, LSP mode parses more members. In our runs of the Che4z 2.5.1 `analysis` CLI (OpenJDK 17, Linux,
+2026-10-04/05, the five keyed CICS corpora listed in #4377), the CLI exited 1 with no output on the programs we
+tried that contain a `CALL` statement (22 of the 44 CardDemo programs, plus a 5-line reproduction), its `--ast`
+writer ran out of stack or memory on 2 large CICS programs, and its serialised OCCURS clause carried no DEPENDING
+ON. We did not test other Che4z versions or other CLI options; these are observations from that setup, not a
+general statement about Che4z. A member that gets no diagnostics
 within 120 s (e.g. a pathological estate-crucible program) is a `fail`.
 
 **mapa** (MIT, cschneid-the-elder/mapa; JDK 21). `cobol/CallTree.jar` is committed upstream:

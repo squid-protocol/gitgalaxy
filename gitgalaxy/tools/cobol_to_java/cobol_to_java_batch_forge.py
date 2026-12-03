@@ -447,7 +447,7 @@ class BatchForge:
         if st.program not in DFSORT:
             return f"is {st.program}, not DFSORT control statements the model reads"
         for dd in ("SORTCNTL", "DFSPARM"):
-            if self._deck(unit, ordinal, st, dd) or any(d.get("dd") == dd for d in st.dds):
+            if self._deck(unit, ordinal, st, dd) or any(d.get("dd") == dd and d.get("kind") != "DUMMY" for d in st.dds):
                 return f"has a {dd} (control statements merged with its SYSIN, not read)"
         if any(d.get("dd") in ("SYSIN", "SYMNAMES") and d.get("dsn") for d in st.dds):
             return "has its control statements in a dataset (not read)"
@@ -782,8 +782,19 @@ class BatchForge:
             ):  # the k-th dataset of the concatenation is the lowered input SORTIN<k>
                 seen += 1
                 name = "SORTIN" if seen == 1 else f"SORTIN{seen}"
+            kind = d.get("kind")  # #4891: a DD that names no dataset
+            if kind == "DUMMY":
+                out.append(f"Dd.dummy({_jstr(name)})")
+                continue
+            if kind == "SYSOUT":
+                refs = ",".join(d.get("output_refs") or []) or None
+                out.append(f"Dd.spool({_jstr(name)}, {_jstr(d.get('sysout'))}, {_jstr(refs)})")
+                continue
+            dsn, status = d.get("dsn"), d.get("disp")
+            if kind == "TEMP":  # a temporary of this step and DD alone; its DISP is not recorded, so NEW
+                dsn, status = f"&&SYS{len(out)}.{st.name}.{name}", "NEW"
             out.append(
-                f"new Dd({_jstr(name)}, {_jstr(d.get('dsn'))}, {_jstr(d.get('disp'))}, "
+                f"new Dd({_jstr(name)}, {_jstr(dsn)}, {_jstr(status)}, "
                 f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))})"
             )
         return ", ".join(out)
@@ -1321,10 +1332,27 @@ public class MainframeClock {
 """,
     "Dd": """package {pkg};
 
-/** One DD statement of a job step (#3622): its DD name, dataset (DSN, null for SYSOUT / DUMMY / in-stream),
+/** One DD statement of a job step (#3622): its DD name, dataset (DSN, null for SYSOUT / DUMMY),
  *  DISP status (NEW / OLD / SHR / MOD), DISP's normal-end disposition (KEEP / CATLG / DELETE / PASS /
- *  UNCATLG, null when not written) and GDG generation ((+1) a new one, (0) the current, (-1) before it). */
-public record Dd(String name, String dsn, String status, String normalEnd, String generation) {
+ *  UNCATLG, null when not written) and GDG generation ((+1) a new one, (0) the current, (-1) before it).
+ *  A DD that names no dataset has a kind (#4891): DUMMY (also DSN=NULLFILE), or SYSOUT with its class as written
+ *  (* is the job's MSGCLASS) and its OUTPUT= references, comma separated. A system-named temporary is a
+ *  &amp;&amp; dataset of its own step and DD. */
+public record Dd(String name, String dsn, String status, String normalEnd, String generation, String kind,
+        String sysoutClass, String output) {
+
+    /** A DD that names a dataset. */
+    public Dd(String name, String dsn, String status, String normalEnd, String generation) {
+        this(name, dsn, status, normalEnd, generation, null, null, null);
+    }
+
+    public static Dd dummy(String name) {
+        return new Dd(name, null, null, null, null, "DUMMY", null, null);
+    }
+
+    public static Dd spool(String name, String sysoutClass, String output) {
+        return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output);
+    }
 }
 """,
     "DatasetResolver": """package {pkg};
@@ -1373,8 +1401,15 @@ public class DatasetResolver {
 
     public Path path(Dd dd) {
         if (dd == null) {
-            throw new UnsupportedOperationException("the step binds no dataset to this DD name: a DUMMY, SYSOUT, "
-                    + "in-stream or system-named temporary DD is not carried into the generated job (#4891)");
+            throw new UnsupportedOperationException("the step binds no dataset to this DD name: it has no such DD, "
+                    + "or an in-stream one, which is not carried into the generated job (#4891)");
+        }
+        if ("DUMMY".equals(dd.kind())) {
+            return empty(dd);
+        }
+        if ("SYSOUT".equals(dd.kind())) {
+            throw new UnsupportedOperationException(dd.name() + " is a SYSOUT DD: the generated job has no spool "
+                    + "to write it to (#4891)");
         }
         if (dd.dsn() == null) {
             return null;
@@ -1386,6 +1421,17 @@ public class DatasetResolver {
         int current = job.get() == null ? latest(base) : newest.get().computeIfAbsent(base, this::latest);
         int g = current + Integer.parseInt(dd.generation().replace("+", ""));
         return base.resolve(String.format(Locale.ROOT, "G%04dV00", Math.max(g, 1)));
+    }
+
+    /** DUMMY: a read finds end of file and a write is discarded. A file of the job's own, emptied each time the DD
+     *  is resolved (never the null device: a copy that replaces its output would replace the device). */
+    private Path empty(Dd dd) {
+        try {
+            Path dir = Files.createDirectories(temporaries(job.get() == null ? 0L : job.get()));
+            return Files.write(dir.resolve("DUMMY." + dd.name()), new byte[0]);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** The step is over: delete each temporary its DD ends with DELETE (coded, or NEW with no disposition). */
@@ -1791,10 +1837,10 @@ public class JclSteps {
     public Tasklet iefbr14(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             for (Dd dd : dds) {
-                Path p = datasets.path(dd);
-                if (p == null) {
+                if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
                     continue;
                 }
+                Path p = datasets.path(dd);
                 try {
                     if ("DELETE".equals(dd.normalEnd())) {
                         Files.deleteIfExists(p);
@@ -1820,8 +1866,10 @@ public class JclSteps {
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
-            List<Path> in = dds.stream().filter(d -> d.name().equals(inDd)).map(datasets::path).toList();
-            Path out = dds.stream().filter(d -> d.name().equals(outDd)).map(datasets::path).findFirst().orElse(null);
+            List<Path> in = dds.stream().filter(d -> d.name().equals(inDd) && d.dsn() != null).map(datasets::path)
+                    .toList();
+            Path out = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).map(datasets::path)
+                    .findFirst().orElse(null);
             if (in.isEmpty() || out == null) {
                 LOG.warn("{}: {} / {} is not a dataset (in-stream, SYSOUT or DUMMY): nothing copied", jcl, inDd, outDd);
                 return 0;
@@ -1911,10 +1959,10 @@ public class JclSteps {
             Map<String, Path> files = new LinkedHashMap<>();
             try {
                 for (Dd dd : dds) {
-                    Path p = datasets.path(dd);
-                    if (p == null) {
+                    if (dd.dsn() == null) {
                         continue;
                     }
+                    Path p = datasets.path(dd);
                     if (catalog.containsKey(dd.dsn())) {
                         ddMap.put(dd.name(), new Idcams.Vsam(dd.dsn()));
                         continue;

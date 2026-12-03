@@ -38,7 +38,7 @@ REFUSED = {("LIFJOB", "T1"): "PRC4", ("LIBJOB", "X1"): "PRC1", ("LIBJOB2", "Y1")
 
 
 def _jobs(lines: list[str]) -> dict[str, list[str]]:
-    """The level's one listing as one member per job: `job_steps` reads a file as a single job."""
+    """The level's one listing as one member per job (the way its jobs were measured)."""
     jobs: dict[str, list[str]] = {}
     name = ""  # lines ahead of the first JOB card
     for line in lines:

@@ -112,6 +112,12 @@ class Job:
     steps: list[Step]
     cls: str = ""
     spring: str = ""  # the Spring Batch job name
+    index: int | None = None  # #10008: which job of a file with several JOB cards (`job_index`), else None
+
+
+def _unit(row: dict) -> tuple[str, int | None]:
+    """The job a fact row belongs to (#10008): its file and, in a file of several JOB cards, its `job_index`."""
+    return row["file"], row.get("job_index")
 
 
 def _jstr(v: Any, text: bool = False) -> str:
@@ -204,15 +210,15 @@ class BatchForge:
             self.lineage[key] = (secs.get("dataset_lineage") or {}).get("facts", [])
             self.submissions[key] = [s for s in (secs.get("job_submissions") or {}).get("facts", [])
                                      if s.get("submitter") == prog.get("file")]  # fmt: skip
-        dds: dict[tuple[str, int, str | None], list[dict]] = {}
+        dds: dict[tuple[tuple, int, str | None], list[dict]] = {}
         for d in (sections.get("job_dds") or {}).get("facts", []):
-            dds.setdefault((d["file"], d["ordinal"], d.get("proc_step")), []).append(d)
-        self.file_dds: dict[str, list[dict]] = {}  # #4268: every DD of a JCL file, to find a dataset's stated DCB
+            dds.setdefault((_unit(d), d["ordinal"], d.get("proc_step")), []).append(d)
+        self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
-            self.file_dds.setdefault(d["file"], []).append(d)
-        self.sysin: dict[tuple[str, int, str | None, str], list[str]] = {}
+            self.file_dds.setdefault(_unit(d), []).append(d)
+        self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
         for d in (sections.get("job_sysin") or {}).get("facts", []):
-            self.sysin.setdefault((d["file"], d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
+            self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
             )
         # #8886: a control-statement library's members, {member: text}, for a SYSIN that is a dataset member (`LIB(MEMBER)`).
@@ -239,9 +245,13 @@ class BatchForge:
         # A JCL job name is not unique across files (nor is it a Spring bean name): the Spring Batch
         # job carries it, suffixed with its file's stem when another generated job has it too.
         names = [j.job for j in self.applications]
-        for j in self.applications:
-            j.spring = j.job if names.count(j.job) == 1 else f"{j.job}#{j.file.rsplit('/', 1)[-1].split('.')[0]}"
-        self.by_file = {j.file: j for j in self.applications}
+        stems = [(j.job, j.file.rsplit("/", 1)[-1].split(".")[0]) for j in self.applications]
+        for j, (job, stem) in zip(self.applications, stems, strict=True):
+            j.spring = job if names.count(job) == 1 else f"{job}#{stem}"
+            if j.index and stems.count((job, stem)) > 1:  # #10008: two jobs of one file share the name
+                j.spring += f"#{j.index}"
+        # #10008: what a member of several jobs submits is not one generated job, so it is not wired (a TODO says so)
+        self.by_file = {j.file: j for j in self.applications if j.index is None}
 
     @property
     def applications(self) -> list[Job]:
@@ -249,6 +259,7 @@ class BatchForge:
 
     def _plan(self, j: dict, dds: dict) -> Job:
         steps: list[Step] = []
+        unit = _unit(j)
         for s in j["steps"]:
             inner, refused = _called_steps(s) if s.get("proc") else (None, None)
             if refused:  # one step for the whole call, which says why and does not run
@@ -262,17 +273,17 @@ class BatchForge:
                 prog = (ps.get("program") or "").upper() or None
                 st = Step(jcl, jcl, prog, ps.get("cond"), ps.get("if_cond"), s.get("line"), s["ordinal"],
                           ps["step"] if inner is not None else None,
-                          dds.get((j["file"], s["ordinal"], ps["step"] if inner is not None else None), []),
+                          dds.get((unit, s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
                 st.parm = ps.get("parm")
                 st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
-                    st.refused = self._iebgener_refusal(j["file"], s["ordinal"], st)
+                    st.refused = self._iebgener_refusal(unit, s["ordinal"], st)
                 elif prog in IDCAMS:
-                    st.refused = self._idcams_refusal(j["file"], s["ordinal"], st)
+                    st.refused = self._idcams_refusal(unit, s["ordinal"], st)
                 elif prog in SORTS:
-                    st.refused = self._sort_refusal(j["file"], s["ordinal"], st)
-                self._through_runner(st, ps.get("runner_programs") or [], j["file"], s["ordinal"])
+                    st.refused = self._sort_refusal(unit, s["ordinal"], st)
+                self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
                 if inner is not None and not prog and ps.get("proc"):
                     st.refused = f"calls procedure {ps['proc']}, which is not expanded (a nested procedure call)"
                 steps.append(st)
@@ -296,27 +307,27 @@ class BatchForge:
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
-        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps)
+        return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"))
 
-    def _iebgener_refusal(self, file: str, ordinal: int, st: Step) -> str | None:
+    def _iebgener_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: an IEBGENER / ICEGENER step is a SYSUT1 -> SYSUT2 copy only while its SYSIN is DUMMY or empty
         (`dfsort.iebgener`, proven against GnuCOBOL); a control statement, or a SYSIN dataset the engine cannot read
         here, edits or reformats records, so the step is refused by name rather than copied. A deck written inside a
         PROC definition is not carried by `job_sysin` (it is the procedure's): that case is not seen."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return "its SYSIN is a dataset of control statements (not read)"
-        for body in self._deck(file, ordinal, st, "SYSIN"):
+        for body in self._deck(unit, ordinal, st, "SYSIN"):
             try:
                 dfsort.iebgener(body)
             except dfsort.Refused as e:
                 return str(e)
         return None
 
-    def _idcams_refusal(self, file: str, ordinal: int, st: Step) -> str | None:
+    def _idcams_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: an IDCAMS step is a record copy only while its SYSIN is one `REPRO INFILE(dd) OUTFILE(dd)`
         (`idcams.parse`, proven against GnuCOBOL); every other command or parameter, a SYSIN dataset, or a REPRO whose
         DDs are not datasets of the step is refused by name. The two DDs are kept on the step."""
-        decks = self._deck(file, ordinal, st, "SYSIN")
+        decks = self._deck(unit, ordinal, st, "SYSIN")
         member = self._sysin_member(st)
         if member is not None:
             decks = [member]
@@ -342,11 +353,11 @@ class BatchForge:
         st.copy_dds = (repro.infile, repro.outfile)
         return None
 
-    def _tso_refusal(self, file: str, ordinal: int, st: Step) -> str | None:
+    def _tso_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4890: an IKJEFT01 step runs `RUN PROGRAM(x)` with the PARMS the command carries, not the EXEC PARM (that is
         the TSO command line). One DSN / RUN / END deck (`tso.parse`) gives the program its PARMS; any other
         subcommand or RUN keyword, or a second RUN, is refused by name. SSID, PLAN and LIB are not compared (no Db2)."""
-        decks = self._deck(file, ordinal, st, "SYSTSIN")
+        decks = self._deck(unit, ordinal, st, "SYSTSIN")
         if len(decks) != 1:
             return None  # a SYSTSIN dataset or none: the runner's rows already say what is known
         try:
@@ -387,11 +398,11 @@ class BatchForge:
                 return "\n".join(ln for ln in text.splitlines() if ln.strip())
         return None
 
-    def _deck(self, file: str, ordinal: int, st: Step, dd: str) -> list[str]:
+    def _deck(self, unit: tuple, ordinal: int, st: Step, dd: str) -> list[str]:
         """The in-stream bodies of the step's `dd` (job_sysin), the procedure step's else the job step's."""
-        return self.sysin.get((file, ordinal, st.proc_step, dd)) or self.sysin.get((file, ordinal, None, dd)) or []
+        return self.sysin.get((unit, ordinal, st.proc_step, dd)) or self.sysin.get((unit, ordinal, None, dd)) or []
 
-    def _sort_refusal(self, file: str, ordinal: int, st: Step) -> str | None:
+    def _sort_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: why a SORT step is not lowered (None: it is, `st.lowered` holds the COBOL SORT / MERGE program). The
         control statements (SYSIN with the SYMNAMES it names) go through `dfsort.parse`: what the model does not cover
         is named as it names it. A covered step needs its records' length, read from the DCB the job states
@@ -400,13 +411,13 @@ class BatchForge:
         if st.program not in DFSORT:
             return f"is {st.program}, not DFSORT control statements the model reads"
         for dd in ("SORTCNTL", "DFSPARM"):
-            if self._deck(file, ordinal, st, dd) or any(d.get("dd") == dd for d in st.dds):
+            if self._deck(unit, ordinal, st, dd) or any(d.get("dd") == dd for d in st.dds):
                 return f"has a {dd} (control statements merged with its SYSIN, not read)"
         if any(d.get("dd") in ("SYSIN", "SYMNAMES") and d.get("dsn") for d in st.dds):
             return "has its control statements in a dataset (not read)"
         try:
             ctl = dfsort.parse(
-                "\n".join(self._deck(file, ordinal, st, "SYSIN")), "\n".join(self._deck(file, ordinal, st, "SYMNAMES"))
+                "\n".join(self._deck(unit, ordinal, st, "SYSIN")), "\n".join(self._deck(unit, ordinal, st, "SYMNAMES"))
             )
         except dfsort.Refused as e:
             return f"uses {e}, which the DFSORT model refuses"
@@ -424,7 +435,7 @@ class BatchForge:
         if not any(d.get("dd") == "SORTOUT" and d.get("dsn") for d in st.dds):
             return f"is a DFSORT {ctl.verb} the model lowers, but SORTOUT is not a dataset"
         reclen = self._sort_reclen(
-            file, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, bool(ctl.outrec)
+            unit, st, ["SORTIN"] if st.concat or names == ["SORTIN"] else names, bool(ctl.outrec)
         )
         if isinstance(reclen, str):
             return f"is a DFSORT {ctl.verb} the model lowers, but {reclen}"
@@ -491,7 +502,7 @@ class BatchForge:
             return
         st.sort_service, st.sort_java = r.service, r.java
 
-    def _sort_reclen(self, file: str, st: Step, inputs: list[str], rebuilt: bool) -> tuple[int, str] | str:
+    def _sort_reclen(self, unit: tuple, st: Step, inputs: list[str], rebuilt: bool) -> tuple[int, str] | str:
         """#4268: the fixed record length of a SORT / MERGE step from the DCB its job states, as (length, where) or
         the reason there is none. Looked for on the input DDs, then on the other DDs of the same dataset in the job
         (the step that wrote it), then on SORTOUT (only without OUTREC: it changes the length). Every length a tier
@@ -506,7 +517,7 @@ class BatchForge:
         # holds for every generation; a row that names a generation is matched on that generation only
         elsewhere = [
             d
-            for d in self.file_dds.get(file, [])
+            for d in self.file_dds.get(unit, [])
             if d not in own
             and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
         ]
@@ -534,7 +545,7 @@ class BatchForge:
             return next(iter(lrecls)), where
         return "; ".join(reasons) or "the job facts carry no record length (LRECL) to lower it"
 
-    def _through_runner(self, st: Step, runs: list[dict], file: str = "", ordinal: int = 0) -> None:
+    def _through_runner(self, st: Step, runs: list[dict], unit: tuple = ("", None), ordinal: int = 0) -> None:
         """#3710: a runner step runs the program its SYSTSIN / PARM names -- the estate program
         when one resolves, else the first load module it runs (an IBM utility: DSNTEP2); a runner
         whose program is not known keeps its own name, with what is missing in `unresolved`."""
@@ -555,7 +566,7 @@ class BatchForge:
             st.runner, st.via, st.program = st.program, pick.get("via"), str(pick["program"]).upper()
             st.key = self.programs.get(st.program)
             if tso and pick.get("via") == "RUN PROGRAM":
-                st.refused = self._tso_refusal(file, ordinal, st)
+                st.refused = self._tso_refusal(unit, ordinal, st)
             elif pick.get("via") == "DFSRRC00":
                 st.refused = self._ims_refusal(st)
             return
@@ -645,11 +656,12 @@ class BatchForge:
 
     def _flows_of(self, j: Job) -> list[str]:
         out = []
+        mine = (j.file, j.index)  # #10008: another job of the same file is another job
         for e in self.flows:
             p, c = e["producer"], e["consumer"]
-            if c["file"] == j.file and p["file"] != j.file:
+            if _unit(c) == mine and _unit(p) != mine:
                 out.append(f"reads {e['dataset']} (step {c['step']}), produced by {p['file']} step {p['step']}")
-            elif p["file"] == j.file and c["file"] != j.file:
+            elif _unit(p) == mine and _unit(c) != mine:
                 out.append(f"produces {e['dataset']} (step {p['step']}), read by {c['file']} step {c['step']}")
         return sorted(set(out))
 

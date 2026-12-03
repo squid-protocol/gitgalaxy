@@ -1,5 +1,5 @@
 {
- "commit": "43eb7df0c",
+ "commit": "2c3080778",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T08:19:35Z",
+  "as_of": "2026-12-03T09:01:34Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1114,19 +1114,19 @@
   "eta": "84 days",
   "frontier": {
    "closed": 152,
-   "found_last_window": 14,
-   "open": 79,
-   "total": 231
+   "found_last_window": 15,
+   "open": 80,
+   "total": 232
   },
   "frontier_milestone": {
    "closed": 23,
    "number": 30,
-   "open": 44,
-   "total": 67
+   "open": 45,
+   "total": 68
   },
   "infra": {
-   "closed": 546,
-   "open": 29,
+   "closed": 547,
+   "open": 28,
    "total": 575
   },
   "measured": true,
@@ -1323,9 +1323,9 @@
    {
     "closed": 23,
     "number": 30,
-    "open": 44,
+    "open": 45,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 67
+    "total": 68
    },
    {
     "closed": 51,
@@ -1391,9 +1391,9 @@
     "total": 5
    },
    {
-    "closed": 274,
+    "closed": 275,
     "number": 40,
-    "open": 8,
+    "open": 7,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
     "total": 282
    },

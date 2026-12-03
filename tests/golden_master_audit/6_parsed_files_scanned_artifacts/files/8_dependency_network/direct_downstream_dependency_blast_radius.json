@@ -3610,7 +3610,7 @@
       "python/fastapi/fastapi/exceptions.py": 32,
       "python/fastapi/fastapi/logger.py": 1,
       "python/fastapi/fastapi/param_functions.py": 103,
-      "python/fastapi/fastapi/params.py": 3,
+      "python/fastapi/fastapi/params.py": 4,
       "python/fastapi/fastapi/requests.py": 2,
       "python/fastapi/fastapi/responses.py": 20,
       "python/fastapi/fastapi/routing.py": 30,

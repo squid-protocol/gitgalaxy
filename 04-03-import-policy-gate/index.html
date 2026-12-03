@@ -12949,7 +12949,7 @@
 </code></pre></div>
 <p>In a <code>galaxyscope</code> scan the result is attached to the scan summary. The standalone CLI exits 1 when it counts threats (blacklisted imports, strict-mode unknowns, secrets-risk files). A scan's result also counts manifest flags.</p>
 <h2 id="evidence">Evidence</h2>
-<p>The import checks, alias resolution and multipliers are tested with hand-built file entries (<code>tests/security_auditing/test_import_policy_gate.py</code>). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (<code>test_real_audit_json_*</code>, <code>test_audit_risk_exposure_round_trips_to_the_firewall</code>). Before that, no test did, which is how #8428 went unnoticed. Manifest flags are tested on a parsed manifest and a hand-built file list (<code>test_manifest_flags_are_threats_with_near_misses</code>). There is no measured detection rate on real compromised packages.</p>
+<p>The import checks, alias resolution and multipliers are tested with hand-built file entries (<code>tests/security_auditing/test_import_policy_gate.py</code>). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (<code>test_real_audit_json_*</code>, <code>test_audit_risk_exposure_round_trips_to_the_firewall</code>). Before that, no test did, which is how #8428 went unnoticed. Manifest flags are tested on a parsed manifest and a hand-built file list (<code>test_manifest_flags_are_threats_with_near_misses</code>). Alias resolution and the collection of each manifest name are also tested in a real scan of a planted repo (<code>test_real_scan_resolves_aliases_and_reads_every_manifest</code>). There is no measured detection rate on real compromised packages.</p>
 <h2 id="tradeoffs">Tradeoffs</h2>
 <ul>
 <li><strong>Strict mode vs. developer velocity:</strong> strict mode fails on every new dependency until it is approved.</li>
@@ -12959,7 +12959,7 @@
 <ul>
 <li>Only static imports are read. Dynamic imports (strings built at runtime) are not.</li>
 <li><code>secrets_risk</code> is the only behavioural score gated. Network calls, process execution and typosquatting are not checked. Install hooks are checked only inside a scan, by pattern, in <code>package.json</code>.</li>
-<li>Alias resolution does not take effect in a scan or in the standalone CLI (above).</li>
+<li>Only <code>npm:</code> aliases are followed, and only inside a scan; the standalone CLI resolves none (above).</li>
 <li>Installed dependencies are excluded by the default config.</li>
 <li>Accuracy depends on the engine's import extraction for each language.</li>
 </ul>

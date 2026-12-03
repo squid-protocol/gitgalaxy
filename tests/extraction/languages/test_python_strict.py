@@ -1524,3 +1524,44 @@ def test_python_listeners_redos_9605():
         " " * 20000,
     ):
         assert_cpu_below(lambda p=evil: PY_RULES["listeners"].findall(p), 1.0, what="listeners branches")
+
+
+@pytest.mark.parametrize(
+    "decorator",
+    [
+        "@sio.on('connect')",
+        "@bot.once(events.Ready)",
+        "@receiver(post_save)",
+        "@dispatch.receiver(post_save)",
+    ],
+)
+@pytest.mark.parametrize(
+    "layout",
+    [
+        "{}\ndef f():\n    pass\n",
+        "import x\n\n{}\ndef f():\n    pass\n",
+        "class C:\n    {}\n    def f(self):\n        pass\n",
+        "class C:\n\t{}\n\tdef f(self):\n\t\tpass\n",
+    ],
+    ids=["start-of-file", "later-line", "indented", "tab-indented"],
+)
+def test_python_listeners_decorator_positions_9605(decorator, layout):
+    """Each decorator arm matches wherever a decorator can sit, with no help from a regex flag."""
+    src = layout.format(decorator)
+    assert len(PY_RULES["listeners"].findall(src)) == 1
+
+
+@pytest.mark.parametrize("src", ["y = a@sio.on(x)\n", "y = a@receiver(x)\n", "y = a@mod.receiver(x)\n"])
+def test_python_listeners_glued_matmul_is_not_a_decorator_9605(src):
+    assert PY_RULES["listeners"].findall(src) == []
+
+
+def test_python_listeners_indented_decorators_through_the_detector_9605():
+    src = (
+        "class C:\n"
+        "    @sio.on('connect')\n    def a(self):\n        pass\n\n"
+        "    @bot.once(events.Ready)\n    def b(self):\n        pass\n\n"
+        "    @receiver(post_save)\n    def c(self):\n        pass\n\n"
+        "    @dispatch.receiver(post_save)\n    def d(self):\n        pass\n"
+    )
+    test_python_listeners_through_the_detector_9605(src, 4)

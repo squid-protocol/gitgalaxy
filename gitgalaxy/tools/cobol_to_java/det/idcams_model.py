@@ -38,7 +38,8 @@ catalog, a path over anything but an alternate index, BLDINDEX by DD / of an emp
 over duplicate keys / whose busiest key's record overflows RECORDSIZE, reading a path whose index is not built, REPRO
 onto a path or a base cluster that has an alternate index, DELETE of an alternate index, a path or a base that has an
 index; every other command (ALTER, LISTCAT, PRINT, ...), DEFINE of anything but
-a CLUSTER, a DATA / INDEX / CATALOG component, a NUMBERED / LINEAR / REUSE / SPANNED cluster, INDEXED without KEYS, no
+a CLUSTER, ALTERNATEINDEX or PATH, a component other than DATA / INDEX with NAME(...) (and CISZ), a NUMBERED /
+LINEAR / REUSE / SPANNED cluster, INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
 records, of zero records, onto a non-empty KSDS, or between two datasets of different record length, a DD that is not

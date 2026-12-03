@@ -111,7 +111,7 @@ def test_what_is_not_found_in_ibms_text_is_refused_or_assumed_by_name():
     refused = [r["by"] for r in DOC["refused"]]
     assert refused == ["jcl_flow.evaluate_if", "jcl_flow.parse_cond"]
     unanswered = " ".join(r["construct"] for r in DOC["not_refused"])
-    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "duplicate"):
+    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "cancel"):
         assert name in unanswered, name
     assert [a["id"] for a in DOC["assumed"]] == ["A1", "A2", "A3", "A4"]
     assert "undefined by IBM" in DOC["datasets"].replace("Undefined by IBM", "undefined by IBM")
@@ -142,11 +142,135 @@ def test_what_is_listed_as_not_refused_is_accepted_today():
     assert _actions("//J JOB (A),COND=(0,LE)\n" + two, {"A": {"rc": 4}, "B": {"rc": 0}}) == ran
     in_then = "//J JOB (A)\n//A EXEC PGM=X\n// IF (A.RC = 0) THEN\n//B EXEC PGM=Y,COND=(0,EQ,A)\n// ENDIF\n"
     assert _actions(in_then, {"A": {"rc": 0}}) == {"A": "run", "B": "bypass"}
-    assert _actions("//J JOB (A)\n//A EXEC PGM=X\n//A EXEC PGM=Y\n", {"A": {"rc": 0}}) == {"A": "run"}
-    deep = "//J JOB (A)\n//A EXEC PGM=X\n" + "// IF (A.RC = 0) THEN\n" * 16 + "//B EXEC PGM=Y\n" + "// ENDIF\n" * 16
-    assert _actions(deep, {"A": {"rc": 0}, "B": {"rc": 0}}) == ran
     even = "//J JOB (A)\n//A EXEC PGM=X\n//B EXEC PGM=Y,COND=EVEN\n"
     assert _actions(even, {"A": {"abend": "S222"}, "B": {"rc": 0}}) == ran
+
+
+# --- #10025: duplicate stepnames and IF nesting past 15, refused by name by jcl_flow and the forged job alike ---
+
+_HEAD = "//J JOB (A)\n//A EXEC PGM=X\n"
+
+
+def _flow(jcl, given):
+    from gitgalaxy.core.jcl_flow import JclFlow
+
+    return JclFlow(job_flow.jcl_job_flow(jcl)).run("J", given)
+
+
+def _nested(depth, in_else=False):
+    inner = "// ELSE\n//B EXEC PGM=Y\n" if in_else else "//B EXEC PGM=Y\n"
+    return _HEAD + "// IF (A.RC = 0) THEN\n" * depth + inner + "// ENDIF\n" * depth
+
+
+def _forge(*steps):
+    """The forged job `J` of steps given as `job_steps` facts (every program is an estate program)."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import BatchForge
+    from gitgalaxy.tools.cobol_to_java.java_target import load_target
+
+    progs = {p["program"] for s in steps for p in [s, *s.get("expands_to", [])] if p.get("program")}
+    skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}
+    facts = [
+        {"file": "j.jcl", "job": "J", "cond": None, "steps": [{**s, "ordinal": n} for n, s in enumerate(steps, 1)]}
+    ]
+    forge = BatchForge(skeletons, {"sections": {"job_steps": {"facts": facts}}}, "com.gitgalaxy", load_target(None))
+    (src,) = forge.sources().values()
+    (config,) = (t for k, t in src.items() if k.endswith("JobConfig"))
+    return forge.jobs[0].steps, config
+
+
+def _forge_jcl(jcl):
+    rows = job_flow.jcl_job_flow(jcl)
+    keys = ("program", "cond", "if_cond", "if_chain", "line")
+    return _forge(*({"step": r["step_name"], **{k: r.get(k) for k in keys}} for r in rows if r["kind"] == "STEP"))
+
+
+def _refusal(jcl, given=None):
+    """The reason jcl_flow refuses the job, which the forged job states on every step, running none."""
+    from gitgalaxy.core.jcl_flow import JclFlowRefused
+
+    with pytest.raises(JclFlowRefused) as e:
+        _flow(jcl, given or {})
+    steps, config = _forge_jcl(jcl)
+    assert {st.job_refused for st in steps} == {str(e.value)}
+    assert config.count("steps.utility(") == len(steps)
+    assert "steps.program(" not in config and "steps.ifChain(" not in config
+    assert config.count(", null, null, null, ") == len(steps)
+    return str(e.value)
+
+
+@pytest.mark.parametrize("in_else", [False, True])
+def test_if_nesting_is_refused_past_ibms_15_levels(in_else):
+    ok = {"A": {"rc": 0}} if in_else else {"A": {"rc": 0}, "B": {"rc": 0}}
+    assert _flow(_nested(15, in_else), ok).actions == {"A": "run", "B": "bypass" if in_else else "run"}
+    steps, config = _forge_jcl(_nested(15, in_else))
+    assert not any(st.job_refused for st in steps) and "steps.ifChain(" in config
+    assert "maximum of 15 levels" in _refusal(_nested(16, in_else))
+
+
+def test_a_procedures_own_ifs_count_with_those_around_its_call():
+    def call(inner):
+        proc = [{"step": "P", "program": "Y", "if_chain": [[n, "RC = 0", False] for n in range(inner)]}]
+        return _forge(
+            {"step": "C", "proc": "PR", "if_chain": [[n, "RC = 0", False] for n in range(8)], "expands_to": proc}
+        )
+
+    assert not call(7)[0][0].job_refused
+    assert "nested 16 levels" in call(8)[0][0].job_refused
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "//C EXEC PGM=Z,COND=(0,NE,A)\n",
+        "// IF (A.RC = 0) THEN\n//C EXEC PGM=Z\n// ENDIF\n",
+        "// IF (A.RUN) THEN\n//C EXEC PGM=Z\n// ENDIF\n",
+        "// IF (A.ABEND = TRUE) THEN\n//C EXEC PGM=Z\n// ENDIF\n",
+        "// IF (A.ABENDCC = S0C7) THEN\n//C EXEC PGM=Z\n// ENDIF\n",
+    ],
+)
+def test_a_cond_or_if_naming_a_repeated_stepname_is_refused(tail):
+    assert "names A, which is not a unique stepname" in _refusal(_HEAD + "//A EXEC PGM=Y\n" + tail)
+
+
+def test_a_repeated_procedure_step_or_a_call_name_shared_with_a_step_is_not_unique():
+    from gitgalaxy.core.jcl_flow import flow_refusal
+
+    twice = [("C.P", None, [], 0), ("C.P", None, [], 0), ("Z", "(0,NE,C.P)", [], 0)]
+    assert "names C.P," in flow_refusal(twice)
+    shared = [("C", None, [], 0), ("C.P", None, [], 0), ("Z", None, ["C.P.RC = 0"], 1)]
+    assert "names C.P," in flow_refusal(shared)
+    two_calls = [("C1.P", None, [], 0), ("C2.P", None, [], 0), ("Z", "(0,NE,C1.P)", ["C2.P.RC = 0"], 1)]
+    assert flow_refusal(two_calls) is None
+    call = {"proc": "PR", "expands_to": [{"step": "P", "program": "Y"}]}
+    steps, _config = _forge(
+        {"step": "C", **call}, {"step": "C", **call}, {"step": "Z", "program": "Z", "cond": "(0,NE,C.P)"}
+    )
+    assert all("names C.P," in st.job_refused for st in steps)
+
+
+def test_a_repeated_stepname_nothing_names_keeps_every_outcome():
+    twice = _HEAD + "//A EXEC PGM=Y\n//C EXEC PGM=Z,COND=(4,LE)\n"
+    # the first A's RC=8 satisfies the bare COND although the later A ends RC=0
+    got = _flow(twice, {"A#1": {"rc": 8}, "A#2": {"rc": 0}})
+    assert got.actions == {"A": "run", "C": "bypass"} and got.highest_rc == 8
+    assert {k: s.rc for k, s in got.occurrences.items()} == {"A#1": 8, "A#2": 0}
+    assert _flow(twice, {"A": {"rc": 0}, "C": {"rc": 0}}).actions == {"A": "run", "C": "run"}
+    # an abend is not erased by a later step of the same name that is bypassed
+    abend = _HEAD + "//A EXEC PGM=Y\n// IF ABEND THEN\n//C EXEC PGM=Z\n// ENDIF\n"
+    got = _flow(abend, {"A#1": {"abend": "S0C7"}, "C": {"rc": 0}})
+    assert got.actions == {"A": "run", "C": "run"} and got.steps["A"].abend == "S0C7"
+    unnamed = "//J JOB (A)\n// EXEC PGM=X\n// EXEC PGM=Y\n//C EXEC PGM=Z,COND=(4,LE)\n"
+    assert _flow(unnamed, {"#1": {"rc": 8}, "#2": {"rc": 0}}).actions[None] == "run"
+    # a unique stepname may still be named in a job that repeats another
+    named = _HEAD + "//B EXEC PGM=Y\n//B EXEC PGM=Y\n//C EXEC PGM=Z,COND=(0,EQ,A)\n"
+    assert _flow(named, {"A": {"rc": 0}, "B": {"rc": 0}}).actions["C"] == "bypass"
+
+
+def test_the_forged_job_keys_each_repeated_step_apart():
+    steps, config = _forge_jcl(_HEAD + "//A EXEC PGM=Y\n//C EXEC PGM=Z\n")
+    assert [st.name for st in steps] == ["A#1", "A#2", "C"] and not any(st.job_refused for st in steps)
+    for name in ("A#1", "A#2", "C"):  # step name and the RC / abend key are the same, unique, text
+        assert f'("{name}", "{name}", ' in config
 
 
 def test_the_flow_evaluator_reproduces_every_scenario():

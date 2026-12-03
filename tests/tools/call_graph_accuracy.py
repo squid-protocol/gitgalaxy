@@ -1033,6 +1033,7 @@ def _in_parameter_word(node: Any) -> bool:
 # their first clause.
 _SCHEME_CLAUSE_FORMS = {"case": 2, "match": 2, "record-case": 2, "nanopass-case": 3, "syntax-case": 3}
 _SCHEME_DEFINES = ("define", "define-public", "define*")
+_SCHEME_UNSYNTAX = ("unsyntax", "unsyntax_splicing")
 _SCHEME_VALUES_FORMS = ("let-values", "let*-values", "letrec-values")
 
 
@@ -1062,7 +1063,8 @@ def _scheme_position(form: Any, fn: Any) -> str:
     x = form
     while x.id != fn.id and x.parent is not None:
         p = x.parent
-        if x.type == "quote" or _scheme_head(x) == "quote":
+        escaped = any(a.type in _SCHEME_UNSYNTAX for a in _scheme_up(form, x))
+        if (x.type == "quote" or _scheme_head(x) == "quote") and not escaped:
             return "quoted"
         unquoted = any(a.type in ("unquote", "unquote_splicing") for a in _scheme_up(form, x))
         if (x.type == "quasiquote" or _scheme_head(x) == "quasiquote") and not unquoted:
@@ -1105,10 +1107,10 @@ def _scheme_position(form: Any, fn: Any) -> str:
                 if binds or (outer or "").startswith("for"):
                     return "binder"
         x = p
-    # An argument of nanopass `%seq` that is not under an unquote is an output-language template.
+    # An argument of nanopass `%seq`, or code inside a syntax template, that no unquote or unsyntax evaluates.
     x = form
-    while x.id != fn.id and x.parent is not None and x.type not in ("unquote", "unquote_splicing"):
-        if _scheme_head(x.parent) == "%seq":
+    while x.id != fn.id and x.parent is not None and x.type not in ("unquote", "unquote_splicing", *_SCHEME_UNSYNTAX):
+        if _scheme_head(x.parent) == "%seq" or x.parent.type in ("syntax_quote", "quasisyntax"):
             return "template"
         x = x.parent
     return "call"

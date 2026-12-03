@@ -649,6 +649,8 @@ def _scheme(body: str, kind: str, label: str) -> str:
         ("`(a (x 1))", "fn:quoted-template-read-as-call"),
         ("(make-port-handler [x (lambda () 1)])", "fn:method-clause-read-as-call"),
         ("(%seq (x ,a))", "fn:output-template-form"),
+        ("#`(b (x a))", "fn:output-template-form"),
+        ("#'(x a)", "fn:output-template-form"),
     ],
 )
 def test_a_scheme_name_that_is_never_applied_is_labelled_by_its_position(body, label):
@@ -665,6 +667,8 @@ def test_a_scheme_name_that_is_never_applied_is_labelled_by_its_position(body, l
         "(let ([b (x a)]) b)",
         "`(b ,(x a))",
         "(%seq (b ,(x a)))",
+        "#`(b #,(x a))",
+        "#`(b '#,(x a))",
         "(case a [(1) (x a)])",
         "(begin '(x 1) (x a))",
     ],

@@ -7144,10 +7144,32 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   - EXEC DLI in a BMP (#5857) is translated when the program is entered `PROCEDURE DIVISION USING io-pcb db-pcb ...`
     (IMS passes the I/O PCB first, PSB CMPAT=YES; PCB(n) counts it, so the first database PCB is PCB(2) and PCB(1) is
     refused by name): GN, GNP and the writes as under CICS, the DIB (DIBSTAT only), and CHKP ID(area) (`DetDli.checkpoint`,
-    DIBSTAT blank, ID of 8 bytes). ASSUMPTION: a basic CHKP loses every database position, so the next GN starts at the
-    beginning; no IBM text is cited for it. The oracle side is linked (#5857): `equivalence_ims.py` accepts CMPAT=YES for a BMP entered USING its I/O PCB and
+    DIBSTAT blank, ID of 8 bytes). A basic CHKP resets every database position to the start of the database (quoted in
+    the next item). The oracle side is linked (#5857): `equivalence_ims.py` accepts CMPAT=YES for a BMP entered USING its I/O PCB and
     DB PCBs, `ggdli.c` binds them (`GGDLIBMP`, refusing PCB(1) and SCHD/TERM) and models CHKP (`GGDLICHKP`: every
-    position lost, the same uncited ASSUMPTION as the Java side), and `rewrite_bmp` lowers GN/GNP/DLET/CHKP ID(area).
+    position reset, as on the Java side), and `rewrite_bmp` lowers GN/GNP/DLET/CHKP ID(area).
+  - **Position after a basic CHKP, MATCHED (#4893; IBM IMS 15.4, text copies of the PDFs).** Application Programming,
+    "What happens at a commit point" (p. 46): "The current position in all databases except GSAM is reset to the start of
+    the database." Application Programming APIs, "CHKP (basic) call" (p. 34): "Basic CHKP commits the changes your
+    program has made to the database", and "This command causes a loss of database position at the time the command is
+    issued. Position must be reestablished by a GU command or other method of establishing position." "CHKP command"
+    (EXEC DLI, p. 158): "Both commands cause a loss of database position at the time the command is issued", "You cannot
+    use this command in a CICS program", "You must first define an I/O PCB for your program before you can use the CHKP
+    command", and the checkpoint ID area "is eight bytes". Application Programming, "Issuing checkpoints" (p. 263):
+    "Position is reset in all cases except those in which the organization is either GSAM (locks are not used) or DEDB,
+    and the CHKP call is issued after a GC status code." The start of the database is "immediately before the first root
+    segment occurrence" (chapter 15, "Current position after successful calls", p. 241). So `DetDli.checkpoint` and
+    `GGDLICHKP` agree with IBM for the full-function databases modelled (DEDB is refused). CBPAUP0C rests on it: its GN
+    for the next summary follows the CHKP. The COBOL side is held to it by
+    `test_equivalence_bmp_dli.py::test_a_bmp_runs_under_gnucobol_and_a_chkp_releases_the_position`; the
+    `carddemo-cbpaup0c` proof compares the Java side with it. **Not settled by the sections read:** neither runtime keeps parentage or a held segment
+    across a CHKP (a GNP answers GP, a REPL / DLET answers DJ). That is the model's ASSUMPTION from the lost position; the
+    text read (the sections above, and a search of both Application Programming books for parentage or hold beside
+    CHKP, checkpoint and commit point) names no status for it. CBPAUP0C does neither: a GN comes first. **GSAM:** both
+    runtimes clear a GSAM PCB's position fields too, which its load-mode ISRT never reads. IBM says "Basic CHKP calls
+    cannot checkpoint GSAM databases" (Application Programming, the list under "If your application program accesses GSAM
+    databases"); the runtimes do not refuse a basic CHKP
+    in a BMP that has a GSAM PCB, and model no restart. No burned program has both.
   - CALL 'CBLTDLI' in a BMP (#5233) is the same lane: a program with `PROCEDURE DIVISION USING io-pcb db-pcb ...` whose
     `ENTRY 'DLITCBL'` lists exactly the DB PCBs (PAUDBLOD: IMS enters a BMP at the header and passes the I/O PCB first,
     CMPAT=YES, so the ENTRY list is the header's minus its first) is read as a BMP on both sides (`stmt.Procedure.division_using`,

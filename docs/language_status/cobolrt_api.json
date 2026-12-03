@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 146, "types_public": 113, "members": 1327, "members_public": 865, "members_internal": 462},
+  "summary": {"types": 146, "types_public": 113, "members": 1330, "members_public": 865, "members_internal": 465},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -44,6 +44,8 @@
     ]},
     {"id": "batch.DatasetResolver", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"], "members": [
       {"id": "batch.DatasetResolver.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "batch.DatasetResolver.endJob(long)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.DatasetResolver.endStep(List)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "batch.DatasetResolver.enter(long)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.DatasetResolver.path(Dd)", "kind": "method", "returns": "Path", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]}
     ]},
@@ -72,11 +74,12 @@
       {"id": "batch.JclSteps.abends()", "kind": "method", "returns": "JobExecutionListener", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.copy(String,String,String,String,String,List)", "kind": "method", "returns": "Tasklet", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.copy(String,String,String,String,String,List,String,String)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness", "runtime"]},
+      {"id": "batch.JclSteps.dropping(Tasklet,List)", "kind": "method", "returns": "Tasklet", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.ended(String,String,String,String,String,int,String)", "kind": "method", "returns": "Tasklet", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.idcams(String,String,String,String,String,List,String)", "kind": "method", "returns": "Tasklet", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.idcams(String,String,String,String,String,List,String,String)", "kind": "method", "returns": "Tasklet", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.JclSteps.iefbr14(String,String,String,String,String,List)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
-      {"id": "batch.JclSteps.ifChain(String,String,String[][])", "kind": "method", "returns": "void", "visibility": "internal", "evidence": []},
+      {"id": "batch.JclSteps.ifChain(String,String,String[][])", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.JclSteps.program(String,String,String,String,String,IntSupplier)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]},
       {"id": "batch.JclSteps.utility(String,String,String,String,String,String,String)", "kind": "method", "returns": "Tasklet", "visibility": "public", "evidence": ["harness"]}
     ]},
@@ -1472,8 +1475,8 @@
       {"id": "cobolrt.le.Ceeloct.call(String,Field,Field,Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.le.Ceeloct.fail(Field,int)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]}
     ]},
-    {"id": "cobolrt.le.Ceencod", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceencod.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness"], "members": [
-      {"id": "cobolrt.le.Ceencod.call(Field,Field,Field,Field,Field,Field,Field,Field,Field,java.nio.charset.Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]}
+    {"id": "cobolrt.le.Ceencod", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceencod.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "harness"], "members": [
+      {"id": "cobolrt.le.Ceencod.call(Field,Field,Field,Field,Field,Field,Field,Field,Field,java.nio.charset.Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]}
     ]},
     {"id": "cobolrt.le.Ceeqcen", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/le/Ceeqcen.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"], "members": [
       {"id": "cobolrt.le.Ceeqcen.call(Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},

@@ -3,6 +3,7 @@ way the #3327 contract does (rightmost identifier, constructors and macros count
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -488,3 +489,105 @@ def test_a_crystal_comparison_or_compound_assignment_is_no_setter():
     src = "def run(c)\n  c.server ||= build\n  c.port == 1\nend\n"
     for callee in ("server", "port"):
         assert _labels("crystal", src, "fp", callee) != "fp:setter-assignment"
+
+
+def _fake(**kw):
+    return SimpleNamespace(**{"parent": None, "start_byte": 0, **kw})
+
+
+def _split(lang, label, callee="x", text="", calls=()):
+    return cga._split_cause(label, None, callee, _fake(text=text.encode()), lang, audit, list(calls))
+
+
+def test_split_labels_fortran_array_targets_and_functions_of_the_file():
+    src = (
+        b"subroutine run(n)\n  integer :: n, y\n  tbl(n) = 1\n  y = helper(n)\n  y = other(n)\n"
+        b"end subroutine run\ninteger function helper(m)\n  integer :: m\n  helper = m\nend function helper\n"
+    )
+    fns = {n: node for n, _, _, node in cga.ts_functions(src, "fortran", audit)}
+    labels = {c: cga._cause("fp", c, fns["run"], "fortran", audit, False)[0] for c in ("tbl", "helper", "other")}
+    assert labels["tbl"] == "fp:indexed-assignment-target"
+    assert labels["helper"] == "fp:function-of-this-file"
+    assert labels["other"].startswith("fp:not-a-call-in-ts:call_expression<")
+
+
+def test_indexed_target_needs_a_statement_start_and_an_equals_sign():
+    for src, expected in (
+        (b"  a(i, f(j)) = 1", True),
+        (b"  a(i) == 1", False),
+        (b"  y = a(i)", False),
+        (b"  y = 1 + &\n  a(i) = 1", False),
+    ):
+        start = src.rindex(b"a(")
+        assert cga._is_indexed_target(start, start + 1, src) is expected, src
+
+
+def test_split_labels_a_fortran_call_past_the_units_own_end(monkeypatch):
+    monkeypatch.setattr(cga, "_func_name_for_lang", lambda *a: "one")
+    text = "subroutine one\n  call a\nend subroutine one\nsubroutine two\n  call b\nend subroutine two\n"
+    elsewhere = "fn:engine-attributes-to-another-function"
+    inside, past = _fake(start_byte=text.index("call a")), _fake(start_byte=text.index("call b"))
+    assert _split("fortran", elsewhere, text=text, calls=[past]) == "fn:engine-attributes-past-unit-end"
+    assert _split("fortran", elsewhere, text=text, calls=[inside, past]) == elsewhere
+    assert _split("shell", elsewhere, text=text, calls=[past]) == elsewhere
+
+
+def test_split_labels_ada_statement_calls_apart_from_expressions():
+    elsewhere = "fn:engine-attributes-to-another-function"
+    statement, expression = _fake(type="procedure_call_statement"), _fake(type="function_call")
+    assert _split("ada", elsewhere, calls=[statement]) == "fn:engine-attributes-statement-call"
+    assert _split("ada", elsewhere, calls=[expression]) == elsewhere
+    assert _split("shell", elsewhere, calls=[statement]) == elsewhere
+
+
+@pytest.mark.parametrize(
+    "callee, body, expected",
+    [
+        ("API_AVAILABLE", "- (void)a API_AVAILABLE(ios(9)) {}", "fp:availability-annotation"),
+        ("forKey", '- (id)a { [d decodeObjectOfClass:[B class] forKey:@"k"]; }', "fp:selector-keyword"),
+        ("forKey", '- (id)a { [d forKey:@"k"]; }', None),
+        ("forKey", "- (id)a { [d x:1 forKey:2]; forKey(3); }", None),
+    ],
+)
+def test_split_labels_objective_c_annotations_and_selector_keywords(callee, body, expected):
+    label = "fp:not-a-call-in-ts:method_declaration<ERROR"
+    assert _split("objective-c", label, callee, body) == (expected or label)
+    assert _split("swift", label, callee, body) == label
+
+
+@pytest.mark.parametrize(
+    "lang, label, callee, expected",
+    [
+        ("shell", "fn:command/command_name", "then", "fn:keyword-read-as-call"),
+        ("shell", "fn:command/command_name", "*foo*", "fn:pattern-read-as-command"),
+        ("shell", "fn:command/command_name", "sudo", None),
+        ("powershell", "fn:command/-", "Else", "fn:keyword-read-as-call"),
+        ("powershell", "fn:command/-", "v..", "fn:fragment-read-as-command"),
+        ("powershell", "fn:command/-", "New-Guid", None),
+        ("python", "fn:command/-", "else", None),
+    ],
+)
+def test_split_labels_shell_and_powershell_non_commands(lang, label, callee, expected):
+    assert _split(lang, label, callee) == (expected or label)
+
+
+def test_split_labels_powershell_parameter_words_and_attributes():
+    root = _fake(text=b"git log --diff-filter=d x")
+    inside = _fake(parent=root, start_byte=root.text.index(b"filter"))
+    apart = _fake(parent=root, start_byte=root.text.index(b" x") + 1)
+    assert _split("powershell", "fn:command/-", "filter", calls=[inside]) == "fn:fragment-read-as-command"
+    assert _split("powershell", "fn:command/-", "x", calls=[apart]) == "fn:command/-"
+    elsewhere = "fn:engine-attributes-to-another-function"
+    quoted = _fake(parent=_fake(type="attribute"), type="command")
+    plain = _fake(parent=_fake(type="script_block"), type="command")
+    _fake_root = quoted.parent
+    _fake_root.parent = None
+    plain.parent.parent = None
+    assert _split("powershell", elsewhere, calls=[quoted]) == "fn:engine-attributes-inside-attribute"
+    assert _split("powershell", elsewhere, calls=[quoted, plain]) == elsewhere
+
+
+def test_split_labels_that_name_non_calls_keep_their_own_family():
+    for rest in ("keyword-read-as-call", "pattern-read-as-command", "fragment-read-as-command"):
+        assert cga.cause_family(f"fn:{rest}") == cga.cause_family(f"fn:{rest}")
+        assert rest in cga.cause_family(f"fn:{rest}")

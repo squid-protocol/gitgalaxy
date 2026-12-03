@@ -1786,7 +1786,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T20:57:03Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -1832,7 +1832,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. Nearly all are `with` clauses of a dotted unit it captured but cannot map to the GNAT file name (Nrf.Gpio -> nrf-gpio.ads); the rest are `private with` / `limited with`, which the pattern in languages/ada.py does not read."
     },
@@ -1848,7 +1848,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T20:57:03Z",
       "last_seen_count": 405,
       "last_seen_examples": [
         {
@@ -1912,7 +1912,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T20:57:03Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -1958,7 +1958,7 @@
       ],
       "metric": "several-files-path-picks-one",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. One unit name is declared in several directories, and the importer's path picks one: the candidate beside it (46: boards, drivers, demo and example src dirs) or the one for its own chip (103: Nordic and STM32 devices/<chip> and drivers/<chip> to svd/<chip>). scripts/config/devices.py and boards/MicroBit/microbit_zfp.gpr put the same directories in one build. Contract C8: the importer's own variant. The engine draws no Ada file edge at all."
     },
@@ -1976,7 +1976,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T20:57:03Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -2022,7 +2022,7 @@
       ],
       "metric": "token-unresolved",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. Bare unit names (mostly `with HAL;` -> hal/src/hal.ads) are captured and left unresolved."
     },
@@ -2038,7 +2038,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T20:57:03Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -34255,12 +34255,8 @@
     },
     "import": {
       "ada": {
-        "fn:capture-missed/no-token": 714,
-        "fn:several-files-no-path-pick/bare-name": 53,
-        "fn:several-files-no-path-pick/no-token": 352,
-        "fn:several-files-path-picks-one/bare-name": 31,
-        "fn:several-files-path-picks-one/no-token": 118,
-        "fn:token-unresolved/bare-name": 635
+        "fn:several-files-no-path-pick/bare-name": 55,
+        "fn:several-files-no-path-pick/no-token": 350
       },
       "c": {},
       "cpp": {

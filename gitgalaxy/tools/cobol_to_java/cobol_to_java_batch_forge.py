@@ -41,6 +41,7 @@ from __future__ import annotations
 import json
 import re
 import zlib
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -93,6 +94,7 @@ class Step:
         default_factory=list
     )  # #8886: [IF line key, condition, in its ELSE clause], outermost first
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
+    concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -288,6 +290,7 @@ class BatchForge:
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
                 if inner is not None and not prog and ps.get("proc"):
                     st.refused = f"calls procedure {ps['proc']}, which is not expanded (a nested procedure call)"
+                st.concat_refused = self._concat_refusal(st)
                 steps.append(st)
         names = [st.jcl for st in steps]
         for st in steps:
@@ -323,6 +326,22 @@ class BatchForge:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"))
 
+    def _concat_refusal(self, st: Step) -> str | None:
+        """#4891: a concatenation is one dataset read in the order coded. The generated runtime's copy reads it so;
+        a det-ported program (its `dd(dds, name)`) and the IDCAMS model take ONE Dd per name, so a step whose program
+        or deck reads a concatenated DD is refused by name rather than run on part of its input. Only the DDs of the
+        program's own `dataset_lineage` are seen: a file a CALLed program opens is not."""
+        seen = Counter(d["dd"] for d in st.dds if d.get("dd"))
+        many = sorted(n for n, count in seen.items() if count > 1)
+        if st.key:
+            used = {x.get("dd_name") for x in self.lineage.get(st.key, [])}
+            read = [n for n in many if n in used]
+        else:
+            read = [n for n in many if n in re.split("[^A-Z0-9@#$]+", (st.idcams_deck or "").upper())]
+        if not read:
+            return None
+        return f"reads the concatenation {', '.join(read)}, of which the generated runtime would bind one dataset"
+
     def _iebgener_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: an IEBGENER / ICEGENER step is a SYSUT1 -> SYSUT2 copy only while its SYSIN is DUMMY or empty
         (`dfsort.iebgener`, proven against GnuCOBOL); a control statement, or a SYSIN dataset the engine cannot read
@@ -330,6 +349,9 @@ class BatchForge:
         PROC definition is not carried by `job_sysin` (it is the procedure's): that case is not seen."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return "its SYSIN is a dataset of control statements (not read)"
+        have = {d.get("dd") for d in st.dds if d.get("dsn")}
+        if "SYSUT2" in have and "SYSUT1" not in have:  # #4891: DUMMY empties SYSUT2, in-stream fills it: neither bound
+            return "its SYSUT1 is not a dataset (DUMMY, in-stream or system-named), so SYSUT2 would be left as it was"
         for body in self._deck(unit, ordinal, st, "SYSIN"):
             try:
                 dfsort.iebgener(body)
@@ -774,6 +796,8 @@ class BatchForge:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
         if st.runner and st.refused:
             return f"TODO: {st.jcl} runs {p} through {st.runner}, which {st.refused} -- not run: a utility step to port"
+        if st.concat_refused:
+            return f"TODO: {st.jcl} runs {p}, which {st.concat_refused} -- not run: a utility step to port"
         if p in IDCAMS and st.refused:
             return f"TODO: {st.jcl} runs {p}, which {st.refused} -- not run as a record copy: a utility step to port"
         if p in IDCAMS and (st.copy_dds or st.idcams_deck):
@@ -814,13 +838,24 @@ class BatchForge:
 
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
+        run = self._run_tasklet(j, st, consts)
+        # #4891: a `&&` temporary its DD ends with DELETE (coded, or NEW with no disposition) goes when the step ends
+        if any(
+            (d.get("dsn") or "").startswith("&&")
+            and (d.get("disp_normal") == "DELETE" or (not d.get("disp_normal") and d.get("disp") == "NEW"))
+            for d in st.dds
+        ):
+            return f"steps.dropping({run}, {consts})"
+        return run
+
+    def _run_tasklet(self, j: Job, st: Step, consts: str) -> str:
         # the second argument keys the step's RC and abend: the unique name, so a repeated stepname overwrites none
         head = f"{_jstr(st.name)}, {_jstr(st.name)}, {_jstr(j.cond)}, {_jstr(st.cond)}, {_jstr(st.if_cond)}"
         if st.job_refused:  # no COND / IF is evaluated: the step fails by name and never runs its program
             todo = self._step_todo(st) or ""
             return (f"steps.utility({_jstr(st.name)}, {_jstr(st.name)}, null, null, null, {_jstr(st.program)}, "
                     f"{_jstr(todo.split(': ', 1)[-1])})")  # fmt: skip
-        if st.runner and st.refused:
+        if (st.runner and st.refused) or st.concat_refused:
             todo = self._step_todo(st) or ""
             return f"steps.utility({head}, {_jstr(st.program)}, {_jstr(todo.split(': ', 1)[-1])})"
         if st.key:
@@ -1298,7 +1333,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -1312,6 +1349,8 @@ import org.springframework.stereotype.Component;
  * (+1) is the same generation for the step that writes it and the steps after it, and (0) stays the generation the
  * job started with. `enter(jobId)` (each step does it) starts a new job's snapshot; a caller that never enters one
  * (a service run alone) counts the generations live.
+ * A `&&name` temporary is the job's own (#4891): `_TEMP/J<job execution>/&&name`, so no job reads another's. A step
+ * that ends it deletes it (endStep); what is left goes when the job ends (endJob).
  */
 @Component
 public class DatasetResolver {
@@ -1333,16 +1372,68 @@ public class DatasetResolver {
     }
 
     public Path path(Dd dd) {
+        if (dd == null) {
+            throw new UnsupportedOperationException("the step binds no dataset to this DD name: a DUMMY, SYSOUT, "
+                    + "in-stream or system-named temporary DD is not carried into the generated job (#4891)");
+        }
         if (dd.dsn() == null) {
             return null;
         }
-        Path base = root.resolve(dd.dsn());
+        Path base = temporary(dd) && job.get() != null ? ownTemporary(dd.dsn()) : root.resolve(dd.dsn());
         if (dd.generation() == null) {
             return base;
         }
         int current = job.get() == null ? latest(base) : newest.get().computeIfAbsent(base, this::latest);
         int g = current + Integer.parseInt(dd.generation().replace("+", ""));
         return base.resolve(String.format(Locale.ROOT, "G%04dV00", Math.max(g, 1)));
+    }
+
+    /** The step is over: delete each temporary its DD ends with DELETE (coded, or NEW with no disposition). */
+    public void endStep(List<Dd> dds) {
+        for (Dd dd : dds) {
+            if (temporary(dd) && ("DELETE".equals(dd.normalEnd())
+                    || dd.normalEnd() == null && "NEW".equals(dd.status()))) {
+                delete(path(dd));
+            }
+        }
+    }
+
+    /** The job execution is over: every temporary it still holds is deleted. */
+    public void endJob(long jobId) {
+        Path dir = temporaries(jobId);
+        if (!Files.isDirectory(dir)) {
+            return;
+        }
+        try (Stream<Path> all = Files.walk(dir)) {
+            all.sorted(Comparator.reverseOrder()).forEach(DatasetResolver::delete);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static boolean temporary(Dd dd) {
+        return dd.dsn() != null && dd.dsn().startsWith("&&");
+    }
+
+    /** This job's file for a temporary, its directory there: a step opens it as it would any dataset. */
+    private Path ownTemporary(String dsn) {
+        try {
+            return Files.createDirectories(temporaries(job.get())).resolve(dsn);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private Path temporaries(long jobId) {
+        return root.resolve("_TEMP").resolve("J" + jobId);
+    }
+
+    private static void delete(Path p) {
+        try {
+            Files.deleteIfExists(p);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private int latest(Path gdg) {
@@ -1635,6 +1726,7 @@ public final class JclConditions {
     "JclSteps": """package {pkg};
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -1723,19 +1815,30 @@ public class JclSteps {
         return copy(name, jcl, jobCond, cond, ifCond, dds, "SYSUT1", "SYSUT2");
     }
 
-    /** IDCAMS REPRO INFILE(inDd) OUTFILE(outDd): copies the input data set's records to the output. */
+    /** IDCAMS REPRO INFILE(inDd) OUTFILE(outDd): copies the input data set's records to the output. A concatenated
+     *  input is read whole, its datasets in the order coded (#4891). */
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
-            Path in = dds.stream().filter(d -> d.name().equals(inDd)).map(datasets::path).findFirst().orElse(null);
+            List<Path> in = dds.stream().filter(d -> d.name().equals(inDd)).map(datasets::path).toList();
             Path out = dds.stream().filter(d -> d.name().equals(outDd)).map(datasets::path).findFirst().orElse(null);
-            if (in == null || out == null) {
+            if (in.isEmpty() || out == null) {
                 LOG.warn("{}: {} / {} is not a dataset (in-stream, SYSOUT or DUMMY): nothing copied", jcl, inDd, outDd);
                 return 0;
             }
             try {
                 Files.createDirectories(out.getParent() == null ? Path.of(".") : out.getParent());
-                Files.copy(in, out, StandardCopyOption.REPLACE_EXISTING);
+                if (in.size() == 1) {
+                    Files.copy(in.get(0), out, StandardCopyOption.REPLACE_EXISTING);
+                } else {  // into a new file first: the output may be one of the inputs
+                    Path joined = Files.createTempFile(out.toAbsolutePath().getParent(), "concat", null);
+                    try (OutputStream o = Files.newOutputStream(joined)) {
+                        for (Path p : in) {
+                            Files.copy(p, o);
+                        }
+                    }
+                    Files.move(joined, out, StandardCopyOption.REPLACE_EXISTING);
+                }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -1933,11 +2036,23 @@ public class JclSteps {
         };
     }
 
+    /** `step`, then the temporaries it ends are deleted (#4891). A bypassed step allocates none of its DDs. */
+    public Tasklet dropping(Tasklet step, List<Dd> dds) {
+        return (contribution, chunk) -> {
+            RepeatStatus status = step.execute(contribution, chunk);
+            if (!"BYPASSED".equals(contribution.getExitStatus().getExitCode())) {
+                datasets.endStep(dds);
+            }
+            return status;
+        };
+    }
+
     /** A job that had a step abend ends FAILED (ABEND Unnnn), though its later steps ran as IBM's flush rules say. */
     public JobExecutionListener abends() {
         return new JobExecutionListener() {
             @Override
             public void afterJob(JobExecution job) {
+                datasets.endJob(job.getId());
                 Map<?, ?> abended = job.getExecutionContext().get("jcl.abend", Map.class, Map.of());
                 if (!abended.isEmpty()) {
                     job.setStatus(BatchStatus.FAILED);

@@ -12,8 +12,9 @@
 # found for that pairing), and IF / THEN / ELSE / ENDIF. A bare `ABEND` or `stepname.RUN` means = TRUE.
 # Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY),
 # a COND test or parameter it cannot read (a null positional subparameter), a bare `RUN` with no stepname, `RC` before
-# any step executed, an ABENDCC ordering comparison, an ABENDCC value that is not Sxxx (3 hex) or Uxxxx (4 digits), a
-# COND test naming a step that calls a procedure (IBM, COND stepname: the step "must contain a PGM keyword"), a COND or
+# any step executed, an IF RC value or COND code that is not a number from 0 through 4095, an ABENDCC ordering
+# comparison, an ABENDCC value that is not Sxxx (3 hex) or Uxxxx (4 digits), a COND test naming a step that calls a
+# procedure (IBM, COND stepname: the step "must contain a PGM keyword"), a COND or
 # IF naming a calling stepname whose procedure steps are expanded (only A5, on unexpanded rows, reads one), and
 # `CALLSTEP.PROCSTEP` while that call is not expanded.
 # ASSUMED: TYPRUN=SCAN on the JOB statement is not read. IBM: SCAN checks the syntax and runs nothing; the answer here is
@@ -41,6 +42,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+_MAX_RC = 4095  # JCL Reference: a COND code and an IF RC value are 0 through 4095
 _COND_OPS = {"GT": ">", "GE": ">=", "EQ": "==", "NE": "!=", "LT": "<", "LE": "<="}
 _IF_OPS = {
     "=": "==",
@@ -121,6 +123,10 @@ def _split_top(text: str) -> list[str]:
     return [p.strip() for p in parts]
 
 
+def _is_return_code(text: str) -> bool:
+    return bool(re.fullmatch(r"[0-9]+", text)) and int(text) <= _MAX_RC
+
+
 def parse_cond(cond: str | None) -> tuple[list[tuple[int, str, str | None]], bool, bool]:
     """`COND=` text -> (tests as (code, op, stepname or None), even, only)."""
     if not cond:
@@ -141,7 +147,7 @@ def parse_cond(cond: str | None) -> tuple[list[tuple[int, str, str | None]], boo
             only = True
         elif item.startswith("(") and item.endswith(")"):
             f = [x.strip() for x in item[1:-1].split(",")]
-            if len(f) not in (2, 3) or not f[0].isdigit() or f[1].upper() not in _COND_OPS:
+            if len(f) not in (2, 3) or not _is_return_code(f[0]) or f[1].upper() not in _COND_OPS:
                 raise JclFlowRefused(f"COND test not understood: {item}")
             tests.append((int(f[0]), _COND_OPS[f[1].upper()], f[2] if len(f) == 3 else None))
         else:
@@ -191,8 +197,8 @@ def _check_relation(lhs: str, op: str, rhs: str) -> None:
     step, _, key = lhs.rpartition(".")
     key, want = key.upper(), rhs.upper()
     if key == "RC":
-        if not rhs.isdigit():
-            raise JclFlowRefused(f"RC is compared with a number: {lhs} {op} {rhs}")
+        if not _is_return_code(rhs):
+            raise JclFlowRefused(f"RC is compared with a number from 0 through {_MAX_RC}: {lhs} {op} {rhs}")
     elif key in ("ABEND", "RUN"):
         if want not in ("TRUE", "FALSE") or op not in ("==", "!="):
             raise JclFlowRefused(f"{key} is tested against TRUE or FALSE with = / NE: {lhs} {op} {rhs}")

@@ -480,8 +480,8 @@
       "cobol/zopeneditor-sample/SAM2.cbl": 98
     },
     "cpp/NVDA": {
-      "cpp/NVDA/__init__.py": 1328,
-      "cpp/NVDA/braille.py": 1836,
+      "cpp/NVDA/__init__.py": 1327,
+      "cpp/NVDA/braille.py": 1816,
       "cpp/NVDA/core.py": 189,
       "cpp/NVDA/ensureuv.ps1": 27,
       "cpp/NVDA/espeak.py": 194,
@@ -655,17 +655,17 @@
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": 312,
-      "embedded_python/meow_turtle/app.py": 842,
+      "embedded_python/meow_turtle/app.py": 818,
       "embedded_python/meow_turtle/bldc_driver.py": 49,
-      "embedded_python/meow_turtle/boot.py": 168,
+      "embedded_python/meow_turtle/boot.py": 144,
       "embedded_python/meow_turtle/diagnostics.py": 34,
       "embedded_python/meow_turtle/logging.py": 33,
-      "embedded_python/meow_turtle/meowprotocol.py": 125,
+      "embedded_python/meow_turtle/meowprotocol.py": 119,
       "embedded_python/meow_turtle/mpu6050.py": 46,
       "embedded_python/meow_turtle/ota.py": 69,
-      "embedded_python/meow_turtle/sensors.py": 284,
+      "embedded_python/meow_turtle/sensors.py": 278,
       "embedded_python/meow_turtle/tester.py": 42,
-      "embedded_python/meow_turtle/tsl2591.py": 46,
+      "embedded_python/meow_turtle/tsl2591.py": 45,
       "embedded_python/meow_turtle/vibration_driver.py": 40
     },
     "erlang/cowboy_http_server": {
@@ -1383,8 +1383,8 @@
     },
     "python/airflow": {
       "python/airflow/dag.py": 187,
-      "python/airflow/s3.py": 551,
-      "python/airflow/scheduler_job_runner.py": 779
+      "python/airflow/s3.py": 543,
+      "python/airflow/scheduler_job_runner.py": 759
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 64,
@@ -1392,8 +1392,8 @@
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 17
     },
     "python/cython": {
-      "python/cython/MemoryView.pyx": 613,
-      "python/cython/Nodes.py": 4984
+      "python/cython/MemoryView.pyx": 598,
+      "python/cython/Nodes.py": 4916
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": 76,
@@ -1402,7 +1402,7 @@
       "python/fastapi/fastapi/exception_handlers.py": 3,
       "python/fastapi/fastapi/exceptions.py": 24,
       "python/fastapi/fastapi/params.py": 72,
-      "python/fastapi/fastapi/routing.py": 509,
+      "python/fastapi/fastapi/routing.py": 490,
       "python/fastapi/fastapi/sse.py": 25,
       "python/fastapi/fastapi/utils.py": 20
     },
@@ -1452,39 +1452,39 @@
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": 18
     },
     "python/numpy": {
-      "python/numpy/_linalg.py": 784,
+      "python/numpy/_linalg.py": 657,
       "python/numpy/cfuncs.py": 231,
-      "python/numpy/core.py": 2738,
-      "python/numpy/crackfortran.py": 3310,
+      "python/numpy/core.py": 2665,
+      "python/numpy/crackfortran.py": 3210,
       "python/numpy/func2subr.py": 266,
-      "python/numpy/genapi.py": 371,
-      "python/numpy/generate_numpy_api.py": 95,
+      "python/numpy/genapi.py": 367,
+      "python/numpy/generate_numpy_api.py": 92,
       "python/numpy/generate_ufunc_api.py": 62,
-      "python/numpy/generate_umath.py": 386,
+      "python/numpy/generate_umath.py": 385,
       "python/numpy/generate_umath_doc.py": 16,
       "python/numpy/lapack_litemodule.c": 15,
-      "python/numpy/symbolic.py": 938,
-      "python/numpy/testutils.py": 69,
+      "python/numpy/symbolic.py": 805,
+      "python/numpy/testutils.py": 63,
       "python/numpy/ufunc_docstrings.py": 14,
-      "python/numpy/verify_c_api_version.py": 13
+      "python/numpy/verify_c_api_version.py": 10
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/packages.py": 20
     },
     "python/thealgorithms_machine_learning": {
-      "python/thealgorithms_machine_learning/logistic_regression.py": 41,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 54
+      "python/thealgorithms_machine_learning/logistic_regression.py": 38,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 48
     },
     "python/twisted": {
-      "python/twisted/defer.py": 463,
-      "python/twisted/http.py": 932,
-      "python/twisted/reflect.py": 126,
-      "python/twisted/transport.py": 632
+      "python/twisted/defer.py": 453,
+      "python/twisted/http.py": 884,
+      "python/twisted/reflect.py": 123,
+      "python/twisted/transport.py": 567
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": 13,
       "python/wtfpython/mixed_tabs_and_spaces.py": 6,
-      "python/wtfpython/notebook_generator.py": 276,
+      "python/wtfpython/notebook_generator.py": 257,
       "python/wtfpython/noxfile.py": 4
     },
     "r/dplyr_package": {

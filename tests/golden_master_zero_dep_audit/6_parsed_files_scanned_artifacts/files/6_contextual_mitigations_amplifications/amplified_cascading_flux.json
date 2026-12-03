@@ -481,7 +481,7 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/__init__.py": "412 instances",
-      "cpp/NVDA/braille.py": "563 instances",
+      "cpp/NVDA/braille.py": "557 instances",
       "cpp/NVDA/core.py": "58 instances",
       "cpp/NVDA/ensureuv.ps1": "8 instances",
       "cpp/NVDA/espeak.py": "57 instances",
@@ -655,15 +655,15 @@
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": "93 instances",
-      "embedded_python/meow_turtle/app.py": "245 instances",
+      "embedded_python/meow_turtle/app.py": "237 instances",
       "embedded_python/meow_turtle/bldc_driver.py": "14 instances",
-      "embedded_python/meow_turtle/boot.py": "45 instances",
+      "embedded_python/meow_turtle/boot.py": "37 instances",
       "embedded_python/meow_turtle/diagnostics.py": "10 instances",
       "embedded_python/meow_turtle/logging.py": "5 instances",
-      "embedded_python/meow_turtle/meowprotocol.py": "30 instances",
+      "embedded_python/meow_turtle/meowprotocol.py": "28 instances",
       "embedded_python/meow_turtle/mpu6050.py": "6 instances",
       "embedded_python/meow_turtle/ota.py": "17 instances",
-      "embedded_python/meow_turtle/sensors.py": "80 instances",
+      "embedded_python/meow_turtle/sensors.py": "78 instances",
       "embedded_python/meow_turtle/tester.py": "13 instances",
       "embedded_python/meow_turtle/tsl2591.py": "8 instances",
       "embedded_python/meow_turtle/vibration_driver.py": "13 instances"
@@ -1383,8 +1383,8 @@
     },
     "python/airflow": {
       "python/airflow/dag.py": "51 instances",
-      "python/airflow/s3.py": "169 instances",
-      "python/airflow/scheduler_job_runner.py": "213 instances"
+      "python/airflow/s3.py": "167 instances",
+      "python/airflow/scheduler_job_runner.py": "207 instances"
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "2 instances",
@@ -1392,8 +1392,8 @@
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "4 instances"
     },
     "python/cython": {
-      "python/cython/MemoryView.pyx": "194 instances",
-      "python/cython/Nodes.py": "1476 instances"
+      "python/cython/MemoryView.pyx": "189 instances",
+      "python/cython/Nodes.py": "1455 instances"
     },
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": "17 instances",
@@ -1402,7 +1402,7 @@
       "python/fastapi/fastapi/exception_handlers.py": "1 instances",
       "python/fastapi/fastapi/exceptions.py": "5 instances",
       "python/fastapi/fastapi/params.py": "18 instances",
-      "python/fastapi/fastapi/routing.py": "145 instances",
+      "python/fastapi/fastapi/routing.py": "139 instances",
       "python/fastapi/fastapi/sse.py": "8 instances",
       "python/fastapi/fastapi/utils.py": "4 instances"
     },
@@ -1452,39 +1452,39 @@
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": "6 instances"
     },
     "python/numpy": {
-      "python/numpy/_linalg.py": "247 instances",
+      "python/numpy/_linalg.py": "206 instances",
       "python/numpy/cfuncs.py": "35 instances",
-      "python/numpy/core.py": "833 instances",
-      "python/numpy/crackfortran.py": "1037 instances",
+      "python/numpy/core.py": "810 instances",
+      "python/numpy/crackfortran.py": "1005 instances",
       "python/numpy/func2subr.py": "83 instances",
-      "python/numpy/genapi.py": "110 instances",
-      "python/numpy/generate_numpy_api.py": "23 instances",
+      "python/numpy/genapi.py": "109 instances",
+      "python/numpy/generate_numpy_api.py": "22 instances",
       "python/numpy/generate_ufunc_api.py": "15 instances",
       "python/numpy/generate_umath.py": "106 instances",
       "python/numpy/generate_umath_doc.py": "2 instances",
       "python/numpy/lapack_litemodule.c": "3 instances",
-      "python/numpy/symbolic.py": "295 instances",
-      "python/numpy/testutils.py": "20 instances",
+      "python/numpy/symbolic.py": "251 instances",
+      "python/numpy/testutils.py": "18 instances",
       "python/numpy/ufunc_docstrings.py": "4 instances",
-      "python/numpy/verify_c_api_version.py": "2 instances"
+      "python/numpy/verify_c_api_version.py": "1 instances"
     },
     "python/pip_vendored_requests": {
       "python/pip_vendored_requests/packages.py": "6 instances"
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/logistic_regression.py": "11 instances",
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "15 instances"
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "13 instances"
     },
     "python/twisted": {
-      "python/twisted/defer.py": "128 instances",
-      "python/twisted/http.py": "262 instances",
-      "python/twisted/reflect.py": "37 instances",
-      "python/twisted/transport.py": "143 instances"
+      "python/twisted/defer.py": "125 instances",
+      "python/twisted/http.py": "247 instances",
+      "python/twisted/reflect.py": "36 instances",
+      "python/twisted/transport.py": "126 instances"
     },
     "python/wtfpython": {
       "python/wtfpython/insert_ids.py": "3 instances",
       "python/wtfpython/mixed_tabs_and_spaces.py": "2 instances",
-      "python/wtfpython/notebook_generator.py": "86 instances",
+      "python/wtfpython/notebook_generator.py": "80 instances",
       "python/wtfpython/noxfile.py": "1 instances"
     },
     "r/dplyr_package": {

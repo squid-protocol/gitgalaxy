@@ -15,7 +15,7 @@
         "btw": 0.0,
         "path": "python/fastapi/fastapi/routing.py",
         "score": 0.002,
-        "state_mutation": 99.6756
+        "state_mutation": 99.5611
       },
       {
         "btw": 0.0001,

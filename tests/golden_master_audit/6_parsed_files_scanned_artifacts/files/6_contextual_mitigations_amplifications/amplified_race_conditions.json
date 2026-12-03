@@ -210,7 +210,7 @@
       "powershell/core/SSHRemoting.Basic.Tests.ps1": "1 instances"
     },
     "python/airflow": {
-      "python/airflow/s3.py": "16 instances",
+      "python/airflow/s3.py": "15 instances",
       "python/airflow/scheduler_job_runner.py": "2 instances"
     },
     "python/fastapi/fastapi": {

@@ -210,7 +210,7 @@
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 6
     },
     "python/airflow": {
-      "python/airflow/s3.py": 114,
+      "python/airflow/s3.py": 109,
       "python/airflow/scheduler_job_runner.py": 14
     },
     "python/fastapi/fastapi": {

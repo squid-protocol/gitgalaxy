@@ -1682,35 +1682,116 @@ _CS_TYPES = frozenset(
 )
 
 
+def _cs_strip_generics(text: str) -> str:
+    if "<" not in text:
+        return text
+    out: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch == "<":
+            depth += 1
+        elif ch == ">" and depth > 0:
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
 def _cs_name(node: Any, src: bytes) -> list[str]:
-    return [p for p in _text(node, src).replace(" ", "").split(".") if p] if node is not None else []
+    if node is None:
+        return []
+    txt = _cs_strip_generics(_text(node, src)).replace(" ", "")
+    if "::" in txt:
+        txt = txt.split("::", 1)[1]
+    return [p.lstrip("@") for p in txt.split(".") if p]
 
 
-def _cs_scan(node: Any, src: bytes, ns: list[str], on_type: Any, on_ns: Any, on_using: Any) -> list[str]:
-    """Walk one compilation unit's declarations. `ns` is the enclosing namespace; a file-scoped
-    `namespace N;` extends it for what follows. Returns the (possibly extended) namespace."""
-    for c in node.children:
+def _cs_scan_children(
+    children: Iterable[Any], src: bytes, nss: list[list[str]], on_type: Any, on_ns: Any, on_using: Any
+) -> list[list[str]]:
+    """Walk one compilation unit or namespace body's declarations across active namespaces `nss`.
+    A file-scoped `namespace N;` replaces the active namespace within its preprocessor branch
+    (`xunit`'s `MessagePartials/*.cs` declare `#if XUNIT_RUNNER_COMMON namespace Xunit.Runner.Common;
+    #else namespace Xunit.v3; #endif`), and a `namespace N { ... }` block that tree-sitter wrapped
+    in an `ERROR` node (when `#if`/`#else` splits a member header before a shared `{` body, as in
+    `Newtonsoft.Json`'s `TestFixtureBase.cs`) still indexes its inner declarations."""
+    for c in children:
         t = c.type
         if t == "namespace_declaration":
-            inner = [*ns, *_cs_name(c.child_by_field_name("name"), src)]
-            on_ns(inner)
+            parts = _cs_name(c.child_by_field_name("name"), src)
+            inners: list[list[str]] = []
+            for cur in nss:
+                inner = [*cur, *parts]
+                on_ns(inner)
+                if inner not in inners:
+                    inners.append(inner)
             body = c.child_by_field_name("body")
             if body is not None:
-                _cs_scan(body, src, inner, on_type, on_ns, on_using)
+                _cs_scan_children(body.children, src, inners, on_type, on_ns, on_using)
+        elif t == "ERROR":
+            kids = c.children
+            if (
+                len(kids) >= 3
+                and kids[0].type == "namespace"
+                and kids[1].type in ("qualified_name", "identifier")
+                and kids[2].type == "{"
+            ):
+                parts = _cs_name(kids[1], src)
+                inners = []
+                for cur in nss:
+                    inner = [*cur, *parts]
+                    on_ns(inner)
+                    if inner not in inners:
+                        inners.append(inner)
+                _cs_scan_children(kids[3:], src, inners, on_type, on_ns, on_using)
         elif t == "file_scoped_namespace_declaration":
-            ns = [*ns, *_cs_name(c.child_by_field_name("name"), src)]
-            on_ns(ns)
+            parts = _cs_name(c.child_by_field_name("name"), src)
+            on_ns(parts)
+            nss = [parts]
         elif t in _CS_TYPES:
             name = c.child_by_field_name("name")
             if name is not None:
-                on_type(ns, _text(name, src))
+                nm = _text(name, src).lstrip("@")
+                for cur in nss:
+                    on_type(cur, nm)
         elif t == "using_directive":
-            on_using(c, ns)
+            for cur in nss:
+                on_using(c, cur)
+        elif t == "preproc_if":
+            entry = [list(x) for x in nss]
+            branches: list[list[list[str]]] = []
+            has_else = False
+            if_kids = [gc for gc in c.children if gc.type not in ("preproc_elif", "preproc_else")]
+            cur_branch = _cs_scan_children(if_kids, src, [list(x) for x in entry], on_type, on_ns, on_using)
+            for gc in c.children:
+                if gc.type in ("preproc_elif", "preproc_else"):
+                    branches.append(cur_branch)
+                    if gc.type == "preproc_else":
+                        has_else = True
+                    cur_branch = _cs_scan_children(gc.children, src, [list(x) for x in entry], on_type, on_ns, on_using)
+            branches.append(cur_branch)
+            merged: list[list[str]] = []
+            for b in branches:
+                for x in b:
+                    if x not in merged:
+                        merged.append(x)
+            if not has_else:
+                non_empty = [x for x in merged if x]
+                if non_empty and entry == [[]]:
+                    merged = non_empty
+                else:
+                    for x in entry:
+                        if x not in merged:
+                            merged.append(x)
+            nss = merged or [[]]
         elif t.startswith("preproc_"):
-            # `#if` / `#region` wrap whole files' declarations (Newtonsoft's LinqBridge.cs): every
-            # branch is read, as the parser cannot tell which symbols the build defines.
-            ns = _cs_scan(c, src, ns, on_type, on_ns, on_using)
-    return ns
+            nss = _cs_scan_children(c.children, src, nss, on_type, on_ns, on_using)
+    return nss
+
+
+def _cs_scan(node: Any, src: bytes, ns: list[str], on_type: Any, on_ns: Any, on_using: Any) -> list[str]:
+    res = _cs_scan_children(node.children, src, [ns], on_type, on_ns, on_using)
+    return res[0] if res else ns
 
 
 def _cs_index(group: Group) -> dict[str, Any]:
@@ -1738,15 +1819,17 @@ def _cs_index(group: Group) -> dict[str, Any]:
     return group._cache["cs"]
 
 
-def _cs_resolve(index: dict[str, Any], parts: list[str], enclosing: list[str], static: bool) -> set[str]:
+def _cs_resolve(
+    index: dict[str, Any], parts: list[str], enclosing: list[str], static: bool, global_qual: bool = False
+) -> set[str]:
     """`parts` as a namespace (unless `static`; import contract C7, so no file), else as `ns.Type`
-    (a nested type falls back to its owner), tried absolutely then under each enclosing namespace,
-    innermost first."""
-    for cut in range(len(enclosing), -1, -1):
+    (a nested type falls back to its owner), tried under each enclosing namespace, innermost first."""
+    cuts = [0] if global_qual else list(range(len(enclosing), -1, -1))
+    for cut in cuts:
         full = [*enclosing[:cut], *parts]
         if not static and index["ns"].get(".".join(full)):
             return set()  # import contract C7: a whole-namespace import is no edge (C# has no namespace file)
-        for drop in (0, 1):
+        for drop in (0, 1, 2):
             head = full[: len(full) - drop]
             if len(head) >= 2 or (len(head) == 1 and head[0]):
                 hit = index["type"].get((".".join(head[:-1]), head[-1]))
@@ -1764,10 +1847,15 @@ def csharp_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         static = any(x.type == "static" for x in c.children)
         # `using X = A.B;` names its target after the `=`; the alias is the `name` field.
         alias = c.child_by_field_name("name")
-        target = next((x for x in c.children if x.type in ("qualified_name", "identifier") and x != alias), None)
+        target = next(
+            (x for x in c.children if x.type in ("qualified_name", "identifier", "generic_name") and x != alias),
+            None,
+        )
         if target is None:
             continue
-        out.append(_cs_resolve(index, _cs_name(target, src), ns, static))
+        raw_target = _text(target, src).replace(" ", "")
+        global_qual = raw_target.startswith("global::")
+        out.append(_cs_resolve(index, _cs_name(target, src), ns, static, global_qual=global_qual))
     return out
 
 

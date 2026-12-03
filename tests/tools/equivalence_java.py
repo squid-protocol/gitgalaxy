@@ -142,6 +142,29 @@ def _entry_returns(case: dict[str, Any], svc: str) -> dict[str, str]:
 FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
 
 
+def state_dcb(clean: Path, forged_job: dict[str, Any]) -> None:
+    """#8886: a job case states a dataset's record format (`forged_job.dcb`: DSN -> {lrecl, recfm, source}) where the
+    JCL job's own DDs do not, as the javac-forged harness does (`equivalence_forged_spring.dcb_facts`): the same
+    `job_dds` rows, added to this work copy's estate facts before the forge reads them. `source` cites where the format
+    is stated; a DSN no DD of the job names is refused."""
+    from equivalence_forged_spring import dcb_facts
+
+    job, stated = forged_job["job"], forged_job["dcb"]
+    path = clean / "06_skeleton" / "estate.json"
+    estate = json.loads(path.read_text(encoding="utf-8"))
+    rows = estate["sections"]["job_dds"]["facts"]
+    mine = [r for r in rows if r.get("job") == job]
+    for dsn, d in stated.items():
+        if not (type(d.get("lrecl")) is int and d["lrecl"] > 0 and d.get("recfm") and d.get("source")):
+            raise SystemExit(f"forged_job dcb {dsn}: needs lrecl (a positive number), recfm and source (the citation)")
+        if not any(r.get("dsn") == dsn for r in mine):
+            raise SystemExit(f"forged_job dcb {dsn}: no DD of job {job} names it")
+    for file in sorted({r["file"] for r in mine}):
+        added = dcb_facts({job: ""}, {dsn: {**d, "job": job} for dsn, d in stated.items()})
+        rows.extend({**r, "file": file, "job": job} for r in added)
+    path.write_text(json.dumps(estate), encoding="utf-8")
+
+
 def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     """The test's entry call and the helper methods for a case run through its forged job."""
     fj = case["forged_job"]
@@ -444,6 +467,8 @@ def prepare_project(case: dict[str, Any], corpus: Path, work: Path, test_source:
             clean = equivalence_cache.refactor(corpus, work, scan=True)  # (once per corpus and engine: every case's)
             # #3828: a case's `culture` (e.g. {"db2_date_format": "eur"}) is the Java side's target config too
             config = {**jtm.MATRIX["h2"], "culture": case["culture"]} if case.get("culture") else jtm.MATRIX["h2"]
+            if (case.get("forged_job") or {}).get("dcb"):
+                state_dcb(clean, case["forged_job"])
             project = jtm.generate(clean, "h2", config, work)
     (project / OVERLAY_FILE).write_text(json.dumps(overlay) + "\n", encoding="utf-8")
     sources = {rel: (port_dir / rel if (port_dir / rel).is_file() else next(d / r for d, r in used if r == rel))

@@ -31,6 +31,7 @@ from typing import Any, cast
 from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, InaccessibleArtifactError
 from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
 from gitgalaxy.core.copy_libraries import load_copy_libraries
+from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
@@ -494,6 +495,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     tokens: set[str] = set()
     if lang_def.get("imports_follow_matlab_packages"):
         content = blank_matlab_for_imports(content)
+    if lang_def.get("imports_follow_csharp_namespaces"):
+        content = blank_csharp_for_imports(content)
     # #3600: a language whose import path is never a string literal blanks the
     # literals it names here (Kotlin/Scala/Java `"""` blocks: test fixtures full
     # of example source), newlines kept.

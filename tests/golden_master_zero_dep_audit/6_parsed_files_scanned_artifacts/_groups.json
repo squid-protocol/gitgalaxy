@@ -10620,18 +10620,18 @@
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "90.0%",
-        "Error & Exception Exposure": "48.82%",
+        "Error & Exception Exposure": "43.85%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "58.99%",
         "Tech Debt Exposure": "99.21%",
-        "Testing Exposure": "2.38%",
+        "Testing Exposure": "2.33%",
         "Volatility Exposure": "0.0%"
       },
       "Directory Group Magnitude": 64.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "file_cluster_13": "100.0%"
       },
       "File Count": 2,
       "Files": [

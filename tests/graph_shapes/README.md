@@ -73,8 +73,12 @@ write. `--examples N` prints `file:line` for each shape.
 **tags.scm cross-check** (`--tags`, always on with `--pinned`). The grammar's own `tags.scm` query lists call
 references independently of the miner's walk. Each one is paired with the shape of the same node; one with no shape is
 listed by node types, as `UNSEEN` (the miner has a blind spot: fix the extractor) or with the reason it is left out (Ruby
-`raise` and `attr_*`). It checks calls only: no query captures an import statement or a decorator without arguments, and
-the check cannot show a shape both the walk and the query miss.
+`raise` and `attr_*`). It checks calls only: no query captures an import statement or a decorator without arguments.
+
+**Token check** (run with it). For imports and decorators it reads the grammar's leaf tokens (`import`, the `from` of a
+re-export, `require` and the Ruby load and mixin words, `@`), not the node types the extractors switch on. Each is paired
+with the shape that holds it; one with no shape is listed as `UNSEEN` or with the reason (`import.meta`, a method with a
+receiver, ...). Both checks share the grammar's parse, so neither can show what the walk and the check both miss.
 
 **Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
 repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;

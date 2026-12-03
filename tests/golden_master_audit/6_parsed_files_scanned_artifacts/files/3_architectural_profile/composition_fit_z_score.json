@@ -3590,7 +3590,7 @@
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": -0.805,
-      "python/django_db_tests/test_utils.py": 0.08
+      "python/django_db_tests/test_utils.py": 1.419
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0.0,

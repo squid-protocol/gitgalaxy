@@ -3589,8 +3589,8 @@
       "python/cython/Nodes.py": "file_cluster_4"
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": "file_cluster_15",
-      "python/django_db_tests/test_utils.py": "file_cluster_15"
+      "python/django_db_tests/test_iterator.py": "file_cluster_13",
+      "python/django_db_tests/test_utils.py": "file_cluster_13"
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": "Static: Literature & Documentation",

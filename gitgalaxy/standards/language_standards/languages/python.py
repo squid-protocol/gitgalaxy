@@ -428,7 +428,11 @@ DEFINITION: dict[str, Any] = {
         # check in production code (`assert isinstance(value, int)`, no test framework in
         # sight) was being double-counted as `test` too. Removed; `def test_`/unittest/pytest/
         # fixture/patch/Mock already cover real testing idioms without it.
-        "test": re.compile(r"\b(unittest|pytest|TestCase|fixture|patch)\b|def[ \t]+test_|\bMock\b"),
+        # #9606: a unittest-style assertion CALL on `self`/`cls` is one site each. Bare `assert` stays out (above).
+        "test": re.compile(
+            r"\b(unittest|pytest|TestCase|fixture|patch)\b|def[ \t]+test_|\bMock\b"
+            r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
+        ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(

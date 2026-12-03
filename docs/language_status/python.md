@@ -60,7 +60,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 | `state_mutation` | `global`/`nonlocal`, `self.`/`cls.` attribute assignment, walrus operator (`:=`), list/dict mutator calls (`.append/.extend/.update/.pop/.remove/.insert/.clear`) |
 | `dead_code` | Commented-out `# def/class/import/if/for/while/try/return` |
 | `doc` | Triple-quoted docstrings, Sphinx-style `:param/:return/:raises/:type`, Google-style `Args:/Returns:/Yields:/Raises:/Attributes:` |
-| `test` | `unittest pytest TestCase fixture patch`, `def test_`, `assert`, `Mock` |
+| `test` | `unittest pytest TestCase fixture patch`, `def test_`, `Mock`, `self.assertX(` / `cls.assertX(` calls (not bare `assert`, which is `safety`) |
 
 **Architecture & domain sensors**
 | Key | What it captures for Python |

@@ -34,10 +34,9 @@ XFAIL: dict[tuple[str, str], str] = {
     ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
     ("test", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
-    ("test", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
+    # m1 counts `unittest.TestCase` twice (#9623) on top of its `self.assertEqual` site (#9606).
+    ("test", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
     ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
 }
 

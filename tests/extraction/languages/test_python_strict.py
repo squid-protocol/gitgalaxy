@@ -198,6 +198,39 @@ def test_python_test_excludes_bare_assert():
     assert test_rule.search("Mock()"), "test failed to match Mock"
 
 
+def test_python_test_counts_self_and_cls_assert_calls():
+    """#9606: each `self.assertX(` / `cls.assertX(` call is one `test` site, whatever the assertion name."""
+    test_rule = PY_RULES["test"]
+
+    positives = [
+        "self.assertEqual(a, b)",
+        "self.assertTrue(a)",
+        "self.assertFalse (a)",
+        "self.assertIn(a, b)",
+        "self.assertIsNotNone(a)",
+        "with self.assertRaises(ValueError):",
+        "with self.assertRaisesRegex(ValueError, pat):",
+        "with self.assertLogs(name) as logs:",
+        "cls.assertEqual(a, b)",
+    ]
+    for line in positives:
+        assert len(list(test_rule.finditer(line))) == 1, f"expected one test site: {line}"
+    assert len(list(test_rule.finditer("self.assertTrue(a); self.assertFalse(b)"))) == 2
+
+    negatives = [
+        "assert a == b",
+        "raise AssertionError(a)",
+        "self.assertion(a)",
+        "self.assert_called(a)",
+        "obj.assertEqual(a, b)",
+        "myself.assertEqual(a, b)",
+        "self.assertions.append(a)",
+        "check = self.assertEqual",
+    ]
+    for line in negatives:
+        assert not test_rule.search(line), f"unexpected test site: {line}"
+
+
 def test_python_comprehensions_was_fixed_from_a_javascript_copy_paste():
     """
     Regression test: python's comprehensions rule used to be

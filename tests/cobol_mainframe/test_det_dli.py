@@ -58,8 +58,9 @@ SEED = b"".join([
 
 def _stage(dest: Path, seed: bytes = SEED, psb: str | None = None) -> list[dict]:
     db = ei.dbd((FIXTURE / "LVLDBD.dbd").read_text(encoding="latin-1"), "LVLDBD.dbd")
-    pcbs = ei.psb(psb or (FIXTURE / "LVLPSB.psb").read_text(encoding="latin-1"), "LVLPSB.psb", {db["name"]: db})
-    dbd_cfg, psb_cfg = ei.config({db["name"]: db}, pcbs)
+    dbds = {db["name"]: db, "G": ei.dbd(GSAM_DBD.replace("(100)", "(8)"), "G.dbd")}  # G: only a GSAM PCB names it
+    pcbs = ei.psb(psb or (FIXTURE / "LVLPSB.psb").read_text(encoding="latin-1"), "LVLPSB.psb", dbds)
+    dbd_cfg, psb_cfg = ei.config(dbds, pcbs)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "dbd.cfg").write_text(dbd_cfg, encoding="ascii")
     (dest / "psb.cfg").write_text(psb_cfg, encoding="ascii")
@@ -1138,6 +1139,7 @@ public class Main {{
             return;
         }}
         System.out.println("mask [" + new String(m1.storage().bytes, 0, 16) + "]");
+        System.out.println("name [" + new String(m1.storage().bytes, 20, 8) + "]");
         System.out.println(call(m1, "ISRT", area("AAAAAAAA", 8)));
         System.out.println(call(m1, "ISRT", area("BBBBBBBBXXXX", 12)));
         for (String fn : new String[] {{ "GU  ", "GN  ", "GNP ", "REPL", "DLET" }}) {{
@@ -1154,7 +1156,7 @@ public class Main {{
 @pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does_not_model(tmp_path):
     """#5233, RT-DLI-GSAM (DetDli.gsamCall): ISRT appends one record of the DBD's length (the I/O area's first 8 bytes), any
-    other function is AM, the mask's segment level is blank; an SSA, an I/O area shorter than the record and a second
+    other function is AM, the mask's segment level is blank and its segment name GSAM at entry; an SSA, an I/O area shorter than the record and a second
     GSAM PCB on the database are refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -1182,7 +1184,8 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
 
     lines, records = run("GSAM G LS 8\n", "one")
     assert lines[0] == "mask [G           LS  ]"  # DBD name, blank level and status, PROCOPT
-    assert lines[1:] == [
+    assert lines[1] == "name [GSAM    ]"  # the database type, at scheduling
+    assert lines[2:] == [
         "[  ]",
         "[  ]",
         "GU   [AM]",
@@ -1196,6 +1199,36 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
     assert records.read_bytes() == b"AAAAAAAABBBBBBBB"
     dup, _ = run("GSAM G LS 8\nGSAM G LS 8\n", "dup")
     assert dup == ["CBLTDLI: two GSAM PCBs on one database is not modelled"]
+
+
+def _gsam_name_program() -> str:
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLIGSNM.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+             "01  IOA PIC X(8) VALUE 'AAAAAAAA'.", "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "LINKAGE SECTION."]  # fmt: skip
+    for n in (1, 2):
+        lines += [f"01  PCB{n}.", f"    05 P{n}-DBD PIC X(8).", f"    05 P{n}-LEVEL PIC X(2).",
+                  f"    05 P{n}-STATUS PIC X(2).", "    05 FILLER PIC X(8).", f"    05 P{n}-SEGNAME PIC X(8).",
+                  "    05 FILLER PIC X(8).", "    05 FILLER PIC X(10)."]  # fmt: skip
+    lines += ["PROCEDURE DIVISION.", "MAIN-PARA.", "    ENTRY 'DLITCBL' USING PCB1 PCB2.",
+              "    DISPLAY 'DB [' P1-SEGNAME ']'", "    DISPLAY 'GS [' P2-LEVEL '][' P2-SEGNAME ']'",
+              "    CALL 'CBLTDLI' USING F-ISRT PCB2 IOA",
+              "    DISPLAY 'ISRT [' P2-STATUS '][' P2-SEGNAME ']'", "    GOBACK."]  # fmt: skip
+    return "\n".join(" " * 7 + ln for ln in lines) + "\n"
+
+
+@E2E
+def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path):
+    """IBM: at scheduling the database type is put in SEGNAME (register I4). A HIDAM PCB's stays blank (no stated value);
+    GSAM does not use the field afterwards, so an ISRT leaves it."""
+    psb = ("DBPCB    PCB     TYPE=DB,DBDNAME=LVLDBD,PROCOPT=G,KEYLEN=10\n         SENSEG  NAME=DEPT,PARENT=0\n"
+           "         SENSEG  NAME=EMP,PARENT=DEPT\n         SENSEG  NAME=SKILL,PARENT=EMP\n"
+           "         SENSEG  NAME=PROJ,PARENT=DEPT\n"
+           "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
+           "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
+    expected = ["DB [        ]", "GS [  ][GSAM    ]", "ISRT [  ][GSAM    ]"]
+    for side, run in (("cobol", _cobol_side), ("java", _java_side)):
+        out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb)
+        assert _lines(out) == expected, side
+        assert (tmp_path / side / "dliout" / "G.out").read_bytes() == b"AAAAAAAA", side
 
 
 @E2E

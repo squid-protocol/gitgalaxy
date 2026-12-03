@@ -4032,6 +4032,7 @@
     "doc": "ims-ap",
     "section": "Specifying the DB PCB mask"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 6; \"PCB masks for GSAM databases\", notes 6 and 7): \"When a program is initially scheduled, the name of the database type is put in the SEGNAME field\". A GSAM PCB holds GSAM on both runtimes (MATCHED). DIFFERS: a HIDAM, PHIDAM, HISAM or SHISAM PCB's segment name is still blank (the text gives no value for these types); a GSAM PCB's key feedback length is still 0 where IBM says it \"contains the decimal value of 12 (or 16 for large format data sets)\". Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I4"
@@ -4123,7 +4124,7 @@
     "doc": "ims-ap",
     "section": "Specifying the DB PCB mask"
    },
-   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", Table 35 and notes 2-9): the layout is database name 8, segment level 2, status code 2, processing options 4, reserved 4, segment name 8, length of key feedback area 4 (binary), number of sensitive segments 4 (binary), key feedback area: the runtime's offsets are that order. Note 2: \"If IMS is unable to find the segment that you request, it gives you the level number of the last segment it encounters that satisfied your call\"; note 9: \"IMS does not normally clear the key feedback area. IMS sets this length of the key feedback area to indicate the portion of the area that is valid\". Those parts MATCH. IBM is silent on the mask after GB, REPL, DLET and II (the runtime leaves level, name and key as they were, or gives the parent) and on GNP's GE; the entry contents are the runtime's (RT-DLI-ENTRY carries a separate DIFFERS: note 6 puts the database type in SEGNAME at scheduling). Stays ASSUMED (register I4). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", Table 35 and notes 2-9): the layout is database name 8, segment level 2, status code 2, processing options 4, reserved 4, segment name 8, length of key feedback area 4 (binary), number of sensitive segments 4 (binary), key feedback area: the runtime's offsets are that order. Note 2: \"If IMS is unable to find the segment that you request, it gives you the level number of the last segment it encounters that satisfied your call\"; note 9: \"IMS does not normally clear the key feedback area. IMS sets this length of the key feedback area to indicate the portion of the area that is valid\". Those parts MATCH. IBM is silent on the mask after GB, REPL, DLET and II (the runtime leaves level, name and key as they were, or gives the parent) and on GNP's GE; the entry contents are the runtime's (RT-DLI-ENTRY carries its own DIFFERS). Stays ASSUMED (register I4). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I4"

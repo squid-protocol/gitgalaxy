@@ -57,7 +57,8 @@ stages:
       displayName: 'Run X-Ray Inspector'
 
   - job: ImportPolicyGate
-    displayName: 'Import Policy Gate'
+    # At this pin (v2.11.0) the gate is named supply-chain-firewall and always passes (#8428, fixed later).
+    displayName: 'Import Policy Gate (checks nothing at this pin)'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -72,8 +73,10 @@ stages:
       displayName: 'Install GitGalaxy'
     - checkout: self
       fetchDepth: 0
-    - script: import-policy-gate .
+    - script: supply-chain-firewall .
       displayName: 'Run Import Policy Gate'
+    - script: echo "##vso[task.logissue type=warning]The v2.11.0 import gate never blocks (#8428). A green job is not a passed check."
+      displayName: 'Warn that the gate checks nothing'
 
   - job: GalaxyScopeReport
     displayName: 'GalaxyScope Reporting (SARIF Reporting)'

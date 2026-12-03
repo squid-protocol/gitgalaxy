@@ -4237,7 +4237,7 @@
   {
    "id": "RT-DLI-CHANGE",
    "family": "DLI",
-   "title": "REPL / DLET on the segment the previous get-hold call returned; DJ without one, DA when the I/O area changed the sequence field; DLET removes the segment's dependents",
+   "title": "REPL / DLET on the segment a get-hold call returned: more than one REPL, or a DLET after a REPL, may follow one get-hold; DJ with no hold, DA when the I/O area changed the sequence field; DLET removes the segment's dependents; a hold IBM does not state is refused",
    "methods": [
     "change",
     "changePath"
@@ -4251,7 +4251,7 @@
     "I1",
     "I3"
    ],
-   "status": "DIFFERS",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {

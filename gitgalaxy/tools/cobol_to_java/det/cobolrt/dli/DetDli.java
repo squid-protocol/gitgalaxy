@@ -71,6 +71,7 @@ public final class DetDli {
         int par = PAR_NONE;
         Node parentage;
         Node hold;
+        boolean holdStale; // a hold IBM does not state: the next REPL / DLET is refused by name
         List<Node> holdPath; // #5233: the segments a D-coded get-hold returned, in I/O area order (null: only the held one)
         boolean[] holdSkip; // #5233: command code N, per holdPath entry: left out of the REPL
         boolean prevknown;
@@ -518,6 +519,7 @@ public final class DetDli {
             p.par = PAR_NONE;
             p.parentage = null;
             p.hold = null;
+            p.holdStale = false;
             p.prevknown = false;
         }
         return "  ";
@@ -639,7 +641,8 @@ public final class DetDli {
     /**
      * EXEC DLI REPL / DLET USING PCB(n) SEGMENT(s) FROM(area) under CICS (register I5): the CBLTDLI REPL / DLET of the
      * segment the previous command on this PCB held (a get is a get-hold where the PCB's PROCOPT allows an update, see
-     * {@link #get}); SEGMENT must name that segment's type -- ASSUMED, the command form has no SSA.
+     * {@link #get}); SEGMENT must name that segment's type -- ASSUMED, the command form has no SSA. Unlike the CALL
+     * interface, IBM allows one command per get: no hold is left behind.
      */
     // [rule RT-DLI-EXEC-CHANGE]
     public static String execChange(String verb, int pcbNum, Field from, String segment) {
@@ -647,7 +650,12 @@ public final class DetDli {
         if (p.hold != null && !SEGS.get(p.hold.seg).name.equals(segment)) {
             throw refuse("an EXEC DLI " + verb + " whose SEGMENT is not the held segment's type");
         }
-        return execCall(verb.equals("DLET") ? "DLET" : "REPL", p, from);
+        String status = execCall(verb.equals("DLET") ? "DLET" : "REPL", p, from);
+        p.hold = null;
+        p.holdPath = null;
+        p.holdSkip = null;
+        p.holdStale = false;
+        return status;
     }
 
     /** The step ended: each database, in hierarchic sequence (8-byte segment name, then its data), to gitgalaxy.dli.out. */
@@ -1505,6 +1513,9 @@ public final class DetDli {
             throw refuse(dlet ? "a DLET with SSAs" : "a REPL with SSAs");
         }
         if (held == null) {
+            if (p.holdStale) {
+                throw refuse("a REPL / DLET after an unsuccessful REPL / DLET, or after another PCB deleted the held segment");
+            }
             status(p, "DJ");
             return;
         }
@@ -1528,6 +1539,12 @@ public final class DetDli {
         }
         held.parent.kids.remove(held);
         for (Pcb o : PCBS) {
+            if (o != p && o.hold != null && (o.hold == held || descends(o.hold, held))) {
+                o.hold = null;
+                o.holdPath = null;
+                o.holdSkip = null;
+                o.holdStale = true;
+            }
             if (o != p && o.db == p.db && o.pos == POS_AT && (o.at == held || descends(o.at, held))) {
                 o.pos = POS_UNKNOWN;
             }
@@ -1600,7 +1617,8 @@ public final class DetDli {
         }
     }
 
-    /** CALL 'CBLTDLI' USING function pcb io-area [ssa ...]. */
+    /** CALL 'CBLTDLI' USING function pcb io-area [ssa ...]. A successful REPL keeps the hold (IBM: more than one REPL or DLET
+     *  after one get-hold, with no intervening call on the PCB); every other call ends it. */
     // [rule RT-DLI-CALL]
     public static void call(Field function, Field pcb, Field io, Field... ssas) {
         if (PCBS.isEmpty()) {
@@ -1614,6 +1632,8 @@ public final class DetDli {
         boolean[] heldSkip = p.holdSkip;
         p.holdPath = null;
         p.holdSkip = null;
+        // pessimistic: a REPL / DLET on a hold leaves it unstated unless it succeeds (below)
+        p.holdStale = (fn.equals("REPL") || fn.equals("DLET")) && (held != null || p.holdStale);
         String fault = KNOWN.contains(fn) ? planned(fn) : null;
         if (fault != null) {
             status(p, fault);
@@ -1647,6 +1667,15 @@ public final class DetDli {
             isrt(p, io, s);
         } else {
             change(p, fn.charAt(0) == 'D', io, held, s.length, heldPath, heldSkip);
+            byte[] m = p.mask.storage().bytes;
+            if (m[p.mask.offset() + 10] == ' ' && m[p.mask.offset() + 11] == ' ') {
+                p.holdStale = false;
+                if (fn.equals("REPL")) {
+                    p.hold = held;
+                    p.holdPath = heldPath;
+                    p.holdSkip = heldSkip;
+                }
+            }
         }
     }
 }

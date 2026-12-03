@@ -84,10 +84,14 @@
     {"id": "A6", "text": "A relation on the RC of a step that abended is false (no return code exists). The manual is silent; no scenario depends on it."}
   ],
   "refused": [
-    {"construct": "stepname.procstepname.RC / .RUN / .ABEND on a step inside a procedure", "reason": "documented by IBM, but the evaluator carries a procedure call as one step with no inner step rows; slice 2 (PROC resolution) owns it"},
-    {"construct": "a bare ABEND or RUN keyword with no relational operator", "reason": "IBM requires the = TRUE / = FALSE form for these keywords; the bare form is not valid"},
-    {"construct": "ABENDCC compared with > < or a numeric range", "reason": "IBM defines = and NE for ABENDCC only"},
-    {"construct": "AND and OR mixed in one IF without parentheses", "reason": "IBM gives AND and OR one priority and no rule for mixing them (as in tests/equivalence/jcl/fixture)"},
-    {"construct": "IF with the not sign written as a glyph", "reason": "NOT and the not sign are interchangeable in IBM's text; the fixture uses NOT because the sign is a code-page byte"}
+    {"construct": "a bare RUN with no stepname", "reason": "RUN is a test of one step; there is no step to ask about", "by": "jcl_flow.evaluate_if"},
+    {"construct": "ABENDCC compared with an ordering operator (> < GE LE NG NL)", "reason": "IBM defines = and NE for ABENDCC only", "by": "jcl_flow.evaluate_if"},
+    {"construct": "the not sign joined to an ordering operator (\u00ac> \u00ac<)", "reason": "not carried by the evaluator; NG and NL are read", "by": "jcl_flow.evaluate_if"},
+    {"construct": "AND and OR mixed in one IF without parentheses", "reason": "IBM gives AND and OR one priority and no rule for mixing them (as in tests/equivalence/jcl/fixture)", "by": "jcl_flow.evaluate_if"}
+  ],
+  "not_refused": [
+    {"construct": "stepname.procstepname.RC / .RUN / .ABEND on a step inside a procedure", "today": "read once jcl_proc.expand_flow_rows has spliced the procedure's steps in; the calling stepname then names no step, so A5 holds only on unexpanded rows. On unexpanded rows of a library procedure the relation names no step.", "answers": "none in this case; tests/equivalence/jcl/proc and tests/equivalence/jcl/fixture/IFFLOW.jcl hold them"},
+    {"construct": "a bare ABEND or stepname.RUN keyword with no relational operator", "today": "accepted, as = TRUE", "answers": "none in this case, which writes = TRUE / = FALSE; tests/equivalence/jcl/fixture/IFFLOW.jcl holds them"},
+    {"construct": "IF with the not sign written as a glyph", "today": "accepted before a relation, a parenthesis or a keyword, and as \u00ac=", "answers": "none in this case, which writes NOT; tests/equivalence/jcl/fixture/IFFLOW.jcl holds them"}
   ]
 }

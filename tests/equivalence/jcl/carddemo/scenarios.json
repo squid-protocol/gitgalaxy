@@ -1054,7 +1054,7 @@
   },
   {
    "id": "T1",
-   "text": "CREADB21 codes TYPRUN=SCAN on its JOB statement. IBM: SCAN checks the JCL for syntax errors and runs nothing. The CREADB2 answers are the step flow of the job submitted without TYPRUN."
+   "text": "CREADB21 codes TYPRUN=SCAN on its JOB statement. IBM (TYPRUN parameter): SCAN scans the JCL for syntax errors without running the job or allocating devices. The CREADB2 answers are the step flow of the job submitted without TYPRUN."
   }
  ],
  "not_modelled": [
@@ -1082,7 +1082,7 @@
  "not_refused": [
   {
    "construct": "TYPRUN=SCAN on the JOB statement (CREADB21)",
-   "today": "job_flow records it on the JOB row (`typrun`), but jcl_flow does not read it: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed (assumed T1)."
+   "today": "job_flow records it on the JOB row (`typrun`), but jcl_flow does not act on it: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed (assumed T1)."
   }
  ]
 }

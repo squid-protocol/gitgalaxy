@@ -7116,7 +7116,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   KEYLEN).
 - **Assumed.** IBM is silent on the mask's contents at entry (beyond the data-availability status code) and on the feedback after GE or II beyond "the last segment it encounters that satisfied your call" (Table 35, note 2); the rest is ours.
   - At entry the mask holds the DBD name, level `00` (blank for a GSAM PCB, register I5), status blank, the PCB's
-    PROCOPT, reserved 0, the segment name `GSAM` for a GSAM PCB and blank for any other, key feedback length 0, the number of sensitive segments, and X'00' through the key feedback area. Every byte
+    PROCOPT, reserved 0, the segment name `GSAM` for a GSAM PCB and blank for any other, key feedback length 12 for a GSAM PCB and 0 for any other, the number of sensitive segments, and X'00' through the key feedback area. Every byte
     past it that the program's mask names is X'00' too: z/OS has the PCB control block there, which no program should
     read.
   - A successful get or ISRT sets the level, segment name and concatenated key of the segment, and the key feedback
@@ -7151,9 +7151,12 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     read the name before its first call (PAUDBUNL reads it only after one; DBUNLDGS never reads a GSAM mask's).
     Note 3 also says the status at scheduling is a data-availability code when the program issued INIT; the runtime
     refuses INIT (`RT-DLI-CALL`), so blank is the no-INIT answer.
-  - **DIFFERS, GSAM key feedback length (RT-DLI-ENTRY).** "PCB masks for GSAM databases", note 7: the field "contains
-    the decimal value of 12 (or 16 for large format data sets)". Both runtimes store 0. The model does not state a data
-    set's format, and the text does not say when the value is set. DBUNLDGS names the field but never reads it.
+  - **GSAM key feedback length, MATCHED for 12 (RT-DLI-ENTRY, #10046).** "PCB masks for GSAM databases", note 7: the
+    field "contains the decimal value of 12 (or 16 for large format data sets)". Both runtimes store 12 in a GSAM PCB's
+    mask; GSAM calls do not change it. **Assumed:** it is there from scheduling (the text states no time), and the data
+    set is not large format (the model states no data set format), so 16 is never stored. The key feedback area stays
+    X'00': IBM puts a record search argument there after a successful retrieval, and GSAM retrieval is not modelled
+    (#10046). DBUNLDGS names the length but never reads it.
   - **Still ASSUMED (RT-DLI-FEEDBACK).** IBM is silent on the mask after GB, REPL, DLET and II (the "as they were" and
     "parent of the segment ISRT tried to insert" choices), and on GNP's GE feedback. Application Programming "Position
     after an unsuccessful retrieval or ISRT call": the key feedback area "reflects the positions that IMS has at the

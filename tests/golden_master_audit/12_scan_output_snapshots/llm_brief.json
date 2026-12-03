@@ -224,7 +224,7 @@
     "| time | 1186 | 281 | 0 | `elixir/elixir_stdlib/calendar_naive_datetime.ex` |",
     "| serialization | 1042 | 202 | 0 | `cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl` |",
     "| regex | 4409 | 363 | 0 | `perl/exiftool/ExifTool.pm` |",
-    "| events | 3983 | 546 | 1 | `m4/curl/configure.ac` |",
+    "| events | 3992 | 546 | 1 | `m4/curl/configure.ac` |",
     "| tests | 7360 | 531 | 2 | `cobol/gnucobol_internals/syn_misc.at` |",
     "| docs | 60829 | 1003 | 11 | `dart/flutter/framework.dart` |",
     "| debt | 10571 | 1200 | 5 | `shell/curl/ech_tests.sh` |",

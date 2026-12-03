@@ -191,6 +191,30 @@ def test_a_proc_outside_the_jcllib_order_declares_nothing(tmp_path, jcllib):
     assert jcl_syslib_orders(str(tmp_path)) == {}
 
 
+@pytest.mark.parametrize(
+    ("statements", "expected"),
+    [
+        # IBM, JCLLIB ORDER: "Library names can be enclosed in apostrophes"
+        ("//PROCS    JCLLIB ORDER=('FAKE.PROCLIB1','FAKE.PROCLIB2')\n", {"MAINPG": ["COPYB", "COPYA"]}),
+        # SET symbols assigned before the statement, in the prefix and as the whole last qualifier
+        (
+            "//         SET HLQ=FAKE,LIB=PROCLIB1\n//PROCS    JCLLIB ORDER=(&HLQ..&LIB)\n",
+            {"MAINPG": ["COPYB", "COPYA"]},
+        ),
+        # a symbol nothing assigns: the order is unknown, so the cataloged proc is not searched for
+        ("//PROCS    JCLLIB ORDER=(&HLQ..PROCLIB1)\n", {}),
+        # a SET value that itself holds a symbol is not answered
+        ("//         SET HLQ='&OTHER'\n//PROCS    JCLLIB ORDER=(&HLQ..PROCLIB1)\n", {}),
+    ],
+    ids=["apostrophes", "set-symbols", "unassigned-symbol", "nested-symbol"],
+)
+def test_jcllib_order_is_read_as_procedure_resolution_reads_it(tmp_path, statements, expected):
+    write(tmp_path, "pl/PROCLIB1/FAKECOB.prc", PROC)
+    text = call_job().replace("//PROCS    JCLLIB ORDER=(FAKE.PROCLIB1,FAKE.PROCLIB2)\n", statements)
+    write(tmp_path, "jcl/BUILD.jcl", text)
+    assert jcl_syslib_orders(str(tmp_path)) == expected
+
+
 def test_a_proc_with_a_symbolic_library_declares_nothing(tmp_path):
     write(tmp_path, "pl/PROCLIB1/FAKECOB.prc", PROC.replace("FAKE.PROD.COPYB", "&HLQ..COPYB"))
     write(tmp_path, "jcl/BUILD.jcl", call_job())

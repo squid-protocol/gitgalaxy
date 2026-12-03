@@ -89,6 +89,8 @@ from gitgalaxy.standards.system_headers import HEADER_EXTENSIONS, is_system_head
 from gitgalaxy.tools.network_auditing.full_api_network_map import run_api_audit
 from gitgalaxy.tools.supply_chain_security.binary_anomaly_detector import run_xray_audit
 from gitgalaxy.tools.supply_chain_security.import_policy_gate import (
+    GATE_MANIFEST_NAMES,
+    build_scan_alias_map,
     run_import_gate_audit,
 )
 
@@ -1757,6 +1759,7 @@ class Orchestrator:
         self.fcall_sites: list[dict[str, Any]] = []
         self.fcall_stats: dict[str, Any] = {}
         self.unparsable_files: list[dict[str, Any]] = []
+        self.gate_manifests: set[str] = set()  # manifests the Import Policy Gate reads, scanned or not
         self.anomalies: list[dict[str, str]] = []
         self.popularity_scores: dict[str, int] = {}
         self.ext_tally: dict[str, int] = {}
@@ -1824,8 +1827,12 @@ class Orchestrator:
             if Path(rel_path).name in target_manifests or Path(rel_path).suffix in SUPPORTED_MANIFEST_SUFFIXES
         ]
 
-        # 2. Build the global translation map
-        alias_map = ManifestParser(parent_logger=logger).build_resolution_map(manifest_paths)
+        # 2. Build the global translation map. Its own list: the census noted every manifest the gate
+        # can read, including those the scan excludes from parsing (the SBOM keeps `manifest_paths`).
+        alias_map = build_scan_alias_map(
+            [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
+            ManifestParser(parent_logger=logger),
+        )
 
         audits = {
             "api_mapper": run_api_audit(self.root),
@@ -2497,6 +2504,21 @@ class Orchestrator:
             self.disk_paths.pop(rel_path, None)  # the stored file is this one, not an excluded twin
         return rel_path, is_valid, reason
 
+    def _note_gate_manifest(self, rel_path: str) -> None:
+        """Records a manifest for the Import Policy Gate, even one the census then excludes.
+
+        The gate cannot judge a file it never reads: pyproject.toml, yarn.lock and pip.conf are not
+        parsed as source, and .pypirc is routed to the secrets radar. A manifest in an ignored
+        directory (node_modules, vendor, hidden) stays out, and so does a symlink or a non-file."""
+        parent, _, name = rel_path.rpartition("/")
+        if name.lower() not in GATE_MANIFEST_NAMES:
+            return
+        if parent and self.filter._ignore_verdict(parent, is_dir=True):
+            return
+        full = self.root / self.disk_paths.get(rel_path, rel_path)
+        if full.is_file() and not full.is_symlink():
+            self.gate_manifests.add(rel_path)
+
     def _build_file_census(self):
         """Phase 0: Building the Census via Git Authority with Fallback."""
         try:
@@ -2548,6 +2570,7 @@ class Orchestrator:
                 # ------------------------------------------------
                 # #3815: the census, and everything after it, keys a file by its NFC path.
                 rel_path, is_valid, reason = self._stored_path(disk_rel, is_valid, reason)
+                self._note_gate_manifest(rel_path)
 
                 if is_valid:
                     stem = Path(rel_path).stem.lower()
@@ -2625,6 +2648,7 @@ class Orchestrator:
                 rel_p = full_p.relative_to(self.root).as_posix()
                 # #3815: the census, and everything after it, keys a file by its NFC path.
                 rel_p, is_valid, reason = self._stored_path(rel_p, is_valid, reason)
+                self._note_gate_manifest(rel_p)
 
                 if is_valid:
                     stem = Path(rel_p).stem.lower()

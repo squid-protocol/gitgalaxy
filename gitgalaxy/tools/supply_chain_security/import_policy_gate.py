@@ -19,8 +19,10 @@
 import argparse
 import json
 import logging
+import re
 import sys
-from pathlib import Path
+from collections.abc import Iterable
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 # Import exclusively from the GitGalaxy Hub
@@ -51,6 +53,64 @@ _INSTALL_HOOK_PREFIX = "INSTALL_HOOK_"
 # A resolved value that bypasses the registry (direct URI / VCS / file reference).
 _DIRECT_REF_PREFIXES = ("file:", "github:", "git+", "http:", "hg+", "svn+", "bzr+")
 _TUNNEL_HOSTS = ("ngrok", "localtunnel", "loca.lt")
+
+
+# The manifest file names ManifestParser.build_resolution_map reads (it compares them lowercased).
+GATE_MANIFEST_NAMES = frozenset(
+    {
+        "package.json",
+        "package-lock.json",
+        "requirements.txt",
+        "pip.conf",
+        "pip.ini",
+        ".pypirc",
+        "pyproject.toml",
+        "yarn.lock",
+        "build.gradle",
+        "build.gradle.kts",
+    }
+)
+# A package name, optionally scoped. A URL, a file path or a `git+` reference is not a rename.
+_PACKAGE_NAME = re.compile(r"(@[\w.-]+/)?[\w.-]+")
+
+
+def build_scan_alias_map(manifests: Iterable[tuple[str, str]], parser: Any) -> dict[str, dict[str, str]]:
+    """The scan's resolution map, from (repo-relative path, on-disk path) pairs.
+
+    Keys are repo-relative directories ("." for the root), the form parsed file paths take.
+    Each manifest is parsed alone, so a lockfile cannot overwrite what package.json said
+    about the same name: a second value is kept under "name<NUL>n"."""
+    merged: dict[str, dict[str, str]] = {}
+    for rel_path, disk_path in sorted(manifests):
+        local = merged.setdefault(PurePosixPath(rel_path).parent.as_posix(), {})
+        for parsed in parser.build_resolution_map([disk_path]).values():
+            for key, value in parsed.items():
+                slot, n = key, 0
+                while slot in local and local[slot] != value:
+                    n += 1
+                    slot = f"{key}\0{n}"
+                local[slot] = value
+    return merged
+
+
+def _alias_targets(alias_map: dict, rel_path: str, pkg: str) -> list[str]:
+    """The packages `pkg` is renamed to, from the nearest manifest directory that renames it.
+
+    A nearer manifest that says nothing about the name does not hide an ancestor's rename."""
+    current = Path(rel_path).parent
+    while True:
+        local = alias_map.get(str(current).replace("\\", "/"), {})
+        targets = sorted(
+            {
+                value
+                for key, value in local.items()
+                if key.split("\0", 1)[0] == pkg and value != pkg and _PACKAGE_NAME.fullmatch(value)
+            }
+        )
+        # `.parent` of "." or of a filesystem root is itself: without this an absolute path loops forever (#710).
+        if targets or current == current.parent:
+            return targets
+        current = current.parent
 
 
 def manifest_flag_findings(alias_map: dict) -> list[tuple[str, str, str]]:
@@ -135,7 +195,8 @@ def run_import_gate_audit(
     # their own right; the allowlist can excuse them like any other threat.
     for flag_dir, flag_kind, flag_detail in manifest_flag_findings(safe_alias_map):
         flag_path = f"{flag_dir}/<manifest:{flag_kind}>"
-        if path_allowlisted(flag_dir, allowlist_paths):
+        # The root is "." in the map; no allowlist entry should excuse it by matching that dot.
+        if path_allowlisted("" if flag_dir == "." else flag_dir, allowlist_paths):
             threats_allowed += 1
             continue
         logger.warning(f"🚨 [MANIFEST {flag_kind.upper()}] {flag_detail} (manifest dir: {flag_dir})")
@@ -144,34 +205,6 @@ def run_import_gate_audit(
     for file_node in parsed_files:
         rel_path_str = file_node.get("path", "unknown")
         is_whitelisted = path_allowlisted(rel_path_str, allowlist_paths)
-
-        # =====================================================================
-        # NEW: CONTEXTUAL ALIAS RESOLUTION
-        # Traverse up the directory tree to find the nearest authoritative manifest
-        # =====================================================================
-        local_aliases = {}
-        current_dir = Path(rel_path_str).parent
-
-        while current_dir:
-            dir_key = str(current_dir).replace("\\", "/")
-            if dir_key in safe_alias_map:
-                local_aliases = safe_alias_map[dir_key]
-                break
-
-            if str(current_dir) == ".":
-                break
-
-            # DEFENSIVE DESIGN (ABSOLUTE PATH ROOT BARRIER): the "." check
-            # above only terminates a strictly relative traversal. If
-            # rel_path_str is instead an absolute path (e.g. "/opt/app/
-            # main.py"), current_dir climbs to the filesystem root and
-            # Path("/").parent == Path("/") forever -- it never becomes
-            # ".", so the loop never terminates. A path is at its own root
-            # exactly when .parent returns itself; catch that directly.
-            if current_dir == current_dir.parent:
-                break
-
-            current_dir = current_dir.parent
 
         # =====================================================================
         # 1. IMPORT ALLOW/DENY-LIST VERIFICATION
@@ -199,27 +232,31 @@ def run_import_gate_audit(
             # DEFENSIVE DESIGN (IDENTITY TRANSLATION SHIELD):
             # Dereference manifest aliases to catch Dependency Confusion attacks
             # where a malicious package masks itself behind a trusted internal alias.
-            true_pkg = local_aliases.get(pkg, pkg)
+            renames = _alias_targets(safe_alias_map, rel_path_str, pkg)
+            banned = next((name for name in (pkg, *renames) if name in blacklisted_imports), None)
+            # An alias is approved only if everything it resolves to is: an approved alias
+            # name must not approve the package hiding behind it.
+            unapproved = next((name for name in (renames or [pkg]) if name not in approved_imports), None)
 
-            if true_pkg in blacklisted_imports:
+            if banned is not None:
                 imports_blacklisted += 1
                 threats_found_files.add(rel_path_str)
                 # The Allowlist Loophole Fix: A blacklisted import is ALWAYS a threat. Never suppress it.
-                if true_pkg != pkg:
+                if banned != pkg:
                     logger.critical(
-                        f"🚨 [BLACKLISTED IMPORT] Spoofed alias blocked: '{pkg}' -> '{true_pkg}' in: {rel_path_str}"
+                        f"🚨 [BLACKLISTED IMPORT] Spoofed alias blocked: '{pkg}' -> '{banned}' in: {rel_path_str}"
                     )
                 else:
                     logger.critical(f"🚨 [BLACKLISTED IMPORT] Unauthorized package '{pkg}' blocked in: {rel_path_str}")
-            elif true_pkg in approved_imports:
+            elif unapproved is None:
                 imports_whitelisted += 1
             else:
                 imports_unknown += 1
                 if strict_import_mode and not is_whitelisted:
                     threats_found_files.add(rel_path_str)
-                    if true_pkg != pkg:
+                    if unapproved != pkg:
                         logger.warning(
-                            f"⚠️ [POLICY VIOLATION] Spoofed alias '{pkg}' -> '{true_pkg}' blocked by Strict Mode in: {rel_path_str}"
+                            f"⚠️ [POLICY VIOLATION] Spoofed alias '{pkg}' -> '{unapproved}' blocked by Strict Mode in: {rel_path_str}"
                         )
                     else:
                         logger.warning(

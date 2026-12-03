@@ -1,5 +1,5 @@
 {
- "commit": "cea6c1426",
+ "commit": "db2dc303b",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "10 multi-step job case",
+     "have": "11 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T01:52:59Z",
+  "as_of": "2026-12-03T02:14:12Z",
   "core": {
    "closed": 268,
    "open": 14,
@@ -1113,9 +1113,9 @@
   },
   "eta": "not converging",
   "frontier": {
-   "closed": 143,
+   "closed": 152,
    "found_last_window": 12,
-   "open": 86,
+   "open": 77,
    "total": 229
   },
   "frontier_milestone": {
@@ -1153,9 +1153,9 @@
     "total": 68
    },
    {
-    "closed": 3,
+    "closed": 12,
     "number": 5,
-    "open": 19,
+    "open": 10,
     "title": "The Aerospace Expansion",
     "total": 22
    },
@@ -1572,6 +1572,7 @@
      "chain_proven": [],
      "job_cases": [
       "CREASTMT",
+      "CREASTMT-FORGED",
       "INTCALC",
       "POSTTRAN",
       "POSTTRAN-INTCALC",

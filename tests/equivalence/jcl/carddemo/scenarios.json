@@ -843,6 +843,202 @@
    ]
   }
  ],
+ "expanded_jobs": [
+  {
+   "job": "CICCMP",
+   "member": "samples/jcl/CICCMP.jcl",
+   "sha256": "09d5e665e1918631acba7e60f5fb9524d40480208de5d36687452dd219dcc4ee",
+   "procedures": [
+    {
+     "call": "CICSCMP",
+     "member": "samples/proc/BUILDONL.prc",
+     "sha256": "101f8fdb7bf3cd1ef7463a59e785e0feb61483eb5d2701f51b58cd3453e3b8fc"
+    }
+   ],
+   "steps": [
+    "CICSCMP.COB",
+    "CICSCMP.DISPLIST",
+    "CICSCMP.COPYLINK",
+    "CICSCMP.LKED",
+    "NEWCOPY"
+   ],
+   "scenarios": [
+    {
+     "id": "all-zero",
+     "given": {
+      "CICSCMP.COB": {
+       "rc": 0
+      },
+      "CICSCMP.DISPLIST": {
+       "rc": 0
+      },
+      "CICSCMP.COPYLINK": {
+       "rc": 0
+      },
+      "CICSCMP.LKED": {
+       "rc": 0
+      },
+      "NEWCOPY": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "run",
+      "CICSCMP.COPYLINK": "run",
+      "CICSCMP.LKED": "run",
+      "NEWCOPY": "run"
+     },
+     "basis": "The four procedure steps carry no COND and the call codes none. NEWCOPY's COND=(4,LT) tests every preceding step: 4 LT 0 is false for each."
+    },
+    {
+     "id": "every-rc4",
+     "given": {
+      "CICSCMP.COB": {
+       "rc": 4
+      },
+      "CICSCMP.DISPLIST": {
+       "rc": 4
+      },
+      "CICSCMP.COPYLINK": {
+       "rc": 4
+      },
+      "CICSCMP.LKED": {
+       "rc": 4
+      },
+      "NEWCOPY": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "run",
+      "CICSCMP.COPYLINK": "run",
+      "CICSCMP.LKED": "run",
+      "NEWCOPY": "run"
+     },
+     "basis": "Boundary: 4 LT 4 is false for every preceding step."
+    },
+    {
+     "id": "cob-rc8",
+     "given": {
+      "CICSCMP.COB": {
+       "rc": 8
+      },
+      "CICSCMP.DISPLIST": {
+       "rc": 0
+      },
+      "CICSCMP.COPYLINK": {
+       "rc": 0
+      },
+      "CICSCMP.LKED": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "run",
+      "CICSCMP.COPYLINK": "run",
+      "CICSCMP.LKED": "run",
+      "NEWCOPY": "bypass"
+     },
+     "basis": "No procedure step has a COND, so all four run. NEWCOPY: 4 LT 8 (CICSCMP.COB) is true, bypass: a procedure step is a preceding step of the job."
+    },
+    {
+     "id": "displist-rc5",
+     "given": {
+      "CICSCMP.COB": {
+       "rc": 0
+      },
+      "CICSCMP.DISPLIST": {
+       "rc": 5
+      },
+      "CICSCMP.COPYLINK": {
+       "rc": 0
+      },
+      "CICSCMP.LKED": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "run",
+      "CICSCMP.COPYLINK": "run",
+      "CICSCMP.LKED": "run",
+      "NEWCOPY": "bypass"
+     },
+     "basis": "NEWCOPY: 4 LT 5 (CICSCMP.DISPLIST, a middle procedure step) is true, although the call's last step ended 0."
+    },
+    {
+     "id": "lked-rc12",
+     "given": {
+      "CICSCMP.COB": {
+       "rc": 0
+      },
+      "CICSCMP.DISPLIST": {
+       "rc": 0
+      },
+      "CICSCMP.COPYLINK": {
+       "rc": 0
+      },
+      "CICSCMP.LKED": {
+       "rc": 12
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "run",
+      "CICSCMP.COPYLINK": "run",
+      "CICSCMP.LKED": "run",
+      "NEWCOPY": "bypass"
+     },
+     "basis": "NEWCOPY: 4 LT 12 (CICSCMP.LKED) is true."
+    },
+    {
+     "id": "cob-abend",
+     "given": {
+      "CICSCMP.COB": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "bypass",
+      "CICSCMP.COPYLINK": "bypass",
+      "CICSCMP.LKED": "bypass",
+      "NEWCOPY": "bypass"
+     },
+     "basis": "After the abend the following steps, none with EVEN or ONLY, are bypassed, in the procedure and after it."
+    },
+    {
+     "id": "lked-abend",
+     "given": {
+      "CICSCMP.COB": {
+       "rc": 0
+      },
+      "CICSCMP.DISPLIST": {
+       "rc": 0
+      },
+      "CICSCMP.COPYLINK": {
+       "rc": 0
+      },
+      "CICSCMP.LKED": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "CICSCMP.COB": "run",
+      "CICSCMP.DISPLIST": "run",
+      "CICSCMP.COPYLINK": "run",
+      "CICSCMP.LKED": "run",
+      "NEWCOPY": "bypass"
+     },
+     "basis": "NEWCOPY has neither EVEN nor ONLY: bypassed after the abend inside the procedure."
+    }
+   ],
+   "note": "Written from the job text, the BUILDONL text and the EXEC COND rule in written_from before jcl_flow or the batch forge ran on this job. Step names are CALLSTEP.PROCSTEP."
+  }
+ ],
  "assumed": [
   {
    "id": "A1",
@@ -854,18 +1050,14 @@
   },
   {
    "id": "A5",
-   "text": "A PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A proc with several steps (samples CICCMP calls BUILDONL) is outside this case."
+   "text": "In `jobs`, a PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A procedure with several steps is read expanded, one row per procedure step (`expanded_jobs`: CICCMP)."
   },
   {
-    "id": "T1",
-    "text": "CREADB21 codes TYPRUN=SCAN on its JOB statement. IBM: SCAN checks the JCL for syntax errors and runs nothing. The CREADB2 answers are the step flow of the job submitted without TYPRUN."
+   "id": "T1",
+   "text": "CREADB21 codes TYPRUN=SCAN on its JOB statement. IBM: SCAN checks the JCL for syntax errors and runs nothing. The CREADB2 answers are the step flow of the job submitted without TYPRUN."
   }
  ],
  "not_modelled": [
-  {
-   "member": "samples/jcl/CICCMP.jcl",
-   "reason": "its COND=(4,LT) on NEWCOPY follows a PROC call (BUILDONL) with several steps, and this case holds no answer for it (A5: one row per call). jcl_proc.expand_flow_rows splices them (this job's JCLLIB ORDER symbol is substituted), but no answer was written for the expanded steps"
-  },
   {
    "member": "samples/proc/BLDCIDB2.prc",
    "reason": "a PROC, not a job; it has IF/THEN around steps with a COND, and jcl_proc refuses by name a call of a procedure that holds an IF"
@@ -890,11 +1082,7 @@
  "not_refused": [
   {
    "construct": "TYPRUN=SCAN on the JOB statement (CREADB21)",
-   "today": "jcl_flow does not read TYPRUN: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed (assumed T1)."
-  },
-  {
-   "construct": "return code of a PROC call that has several steps",
-   "today": "jcl_proc.expand_flow_rows gives each procedure step its own row, and jcl_flow reads those. This case runs unexpanded rows (A5) and holds no answer for such a call."
+   "today": "job_flow records it on the JOB row (`typrun`), but jcl_flow does not read it: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed (assumed T1)."
   }
  ]
 }

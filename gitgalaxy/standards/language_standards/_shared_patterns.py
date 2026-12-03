@@ -314,11 +314,6 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
     r"\s*\("
 )
 
-# #3641 (CALL-JS-017): `run?.()` calls `run`: the optional-call `?.` stands between the callee and its `(`.
-# Otherwise CALLS_OUT_C_STYLE. detector.py treats it exactly like that pattern.
-_OPTIONAL_CALL = r"(?:\?\.\s*)?"
-CALLS_OUT_JAVASCRIPT = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*" + _OPTIONAL_CALL + r"\(")
-
 # #3641 (CALL-TS-006): TypeScript is CALLS_OUT_C_STYLE_GENERIC plus the two postfix operators a call may carry,
 # `run!()` (non-null assertion) and `run?.()`, in that order (`run!?.<T>()`). The `!` touches the name. A keyword
 # before `!(` is a negation (`return!(x)`), never a callee; after a dot the same word is a property (`m.delete!(k)`).
@@ -630,7 +625,6 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_C_STYLE_NO_ANNOTATION,
     CALLS_OUT_C_STYLE_GENERIC,
     CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,
-    CALLS_OUT_JAVASCRIPT,
     CALLS_OUT_TYPESCRIPT,
     CALLS_OUT_DART,
     CALLS_OUT_KOTLIN,

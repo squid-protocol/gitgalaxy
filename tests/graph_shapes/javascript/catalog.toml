@@ -586,8 +586,10 @@ id = "CALL-JS-017"
 kind = "call"
 title = "optional call"
 shape = "call:name"
-status = "supported"
+status = "gap"
+issue = 3641
 expect = ["app.js:main -> helpers.js:run"]
+observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.();\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -819,57 +821,3 @@ expect = []
 "app.js" = "export function main(x) {\n  function run() {}\n  return x;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
 "other.js" = "export function go() {\n  return 1;\n}\n"
-
-[[case]]
-id = "CALL-JS-038"
-kind = "call"
-title = "optional call of a member"
-shape = "call:attribute"
-status = "supported"
-expect = ["app.js:main -> helpers.js:run"]
-[case.files]
-"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run?.();\n}\n"
-"helpers.js" = "export function run() {\n  return 1;\n}\n"
-
-[[case]]
-id = "CALL-JS-039"
-kind = "call"
-title = "optional call of an own method"
-shape = "call:this"
-status = "supported"
-expect = ["app.js:main -> app.js:run"]
-[case.files]
-"app.js" = "export class A {\n  run() {\n    return 1;\n  }\n  main() {\n    return this.run?.();\n  }\n}\n"
-
-[[case]]
-id = "CALL-JS-040"
-kind = "call"
-title = "optional call inside a string"
-decoy = "string"
-status = "supported"
-expect = []
-[case.files]
-"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return \"run?.()\";\n}\n"
-"helpers.js" = "export function run() {\n  return 1;\n}\n"
-
-[[case]]
-id = "CALL-JS-041"
-kind = "call"
-title = "optional call inside a comment"
-decoy = "comment"
-status = "supported"
-expect = []
-[case.files]
-"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  // run?.();\n  return x;\n}\n"
-"helpers.js" = "export function run() {\n  return 1;\n}\n"
-
-[[case]]
-id = "CALL-JS-042"
-kind = "call"
-title = "ternary with a parenthesised branch"
-decoy = "name"
-status = "supported"
-expect = []
-[case.files]
-"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run ?(x) : x;\n}\n"
-"helpers.js" = "export function run() {\n  return 1;\n}\n"

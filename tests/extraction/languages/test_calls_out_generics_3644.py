@@ -23,6 +23,7 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._shared_patterns import (
     CALLS_OUT_C_STYLE,
     CALLS_OUT_C_STYLE_GENERIC,
+    CALLS_OUT_TYPESCRIPT,
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
 
@@ -51,7 +52,9 @@ def _callees(text: str) -> list[str]:
 
 def test_generic_pattern_is_registered_and_used():
     assert CALLS_OUT_C_STYLE_GENERIC in QUALIFIED_CALLS_OUT_PATTERNS
-    for lang in ("cpp", "typescript", "csharp"):
+    assert CALLS_OUT_TYPESCRIPT in QUALIFIED_CALLS_OUT_PATTERNS
+    assert LANGUAGE_DEFINITIONS["typescript"]["rules"]["calls_out"] is CALLS_OUT_TYPESCRIPT
+    for lang in ("cpp", "csharp"):  # typescript adds postfix operators (#3641)
         assert LANGUAGE_DEFINITIONS[lang]["rules"]["calls_out"] is CALLS_OUT_C_STYLE_GENERIC
     for lang in ("c", "javascript"):  # go (#3645) and python have their own
         assert LANGUAGE_DEFINITIONS[lang]["rules"]["calls_out"] is CALLS_OUT_C_STYLE

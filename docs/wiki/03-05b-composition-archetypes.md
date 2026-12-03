@@ -137,7 +137,8 @@ measured state.
 - **Agreement is measured on language-crucible** by `tests/tools/archetype_drift.py`:
   report-only on every PR (the Golden Crucible job summary shows this change's delta), and
   recorded after every push to main by `archetype-validation.yml`, which also opens, updates and
-  closes a single `archetype-retrain` issue.
+  closes a single `archetype-retrain` issue. It only edits or closes an issue it opened itself (the
+  Actions bot's, with the retrain title or body marker); putting the label on another issue does nothing.
 - **After a retrain:** land the brains, then
   `archetype_drift.py rebaseline --audit <crucible audit at the trained-against engine> ...` and
   `measure --write-record`. `test_archetype_validation.py` fails until the record covers the new

@@ -67,7 +67,9 @@ jobs:
       contents: read
       pull-requests: read  # the PR's labels, read live (shepherd:full)
       actions: read  # #5919: the queued PR jobs (ci_layout.py --print-waiting), so the shard caps shrink under queue pressure
-    timeout-minutes: 25  # a minute normally; ~10 when a translator change needs the port diff (#4814)
+    # a minute normally; a translator change adds the port diff (#4814), 21-23 min of it (#9897: whole job 23.7 min,
+    # run 47070166581). It grows with the case count; ci_cap_headroom.py wants the cap at 1.5x the worst wall.
+    timeout-minutes: 45
     env:
       GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
       PYTHONUTF8: "1"

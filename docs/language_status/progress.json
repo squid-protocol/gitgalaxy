@@ -1,5 +1,5 @@
 {
- "commit": "943a18e7a",
+ "commit": "08fc5c972",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T19:11:23Z",
+  "as_of": "2026-12-03T20:02:20Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1125,8 +1125,8 @@
    "total": 69
   },
   "infra": {
-   "closed": 548,
-   "open": 28,
+   "closed": 549,
+   "open": 27,
    "total": 576
   },
   "measured": true,
@@ -1370,9 +1370,9 @@
     "total": 102
    },
    {
-    "closed": 23,
+    "closed": 24,
     "number": 37,
-    "open": 2,
+    "open": 1,
     "title": "Friendly Fire \ud83c\udfaf \u2014 Signal Misfires",
     "total": 25
    },

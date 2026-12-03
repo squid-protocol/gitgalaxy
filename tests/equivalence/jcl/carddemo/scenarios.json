@@ -647,7 +647,7 @@
      "basis": "RUNTEP2 has no EVEN or ONLY: bypassed after the abend."
     }
    ],
-   "note": "The JOB name is CREADB2 (member CREADB21.jcl). The JOB statement says TYPRUN=SCAN: as written the job only scans and no step executes. The scenarios assume it is submitted without TYPRUN (refused by name: TYPRUN)."
+   "note": "The JOB name is CREADB2 (member CREADB21.jcl). The JOB statement says TYPRUN=SCAN: as written the job only scans and no step executes. The scenarios assume it is submitted without TYPRUN (jcl_flow does not read TYPRUN and does not refuse it)."
   },
   {
    "job": "TXT2PDF1",
@@ -854,21 +854,21 @@
   },
   {
    "id": "A5",
-   "text": "A PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A proc with several steps (samples CICCMP calls BUILDONL) is outside the model."
+   "text": "A PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A proc with several steps (samples CICCMP calls BUILDONL) is outside this case."
   }
  ],
  "not_modelled": [
   {
    "member": "samples/jcl/CICCMP.jcl",
-   "reason": "its COND=(4,LT) on NEWCOPY follows a PROC call (BUILDONL) that expands to several steps; the one-row PROC model cannot say which step's rc is tested (A5)"
+   "reason": "its COND=(4,LT) on NEWCOPY follows a PROC call (BUILDONL) with several steps, and this case holds no answer for it (A5: one row per call). jcl_proc.expand_flow_rows splices procedure steps, but does not substitute the symbol in this job's JCLLIB ORDER"
   },
   {
    "member": "samples/proc/BLDCIDB2.prc",
-   "reason": "a PROC, not a job; COND on steps inside IF/THEN clauses is refused by name (IBM text for it not found)"
+   "reason": "a PROC, not a job; it has IF/THEN around steps with a COND, and jcl_proc refuses by name a call of a procedure that holds an IF"
   },
   {
    "member": "samples/proc/BUILDBAT.prc",
-   "reason": "a PROC, not a job; COND=(8,LT,COMPILE) names a step by its proc-relative name, refused by name for a PROC step"
+   "reason": "a PROC, not a job; jcl_proc re-points its COND=(8,LT,COMPILE) to CALLSTEP.COMPILE when a job calls it, and this case holds no answer for such a call"
   },
   {
    "member": "app/proc/TRANREPT.prc",
@@ -883,14 +883,14 @@
    "reason": "IF MAXCC / IF LASTCC inside SYSIN is an IDCAMS command, not the JCL IF statement (#4890)"
   }
  ],
- "refused": [
+ "not_refused": [
   {
    "construct": "TYPRUN=SCAN on the JOB statement (CREADB21)",
-   "reason": "the job is scanned and nothing executes; jcl_flow does not read TYPRUN, so the scenarios assume it is removed"
+   "today": "jcl_flow does not read TYPRUN: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed."
   },
   {
-   "construct": "return code of a PROC call that expands to several steps",
-   "reason": "see A5"
+   "construct": "return code of a PROC call that has several steps",
+   "today": "jcl_proc.expand_flow_rows gives each procedure step its own row, and jcl_flow reads those. This case runs unexpanded rows (A5) and holds no answer for such a call."
   }
  ]
 }

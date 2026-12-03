@@ -106,11 +106,17 @@ def test_every_carddemo_member_with_an_exec_cond_is_modelled_or_named_as_not_mod
 
 
 @needs_corpus
-def test_typrun_scan_is_stated_as_refused_not_silently_assumed():
+def test_typrun_scan_is_stated_as_not_read_not_silently_assumed():
     text = _text("app/app-transaction-type-db2/jcl/CREADB21.jcl")
     assert "TYPRUN=SCAN" in text
-    assert any("TYPRUN" in r["construct"] for r in DOC["refused"])
+    assert any("TYPRUN" in r["construct"] for r in DOC["not_refused"])
     assert not any("TYPRUN" in s["basis"] for _, s in SCENARIOS)
+
+
+def test_typrun_scan_is_accepted_and_not_read_today():
+    """Pins `not_refused`: a change that starts reading or refusing TYPRUN moves its entry and the README with it."""
+    rows = job_flow.jcl_job_flow("//J JOB (A),TYPRUN=SCAN\n//A EXEC PGM=X\n")
+    assert JclFlow(rows).run("J", {"A": {"rc": 0}}).actions == {"A": "run"}
 
 
 @needs_corpus

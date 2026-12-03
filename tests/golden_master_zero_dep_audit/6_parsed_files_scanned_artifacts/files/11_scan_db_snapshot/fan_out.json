@@ -20903,7 +20903,7 @@
         "to_cookie_header@181": 0,
         "to_s@129": 1,
         "to_set_cookie_header@140": 0,
-        "to_set_cookie_header@147": 1,
+        "to_set_cookie_header@147": 2,
         "valid?@213": 2,
         "valid_host_prefix?@229": 1,
         "valid_secure_prefix?@225": 1,
@@ -20976,7 +20976,7 @@
         "add@152": 3,
         "cast@423": 0,
         "cast@427": 0,
-        "check_invalid_header_content@450": 1,
+        "check_invalid_header_content@450": 2,
         "check_invalid_header_name@446": 1,
         "clear@381": 0,
         "clone@289": 0,
@@ -21117,7 +21117,7 @@
         "run@39": 3,
         "setup_404@121": 2,
         "setup_trap_signal@129": 2,
-        "stop@94": 0,
+        "stop@94": 1,
         "wait_for_in_flight_requests@107": 0
       },
       "crystal/kemal_framework/kemal_cli.cr": {
@@ -23525,7 +23525,7 @@
         "_debugUpdateRenderObjectOwner@6816": 1,
         "_debugVerifyGlobalKeyReservation@3211": 0,
         "_debugVerifyIllFatedPopulation@3287": 2,
-        "_defaultErrorWidgetBuilder@5667": 1,
+        "_defaultErrorWidgetBuilder@5667": 2,
         "_dirtyElementIndexAfter@2846": 0,
         "_ensureDeactivated@4808": 1,
         "_findAncestorParentDataElements@6728": 2,
@@ -24440,7 +24440,7 @@
         "_toBitMask@7079": 0,
         "_traversalTransform@2827": 0,
         "_tristateFromBoolOrNull@7067": 0,
-        "_unimplemented@204": 0,
+        "_unimplemented@204": 1,
         "_updateChildMergeFlagRecursively@3177": 1,
         "_updateChildrenInTraversalOrder@4142": 1,
         "_updateChildrenMergeFlags@3194": 0,
@@ -24493,7 +24493,7 @@
         "debugFillProperties@1368": 2,
         "debugFillProperties@1606": 0,
         "debugFillProperties@2671": 1,
-        "debugFillProperties@4308": 1,
+        "debugFillProperties@4308": 2,
         "debugFillProperties@6998": 0,
         "debugFillProperties@7047": 0,
         "debugIsDirty@3306": 0,
@@ -29485,7 +29485,7 @@
       "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": {
         "\"invalidates cache upon change to #inputName used by buildSrc\"@64": 0,
         "\"invalidates cache upon change to buildSrc #changeFixtureSpec\"@29": 0,
-        "\"invalidates cache upon change to presence of valid buildSrc by creating #buildSrcNewFile\"@141": 0,
+        "\"invalidates cache upon change to presence of valid buildSrc by creating #buildSrcNewFile\"@141": 1,
         "\"invalidates cache upon change to presence of valid buildSrc in #parentBuild build by creating #buildSrcNewFile\"@177": 1,
         "\"reuses cache upon changing invalid buildSrc by creating #description\"@225": 0,
         "withPlatformPath@263": 0
@@ -48084,7 +48084,7 @@
         "java_home@39": 1,
         "java_home_env@63": 1,
         "java_home_shell@44": 1,
-        "overridable_java_home_env@80": 0
+        "overridable_java_home_env@80": 1
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
         "audit_formula@14": 0,
@@ -53657,10 +53657,10 @@
         "withState@666": 0
       },
       "swift/alamofire/Response.swift": {
-        "description@398": 1,
-        "description@410": 0,
+        "description@398": 2,
+        "description@410": 2,
         "description@418": 1,
-        "description@428": 0,
+        "description@428": 1,
         "indentingNewlines@449": 0,
         "init@256": 0,
         "init@70": 0,

@@ -317,10 +317,8 @@ id = "CALL-TS-006"
 kind = "call"
 title = "non-null callee"
 shape = "call:other"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.ts:main -> helpers.ts:run"]
-observed = []
 [case.files]
 "app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run!();\n}\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
@@ -484,4 +482,124 @@ status = "supported"
 expect = []
 [case.files]
 "app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  // run();\n  return x;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-021"
+kind = "call"
+title = "optional call of a member"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run?.();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-022"
+kind = "call"
+title = "optional call of an own method"
+shape = "call:this"
+status = "supported"
+expect = ["app.ts:main -> app.ts:run"]
+[case.files]
+"app.ts" = "export class A {\n  run() {\n    return 1;\n  }\n  main() {\n    return this.run?.();\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-023"
+kind = "call"
+title = "non-null member callee"
+shape = "call:other"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run!();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-024"
+kind = "call"
+title = "optional call with type arguments"
+shape = "call:name+type-args"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.<string>();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-025"
+kind = "call"
+title = "non-null callee with type arguments"
+shape = "call:other+type-args"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run!<string>();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-026"
+kind = "call"
+title = "non-null then optional call"
+shape = "call:other"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run!?.();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-027"
+kind = "call"
+title = "optional call inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return \"run?.()\";\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-028"
+kind = "call"
+title = "optional call inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  // run?.();\n  return x;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-029"
+kind = "call"
+title = "ternary with a parenthesised branch"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run ?(x) : x;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-030"
+kind = "call"
+title = "inequality against a parenthesised operand"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run!==(x);\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-031"
+kind = "call"
+title = "optional method signature"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  let h: { run?(): void };\n  return x;\n}\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"

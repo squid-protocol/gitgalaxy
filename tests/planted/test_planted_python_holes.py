@@ -36,11 +36,7 @@ XFAIL: dict[tuple[str, str], str] = {
     # m1 counts `unittest.TestCase` twice (#9623) on top of its `self.assertEqual` site (#9606).
     ("test", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("safety_bypasses", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
-    ("safety_bypasses", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
-    ("safety_bypasses", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("safety_bypasses", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -4847,6 +4847,8 @@ class StructuralExtractor:
             self.logger.setLevel(logging.INFO)
 
         self.primary_lang_id = lang_id.lower() if lang_id else "unknown"
+        # The scanned file's raw lines; empty until an analysis sets them (comment_analysis is also called alone)
+        self.raw_content_lines: list[str] = []
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same

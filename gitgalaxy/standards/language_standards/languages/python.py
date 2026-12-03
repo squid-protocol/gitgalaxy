@@ -59,6 +59,30 @@ _DEBUG_PRINTS = (
     r"|\btraceback\.print_(?:exc|exception|stack|tb|last)\s*\((?!" + _PR_FILE_KW + r")"
 )
 
+# #9607: the raw-text scan of the lint and type-checker pragmas (see `raw_directive_rules`). The skip arms consume
+# triple-quoted and quoted strings (an unterminated one runs to its end, possessively: linear). Built from parts, not
+# one dense literal (X-Ray entropy).
+_RAW_STRINGS = (
+    r'"""(?s:.*?)(?:"""|\Z)'
+    + r"|'''(?s:.*?)(?:'''|\Z)"
+    + r'|"(?:\\(?s:.)|[^"\\\n])*+"?'
+    + r"|'(?:\\(?s:.)|[^'\\\n])*+'?"
+)
+_PRAGMAS = (
+    r"type:[ \t]*ignore\b",
+    r"(?:(?:flake8|ruff):[ \t]*)?(?i:noqa)\b",
+    r"pylint:[ \t]*(?:disable|skip-file)\b",
+    r"mypy:[ \t]*(?:ignore-errors|disable-error-code)\b",
+    r"(?:pyright|pyrefly|ty):[ \t]*ignore\b",
+    r"pytype:[ \t]*(?:disable|skip-file)\b",
+    r"pyre-(?:ignore|fixme)\b",
+    r"nosec\b",
+)
+# The pragma opens the comment or a ` #` segment chained after a reason. One hit per comment: both arms
+# consume the rest of the line.
+_RAW_PRAGMA = r"|#(?:[^\n]*?[ \t]#)??[ \t]*(?P<hit>" + "|".join(_PRAGMAS) + r")[^\n]*"
+_RAW_COMMENT = r"|#[^\n]*"
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Python 3.14",
@@ -66,6 +90,9 @@ DEFINITION: dict[str, Any] = {
         "blueprint_version": "6.30",
         "status": "production",
     },
+    # #9607: a lint or type-checker suppression is a comment in Python, blanked before the code-stream rules run, so
+    # `safety_bypasses` also counts these pragmas on the raw text.
+    "raw_directive_rules": {"safety_bypasses": re.compile(_RAW_STRINGS + _RAW_PRAGMA + _RAW_COMMENT)},
     # COMPREHENSIVE SURFACE AREA: Standard modern suffixes, legacy formats, typed stubs, Cython, and build-tooling dialects.
     "extensions": [
         ".py",
@@ -305,11 +332,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # #9608: `Any` / `cast` count as the typing escape hatch (annotation, `typing.Any`, `cast(` call), not a local named so.
         # 7. safety_neg: safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
-        # Swallowed errors, wildcard imports, and Any bypasses.
+        # Swallowed errors, wildcard imports, and Any bypasses. The comment pragmas (type-ignore, noqa, pylint and kin) are
+        # counted from the raw text (`raw_directive_rules`, #9607).
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)

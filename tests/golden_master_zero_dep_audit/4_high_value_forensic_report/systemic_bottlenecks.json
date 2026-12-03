@@ -39,9 +39,9 @@
     "fragile_dependency_chain": [
       {
         "close": 0.0448,
-        "err": 55.1295,
+        "err": 55.6865,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 2.472
+        "score": 2.497
       },
       {
         "close": 0.0472,
@@ -50,22 +50,22 @@
         "score": 2.386
       },
       {
+        "close": 0.0433,
+        "err": 52.1415,
+        "path": "python/fastapi/fastapi/testclient.py",
+        "score": 2.26
+      },
+      {
+        "close": 0.0253,
+        "err": 80.0,
+        "path": "python/fastapi/fastapi/responses.py",
+        "score": 2.02
+      },
+      {
         "close": 0.0246,
         "err": 80.0,
         "path": "python/fastapi/fastapi/datastructures.py",
         "score": 1.966
-      },
-      {
-        "close": 0.0264,
-        "err": 70.5405,
-        "path": "python/fastapi/fastapi/exceptions.py",
-        "score": 1.86
-      },
-      {
-        "close": 0.0321,
-        "err": 54.2286,
-        "path": "python/fastapi/fastapi/param_functions.py",
-        "score": 1.741
       }
     ],
     "undocumented_critical_path": [

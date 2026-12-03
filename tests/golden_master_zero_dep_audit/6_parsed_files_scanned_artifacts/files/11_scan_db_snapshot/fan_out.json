@@ -20761,7 +20761,7 @@
       "crystal/crystal_stdlib_http/client.cr": {
         "around_exec@934": 0,
         "around_exec@953": 0,
-        "basic_auth@262": 0,
+        "basic_auth@262": 1,
         "before_request@397": 0,
         "check_host_only@161": 1,
         "close@820": 0,
@@ -20919,7 +20919,7 @@
         "[]?@121": 0,
         "[]@107": 0,
         "add_request_headers@181": 2,
-        "add_response_headers@198": 2,
+        "add_response_headers@198": 3,
         "clear@145": 0,
         "delete@152": 0,
         "each@157": 0,
@@ -21061,7 +21061,7 @@
         "version=@82": 1
       },
       "crystal/crystal_stdlib_http/server.cr": {
-        "addresses@420": 0,
+        "addresses@420": 1,
         "bind@380": 0,
         "bind@385": 4,
         "bind@406": 0,
@@ -51968,7 +51968,7 @@
         "clone_repo@1561": 1,
         "clone_repo@1623": 1,
         "clone_repo@290": 0,
-        "clone_repo@962": 1,
+        "clone_repo@962": 2,
         "combined_mirrors@773": 0,
         "command!@181": 0,
         "command_output_options@191": 1,

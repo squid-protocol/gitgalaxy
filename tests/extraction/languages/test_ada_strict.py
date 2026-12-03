@@ -138,7 +138,8 @@ _EXPECTED_NONE_KEYS = {
 def test_ada_schema_completeness():
     missing = set(_BASELINE_KEYS) - set(ADA_RULES.keys())
     assert not missing, f"ada rules dict is missing baseline keys entirely (not even None): {missing}"
-    extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - {"_line_gates"}
+    # _declaration_capture (#3641): the library unit a file declares, which a `with` names.
+    extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - {"_line_gates", "_declaration_capture"}
     assert not extra, f"ada rules dict has unexpected keys not in the baseline schema: {extra}"
 
 

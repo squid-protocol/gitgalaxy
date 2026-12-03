@@ -160,3 +160,104 @@ def test_ruby_methods_belong_to_their_class():
     assert owner["fetch"] == "Strategy"
     assert owner["puts"] == "Strategy"
     assert owner["run"] == "Other"
+
+
+# ---------------------------------------------------------------------------
+# #3641 (CALL-RB-045 / 060): a bare name given only a block is a call
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ("  run do", ["run"]),
+        ("  run do |a|", ["run"]),
+        ("  wrap {}", ["wrap"]),
+        ("  wrap{ |a| a }", ["wrap"]),
+        ("  x = build do", ["build"]),
+        ("  x ||= memo { 2 }", ["memo"]),
+        ("  a; sync { 1 }", ["sync"]),
+        ("  a; sync do", ["sync"]),
+        ("outer { inner { 1 } }", ["outer", "inner"]),
+        ("outer do; inner do end end", ["outer", "inner"]),
+        ("  foo(lazy { 1 })", ["foo", "lazy"]),
+        ("  a && check { 1 }", ["check"]),
+        ("  _helper do", ["_helper"]),
+        ("  looper do", ["looper"]),
+        ("  items.each { 1 }", ["each"]),
+    ],
+)
+def test_ruby_bare_name_with_a_block_is_a_call(line, expected):
+    assert _callees(line) == expected
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "  while queue do",
+        "  until done do",
+        "  for a in list do",
+        "  while i == lim do",
+        "  while i <= lim do",
+        "  loop do",
+        "  loop { }",
+        "  previous_def { }",
+        "  sig { void }",
+        "  sig do",
+        "  begin {}",
+        "  else {}",
+        "  return {}",
+        "  data: {}",
+        "  @items { }",
+        "  $items { }",
+        "  %w{ a b }",
+        r"  \u{41}",
+        "  ->x { }",
+        "  -> x, y { }",
+        "  [] of {String, Int32}",
+        "  name {% if x %}",
+        "  name {{ value }}",
+    ],
+)
+def test_ruby_block_shape_non_calls(line):
+    assert _callees(line) == []
+
+
+@pytest.mark.parametrize("lang", ["ruby", "crystal"])
+def test_bare_block_calls_through_splice(lang):
+    code = (
+        "def main\n"
+        "  # hidden_comment do\n"
+        '  s = "a; hidden_string {"\n'
+        "  run do\n"
+        "    wrap { 1 }\n"
+        "  end\n"
+        "  main { }\n"
+        "end\n"
+    )
+    functions = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert {f["name"]: f["calls_out_to"] for f in functions}["main"] == ["run", "wrap"]
+
+
+@pytest.mark.parametrize(
+    "literal", ["s = <<~CSS\n    body {\n    other do\n  CSS", "a = %w[\n    body {\n    other do\n  ]"]
+)
+def test_ruby_multiline_literal_text_is_not_a_call(literal):
+    code = f"def main\n  {literal}\nend\n"
+    functions = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert [f["calls_out_to"] for f in functions if f["name"] == "main"] == [[]]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "a" * 100000 + " x",
+        " " * 100000 + "x {%",
+        ";" + " " * 100000 + "x",
+        "= " * 50000,
+        "{x " * 40000,
+        "x do?" * 20000,
+    ],
+)
+def test_ruby_block_shape_redos_immunity(payload):
+    assert_redos_immune(CALLS_OUT_RUBY, payload, timeout_sec=3.0)

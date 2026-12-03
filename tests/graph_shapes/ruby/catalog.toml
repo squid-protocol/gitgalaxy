@@ -861,10 +861,8 @@ id = "CALL-RB-045"
 kind = "call"
 title = "bare name with a block and no arguments"
 shape = "call:name+block+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:run"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  run do\n    1\n  end\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -1032,10 +1030,8 @@ id = "CALL-RB-060"
 kind = "call"
 title = "bare method taking a block, inside a block"
 shape = "call:name+block+in-block+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:wrap"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x|\n    wrap do\n      x\n    end\n  end\nend\n"
 "helpers.rb" = "def wrap\n  yield\nend\n"
@@ -1205,3 +1201,58 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"core_ext\"\n\ndef main(klass = nil)\n  Hash.new\nend\n"
 "core_ext.rb" = "class Hash\n  def deep\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-076"
+kind = "call"
+title = "bare name with a brace block"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run { 1 }\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-077"
+kind = "call"
+title = "bare name with a block, assigned"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  x = run do\n    1\n  end\n  x\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-078"
+kind = "call"
+title = "loop condition before do is not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(run)\n  while run do\n    break\n  end\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-079"
+kind = "call"
+title = "block spelled in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"a; run { 1 }\"\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-080"
+kind = "call"
+title = "block spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  # run do\n  1\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"

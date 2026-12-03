@@ -85,6 +85,12 @@ Use the project venv's python (`$PY` in `.claude/agents/gitgalaxy-pr-worker.md`)
 - Never `git stash` in this repo, and never `pkill -f` (it kills your own shell): use `box/kill-by-cwd.sh`.
 - A test calling a GitHub-reading tool's `main()` must monkeypatch its `gh` calls, or it shells out to `gh`
   (`test_shepherd_gh.py` case in `.claude/rules/python-test-traps.md`).
+- `pr_gates.py --only-ratchets` takes space-separated names; a comma list is rejected as an unknown ratchet (#9982).
+- `~/.cache/gitgalaxy/ruff-*/bin/ruff` matches several installed ruff versions and fails as an unknown subcommand: name
+  the version pinned in `ci/requirements/lint.in` (#10022).
+- Untested, read from the `suite_select_plan.py` docstring: a scan run in a child process may not show in the per-test
+  coverage map, so a change to an engine module outside `core` / `standards` may not select a gate that scans that way
+  (#9954).
 
 ## Deeper docs
 

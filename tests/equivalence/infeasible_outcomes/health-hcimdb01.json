@@ -4,6 +4,14 @@
   "entries": [
     {
       "unit": "GET-MEDICATION-INFO",
+      "line": 221,
+      "kind": "EVALUATE",
+      "outcome": "WHEN@222",
+      "family": "U",
+      "reason": "WHEN 0 (HCIMDB01.cbl:222) of GET-MEDICATION-INFO's EVALUATE SQLCODE is the loop's successful FETCH, the task's second or later one. The loop (lines 163-165) runs only while SQLCODE is 0, which after OPEN-CURSOR means its WHEN 0 PERFORMed LOAD-COMMAREA: ws-counter is 1 and line 259 has set CA-NUM-MEDICATIONS, the ODO object of CA-MEDICATIONS (HCCMARE2.cpy:30-32), to 1. Taking the arm PERFORMs LOAD-COMMAREA again, which adds 1 to ws-counter and stores into CA-MEDICATIONS (2), past the current ODO count, before it updates that count: every task that takes the arm does this. Compiled without SSRANGE, IBM leaves the result undefined; libcob refuses (register X8, bounds_refused two-medications). Owner ruling 2026-10-29: undefined by IBM, not infeasible."
+    },
+    {
+      "unit": "GET-MEDICATION-INFO",
       "line": 226,
       "kind": "IF",
       "outcome": "false",

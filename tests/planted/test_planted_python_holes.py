@@ -31,7 +31,6 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
     ("test", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",

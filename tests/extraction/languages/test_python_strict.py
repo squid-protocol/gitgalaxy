@@ -1272,6 +1272,55 @@ def test_python_state_mutation_augmented_redos_immunity_9596():
     assert_redos_immune(PY_RULES["state_mutation"], "x" + "[a" * 200 + " +")
 
 
+# #9597: tuple / list unpacking is one assignment statement, so one write.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "a, b = b, a",
+        "    a, b = b, a",
+        "a,b = pair",
+        "a, *rest = items",
+        "*head, tail = items",
+        "(a, b) = pair",
+        "[a, b] = pair",
+        "a, (b, c) = tree",
+        "value, = row",
+        "self.x, self.y = 1, 2",
+        "d[0], d[1] = d[1], d[0]",
+        "a, b = c, d = pair",
+        "a, b = [",
+    ],
+)
+def test_python_state_mutation_counts_unpacking_assignment_9597(src):
+    rule = PY_RULES["state_mutation"]
+    assert len(rule.findall(src)) == 1, src
+    assert len(rule.findall(f"y = 0; {src.strip()}")) == 2, src  # after `;`
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x, y == z",
+        "(a, b) == pair",
+        "return a, b",
+        "print(a, b)",
+        "foo(a, b=1)",
+        "def f(a, b=1):\n    pass",
+        "for a, b in items:\n    pass",
+        "assert a, b",
+        "x, y: int",
+        "foo(\n    a, b = 1,\n)",
+    ],
+)
+def test_python_state_mutation_ignores_non_unpacking_commas_9597(src):
+    assert not PY_RULES["state_mutation"].search(src), src
+
+
+@pytest.mark.parametrize("evil", ["a" + ", a" * 5000, "(a" + " " * 5000, "a," + " " * 5000, "(" + "a, " * 5000])
+def test_python_state_mutation_unpacking_redos_immunity_9597(evil):
+    assert_redos_immune(PY_RULES["state_mutation"], evil)
+
+
 @pytest.mark.parametrize(
     "src",
     [

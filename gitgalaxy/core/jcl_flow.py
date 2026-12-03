@@ -12,7 +12,8 @@
 # found for that pairing), and IF / THEN / ELSE / ENDIF. A bare `ABEND` or `stepname.RUN` means = TRUE.
 # Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY),
 # a COND test or parameter it cannot read (a null positional subparameter), a bare `RUN` with no stepname, `RC` before
-# any step executed, an ABENDCC ordering comparison, an ABENDCC value that is not Sxxx (3 hex) or Uxxxx (4 digits), a
+# any step executed, an RC value that is not a number, an ABENDCC ordering comparison, an ABENDCC value that is not
+# Sxxx (3 hex) or Uxxxx (4 digits), a
 # COND test naming a step that calls a procedure (IBM, COND stepname: the step "must contain a PGM keyword"), a COND or
 # IF naming a calling stepname whose procedure steps are expanded (only A5, on unexpanded rows, reads one), and
 # `CALLSTEP.PROCSTEP` while that call is not expanded.
@@ -60,6 +61,7 @@ _IF_OPS = {
 }
 _OUTCOME_KEYS = ("rc", "abend")  # the keys of a `given` outcome
 _ABEND_CODE = re.compile(r"S[0-9A-F]{3}|U[0-9]{4}")
+_RC_VALUE = re.compile(r"[0-9]{1,9}")
 _NOT = "¬"
 _TOKEN = re.compile(r"\s*(\(|\)|\||&|" + _NOT + r"[=<>]|" + _NOT + r"|<>|>=|<=|==|=|<|>|[A-Za-z0-9@#$.]+)")
 
@@ -190,6 +192,8 @@ def _relation(run: _Run, lhs: str, op: str, rhs: str) -> bool:
         run.check_name(step)
     started = run.started(step) if step else None
     if key == "RC":
+        if not _RC_VALUE.fullmatch(rhs):  # before the step is looked at: refused whether or not it executed
+            raise JclFlowRefused(f"RC is compared with a number, not {rhs}")
         if step:
             return bool(started and started.rc is not None and _compare(started.rc, op, int(rhs)))
         return _compare(run.highest_rc(), op, int(rhs))

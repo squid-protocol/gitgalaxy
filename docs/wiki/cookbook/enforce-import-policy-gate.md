@@ -14,9 +14,9 @@ The gate checks the scanned repository's **own** files. It does not read install
    * **Strict mode:** with `STRICT_IMPORT_MODE = True`, also blocks every package not in `APPROVED_IMPORTS`.
 2. **One behavioural score:** the engine's `secrets_risk` score for the file, flagged at 50 or above. The score is multiplied by 10 for setup.py, `build.rs`, `preinstall.js`, `postinstall.js` and `package.json`.
 
-Inside a `galaxyscope` scan only, the gate also counts flagged manifest entries: an npm install hook that matches a fetch-or-eval pattern, a `file:` / `git+` / `http:` style dependency reference, or an insecure registry. **The standalone CLI reads no manifests and does not enforce these flags.** Aliased package names are not resolved in either path today. Details: [Import Policy Gate](../04-03-import-policy-gate.md).
+Inside a `galaxyscope` scan only, the gate also counts flagged manifest entries: an npm install hook that matches a fetch-or-eval pattern, a `file:` / `git+` / `http:` style dependency reference, or an insecure registry. A scan also follows `npm:` aliases declared in `package.json`: an import is blocked if either the written name or the package behind it is blacklisted. **The standalone CLI reads no manifests: it does not enforce these flags or resolve aliases.** Details: [Import Policy Gate](../04-03-import-policy-gate.md).
 
-Both checks are tested on hand-built inputs, and the import checks also end to end (a real scan of a planted repo, then the CLI on its audit JSON) in `tests/security_auditing/test_import_policy_gate.py`. There is no measured detection rate on real compromised packages.
+Both checks are tested on hand-built inputs, the import checks also end to end (a real scan of a planted repo, then the CLI on its audit JSON), and the alias and manifest checks in a real scan, in `tests/security_auditing/test_import_policy_gate.py`. There is no measured detection rate on real compromised packages.
 
 What it does not check: network calls, typosquatting, Unicode homoglyphs, files hidden in images or I/O taint. The secrets-risk check skips files under a directory named `test` or `tests`; the import lists still apply to them.
 

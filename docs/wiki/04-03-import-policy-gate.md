@@ -61,7 +61,7 @@ graph LR
 In a `galaxyscope` scan the result is attached to the scan summary. The standalone CLI exits 1 when it counts threats (blacklisted imports, strict-mode unknowns, secrets-risk files). A scan's result also counts manifest flags.
 
 ## Evidence
-The import checks, alias resolution and multipliers are tested with hand-built file entries (`tests/security_auditing/test_import_policy_gate.py`). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (`test_real_audit_json_*`, `test_audit_risk_exposure_round_trips_to_the_firewall`). Before that, no test did, which is how #8428 went unnoticed. Manifest flags are tested on a parsed manifest and a hand-built file list (`test_manifest_flags_are_threats_with_near_misses`). There is no measured detection rate on real compromised packages.
+The import checks, alias resolution and multipliers are tested with hand-built file entries (`tests/security_auditing/test_import_policy_gate.py`). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (`test_real_audit_json_*`, `test_audit_risk_exposure_round_trips_to_the_firewall`). Before that, no test did, which is how #8428 went unnoticed. Manifest flags are tested on a parsed manifest and a hand-built file list (`test_manifest_flags_are_threats_with_near_misses`). Alias resolution and the collection of each manifest name are also tested in a real scan of a planted repo (`test_real_scan_resolves_aliases_and_reads_every_manifest`). There is no measured detection rate on real compromised packages.
 
 ## Tradeoffs
 * **Strict mode vs. developer velocity:** strict mode fails on every new dependency until it is approved.
@@ -70,7 +70,7 @@ The import checks, alias resolution and multipliers are tested with hand-built f
 ## Limitations
 * Only static imports are read. Dynamic imports (strings built at runtime) are not.
 * `secrets_risk` is the only behavioural score gated. Network calls, process execution and typosquatting are not checked. Install hooks are checked only inside a scan, by pattern, in `package.json`.
-* Alias resolution does not take effect in a scan or in the standalone CLI (above).
+* Only `npm:` aliases are followed, and only inside a scan; the standalone CLI resolves none (above).
 * Installed dependencies are excluded by the default config.
 * Accuracy depends on the engine's import extraction for each language.
 

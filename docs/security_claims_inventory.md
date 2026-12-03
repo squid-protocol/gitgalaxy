@@ -27,7 +27,8 @@ pages (museum-of-code teardowns, per-repo agent pages, LLM reports) are out of s
 TESTED**, **10 UNTESTED**, **39 FALSE**, **14 VAGUE**.
 
 These counts are as audited. Rows fixed since are retagged in place; the rows for #8429, #8431, #8432 and #8434
-were re-checked on 2026-12-03.
+were re-checked on 2026-12-03, as was the alias-resolution
+row (#8427) after #10061.
 
 - **No security detector has a measured recall, precision or false-positive rate on real-world samples.** Nothing in
   this inventory is MEASURED for detection. `docs/readme_evidence_roadmap.md:36` already says "No labeled ground truth
@@ -67,7 +68,8 @@ were re-checked on 2026-12-03.
 6. **(Partly fixed in #8602; kept for the record.) The gate's documented scope was mostly fiction.** `package.json`
    is now read and its install hooks and the manifest-parser flags are counted inside a scan, the test-path skip is
    anchored to `test` / `tests` directories, and the docs were narrowed. Still true: `secrets_risk` is the only
-   behavioural score gated, `node_modules`/`venv` are not scanned, and alias resolution does not work in a scan.
+   behavioural score gated, and `node_modules`/`venv` are not scanned. Alias resolution in a scan was fixed later, in
+   #10061 (#8427), for `npm:` aliases; the standalone CLI still resolves none.
 
 ## A. Engine security lens, ML auditor, exposure pages
 
@@ -81,7 +83,7 @@ were re-checked on 2026-12-03.
 | Unicode steganography, zero-width and homoglyph detection | 02-06:15; security/README.md:51; signal_coverage_verdicts.md:16 | TESTED | `test_hidden_text_*_4108.py`, `test_zero_coverage_signals_4108.py::test_planted_file_fires_exactly_its_signal` | — |
 | Data-flow taint analysis from untrusted I/O into sinks | 02-06:9,18,39,45; 08-21:39; `security_lens.py:264,820` docstrings | FALSE (docs only) | Removed #3101 (`security_lens.py:1081`); column always 0. The `security_lens.py` docstrings and the `galaxyscope.py` / `detector.py` comments now say it was removed (FIXED #8616, #8694) | Delete from the docs; mark the column a retired placeholder |
 | `threat_api_near_db_sink` has about 0% precision | 08-21:43-46 | UNTESTED | Number cited only to #3018/#3019; no artifact | Commit the count or cite as issue-reported |
-| Threat density "scaled exponentially by network centrality" | 02-06:18,21,23; README.md:5 | FALSE | Lens never reads centrality; only the opt-in import policy gate applies a linear multiplier (`import_policy_gate.py:225-240`). The `security_lens.py` docstring and `galaxyscope.py` comments now say so (FIXED #8616, #8694); the doc pages still claim it | Scope to the gate, linear, opt-in |
+| Threat density "scaled exponentially by network centrality" | 02-06:18,21,23; README.md:5 | FALSE | Lens never reads centrality; only the opt-in import policy gate applies a linear multiplier (`import_policy_gate.py:317-344`). The `security_lens.py` docstring and `galaxyscope.py` comments now say so (FIXED #8616, #8694); the doc pages still claim it | Scope to the gate, linear, opt-in |
 | Entropy threshold "> 7.9" detects packing | 02-06:34 | FALSE | Strings use 4.8 (`security_lens.py:970`); 7.95 is `scan_binary` (`:1019`), reached only from X-Ray | State 4.8 for strings, 7.95 for binaries in X-Ray |
 | Entropy finds payloads in "massive string literals"; "thousands of strings in milliseconds" | security/README.md:20,50 | FIXED (#8622) | Literals of 64 to 1,024 characters are checked, on lines of 250+ characters too; the README states that range and no longer says "massive" | A literal over 1,024 characters is still not checked |
 | Entropy skips machine-generated files | 02-06:34 | UNTESTED | `security_lens.py:279-283,962`; the auto-gen test does not assert entropy | Add the assertion |
@@ -146,7 +148,7 @@ were re-checked on 2026-12-03.
 | Gate hunts homoglyphs, shadow-import steganography, tainted I/O | enforce…md:23-28 | FALSE | Never calls SecurityLens; taint removed | Delete the section |
 | 10x multiplier on `package.json` hooks and setup scripts trips on any I/O or execution | supply_chain_security/README.md:40; 04-03:27,49 | FIXED (#8602) | `package.json` is no longer skipped (`test_package_json_is_not_shielded_and_gets_build_multiplier`) and its install hooks are matched by pattern; the multiplier still scales `secrets_risk` only, which the docs now say | Done |
 | Audit mode blocks blacklist; strict mode blocks anything not approved | enforce…md:19-20; 04-03:48 | TESTED | `test_zero_trust_import_verification`, `::test_strict_mode_enforcement` (logic) and, on a real scan plus the CLI, `::test_real_audit_json_blacklisted_import_blocks`, `::test_real_audit_json_strict_mode_unapproved_fails_approved_passes` (#8595) | — |
-| Alias dereferencing catches dependency confusion | 04-03:21; supply_chain_security/README.md:41 | FALSE in a scan | The function resolves a hand-built map (`test_alias_spoofing_detection`); a scan keys the map by absolute manifest directory and looks it up by relative path, so nothing resolves. The docs now say so | Fix the lookup (#8427) |
+| Alias dereferencing catches dependency confusion | 04-03:20-26; supply_chain_security/README.md:16 | FIXED (#10061) in a scan | A `galaxyscope` scan blocks an `npm:` alias of a blacklisted package (`test_import_policy_gate.py::test_real_scan_resolves_aliases_and_reads_every_manifest`, git and walk census); the gate records it and does not fail the scan. The standalone CLI resolves no aliases. No test shows detection of a dependency-confusion attack beyond the configured lists | Say "`npm:` aliases, scan only", not "catches dependency confusion" |
 | Manifest flags hand entries to the gate to block | supply_chain_security/README.md:33,41 | FIXED in part (#8602) | The engine gate counts the flags (`test_manifest_flags_are_threats_with_near_misses`) but does not fail the scan; the standalone CLI does not enforce them | Docs say "counted", not "blocked", in a scan |
 | Centrality multiplier | 04-03:28 | TESTED | `test_network_weighting_*`; off by default, and 04-03 and the supply-chain README now say opt-in | Done |
 | "RAM-exclusive, zero disk I/O, sub-second across tens of thousands of dependencies" | supply_chain_security/README.md:39; 04-03:52 | VAGUE | CLI spawns a full scan; no benchmark | Drop scale claims |
@@ -220,8 +222,9 @@ were re-checked on 2026-12-03.
    shadow-patch, privacy and firewall-scope claims. Split into PRs of at most 5 files each.
 2. **Code bugs this audit found** (issues, not doc edits): the gate CLI JSON-key mismatch, the 250-char blind spot,
    the shadow-patch flag, the unread `package.json` hooks and manifest flags, and the tautological
-   `--max-systemic-threat` test are fixed as recorded above. Open: alias resolution in a scan, and the
-   `--shadow-patch-base` result reaching no output (no further work planned).
+   `--max-systemic-threat` test are fixed as recorded above, and so is alias resolution in a scan (#10061). Open: the
+   standalone gate CLI reads no manifests (no alias resolution, no manifest flags), and the `--shadow-patch-base` result
+   reaches no output (no further work planned).
 3. **Then measure.** A labelled benchmark (known malicious npm and PyPI packages plus reconstructions of recent
    incidents, against benign packages and the population corpus), recall and false alarms per layer, GuardDog as the
    comparison, and a test set locked by date so tuning cannot see it. Until that exists, no security doc should claim

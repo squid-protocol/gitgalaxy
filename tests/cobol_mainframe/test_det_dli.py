@@ -295,6 +295,14 @@ def test_what_the_translator_does_not_model_is_a_hole_by_name(tmp_path, proc, en
 
 
 # ---- the level fixture on both runtimes (the first-time number: PR body) ----------------------------------------------
+def _step_27_without_a_hold(text: str) -> str:
+    """DLILVL's step 27 expects DJ for "no get-hold just before", but it directly follows step 26's successful REPL,
+    which keeps the hold (RT-DLI-CHANGE). A GU of the same segment ends the hold; the printed lines are unchanged."""
+    mark = "REPL with no get-hold just before: DJ\n"
+    assert mark in text
+    return text.replace(mark, mark + "           CALL 'CBLTDLI' USING F-GU PCB1 IOA Q-DEPT Q-EMP\n", 1)
+
+
 def _cobol_side(
     work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
 ) -> tuple[str, bytes]:
@@ -360,8 +368,8 @@ def _java_side(
 @E2E
 def test_the_level_fixture_prints_what_ibm_documents_on_both_runtimes(tmp_path):
     expected = _lines((FIXTURE / "expected.txt").read_text(encoding="latin-1"))
-    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol")
-    java_out, java_db = _java_side(tmp_path / "java")
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", edit=_step_27_without_a_hold)
+    java_out, java_db = _java_side(tmp_path / "java", edit=_step_27_without_a_hold)
     assert _lines(cobol_out) == expected
     assert _lines(java_out) == expected
     assert cobol_db == java_db
@@ -1294,3 +1302,102 @@ def test_ceetdli_answers_what_cbltdli_answers_on_both_runtimes(tmp_path, prog):
     base_out, base_db = _cobol_side(tmp_path / "base", prog=prog)
     assert _lines(cobol_out) == _lines(java_out) == _lines(base_out)
     assert cobol_db == java_db == base_db
+
+
+# ---- RT-DLI-CHANGE: how long a get-hold lasts ------------------------------------------------------------------------
+HOLD_SSAS = {
+    "D1": "DEPT    (DEPTNO  EQD100)", "D2": "DEPT    (DEPTNO  EQD200)", "PD2": "DEPT    *D(DEPTNO  EQD200)",
+    "E1": "EMP     (EMPNO   EQE001)", "E2": "EMP     (EMPNO   EQE002)", "E3": "EMP     (EMPNO   EQE003)",
+    "S1": "SKILL   (SKCODE  EQS1)",
+}  # fmt: skip
+
+
+def _hold_program(steps: list[tuple]) -> str:
+    """Each step is (function, PCB number, SSA names, COBOL run before the call); its status is displayed."""
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLIHOLD.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+             "01  IOA PIC X(40)."]  # fmt: skip
+    lines += [f"01  F-{fn} PIC X(4) VALUE '{fn:<4}'." for fn in ("GU", "GHU", "REPL", "DLET")]
+    lines += [f"01  Q-{n} PIC X({len(v)}) VALUE '{v}'." for n, v in HOLD_SSAS.items()]
+    lines.append("LINKAGE SECTION.")
+    for n in (1, 2):
+        lines += [f"01  PCB{n}.", f"    05 P{n}-DBD PIC X(10).", f"    05 P{n}-STATUS PIC X(2).",
+                  "    05 FILLER PIC X(34)."]  # fmt: skip
+    lines += ["PROCEDURE DIVISION.", "MAIN-PARA.", "    ENTRY 'DLITCBL' USING PCB1 PCB2."]
+    for i, (fn, pcb, ssas, before) in enumerate(steps, 1):
+        if before:
+            lines.append(f"    {before}")
+        lines.append(f"    CALL 'CBLTDLI' USING F-{fn} PCB{pcb} IOA")
+        lines += [f"        Q-{n}" for n in ssas]
+        lines.append(f"    DISPLAY 'Q{i:02d} [' P{pcb}-STATUS ']'")
+    lines.append("    GOBACK.")
+    return "\n".join(" " * 7 + ln for ln in lines) + "\n"
+
+
+def _name(value: str, at: int = 5) -> str:
+    return f"MOVE '{value}' TO IOA({at}:5)"
+
+
+# (step, IBM's status): "you can issue more than one REPL or DLET call" after one get-hold with no intervening call on
+# the PCB; "multiple DLET calls are not" valid, nor a REPL of a deleted segment (DJ)
+HOLD_STEPS = [
+    (("GHU", 1, ("D1", "E1"), ""), "  "),
+    (("REPL", 1, (), _name("FIRST")), "  "),
+    (("REPL", 1, (), _name("AGAIN")), "  "),  # two REPLs
+    (("DLET", 1, (), ""), "  "),  # REPL then DLET
+    (("DLET", 1, (), ""), "DJ"),  # two DLETs
+    (("REPL", 1, (), ""), "DJ"),
+    (("GHU", 1, ("D1", "E2"), ""), "  "),
+    (("DLET", 1, (), ""), "  "),
+    (("DLET", 1, (), ""), "DJ"),
+    (("GHU", 1, ("D2", "E3"), ""), "  "),
+    (("REPL", 1, (), ""), "  "),
+    (("GU", 1, ("D2", "E3"), ""), "  "),  # another call on the PCB ends the hold
+    (("REPL", 1, (), ""), "DJ"),
+    (("GHU", 1, ("PD2", "E3"), ""), "  "),  # a path get-hold: the second REPL still replaces both segments
+    (("REPL", 1, (), _name("ONE")), "  "),
+    (("REPL", 1, (), _name("TWO") + " MOVE 'THREE' TO IOA(25:5)"), "  "),
+]
+
+
+@E2E
+def test_a_hold_survives_a_successful_repl_and_ends_at_a_dlet_on_both_runtimes(tmp_path):
+    program = _hold_program([s for s, _ in HOLD_STEPS])
+    expected = [f"Q{i:02d} [{st}]" for i, (_, st) in enumerate(HOLD_STEPS, 1)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", edit=lambda _: program)
+    java_out, java_db = _java_side(tmp_path / "java", edit=lambda _: program)
+    assert _lines(cobol_out) == _lines("\n".join(expected))
+    assert _lines(java_out) == _lines("\n".join(expected))
+    assert cobol_db == java_db
+    segments = ei.split(cobol_db, {"DEPT": 20, "EMP": 20, "SKILL": 8, "PROJ": 12})
+    data = {d[:4].decode("latin-1"): d[4:9].decode("latin-1") for _, d in segments}
+    assert "E001" not in data and "E002" not in data
+    assert (data["D200"], data["E003"]) == ("TWO  ", "THREE")
+
+
+# where IBM does not say whether a hold is left, neither runtime guesses a status
+UNSTATED_HOLDS = {
+    "after-an-unsuccessful-repl": [
+        ("GHU", 1, ("D1", "E1"), ""),
+        ("REPL", 1, (), "MOVE 'E009' TO IOA(1:4)"),
+        ("REPL", 1, (), "MOVE 'E001' TO IOA(1:4)"),
+    ],  # fmt: skip
+    "after-another-pcb-deleted-it": [
+        ("GHU", 2, ("D1", "E1", "S1"), ""),
+        ("GHU", 1, ("D1", "E1"), ""),
+        ("DLET", 1, (), ""),
+        ("REPL", 2, (), ""),
+    ],  # fmt: skip
+}
+
+
+@E2E
+@pytest.mark.parametrize("case", sorted(UNSTATED_HOLDS))
+def test_a_hold_ibm_does_not_state_is_refused_by_name_on_both_runtimes(tmp_path, case):
+    program = _hold_program(UNSTATED_HOLDS[case])
+    psb = (FIXTURE / "LVLPSB.psb").read_text(encoding="latin-1").replace("PROCOPT=G", "PROCOPT=A")
+    why = "a REPL / DLET after an unsuccessful REPL / DLET, or after another PCB deleted the held segment"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", edit=lambda _: program, psb=psb)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", edit=lambda _: program, psb=psb)
+    assert why in (e.value.stderr or b"").decode("utf-8")

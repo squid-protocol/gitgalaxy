@@ -70,7 +70,8 @@ typedef struct {
     Node *at;
     int par;          /* parentage: PAR_AT on `parent` */
     Node *parentage;
-    Node *hold;       /* the segment a get-hold call returned, until the next call on this PCB */
+    Node *hold;       /* the segment a get-hold call returned, until a call on this PCB other than a successful REPL */
+    int holdstale;    /* a hold IBM does not state: the next REPL / DLET is refused by name */
     Node *holdpath[MAXSSA]; /* #5233: the segments a D-coded get-hold returned, in I/O area order (nhp 0: only the held one) */
     int holdskip[MAXSSA];   /* command code N, per holdpath entry */
     int nhp;
@@ -1062,6 +1063,7 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
     }
     if (k) refuse(dlet ? "a DLET with SSAs" : "a REPL with SSAs");
     if (!held) {
+        if (p->holdstale) refuse("a REPL / DLET after an unsuccessful REPL / DLET, or after another PCB deleted the held segment");
         status(p, "DJ");
         return;
     }
@@ -1102,6 +1104,11 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
     *link = held->next;
     for (int i = 0; i < npcb; i++) { /* another PCB on the deleted segments has its position left open */
         Pcb *o = &pcbs[i];
+        if (o != p && o->hold && (o->hold == held || descends(o->hold, held))) {
+            o->hold = NULL;
+            o->nhp = 0;
+            o->holdstale = 1;
+        }
         if (o != p && o->db == p->db && o->pos == POS_AT && (o->at == held || descends(o->at, held)))
             o->pos = POS_UNKNOWN;
         if (o->par == PAR_AT && (o->parentage == held || descends(o->parentage, held))) o->par = PAR_UNKNOWN;
@@ -1141,6 +1148,8 @@ static int do_call(P *args, int n) {
     memcpy(hpath, p->holdpath, sizeof hpath);
     memcpy(hskip, p->holdskip, sizeof hskip);
     p->nhp = 0;
+    /* pessimistic: a REPL / DLET on a hold leaves it unstated unless it succeeds (below) */
+    p->holdstale = (!strcmp(fn, "REPL") || !strcmp(fn, "DLET")) && (held || p->holdstale);
     static const char *KNOWN[] = {"GU  ", "GHU ", "GN  ", "GHN ", "GNP ", "GHNP", "ISRT", "REPL", "DLET", NULL};
     static const char *OTHER[] = {"CHKP", "XRST", "ROLB", "ROLL", "ROLS", "SETS", "SETU", "SYNC", "LOG ", "STAT", "GSCD",
                                   "FLD ", "POS ", "INIT", "INQY", "SNAP", "PCB ", "TERM", "GMSG", "ICMD", "RCMD", "CMD ",
@@ -1177,8 +1186,16 @@ static int do_call(P *args, int n) {
         get(p, fn, args[2], s, k, fn[1] == 'H');
     else if (!strcmp(fn, "ISRT"))
         isrt(p, args[2], s, k);
-    else
+    else {
         change(p, fn[0] == 'D', args[2], held, k, hpath, hskip, nhpath);
+        if (!memcmp(p->mask + 10, "  ", 2)) {
+            p->holdstale = 0;
+            if (fn[0] == 'R') { /* IBM: more than one REPL or DLET may follow one get-hold */
+                p->hold = held;
+                p->nhp = nhpath; /* holdpath / holdskip are untouched */
+            }
+        }
+    }
     return 0;
 }
 
@@ -1292,6 +1309,11 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
     }
     P args[6] = {(P)fn, p->mask, io, k > 0 ? ssa[0] : NULL, k > 1 ? ssa[1] : NULL, k > 2 ? ssa[2] : NULL};
     do_call(args, 3 + k);
+    if (change) { /* the command level allows one REPL / DLET per get: no hold is left behind */
+        p->hold = NULL;
+        p->nhp = 0;
+        p->holdstale = 0;
+    }
     memcpy(dibstat, p->mask + 10, 2);
     return 0;
 }
@@ -1313,6 +1335,7 @@ int GGDLICHKP(P dibstat, P id, P idlen) {
         p->par = PAR_NONE;
         p->parentage = NULL;
         p->hold = NULL;
+        p->holdstale = 0;
         p->prevknown = 0;
     }
     set_dibstat(dibstat, "  ");

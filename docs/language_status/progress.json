@@ -1,5 +1,5 @@
 {
- "commit": "eea3aaa95",
+ "commit": "85530b13f",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T09:20:14Z",
+  "as_of": "2026-12-03T09:34:43Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1125,8 +1125,8 @@
    "total": 68
   },
   "infra": {
-   "closed": 547,
-   "open": 28,
+   "closed": 546,
+   "open": 29,
    "total": 575
   },
   "measured": true,
@@ -1160,11 +1160,11 @@
     "total": 22
    },
    {
-    "closed": 65,
+    "closed": 66,
     "number": 6,
     "open": 1,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 66
+    "total": 67
    },
    {
     "closed": 170,
@@ -1363,9 +1363,9 @@
     "total": 20
    },
    {
-    "closed": 96,
+    "closed": 95,
     "number": 36,
-    "open": 6,
+    "open": 7,
     "title": "Pit Crew \ud83d\udd27 \u2014 CI, Shepherd & the Churn Factory",
     "total": 102
    },
@@ -1420,9 +1420,9 @@
    }
   ],
   "sweep": {
-   "closed": 107,
+   "closed": 108,
    "open": 1,
-   "total": 108
+   "total": 109
   },
   "title_counts": {
    "cics": {

@@ -86,12 +86,21 @@
   "refused": [
     {"construct": "a bare RUN with no stepname", "reason": "RUN is a test of one step; there is no step to ask about", "by": "jcl_flow.evaluate_if"},
     {"construct": "ABENDCC compared with an ordering operator (> < GE LE NG NL)", "reason": "IBM defines = and NE for ABENDCC only", "by": "jcl_flow.evaluate_if"},
-    {"construct": "the not sign joined to an ordering operator (\u00ac> \u00ac<)", "reason": "not carried by the evaluator; NG and NL are read", "by": "jcl_flow.evaluate_if"},
+    {
+      "construct": "ABENDCC compared with a value that is not Sxxx (3 hex) or Uxxxx (4 digits)",
+      "reason": "IBM gives ABENDCC those two forms only",
+      "by": "jcl_flow.evaluate_if"
+    },
+    {
+      "construct": "a calling stepname once its procedure steps are expanded, or stepname.procstepname while they are not",
+      "reason": "the rows cannot answer it; A5 reads a calling stepname on unexpanded rows only",
+      "by": "jcl_flow.evaluate_if"
+    },
     {"construct": "AND and OR mixed in one IF without parentheses", "reason": "IBM gives AND and OR one priority and no rule for mixing them (as in tests/equivalence/jcl/fixture)", "by": "jcl_flow.evaluate_if"}
   ],
   "not_refused": [
-    {"construct": "stepname.procstepname.RC / .RUN / .ABEND on a step inside a procedure", "today": "read once jcl_proc.expand_flow_rows has spliced the procedure's steps in; the calling stepname then names no step, so A5 holds only on unexpanded rows. On unexpanded rows of a library procedure the relation names no step.", "answers": "none in this case; tests/equivalence/jcl/proc and tests/equivalence/jcl/fixture/IFFLOW.jcl hold them"},
+    {"construct": "stepname.procstepname.RC / .RUN / .ABEND on a step inside a procedure", "today": "read once jcl_proc.expand_flow_rows has spliced the procedure's steps in; the calling stepname is then refused (see refused), so A5 holds only on unexpanded rows.", "answers": "none in this case; tests/equivalence/jcl/proc and tests/equivalence/jcl/fixture/IFFLOW.jcl hold them"},
     {"construct": "a bare ABEND or stepname.RUN keyword with no relational operator", "today": "accepted, as = TRUE", "answers": "none in this case, which writes = TRUE / = FALSE; tests/equivalence/jcl/fixture/IFFLOW.jcl holds them"},
-    {"construct": "IF with the not sign written as a glyph", "today": "accepted before a relation, a parenthesis or a keyword, and as \u00ac=", "answers": "none in this case, which writes NOT; tests/equivalence/jcl/fixture/IFFLOW.jcl holds them"}
+    {"construct": "IF with the not sign written as a glyph", "today": "accepted before a relation, a parenthesis or a keyword, and as \u00ac= \u00ac> \u00ac<", "answers": "none in this case, which writes NOT; tests/equivalence/jcl/fixture/IFFLOW.jcl holds them"}
   ]
 }

@@ -12,7 +12,12 @@
 # found for that pairing), and IF / THEN / ELSE / ENDIF. A bare `ABEND` or `stepname.RUN` means = TRUE.
 # Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY),
 # a COND test or parameter it cannot read (a null positional subparameter), a bare `RUN` with no stepname, `RC` before
-# any step executed, an ABENDCC ordering comparison.
+# any step executed, an ABENDCC ordering comparison, an ABENDCC value that is not Sxxx (3 hex) or Uxxxx (4 digits), a
+# COND test naming a step that calls a procedure (IBM, COND stepname: the step "must contain a PGM keyword"), a COND or
+# IF naming a calling stepname whose procedure steps are expanded (only A5, on unexpanded rows, reads one), and
+# `CALLSTEP.PROCSTEP` while that call is not expanded.
+# ASSUMED: TYPRUN=SCAN on the JOB statement is not read. IBM: SCAN checks the syntax and runs nothing; the answer here is
+# the flow of the job submitted without it.
 # Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
 # resolves it, this run starts at the first step); duplicate stepnames; IF nesting past IBM's 15; a cancel or time-expiry
 # abend code, taken as an ordinary abend (IBM: the remaining steps do not run). No job completion code is computed.
@@ -44,8 +49,9 @@ _IF_OPS = {
     "NL": ">=",
 }
 _OUTCOME_KEYS = ("rc", "abend")  # the keys of a `given` outcome
+_ABEND_CODE = re.compile(r"S[0-9A-F]{3}|U[0-9]{4}")
 _NOT = "¬"
-_TOKEN = re.compile(r"\s*(\(|\)|\||&|" + _NOT + r"=|" + _NOT + r"|<>|>=|<=|==|=|<|>|[A-Za-z0-9@#$.]+)")
+_TOKEN = re.compile(r"\s*(\(|\)|\||&|" + _NOT + r"[=<>]|" + _NOT + r"|<>|>=|<=|==|=|<|>|[A-Za-z0-9@#$.]+)")
 
 
 class JclFlowRefused(ValueError):
@@ -138,6 +144,8 @@ class _Run:
         self.order: list[str] = []
         self.out: dict[str, StepResult] = {}
         self.if_done: dict[int, bool] = {}  # IF construct (its line) -> its result, fixed when first evaluated
+        self.names: set[str] = set()  # every step row of the job, run or not
+        self.calls: set[str] = set()  # the rows that are unexpanded procedure calls
 
     def abended(self) -> bool:
         return any(s.abend for s in self.out.values())
@@ -148,6 +156,16 @@ class _Run:
             raise JclFlowRefused("IF RC before any step executed: IBM's text gives no value")
         return max(rcs)
 
+    def check_name(self, step: str) -> None:
+        """Refuse a stepname that these rows cannot answer because of a procedure call (any other unknown name is a
+        step that did not execute)."""
+        if step in self.names:
+            return
+        if any(n.startswith(step + ".") for n in self.names):
+            raise JclFlowRefused(f"{step} calls a procedure whose steps are expanded: name {step}.procstepname")
+        if step.partition(".")[0] in self.calls:
+            raise JclFlowRefused(f"{step}: the procedure call is not expanded (jcl_proc.expand_flow_rows)")
+
     def started(self, name: str) -> StepResult | None:
         s = self.out.get(name)
         return s if s and s.action == "run" else None
@@ -156,6 +174,8 @@ class _Run:
 def _relation(run: _Run, lhs: str, op: str, rhs: str) -> bool:
     step, _, key = lhs.rpartition(".")
     key = key.upper()
+    if step:
+        run.check_name(step)
     started = run.started(step) if step else None
     if key == "RC":
         if step:
@@ -180,6 +200,8 @@ def _relation(run: _Run, lhs: str, op: str, rhs: str) -> bool:
     if key == "ABENDCC":
         if op not in ("==", "!="):
             raise JclFlowRefused("ABENDCC is compared with = / NE only")
+        if not _ABEND_CODE.fullmatch(rhs.upper()):
+            raise JclFlowRefused(f"ABENDCC is Sxxx (3 hex) or Uxxxx (4 digits), not {rhs}")
         pool = [started] if step else [s for s in run.out.values() if s.action == "run"]
         codes = [s.abend for s in pool if s and s.abend]
         if not codes:
@@ -201,8 +223,8 @@ def _tokens(expr: str) -> list[str]:
 
 
 def _norm_op(tok: str) -> str:
-    if tok == _NOT + "=":
-        return "!="
+    if tok.startswith(_NOT):  # ¬= is NE, ¬> is NG, ¬< is NL (IBM's IF operator table)
+        return {"=": "!=", ">": "<=", "<": ">="}.get(tok[1:], "")
     return _IF_OPS.get(tok.upper(), "")
 
 
@@ -281,6 +303,8 @@ class JclFlow:
         """`given`: per step that starts, {"rc": n} or {"abend": "S0C7"}. A step the flow starts that has no entry
         raises: the caller owes an outcome for every step that runs."""
         state = _Run()
+        state.names = {r["step_name"] for r in self.jobs[job] if r["step_name"]}
+        state.calls = {r["step_name"] for r in self.jobs[job] if r.get("proc") and r["step_name"]}
         for row in self.jobs[job]:
             name = row["step_name"]
             if self._starts(row, state):
@@ -322,6 +346,10 @@ class JclFlow:
         if only and not abended:
             return False
         for code, op, step in tests:
+            if step:
+                if step in state.calls:
+                    raise JclFlowRefused(f"COND names {step}, a step that calls a procedure: IBM requires a PGM step")
+                state.check_name(step)
             pool = [step] if step else list(state.out)
             for n in pool:
                 s = state.started(n)  # a bypassed or never-started step tests false (A1)

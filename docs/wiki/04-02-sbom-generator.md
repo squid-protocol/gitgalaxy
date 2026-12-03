@@ -24,11 +24,10 @@ For every dependency, the tool looks for the installed package on disk. A packag
 * **Candidate files:** only `.js`, `.py`, `.ts`, `.php` and `.rs` files are candidates. With the dependency cache they are ordered entry points first (`index`, `main`, `__init__`, `app`, `setup`), then shallow before deep; without it, at most five files per directory are scanned.
 * **What is read:** only the **first 8,192 bytes** of each sampled file. Anything later in the file is not inspected.
 * **Two checks per file;** either one marks the whole package `SPOOF_DETECTED`:
-  * *Entropy:* any quoted string of 64 to 1,024 characters, with fewer than three spaces, whose Shannon entropy is above 4.8. Base64 data, hashes, minified bundles and embedded keys all qualify, so one such string is enough. Files that look machine-generated are skipped by this check. The check runs on the engine's ReDoS-armored text, where every line of 250+ characters is blanked, so a string on a long line is never checked ([#8429](https://github.com/squid-protocol/gitgalaxy/issues/8429)).
+  * *Entropy:* any quoted string of 64 to 1,024 characters, with fewer than three spaces, whose Shannon entropy is above 4.8. Base64 data, hashes, minified bundles and embedded keys all qualify, so one such string is enough. Files that look machine-generated are skipped by this check. Strings on lines of 250+ characters are checked too ([#8429](https://github.com/squid-protocol/gitgalaxy/issues/8429); `test_an_entropic_literal_on_a_long_line_is_counted_8429`).
   * *Language identity:* the language detector's `anomaly_flags` (content that conflicts with the file's extension).
 * **`SPOOF_DETECTED` is an anomaly flag, not a verdict.** It means a sampled file tripped one of the two checks. No false-positive rate has been measured, and `tests/tools_recorders/test_sbom_generator.py` tests the status logic with the security lens mocked, not detection on real packages. `VERIFIED_SAFE` means only that no sampled file tripped either check.
-* **Stateful Caching:** File contents are hashed, and verdicts cached per file hash across scan sessions, respecting `fresh_scan_budget`.
-* **Stateful Caching:** File contents are hashed, and verdicts cached per file hash across scan sessions, respecting `fresh_scan_budget`.
+* **Stateful Caching:** File contents are hashed, and verdicts cached per file hash across scan sessions, respecting `fresh_scan_budget`. The cache key does not include the GitGalaxy version, so an unchanged file keeps the verdict an earlier release gave it.
 
 ### CycloneDX 1.4 Serialization
 The final report is a CycloneDX 1.4 JSON document enriched with custom properties: `gitgalaxy:trust_status` (`VERIFIED_SAFE`, `SPOOF_DETECTED`, `PARTIALLY_VERIFIED`, `UNVERIFIED_MISSING_ON_DISK`) and `gitgalaxy:anomaly_notes` (which check fired, in which file).
@@ -53,7 +52,7 @@ graph LR
 * If `fresh_scan_budget` is exceeded, deep nested files in large packages may be marked `PARTIALLY_VERIFIED` and left uninspected until subsequent runs.
 * Without the dependency cache, at most five candidate files per directory are scanned; coverage is reported as `scanned/total` in the record.
 * Only the first 8 KB of each file is read, and only the five extensions above are candidates (no `.mjs`, `.cjs`, native binaries or data files).
-* Strings on lines of 250+ characters and strings longer than 1,024 characters are not entropy-checked.
+* Strings longer than 1,024 characters, and files that look machine-generated, are not entropy-checked.
 * Detection on real malicious packages has not been measured.
 * Highly dynamic dependency loading that bypasses package managers cannot be tracked.
 

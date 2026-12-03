@@ -159,6 +159,11 @@ overlap), the invisible-Unicode patterns on the whole raw line. The entropy chec
   finding is one line).
 - **A string literal longer than 1,024 characters** is not entropy-checked (the extractor's own bound).
 - **A match longer than the overlap** that falls across two pieces can be missed.
+- **A whole file the scan excludes is never read by this pass.** The aperture's saturation gate
+  (`gitgalaxy/core/aperture.py`) excludes a file with a line over 500 characters among its first 100 (5,000 under a
+  declared port). It has exceptions: prose and data extensions (`.md`, `.txt`, `.json`, `.csv`, `.sql` and others),
+  wholly-comment prose lines, and files it recognises as hand-written source. A secret in an excluded file does not
+  trip `--fail-on-secrets`. The exclusion is listed with its reason in the audit report's "Unparsable Artifacts".
 
 A minified file can also count one thing twice: when emptying long lines removes more than 90% of a file, a literal
 search for nine strings (`eval(`, `child_process`, `fetch(` and others, labelled `[Minified Literal Hit]`) runs on the
@@ -178,12 +183,16 @@ Probed on `SecurityLens.scan_content` directly (2026-12-03, `main`):
 An earlier probe (2026-11-13, before the #8429 slices) found nothing at all for a key or a high-entropy literal on a
 line of 290 characters or more.
 
+Full scans with `--fail-on-secrets` (2026-12-03) failed the build for a key on a 42-character line, on a line of about
+300 characters, and on a line of over 800 characters past line 100. A `.py` or `.js` file with such an 800-character
+line among its first 100 was excluded ("Blocked (Saturation: ...)") and the scan passed.
+
 ### What this means when reading output
 
 - **Zero security hits on minified bundles, base64 blobs or one-line generated files is not "clean".** The gaps above
-  apply, and there is no measured detection rate on long or short lines.
+  apply (such a file may not have been scanned at all), and there is no measured detection rate on long or short lines.
 - For secrets in such files, also run Vault Sentinel or a dedicated secret scanner.
 
 ### What is planned
 
-Tracked as gitgalaxy#8429 and the security-claims epic gitgalaxy#8427.
+gitgalaxy#8429 is closed. Remaining security-claim work is tracked in the epic gitgalaxy#8427.

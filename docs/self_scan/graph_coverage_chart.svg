@@ -157,15 +157,15 @@
 <text class="n" x="630" y="223">n=7,755 calls</text>
 <text class="n" x="630" y="235">functions 1,291</text>
 </g>
-<g><title>cpp call resolution: precision 99.3% of 2,167, recall 60.6% of 3,545; vs libclang (c++) 18.1.1; corpus import_graph</title>
+<g><title>cpp call resolution: precision 99.3% of 2,176, recall 60.9% of 3,545; vs libclang (c++) 18.1.1; corpus import_graph</title>
 <text class="pr" x="732" y="222.5">Precision</text>
 <rect class="track" x="778" y="215" width="110" height="8" rx="2"/>
 <rect x="778" y="215" width="109.2" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="893" y="223">99.3%</text>
 <text class="pr" x="732" y="234.5">Recall</text>
 <rect class="track" x="778" y="227" width="110" height="8" rx="2"/>
-<rect x="778" y="227" width="66.7" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="893" y="235">60.6%</text>
+<rect x="778" y="227" width="67.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="893" y="235">60.9%</text>
 <text class="n" x="936" y="223">n=3,545 edges</text>
 <text class="n" x="936" y="235">vs libclang (c++) 18.1.1</text>
 </g>

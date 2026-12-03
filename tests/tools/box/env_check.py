@@ -32,6 +32,9 @@ CRUCIBLE_CORPORA = {"cics-crucible", "estate-crucible"}  # sibling checkouts, no
 CACHE_ENV = "GITGALAXY_MAINFRAME_CORPORA"  # tests/tools/mainframe_corpus.py's cache override
 PREFERRED_JDK = 17  # the CI pin; melek also has 21 (a runtime that works for Maven only some of the time)
 
+sys.path.insert(0, str(REPO / "tests" / "tools"))
+import mainframe_corpus  # noqa: E402 -- stdlib only at import
+
 
 @dataclass
 class Item:
@@ -263,7 +266,10 @@ def check_all(fix: bool) -> tuple[list[Item], dict[str, str]]:
 
     def present(name: str) -> bool:
         head = sh(["git", "-C", str(cache / name), "rev-parse", "HEAD"])
-        return head[0] == 0 and name in pins and ref_matches(head[1], pins[name])
+        if head[0] != 0 or name not in pins:
+            return False
+        # a removed upstream's archive copy counts too (mainframe_corpus.ARCHIVES)
+        return ref_matches(head[1], pins[name]) or mainframe_corpus.at_pin({"ref": pins[name]}, cache / name)
 
     missing = [n for n in needed if n in pins and not present(n)]
     if missing and fix and py:

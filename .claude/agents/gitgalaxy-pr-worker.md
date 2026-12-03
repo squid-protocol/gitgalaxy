@@ -28,6 +28,7 @@ Fix the gap, not the example (owner, 2026-10-11). Use the issue's class table (i
 - **Equivalence-case work is one program per PR**; a `ladder-slice` is one estate of scenario data per PR.
 - **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it; a missing entry fails nothing.
 - Members that share your mechanism (same handler, table or rule; a few lines plus a test each) go in THIS PR, each with its own test or proof case, named in the PR body's class table.
+- Keyword-family gaps (a planted or holdout case misses): fix the construct the contract names, not the failing spelling; a stdlib vocabulary is the complete vocabulary of that API; list the neighbour forms the rule still misses (`wg.Wait` beside `.Go(`) as covered or open; never edit a case or expected count without an owner ruling or a documented author count error; do not read a blind holdout you will be scored on; read the whole contract, never keyword-filtered (`docs/agents/planted-test-protocol.md` section 10).
 - Members that need a different mechanism or would break the 5-file limit: do NOT do them or file issues; list them under **Sibling gaps** (member, status, why not here, source).
 
 ## Box tools (`tests/tools/box/`)

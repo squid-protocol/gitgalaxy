@@ -1445,15 +1445,15 @@ LONG_ISRT = """\
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-LONG                PIC X(30).
-       01  WS-OUT                 PIC X(2).
+       01  WS-OUT                 PIC X(4) VALUE '[  ]'.
        PROCEDURE DIVISION.
            EXEC DLI SCHD PSB(LVLPSB) END-EXEC.
            MOVE 'D400FINANCE' TO WS-LONG.
            MOVE 'ZZZZZZZZZZ' TO WS-LONG(21:10).
            EXEC DLI ISRT USING PCB(1) SEGMENT(DEPT) FROM(WS-LONG)
                 SEGLENGTH(LENGTH OF WS-LONG) END-EXEC.
-           MOVE DIBSTAT TO WS-OUT.
-           EXEC CICS SEND TEXT FROM(WS-OUT) LENGTH(2) END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+           EXEC CICS SEND TEXT FROM(WS-OUT) LENGTH(4) END-EXEC.
            EXEC CICS RETURN END-EXEC.
 """
 
@@ -1474,7 +1474,7 @@ def test_an_exec_dli_isrt_with_a_longer_seglength_stores_the_fixed_length_on_bot
     BYTES=20: the status is blank and the database holds the first 20 bytes of the 30."""
     report = _prove_long_isrt(tmp_path, LONG_ISRT)
     events = report["outputs"]["run"]["cobol"]
-    assert [e["text"] for e in events if e.get("event") == "SEND-TEXT"] == ["  "]
+    assert [e["text"] for e in events if e.get("event") == "SEND-TEXT"] == ["[  ]"]
     (dbs,) = [e["dbs"] for e in events if e.get("event") == "DLI-DBS"]
     data = bytes.fromhex(dbs["LVLDBD"])
     assert b"DEPT    " + b"D400FINANCE".ljust(20) in data and b"Z" not in data, data

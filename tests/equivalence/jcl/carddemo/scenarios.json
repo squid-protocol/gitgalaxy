@@ -855,12 +855,16 @@
   {
    "id": "A5",
    "text": "A PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A proc with several steps (samples CICCMP calls BUILDONL) is outside this case."
+  },
+  {
+    "id": "T1",
+    "text": "CREADB21 codes TYPRUN=SCAN on its JOB statement. IBM: SCAN checks the JCL for syntax errors and runs nothing. The CREADB2 answers are the step flow of the job submitted without TYPRUN."
   }
  ],
  "not_modelled": [
   {
    "member": "samples/jcl/CICCMP.jcl",
-   "reason": "its COND=(4,LT) on NEWCOPY follows a PROC call (BUILDONL) with several steps, and this case holds no answer for it (A5: one row per call). jcl_proc.expand_flow_rows splices procedure steps, but does not substitute the symbol in this job's JCLLIB ORDER"
+   "reason": "its COND=(4,LT) on NEWCOPY follows a PROC call (BUILDONL) with several steps, and this case holds no answer for it (A5: one row per call). jcl_proc.expand_flow_rows splices them (this job's JCLLIB ORDER symbol is substituted), but no answer was written for the expanded steps"
   },
   {
    "member": "samples/proc/BLDCIDB2.prc",
@@ -886,7 +890,7 @@
  "not_refused": [
   {
    "construct": "TYPRUN=SCAN on the JOB statement (CREADB21)",
-   "today": "jcl_flow does not read TYPRUN: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed."
+   "today": "jcl_flow does not read TYPRUN: it decides every step, although the job is only scanned and nothing executes. The scenarios assume TYPRUN is removed (assumed T1)."
   },
   {
    "construct": "return code of a PROC call that has several steps",

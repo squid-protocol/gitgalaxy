@@ -618,3 +618,88 @@ def test_split_labels_that_name_non_calls_keep_their_own_family():
     ):
         assert cga.cause_family(f"fn:{rest}") == cga.cause_family(f"fn:{rest}")
         assert rest in cga.cause_family(f"fn:{rest}")
+
+
+def _scheme(body: str, kind: str, label: str) -> str:
+    """The label `x` gets inside `(define (run a) body)`, from a real parse."""
+    src = f"(define (run a)\n  {body})\n"
+    fns = {n: node for n, _, _, node in cga.ts_functions(src.encode(), "scheme", audit)}
+    return cga._scheme_split(kind, "x", fns["run"], label)
+
+
+@pytest.mark.parametrize(
+    "body, label",
+    [
+        ("(lambda (x) x)", "fn:binding-formals-read-as-call"),
+        ("(case-lambda [(x) x] [(x y) y])", "fn:binding-formals-read-as-call"),
+        ("(let ([x 1]) x)", "fn:binding-formals-read-as-call"),
+        ("(let* ((x 1)) x)", "fn:binding-formals-read-as-call"),
+        ("(let go ([x 1]) x)", "fn:binding-formals-read-as-call"),
+        ("(do ([x 0 (+ x 1)]) (#t))", "fn:binding-formals-read-as-call"),
+        ("(let-values ([(x y) (two)]) y)", "fn:binding-formals-read-as-call"),
+        ("(for/list ([x (in-list a)]) x)", "fn:binding-formals-read-as-call"),
+        ("(cond [x 1] [else 2])", "fn:clause-head-read-as-call"),
+        ("(case a [(x y) 1])", "fn:clause-head-read-as-call"),
+        ("(match a [(x b) 1])", "fn:clause-head-read-as-call"),
+        ("(record-case a [(x) (b) 1])", "fn:clause-head-read-as-call"),
+        ("(syntax-case a () [(x b) 1])", "fn:clause-head-read-as-call"),
+        ("(nanopass-case (L1 Expr) a [(x ,b) 1])", "fn:clause-head-read-as-call"),
+        ("(with-syntax ([(x ...) a]) 1)", "fn:clause-head-read-as-call"),
+        ("'(x 1)", "fn:quoted-template-read-as-call"),
+        ("`(a (x 1))", "fn:quoted-template-read-as-call"),
+        ("(make-port-handler [x (lambda () 1)])", "fn:method-clause-read-as-call"),
+        ("(%seq (x ,a))", "fn:output-template-form"),
+        ("#`(b (x a))", "fn:output-template-form"),
+        ("#'(x a)", "fn:output-template-form"),
+    ],
+)
+def test_a_scheme_name_that_is_never_applied_is_labelled_by_its_position(body, label):
+    """#3799: `(x ...)` that binds, matches or quotes is no call, so it can't share a verdict with a missed call."""
+    assert _scheme(body, "fn", "fn:?") == label
+    assert cga.cause_family(label) == label
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "(x a)",
+        "(cond [(x a) 1])",
+        "(let ([b (x a)]) b)",
+        "`(b ,(x a))",
+        "(%seq (b ,(x a)))",
+        "#`(b #,(x a))",
+        "#`(b '#,(x a))",
+        "(case a [(1) (x a)])",
+        "(begin '(x 1) (x a))",
+    ],
+)
+def test_a_scheme_call_keeps_its_label_even_beside_a_non_call(body):
+    assert _scheme(body, "fn", "fn:?") == "fn:?"
+
+
+@pytest.mark.parametrize(
+    "body, label",
+    [
+        ("(define (inner) (x a))\n  (inner)", "fp:inner-named-define"),
+        ("(define inner (lambda () (x a)))\n  (inner)", "fp:inner-named-define"),
+        ("(map x a)", "fp:reference-not-applied"),
+        ("(cond [x 1])", "fp:reference-not-applied"),
+        ("(define (inner) (x a))\n  `(b ,(x a))", "fp:applied-form-the-walker-skips"),
+        ("(define (run b) (x b))\n  (run a)", "fp:applied-form-the-walker-skips"),
+        ("'(x 1)", "fp:not-a-call-in-ts:list<list"),
+    ],
+)
+def test_a_scheme_engine_only_edge_is_split_by_how_the_name_is_used(body, label):
+    assert _scheme(body, "fp", "fp:not-a-call-in-ts:list<list") == label
+
+
+def test_scheme_labels_leave_the_family_of_a_nested_define_and_other_causes():
+    assert cga.cause_family("fp:inner-named-define") == "fp:nested-named-function"
+    assert _scheme("(map x a)", "fp", "fp:outside-ts-function") == "fp:outside-ts-function"
+
+
+def test_the_cause_reader_applies_the_scheme_split_and_only_to_scheme():
+    src = b"(define (run a)\n  (lambda (x) x))\n"
+    fns = {n: node for n, _, _, node in cga.ts_functions(src, "scheme", audit)}
+    assert cga._cause("fn", "x", fns["run"], "scheme", audit, False)[0] == "fn:binding-formals-read-as-call"
+    assert _labels("python", "def run(a):\n    return a\n", "fn", "x") == "fn:?"

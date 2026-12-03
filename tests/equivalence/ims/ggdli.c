@@ -266,7 +266,8 @@ static void read_psb(void) {
     fclose(f);
 }
 
-/* The mask of a PCB with no position: DBD name, level 00, status blank, PROCOPT, sensitive segments, empty key feedback */
+/* The mask of a PCB with no position: DBD name, level 00, status blank, PROCOPT, sensitive segments, empty key feedback
+ * (a GSAM PCB's key feedback length is 12, register I4) */
 static void init_mask(Pcb *p) {
     memset(p->mask, ' ', 36);
     const char *nm = p->gsam ? p->dbname : dbs[p->db].name;
@@ -276,7 +277,7 @@ static void init_mask(Pcb *p) {
     else memcpy(p->mask + 8, "00", 2);
     memcpy(p->mask + 12, p->procopt, strlen(p->procopt));
     put_fullword(p->mask + 16, 0);
-    put_fullword(p->mask + 28, 0);
+    put_fullword(p->mask + 28, p->gsam ? 12 : 0); /* GSAM: 12, not a large format data set (16 is not modelled) */
     put_fullword(p->mask + 32, p->sensegs);
     memset(p->mask + 36, 0, p->keylen);
     p->pos = POS_START;

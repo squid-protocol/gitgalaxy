@@ -1203,28 +1203,36 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
 
 def _gsam_name_program() -> str:
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLIGSNM.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
-             "01  IOA PIC X(8) VALUE 'AAAAAAAA'.", "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "LINKAGE SECTION."]  # fmt: skip
+             "01  IOA PIC X(8) VALUE 'AAAAAAAA'.", "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.",
+             "01  N PIC 9(4).", "LINKAGE SECTION."]  # fmt: skip
     for n in (1, 2):
         lines += [f"01  PCB{n}.", f"    05 P{n}-DBD PIC X(8).", f"    05 P{n}-LEVEL PIC X(2).",
                   f"    05 P{n}-STATUS PIC X(2).", "    05 FILLER PIC X(8).", f"    05 P{n}-SEGNAME PIC X(8).",
-                  "    05 FILLER PIC X(8).", "    05 FILLER PIC X(10)."]  # fmt: skip
+                  f"    05 P{n}-KFBLEN PIC S9(8) COMP.", "    05 FILLER PIC X(14)."]  # fmt: skip
     lines += ["PROCEDURE DIVISION.", "MAIN-PARA.", "    ENTRY 'DLITCBL' USING PCB1 PCB2.",
               "    DISPLAY 'DB [' P1-SEGNAME ']'", "    DISPLAY 'GS [' P2-LEVEL '][' P2-SEGNAME ']'",
+              "    MOVE P1-KFBLEN TO N", "    DISPLAY 'DBLEN ' N",
+              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N",
               "    CALL 'CBLTDLI' USING F-ISRT PCB2 IOA",
-              "    DISPLAY 'ISRT [' P2-STATUS '][' P2-SEGNAME ']'", "    GOBACK."]  # fmt: skip
+              "    DISPLAY 'ISRT [' P2-STATUS '][' P2-SEGNAME ']'",
+              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N",
+              "    CALL 'CBLTDLI' USING F-GN PCB2 IOA", "    DISPLAY 'GN [' P2-STATUS ']'",
+              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N", "    GOBACK."]  # fmt: skip
     return "\n".join(" " * 7 + ln for ln in lines) + "\n"
 
 
 @E2E
 def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path):
     """IBM: at scheduling the database type is put in SEGNAME (register I4). A HIDAM PCB's stays blank (no stated value);
-    GSAM does not use the field afterwards, so an ISRT leaves it."""
+    GSAM does not use the field afterwards, so an ISRT leaves it. A GSAM PCB's key feedback length is 12 (register I4),
+    at scheduling and after a successful and an AM call; the HIDAM PCB's is 0 before its first call."""
     psb = ("DBPCB    PCB     TYPE=DB,DBDNAME=LVLDBD,PROCOPT=G,KEYLEN=10\n         SENSEG  NAME=DEPT,PARENT=0\n"
            "         SENSEG  NAME=EMP,PARENT=DEPT\n         SENSEG  NAME=SKILL,PARENT=EMP\n"
            "         SENSEG  NAME=PROJ,PARENT=DEPT\n"
            "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
            "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
-    expected = ["DB [        ]", "GS [  ][GSAM    ]", "ISRT [  ][GSAM    ]"]
+    expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", "GSLEN 0012", "ISRT [  ][GSAM    ]", "GSLEN 0012",
+                "GN [AM]", "GSLEN 0012"]  # fmt: skip
     for side, run in (("cobol", _cobol_side), ("java", _java_side)):
         out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb)
         assert _lines(out) == expected, side

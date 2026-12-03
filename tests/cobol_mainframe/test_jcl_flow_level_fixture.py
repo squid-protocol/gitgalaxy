@@ -207,6 +207,20 @@ def test_if_nesting_is_refused_past_ibms_15_levels(in_else):
     assert "maximum of 15 levels" in _refusal(_nested(16, in_else))
 
 
+@pytest.mark.parametrize("clause", ["", "// ELSE\n"], ids=["then", "else"])
+@pytest.mark.parametrize("around_step", [0, 15], ids=["all-empty", "empty-16th"])
+def test_assumed_an_if_level_that_encloses_no_step_does_not_count_toward_the_15(around_step, clause):
+    """ASSUMED (F4): accepted by jcl_flow and the forged job alike. A change here moves the mark and F4.md with it."""
+    opening, endif = "// IF (A.RC = 0) THEN\n", "// ENDIF\n"
+    if around_step:  # 15 levels around step B, then a 16th that holds nothing
+        jcl = _HEAD + opening * 15 + "//B EXEC PGM=Y\n" + opening + clause + endif * 16
+    else:  # 16 levels with no step in any of them
+        jcl = _HEAD + opening * 16 + clause + endif * 16 + "//B EXEC PGM=Y\n"
+    assert _flow(jcl, {"A": {"rc": 0}, "B": {"rc": 0}}).actions == {"A": "run", "B": "run"}
+    steps, _config = _forge_jcl(jcl)
+    assert not any(st.job_refused for st in steps)
+
+
 def test_a_procedures_own_ifs_count_with_those_around_its_call():
     def call(inner):
         proc = [{"step": "P", "program": "Y", "if_chain": [[n, "RC = 0", False] for n in range(inner)]}]

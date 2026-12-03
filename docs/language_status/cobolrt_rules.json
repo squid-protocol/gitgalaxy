@@ -4024,7 +4024,7 @@
   {
    "id": "RT-DLI-ENTRY",
    "family": "DLI",
-   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero)",
+   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12)",
    "methods": [
     "enter"
    ],
@@ -4032,7 +4032,7 @@
     "doc": "ims-ap",
     "section": "Specifying the DB PCB mask"
    },
-   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 6; \"PCB masks for GSAM databases\", notes 6 and 7): \"When a program is initially scheduled, the name of the database type is put in the SEGNAME field\". A GSAM PCB holds GSAM on both runtimes (MATCHED). DIFFERS: a HIDAM, PHIDAM, HISAM or SHISAM PCB's segment name is still blank (the text gives no value for these types); a GSAM PCB's key feedback length is still 0 where IBM says it \"contains the decimal value of 12 (or 16 for large format data sets)\". Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 6; \"PCB masks for GSAM databases\", notes 6 and 7): \"When a program is initially scheduled, the name of the database type is put in the SEGNAME field\". A GSAM PCB holds GSAM on both runtimes (MATCHED). \"PCB masks for GSAM databases\", note 7: the key feedback length \"contains the decimal value of 12 (or 16 for large format data sets)\". A GSAM PCB holds 12 on both runtimes (MATCHED); that it is there from scheduling, and that the data set is not large format (16 is never stored), are the runtime's choices. DIFFERS: a HIDAM, PHIDAM, HISAM or SHISAM PCB's segment name is still blank (the text gives no value for these types). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I4"

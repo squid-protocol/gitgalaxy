@@ -8,10 +8,14 @@
 # ASSUMED (named in scenarios.json): A1 a step that never started is a bypassed step for a later COND test (false);
 # A2 `stepname.RUN = FALSE` on a step that did not start is true; A3 after an ordinary abend an IF that does not name
 # ABEND / ABENDCC starts nothing; A4 EVEN / ONLY follow IBM's prose.
-# Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests, a bare `RUN` with no
-# stepname, `RC` before any step executed, an ABENDCC ordering comparison.
-# Not modelled: JOB-statement COND, COND inside THEN / ELSE, the job's final completion code, RESTART, cancel / time
-# expiry (IBM: the remaining steps do not run whatever the tests say).
+# Evaluated: EXEC COND (EVEN / ONLY too), also on a step inside THEN / ELSE (the IF first, then COND; no IBM answer
+# found for that pairing), and IF / THEN / ELSE / ENDIF. A bare `ABEND` or `stepname.RUN` means = TRUE.
+# Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY),
+# a COND test or parameter it cannot read (a null positional subparameter), a bare `RUN` with no stepname, `RC` before
+# any step executed, an ABENDCC ordering comparison.
+# Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
+# resolves it, this run starts at the first step); duplicate stepnames; IF nesting past IBM's 15; a cancel or time-expiry
+# abend code, taken as an ordinary abend (IBM: the remaining steps do not run). No job completion code is computed.
 # A procedure's step is a step named `CALLSTEP.PROCSTEP` (`jcl_proc.expand_flow_rows` splices them in, #8413): the
 # IF `CALLSTEP.PROCSTEP.RC` and the COND `(4,LT,CALLSTEP.PROCSTEP)` read it like any step name.
 from __future__ import annotations

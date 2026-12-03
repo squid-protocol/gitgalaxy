@@ -12,6 +12,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from gitgalaxy.core import job_flow
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -106,11 +108,45 @@ def test_the_scenarios_reach_every_branch_the_fixture_exists_to_pin():
 
 
 def test_what_is_not_found_in_ibms_text_is_refused_or_assumed_by_name():
-    refused = " ".join(r["construct"] for r in DOC["refused"])
-    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "AND and OR mixed"):
-        assert name in refused, name
+    refused = [r["by"] for r in DOC["refused"]]
+    assert refused == ["jcl_flow.evaluate_if", "jcl_flow.parse_cond"]
+    unanswered = " ".join(r["construct"] for r in DOC["not_refused"])
+    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "duplicate"):
+        assert name in unanswered, name
     assert [a["id"] for a in DOC["assumed"]] == ["A1", "A2", "A3", "A4"]
     assert "undefined by IBM" in DOC["datasets"].replace("Undefined by IBM", "undefined by IBM")
+
+
+def test_every_construct_listed_as_refused_is_refused():
+    from gitgalaxy.core.jcl_flow import JclFlow, JclFlowRefused, parse_cond
+
+    mixed = "//J JOB (A)\n//A EXEC PGM=X\n// IF (A.RC = 0 & A.RC = 1 | A.RC = 2) THEN\n//B EXEC PGM=Y\n// ENDIF\n"
+    with pytest.raises(JclFlowRefused, match="AND and OR mixed"):
+        JclFlow(job_flow.jcl_job_flow(mixed)).run("J", {"A": {"rc": 0}})
+    nine = "(" + ",".join(["(4,LT)"] * 9) + ")"
+    for cond in (nine, "((4,LT),,EVEN)", "(,LT)", "((4,LT),)", "(4,,A)"):
+        with pytest.raises(JclFlowRefused):
+            parse_cond(cond)
+
+
+def _actions(jcl, given):
+    from gitgalaxy.core.jcl_flow import JclFlow
+
+    return JclFlow(job_flow.jcl_job_flow(jcl)).run("J", given).actions
+
+
+def test_what_is_listed_as_not_refused_is_accepted_today():
+    """Pins `not_refused`: a change that starts refusing or reading one of these moves its entry and F4.md with it."""
+    two = "//A EXEC PGM=X\n//B EXEC PGM=Y\n"
+    ran = {"A": "run", "B": "run"}
+    assert _actions("//J JOB (A),COND=(0,LE)\n" + two, {"A": {"rc": 4}, "B": {"rc": 0}}) == ran
+    in_then = "//J JOB (A)\n//A EXEC PGM=X\n// IF (A.RC = 0) THEN\n//B EXEC PGM=Y,COND=(0,EQ,A)\n// ENDIF\n"
+    assert _actions(in_then, {"A": {"rc": 0}}) == {"A": "run", "B": "bypass"}
+    assert _actions("//J JOB (A)\n//A EXEC PGM=X\n//A EXEC PGM=Y\n", {"A": {"rc": 0}}) == {"A": "run"}
+    deep = "//J JOB (A)\n//A EXEC PGM=X\n" + "// IF (A.RC = 0) THEN\n" * 16 + "//B EXEC PGM=Y\n" + "// ENDIF\n" * 16
+    assert _actions(deep, {"A": {"rc": 0}, "B": {"rc": 0}}) == ran
+    even = "//J JOB (A)\n//A EXEC PGM=X\n//B EXEC PGM=Y,COND=EVEN\n"
+    assert _actions(even, {"A": {"abend": "S222"}, "B": {"rc": 0}}) == ran
 
 
 def test_the_flow_evaluator_reproduces_every_scenario():

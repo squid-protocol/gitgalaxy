@@ -5228,6 +5228,570 @@
       "symbol_type": "import",
       "verdict": "GitGalaxy is wrong. fmt/chrono.h includes the system `<ostream>`; the engine drew an edge to the repo's include/fmt/ostream.h."
     },
+    "crystal/call/call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 81,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "basic_auth -> before_request",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 264
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "basic_auth -> strict_encode",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 263
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "raise_invalid_host -> inspect",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 173
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "raise_invalid_host -> raise",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 173
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "initialize -> raise",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 20
+          }
+        }
+      ],
+      "metric": "call/identifier",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read, each in a function tree-sitter parses cleanly: bare and receiver calls (`raise`, `try &.`, `sum { }`, `x.inspect` / `config.app_name` inside `#{}`). `raise` is the largest part: crystal.py's `_calls_out_ignore` drops it on purpose, but it is a method, not a keyword (C2)."
+    },
+    "crystal/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 8,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "initialize -> code",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 20
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/cookies.cr",
+          "name": "add_response_headers -> each",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 200
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/headers.cr",
+          "name": "check_invalid_header_content -> inspect",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 452
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/headers.cr",
+          "name": "[]= -> check_invalid_header_content",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 77
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/headers.cr",
+          "name": "add -> check_invalid_header_content",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 154
+          }
+        }
+      ],
+      "metric": "engine-attributes-to-another-function",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read: each is a real call written in the named function (`each do`, `spawn do`, `new a, b`, `config`, a paren-less `check_invalid_header_content val`); the engine has the name only under another function."
+    },
+    "crystal/call/in-ts-parse-error/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 14,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> setter",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 300
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> exec",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 414
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> raise",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 134
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> to_i",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 148
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> tls",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 444
+          }
+        }
+      ],
+      "metric": "in-ts-parse-error",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "crystal/call/inner-named-method_def/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/kemal_framework/kemal.cr",
+          "name": "run -> server",
+          "readings": {
+            "gitgalaxy": 96,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "inner-named-method_def",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine right: `config.server ||= HTTP::Server.new(..)` in `run` calls the getter `server`; the grammar nests it under an inner def it misparsed."
+    },
+    "crystal/call/keyword-read-as-call/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 11,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> end",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 415
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> def",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 428
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> in",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 402
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> for",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 402
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/common.cr",
+          "name": "serialize_chunked_body -> uninitialized",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 322
+          }
+        }
+      ],
+      "metric": "keyword-read-as-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Tree-sitter wrong, all read: `end`, `def`, `for`, `in`, `begin` out of a `{% for %}` macro misparse, `as` casts and `uninitialized UInt8[2]` are keywords (C2)."
+    },
+    "crystal/call/not-a-call-in-ts:argument_list<implicit_object_call/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/cookie.cr",
+          "name": "parse_set_cookie -> seconds",
+          "readings": {
+            "gitgalaxy": 321,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:argument_list<implicit_object_call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine right: `&.to_i64.seconds` calls `seconds`; tree-sitter-crystal reads it as no call."
+    },
+    "crystal/call/not-a-call-in-ts:array<op_assign/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "before_request -> of",
+          "readings": {
+            "gitgalaxy": 398,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:array<op_assign",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong: `[] of (HTTP::Request ->)` -- `of` is a keyword (C2)."
+    },
+    "crystal/call/not-a-call-in-ts:param<param_list/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/kemal_framework/kemal_exception_handler.cr",
+          "name": "call_exception_with_exception -> handler",
+          "readings": {
+            "gitgalaxy": 56,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/kemal_framework/kemal_exception_handler.cr",
+          "name": "call_exception_with_exception -> context",
+          "readings": {
+            "gitgalaxy": 54,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/kemal_framework/kemal_exception_handler.cr",
+          "name": "call_exception_with_exception -> exception",
+          "readings": {
+            "gitgalaxy": 55,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:param<param_list",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong, all 3 read: parameters of a multi-line `def` list (`handler : Proc(..)`) open their line, so the paren-less command branch reads them as calls (C5)."
+    },
+    "crystal/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
+          "name": "finish -> field?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
+          "name": "finish -> finished?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
+          "name": "finish -> start?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "outside-ts-function",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine right, all 3 read: `case @state` / `in .start?`, `.finished?`, `.field?` in `finish` each call a predicate on the subject; tree-sitter's side does not count them."
+    },
+    "crystal/call/setter-assignment/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 32,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "read_timeout= -> read_timeout",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "write_timeout= -> write_timeout",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "connect_timeout= -> connect_timeout",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "dns_timeout= -> dns_timeout",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/cookie.cr",
+          "name": "expire -> value",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "setter-assignment",
+      "status": "unvalidated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "crystal/call/type-name/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 83,
+      "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "initialize -> IO?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "initialize -> String?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "from_io? -> self?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "new -> IO?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
+          "name": "new -> String?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "type-name",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong, all occurrences read: a type in a signature, annotation or generic instantiation (`: String?`, `: self?`, `Array(String)`, `Hash(Key, V).new`'s type argument list) is recorded as a callee. C1: names in a type are not calls; the call in `Hash(..).new` is `new`."
+    },
     "crystal/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -9033,6 +9597,580 @@
       "still_reproduces": true,
       "symbol_type": "import",
       "verdict": "submodule(parent_unused) child_unused is a real dependency on the parent module's file; the harness reads only use statements. The engine edge is right."
+    },
+    "fsharp/call/application_expression/-+generic/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 17,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/Auth.fs",
+          "name": "authorizeByPolicyName -> GetService",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 110
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindForm -> BindFormAsync",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 377
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindModel -> BindModelAsync",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 473
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindQuery -> BindQueryString",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 426
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindJson -> BindJsonAsync",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 344
+          }
+        }
+      ],
+      "metric": "application_expression/-+generic",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read: a call with type arguments (`ctx.GetService<IAntiforgery>()`, `UseMiddleware<T> handler`) puts `<..>` between the name and `(`."
+    },
+    "fsharp/call/application_expression/-/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 255,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/Auth.fs",
+          "name": "authorizeByPolicyName -> authFailedHandler",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 117
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Auth.fs",
+          "name": "authorizeRequest -> predicate",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 49
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Auth.fs",
+          "name": "authorizeRequest -> authFailedHandler",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 52
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Auth.fs",
+          "name": "evaluateUserPolicy -> policy",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 63
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Auth.fs",
+          "name": "requiresRole -> IsInRole",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 88
+          }
+        }
+      ],
+      "metric": "application_expression/-",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read: F# applies by juxtaposition (`next ctx`, `ctx.SetContentType x`, `sprintf ..`, `Some ctx`); the C-style rule needs `name(`."
+    },
+    "fsharp/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 20,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindForm -> f",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 380
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindModel -> f",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 476
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindQuery -> f",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 429
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "bindJson -> f",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 345
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "MapGiraffeEndpoints -> createTokenizedRequestDelegate",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 419
+          }
+        }
+      ],
+      "metric": "engine-attributes-to-another-function",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read: each is applied inside the named function (`return! f model next ctx`, `ctx.SetContentType x`, `Option.ofObj x`); the engine has the name only under another function."
+    },
+    "fsharp/call/infix_expression/-+generic/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "bindRouteHandler -> Dictionary",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 296
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/FormatExpressions.fs",
+          "name": "tryMatchInput -> cast",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 120
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/FormatExpressions.fs",
+          "name": "tryMatchInput -> skip",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 120
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Middleware.fs",
+          "name": "UseGiraffe -> ignore",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 100
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Routing.fs",
+          "name": "routeBind -> sprintf",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 211
+          }
+        }
+      ],
+      "metric": "infix_expression/-+generic",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read: a piped call with type arguments (`|> Seq.cast<Group>`, `|> Dictionary<..>`)."
+    },
+    "fsharp/call/infix_expression/-/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 33,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "compose -> handler1",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 102
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "compose -> handler2",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 102
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Core.fs",
+          "name": "safeRedirectToExt -> defaultValue",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 299
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Csrf.fs",
+          "name": "validateCsrfTokenExt -> defaultValue",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 62
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> ofSeq",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 73
+          }
+        }
+      ],
+      "metric": "infix_expression/-",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine missed, all occurrences read: the applied side of a pipe (`|> ignore`, `x |> Option.defaultValue d`) is a call with no `(` after the name."
+    },
+    "fsharp/call/inner-named-function_or_value_defn/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> Some",
+          "readings": {
+            "gitgalaxy": 54,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> ofList",
+          "readings": {
+            "gitgalaxy": 54,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> tryFindIndex",
+          "readings": {
+            "gitgalaxy": 47,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> ToString",
+          "readings": {
+            "gitgalaxy": 70,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> Concat",
+          "readings": {
+            "gitgalaxy": 54,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "inner-named-function_or_value_defn",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong under C8, all occurrences read: the calls (`List.tryFindIndex`, `Some`, `Array.ofList`, `c.ToString()`) sit in the inner `let rec convert`, the innermost named unit."
+    },
+    "fsharp/call/not-a-call-in-ts:long_identifier<argument_patterns/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/HttpStatusCodeHandlers.fs",
+          "name": "UNAUTHORIZED -> realm",
+          "readings": {
+            "gitgalaxy": 51,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:long_identifier<argument_patterns",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong: `realm` is a parameter and argument in `unauthorized scheme realm (negotiate x)`."
+    },
+    "fsharp/call/not-a-call-in-ts:long_identifier<long_identifier_or_op/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/Routing.fs",
+          "name": "routef -> Exact",
+          "readings": {
+            "gitgalaxy": 171,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/Routing.fs",
+          "name": "routeCif -> IgnoreCaseExact",
+          "readings": {
+            "gitgalaxy": 197,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:long_identifier<long_identifier_or_op",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong, both read: `MatchOptions.Exact (..)` / `.IgnoreCaseExact (..)` are union-case arguments followed by another argument, not applications."
+    },
+    "fsharp/call/not-a-call-in-ts:long_identifier_or_op<identifier_pattern/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 19,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> c",
+          "readings": {
+            "gitgalaxy": 44,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "MapGiraffeEndpoints -> TemplateEndpoint",
+          "readings": {
+            "gitgalaxy": 418,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "MapGiraffeEndpoints -> SimpleEndpoint",
+          "readings": {
+            "gitgalaxy": 415,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "MapGiraffeEndpoints -> MultiEndpoint",
+          "readings": {
+            "gitgalaxy": 422,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "MapGiraffeEndpoints -> NestedEndpoint",
+          "readings": {
+            "gitgalaxy": 421,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:long_identifier_or_op<identifier_pattern",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong, all occurrences read: union-case and cons patterns (`| SimpleEndpoint(v, t) ->`, `c :: tail`) and plain arguments followed by a parenthesised one (`parseValue genArgType (StringValues raw)`) apply nothing (C3)."
+    },
+    "fsharp/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T20:52:06Z",
+      "investigated_at": "2026-12-02T22:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "fsharp",
+      "last_reconciled_at": "2026-12-02T20:52:06Z",
+      "last_seen_count": 37,
+      "last_seen_examples": [
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> SetStatusCode",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> tryGetParser",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> map",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> route",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fsharp/giraffe_web/EndpointRouting.fs",
+          "name": "convertToRouteTemplate -> Replace",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "outside-ts-function",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Engine wrong, all occurrences read: the unit's span runs past its body into later declarations (`convertToRouteTemplate` into the following module, a one-line interface member into the next `member` header), so their names are charged to it (C8 / C5)."
     },
     "fsharp/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -31091,12 +32229,15 @@
         "fp:ts-parse-error": 3
       },
       "crystal": {
-        "fn:bare-name-call": 103,
-        "fn:engine-attributes-to-another-function": 11,
+        "fn:bare-name-call": 81,
+        "fn:engine-attributes-to-another-function": 8,
+        "fn:in-ts-parse-error": 14,
+        "fn:keyword-read-as-call": 11,
         "fp:nested-named-function": 1,
-        "fp:not-a-call-in-ts": 73,
-        "fp:outside-ts-function": 38,
-        "fp:ts-parse-error": 12
+        "fp:not-a-call-in-ts": 5,
+        "fp:outside-ts-function": 3,
+        "fp:setter-assignment": 32,
+        "fp:type-name": 83
       },
       "csharp": {
         "fn:bare-name-call": 1,
@@ -31122,12 +32263,11 @@
         "fp:outside-ts-function": 2
       },
       "fsharp": {
-        "fn:?": 38,
         "fn:engine-attributes-to-another-function": 20,
-        "fn:no-callee-field": 255,
-        "fn:no-callee-field+generic": 17,
-        "fp:nested-named-function": 4,
-        "fp:not-a-call-in-ts": 23,
+        "fn:no-callee-field": 288,
+        "fn:no-callee-field+generic": 22,
+        "fp:nested-named-function": 5,
+        "fp:not-a-call-in-ts": 22,
         "fp:outside-ts-function": 37
       },
       "go": {

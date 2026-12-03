@@ -5,6 +5,9 @@ a changed, missing or extra file -- is reported, so the build runs."""
 import importlib.util
 from pathlib import Path
 
+import pytest
+import yaml
+
 _SPEC = importlib.util.spec_from_file_location(
     "java_target_matrix", Path(__file__).resolve().parents[1] / "tools" / "java_target_matrix.py"
 )
@@ -67,3 +70,50 @@ def test_build_errors_name_a_gradle_failure_and_never_come_back_empty():
     assert "A.java:3: error: bad" in matrix.build_errors("A.java:3: error: bad")
     assert matrix.build_errors("one\ntwo\n") == "one\ntwo"
     assert matrix.build_errors("") == ""
+
+
+_TASK = "Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin')."
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        # #10056: the first line carries a marker itself, and the cause under it was dropped
+        [_TASK, "> Failed to calculate the value of task ':compileJava' property 'javaCompiler'."],
+        [_TASK, "> Failed to calculate the value of a property.", "   > Cannot find a Java installation."],
+        ["A problem occurred configuring root project 'x'.", "> Plugin 'y' requires a newer Gradle."],
+        [_TASK, "> No matching variant of z was found.", "", "  - Variant 'apiElements' declares a library"],
+        ["Gradle could not start your build.", "Cannot create service of type BuildSessionActionExecutor."],
+    ],
+)
+def test_build_errors_keep_the_whole_what_went_wrong_block(block):
+    output = "\n".join(["FAILURE: Build failed with an exception.", "", "* What went wrong:", *block, "", "* Try:"])
+    got = matrix.build_errors(output + "\n> Run with --stacktrace.\n").splitlines()
+    assert got == ["FAILURE: Build failed with an exception.", "* What went wrong:", *filter(None, block)]
+
+
+def test_build_errors_keep_every_what_went_wrong_block():
+    output = "".join(f"{n}: Task failed.\n* What went wrong:\n{_TASK}\n> cause {n}\n\n* Try:\n> hint\n" for n in (1, 2))
+    got = matrix.build_errors(output)
+    assert "> cause 1" in got and "> cause 2" in got and "hint" not in got
+
+
+def test_the_workflow_builds_only_with_the_pinned_gradle():
+    """#10056: Setup Gradle succeeded without installing the pin, and the runner's own Gradle ran the builds."""
+    path = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "java-compile.yml"
+    job = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]["compile"]
+    steps = job["steps"]
+    names = [s["name"] for s in steps]
+    setup = names.index("Setup Gradle")
+    check = names.index("Check Gradle is the pinned release")
+    builds = [i for i, name in enumerate(names) if name.startswith("Generate and compile")]
+    assert job["env"]["GRADLE_VERSION"]
+    assert steps[setup]["with"]["gradle-version"] == "${{ env.GRADLE_VERSION }}"
+    assert steps[setup]["timeout-minutes"] < job["timeout-minutes"]
+    assert setup < check < min(builds) and len(builds) == 2
+    assert "$GRADLE_VERSION" in steps[check]["run"] and "exit 1" in steps[check]["run"]
+    assert steps[check]["if"] == steps[setup]["if"]
+    for i in builds:
+        # a step with no status function runs only while every step before it succeeded
+        cond = steps[i]["if"]
+        assert "cancelled()" not in cond or "steps.gradle.outcome == 'success'" in cond

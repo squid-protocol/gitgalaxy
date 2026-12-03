@@ -3566,8 +3566,8 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 1.103,
-      "python/airflow/s3.py": 1.226,
-      "python/airflow/scheduler_job_runner.py": 0.807
+      "python/airflow/s3.py": 1.24,
+      "python/airflow/scheduler_job_runner.py": 0.824
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 1.47
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 0.476,
+      "python/django_db_tests/test_iterator.py": 0.588,
       "python/django_db_tests/test_utils.py": 0.085
     },
     "python/fastapi": {
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0.32,
       "python/fastapi/fastapi/requests.py": 0.0,
       "python/fastapi/fastapi/responses.py": 0.0,
-      "python/fastapi/fastapi/routing.py": 1.003,
+      "python/fastapi/fastapi/routing.py": 1.025,
       "python/fastapi/fastapi/sse.py": 0.57,
       "python/fastapi/fastapi/staticfiles.py": 0.0,
       "python/fastapi/fastapi/templating.py": 0.0,
@@ -3861,14 +3861,14 @@
       "python/numpy/genapi.py": 1.266,
       "python/numpy/generate_numpy_api.py": 0.854,
       "python/numpy/generate_ufunc_api.py": 0.831,
-      "python/numpy/generate_umath.py": 0.59,
+      "python/numpy/generate_umath.py": 0.591,
       "python/numpy/generate_umath_doc.py": 0.68,
       "python/numpy/lapack_litemodule.c": 0.283,
       "python/numpy/numpy_api.py": 0.0,
       "python/numpy/symbolic.py": 1.547,
       "python/numpy/testutils.py": 1.358,
       "python/numpy/ufunc_docstrings.py": 0.125,
-      "python/numpy/verify_c_api_version.py": 0.64
+      "python/numpy/verify_c_api_version.py": 0.76
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 0.26

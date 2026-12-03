@@ -2568,7 +2568,7 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
+   "sha": "a1b698a8eaa08859eb4efc123fac900a476079b9",
    "translator": {
     "files": 191,
     "sha256": "c6f306720174ca15b97986006f020070eed210146672851c45449fa1fa87cccd"
@@ -7411,8 +7411,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
-   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha 76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
+   "python tests/tools/cics_census.py survey --baseline --sha a1b698a8eaa08859eb4efc123fac900a476079b9",
+   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha a1b698a8eaa08859eb4efc123fac900a476079b9",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases asynccc-asyncpnt,asynccc-crdtchk,asynccc-csstats2,asynccc-csstatus,asynccc-getaddr,asynccc-getname,asynccc-getpol,asynccc-getspnd,asynccc-seqpnt,asynccc-updcsdb",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -7433,13 +7433,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
+   "sha": "a1b698a8eaa08859eb4efc123fac900a476079b9",
    "translator": {
     "files": 191,
     "sha256": "c6f306720174ca15b97986006f020070eed210146672851c45449fa1fa87cccd"
    }
   },
-  "translator_commit": "76f29d05224b2013b8e3dbcb5d8ba004646fd30e",
+  "translator_commit": "a1b698a8eaa08859eb4efc123fac900a476079b9",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {

@@ -4,14 +4,6 @@
   "entries": [
     {
       "unit": "GET-MEDICATION-INFO",
-      "line": 221,
-      "kind": "EVALUATE",
-      "outcome": "WHEN@222",
-      "family": "U",
-      "reason": "EVALUATE SQLCODE / When 0 after the loop FETCH in GET-MEDICATION-INFO (HCIMDB01.cbl:221-224): the loop is entered only after OPEN-CURSOR's FETCH returned 0 and PERFORMed LOAD-COMMAREA, which leaves CA-NUM-MEDICATIONS equal to ws-counter (line 259). A When 0 here PERFORMs LOAD-COMMAREA again, which ADDs 1 to ws-counter and then MOVEs into CA-MEDICATIONS (ws-counter) (lines 242-244) of a table that OCCURS 0 to 50 DEPENDING ON CA-NUM-MEDICATIONS (HCCMARE2.cpy:30-32): a subscript one past the ODO count. IBM without SSRANGE leaves the result undefined and libcob refuses ('subscript of CA-MEDICATION-ID out of bounds: 2', seen with a second MEDICATION row for patient 3). Register X8; owner ruling 2026-10-29: undefined by IBM."
-    },
-    {
-      "unit": "GET-MEDICATION-INFO",
       "line": 226,
       "kind": "IF",
       "outcome": "false",

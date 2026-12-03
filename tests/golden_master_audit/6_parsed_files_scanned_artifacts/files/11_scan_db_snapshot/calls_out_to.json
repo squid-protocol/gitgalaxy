@@ -209238,7 +209238,8 @@
           "run"
         ],
         "modifyArguments@54": [
-          "syncTest"
+          "syncTest",
+          "asyncTest"
         ],
         "only@128": [
           "apply",
@@ -223839,6 +223840,7 @@
           "getParameterCount",
           "hasEffectiveRestParameter",
           "getMinArgumentCount",
+          "errorReporter",
           "getCanonicalSignature",
           "instantiateSignatureInContextOf",
           "getNonArrayRestType",
@@ -223897,6 +223899,7 @@
           "instantiateType"
         ],
         "compareTypePredicateRelatedTo@22061": [
+          "errorReporter",
           "typePredicateToString",
           "compareTypes"
         ],
@@ -224178,7 +224181,8 @@
         ],
         "createBasicNodeBuilderModuleSpecifierResolutionHost@54260": [
           "getCommonSourceDirectory",
-          "maybeBind"
+          "maybeBind",
+          "readFile"
         ],
         "createCallSignature@44059": [
           "createFunctionTypeNode",
@@ -225225,6 +225229,8 @@
           "isBindingPattern",
           "bindPattern",
           "typeParameterToName",
+          "cleanupParams",
+          "cleanupTypeParams",
           "cleanupContext"
         ],
         "error@2539": [
@@ -229063,7 +229069,9 @@
           "assert",
           "getOuterTypeParameters"
         ],
-        "getPackageJsonInfoCache@54265": [],
+        "getPackageJsonInfoCache@54265": [
+          "getPackageJsonInfoCache"
+        ],
         "getParameterCount@38559": [
           "signatureHasRestParameter",
           "getTypeOfSymbol",
@@ -235694,7 +235702,9 @@
           "isOptionalChain",
           "isMatchingReference"
         ],
-        "outofbandVarianceMarkerHandler@23399": [],
+        "outofbandVarianceMarkerHandler@23399": [
+          "originalHandler"
+        ],
         "outofbandVarianceMarkerHandler@25043": [],
         "padObjectLiteralType@41388": [
           "getPropertyNameFromBindingElement",
@@ -235749,7 +235759,9 @@
           "clear"
         ],
         "popContextualType@32878": [],
-        "popErrorFallbackNode@54431": [],
+        "popErrorFallbackNode@54431": [
+          "popErrorFallbackNode"
+        ],
         "popInferenceContext@32901": [],
         "popTypeResolution@11543": [
           "pop"
@@ -235837,7 +235849,9 @@
           "getContextualType"
         ],
         "pushContextualType@32871": [],
-        "pushErrorFallbackNode@54427": [],
+        "pushErrorFallbackNode@54427": [
+          "pushErrorFallbackNode"
+        ],
         "pushFakeScope@8264": [
           "assert",
           "getNodeLinks",
@@ -237252,6 +237266,7 @@
           "unescapeLeadingUnderscores",
           "getDeclarationOfAliasSymbol",
           "some",
+          "reportNonlocalAugmentation",
           "getTargetOfAliasDeclaration",
           "includePrivateSymbol",
           "createExportSpecifier",
@@ -237633,7 +237648,8 @@
           "split",
           "replace",
           "join",
-          "addSyntheticLeadingComment"
+          "addSyntheticLeadingComment",
+          "cleanup"
         ],
         "signatureToString@1726": [
           "getParseTreeNode",
@@ -238484,6 +238500,7 @@
         "typeToTypeNodeOrCircularityElision@7088": [
           "has",
           "getTypeId",
+          "reportCyclicStructureError",
           "createElidedInformationPlaceholder",
           "visitAndTransformType",
           "typeToTypeNodeHelper"
@@ -238522,6 +238539,7 @@
           "createTypeOperatorNode",
           "createNull",
           "isThisTypeParameter",
+          "reportInaccessibleThisError",
           "createThisTypeNode",
           "isTypeSymbolAccessible",
           "isReservedMemberName",
@@ -238810,13 +238828,15 @@
         ],
         "emitBlockFunctionBody@3516": [
           "generateNames",
+          "onBeforeEmitNode",
           "writeSpace",
           "writePunctuation",
           "increaseIndent",
           "shouldEmitBlockFunctionBodyOnSingleLine",
           "emitBodyWithDetachedComments",
           "decreaseIndent",
-          "writeToken"
+          "writeToken",
+          "onAfterEmitNode"
         ],
         "emitBlockFunctionBodyOnSingleLine@3534": [
           "emitBlockFunctionBodyWorker"
@@ -239014,8 +239034,10 @@
           "every",
           "emitModifierList",
           "emitDecoratorList",
+          "onBeforeEmitNodeArray",
           "isDecorator",
           "emitNodeListItems",
+          "onAfterEmitNodeArray",
           "positionIsSynthesized"
         ],
         "emitDefaultClause@4002": [
@@ -239685,6 +239707,8 @@
           "emitExpressionList"
         ],
         "emitNodeList@4679": [
+          "onBeforeEmitNodeArray",
+          "onAfterEmitNodeArray",
           "writePunctuation",
           "getOpeningBracket",
           "emitTrailingCommentsOfPosition",
@@ -240335,6 +240359,7 @@
         ],
         "getCommonSourceDirectory@636": [
           "getNormalizedAbsolutePath",
+          "checkSourceFilesBelongToPath",
           "getDirectoryPath",
           "normalizeSlashes",
           "computeCommonSourceDirectoryOfFilenames",
@@ -240678,6 +240703,7 @@
         "onEnter@2852": [
           "shouldEmitComments",
           "shouldEmitSourceMaps",
+          "onBeforeEmitNode",
           "emitCommentsBeforeNode",
           "emitSourceMapsBeforeNode",
           "beforeEmitNode"
@@ -240687,7 +240713,8 @@
           "decreaseIndentIf",
           "afterEmitNode",
           "emitSourceMapsAfterNode",
-          "emitCommentsAfterNode"
+          "emitCommentsAfterNode",
+          "onAfterEmitNode"
         ],
         "onLeft@2880": [
           "maybeEmitExpression"
@@ -240739,9 +240766,11 @@
           "emitCommentsAfterNode"
         ],
         "pipelineEmitWithHint@1540": [
+          "onBeforeEmitNode",
           "beforeEmitNode",
           "pipelineEmitWithHintWorker",
-          "afterEmitNode"
+          "afterEmitNode",
+          "onAfterEmitNode"
         ],
         "pipelineEmitWithHintWorker@1556": [
           "getSnippetElement",
@@ -246791,7 +246820,9 @@
           "forEach",
           "cancel"
         ],
-        "cancel@1616": [],
+        "cancel@1616": [
+          "onCancel"
+        ],
         "cancel@1799": [
           "error",
           "CancellationError"
@@ -246802,6 +246833,7 @@
         ],
         "cancel@432": [
           "cancelTimeout",
+          "doReject",
           "CancellationError"
         ],
         "cancel@478": [
@@ -247031,8 +247063,12 @@
           "clear",
           "releaseDrainers"
         ],
-        "doRun@1171": [],
-        "doRun@1265": [],
+        "doRun@1171": [
+          "runner"
+        ],
+        "doRun@1265": [
+          "runner"
+        ],
         "doWork@1386": [
           "now",
           "handler",
@@ -247094,7 +247130,9 @@
           "filter"
         ],
         "finally@77": [],
-        "finish@654": [],
+        "finish@654": [
+          "cancel"
+        ],
         "first@618": [
           "loop"
         ],
@@ -247112,7 +247150,9 @@
           "cancel",
           "doRun"
         ],
-        "fn@418": [],
+        "fn@418": [
+          "doResolve"
+        ],
         "fromArray@1980": [
           "AsyncIterableObject",
           "emitMany"
@@ -247237,7 +247277,8 @@
         ],
         "onDrained@727": [],
         "onInterval@1235": [
-          "clearInterval"
+          "clearInterval",
+          "runner"
         ],
         "onTimeout@1164": [
           "doRun"
@@ -247353,6 +247394,8 @@
         ],
         "raceTimeout@150": [
           "setTimeout",
+          "promiseResolve",
+          "onTimeout",
           "race",
           "clearTimeout"
         ],
@@ -247402,8 +247445,11 @@
           "task",
           "timeout"
         ],
-        "return@2059": [],
+        "return@2059": [
+          "_onReturn"
+        ],
         "return@2512": [
+          "_onReturn",
           "resolve"
         ],
         "run@1615": [
@@ -250378,7 +250424,8 @@
         ],
         "onResponse@750": [
           "fire",
-          "get"
+          "get",
+          "handler"
         ],
         "onWillAddFirstListener@662": [
           "doRequest",

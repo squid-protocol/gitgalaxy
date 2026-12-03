@@ -314,6 +314,25 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
     r"\s*\("
 )
 
+# #3641 (CALL-TS-006): TypeScript is CALLS_OUT_C_STYLE_GENERIC plus the two postfix operators a call may carry,
+# `run!()` (non-null assertion) and `run?.()`, in that order (`run!?.<T>()`). The `!` touches the name. A keyword
+# before `!(` is a negation (`return!(x)`), never a callee; after a dot the same word is a property (`m.delete!(k)`).
+_TS_NEGATION_PREFIXES = "await|case|delete|do|else|in|instanceof|new|of|return|throw|typeof|void|yield"
+CALLS_OUT_TYPESCRIPT = re.compile(
+    rf"\b(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}][{ID_CONTINUE}]*)"
+    r"!?(?:\s*\?\.)?"  # no `\s*` after `?.`: the final one reads it, two in a row are quadratic
+    + r"(?:<(?:"
+    + _GENERIC_ARG_CHAR
+    + r"|<"
+    + _GENERIC_ARG_CHAR
+    + r"{0,200}>|"
+    + _GENERIC_FNPTR
+    + r"|"
+    + _GENERIC_OPERAND
+    + r"){0,200}>[ \t]*)?"
+    r"\s*\("
+)
+
 # #6266: Kotlin's form of the #4124 pattern. A call may omit its parentheses when its last argument is a lambda
 # (`ev.withKey { sc -> .. }`, `pool.submit { .. }`): the name follows a receiver dot and the `{` follows the name.
 # Only the dotted form is read (a bare `name {` is `else {`, `class C {`, `init {`), and not the stdlib
@@ -606,6 +625,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_C_STYLE_NO_ANNOTATION,
     CALLS_OUT_C_STYLE_GENERIC,
     CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,
+    CALLS_OUT_TYPESCRIPT,
     CALLS_OUT_DART,
     CALLS_OUT_KOTLIN,
     CALLS_OUT_SWIFT,

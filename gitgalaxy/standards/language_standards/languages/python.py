@@ -632,8 +632,27 @@ DEFINITION: dict[str, Any] = {
         ),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"(?<!def )\b(on_event|add_listener|subscribe)\b"
-        ),  # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers
+            # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers.
+            r"(?<!def )\b(?:on_event|add_listener|subscribe)\b"
+            # #9605: handler-binding calls and decorators. Emitter: `@x.on(..)`, or `x.on(event, handler)` (an event is a
+            # string or a name; `led.on()` and a join's `.on(a == b)` bind nothing). Decorator arms use `(?<!\S)@`, not a
+            # line anchor: CodeQL read `^` there as unmatchable.
+            r"|(?<!\S)@[\w.]{1,200}\.(?:on|once)[ \t]*\("
+            r"|\.(?:on|once)[ \t]*\(\s{0,100}(?:[rRbBuUfF]{0,2}(?:\"[^\"\n]{0,200}\"|'[^'\n]{0,200}')|[A-Za-z_][\w.]{0,200})"
+            r"\s{0,100},(?=\s{0,100}[^\s)])"
+            # Tk: `bind("<seq>", handler)` (not `sock.bind((host, port))`), and the Tk-only bind names with 2+ arguments
+            r"|\.bind[ \t]*\(\s{0,100}[rRuUfF]{0,2}(?:\"[^\"\n]{0,200}\"|'[^'\n]{0,200}')\s{0,100},(?=\s{0,100}[^\s)])"
+            r"|\.(?:bind_all|bind_class|tag_bind)[ \t]*\((?=[^()\n]{0,200},)"
+            # stdlib signals (installing SIG_IGN / SIG_DFL receives nothing); asyncio, Starlette, futures
+            r"|\bsignal\.signal[ \t]*\((?![^()\n]{0,200}\bSIG_(?:IGN|DFL)\b)"
+            r"|\.(?:add_signal_handler|add_event_handler|add_done_callback)[ \t]*\("
+            # SQLAlchemy event API
+            r"|\bevent\.(?:listen|listens_for)[ \t]*\("
+            # Django: `@receiver(..)`, and `.connect(` on the built-in signals
+            r"|(?<!\S)@(?:[\w.]{1,200}\.)?receiver[ \t]*\("
+            r"|\b(?:(?:pre|post)_(?:init|save|delete|migrate)|m2m_changed|class_prepared|request_started|request_finished"
+            r"|got_request_exception|setting_changed|template_rendered|connection_created)\.connect[ \t]*\(",
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
@@ -695,7 +714,18 @@ DEFINITION: dict[str, Any] = {
         # `(?<!\bre)` keeps `re.search(` a single site, not module + method.
         "regex_execution": re.compile(
             r"\bre\.(?:compile|search|match|fullmatch|sub|subn|findall|finditer|split)\b"
-            r"|(?<!\bre)\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            # #9591: the method form counts only on a receiver that reads as a compiled pattern,
+            # optionally indexed (PAT, typespattern[0]), or on `re.compile(...)` itself. The long
+            # tokens (patt/pattern, regex/regexp) may be glued anywhere in the name (namepattern,
+            # typespattern4implicit); the short ones (re, rx, rgx, pat) need a `_` or camelCase
+            # boundary, so `store.match(x)` / `self.index.search(k)` do not count.
+            r"|(?i:\b(?:[a-z0-9_]{0,60}?(?:patt|regexp?)[a-z0-9_]{0,60}"
+            r"|_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]+)?))"
+            r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat)s?"
+            r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
+            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
         ),
         # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
         # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);

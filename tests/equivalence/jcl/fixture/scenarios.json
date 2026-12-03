@@ -70,14 +70,16 @@
     {"id": "A4", "text": "EVEN / ONLY Table 2 (Effect of EVEN and ONLY on Step Execution): the cell alignment was lost in extraction. The rows here follow IBM's prose (EVEN does not test abended steps; ONLY runs only after an abend; EVEN / ONLY first, then the tests). Re-read the live table before pinning its rows."}
   ],
   "refused": [
-    {"construct": "JOB statement COND", "reason": "IBM text found only says a step bypassed because of a JOB COND bypasses all following steps; its timing against EXEC COND and whether it overrides were not found"},
-    {"construct": "COND on a step inside an IF THEN / ELSE clause", "reason": "nothing found in IBM's pages"},
-    {"construct": "the job's final completion code", "reason": "not in the pages read; a JES matter, never compared"},
-    {"construct": "RESTART=, RD=, SYSCHK, checkpoint", "reason": "not fetched; no burned estate uses CHKPT"},
-    {"construct": "AND and OR mixed in one IF without parentheses", "reason": "IBM gives AND and OR one priority and no rule for mixing them"},
-    {"construct": "duplicate stepnames in one job", "reason": "IBM: results might be unpredictable"},
-    {"construct": "IF nested deeper than 15 levels", "reason": "IBM's maximum"},
-    {"construct": "more than 8 COND tests (7 with EVEN or ONLY), a null positional subparameter", "reason": "invalid JCL per IBM"},
-    {"construct": "operator or TSO cancel (122, 222), job time expiry, an abend while scheduling (JCL error, allocation)", "reason": "the remaining steps do not run whatever COND, EVEN, ONLY or IF say (IBM); no scenario can state a step answer worth comparing"}
+    {"construct": "AND and OR mixed in one IF without parentheses", "reason": "IBM gives AND and OR one priority and no rule for mixing them", "by": "jcl_flow.evaluate_if"},
+    {"construct": "more than 8 COND tests (7 with EVEN or ONLY), a null positional subparameter", "reason": "invalid JCL per IBM", "by": "jcl_flow.parse_cond"}
+  ],
+  "not_refused": [
+    {"construct": "JOB statement COND", "today": "jcl_flow does not read it: the JOB row carries it and every step is decided without it. The forged batch job applies it as one more bypass test on each step.", "why_no_answer": "IBM text found only says a step bypassed because of a JOB COND bypasses all following steps; its timing against EXEC COND and whether it overrides were not found"},
+    {"construct": "COND on a step inside an IF THEN / ELSE clause", "today": "evaluated, by jcl_flow and by the forged job: the IF first, then the step's COND", "why_no_answer": "nothing found in IBM's pages"},
+    {"construct": "the job's final completion code", "today": "not computed, never compared", "why_no_answer": "not in the pages read; a JES matter"},
+    {"construct": "RESTART=, RD=, SYSCHK, checkpoint", "today": "jcl_flow runs from the first step. jcl_restart resolves a resubmitted JOB RESTART= (and refuses by name what it cannot place); automatic restart and checkpoint program state are not modelled; the forged job does not read RESTART=.", "why_no_answer": "this fixture has no restart scenario; tests/equivalence/jcl/restart holds them"},
+    {"construct": "duplicate stepnames in one job", "today": "accepted: both steps are decided, and the result keeps one entry under the shared name", "why_no_answer": "IBM: results might be unpredictable"},
+    {"construct": "IF nested deeper than 15 levels", "today": "accepted by jcl_flow", "why_no_answer": "over IBM's maximum"},
+    {"construct": "operator or TSO cancel (122, 222), job time expiry, an abend while scheduling (JCL error, allocation)", "today": "a given S122 / S222 is treated as an ordinary abend, so EVEN, ONLY and an IF naming ABEND still start steps", "why_no_answer": "IBM: the remaining steps do not run whatever COND, EVEN, ONLY or IF say; no scenario states a step answer"}
   ]
 }

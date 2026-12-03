@@ -130,6 +130,23 @@ def test_a_backslash_newline_inside_a_string_keeps_its_line():
     assert expose('x = "a \\\n#{f()}"\ny\n', "ruby") == 'x = ""\n+(f())\ny\n'
 
 
+def test_the_kotlin_reference_oracle_reads_a_call_in_a_hole(tmp_path, monkeypatch):
+    """The doom-rosetta reference must see what the engine now sees, or a real edge scores as ``comment/string``."""
+    pytest.importorskip("tree_sitter_language_pack")
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools" / "doom_speedrun"))
+    import ts_callgraph_oracle as oracle
+
+    if not oracle.available("kotlin"):
+        pytest.skip("no kotlin grammar in this language pack")
+    code = 'fun report(sky: Sky) {\n    print(\n        """\n  sky: ${sky.load()} // paint()\n  """.trimIndent()\n    )\n}\n'
+    (tmp_path / "a.kt").write_text(code, encoding="utf-8")
+    rows = [("a.kt", "kotlin", "report", 1, ["load", "paint"]), ("a.kt", "kotlin", "load", 1, []),
+            ("a.kt", "kotlin", "paint", 1, [])]  # fmt: skip
+    result = oracle.body_oracle(tmp_path, rows[:1] + [("b.kt", *row[1:]) for row in rows[1:]])
+    assert result["agree"] == 1
+    assert result["engine_only_by_kind"] == {"comment/string": 1}  # `paint()` is text, not a hole
+
+
 def test_deep_nesting_is_bounded():
     assert expose('"${' * 5000, "kotlin") == '"${' * 5000
 

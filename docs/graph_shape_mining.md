@@ -412,14 +412,14 @@ tags.scm call references with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb32b0fe04628e` (551 files).
 
-315 shapes, 297 uncovered; 13602 of 95767 occurrences (14.2%) have a catalog entry.
+315 shapes, 295 uncovered; 14046 of 95767 occurrences (14.7%) have a catalog entry.
 
 | count | tags.scm | shape | family | catalog |
 |---:|---:|---|---|---|
 | 20827 | 20827 | `call:name+name-argument` | bare-name-call | **UNCOVERED** |
 | 11399 | 11399 | `call:attribute+in-callback` | receiver-qualified-call | **UNCOVERED** |
 | 9224 | 9224 | `call:chained+in-callback` | chained-call | **UNCOVERED** |
-| 6372 | 6372 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008 |
+| 6372 | 6372 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021 |
 | 6328 | 6328 | `call:attribute+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 5598 | 5598 | `call:name+in-callback+name-argument` | bare-name-call | **UNCOVERED** |
 | 5128 | 5128 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012 |
@@ -443,7 +443,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 475 | 475 | `call:name+multiline+name-argument` | bare-name-call | **UNCOVERED** |
 | 472 | 472 | `new:name+in-callback` | constructor-call | **UNCOVERED** |
 | 454 | 454 | `call:dotted-attribute+in-callback` | receiver-qualified-call | **UNCOVERED** |
-| 407 | 407 | `call:this` | self-receiver-call | **UNCOVERED** |
+| 407 | 407 | `call:this` | self-receiver-call | CALL-TS-022 |
 | 394 | 0 | `import:static+named+package` | bare-name | IMP-TS-019 |
 | 360 | 360 | `call:dotted-attribute+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 339 | 339 | `new:name+name-argument` | constructor-call | **UNCOVERED** |
@@ -499,7 +499,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 39 | 39 | `new:name+await+in-callback` | constructor-call | **UNCOVERED** |
 | 38 | 38 | `call:name+await+in-callback+name-argument` | bare-name-call | **UNCOVERED** |
 | 37 | 37 | `call:chained+in-template` | template-call | **UNCOVERED** |
-| 37 | 37 | `call:name+type-args` | bare-name-call | **UNCOVERED** |
+| 37 | 37 | `call:name+type-args` | bare-name-call | CALL-TS-024 |
 | 35 | 35 | `call:dotted-attribute+in-callback+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 34 | `call:attribute+await+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 34 | `call:name+await` | bare-name-call | **UNCOVERED** |
@@ -523,7 +523,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 24 | 24 | `call:dotted-attribute+multiline+name-argument` | self-receiver-call | **UNCOVERED** |
 | 24 | 0 | `call:other+in-callback` | bare-name-call | **UNCOVERED** |
 | 22 | 22 | `new:name+in-callback+multiline` | constructor-call | **UNCOVERED** |
-| 20 | 0 | `call:other` | bare-name-call | CALL-TS-006 |
+| 20 | 0 | `call:other` | bare-name-call | CALL-TS-006, CALL-TS-023, CALL-TS-026 |
 | 20 | 20 | `new:name+multiline+name-argument` | constructor-call | **UNCOVERED** |
 | 19 | 19 | `call:dotted-attribute+await+name-argument` | self-receiver-call | **UNCOVERED** |
 | 18 | 18 | `call:attribute+name-argument+type-args` | receiver-qualified-call | **UNCOVERED** |

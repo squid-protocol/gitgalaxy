@@ -95,7 +95,7 @@ zod (269 edges) split into:
 | `resolved_outside`, `ns.f()` with an alias ≠ file stem | namespace-import alias not mapped | import graph / resolver | #3788 (fixed) |
 | `resolved_outside`, `pkg.f()` for the repo's own package name | self-import by package name unresolved | import graph (`package.json` exports, workspaces) | #3789 (fixed) |
 | `explain_call` WARNING: `class` fresh vs `file` rehydrated | delta scans lose class inheritance | `state_rehydrator.py` | #3786 (fixed) |
-| `not_extracted/in_string` | calls inside a string-interpolation hole are blanked with the string | detector `_call_scan_shield`: `template_holes` (js/ts, python, ruby, crystal, swift, kotlin, scala, dart, groovy) and `csharp_interpolation`; elixir `#{}`, php `{$x->m()}` and ruby/crystal heredoc / `%Q` / backtick / regex holes are still blanked | #8161, #6266, #3641 |
+| `not_extracted/in_string` | calls inside template-literal interpolation are blanked with the string | prism / detector calls_out | none yet |
 | `not_extracted/after_nested_def` | the caller's span ends where a nested function starts | detector span / loc | none yet |
 | `not_extracted/same_name` | a call to a different function of the caller's own name, dropped like recursion | detector calls_out | none yet |
 | `ambiguous/receiver` | `x.m()` with an untyped receiver | receiver typing (Python has `typed`, #3693) | per language |

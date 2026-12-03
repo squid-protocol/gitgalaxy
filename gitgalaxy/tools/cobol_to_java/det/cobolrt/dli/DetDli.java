@@ -288,6 +288,9 @@ public final class DetDli {
             Pcb p = new Pcb();
             p.procopt = w[2].length() > 4 ? w[2].substring(0, 4) : w[2];
             if (gsam) { // GSAM <dbd> <procopt> <record length> (tests/tools/equivalence_ims.py)
+                if (!p.procopt.equals("LS")) { // a read puts an RSA in the mask's key feedback area: not modelled
+                    throw refuse("a GSAM PCB with PROCOPT " + p.procopt + " (only LS, load mode)");
+                }
                 for (Pcb o : PCBS) {
                     if (o.gsam && o.dbname.equals(w[1])) {
                         throw refuse("two GSAM PCBs on one database");

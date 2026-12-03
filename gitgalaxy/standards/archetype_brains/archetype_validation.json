@@ -627,7 +627,7 @@
     "engine_commit": "2c308077",
     "measured_at": "2026-12-03"
   },
-  "retrain_issue": 8012,
+  "retrain_issue": 4111,
   "schema": 1,
   "thresholds": {
     "degraded": 0.95,

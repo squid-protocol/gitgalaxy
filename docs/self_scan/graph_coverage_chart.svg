@@ -194,15 +194,15 @@
 <text class="n" x="324" y="257">n=227 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
-<g><title>crystal callee names: precision 87.8% of 1,013, recall 88.6% of 1,003 (raw 87.8% / 88.6%; 19 shapes without a verdict)</title>
+<g><title>crystal callee names: precision 88.3% of 1,013, recall 89.6% of 1,003 (raw 87.8% / 88.6%; 2 shapes without a verdict)</title>
 <text class="pr" x="426" y="256.5">Precision</text>
 <rect class="track" x="472" y="249" width="110" height="8" rx="2"/>
-<rect x="472" y="249" width="96.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="257">87.8%*</text>
+<rect x="472" y="249" width="97.1" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="257">88.3%*</text>
 <text class="pr" x="426" y="268.5">Recall</text>
 <rect class="track" x="472" y="261" width="110" height="8" rx="2"/>
-<rect x="472" y="261" width="97.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="269">88.6%*</text>
+<rect x="472" y="261" width="98.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="269">89.6%*</text>
 <text class="n" x="630" y="257">n=1,003 calls</text>
 <text class="n" x="630" y="269">functions 393</text>
 </g>
@@ -470,15 +470,15 @@
 <text class="n" x="324" y="529">n=5 imports</text>
 <text class="n" x="324" y="541">repos 2 · files 82</text>
 </g>
-<g><title>fsharp callee names: precision 78.9% of 304, recall 42.1% of 570 (raw 78.9% / 42.1%; 9 shapes without a verdict)</title>
+<g><title>fsharp callee names: precision 78.9% of 304, recall 42.1% of 570</title>
 <text class="pr" x="426" y="528.5">Precision</text>
 <rect class="track" x="472" y="521" width="110" height="8" rx="2"/>
 <rect x="472" y="521" width="86.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="529">78.9%*</text>
+<text class="val" x="587" y="529">78.9%</text>
 <text class="pr" x="426" y="540.5">Recall</text>
 <rect class="track" x="472" y="533" width="110" height="8" rx="2"/>
 <rect x="472" y="533" width="46.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="541">42.1%*</text>
+<text class="val" x="587" y="541">42.1%</text>
 <text class="n" x="630" y="529">n=570 calls</text>
 <text class="n" x="630" y="541">functions 197</text>
 </g>

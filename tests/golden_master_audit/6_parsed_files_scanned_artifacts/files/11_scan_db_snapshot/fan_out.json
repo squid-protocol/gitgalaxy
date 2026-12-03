@@ -20761,7 +20761,7 @@
       "crystal/crystal_stdlib_http/client.cr": {
         "around_exec@934": 0,
         "around_exec@953": 0,
-        "basic_auth@262": 1,
+        "basic_auth@262": 0,
         "before_request@397": 0,
         "check_host_only@161": 1,
         "close@820": 0,
@@ -20838,7 +20838,7 @@
         "keep_alive?@355": 1,
         "parse_header@164": 0,
         "parse_header@169": 3,
-        "parse_headers_and_body@29": 7,
+        "parse_headers_and_body@29": 9,
         "parse_time@387": 1,
         "quote_string@448": 1,
         "quote_string@473": 1,
@@ -20893,9 +20893,9 @@
         "initialize@38": 4,
         "inspect@114": 0,
         "name=@64": 2,
-        "parse_cookies@297": 0,
+        "parse_cookies@297": 1,
         "parse_cookies@310": 0,
-        "parse_set_cookie@316": 1,
+        "parse_set_cookie@316": 2,
         "parse_time@344": 1,
         "secure=@58": 0,
         "secure@54": 0,
@@ -20914,12 +20914,12 @@
       },
       "crystal/crystal_stdlib_http/cookies.cr": {
         "<<@140": 0,
-        "[]=@80": 0,
+        "[]=@80": 1,
         "[]=@94": 0,
         "[]?@121": 0,
         "[]@107": 0,
         "add_request_headers@181": 2,
-        "add_response_headers@198": 3,
+        "add_response_headers@198": 2,
         "clear@145": 0,
         "delete@152": 0,
         "each@157": 0,
@@ -20940,8 +20940,8 @@
         "to_s@223": 2
       },
       "crystal/crystal_stdlib_http/formdata.cr": {
-        "build@189": 0,
-        "build@215": 0,
+        "build@189": 1,
+        "build@215": 1,
         "parse@118": 0,
         "parse@95": 0,
         "parse_content_disposition@133": 2
@@ -21061,7 +21061,7 @@
         "version=@82": 1
       },
       "crystal/crystal_stdlib_http/server.cr": {
-        "addresses@420": 1,
+        "addresses@420": 0,
         "bind@380": 0,
         "bind@385": 4,
         "bind@406": 0,
@@ -21099,7 +21099,7 @@
         "call_next@28": 0
       },
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": {
-        "call@13": 0,
+        "call@13": 1,
         "check_output@45": 0,
         "close@41": 0,
         "flush@37": 0,
@@ -21114,7 +21114,7 @@
         "run@16": 0,
         "run@21": 0,
         "run@26": 0,
-        "run@39": 2,
+        "run@39": 3,
         "setup_404@121": 2,
         "setup_trap_signal@129": 2,
         "stop@94": 0,
@@ -21223,7 +21223,7 @@
         "tempfile@57": 1
       },
       "crystal/kemal_framework/kemal_filter_handler.cr": {
-        "_add_route_filter@137": 0,
+        "_add_route_filter@137": 1,
         "_add_route_filter@142": 2,
         "after@181": 1,
         "before@174": 1,
@@ -48137,7 +48137,7 @@
         "method_added@128": 1,
         "method_for_action@284": 1,
         "performed?@185": 0,
-        "process@146": 2,
+        "process@146": 3,
         "process_action@223": 0,
         "supports_path?@192": 0
       },
@@ -48211,7 +48211,7 @@
       },
       "ruby/rails/inbound_emails_controller.rb": {
         "authenticate@60": 1,
-        "authenticated?@64": 0,
+        "authenticated?@64": 1,
         "authenticated?@91": 2,
         "create@49": 0,
         "expected_signature@105": 0,
@@ -48225,7 +48225,7 @@
         "action@315": 3,
         "action_encoding_template@140": 0,
         "build@31": 1,
-        "build_middleware@44": 0,
+        "build_middleware@44": 1,
         "controller_name@130": 0,
         "controller_name@156": 1,
         "dispatch@249": 3,
@@ -51968,7 +51968,7 @@
         "clone_repo@1561": 1,
         "clone_repo@1623": 1,
         "clone_repo@290": 0,
-        "clone_repo@962": 2,
+        "clone_repo@962": 1,
         "combined_mirrors@773": 0,
         "command!@181": 0,
         "command_output_options@191": 1,

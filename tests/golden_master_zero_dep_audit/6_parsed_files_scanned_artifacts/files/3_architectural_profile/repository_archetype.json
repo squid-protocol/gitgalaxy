@@ -1281,7 +1281,7 @@
       "crystal/kemal_framework/kemal_base_log_handler.cr": "file_cluster_2",
       "crystal/kemal_framework/kemal_cli.cr": "file_cluster_10",
       "crystal/kemal_framework/kemal_config.cr": "file_cluster_11",
-      "crystal/kemal_framework/kemal_dsl.cr": "file_cluster_10",
+      "crystal/kemal_framework/kemal_dsl.cr": "file_cluster_15",
       "crystal/kemal_framework/kemal_event_stream.cr": "file_cluster_10",
       "crystal/kemal_framework/kemal_exception_handler.cr": "file_cluster_16",
       "crystal/kemal_framework/kemal_ext_context.cr": "file_cluster_11",

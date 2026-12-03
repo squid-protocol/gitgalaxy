@@ -37,10 +37,32 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
   plus composer:2, mounting `/tmp` and the scip-php cache (#9909).
 - **`import_graph_accuracy.py --ledger` rewrites every language's entries.** For a new language merge only its own
   results: `graph_ledger.merge(iga.measure(iga.CORPUS, (lang,), 1, 0, graph_ledger.LEDGER_EXAMPLES), "import")` (#9905).
+  The CLI refuses a language list with `--ledger` or `--regenerate`; `--ci` accepts one (#9957).
 - **A committed baseline's `families` block can be stale while the gate passes.** Before blaming your diff for a family
   change, measure `origin/main` in a detached scratch worktree (set `IMPORT_GRAPH_CORPUS_PATH`) (#9907).
 - **To attribute drift in a call-resolution row,** run today's `tests/tools` against `git archive <sha> gitgalaxy`
   unpacked in a scratch tree; the cached reference is reused (#9909).
+- **A file the scan excludes can push an import-truth extractor to the wrong fallback target.** Check the disk before
+  taking a second candidate (#9914).
+- **A truth fix that moves instances between shape families trips the per-family baseline.** Regenerate the whole
+  baseline and check that only the expected rows moved (#9914).
+- **`callgraph_check.py --regenerate` writes nothing when any step fails,** including a miss family that grew only
+  because the reference grew. Run `call_graph_resolution.py <lang> --regenerate` and say why in the PR (#9961).
+- **Python's gate needs `pyan3==2.9.0`, which the selfscan venv lacks:** `pip install --target <scratch> pyan3==2.9.0`
+  and add it to `PYTHONPATH`. A control worktree also needs the sibling import-graph corpus path (#10028).
+- **Self-scan DB call links are in `fcall_data`,** where `src_func_name` is kept only for a synthetic top-level slice
+  (`src_func_id` NULL). Get the caller by joining `function_data.id` to `src_func_id` (#9954).
+- **A graph-comparison example's line is where the callee name first appears in the function,** not the line the engine
+  matched: find the matched position before judging (#9983).
+- **A cause label in `call_graph_accuracy.py` tests call nodes with `_is_call_node`,** as `ts_functions` does, not bare
+  `CALL_NODE_TYPES`: otherwise language-specific call nodes are labelled `?` (#9983).
+- **tree-sitter-tcl is not a reliable truth reader:** `package require X;  # comment` or any parse error silently drops
+  commands (#9957).
+- **`tags.scm`:** the JavaScript query captures a member call's `arguments` child (a `template_string` for a tagged
+  template), so step up by the parent's `arguments` field, not by node type. The pack's TypeScript query only adds to the
+  JavaScript one: concatenate both, as `graph_shape_miner.TAGS_QUERIES` does (#9991).
+- **C++: do not map every parameter alias to its target class** (`wstring_view` / `format_string` lose meaning); map
+  only where an argument is exactly the target (#9978).
 
 ## 2. Pick one bucket
 

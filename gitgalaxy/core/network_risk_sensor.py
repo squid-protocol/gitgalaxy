@@ -1675,6 +1675,16 @@ class NetworkRiskSensor:
                     src_lang=src_lang,
                     file_facts=file_facts,
                 )
+                # #3641: `from . import name` falls back to the package's __init__.py when `name` is no module
+                # there; `name` is then an object of the package, and `name.f()` is not the package's function.
+                if (
+                    src_lang == "python"
+                    and aliased
+                    and spec.startswith(".")
+                    and posixpath.basename(aliased) == "__init__.py"
+                    and posixpath.basename(posixpath.dirname(aliased)) != spec.rsplit(".", 1)[-1]
+                ):
+                    continue
                 if aliased and aliased != curr_path:
                     if alias.startswith(STAR_EXPORT_PREFIX):
                         self.star_exports.setdefault(curr_path, set()).add(aliased)

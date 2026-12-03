@@ -645,8 +645,56 @@ def _go_namespace_imports(code: str) -> dict[str, str]:
 _STAR_EXPORT = re.compile(r"""\bexport\s+(?:type\s+)?\*\s*from\s*(['"])([^'"\n]{1,300})\1""")
 
 
+# #3641 (CALL-PY-004): a Python import can bind a local name to a MODULE the call site's qualifier does not spell --
+# `import a.b.m as h`, `from pkg import m [as h]`, `from . import m` -- so `h.f()` needs name -> module specifier.
+# `from a import x` is read as the specifier `a.x`: it reaches a file only when `x` is a submodule.
+_PY_STRING_OR_COMMENT = re.compile(
+    r'''"""[^"\\]*(?:(?:\\.|"(?!""))[^"\\]*)*(?:"""|\Z)'''
+    r"""|'''[^'\\]*(?:(?:\\.|'(?!''))[^'\\]*)*(?:'''|\Z)"""
+    r"""|"[^"\\\n]*(?:\\.[^"\\\n]*)*"?"""
+    r"""|'[^'\\\n]*(?:\\.[^'\\\n]*)*'?"""
+    r"|#[^\n]*",
+    re.DOTALL,
+)
+_PY_IMPORT_STMT = re.compile(
+    r"(?m)(?:^|;)[ \t]*(?:from[ \t]+(\.{0,20}(?:[A-Za-z_][\w.]{0,300})?)[ \t]*\bimport\b[ \t]*"
+    r"(?:\(([^()]{0,5000})\)|([^\n;()]{1,1000}))"
+    r"|import[ \t]+([^\n;()]{1,1000}))"
+)
+_PY_IMPORT_ITEM = re.compile(r"([A-Za-z_][\w.]{0,300})(?:\s+as\s+([A-Za-z_]\w{0,300}))?")
+
+
+def _python_namespace_imports(code: str) -> dict[str, str]:
+    """`{local name: module specifier}` for a Python file's imports (relative ones keep their dots). Strings and
+    comments are blanked first; a name bound to two specifiers is dropped; a plain `import m` is not listed (the
+    resolver already matches it by the file's name) but still counts as a binding of `m`."""
+    code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
+    bound: dict[str, set[str]] = {}
+    plain: set[str] = set()
+    for stmt in _PY_IMPORT_STMT.finditer(code):
+        module = stmt.group(1)
+        items = stmt.group(4) if module is None else stmt.group(2) or stmt.group(3)
+        for item in items.split(","):
+            m = _PY_IMPORT_ITEM.fullmatch(item.strip())
+            if not m:
+                continue
+            name, alias = m.group(1), m.group(2)
+            if module is None:
+                if alias:
+                    bound.setdefault(alias, set()).add(name)
+                else:
+                    top = name.split(".")[0]
+                    bound.setdefault(top, set()).add(top)
+                    plain.add(top)
+            elif module and "." not in name:
+                spec = module + name if module.endswith(".") else f"{module}.{name}"
+                bound.setdefault(alias or name, set()).add(spec)
+    return {n: next(iter(specs)) for n, specs in bound.items() if len(specs) == 1 and not (n in plain and n in specs)}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
-    """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names).
+    """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
+    a Python file's imported names).
 
     An alias bound twice to different modules is dropped (the call site cannot say which one
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
@@ -654,6 +702,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
+    if lang_id == "python":
+        return _python_namespace_imports(code) if "import" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or ("as" not in code and "require" not in code and "export" not in code):
         return {}
     found: dict[str, str] = {}

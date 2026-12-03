@@ -353,10 +353,8 @@ id = "CALL-PY-004"
 kind = "call"
 title = "module alias .function()"
 shape = "call:attribute"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.py:main -> helpers.py:fetch_rows"]
-observed = []
 [case.files]
 "app.py" = "import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
 "helpers.py" = "def fetch_rows():\n    return []\n"
@@ -762,3 +760,152 @@ expect = ["app.py:<module> -> helpers.py:tag", "app.py:main -> helpers.py:tag [d
 [case.files]
 "app.py" = "from helpers import tag\n\n\n@tag(\"a\")\ndef main():\n    return 1\n"
 "helpers.py" = "def tag(name):\n    def wrap(func):\n        return func\n\n    return wrap\n"
+
+[[case]]
+id = "CALL-PY-037"
+kind = "call"
+title = "dotted module alias .function()"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/sub/helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import pkg.sub.helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/sub/__init__.py" = ""
+"pkg/sub/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-038"
+kind = "call"
+title = "from pkg import module as alias, then alias.function()"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "from pkg import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-039"
+kind = "call"
+title = "from pkg import module, then module.function()"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "from pkg import helpers\n\n\ndef main():\n    return helpers.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-040"
+kind = "call"
+title = "from . import module, then module.function()"
+shape = "call:attribute"
+status = "supported"
+expect = ["pkg/app.py:main -> pkg/helpers.py:fetch_rows"]
+[case.files]
+"pkg/app.py" = "from . import helpers\n\n\ndef main():\n    return helpers.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-041"
+kind = "call"
+title = "from . import module as alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["pkg/app.py:main -> pkg/helpers.py:fetch_rows"]
+[case.files]
+"pkg/app.py" = "from . import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-042"
+kind = "call"
+title = "from ..sub import module as alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["pkg/web/app.py:main -> pkg/sub/helpers.py:fetch_rows"]
+[case.files]
+"pkg/web/__init__.py" = ""
+"pkg/web/app.py" = "from ..sub import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/sub/__init__.py" = ""
+"pkg/sub/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-043"
+kind = "call"
+title = "parenthesized from-import of module aliases"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/alpha.py:load", "app.py:main -> pkg/beta.py:save"]
+[case.files]
+"app.py" = "from pkg import (\n    alpha as a,  # first\n    beta as b,\n)\n\n\ndef main():\n    a.load()\n    return b.save()\n"
+"pkg/__init__.py" = ""
+"pkg/alpha.py" = "def load():\n    return 1\n"
+"pkg/beta.py" = "def save():\n    return 2\n"
+
+[[case]]
+id = "CALL-PY-044"
+kind = "call"
+title = "backslash-continued from-import of module aliases"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/alpha.py:load", "app.py:main -> pkg/beta.py:save"]
+[case.files]
+"app.py" = "from pkg import alpha as a, \\\n    beta as b\n\n\ndef main():\n    a.load()\n    return b.save()\n"
+"pkg/__init__.py" = ""
+"pkg/alpha.py" = "def load():\n    return 1\n"
+"pkg/beta.py" = "def save():\n    return 2\n"
+
+[[case]]
+id = "CALL-PY-045"
+kind = "call"
+title = "comma-separated module aliases"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/alpha.py:load", "app.py:main -> pkg/beta.py:save"]
+[case.files]
+"app.py" = "import pkg.alpha as a, pkg.beta as b\n\n\ndef main():\n    a.load()\n    return b.save()\n"
+"pkg/__init__.py" = ""
+"pkg/alpha.py" = "def load():\n    return 1\n"
+"pkg/beta.py" = "def save():\n    return 2\n"
+
+[[case]]
+id = "CALL-PY-046"
+kind = "call"
+title = "imported object is not the package's function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"pkg/__init__.py" = "class Client:\n    pass\n\n\napi = object()\n\n\ndef fetch_rows():\n    return []\n"
+"pkg/app.py" = "from . import api as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+
+[[case]]
+id = "CALL-PY-047"
+kind = "call"
+title = "module alias import spelled in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "TEXT = \"\"\"\nimport helpers as h\n\"\"\"\n\n\ndef main():\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-048"
+kind = "call"
+title = "parameter that shadows a module alias"
+decoy = "name"
+status = "gap"
+issue = 3641
+observed = ["app.py:main -> helpers.py:fetch_rows"]
+expect = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main(h):\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `f4ff973a1` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `18e5b6d1d` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -36,7 +36,7 @@ Test estates, written to break the translator and so never in the denominator ab
 
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| `cics-crucible` | 139 | 4 | 50 | 0 | 0 | 83 | 2 |
+| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 83 | 2 |
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -135,7 +135,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-03T00:41:35Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-03T00:44:09Z.
 
 - `scope:core`: 14 open, 268 closed.
 - Milestone 28: 0 open, 136 closed.
@@ -149,4 +149,4 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 - `scope:frontier`: 11 found in the last 7 days, 228 in total (85 open, 143 closed).
 - Milestone 30 (Gap Atlas): 64 issues.
 - `scope:sweep`: 0 open, 107 closed.
-- `scope:infra`: 34 open, 540 closed.
+- `scope:infra`: 33 open, 541 closed.

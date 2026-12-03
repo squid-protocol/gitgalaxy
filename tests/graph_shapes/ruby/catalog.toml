@@ -679,10 +679,8 @@ id = "CALL-RB-029"
 kind = "call"
 title = "call inside string interpolation"
 shape = "call:name+in-interpolation+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:run"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"v=#{run()}\"\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -984,13 +982,33 @@ id = "CALL-RB-056"
 kind = "call"
 title = "receiver call inside interpolation"
 shape = "call:local+in-interpolation+no-parens"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:hello"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  \"v=#{g.hello}\"\nend\n"
 "greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-081"
+kind = "call"
+title = "decoy: interpolation syntax in a single-quoted string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  'v=#{run()}'\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-082"
+kind = "call"
+title = "decoy: an escaped interpolation"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"v=\\#{run()}\"\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
 
 # ---------------------------------------- frequent shapes from the miner report
 

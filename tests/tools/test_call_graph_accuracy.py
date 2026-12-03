@@ -560,7 +560,8 @@ def test_split_labels_objective_c_annotations_and_selector_keywords(callee, body
     [
         ("shell", "fn:command/command_name", "then", "fn:keyword-read-as-call"),
         ("shell", "fn:command/command_name", "*foo*", "fn:pattern-read-as-command"),
-        ("shell", "fn:command/command_name", "sudo", None),
+        ("shell", "fn:command/command_name", "sudo", "fn:wrapper-prefix-word"),
+        ("shell", "fn:command/command_name", "basename", None),
         ("powershell", "fn:command/-", "Else", "fn:keyword-read-as-call"),
         ("powershell", "fn:command/-", "v..", "fn:fragment-read-as-command"),
         ("powershell", "fn:command/-", "New-Guid", None),
@@ -569,6 +570,27 @@ def test_split_labels_objective_c_annotations_and_selector_keywords(callee, body
 )
 def test_split_labels_shell_and_powershell_non_commands(lang, label, callee, expected):
     assert _split(lang, label, callee) == (expected or label)
+
+
+def test_split_labels_ada_class_wide_conversions_and_objective_c_platform_arguments():
+    attribute = "fp:not-a-call-in-ts:attribute_designator<function_call"
+    assert _split("ada", attribute, "Class") == "fp:class-wide-conversion"
+    assert _split("ada", attribute, "Value") == attribute
+    error = "fp:not-a-call-in-ts:ERROR<method_declaration"
+    annotated = "- (void)a API_AVAILABLE(ios(10), macosx(10.12)) {}"
+    assert _split("objective-c", error, "ios", annotated) == "fp:availability-annotation"
+    assert _split("objective-c", error, "macosx", annotated) == "fp:availability-annotation"
+    assert _split("objective-c", error, "ios", "- (void)a { ios(1); }") == error
+    assert _split("swift", error, "ios", annotated) == error
+
+
+def test_split_labels_a_shell_command_name_cut_by_a_parse_error():
+    label = "fn:command/command_name"
+    cut = _fake(children=[_fake(type="ERROR")])
+    whole = _fake(children=[_fake(type="command_name")])
+    assert _split("shell", label, "::log::status", calls=[cut]) == "fn:in-ts-parse-error"
+    assert _split("shell", label, "::log::status", calls=[cut, whole]) == label
+    assert _split("powershell", label, "::log::status", calls=[cut]) == label
 
 
 def test_split_labels_powershell_parameter_words_and_attributes():
@@ -588,6 +610,11 @@ def test_split_labels_powershell_parameter_words_and_attributes():
 
 
 def test_split_labels_that_name_non_calls_keep_their_own_family():
-    for rest in ("keyword-read-as-call", "pattern-read-as-command", "fragment-read-as-command"):
+    for rest in (
+        "keyword-read-as-call",
+        "pattern-read-as-command",
+        "fragment-read-as-command",
+        "wrapper-prefix-word",
+    ):
         assert cga.cause_family(f"fn:{rest}") == cga.cause_family(f"fn:{rest}")
         assert rest in cga.cause_family(f"fn:{rest}")

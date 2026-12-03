@@ -910,6 +910,8 @@ def _base_cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_e
 # #3799: shapes that mix two answers split by what the source says. Labels only: no count changes.
 _FORTRAN_MIXED_NODES = tuple(f"call_expression<{p}" for p in ("assignment_", "math_", "logical_", "relational_"))
 _SHELL_KEYWORDS = frozenset({"then", "fi", "do", "done", "else", "elif", "esac"})
+_OBJC_PLATFORMS = frozenset({"ios", "macos", "macosx", "tvos", "watchos"})
+_SHELL_PREFIXES = frozenset({"sudo", "nohup", "nice", "time"})  # #5640: they name the command after them
 _POWERSHELL_KEYWORDS = frozenset({"else", "elseif"})
 _OBJC_AVAILABILITY = re.compile(r"[A-Z]+(?:_[A-Z]+)*_(?:AVAILABLE|UNAVAILABLE|DEPRECATED)\w*")
 
@@ -983,6 +985,12 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
     if lang == "ada" and elsewhere and any(n.type == "procedure_call_statement" for n in calls):
         # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
         return "fn:engine-attributes-statement-call"
+    if lang == "ada" and callee == "Class" and label.startswith("fp:not-a-call-in-ts:attribute_designator<"):
+        return "fp:class-wide-conversion"  # `T'Class (X)` converts to a class-wide type; `Class` is no function
+    if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:ERROR<") and callee in _OBJC_PLATFORMS:
+        annotation = rf"_AVAILABLE\w*\([^;{{]*(?<![\w.]){callee}\("  # `API_AVAILABLE(ios(10), ...)`
+        if re.search(annotation.encode(), fn.text):
+            return "fp:availability-annotation"
     if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:method_declaration"):
         if _OBJC_AVAILABILITY.fullmatch(callee):
             return "fp:availability-annotation"
@@ -997,6 +1005,10 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
             return "fn:keyword-read-as-call"
         if "*" in callee:
             return "fn:pattern-read-as-command"
+        if calls and all(any(c.type == "ERROR" for c in n.children) for n in calls):
+            return "fn:in-ts-parse-error"
+        if callee in _SHELL_PREFIXES:
+            return "fn:wrapper-prefix-word"
     if lang == "powershell" and label == "fn:command/-":
         if callee.lower() in _POWERSHELL_KEYWORDS:
             return "fn:keyword-read-as-call"
@@ -1041,6 +1053,7 @@ _OWN_FAMILY_FN = (
     "in-ts-parse-error",
     "keyword-read-as-call",
     "pattern-read-as-command",
+    "wrapper-prefix-word",
     "fragment-read-as-command",
 )
 

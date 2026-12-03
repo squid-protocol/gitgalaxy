@@ -3,6 +3,7 @@
 import functools
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -293,6 +294,103 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
     assert list(unpaired) == [("call/identifier", "`raise` is not counted as a call")]
 
 
+# ------------------------------------------------------------------------------------------------ tokens
+
+# Every import and decorator form the extractors key, per language: one head token each.
+HEAD_FIXTURES = {
+    "python": (
+        b"from __future__ import annotations\n"
+        b"import os, sys as s\nimport a.b\nfrom a import b\nfrom . import c\nfrom ..d import e as f\n"
+        b"from g import *\nfrom h import (\n    i,\n)\n"
+        b"def f():\n    from j import k\n    __import__('l')\n    importlib.import_module('m')\n"
+        b"@bare\n@a.bare\n@call(1)\n@a.call()\nclass C:\n    pass\n"
+    ),
+    "javascript": (
+        b"import a from './a';\nimport { b as c } from 'b';\nimport * as d from '../d';\nimport 'e';\n"
+        b"export { f } from './f';\nexport * from './g';\nexport * as h from './h';\n"
+        b"const i = require('i');\nconst { j } = require(`j${x}`).k;\n"
+        b"async function l() {\n  await import('./l');\n  import(name);\n}\n"
+        b"class C {\n  @bare m() {}\n  @a.bare n() {}\n  @call() o() {}\n}\n"
+    ),
+    "typescript": (
+        b"import type { A } from './a';\nimport b = require('b');\nexport type { C } from './c';\n"
+        b"let d: typeof import('d');\nconst e = require('e');\n"
+        b"@bare\n@call()\nclass F {\n  @a.bare g: string;\n}\n"
+    ),
+    "ruby": (
+        b"require 'a'\nrequire_relative('../b')\nload './c.rb'\nautoload :D, 'd'\nKernel.require 'e'\n"
+        b"require File.join(x, 'f')\nclass G\n  include H\n  extend I::J\n  prepend(K)\nend\n"
+    ),
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_import_and_decorator_shape_is_confirmed_by_its_own_token(lang, tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    source = HEAD_FIXTURES[lang]
+    keys = [s.key for s in miner.EXTRACTORS[lang][1](source) if s.key.startswith(("import:", "decorator:"))]
+    assert len(keys) >= 8
+    seen, unpaired = miner.token_check(_paths(tmp_path, lang, [source]), lang)
+    assert unpaired == {}
+    assert seen == Counter(keys)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_an_import_or_decorator_the_extractor_drops_is_reported_unseen(lang, tmp_path, monkeypatch):
+    pytest.importorskip("tree_sitter_language_pack")
+    suffixes, extract = miner.EXTRACTORS[lang]
+    source = HEAD_FIXTURES[lang]
+    expected = len(miner.head_tokens(source, lang))
+    monkeypatch.setitem(miner.EXTRACTORS, lang, (suffixes, lambda s: [x for x in extract(s) if x.anchor is None]))
+    seen, unpaired = miner.token_check(_paths(tmp_path, lang, [source]), lang)
+    assert seen == {}
+    assert {reason for _, reason in unpaired} == {"UNSEEN"}
+    assert sum(unpaired.values()) == expected
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(lang, tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    suffixes = miner.EXTRACTORS[lang][0]
+    sources = [t.encode() for c in CATALOGS[lang] for name, t in c["files"].items() if name.endswith(suffixes)]
+    _, unpaired = miner.token_check(_paths(tmp_path, lang, sources), lang)
+    assert [key for key in unpaired if key[1] == "UNSEEN"] == []
+
+
+@pytest.mark.parametrize(
+    ("lang", "source", "structure", "reason"),
+    [
+        ("python", b"x = a @ b\n", "@/binary_operator", "`@` as an operator"),
+        ("python", b"x = import_module\n", "import_module/assignment", "`import_module` is named, not called"),
+        ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
+        ("javascript", b"require.resolve('a');\n", "require/member_expression", "`require` is named, not called"),
+        ("typescript", b"import A = B.C;\n", "import/import_alias", "a namespace alias loads no module"),
+        ("ruby", b"def include(a)\nend\n", "include/method", "a method definition"),
+        ("ruby", b"YAML.load(a)\n", "load/call", "a method with a receiver, not a load or mixin"),
+        ("ruby", b"include Module.new\n", "include/call", "the mixin's argument is not a constant"),
+        ("ruby", b"x = load\n", "load/assignment", "`load` is named, not called"),
+    ],
+)
+def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    _, unpaired = miner.token_check(_paths(tmp_path, lang, [source]), lang)
+    assert unpaired == {(structure, reason): 1}
+
+
+@pytest.mark.parametrize(
+    ("lang", "source"),
+    [
+        ("python", b'# import a\n# @b\nx = \'import c\'\ny = """\n@d\n"""\n'),
+        ("javascript", b"// import a\n/* @b require('c') */\nx = 'import d';\ny = `@e from f`;\n"),
+        ("typescript", b"// import a\nx = \"require('b')\";\ny.import(1);\n"),
+        ("ruby", b"# require 'a'\nx = \"include B\"\ny = :require\nz = { load: 1 }\n"),
+    ],
+)
+def test_strings_comments_and_property_names_hold_no_head_token(lang, source):
+    pytest.importorskip("tree_sitter_language_pack")
+    assert miner.head_tokens(source, lang) == []
+
+
 # ------------------------------------------------------------------------------------------------ pinned corpora
 
 
@@ -340,6 +438,8 @@ def test_the_written_report_names_pins_and_no_paths(tmp_path, monkeypatch):
     text = target.read_text(encoding="utf-8")
     assert all(f"## {lang}" in text for lang in LANGS)
     assert f"`c@{head}` (1 files)" in text
+    assert "| count | tags.scm | tokens | shape |" in text
+    assert text.count("Import and decorator tokens with no shape: 0.") == len(LANGS)
     assert str(tmp_path) not in text and "secret_name" not in text
 
 

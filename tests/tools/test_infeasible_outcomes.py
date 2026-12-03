@@ -322,6 +322,16 @@ def test_bnk1cac_x8_bounds_refusals_are_the_four_undefined_by_ibm_outcomes():
     assert all("2026-10-29" in e["reason"] for e in entries if io.is_undefined(e))
 
 
+def test_hcimdb01_second_fetch_is_undefined_by_ibm_and_listed_as_refused():
+    entries = io.load()["health-hcimdb01"]
+    u = [e for e in entries if io.is_undefined(e)]
+    assert [(e["unit"], e["line"], e["outcome"]) for e in u] == [("GET-MEDICATION-INFO", 221, "WHEN@222")]
+    assert all(t in u[0]["reason"] for t in ("X8", "2026-10-29", "two-medications", "not infeasible"))
+    case = json.loads((io.CASES / "health-hcimdb01" / "case.json").read_text(encoding="utf-8"))
+    assert "two-medications" in case["bounds_refused"]  # the scenario that drives it is never judged
+    assert "two-medications" in [s["name"] for s in case["scenarios"]]
+
+
 def test_recorded_uncovered_is_none_for_an_incomplete_list():
     cov = {"branches": {"covered": 206, "total": 208}}
     assert io.recorded_uncovered({**cov, "uncovered_branches": []}) is None

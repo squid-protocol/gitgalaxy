@@ -79,8 +79,8 @@
   },
   "crystal": {
     "families": {
-      "fn:bare-name-call": 68,
-      "fn:engine-attributes-to-another-function": 5,
+      "fn:bare-name-call": 65,
+      "fn:engine-attributes-to-another-function": 3,
       "fn:in-ts-parse-error": 14,
       "fn:keyword-read-as-call": 9,
       "fp:nested-named-function": 1,
@@ -89,13 +89,13 @@
       "fp:setter-assignment": 32,
       "fp:type-name": 83
     },
-    "fn": 96,
+    "fn": 91,
     "fp": 124,
     "matched_functions": 393,
     "parse_failures": 0,
     "precision_pct": 88.0,
-    "recall_pct": 90.4,
-    "tp": 907
+    "recall_pct": 90.9,
+    "tp": 912
   },
   "csharp": {
     "families": {
@@ -386,17 +386,17 @@
   },
   "ruby": {
     "families": {
-      "fn:bare-name-call": 52,
+      "fn:bare-name-call": 47,
       "fn:engine-attributes-to-another-function": 3,
       "fp:outside-ts-function": 57
     },
-    "fn": 55,
+    "fn": 50,
     "fp": 57,
     "matched_functions": 441,
     "parse_failures": 0,
     "precision_pct": 95.5,
-    "recall_pct": 95.7,
-    "tp": 1214
+    "recall_pct": 96.1,
+    "tp": 1219
   },
   "rust": {
     "families": {

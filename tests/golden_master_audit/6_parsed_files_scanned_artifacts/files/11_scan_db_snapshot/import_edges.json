@@ -5,7 +5,14 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/alire/alire-crate_configuration.adb": [
-        "fcall:ada/alire/alire-properties-configurations.adb"
+        "fcall:ada/alire/alire-properties-configurations.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-origins.adb",
+        "import:ada/alire/alire-roots.ads",
+        "import:ada/alire/alire-solutions.ads"
+      ],
+      "ada/alire/alire-dependencies-states.ads": [
+        "import:ada/alire/alire-user_pins.adb"
       ],
       "ada/alire/alire-directories.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
@@ -19,73 +26,109 @@
       "ada/alire/alire-origins.adb": [
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
+      "ada/alire/alire-publish.adb": [
+        "import:ada/alire/alire-index_on_disk-loading.adb",
+        "import:ada/alire/alire-releases.ads",
+        "import:ada/alire/alire-toml_index.adb",
+        "import:ada/alire/alire-vcss-git.adb"
+      ],
       "ada/alire/alire-releases.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
-        "fcall:ada/alire/alire-directories.adb",
         "fcall:ada/alire/alire-origins.adb",
         "fcall:ada/alire/alire-releases.ads",
         "fcall:ada/alire/alire-solutions.adb",
         "fcall:ada/functional/functional-option.adb",
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-releases.ads": [
         "fcall:ada/alire/alire-releases.adb",
         "fcall:ada/alire/alire-roots.adb"
       ],
       "ada/alire/alire-roots-editable.adb": [
-        "fcall:ada/alire/alire-roots.adb"
+        "fcall:ada/alire/alire-roots.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-user_pins.adb",
+        "import:ada/alire/alire-vcss-git.adb"
       ],
       "ada/alire/alire-roots.adb": [
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-origins.adb",
+        "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-roots.ads": [
-        "fcall:ada/alire/alire-roots.adb"
+        "fcall:ada/alire/alire-roots.adb",
+        "import:ada/alire/alire-crate_configuration.adb",
+        "import:ada/alire/alire-dependencies-states.ads",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-solver.adb"
       ],
       "ada/alire/alire-solutions-diffs.adb": [
-        "fcall:ada/alire/alire-solutions.ads"
+        "fcall:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-origins.adb",
+        "import:ada/alire/alire-toolchains.adb",
+        "import:ada/alire/alire-user_pins.adb"
       ],
       "ada/alire/alire-solutions.adb": [
-        "fcall:ada/alire/alire-directories.adb"
+        "fcall:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solutions.ads": [
-        "fcall:ada/alire/alire-solutions.adb"
+        "fcall:ada/alire/alire-solutions.adb",
+        "import:ada/alire/alire-roots.ads",
+        "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solver.adb": [
-        "fcall:ada/alire/alire-conditional_trees.adb"
+        "fcall:ada/alire/alire-conditional_trees.adb",
+        "import:ada/alire/alire-dependencies-states.ads",
+        "import:ada/alire/alire-toolchains.adb"
       ],
       "ada/alire/alire-test-runner.adb": [
-        "fcall:ada/alire/alire-directories.adb",
         "fcall:ada/alire/alire-properties-configurations.adb",
-        "fcall:ada/alire/alire-solutions.ads"
+        "fcall:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-toml_index.adb": [
         "fcall:ada/alire/alire-releases.adb",
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-vcss-git.adb"
       ],
       "ada/alire/alire-toolchains.adb": [
-        "fcall:ada/alire/alire-releases.adb"
+        "fcall:ada/alire/alire-releases.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-user_pins.adb": [
-        "fcall:ada/alire/alire-origins.adb",
-        "fcall:ada/alire/alire-vcss-git.adb"
+        "fcall:ada/alire/alire-vcss-git.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-origins.adb"
       ],
       "ada/alire/alire-vcss-git.adb": [
-        "fcall:ada/alire/alire-directories.adb",
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alr-commands-init.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
-        "fcall:ada/alire/alr-commands.adb"
+        "fcall:ada/alire/alr-commands.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alr-commands-self_update.adb": [
         "fcall:ada/alire/alr-commands.adb"
       ],
       "ada/alire/alr-commands-show.adb": [
-        "fcall:ada/alire/alr-commands.adb"
+        "fcall:ada/alire/alr-commands.adb",
+        "import:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-solver.adb"
       ],
       "ada/alire/alr-commands.adb": [
         "fcall:ada/functional/test_try_map_to_result.adb",
-        "import:powershell/roslyn/Test.ps1"
+        "import:ada/alire/alire-index_on_disk-loading.adb",
+        "import:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-toolchains.adb",
+        "import:ada/alire/alr-commands-init.adb",
+        "import:ada/alire/alr-commands-self_update.adb",
+        "import:ada/alire/alr-commands-show.adb"
       ]
     },
     "ada/functional": {
@@ -102,7 +145,13 @@
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/functional/functional-try.ads": [
-        "fcall:ada/functional/functional-try.adb"
+        "fcall:ada/functional/functional-try.adb",
+        "import:ada/functional/functional-option.ads",
+        "import:ada/functional/functional-result.ads"
+      ],
+      "ada/functional/test_try_map_to_result.adb": [
+        "import:ada/functional/functional-try-map_to_result.ads",
+        "import:ada/functional/test_framework.ads"
       ]
     },
     "agc_assembly/apollo-11": {

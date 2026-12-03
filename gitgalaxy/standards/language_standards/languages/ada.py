@@ -56,6 +56,15 @@ DEFINITION: dict[str, Any] = {
     # stated corollary-3 limit (#2535: nothing shields literals), which folding exposes but does
     # not introduce. TOP LEVEL, never inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #3641: a `with` names a compilation unit (RM 10.1.2), so it resolves only through the
+    # declaration index and never by file name (`with Ada.Real_Time;` is the run-time library).
+    "case_insensitive_imports": True,
+    "imports_may_name_declaration": True,
+    "imports_declaration_is_flat": True,
+    "imports_name_only_declarations": True,
+    "import_target_langs": frozenset({"ada"}),
+    # A string or character literal holding `; with X;` is not a context clause.
+    "import_capture_blank": "'\"'" + r'|"[^"\n]{0,4000}"',
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
@@ -329,11 +338,26 @@ DEFINITION: dict[str, Any] = {
             + r".]*){0,20}[ \t\n]*;",
             re.I | re.M,
         ),
+        # #3641: group 1 is the WHOLE name list of a context clause (`with A, B.C;`, `limited`
+        # / `private with`, several clauses on a line); `extract_raw_imports` comma-splits it. The
+        # clause starts a line or follows `;` and ends at `;`, so an aspect (`with Pre => X`) and a
+        # type extension or generic formal (`with record`, `with procedure P`) are not clauses.
         "_dependency_capture": re.compile(
-            r"^[ \t]*with[ \t\n]+(?!(?:Pre|Post|Invariant|Static_Predicate|Dynamic_Predicate|Global|Depends"
+            r"(?:^|;)[ \t]*(?:limited[ \t\n]+)?(?:private[ \t\n]+)?with[ \t\n]+"
+            r"(?!(?:Pre|Post|Invariant|Static_Predicate|Dynamic_Predicate|Global|Depends"
             r"|Convention|Import|Export|Inline|Volatile|Atomic|Pack|SPARK_Mode|No_Return"
             r"|Pure|Preelaborate|Elaborate_Body"
-            r"|Abstract_State|Initializes|Refined_Global|Refined_Post|Refined_State|Refined_Depends)\b)"
+            r"|Abstract_State|Initializes|Refined_Global|Refined_Post|Refined_State|Refined_Depends"
+            r"|record|private|null|procedure|function|package|type)\b(?!\.))"
+            r"([" + ID_START + r"][" + ID_CONTINUE + r".]*"
+            r"(?:[ \t\n]*,[ \t\n]*[" + ID_START + r"][" + ID_CONTINUE + r".]*){0,500})"
+            r"[ \t\n]*(?=;)",
+            re.I | re.M,
+        ),
+        # #3641: the library unit a file declares (`package body Pkg.Child`), at column 0 so a
+        # nested subprogram is not one. A `with` names this unit, never the file.
+        "_declaration_capture": re.compile(
+            r"^(?:private[ \t]+)?(?:package|procedure|function)[ \t]+(?:body[ \t]+)?"
             r"([" + ID_START + r"][" + ID_CONTINUE + r".]*)",
             re.I | re.M,
         ),

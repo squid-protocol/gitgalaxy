@@ -12766,8 +12766,9 @@ the same file into a claim the engine cannot prove. GitGalaxy has no data-flow t
 <h2 id="what-exists-instead">What exists instead</h2>
 <p>The <code>sec_*</code> observers this metric weighted are still counted by
 <code>gitgalaxy/security/security_lens.py</code> and persisted as <code>file_data</code> columns: counts of
-observed shapes, not verdicts. See <a href="../02-06-security-lens/">the security lens page</a>, including
-its long-line blind spot: every line of 250+ characters is blanked before those regexes run.
+observed shapes, not verdicts. See <a href="../02-06-security-lens/">the security lens page</a>. Lines of
+250+ characters are read by a second pass, in pieces; <code>dead_code</code> and <code>homoglyphs</code> are not checked
+on them.
 The archetype multiplier the pseudo-code below appeared to read (<code>CONTEXT_VIOLATION_MATRIX</code>)
 was dead config and was removed (#1090); the contextual-drift check was retired in #4106.</p>
 <hr />

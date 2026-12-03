@@ -12804,9 +12804,10 @@ parameter helper. See <a href="https://github.com/squid-protocol/gitgalaxy/issue
 <a href="https://github.com/squid-protocol/gitgalaxy/issues/3019">#3019</a>. It is useful as a
 co-location signal to correlate against real CVE ground truth (#2982); it is not evidence of
 a vulnerability on its own.</p>
-<p>The sink side of both live columns is <code>SecurityLens</code>'s <code>db_hooks</code> signature. The lens blanks
-every line of 250+ characters before its regexes run (<code>SecurityLens._armor</code>), so a sink on a
-long or minified line is not counted.</p>
+<p>The sink side of both live columns is <code>SecurityLens</code>'s <code>db_hooks</code> signature. A sink on a line of
+250+ characters is counted by the lens's second pass, which reads such lines in overlapping pieces.
+A file the scan excludes, for example for a line over 500 characters among its first 100, is not
+read at all (see <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/known_blind_spots.md">known blind spots</a>).</p>
 <hr />
 <h1 id="historical-record-the-removed-design">Historical record: the removed design</h1>
 <p><em>Everything below describes code deleted in #1020. Retained for provenance only.</em></p>

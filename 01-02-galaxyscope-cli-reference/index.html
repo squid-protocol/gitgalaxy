@@ -13053,7 +13053,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>--fail-on-secrets</code></td>
-<td style="text-align: left;">Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based and does not see lines of 250 or more characters (<code>SecurityLens._armor</code> blanks them), so a secret on such a line does not trip the gate.</td>
+<td style="text-align: left;">Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based, and lines of 250 or more characters are read too. A file the scan excludes is not judged: for example an <code>.ini</code> or <code>.toml</code> file (unsupported extension), or a file with a line over 500 characters among its first 100 (the saturation gate, which has exceptions for prose, data and recognised source).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--max-risk-exposure N</code></td>
@@ -13093,7 +13093,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>--shadow-patch-base REF</code></td>
-<td style="text-align: left;">Real shadow-patch detection against a git ref (#8431): a tracked file whose content changed since <code>REF</code> while the <code>version</code> of its nearest <code>package.json</code>, <code>pyproject.toml</code> (<code>[project]</code>) or <code>Cargo.toml</code> stayed the same is recorded in its <code>telemetry["shadow_patch"]</code>. It needs no model and assigns no threat class or score (<code>gitgalaxy/security/shadow_patch.py</code>).</td>
+<td style="text-align: left;">Real shadow-patch detection against a git ref (#8431): a tracked file whose content changed since <code>REF</code> while the <code>version</code> of its nearest <code>package.json</code>, <code>pyproject.toml</code> (<code>[project]</code>) or <code>Cargo.toml</code> stayed the same is recorded in its <code>telemetry["shadow_patch"]</code>. No report or database output carries that field yet, and an <code>--incremental</code> scan does not run the check. It needs no model and assigns no threat class or score (<code>gitgalaxy/security/shadow_patch.py</code>).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--spec-alignment</code></td>

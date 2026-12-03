@@ -7,6 +7,7 @@ without Docker; the proof is `equivalence.py run carddemo-job-posttran-intcalc-f
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -131,3 +132,83 @@ def test_a_dataset_row_names_the_ported_generation_beside_the_stubbed_spring_row
     assert row["modes"]["strict"]["status"] == "differs"  # the stub wrote nothing: never rounded to the port's answer
     res = {"rows": [], "datasets": [row]}
     assert any("ported (linked port): equal" in ln for ln in efs.render(res, "n"))
+
+
+# -- a job case states a record format (`forged_job.dcb`): CREASTMT STEP010 through CreastmtJobConfig -----------------
+
+CREASTMT = "carddemo-job-creastmt-forged"
+KSDS = "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+
+
+def test_the_creastmt_forged_case_states_transacts_record_format_and_cites_it():
+    job = eq.load_case(CREASTMT)
+    ej.check_job(job, ej.load_steps(job, eq.load_case))
+    assert job["ibm_stops"]["step"] == job["steps"][0]["case"] == "carddemo-sort-creastmt"
+    dcb = job["steps"][0]["forged_job"]["dcb"][KSDS]
+    assert (dcb["lrecl"], dcb["recfm"]) == (350, "FB")
+    assert "RECORDSIZE(350 350)" in dcb["source"] and "TRANFILE.jcl" in dcb["source"]
+
+
+def _estate(tmp_path):
+    row = {"file": "app/jcl/CREASTMT.JCL", "job": "CREASTMT", "step": "STEP010", "ordinal": 2, "dd": "SORTIN",
+           "dsn": KSDS}  # fmt: skip
+    other = row | {"file": "app/jcl/TRANBKP.jcl", "job": "TRANBKP"}
+    path = tmp_path / "06_skeleton" / "estate.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps({"sections": {"job_dds": {"facts": [row, other]}}}), encoding="utf-8")
+    return path
+
+
+def test_a_stated_record_format_becomes_a_dd_row_of_that_job_only(tmp_path):
+    path = _estate(tmp_path)
+    ejava.state_dcb(tmp_path, {"job": "CREASTMT", "dcb": {KSDS: {"lrecl": 350, "recfm": "FB", "source": "cited"}}})
+    rows = json.loads(path.read_text(encoding="utf-8"))["sections"]["job_dds"]["facts"]
+    assert len(rows) == 3
+    added = rows[-1]
+    assert (added["file"], added["job"], added["dsn"]) == ("app/jcl/CREASTMT.JCL", "CREASTMT", KSDS)
+    assert (added["lrecl"], added["recfm"]) == (350, "FB")
+    assert added["ordinal"] == -1  # no step has it: it is a fact of the dataset, never a DD a step opens
+
+
+@pytest.mark.parametrize(
+    ("dsn", "spec"),
+    [
+        (KSDS, {"lrecl": 350, "recfm": "FB"}),  # no citation
+        (KSDS, {"lrecl": "350", "recfm": "FB", "source": "x"}),
+        (KSDS, {"lrecl": 350, "source": "x"}),
+        ("AWS.NO.SUCH", {"lrecl": 350, "recfm": "FB", "source": "x"}),  # no DD of the job names it
+    ],
+)
+def test_a_record_format_without_a_citation_or_for_an_unnamed_dataset_is_refused(tmp_path, dsn, spec):
+    _estate(tmp_path)
+    with pytest.raises(SystemExit):
+        ejava.state_dcb(tmp_path, {"job": "CREASTMT", "dcb": {dsn: spec}})
+
+
+@pytest.mark.parametrize(
+    ("java", "ok"),
+    [
+        ({"RETURN-CODE": b"16"}, True),
+        ({"RETURN-CODE": b"0"}, False),
+        ({"RETURN-CODE": b"16", "SORTOUT": b""}, False),  # IBM sorts nothing: even an empty SORTOUT is not its answer
+        ({"RETURN-CODE": b"16", "ABEND": b"S0C7"}, False),
+    ],
+)
+def test_the_ibm_stop_step_is_held_against_ibms_answer_not_the_stand_in(java, ok):
+    run = ej.forged_stop_run(eq.load_case("carddemo-sort-creastmt"), java)
+    assert run["ok"] is ok
+    assert run["return_code"]["ibm"] == "16"
+
+
+@pytest.mark.skipif(not E2E, reason="needs EQUIVALENCE_E2E=1, docker, Maven and the CardDemo corpus")
+@pytest.mark.slow(reason="GnuCOBOL step in docker plus a Spring Boot run over the forged estate")
+def test_the_forged_creastmt_job_ends_step010_as_ibm_does():
+    import subprocess
+
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "tests/tools/equivalence.py"), "run", CREASTMT],
+        capture_output=True, text=True, encoding="utf-8", timeout=1500,
+    )  # fmt: skip
+    assert out.returncode == 0, out.stdout[-2000:] + out.stderr[-2000:]
+    assert "forged job RC 16, outputs written []" in out.stdout
+    assert "proven over 1 of 3 steps" in out.stdout

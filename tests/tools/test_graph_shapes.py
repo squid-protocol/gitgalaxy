@@ -16,18 +16,28 @@ CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
 GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
 
+# Cases per scan. One scan of a whole catalog lands on whichever case runs first and passed the 15 s per-test limit.
+BATCH = 20
+
+
 @pytest.fixture(scope="module")
 def edges():
-    """One scan per language, made when the first case of that language asks for it."""
-    return functools.cache(gs.scan_catalog)
+    """One scan per batch of a language's cases, made when the first case of that batch asks for it."""
 
+    @functools.cache
+    def scan(lang, start):
+        return gs.scan_catalog(lang, only=[c["id"] for c in CATALOGS[lang][start : start + BATCH]])
 
-# ------------------------------------------------------------------------------------------------ the gate
+    def of(lang, case):
+        index = CATALOGS[lang].index(case)
+        return scan(lang, index - index % BATCH)[case["id"]]
+
+    return of
 
 
 @pytest.mark.parametrize("lang, case", GRID, ids=[c["id"] for _, c in GRID])
 def test_shape(lang, case, edges):
-    why = gs.verdict(case, edges(lang)[case["id"]])
+    why = gs.verdict(case, edges(lang, case))
     assert why is None, f"{case['id']} ({case['title']}): {why}. See tests/graph_shapes/README.md."
 
 

@@ -15,7 +15,8 @@ scenario's `basis` says which rule decides it. The answers were written from tha
 * Each member is pinned by `sha256`; the test reads it from the mainframe corpora (`GITGALAXY_MAINFRAME_CORPORA`) and
   skips when the corpus is absent. The shape checks need no corpus.
 * `not_modelled` names every other COND member with its reason; the test sweeps the corpus so a new one cannot go unlisted.
-* `refused` states `TYPRUN=SCAN` and the rc of a multi-step PROC call; they are not read.
+* `not_refused` names what this case leaves out and nothing refuses: `TYPRUN=SCAN` is not read, and the rc of a
+  multi-step PROC call has no answer here.
 
 ## First-time result
 

@@ -12,8 +12,11 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from gitgalaxy.core import job_flow
-from gitgalaxy.core.jcl_flow import JclFlow
+from gitgalaxy.core.jcl_flow import JclFlow, JclFlowRefused
+from gitgalaxy.core.jcl_proc import expand_flow_rows
 
 ROOT = Path(__file__).resolve().parents[2]
 CASE = ROOT / "tests" / "equivalence" / "jcl" / "ifelse"
@@ -93,9 +96,49 @@ def test_the_scenarios_reach_both_branches_of_every_if_clause_and_the_cond_steps
 
 def test_what_the_manual_does_not_state_is_assumed_or_refused_by_name():
     assert [a["id"] for a in DOC["assumed"]] == ["A3", "A5", "A6"]
+    assert {r["by"] for r in DOC["refused"]} == {"jcl_flow.evaluate_if"}
     refused = " ".join(r["construct"] for r in DOC["refused"])
-    for name in ("procstepname", "bare ABEND", "ABENDCC compared", "AND and OR mixed"):
+    for name in ("bare RUN", "ABENDCC compared", "not sign joined", "AND and OR mixed"):
         assert name in refused, name
+    unanswered = " ".join(r["construct"] for r in DOC["not_refused"])
+    for name in ("procstepname", "bare ABEND", "not sign written"):
+        assert name in unanswered, name
+
+
+def _actions(jcl: str, given: dict, expand: bool = False) -> dict[str, str]:
+    rows = job_flow.jcl_job_flow(jcl)
+    return JclFlow(expand_flow_rows(rows, "J") if expand else rows).run("J", given).actions
+
+
+def _if_job(expr: str) -> str:
+    return f"//J JOB (A)\n//A EXEC PGM=X\n// IF {expr} THEN\n//B EXEC PGM=Y\n// ENDIF\n"
+
+
+def test_every_construct_listed_as_refused_is_refused():
+    for expr in (
+        "(RUN)",
+        "(A.ABENDCC > S0C4)",
+        "(A.ABENDCC NL S0C4)",
+        "(A.RC \u00ac> 0)",
+        "(A.RC \u00ac< 0)",
+        "(A.RC = 0 & A.RC = 1 | A.RC = 2)",
+    ):
+        with pytest.raises(JclFlowRefused):
+            _actions(_if_job(expr), {"A": {"rc": 0}, "B": {"rc": 0}})
+
+
+def test_what_is_listed_as_not_refused_is_accepted_today():
+    """Pins `not_refused`: a change that starts refusing one of these moves its entry with it."""
+    ran = {"A": "run", "B": "run"}
+    for expr, a in (("A.RUN", {"rc": 0}), ("ABEND", {"abend": "S0C4"}), ("\u00ac(A.RC = 4)", {"rc": 0})):
+        assert _actions(_if_job(expr), {"A": a, "B": {"rc": 0}}) == ran, expr
+    for expr in ("\u00acABEND", "(A.RC \u00ac= 4)"):
+        assert _actions(_if_job(expr), {"A": {"rc": 0}, "B": {"rc": 0}}) == ran, expr
+    proc = "//J JOB (A)\n//P PROC\n//S EXEC PGM=X\n// PEND\n//C EXEC P\n"
+    for expr, runs in (("(C.S.RC = 0)", True), ("(C.RUN = TRUE)", False)):
+        jcl = proc + f"// IF {expr} THEN\n//B EXEC PGM=Y\n// ENDIF\n"
+        given = {"C.S": {"rc": 0}, **({"B": {"rc": 0}} if runs else {})}
+        assert _actions(jcl, given, expand=True)["B"] == ("run" if runs else "bypass"), expr
 
 
 def test_the_flow_evaluator_reproduces_every_scenario():

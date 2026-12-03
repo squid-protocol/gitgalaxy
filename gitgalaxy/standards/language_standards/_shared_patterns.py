@@ -376,8 +376,8 @@ CALLS_OUT_DART = re.compile(
 #     `wrap { }`), which a local variable cannot take. Statement position only:
 #     before `{` that is a line start or `; { = ( | &` (so `-> x {`, `%w{`,
 #     `\u{` and `of {` are out, as are the macros `{%` / `{{`); before `do` a
-#     line start, `;`, `{` or an assignment `=` (so `while x do` is out). `loop`
-#     and `previous_def` are not counted this way.
+#     line start, `;`, `{` or an assignment `=` (so `while x do` is out). `loop`,
+#     `previous_def` and `sig` are not counted this way.
 # A bare word with no dot, paren, argument or block (`foo`) is never matched: without
 # a symbol table Ruby cannot tell a local variable from a call (issue #3377).
 # #3814: every name class is UAX #31 (a receiver `பெயர்.save` ends in a virama, not `\w`); the
@@ -389,8 +389,9 @@ _RUBY_KEYWORD = (
 )
 _RUBY_CALLEE = rf"[{ID_START}][{ID_CONTINUE}]*(?:[?!](?![=~:]))?"
 # #3641: words that take a block but are not a call to a method of the project (Kernel#loop,
-# and Crystal's `previous_def`, a `super`).
-_RUBY_NOT_A_BLOCK_CALL = r"(?!(?:loop|previous_def)(?![" + ID_CONTINUE + r"?!]))"
+# Crystal's `previous_def`, a `super`, and Sorbet's `sig`, which types the NEXT method from a
+# class body; counted, it was charged to an endless `def x = y` above it, whose span runs on).
+_RUBY_NOT_A_BLOCK_CALL = r"(?!(?:loop|previous_def|sig)(?![" + ID_CONTINUE + r"?!]))"
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE

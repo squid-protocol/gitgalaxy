@@ -478,6 +478,8 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 )
             )
             in_proc, ordinal, step = None, 0, None
+            # #10008: nothing of the job above reaches this one: no open IF, no DD to concatenate onto
+            last_dd, last_dd_step, ifs, if_meta = None, None, [], []
         elif op == "PROC":
             in_proc, ordinal, step = (name or "PROC"), 0, None
         elif op == "PEND":

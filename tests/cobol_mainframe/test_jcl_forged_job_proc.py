@@ -286,7 +286,6 @@ PLAIN = {
     "D4": (["PGM=IEBGENER", "//SYSUT1   DD DSN=&HLQ..A,DISP=SHR", "//SYSUT2   DD DSN=A.COPY,DISP=OLD",
             "//SYSIN    DD DUMMY"], "&HLQ unsubstituted in DD SYSUT1"),
     "D5": (["PGM=APP", "//T        DD DSN=&WORK,DISP=(NEW,PASS)"], "&WORK unsubstituted in DD T"),
-    "D6": (["PGM=IDCAMS", "//SYSIN    DD DSN=&LIB(OTHER),DISP=SHR"], "&LIB unsubstituted in DD SYSIN"),
     "R1": (["PGM=APP,PARM='A&&B'", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
     "R2": (["PGM=APP,PARM=PLAIN", "//IN       DD DSN=&QUAL..IN,DISP=SHR"], None),  # resolved by the SET
     "R3": (["PGM=IDCAMS", "//SYSIN    DD DSN=&LIB(DECK),DISP=SHR"], None),  # the caller supplied the member

@@ -296,7 +296,7 @@ class BatchForge:
                 if inner is not None and not prog and ps.get("proc"):
                     st.refused = f"calls procedure {ps['proc']}, which is not expanded (a nested procedure call)"
                 st.concat_refused = self._concat_refusal(st)
-                if inner is None:  # the EXEC's own PARM: a runner model replaces `st.parm`
+                if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
                     st.symbol_refused = self._symbol_refusal(st, ps.get("parm"))
                 steps.append(st)
             if inner is not None and (why := self._call_refusal(s, inner, steps[first:])):
@@ -362,7 +362,7 @@ class BatchForge:
         substitutes none in PARM, and in a DSN only what the job's own SETs resolve. A DSNAME `&name` with no value
         assigned is a temporary dataset to IBM ("Data set name for temporary data set"), but this path does not treat it
         as one (nor can it rule out a system symbol), so it is refused too. `&&` and a SYSIN member whose text the
-        caller supplied are as in `_call_refusal`."""
+        caller supplied are as in `_call_refusal`. A step refused for its own reason keeps that reason."""
         dds = st.dds
         if self._sysin_member(st) is not None:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]

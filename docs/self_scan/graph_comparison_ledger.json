@@ -406,13 +406,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -427,10 +429,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:attribute_designator<term",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in functional/test_framework.adb:70: `Total'Image` applies an attribute function, a built-in call (C1: built-ins are calls)."
     },
     "ada/call/not-a-call-in-ts:component_definition<component_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -11009,8 +11011,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -11025,10 +11027,10 @@
         }
       ],
       "metric": "func/-+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "tree-sitter wrong. Read in DomBuilder.groovy:80: `elements << (Element) document.importNode(node, true)` is a shift/append onto the variable `elements`; nothing named `elements` is invoked."
     },
     "groovy/call/func/-/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -11096,13 +11098,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -11125,10 +11129,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<block",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in FindGradleClasspath.groovy:42 `(artifactFile.listFiles() as List<File>)` and AsciiDocLinkVerifier.groovy:62 `*.text()`: both are written invocations inside the unit; tree-sitter's parse is an ERROR there."
     },
     "groovy/call/not-a-call-in-ts:ERROR<command/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -11262,13 +11266,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -11291,10 +11297,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:unit<ERROR",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in DetermineImportedFilesWorkAction.groovy:47,50: `.createForProduction(` and `it.put(...)` are invocations inside getImportedFiles (the closure around them is anonymous, C8)."
     },
     "groovy/call/not-a-call-in-ts:unit<arg_block/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -11364,13 +11370,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -11393,10 +11401,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:unit<block",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in Docbook2Xhtml.groovy:113 `workerLeaseService.runAsIsolatedTask({` and AsciiDocLinkVerifier.groovy:60 `.findAll {`: method calls with a closure argument."
     },
     "groovy/call/not-a-call-in-ts:unit<command/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -11464,13 +11472,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -11485,10 +11495,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:unit<list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in JacocoJavaagentProvider.groovy:42: `\"...\".toString()` in asArguments is a method call on a string literal."
     },
     "groovy/call/ts-parse-error/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -11730,13 +11740,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "haskell",
       "last_reconciled_at": "2026-11-30T13:39:00Z",
       "last_seen_count": 5,
@@ -11783,10 +11795,10 @@
         }
       ],
       "metric": "?",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. Read in all 5: where-bound `fixNS` applied with `$` (DocBook.hs:409), `T.stripPrefix` in a view pattern (Muse.hs:684), `T.replace` (Muse.hs:652), `emphasis` (Muse.hs:590-604) and the guard call `shouldFix x` (Org.hs:470,472) are applications GitGalaxy does not record."
     },
     "haskell/call/apply/apply+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -16156,13 +16168,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 10,
@@ -16209,10 +16223,10 @@
         }
       ],
       "metric": "engine-attributes-to-another-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. Read in all 10 sites (AFURLResponseSerialization.m:122,673,699,726,743; display_layer_ios.mm:58,134; HyperText.m:1071): tree-sitter names the correct owning method in each, and the callee is absent from GitGalaxy's unit for it."
     },
     "objective-c/call/message_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -17406,13 +17420,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -17435,10 +17451,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in HyperText.m:1173-1174, :1361, :1367: appendCharacter and appendText write the in-file macros OUTPUT/OUTPUTS, whose body calls end_output(); the edge is a real callee expanded from an in-repo macro (same ruling as C/C++, #6770)."
     },
     "objective-c/call/ts-parse-error/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -22444,13 +22460,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -22465,10 +22483,10 @@
         }
       ],
       "metric": "inner-named-function_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in Get-CIStatus.ps1:986: Search-MihuBotIssues itself calls `$unique.ContainsKey($key)`, with no nested named function around it; the edge is real (the example line :1105 is the sibling call in Search-KnownIssues)."
     },
     "powershell/call/invokation_expression/-+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -22730,13 +22748,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 4,
@@ -22775,10 +22795,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:command_elements<command",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in all 4: the example line is `Get-Command winget|gh` (an argument), but each owning function also runs the command itself: `& winget` in Install-Uv (both ensureuv.ps1 copies, :55,:59), `& gh` in Search-KnownIssues (Get-CIStatus.ps1:1074) and Get-AzDOBuildIdFromPR (:356). The caller-to-callee edge is real."
     },
     "powershell/call/not-a-call-in-ts:command_name_expr<command/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -22972,13 +22992,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -23009,10 +23031,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:member_name<member_access",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in packaging.psm1:1855 `.TrimStart('/')`, pwsh.profile.resource.ps1:105 `.ToString()`, build-utils.ps1:249 `.ToLowerInvariant()`: method invocations with parentheses."
     },
     "powershell/call/not-a-call-in-ts:type_name<type_spec/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -23023,8 +23045,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -23047,10 +23069,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:type_name<type_spec",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in both are `[Diagnostics.CodeAnalysis.SuppressMessageAttribute(...)]`, an attribute annotation on a declaration, not an invocation (C1)."
     },
     "powershell/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26873,8 +26895,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -26897,10 +26919,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:quote<list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in cpnanopass.ss:2262 `'loop` and :8570 `'abs` are quoted symbols; neither unit invokes the name (C7: quoted data is not a call)."
     },
     "scheme/call/not-a-call-in-ts:syntax_quote<list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26911,8 +26933,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -26927,10 +26949,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:syntax_quote<list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in meta-parser.ss:214: `id` is inside a `#;` datum comment (`#;(and (identifier? #'id) ...)`), and the unit never applies `id` (C7)."
     },
     "scheme/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27361,8 +27383,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27377,10 +27399,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:binary_expression<binary_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in dircmp.sh:88: `fsize2` is a variable inside an arithmetic expression."
     },
     "shell/call/not-a-call-in-ts:case_item<case_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27448,13 +27470,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27469,10 +27493,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:command<command_substitution",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in freebsd timeout_test.sh:115: `exec timeout .5` runs timeout behind the `exec` prefix (#5640)."
     },
     "shell/call/not-a-call-in-ts:command<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27516,13 +27540,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27537,22 +27563,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:command<if_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in configure-helper.sh:1542: `sudo modprobe -r aufs` runs modprobe; `sudo` is a prefix that names the command after it (#5640)."
     },
     "shell/call/not-a-call-in-ts:command<negated_command/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27567,22 +27595,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:command<negated_command",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in configure-helper.sh:1789: `! sudo modprobe -a` runs modprobe behind the `sudo` prefix (#5640)."
     },
     "shell/call/not-a-call-in-ts:command<pipeline/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27597,22 +27627,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:command<pipeline",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in configure-helper.sh:3159: `$(sudo env | grep ...)` runs env behind the `sudo` prefix (#5640)."
     },
     "shell/call/not-a-call-in-ts:command<redirected_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27627,10 +27659,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:command<redirected_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in release.sh:252: kube::release::md5 runs the external command `md5 -q \"$1\"`; `md5` is a different command from the enclosing function, so this is not recursion."
     },
     "shell/call/not-a-call-in-ts:heredoc_redirect<redirected_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27641,8 +27673,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27657,10 +27689,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:heredoc_redirect<redirected_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in configure-helper.sh:3205: `EOF` is a heredoc terminator."
     },
     "shell/call/not-a-call-in-ts:simple_expansion<command_name/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27671,8 +27703,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27687,10 +27719,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:simple_expansion<command_name",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in builtin.sh:29: `i` is the loop variable of `as (i _) { id=$i }`, not a command."
     },
     "shell/call/not-a-call-in-ts:simple_expansion<string/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27701,8 +27733,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27717,10 +27749,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:simple_expansion<string",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in builtin.sh:26: `name` is a binding read as `$name` inside a string, not a command."
     },
     "shell/call/not-a-call-in-ts:string<command/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27731,8 +27763,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -27755,10 +27787,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:string<command",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in cp_test.sh:104 (`echo \"foo\" >foo`, a redirect target) and download-frozen-image-v2.sh:211 (`echo \"arm\"`, an argument): neither word is run."
     },
     "shell/call/not-a-call-in-ts:variable_assignment<c_style_for_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27769,8 +27801,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -27785,10 +27817,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:variable_assignment<c_style_for_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in configure-helper.sh:106: `i` in `for (( i = 0; ...` is an arithmetic assignment."
     },
     "shell/call/not-a-call-in-ts:variable_assignment<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27799,8 +27831,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -27831,10 +27863,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:variable_assignment<compound_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in log-dump.sh:393,464 `proc=${max_dump_processes}` and serenity builtin.sh:27 `id=''` are assignments; the variable name is not a command."
     },
     "shell/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27845,8 +27877,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 3,
@@ -27877,10 +27909,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy wrong. Read in brew/brew:134 `ftp` and `no` come from the regex alternation `(all|no|ftp|https?)`; cmp-pkg-config.sh:17 `Libs` comes from the regex `(Requires|Libs|Cflags)`."
     },
     "shell/call/ts-parse-error/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29033,8 +29065,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -29049,10 +29081,10 @@
         }
       ],
       "metric": "?",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "tree-sitter wrong. Read in portdepends.tcl:59: `set {` is a switch arm whose pattern is `set`, not an invocation of the set command."
     },
     "tcl/call/command/simple_word/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -29358,13 +29390,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -29387,22 +29421,24 @@
         }
       ],
       "metric": "not-a-call-in-ts:braced_word_simple<foreach",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in tester.tcl:1582,1632: `lappend` is a command run in a foreach body."
     },
     "tcl/call/not-a-call-in-ts:braced_word_simple<set/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 1,
@@ -29417,10 +29453,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:braced_word_simple<set",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in testrunner.tcl:1368: `add_job \\` is a command run inside add_zipvfs_jobs."
     },
     "tcl/call/not-a-call-in-ts:command<braced_word/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -30004,13 +30040,15 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-11-30T13:39:01Z",
       "last_seen_count": 2,
@@ -30033,10 +30071,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:word_list<command",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "GitGalaxy right. Read in tester.tcl:1898,2098: `[sqlite3 db test.db; sqlite3_connection_pointer db]` is a command substitution, so both commands run."
     },
     "tcl/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [

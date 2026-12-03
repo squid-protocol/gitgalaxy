@@ -115,14 +115,14 @@
   "dart": {
     "families": {
       "fn:no-callee-field": 3,
-      "fp:not-a-call-in-ts": 29,
+      "fp:not-a-call-in-ts": 46,
       "fp:outside-ts-function": 13
     },
     "fn": 3,
-    "fp": 42,
+    "fp": 59,
     "matched_functions": 1906,
     "parse_failures": 0,
-    "precision_pct": 98.6,
+    "precision_pct": 98.0,
     "recall_pct": 99.9,
     "tp": 2910
   },
@@ -486,18 +486,18 @@
   },
   "swift": {
     "families": {
-      "fn:engine-attributes-to-another-function": 2,
-      "fn:no-callee-field": 17,
+      "fn:engine-attributes-to-another-function": 1,
+      "fn:no-callee-field": 13,
       "fn:no-callee-field+generic": 1,
       "fp:not-a-call-in-ts": 6
     },
-    "fn": 20,
+    "fn": 15,
     "fp": 6,
     "matched_functions": 340,
     "parse_failures": 0,
     "precision_pct": 99.3,
-    "recall_pct": 97.8,
-    "tp": 898
+    "recall_pct": 98.4,
+    "tp": 903
   },
   "tcl": {
     "families": {

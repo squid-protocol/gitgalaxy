@@ -78572,6 +78572,7 @@
         ],
         "_effectiveAutofillClient@2542": [],
         "_finalizeEditing@3776": [
+          "onEditingComplete",
           "reportError",
           "FlutterErrorDetails",
           "ErrorDescription",
@@ -78764,9 +78765,11 @@
           "addListener"
         ],
         "_onTapOutside@5479": [
+          "onTapOutside",
           "_defaultOnTapOutside"
         ],
         "_onTapUpOutside@5489": [
+          "onTapUpOutside",
           "_defaultOnTapUpOutside"
         ],
         "_openInputConnection@3968": [
@@ -79454,7 +79457,8 @@
         ],
         "showSpellCheckSuggestionsToolbar@5067": [
           "showSpellCheckSuggestionsToolbar",
-          "findSuggestionSpanAtCursorIndex"
+          "findSuggestionSpanAtCursorIndex",
+          "spellCheckSuggestionsToolbarBuilder"
         ],
         "showToolbar@5011": [
           "showToolbar",
@@ -80727,6 +80731,7 @@
           "describeElement",
           "ErrorDescription",
           "ErrorHint",
+          "onBuildScheduled",
           "_scheduleBuildFor",
           "debugPrint"
         ],
@@ -81140,10 +81145,12 @@
         "_routeNamed@4660": [
           "FlutterError",
           "RouteSettings",
+          "onGenerateRoute",
           "fromParts",
           "ErrorSummary",
           "ErrorDescription",
-          "DiagnosticsProperty"
+          "DiagnosticsProperty",
+          "onUnknownRoute"
         ],
         "_transition@1020": [
           "resolve",
@@ -81561,6 +81568,7 @@
         "pop@5605": [
           "pop",
           "lastWhere",
+          "onPopPage",
           "onPopInvokedWithResult",
           "_flushHistoryUpdates",
           "_afterNavigation"
@@ -82750,7 +82758,8 @@
           "markNeedsPaint"
         ],
         "requestVisualUpdate@1068": [
-          "requestVisualUpdate"
+          "requestVisualUpdate",
+          "onNeedVisualUpdate"
         ],
         "requestVisualUpdate@1864": [],
         "reset@5395": [],
@@ -83634,19 +83643,23 @@
         ],
         "onMoveCursorBackwardByCharacter@5542": [],
         "onMoveCursorBackwardByCharacter@5544": [
-          "_addAction"
+          "_addAction",
+          "value"
         ],
         "onMoveCursorBackwardByWord@5578": [],
         "onMoveCursorBackwardByWord@5580": [
-          "_addAction"
+          "_addAction",
+          "value"
         ],
         "onMoveCursorForwardByCharacter@5524": [],
         "onMoveCursorForwardByCharacter@5526": [
-          "_addAction"
+          "_addAction",
+          "value"
         ],
         "onMoveCursorForwardByWord@5560": [],
         "onMoveCursorForwardByWord@5562": [
-          "_addAction"
+          "_addAction",
+          "value"
         ],
         "onPaste@5494": [],
         "onPaste@5496": [
@@ -83667,6 +83680,7 @@
         "onScrollToOffset@5414": [],
         "onScrollToOffset@5416": [
           "_addAction",
+          "value",
           "Offset"
         ],
         "onScrollUp@5377": [],
@@ -83677,11 +83691,13 @@
         "onSetSelection@5598": [
           "_addAction",
           "cast",
+          "value",
           "TextSelection"
         ],
         "onSetText@5616": [],
         "onSetText@5618": [
-          "_addAction"
+          "_addAction",
+          "value"
         ],
         "onShowOnScreen@5510": [],
         "onShowOnScreen@5512": [
@@ -83711,7 +83727,8 @@
         "parent@3129": [],
         "performAction@5051": [
           "_getSemanticsActionHandlerForId",
-          "handler"
+          "handler",
+          "_showOnScreen"
         ],
         "performActionAt@5115": [
           "_getSemanticsActionHandlerForPosition",
@@ -204719,7 +204736,8 @@
           "removeAll",
           "canTransitionTo",
           "forEach",
-          "cleanup"
+          "cleanup",
+          "executeOutside"
         ],
         "redirect@834": [
           "write",
@@ -204839,15 +204857,18 @@
         ],
         "asURLRequest@284": [
           "URLRequest",
+          "requestModifier",
           "encode"
         ],
         "asURLRequest@334": [
           "URLRequest",
+          "requestModifier",
           "map",
           "encode"
         ],
         "asURLRequest@731": [
-          "URLRequest"
+          "URLRequest",
+          "requestModifier"
         ],
         "asURLRequest@747": [
           "asURLRequest"
@@ -204855,7 +204876,8 @@
         "cancelAllRequests@262": [
           "forEach",
           "cancel",
-          "async"
+          "async",
+          "completion"
         ],
         "cancelRequestsForSessionInvalidation@1452": [
           "dispatchPrecondition",

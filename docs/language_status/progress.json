@@ -795,7 +795,7 @@
   },
   "1": {
    "l2_plus": 11,
-   "l4_plus": 9,
+   "l4_plus": 10,
    "programs": 11
   },
   "2": {
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T03:42:09Z",
+  "as_of": "2026-12-03T04:59:06Z",
   "core": {
    "closed": 269,
    "open": 13,
@@ -1490,14 +1490,6 @@
     "estate": "example-health-apis",
     "issue": null,
     "kind": "open",
-    "level": "L3",
-    "program": "HCMAPL01",
-    "why": "9 of 10 branch outcomes run (90.0%); L4 needs all"
-   },
-   {
-    "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
     "level": "L2",
     "program": "HCM1PL01",
     "why": "10 of 11 paragraphs run; L3 needs all"
@@ -1799,19 +1791,19 @@
    "example-health-apis": {
     "l2_plus": 28,
     "l2_plus_pct": 96.6,
-    "l4_plus": 20,
-    "l4_plus_pct": 69.0,
+    "l4_plus": 21,
+    "l4_plus_pct": 72.4,
     "l5": 0,
     "levels": {
      "L0": 1,
      "L1": 0,
      "L2": 4,
-     "L3": 4,
-     "L4": 20,
+     "L3": 3,
+     "L4": 21,
      "L5": 0
     },
     "netted": {
-     "infeasible_netted": 1,
+     "infeasible_netted": 2,
      "practically_unreachable": 0,
      "undefined_by_ibm": 0
     },
@@ -1925,19 +1917,19 @@
   "total": {
    "l2_plus": 154,
    "l2_plus_pct": 97.5,
-   "l4_plus": 146,
-   "l4_plus_pct": 92.4,
+   "l4_plus": 147,
+   "l4_plus_pct": 93.0,
    "l5": 9,
    "levels": {
     "L0": 4,
     "L1": 0,
     "L2": 4,
-    "L3": 4,
-    "L4": 137,
+    "L3": 3,
+    "L4": 138,
     "L5": 9
    },
    "netted": {
-    "infeasible_netted": 493,
+    "infeasible_netted": 494,
     "practically_unreachable": 1,
     "undefined_by_ibm": 5
    },

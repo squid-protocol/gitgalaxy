@@ -25,9 +25,9 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 | `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 26 | 5 | 31 (100.0%) | 31 (100.0%) | 5 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 1 | 0 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
-| `example-health-apis` | 29 | 1 | 0 | 4 | 4 | 20 | 0 | 28 (96.6%) | 20 (69.0%) | 0 |
+| `example-health-apis` | 29 | 1 | 0 | 4 | 3 | 21 | 0 | 28 (96.6%) | 21 (72.4%) | 0 |
 | `zecs` | 7 | 0 | 0 | 0 | 0 | 6 | 1 | 7 (100.0%) | 7 (100.0%) | 1 |
-| **Total** | 158 | 4 | 0 | 4 | 4 | 137 | 9 | 154 (97.5%) | 146 (92.4%) | 9 |
+| **Total** | 158 | 4 | 0 | 4 | 3 | 138 | 9 | 154 (97.5%) | 147 (93.0%) | 9 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -127,7 +127,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 | Era | Programs | L2+ | L4+ |
 |---|---|---|---|
 | 0 | 0 | 0 | 0 |
-| 1 | 11 | 11 | 9 |
+| 1 | 11 | 11 | 10 |
 | 2 | 94 | 93 | 90 |
 | 3 | 16 | 14 | 14 |
 | 4 | 24 | 23 | 20 |
@@ -135,7 +135,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-03T03:42:09Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-03T04:59:06Z.
 
 - `scope:core`: 13 open, 269 closed.
 - Milestone 28: 0 open, 136 closed.

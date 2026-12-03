@@ -202,7 +202,7 @@ def test_ruby_bare_name_with_a_block_is_a_call(line, expected):
         "  loop do",
         "  loop { }",
         "  previous_def { }",
-        "  sig { returns(String) }",
+        "  sig { void }",
         "  sig do",
         "  begin {}",
         "  else {}",

@@ -188,6 +188,21 @@ def test_fails_only_when_worse_than_what_it_replaced():
     assert outcomes([same, worse, from_quadratic, untranslatable_before], runner) == ["warn", "fail", "fail", "fail"]
 
 
+def test_a_fuzz_estimate_fails_only_when_python_is_slow_on_the_attack(monkeypatch):
+    monkeypatch.setattr(rr, "CONFIRM_TIMEOUT_S", 1)
+    fuzz = {"status": "vulnerable", "complexity": {"type": "polynomial", "degree": 4, "summary": "4th", "isFuzz": True}}
+    runner = fake(
+        {
+            "(a+)+$": {**fuzz, "input": "a" * 40 + "!"},
+            "b{0,300}c": {**fuzz, "input": "b" * 400},
+            "(?=d)e+": fuzz,
+        }
+    )
+    results = rr.judge([entry("(a+)+$"), entry("b{0,300}c"), entry("(?=d)e+")], runner)
+    assert [o for o, _, _ in results] == ["fail", "warn", "warn"]
+    assert "not confirmed" in results[1][2] and "no attack string" in results[2][2]
+
+
 def test_previous_patterns_are_analysed_only_for_would_be_failures():
     runner = fake({"quad+": poly(2)})
     rr.judge([entry("quad+", previous=[("before+", 0)])], runner)

@@ -15,11 +15,12 @@ pattern is not analysed again. Patterns built at run time inside a function body
 
 recheck reads ECMAScript, so each pattern is re-written from Python's own parse tree. `\\w` `\\d` `\\s` `\\b` become the
 ASCII versions. Possessive and atomic groups become greedy (the verdict is then advisory). Conditional groups and scoped
-flags cannot be written and are listed as not analysed.
+flags cannot be written and are listed as not analysed. A verdict from recheck's fuzz checker (lookarounds,
+backreferences, large counts) is an estimate, so it fails only when Python's `re` is slow on its attack string.
 
 A change FAILS only on an exact verdict that is exponential, or polynomial of degree 3 or more, and worse than the
 pattern it replaced. recheck counts the unanchored search itself, so one unbounded repeat found anywhere in a string is
-already degree 2: that, unknown, approximated, not analysed and over budget are printed by name and never fail.
+already degree 2: that, unknown, advisory, not analysed and over budget are printed by name and never fail.
 Exit codes: 0 pass, 1 a failing pattern, 2 the analyser is missing or failed its canary (it can never pass silently).
 """
 
@@ -59,6 +60,7 @@ SEARCH_FLAG_ARG = {
 }
 PER_PATTERN_MS = 10_000
 BUDGET_S = 600
+CONFIRM_SLOW_S, CONFIRM_TIMEOUT_S = 0.5, 10
 FAIL_RANK = 3  # polynomial degree; exponential ranks above any degree
 EXPONENTIAL = 1000
 CANARY = ({"source": "^(a+)+$", "flags": ""}, {"source": "^abc$", "flags": ""})
@@ -359,12 +361,23 @@ const [timeout, budget] = [Number(process.argv[2]), Number(process.argv[3])];
     if (Date.now() - start < budget) {
       const r = await check(it.source, it.flags, { timeout, randomSeed: 3641 });
       out = { status: r.status, complexity: r.complexity, error: r.error && (r.error.message || r.error.kind),
-              attack: r.attack && String(r.attack.pattern).slice(0, 200) };
+              attack: r.attack && String(r.attack.pattern).slice(0, 200),
+              input: r.attack && r.complexity.isFuzz ? r.attack.string : undefined };
     }
     process.stdout.write(JSON.stringify(out) + '\n');
   }
 })().catch((e) => { console.error(e); process.exit(1); });
 """
+
+
+_CONFIRM = (
+    "import json, re, sys, time\n"
+    "source, flags, text = json.load(sys.stdin)\n"
+    "pattern = re.compile(source, flags)\n"
+    "start = time.process_time()\n"
+    "pattern.search(text)\n"
+    "print(time.process_time() - start)\n"
+)
 
 
 def run_recheck(items: list[dict]) -> list[dict]:
@@ -399,6 +412,33 @@ def rank(verdict: dict) -> int | None:
     return EXPONENTIAL if complexity.get("type") == "exponential" else int(complexity.get("degree", 2))
 
 
+def unconfirmed(source: str, flags: int, attack: str) -> str:
+    """Why a fuzz verdict stays advisory, or "" when Python's own `re` is slow on recheck's attack string.
+
+    The fuzz checker (lookarounds, backreferences, large counts) estimates growth, and can call a `{0,300}` repeat
+    polynomial. A child process, because a match that backtracks cannot be interrupted.
+    """
+    if not attack:
+        return "fuzz estimate with no attack string to confirm it"
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", "-c", _CONFIRM],
+            input=json.dumps([source, flags, attack]),
+            capture_output=True,
+            text=True,
+            timeout=CONFIRM_TIMEOUT_S,
+            check=True,
+        )
+    except subprocess.TimeoutExpired:
+        return ""
+    except subprocess.CalledProcessError as exc:
+        return f"fuzz estimate; the confirmation run failed: {exc.stderr[-200:]}"
+    seconds = float(proc.stdout)
+    if seconds >= CONFIRM_SLOW_S:
+        return ""
+    return f"fuzz estimate not confirmed: Python's re took {seconds:.3f} s on the attack"
+
+
 def analyse(patterns: list[tuple[str, int]], runner: Callable[[list[dict]], list[dict]]) -> list[dict]:
     """One verdict per (source, flags), after the canary proves the analyser answers."""
     results: list[dict] = [{} for _ in patterns]
@@ -417,20 +457,24 @@ def analyse(patterns: list[tuple[str, int]], runner: Callable[[list[dict]], list
     if rank(verdicts[0]) != EXPONENTIAL or rank(verdicts[1]) != 0:
         raise AnalyserError(f"canary failed: {verdicts[0]} / {verdicts[1]}")
     for (i, approximated), verdict in zip(slots, verdicts[len(CANARY) :]):
-        results[i] = {**verdict, "approximated": approximated}
+        advisory = "possessive/atomic read as greedy" if approximated else ""
+        fuzzed = (verdict.get("complexity") or {}).get("isFuzz")
+        if not advisory and fuzzed and (rank(verdict) or 0) >= FAIL_RANK:
+            advisory = unconfirmed(*patterns[i], verdict.get("input") or "")
+        results[i] = {**verdict, "advisory": advisory}
     return results
 
 
 def judge(entries: list[dict], runner: Callable[[list[dict]], list[dict]]) -> list[tuple[str, dict, str]]:
     """[(outcome, entry, detail)] with outcome fail | warn | unknown | not-analysed | over-budget | safe."""
     verdicts = analyse([(e["source"], e["flags"]) for e in entries], runner)
-    bad = [i for i, v in enumerate(verdicts) if (rank(v) or 0) >= FAIL_RANK and not v.get("approximated")]
+    bad = [i for i, v in enumerate(verdicts) if (rank(v) or 0) >= FAIL_RANK and not v.get("advisory")]
     # Only a failing candidate costs an analysis of what it replaced.
     before = [(i, tuple(p)) for i in bad for p in entries[i]["previous"]]
     old_rank: dict = {}
     if before:
         for (i, _), verdict in zip(before, analyse([p for _, p in before], runner)):
-            if not verdict.get("approximated"):
+            if not verdict.get("advisory"):
                 old_rank[i] = max(old_rank.get(i, 0), rank(verdict) or 0)
     out = []
     for i, (entry, verdict) in enumerate(zip(entries, verdicts)):
@@ -444,8 +488,8 @@ def judge(entries: list[dict], runner: Callable[[list[dict]], list[dict]]) -> li
             if verdict.get("attack"):
                 detail += f"; attack {verdict['attack']}"
             outcome = "warn"
-            if verdict.get("approximated"):
-                detail += "; advisory: possessive/atomic read as greedy"
+            if verdict.get("advisory"):
+                detail += f"; advisory: {verdict['advisory']}"
             elif i in bad and old_rank.get(i, 0) < level:
                 outcome = "fail"
             elif i in bad:
@@ -463,7 +507,8 @@ def report(results: list[tuple[str, dict, str]], problems: list[str]) -> str:
         if outcome == "safe":
             continue
         more = f" (+{len(entry['keys']) - 1} more)" if len(entry["keys"]) > 1 else ""
-        lines.append(f"{outcome.upper()}: {entry['keys'][0]}{more}: {detail}")
+        key = min(entry["keys"], key=lambda k: (not k.startswith(REGISTRY), k))
+        lines.append(f"{outcome.upper()}: {key}{more}: {detail}")
         lines.append(f"    {entry['source'][:300]!r}")
     lines += [f"NOTE: {p}" for p in problems]
     return "\n".join(lines)

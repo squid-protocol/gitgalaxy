@@ -151,7 +151,7 @@ GATES = (
         "small-audits.yml",
         "a changed regex pattern with a worse static ReDoS verdict (exponential, or polynomial of degree 3 or more)",
         "tests/tools/test_redos_recheck.py::test_a_planted_catastrophic_pattern_turns_the_run_red",
-        open_gap="the analyser is faked: only the canary exercises the installed recheck in CI; degree 2 never fails",
+        open_gap="the analyser is faked: only the canary exercises the installed recheck in CI; degree 2 never fails, nor does an unconfirmed fuzz estimate",
     ),
     Gate("golden-master-guard", "small-audits.yml", "flags golden fixture changes", notice=True),
     # Scanners

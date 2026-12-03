@@ -2463,9 +2463,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   name without running its program): IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF
   construct: "a maximum of 15 levels"), and a COND test or IF relation naming a stepname that is not unique in the job
   (EXEC name field and COND stepname: "results might be unpredictable"). **ASSUMED:** a procedure's own IF constructs
-  count with those around its call (IBM does not say). A repeated stepname that nothing names is accepted, and each
-  occurrence keeps its own return code and abend. (The forged batch job does not refuse mixed AND and OR: its parser
-  binds AND first. Nor does it refuse such an ABENDCC value: it compares the text.) **JCLLIB ORDER** (procedure and
+  count with those around its call (IBM does not say). **ASSUMED, not refused:** an IF level counts toward the 15 only
+  when it encloses a step, so a 16th level holding no EXEC is accepted (the construct page, z/OS 2.5, states no rule for
+  a construct without an EXEC); and a repeated stepname that nothing names runs, IBM's "unpredictable" being read as
+  about references. Each occurrence keeps its own return code and abend. `flow_refusal` also refuses the whole job, in
+  both, for the unreadable IF and COND forms of the list above (mixed AND and OR, the ABENDCC and bare `RUN` forms
+  among them), and for an IF RC value or COND code outside 0 through 4095, also in a construct no run evaluates. The
+  forged job does **not** refuse `IF RC` before any step executed (it reads 0), nor the list's procedure forms (a COND
+  or IF naming a calling stepname, `CALLSTEP.PROCSTEP` on an unexpanded call). **JCLLIB ORDER** (procedure and
   INCLUDE search, and the compile SYSLIB order of `copy_libraries`): library names may be in apostrophes (IBM).
   **ASSUMED:** a SET symbol assigned before the statement is substituted as in any later statement (the JCLLIB pages read
   say nothing about symbols). A symbol no earlier SET assigns, or a SET value holding a symbol, is refused by procedure

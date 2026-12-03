@@ -5,15 +5,16 @@ import sys
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _TESTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir)
-for _dir in (_TESTS_DIR, os.path.join(_TESTS_DIR, "tools")):
-    if _dir not in sys.path:
-        sys.path.insert(0, _dir)
+if _TESTS_DIR not in sys.path:
+    sys.path.insert(0, _TESTS_DIR)
 
 from _timing import REDOS_LIMIT_S, assert_cpu_below  # noqa: E402
-from family_planted_runner import run_snippet  # noqa: E402
 
 RAW = LANGUAGE_DEFINITIONS["python"]["raw_directive_rules"]["safety_bypasses"]
 
@@ -23,7 +24,11 @@ def _raw_hits(src):
 
 
 def _scanned(src):
-    return run_snippet("python", "safety_bypasses", src)
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "python")
+    result = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=src
+    )
+    return result["equations"]["safety_bypasses"]
 
 
 @pytest.mark.parametrize(

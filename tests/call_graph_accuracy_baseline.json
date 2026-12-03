@@ -74,12 +74,15 @@
   },
   "crystal": {
     "families": {
-      "fn:bare-name-call": 103,
-      "fn:engine-attributes-to-another-function": 11,
+      "fn:bare-name-call": 81,
+      "fn:engine-attributes-to-another-function": 8,
+      "fn:in-ts-parse-error": 14,
+      "fn:keyword-read-as-call": 11,
       "fp:nested-named-function": 1,
-      "fp:not-a-call-in-ts": 73,
-      "fp:outside-ts-function": 38,
-      "fp:ts-parse-error": 12
+      "fp:not-a-call-in-ts": 5,
+      "fp:outside-ts-function": 3,
+      "fp:setter-assignment": 32,
+      "fp:type-name": 83
     },
     "fn": 114,
     "fp": 124,
@@ -150,12 +153,11 @@
   },
   "fsharp": {
     "families": {
-      "fn:?": 38,
       "fn:engine-attributes-to-another-function": 20,
-      "fn:no-callee-field": 255,
-      "fn:no-callee-field+generic": 17,
-      "fp:nested-named-function": 4,
-      "fp:not-a-call-in-ts": 23,
+      "fn:no-callee-field": 288,
+      "fn:no-callee-field+generic": 22,
+      "fp:nested-named-function": 5,
+      "fp:not-a-call-in-ts": 22,
       "fp:outside-ts-function": 37
     },
     "fn": 330,

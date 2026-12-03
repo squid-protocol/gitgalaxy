@@ -18,6 +18,14 @@ Usage:
     python tests/tools/rosetta_audit.py                             # sibling ../keyword-rosetta, current galaxyscope
     python tests/tools/rosetta_audit.py --corpus <path> --baseline-bin <galaxyscope-of-engine-main>
     python tests/tools/rosetta_audit.py --allow-regressions         # report regressions as warnings, exit 0
+    python tests/tools/rosetta_audit.py --recheck-moved-corpus      # CI on main: see below
+
+An engine change and its companion corpus re-plant merge minutes apart, and a run on main can check the corpus out
+between the two (#9981: 23 seconds before the companion merged). With --recheck-moved-corpus, a run about to exit 1
+fetches the corpus's origin/main; if it is no longer the checked-out commit, it checks that out (the checkout MOVES:
+meant for CI's throwaway clone) and audits once more, and that verdict stands. An unmoved corpus or a failed git
+command keeps the first verdict.
+--advance-corpus only does that move (exit 0 if it moved, else 1), for the workflow's other corpus gate.
 
 Environment:
     GALAXYSCOPE_BIN   the CURRENT build's galaxyscope (default: `galaxyscope` on PATH)
@@ -175,6 +183,30 @@ def _write_summary(outcomes: list[Outcome], baseline_used: bool, allow_regressio
     Path(path).open("a", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
+def advance_corpus(corpus: Path) -> bool:
+    """Check out origin's main in `corpus` when it differs from HEAD. False when it does not, or git failed."""
+    if not (corpus / ".git").exists():  # `git -C` would otherwise act on an enclosing repository
+        return False
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(corpus), *args], capture_output=True, text=True, check=True, timeout=120
+        ).stdout.strip()
+
+    try:
+        head = git("rev-parse", "HEAD")
+        git("fetch", "--quiet", "origin", "main")
+        tip = git("rev-parse", "FETCH_HEAD")
+        if tip == head:
+            return False
+        git("checkout", "--quiet", "--detach", tip)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"rosetta_audit: could not re-check the corpus: {exc}")
+        return False
+    print(f"rosetta_audit: the corpus moved during this run ({head[:12]} -> {tip[:12]})")
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS, help="keyword-rosetta checkout")
@@ -188,7 +220,28 @@ def main(argv: list[str] | None = None) -> int:
         help="report regressions as warnings and exit 0 (the PR carries the rosetta:rebless-owed label)",
     )
     parser.add_argument("--jobs", type=int, default=max(1, min(4, os.cpu_count() or 1)))
+    parser.add_argument(
+        "--recheck-moved-corpus",
+        action="store_true",
+        help="before failing, fetch the corpus's origin/main and audit once more if it moved (moves the checkout)",
+    )
+    parser.add_argument(
+        "--advance-corpus",
+        action="store_true",
+        help="no audit: move the corpus to origin/main; exit 0 if it moved, 1 if not",
+    )
     args = parser.parse_args(argv)
+    if args.advance_corpus:
+        return 0 if advance_corpus(args.corpus.resolve()) else 1
+    code = _audit(args)
+    if code == 1 and args.recheck_moved_corpus and advance_corpus(args.corpus.resolve()):
+        print("rosetta_audit: auditing once more against the newer corpus; this verdict stands")
+        code = _audit(args)
+    return code
+
+
+def _audit(args: argparse.Namespace) -> int:
+    """One audit of the corpus as it is checked out now; returns the exit code."""
 
     corpus: Path = args.corpus.resolve()
     if not (corpus / "tools" / "verify_language.py").is_file():

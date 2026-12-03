@@ -46,6 +46,11 @@ call). The site is the reference's own call line where it reports one, else the 
 PHP's `new Name;` and `new \Ns\Name(` are `constructor-call`. PHP's gate is local only (no scip-php in the audit
 workflow), so a `--ci` run there needs `php` 8.4 and `composer` on PATH (the `php` and `composer:2` container images do).
 
+**Shapes real source uses (#3641 step 4).** [`graph_shape_mining.md`](graph_shape_mining.md) lists, for Python,
+JavaScript, TypeScript and Ruby, every import and call shape of the pinned local corpora by frequency, and marks those
+with no entry in the [shape catalog](../tests/graph_shapes/README.md). It is a small sample: The Stack v2 / Software
+Heritage has not been mined. It counts how code is written and measures no edge.
+
 **Level-1 coverage limits (#3641 step 2).** F# counts the head of an application and the applied side of `|>` /
 `<|`, including a union case applied to a value (`Some x`); its low recall is the engine's C-style rule not reading
 `f x`. Value bindings and argument-less members are no units (C8). The Crystal grammar misreads some stdlib macro

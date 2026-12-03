@@ -5541,37 +5541,23 @@
     },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": {
-        "0EBANK@236": [
-          "ERASLOOP"
-        ],
-        "17TO20@460": [
-          "GONXTBNK"
-        ],
-        "1CHK@184": [],
-        "27TO30@466": [
-          "GONXTBNK"
-        ],
-        "2EBANK@250": [
-          "ERASLOOP"
-        ],
+        "-1CHK@184": [],
         "ADRSCHK@418": [
           "SOPTION",
           "CONTINU"
         ],
         "ADSUM@408": [],
-        "BNKCHK@505": [
-          "NXTBNK"
-        ],
-        "BNKOPTN@204": [
-          "SIDLOOP",
-          "SOPTION1"
-        ],
         "CHECKNJ@219": [
-          "POSTJUMP"
+          "POSTJUMP",
+          "ADVAN"
         ],
-        "CHKSUPR@463": [],
-        "CNTRCHK@328": [],
-        "CNTRLOOP@329": [],
+        "CHKSUPR@463": [
+          "GONXTBNK"
+        ],
+        "CNTRLOOP@329": [
+          "-1CHK",
+          "SMODECHK"
+        ],
         "COMADRS@381": [
           "SUPDACAL",
           "ADSUM",
@@ -5584,21 +5570,18 @@
           "COMADRS",
           "FXADRS"
         ],
-        "CYCLSHFT@338": [
-          "SMODECHK"
-        ],
         "E134567B@244": [
           "ERASLOOP"
         ],
-        "ELOOPFIN@303": [
+        "ERASCHK@234": [
+          "ERASLOOP"
+        ],
+        "ERASLOOP@262": [
+          "-1CHK",
           "CHECKNJ",
-          "ERASLOOP",
           "NOEBANK",
           "E134567B"
         ],
-        "ERASCHK@234": [],
-        "ERASLOOP@262": [],
-        "ERRORS@170": [],
         "FXADRS@403": [
           "ADSUM",
           "ADRSCHK"
@@ -5610,10 +5593,12 @@
         ],
         "NOEBANK@256": [],
         "NXTBNK@452": [
-          "CHKSUPR"
+          "CHKSUPR",
+          "GONXTBNK"
         ],
-        "NXTSUPR@473": [],
-        "PRERRORS@161": [],
+        "PRERRORS@161": [
+          "ALARM2"
+        ],
         "ROPECHK@369": [],
         "SELFCHK@224": [
           "SMODECHK"
@@ -5627,40 +5612,20 @@
           "SOPTIONS",
           "SKEEP1"
         ],
-        "SOPT@496": [
-          "SDISPLAY"
-        ],
         "SOPTION1@210": [
-          "SKEEP1"
-        ],
-        "SOPTION2@211": [
-          "SKEEP1"
-        ],
-        "SOPTION3@212": [
-          "SKEEP1"
-        ],
-        "SOPTION4@213": [
-          "ERASCHK"
-        ],
-        "SOPTION5@214": [
+          "SKEEP1",
+          "ERASCHK",
           "ROPECHK"
         ],
-        "SOPTION6@215": [
-          "SKEEP1"
-        ],
-        "SOPTION7@216": [
-          "SKEEP1"
-        ],
         "SOPTION@482": [
-          "LEFT5"
+          "LEFT5",
+          "SDISPLAY",
+          "-1CHK",
+          "NXTBNK"
         ],
-        "SOPTIONS@201": [],
-        "SOPTON10@217": [
-          "SKEEP1"
-        ],
-        "STSHOSUM@371": [],
-        "TCALARM2@175": [
-          "ALARM2"
+        "SOPTIONS@201": [
+          "SIDLOOP",
+          "SOPTION1"
         ]
       },
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": {
@@ -5668,318 +5633,231 @@
           "BORTENT",
           "WHIMPER",
           "DOWNFLAG",
-          "BANKCALL"
+          "BANKCALL",
+          "MR.KLEAN"
         ],
         "ALARM2@56": [],
         "ALARM@53": [],
         "BAILOUT@143": [
           "BANKCALL",
+          "VAC5STOR",
           "BORTENT"
         ],
         "BORTENT@59": [],
         "CCSHOLE@197": [
           "BANKCALL",
-          "ABORT2"
-        ],
-        "CHKFAIL1@74": [],
-        "CHKFAIL2@79": [],
-        "CURTAINS@205": [
+          "VAC5STOR",
+          "ABORT2",
           "ALARM2",
-          "ALMCADR"
-        ],
-        "FAIL3@84": [],
-        "LARMENT@66": [],
-        "MULTEXIT@96": [],
-        "MULTFAIL@101": [],
-        "POODOO@166": [
-          "BANKCALL"
-        ],
-        "PRIOENT@61": [],
-        "PRIOLARM@125": [
+          "ALMCADR",
           "PRIOENT"
         ],
-        "PROGLARM@92": [],
-        "VARALARM@218": [
-          "PRIOENT",
-          "ALMCADR"
+        "POODOO@166": [
+          "BANKCALL",
+          "VAC5STOR"
         ],
-        "WHIMPER@156": []
+        "PRIOENT@61": [],
+        "WHIMPER@156": [
+          "POSTJUMP",
+          "ENEMA"
+        ]
       },
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": {
-        "ABRTIGN@501": [],
-        "ADRSCAN@1029": [],
-        "ASTNRETN@805": [
-          "PHASCHNG",
-          "FINDVAC",
-          "UPFLAG"
-        ],
+        "<BURN_BABY_BURN--MASTER_IGNITION_ROUTINE>:75@75": [],
+        "<BURN_BABY_BURN--MASTER_IGNITION_ROUTINE>:89@89": [],
         "BURNBABY@159": [
           "PHASCHNG",
           "BANKCALL",
-          "IBNKCALL"
-        ],
-        "CALLT-35@222": [
+          "P40AUTO",
+          "IBNKCALL",
+          "ENGINOF3",
+          "STCLOK2",
+          "INTPRET",
+          "INITCDUW",
+          "CSMPREC",
+          "MUNGRAV",
+          "MIDTOAV1",
           "LONGCALL",
-          "PHASCHNG",
-          "CHECKMM",
-          "INTPRET"
+          "TIG-35",
+          "CHECKMM"
         ],
         "CLOKJOB@725": [
-          "BANKCALL"
+          "BANKCALL",
+          "CLOCPLAY",
+          "REFLASH",
+          "REGODSP",
+          "CLEANDSP",
+          "NULLCLOK"
         ],
         "CLOKTASK@705": [
           "NOVAC",
+          "CLOKJOB",
           "FIXDELAY"
         ],
-        "COMFAIL1@611": [],
-        "COMFAIL2@626": [
-          "PHASCHNG",
-          "KILLTASK",
-          "IBNKCALL",
-          "UPFLAG",
-          "INVFLAG",
-          "TWIDDLE"
-        ],
-        "COMFAIL3@614": [],
-        "COMFAIL4@617": [
-          "DOWNFLAG"
-        ],
-        "COMFAIL@595": [
-          "UPFLAG",
-          "BANKCALL",
-          "PHASCHNG"
-        ],
-        "COMMON@384": [
-          "PHASCHNG"
-        ],
-        "DEAD@1042": [],
-        "DISPCHNG@380": [],
-        "DISPNOT@788": [],
-        "DVMONCON@520": [
+        "IGNITION@414": [
+          "WAITLIST",
+          "P40ZOOM",
+          "2PHSCHNG",
           "DOWNFLAG",
           "PHASCHNG",
-          "FIXDELAY"
+          "FIXDELAY",
+          "NOULLAGE",
+          "POSTJUMP",
+          "TIGTASK1"
         ],
-        "GOBACK@924": [],
-        "GOCUTOFF@840": [
-          "FINDVAC",
-          "DOWNFLAG",
-          "IBNKCALL",
-          "NULLCLOK",
-          "PHASCHNG"
-        ],
-        "GOPOST@825": [
-          "FINDVAC",
-          "IBNKCALL",
-          "NULLCLOK",
-          "PHASCHNG"
-        ],
-        "IGNITE1@874": [],
-        "IGNITE@860": [
-          "TWIDDLE"
-        ],
-        "IGNITION@414": [],
         "INVFLAG@651": [
           "DEBIT"
         ],
-        "KILLCLOK@720": [],
-        "KILLDEAD@1054": [],
         "KILLTASK@996": [],
         "KILLTSK2@1013": [],
-        "LETITLIV@1034": [],
         "NOULLAGE@660": [],
         "NULLCLOK@793": [
           "NOULLAGE",
           "KILLTASK",
+          "ULLGTASK",
           "PHASCHNG",
-          "P40"
+          "P40/RET",
+          "FINDVAC",
+          "ASTNRET",
+          "UPFLAG",
+          "POSTBURN",
+          "IBNKCALL",
+          "ALLCOAST",
+          "CUTOFF",
+          "DOWNFLAG",
+          "TWIDDLE",
+          "IGNITION",
+          "ALARM",
+          "BANKCALL",
+          "GOFLASH"
         ],
         "ONULLAGE@667": [],
-        "P12IGN@488": [],
-        "P40ALM@882": [
-          "ALARM"
-        ],
         "P40AUTO@904": [
           "MAKECADR",
-          "BANKCALL"
-        ],
-        "P40IGN@472": [
-          "WAITLIST"
-        ],
-        "P40SJUNK@370": [
-          "FINDVAC",
-          "PHASCHNG"
-        ],
-        "P40SPOT@184": [
-          "BANKCALL"
+          "BANKCALL",
+          "G+N,AUTO",
+          "GOPERF1",
+          "BANKJUMP"
         ],
         "P40ZOOM@572": [],
         "P40ZOOMA@579": [
-          "PHASCHNG"
+          "PHASCHNG",
+          "UPFLAG",
+          "BANKCALL",
+          "STCLOK1",
+          "DOWNFLAG",
+          "KILLTASK",
+          "ZOOM",
+          "IBNKCALL",
+          "ENGINOF4",
+          "INVFLAG",
+          "TWIDDLE",
+          "TIG-5"
         ],
         "P41BLANK@275": [
           "BANKCALL",
-          "NOVAC"
-        ],
-        "P41SPOT@188": [
-          "INTPRET"
+          "CLEANDSP"
         ],
         "P41TABLE@104": [],
-        "P42IGN@512": [],
-        "P63IGN1@481": [],
-        "P63IGN@442": [],
         "P63ZOOM@564": [
-          "IBNKCALL"
-        ],
-        "REP40ALM@885": [
-          "BANKCALL"
+          "IBNKCALL",
+          "FLATOUT"
         ],
         "STCLOK1@674": [],
-        "STCLOK2@675": [],
-        "STCLOK3@676": [
+        "STCLOK2@675": [
           "MAKECADR",
           "TPAGREE",
           "TWIDDLE",
+          "CLOKTASK",
+          "2PHSCHNG",
           "BANKJUMP"
-        ],
-        "STOPCLOK@790": [
-          "NULLCLOK"
         ],
         "TIG-0@390": [
           "CHECKMM",
-          "WAITLIST"
+          "WAITLIST",
+          "P63ZOOM",
+          "2PHSCHNG"
+        ],
+        "TIG-30.1@279": [
+          "NOVAC",
+          "TIG-30A"
         ],
         "TIG-30@292": [
-          "TWIDDLE"
+          "TWIDDLE",
+          "TIG-5",
+          "ULLGTASK",
+          "POSTJUMP",
+          "PREREAD"
         ],
         "TIG-30A@286": [
-          "BANKCALL"
+          "BANKCALL",
+          "REGODSP"
         ],
         "TIG-35@250": [
           "TWIDDLE",
+          "TIG-30",
           "PHASCHNG",
-          "NOVAC"
+          "TIG-30.1",
+          "NOVAC",
+          "P41BLANK"
         ],
         "TIG-5@354": [
           "TWIDDLE",
-          "DOWNFLAG"
+          "TIG-0",
+          "DOWNFLAG",
+          "FINDVAC",
+          "S40.13",
+          "PHASCHNG"
         ],
         "TIGTASK1@552": [
           "NOVAC",
+          "TIGNOW",
           "PHASCHNG"
-        ],
-        "TIGTASK@542": [
-          "POSTJUMP"
-        ],
-        "TSTFBANK@1045": [],
-        "TURNITON@919": [
-          "BANKCALL"
-        ],
-        "ULLAGOFF@533": [
-          "NOULLAGE"
-        ],
-        "ULLGNOT@321": [
-          "POSTJUMP"
         ],
         "ULLGTASK@347": [
           "ONULLAGE",
           "PHASCHNG"
-        ],
-        "WAITABIT@535": [],
-        "WANTAPS@317": []
+        ]
       },
       "agc_assembly/apollo-11/EXECUTIVE.agc": {
         "ADVAN@461": [],
         "CHANG1@72": [],
         "CHANG2@79": [],
-        "CHANJOB@211": [],
-        "CORFOUND@166": [],
-        "DUMMYJOB@455": [],
         "EJ1@434": [],
-        "EJ2@443": [],
-        "EJSCAN@385": [
-          "EJ1",
-          "CCSHOLE"
-        ],
-        "ENDFIND@121": [],
-        "ENDJOB1@368": [],
         "ENDOFJOB@117": [],
-        "ENDPRCHG@265": [],
         "FINDVAC2@134": [
-          "BAILOUT"
+          "BAILOUT",
+          "CCSHOLE",
+          "EJ1"
         ],
         "FINDVAC@52": [],
         "JOBSLEEP@90": [],
-        "JOBSLP1@278": [],
-        "JOBSLP2@287": [],
-        "JOBWAKE2@307": [],
-        "JOBWAKE3@318": [],
-        "JOBWAKE4@311": [],
         "JOBWAKE@97": [],
-        "NEXTCORE@200": [
-          "BAILOUT"
-        ],
-        "NOVAC2@154": [],
-        "NOVAC3@157": [],
         "NOVAC@37": [],
-        "NUCHANG2@290": [],
-        "NUDIRECT@474": [],
-        "PRIOCH2@355": [],
-        "PRIOCHNG@107": [],
-        "SETLOC@188": [],
-        "SPECTEST@179": [
-          "CCSHOLE"
-        ],
-        "SPVAC@65": [],
-        "SPVACIN@57": [],
-        "SUPDXCHZ@487": [
-          "L"
-        ],
-        "VACFOUND@148": [],
-        "WAKETEST@326": []
+        "SUPDXCHZ@487": []
       },
       "agc_assembly/apollo-11/INTERPRETER.agc": {
         "15ADRERS@2891": [],
-        "15BITADR@271": [],
-        "1@207": [],
         "ABS@2401": [
           "BRANCH"
         ],
-        "ABVAL@2353": [
+        "ABVALABS@2349": [
           "VSQSUB"
         ],
-        "ABVALABS@2349": [],
-        "ACOS3@2754": [
+        "ALSIGNAG@1332": [
+          "DMPSUB"
+        ],
+        "ARCCOS@2711": [
+          "BRANCH",
+          "ESCAPE",
+          "SQRTSUB",
           "POLY",
           "DMPSUB",
-          "ESCAPE"
-        ],
-        "ACOSABRT@2795": [
+          "ESCAPE2",
+          "VSHRRND",
           "ALARM"
         ],
-        "ACOSOVF@2792": [],
-        "ACOSSHR@2786": [
-          "VSHRRND"
-        ],
-        "ACOSST2@2742": [
-          "SQRTSUB"
-        ],
-        "ACOSST@2723": [],
-        "ACOSZERO@2801": [],
-        "ADDRESS@110": [],
-        "AHEAD5@468": [],
-        "ALSIGNAG@1332": [],
-        "ARCCOS@2711": [
-          "BRANCH"
-        ],
         "ARCSIN@2708": [],
-        "ARGHI@2556": [],
-        "ARGLO@2604": [],
-        "ARGZERO2@1095": [
-          "L"
-        ],
-        "ARGZERO@1099": [],
-        "ASINEX@2779": [],
         "AXC@2830": [
           "TAGSUB",
           "XSTORE"
@@ -5989,299 +5867,182 @@
         ],
         "BDDV@1372": [],
         "BDSU@871": [],
-        "BHIZ@2926": [
+        "BOV(B)@2932": [],
+        "BPL/BMN@2948": [
           "BRANCH"
         ],
-        "BPL@2958": [
-          "BRANCH",
-          "CCSHOLE"
-        ],
         "BRANCH@737": [],
-        "BUF-@1834": [],
-        "BUFNEG@1927": [],
-        "BUFNORM@1895": [],
-        "BUFPOS@1913": [],
-        "BUFZERO@1802": [
-          "TPAGREE"
-        ],
         "BVSU@848": [
           "OVERFLWY",
           "OVERFLWZ"
         ],
-        "CALL@670": [],
+        "BZE/GOTO@2942": [
+          "BRANCH"
+        ],
+        "CALL/ITA@2963": [
+          "CCSHOLE",
+          "15ADRERS"
+        ],
         "CCALL@658": [],
-        "CCSL@1438": [],
         "CGOTO@713": [],
-        "COMP@1443": [],
+        "COMP@1443": [
+          "MPACSRND"
+        ],
         "COSINE@2641": [
           "BRANCH"
         ],
-        "DAD@807": [],
-        "DANZIG@78": [],
-        "DCOMP@1459": [],
-        "DDV@1367": [],
-        "DDVCALL@2181": [],
-        "DIRADRES@114": [],
-        "DLOAD@65": [],
-        "DMODE@1143": [],
-        "DMP1@1360": [
-          "DMPSUB"
+        "DAD@807": [
+          "OVERFLOW"
         ],
+        "DANZIG@78": [],
+        "DDV/BDDV@1792": [
+          "TPAGREE",
+          "FINALDV",
+          "DANZIG",
+          "MAXTEST"
+        ],
+        "DDV@1367": [],
+        "DLOAD@65": [],
         "DMP@904": [],
         "DMPNSUB@1120": [],
         "DMPR@1363": [
           "DMPSUB",
           "ROUNDSUB"
         ],
-        "DMPSUB2@927": [],
         "DMPSUB@910": [],
+        "DODLOAD*@162": [],
         "DODLOAD@503": [],
-        "DOSSHFT@1755": [],
-        "DOSTORE@410": [],
         "DOT@1142": [
           "PREDOT"
         ],
-        "DOTIXBR@2883": [],
         "DOTSUB@967": [
-          "DMPSUB"
+          "DMPSUB",
+          "DOTRET",
+          "OVERFLOW"
         ],
+        "DOVLOAD*@511": [],
         "DOVLOAD@507": [],
-        "DPAGREE@1071": [],
         "DSQ@2346": [
           "DSQSUB"
         ],
         "DSQSUB@2457": [],
         "DSU@819": [],
-        "DVNORM@1901": [
-          "MAXTEST"
+        "FINALDV@2025": [
+          "VECAGREE",
+          "ALSIGNAG",
+          "V/SCDV"
         ],
-        "DVOVF@1823": [
-          "FINALDV",
-          "DANZIG"
-        ],
-        "DVXSC@1231": [
-          "DMPSUB",
-          "VROUND"
-        ],
-        "ENDDOT@992": [
-          "DOTRET",
-          "OVERFLOW"
-        ],
-        "ENDDPUSH@583": [],
-        "ENDMAXDV@2022": [],
-        "ENDTPUSH@586": [],
-        "ENDTSLC@1651": [],
-        "ENDVLOAD@537": [],
-        "ENDVPUSH@572": [],
-        "ENDVXV@810": [],
-        "EXIT@762": [],
-        "FIXROOT@2587": [],
-        "GEADDR@150": [],
-        "GENDDV@1985": [],
-        "GENSCL@1782": [],
         "GENSCR@1734": [
           "ROUNDSUB"
         ],
-        "GENSHFT2@1676": [],
-        "GENSHIFT@1666": [
-          "ROUNDSUB"
-        ],
-        "GOTO@677": [],
-        "GOTOERS@692": [],
-        "GOTOGE@706": [],
         "GSHIFT@1389": [],
-        "IERASTST@139": [],
         "INCR@2866": [
           "TAGSUB"
         ],
-        "INDERASE@203": [],
-        "INDEX2@181": [],
-        "INDEX@165": [],
-        "INDJUMP@302": [],
-        "INDWORK@200": [],
         "INTPRET@47": [],
         "INTRSM@61": [],
-        "ITR0@416": [],
-        "ITR10@154": [],
-        "ITR11@197": [],
-        "ITR12@147": [],
-        "ITR13@209": [],
-        "ITR14@249": [],
-        "ITR15@136": [],
-        "ITR1@406": [],
-        "ITR7@279": [],
-        "LARGE2@2270": [
-          "UNITDV"
+        "LXA@2834": [
+          "15ADRERS"
         ],
-        "LARGE@2244": [],
-        "LASINEX@2728": [
-          "ESCAPE"
-        ],
-        "LDANZIG@2783": [],
-        "LEFT-@1772": [],
-        "LEFT@1777": [],
-        "LXA@2834": [],
-        "LXC@2839": [],
-        "MAXDV@2052": [
-          "VECAGREE",
-          "ALSIGNAG",
-          "V"
+        "LXC@2839": [
+          "15ADRERS"
         ],
         "MAXTEST@1963": [],
-        "MISCJUMP@343": [],
-        "MPAC-@1850": [],
-        "MPACSHR@1501": [],
         "MPACSRND@1518": [],
         "MPACVBUF@1319": [],
-        "MSTORE1@2847": [],
         "MXV@1146": [],
         "NEG@755": [],
-        "NETZERO@134": [],
-        "NEWMODE@76": [],
-        "NEWOPS@91": [],
-        "NOIBNKSW@81": [],
-        "NORMTEST@2625": [],
-        "OCT40001@115": [],
-        "OPJUMP2@262": [],
-        "OPJUMP3@285": [],
-        "OPJUMP@101": [],
         "OVERFLOW@832": [],
         "OVERFLWY@828": [],
         "OVERFLWZ@824": [],
         "PDDL@556": [],
         "PDVL@595": [],
-        "POLY2@1058": [
+        "POLY@1032": [
           "DMPSUB",
           "POLYRET"
         ],
-        "POLY@1032": [],
-        "POLYCOM@1042": [],
-        "POLYLOOP@1054": [],
         "POWRSERS@1026": [],
         "PREDOT@964": [],
-        "PRESINE@2650": [],
-        "PRESTORE@457": [],
         "PUSH@2422": [],
-        "PUSHUP@227": [],
-        "REGUP@245": [],
-        "RIGHT-@1767": [],
-        "RIGHT@1690": [],
-        "RIGHTR@1499": [
-          "MPACSRND"
-        ],
         "ROUND@1566": [
-          "ROUNDSUB"
+          "ROUNDSUB",
+          "VSHRRND",
+          "OVERFLOW",
+          "OVERFLWY",
+          "OVERFLWZ",
+          "BRANCH",
+          "TPAGREE",
+          "SETROUND"
         ],
         "ROUNDSUB@940": [],
-        "RTB@2923": [
+        "RTB/BHIZ@2922": [
           "SWCALL"
         ],
         "RVQ@2448": [],
-        "SETOVF2@956": [],
-        "SETOVF@815": [
-          "OVERFLOW"
-        ],
-        "SETPD@1381": [],
-        "SGNDVOVF@1820": [],
-        "SHORTMP2@1108": [],
+        "SETROUND@1725": [],
         "SHORTMP@1104": [],
-        "SHORTT@1485": [],
-        "SHORTV@1573": [],
         "SIGN@1431": [],
-        "SINE@2653": [],
-        "SLOAD2@68": [],
-        "SMALL2@2240": [],
-        "SMALL@2296": [],
-        "SN1@2677": [
+        "SINE@2653": [
           "DSQSUB",
           "POLY",
           "DMPSUB"
         ],
+        "SLOAD@527": [],
         "SQRT@2383": [
           "SQRTSUB"
         ],
-        "SQRTABRT@2540": [
+        "SQRTSUB@2501": [
           "POODOO"
         ],
-        "SQRTNEG@2531": [],
-        "SQRTNM2@2610": [],
-        "SQRTNORM@2616": [],
-        "SQRTSHFT@2395": [],
-        "SQRTSUB@2501": [],
-        "SRTEST@2592": [],
         "SSP@638": [],
-        "STADR@403": [],
-        "STARTSTO@473": [],
-        "STORE1@641": [],
+        "STADR@403": [
+          "STORE",
+          "STORE,1",
+          "STORE,2"
+        ],
+        "STORE,1@451": [],
+        "STORE,2@455": [],
         "STORE@459": [],
-        "STORJUMP@425": [
-          "STORE"
-        ],
-        "SUBTR@2773": [
-          "ESCAPE2"
-        ],
-        "SWBRANCH@724": [],
-        "SWITCHES@2995": [],
-        "SWSKIP@3058": [],
-        "SWSTORE@3030": [],
-        "SXA@2844": [],
-        "TAD@882": [],
-        "TAGSUB@2905": [],
-        "TCQBNK00@2589": [],
-        "TCSUBTR@2805": [],
-        "TEST@3043": [
+        "SWITCHES@2995": [
           "CCSHOLE"
         ],
+        "SXA@2844": [
+          "15ADRERS"
+        ],
+        "TAD@882": [],
+        "TAGSUB@2905": [],
         "TIX@2875": [
           "TAGSUB"
         ],
         "TLOAD@517": [],
-        "TMODE@524": [],
         "TPAGREE@1074": [
           "BRANCH"
         ],
-        "TPDVL@626": [],
-        "TPUSH@2445": [],
-        "TSLC2@1631": [
-          "BRANCH",
-          "TPAGREE"
-        ],
         "TSLC@1385": [],
-        "TSLCLOOP@1641": [],
-        "TSSL@1550": [],
-        "TSSR@1494": [],
-        "TSTORE@494": [],
-        "UMPAC-@2331": [],
-        "UNAJUMP@367": [],
         "UNIT@2203": [
           "VECAGREE",
           "MPACVBUF",
           "VSQSUB",
-          "SQRTSUB"
+          "SQRTSUB",
+          "UNITDV"
         ],
         "UNITDV@2320": [],
-        "UP@2017": [],
-        "UPNEG@1347": [],
-        "UPPOS@1338": [],
+        "V/SC@1398": [],
+        "V/SCDV@2147": [],
         "VAD@784": [
           "OVERFLWY",
           "OVERFLWZ"
         ],
         "VDEF@2407": [],
         "VECAGREE@2188": [
-          "ALSIGNAG",
-          "A"
+          "ALSIGNAG"
         ],
         "VLOAD@532": [],
-        "VMODE@547": [],
-        "VPDVL@610": [],
         "VPROJ@1225": [
-          "PREDOT"
+          "PREDOT",
+          "DMPSUB",
+          "VROUND"
         ],
-        "VRIGHT2@1695": [
-          "SETROUND"
-        ],
-        "VROTATEX@1216": [],
         "VROUND@943": [],
         "VSHRRND@1540": [],
         "VSQ@2419": [
@@ -6290,36 +6051,30 @@
         "VSQSUB@2473": [
           "DSQSUB"
         ],
-        "VSSL@1602": [
-          "OVERFLOW",
-          "OVERFLWY",
-          "OVERFLWZ"
-        ],
-        "VSSR@1580": [
-          "VSHRRND"
-        ],
-        "VSTORE@483": [],
         "VSU@781": [],
-        "VVXSC@1202": [
-          "DMPSUB",
-          "VROUND"
-        ],
         "VXM@1150": [
           "MPACVBUF",
           "DOTSUB"
         ],
-        "VXSC@1198": [],
+        "VXSC@1198": [
+          "DMPSUB",
+          "VROUND"
+        ],
         "VXV@1265": [
           "DMPSUB",
           "OVERFLWZ",
           "OVERFLWY"
         ],
-        "XAD2@2862": [],
-        "XAD@2859": [],
-        "XCHX@2852": [],
+        "XAD@2859": [
+          "15ADRERS"
+        ],
+        "XCHX@2852": [
+          "15ADRERS"
+        ],
         "XSTORE@2826": [],
-        "XSU@2870": [],
-        "ZEROANS@2535": []
+        "XSU@2870": [
+          "15ADRERS"
+        ]
       },
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": {
         "1406ALM@1414": [
@@ -6328,195 +6083,165 @@
         "1406P00@1412": [
           "POODOO"
         ],
-        "2@847": [
-          "PHASCHNG"
-        ],
-        "AFCSPOT@1091": [
-          "BANKCALL",
-          "INTPRET"
-        ],
-        "AFTRGUID@72": [],
-        "AZ@1183": [],
-        "BADROOT@1354": [
-          "RETROOT"
-        ],
-        "BRSPOT1@245": [],
-        "BRSPOT2@328": [],
-        "BRSPOT3@482": [
-          "INTPRETX"
-        ],
-        "BRSPOT4@634": [],
+        "<LUNAR_LANDING_GUIDANCE_EQUATIONS>@50": [],
+        "?GUIDSUB@107": [],
         "CALCRGVG@433": [
           "INTPRET"
         ],
         "CGCALC@641": [
-          "INTPRETX"
+          "INTPRETX",
+          "NORMUNIT",
+          "FASTCHNG"
         ],
-        "DERCLOOP@1305": [
-          "DMPNSUB"
+        "DISPEXIT@835": [
+          "PHASCHNG"
         ],
-        "DESCBITS@1223": [],
-        "DISPCOMN@851": [
-          "BANKCALL"
-        ],
-        "DISPEXIT@835": [],
-        "EL@1193": [],
-        "ENDLLJOB@854": [],
         "EXBRAK@741": [
           "INTPRET"
         ],
         "EXGSUB@720": [
-          "INTPRET"
+          "INTPRET",
+          "NORMUNIT",
+          "ALARM",
+          "POSTJUMP",
+          "DDUMCALC"
         ],
         "EXNORM@748": [
-          "INTPRET"
+          "INTPRET",
+          "NORMUNIT"
         ],
-        "EXOVFLOW@808": [
-          "ALARM"
-        ],
-        "EXSPOT1@696": [
-          "FASTCHNG"
-        ],
-        "EXTLOGIC@692": [],
-        "EXVERT@804": [],
-        "FASTCHNG@1423": [
-          "A"
-        ],
-        "GDUMP1@822": [
-          "THROTTLE",
-          "INTPRET"
-        ],
-        "GUIDSUB@112": [],
-        "GUILDEN@134": [
-          "CHECKMM"
-        ],
-        "GUILDRET@224": [
-          "FASTCHNG"
-        ],
+        "FASTCHNG@1423": [],
         "INTPRETX@1378": [],
         "LUNLAND@117": [
-          "PHASCHNG"
+          "PHASCHNG",
+          "CHECKMM",
+          "FASTCHNG",
+          "NEWMODEX",
+          "INTPRET",
+          "BANKCALL",
+          "STOPRATE",
+          "DOWNFLAG"
         ],
         "NEWPHASE@51": [],
-        "P63DISPS@850": [],
-        "P64CEED@874": [
-          "UPFLAG"
+        "P63DISPS@850": [
+          "BANKCALL",
+          "REGODSPR"
         ],
         "P64DISPS@856": [
-          "BANKCALL"
+          "BANKCALL",
+          "REFLASHR",
+          "UPFLAG",
+          "DOWNFLAG"
         ],
         "P65START@252": [
           "NEWMODEX",
           "DOWNFLAG"
         ],
-        "P65VERT@907": [
-          "INTPRET"
-        ],
-        "P66VERT@919": [
-          "POSTJUMP"
-        ],
         "P66VERTA@941": [
           "PHASCHNG",
-          "TWIDDLE"
+          "TWIDDLE",
+          "RODTASK"
         ],
-        "P67VERT@922": [
-          "PHASCHNG",
-          "INTPRET"
-        ],
-        "PITFALL@1130": [
-          "CHECKMM",
-          "TWIDDLE"
-        ],
-        "PREGUIDE@58": [],
-        "PREMON1@1152": [],
-        "PREMON2@1153": [
-          "VARDELAY"
-        ],
-        "QUADGUID@546": [
-          "INTPRETX",
-          "FASTCHNG"
-        ],
-        "RATESTOP@811": [
-          "BANKCALL"
-        ],
-        "RED-OVER@883": [
-          "DOWNFLAG"
-        ],
-        "REDES-OK@885": [],
-        "REDES1@384": [],
         "REDESIG@335": [
           "FASTCHNG",
-          "INTPRET"
+          "INTPRET",
+          "NORMUNIT"
         ],
         "REDESMON@1155": [],
-        "RESETRPT@1169": [],
         "RGVGCALC@442": [
-          "INTPRET"
+          "INTPRET",
+          "NORMUNIT",
+          "BANKCALL",
+          "SPARCSIN"
         ],
         "RODCOMP@948": [
-          "INTPRET"
+          "INTPRET",
+          "CDU*NBSM",
+          "BANKCALL",
+          "THROTTLE",
+          "DISPEXIT",
+          "CHECKMM",
+          "TWIDDLE",
+          "REDESMON",
+          "VARDELAY"
         ],
         "RODTASK@934": [
-          "FINDVAC"
-        ],
-        "ROOTLOOP@1322": [
-          "POWRSERS",
-          "USPRCADR"
+          "FINDVAC",
+          "RODCOMP"
         ],
         "ROOTPSRS@1272": [
           "SHORTMP",
-          "USPRCADR"
+          "USPRCADR",
+          "ABS",
+          "DMPNSUB",
+          "POWRSERS",
+          "DDV/BDDV",
+          "RETROOT"
         ],
-        "ROOTSTOR@1365": [],
         "STARTP64@260": [
           "NEWMODEX",
           "DOWNFLAG"
         ],
-        "STARTP66@143": [
-          "FASTCHNG",
-          "NEWMODEX"
-        ],
-        "STARTP67@187": [
-          "NEWMODEX"
-        ],
-        "STRTP66A@149": [
-          "INTPRET"
+        "STEER?@799": [
+          "ALARM",
+          "BANKCALL",
+          "STOPRATE",
+          "THROTTLE",
+          "INTPRET",
+          "FINDCDUW"
         ],
         "TDISPSET@1384": [],
-        "TESTLODX@1361": [],
+        "TTF/8CL@489": [
+          "INTPRETX",
+          "ROOTPSRS",
+          "TDISPSET",
+          "FASTCHNG"
+        ],
         "TTFINCR@288": [
-          "INTPRET"
+          "INTPRET",
+          "NORMUNIT",
+          "FASTCHNG",
+          "TDISPSET"
         ],
-        "UNWCLOOP@776": [],
         "VERTDISP@889": [],
-        "VERTGUID@897": [],
-        "VRTSTART@174": [
-          "BANKCALL",
-          "DOWNFLAG"
-        ],
-        "WHATALM@92": [],
-        "WHATDISP@85": [],
-        "WHATEXIT@80": [],
-        "WHATGUID@65": []
+        "VERTGUID@897": [
+          "INTPRET",
+          "POSTJUMP",
+          "P66VERTA",
+          "PHASCHNG"
+        ]
       },
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": {
+        "+DECSGN@553": [
+          "ENDALL"
+        ],
+        "+LIMIT@1599": [
+          "LIMITCOM"
+        ],
+        "+ON@639": [
+          "GETINREL"
+        ],
+        "-ON@656": [
+          "GETINREL",
+          "SGNCOM"
+        ],
         "11DSPIN@2712": [
           "DSPIN1"
         ],
         "2BLANK@787": [],
         "2INTOUT@1471": [
+          "5BLANK",
+          "+ON",
           "DSPDECVN",
           "READLO",
-          "POSTJUMP"
+          "POSTJUMP",
+          "DSPDCEND"
         ],
-        "2RNDEND@2180": [],
         "2ROUND@2172": [],
-        "5BLANK1@763": [
-          "L"
-        ],
         "5BLANK@745": [
           "GETINREL",
-          "DSPIN"
+          "DSPIN",
+          "2BLANK"
         ],
         "89TEST@460": [
           "ENDOFJOB",
@@ -6529,14 +6254,24 @@
           "UPDATVB",
           "REQDATX",
           "REQDATY",
-          "REQDATZ"
+          "REQDATZ",
+          "ALLDC/OC",
+          "LODNNTAB",
+          "PUTCOM",
+          "LOADLV",
+          "SETNCADR",
+          "BITSOFF1"
         ],
         "ABLOAD@1788": [
           "COMPTEST",
           "NOUNTEST",
           "UPDATVB",
           "REQDATX",
-          "REQDATY"
+          "REQDATY",
+          "ALLDC/OC",
+          "LODNNTAB",
+          "PUTCOM",
+          "LOADLV"
         ],
         "ACCEPTWD@844": [
           "FLASHOFF",
@@ -6545,19 +6280,25 @@
         "ALL3DEC@2282": [
           "FORCEV25"
         ],
+        "ALLDC/OC@1865": [
+          "ALMCYCLE"
+        ],
         "ALMCYCLE@2761": [
           "FALTON",
           "BANKCALL",
-          "POSTJUMP"
+          "UPDATVB",
+          "POSTJUMP",
+          "ENTER"
         ],
         "ALOAD@1812": [
           "REQDATX",
+          "LODNNTAB",
           "PUTCOM",
           "LOADLV"
         ],
         "AROUT1SF@1433": [
           "PRSHRTMP",
-          "L14"
+          "L14/OUT"
         ],
         "ARTHINSF@2096": [
           "DMP",
@@ -6574,41 +6315,45 @@
           "DEGOUTSF"
         ],
         "BINROUND@2104": [
+          "2ROUND",
           "TESTOFUF",
           "ENDSCALE"
         ],
         "BITSOFF1@1785": [
           "LOADLV"
         ],
-        "BITSOFF@1780": [],
         "BLANKDSP@3052": [
           "FLASHOFF",
           "ENTSET"
         ],
-        "BLANKSUB@3213": [],
+        "BLANKSUB@3213": [
+          "BLNKSUB1"
+        ],
         "BLNKSUB1@3244": [
           "TESTBIT",
+          "5BLANK",
           "SUPDXCHZ"
         ],
         "BLOAD@1823": [
           "COMPTEST",
           "REQDATY",
+          "LODNNTAB",
           "PUTCOM",
           "LOADLV"
         ],
-        "BOTHSGN@625": [],
-        "CHANDSP@1262": [],
-        "CHANLOAD@1992": [
-          "LOADLV"
+        "BOTHSGN@625": [
+          "ENDOFJOB"
         ],
         "CHARALRM@2745": [
           "FALTON",
           "ENDOFJOB",
-          "POODOO"
+          "POODOO",
+          "NVSUBEND"
         ],
         "CHARIN2@418": [
           "CHARALRM",
           "NUM",
+          "89TEST",
           "VERB",
           "ERROR",
           "VBRELDSP",
@@ -6634,19 +6379,22 @@
         "CLOAD@1837": [
           "COMPTEST",
           "REQDATZ",
+          "LODNNTAB",
           "PUTCOM",
           "LOADLV"
         ],
         "CLPASHI@714": [
           "LEGALTST",
-          "BANKCALL"
+          "BANKCALL",
+          "UPDATVB"
         ],
-        "CLR5@730": [],
+        "CLR5@730": [
+          "5BLANK"
+        ],
         "COMPTEST@1198": [],
         "COMPTST1@1200": [
           "GETCOMP",
           "LEFT5",
-          "L",
           "CCSHOLE",
           "GODSPALM"
         ],
@@ -6659,11 +6407,11 @@
         ],
         "DCTSTCYC@1228": [
           "GETCOMP",
-          "ALMCYCLE",
-          "L"
+          "ALMCYCLE"
         ],
         "DECDSP3@1331": [
-          "BANKJUMP"
+          "BANKJUMP",
+          "PREDSPAL"
         ],
         "DECDSP@1282": [
           "GETCOMP",
@@ -6671,7 +6419,7 @@
         ],
         "DECEND@537": [
           "DMP",
-          "ENDALL"
+          "+DECSGN"
         ],
         "DECTEST@1219": [
           "GETCOMP",
@@ -6694,18 +6442,13 @@
         ],
         "DEGINSF@2051": [
           "DMP",
+          "2ROUND",
           "TPSL1"
         ],
         "DEGOUTSF@1362": [
           "FIXRANGE",
           "SETAUG",
           "DEGCOM"
-        ],
-        "DFRNT@2691": [],
-        "DISPLACE@1920": [
-          "GOQ",
-          "RIGHT5",
-          "LEFT5"
         ],
         "DOPROC@3350": [
           "RECAL2"
@@ -6714,8 +6457,7 @@
           "RECAL2"
         ],
         "DP1OUTSF@1439": [
-          "DPOUT",
-          "SCOUTEND"
+          "DPOUT"
         ],
         "DP2OUTSF@1446": [
           "DPOUT",
@@ -6751,24 +6493,20 @@
         ],
         "DPINSF@2127": [
           "DMP",
+          "2ROUND",
           "TESTOFUF"
         ],
         "DPOUT@1459": [
           "READLO",
           "TPAGREE",
           "DMP",
-          "MPAC"
+          "MPAC+6"
         ],
-        "DPTEST1@1048": [],
         "DPTEST@1031": [],
-        "DSLV@2701": [
-          "DSEXIT"
-        ],
-        "DSP2BIT@2634": [
-          "WDAGAIN"
-        ],
         "DSP2DEC@2557": [
-          "DSPSIGN"
+          "11DSPIN",
+          "DSPSIGN",
+          "DSPDCWD1"
         ],
         "DSPA@1164": [
           "DECTEST",
@@ -6781,7 +6519,10 @@
           "COMPTEST"
         ],
         "DSPABORT@3172": [
-          "POODOO"
+          "POODOO",
+          "POSTJUMP",
+          "VBTERM",
+          "VBPROC"
         ],
         "DSPALARM@2733": [
           "CHARALRM",
@@ -6814,22 +6555,23 @@
         ],
         "DSPDCEND@1322": [
           "BANKCALL",
+          "DSPDECWD",
           "ENTEXIT",
           "DSPDCPUT"
         ],
         "DSPDCGET@1286": [],
         "DSPDCPUT@1294": [
           "SFCONUM",
+          "GTSFOUT",
           "DSPSFNOR",
           "SFRUTMIX",
           "DECDSP3"
         ],
         "DSPDCWD1@2511": [
-          "SHORTMP"
-        ],
-        "DSPDECNR@2540": [
-          "DSPSIGN",
-          "DSPDCWD1"
+          "SHORTMP",
+          "DSPIN",
+          "WDRET",
+          "DSPSIGN"
         ],
         "DSPDECVN@2576": [
           "DSPDC2NR"
@@ -6841,32 +6583,36 @@
         "DSPDPDEC@1697": [
           "DSPALARM",
           "TPAGREE",
-          "DSP2DEC"
+          "DSP2DEC",
+          "ENTEXIT"
         ],
         "DSPFMEM@2465": [
           "SUPDACAL",
-          "DSPOCTWO"
+          "DSPOCTWO",
+          "ENDOFJOB"
         ],
         "DSPIN1@2678": [
-          "CCSHOLE"
+          "CCSHOLE",
+          "DSEXIT"
         ],
         "DSPIN@2654": [
           "DSPIN1",
           "SLEFT5"
         ],
-        "DSPLV@2623": [
-          "WDRET"
-        ],
         "DSPMM@3284": [
-          "NOVAC"
+          "NOVAC",
+          "DSPMMJB",
+          "MPAC"
         ],
         "DSPMMJB@3302": [
           "DSPDECVN",
+          "2BLANK",
           "ENDOFJOB"
         ],
         "DSPOCTIN@2719": [
           "DSPIN",
-          "BANKJUMP"
+          "BANKJUMP",
+          "OCTBACK"
         ],
         "DSPOCTWO@2599": [],
         "DSPRND@2493": [],
@@ -6875,76 +6621,31 @@
           "DECDSP3"
         ],
         "DSPSIGN@2479": [
-          "DSPWDRET"
-        ],
-        "END2DEC@2567": [
-          "DSPDCWD1"
+          "-ON",
+          "DSPWDRET",
+          "+ON"
         ],
         "ENDALL@535": [
           "MORNUM"
         ],
-        "ENDDPDEC@1712": [
-          "ENTEXIT"
-        ],
-        "ENDIDLE@3153": [
-          "ISCADR",
-          "ISLIST",
-          "JOBSLEEP"
-        ],
-        "ENDINST@3162": [
-          "ENDOFJOB",
-          "DSPABORT"
-        ],
-        "ENDMONDO@2413": [
-          "TESTNN"
-        ],
         "ENDNMTST@523": [
-          "MORNUM"
-        ],
-        "ENDNUM@531": [
+          "MORNUM",
           "DECEND"
         ],
-        "ENDNVBSY@3561": [
-          "JOBSLEEP"
-        ],
-        "ENDNVSB1@3115": [
-          "ENTPAS0"
-        ],
-        "ENDPASTE@2437": [
-          "ENDOFJOB"
-        ],
-        "ENDRDLO@1513": [
-          "READLO1"
-        ],
-        "ENDRQDAT@1063": [
-          "ENTEXIT"
-        ],
-        "ENDRQWT@2856": [
-          "REQUESTC"
-        ],
         "ENDSCALE@2079": [
-          "POSTJUMP"
-        ],
-        "ENDSPF@2472": [
-          "ENDOFJOB"
-        ],
-        "ENDSPMIN@1682": [
-          "SEPMNRET"
-        ],
-        "ENDSPMM@3294": [
-          "MPAC"
+          "POSTJUMP",
+          "PUTCOM2"
         ],
         "ENTER@823": [
-          "ENTPAS0"
-        ],
-        "ENTERJMP@457": [
-          "POSTJUMP"
-        ],
-        "ENTPAS0@856": [],
-        "ENTPASHI@831": [
+          "ENTPAS0",
           "ACCEPTWD",
           "GODSPALM"
         ],
+        "ENTERJMP@457": [
+          "POSTJUMP",
+          "ENTER"
+        ],
+        "ENTPAS0@856": [],
         "ENTSET@3096": [
           "NVSUBEND"
         ],
@@ -6952,71 +6653,81 @@
           "TSTAB",
           "ENDOFJOB"
         ],
-        "ERMINUS@3781": [
-          "ERCOM"
-        ],
         "ERPLUS@3785": [],
         "ERROR@3745": [],
-        "FALTOF@3439": [],
         "FALTON@3434": [],
-        "FIXCLPAS@628": [
-          "ENDOFJOB"
-        ],
         "FIXRANGE@1399": [],
-        "FLASHOFF@3489": [],
+        "FLASHOFF@3489": [
+          "POSTJUMP",
+          "NVSUBSY1"
+        ],
         "FLASHON@3484": [],
         "FORCEV25@2291": [
           "ALMCYCLE"
         ],
         "GETCOMP@1274": [],
-        "GETINREL@576": [],
+        "GETINREL@576": [
+          "CCSHOLE"
+        ],
         "GOALMCYC@1094": [
           "ALMCYCLE"
         ],
         "GODSPALM@1097": [
-          "POSTJUMP"
+          "POSTJUMP",
+          "DSPALARM"
         ],
         "GOQ@1878": [],
         "GOVNUPDT@2587": [
           "DSPDECVN",
-          "POSTJUMP"
+          "POSTJUMP",
+          "UPDAT1"
         ],
         "HMSIN@2191": [
           "ALL3DEC",
           "DMP",
-          "RND",
+          "RND/TST",
           "SHORTMP",
           "MPACTST",
           "SIZETST",
           "ALMCYCLE",
           "TPAGREE",
-          "POSTJUMP"
+          "POSTJUMP",
+          "LOADLV"
         ],
         "HMSOUT@1522": [
           "BANKCALL",
+          "READLO",
           "TPAGREE",
           "SEPSECNR",
           "DMP",
+          "DSPDECWD",
           "SEPMIN",
           "PRSHRTMP",
-          "ENTEXIT",
-          "M"
+          "ENTEXIT"
         ],
         "INTMCTBS@909": [
           "SETNCADR",
           "DSPOCTWO",
           "VERBFAN"
         ],
-        "JAMPROC@3194": [
-          "POSTJUMP"
+        "ISCADR+0@3164": [
+          "DSPABORT"
         ],
-        "JAMTERM@3178": [
-          "POSTJUMP"
+        "ISLIST+0@3169": [
+          "DSPABORT"
         ],
         "KILLMON@2385": [
           "TASKOVER"
         ],
-        "KILMONON@3123": [],
+        "KILMONON@3123": [
+          "ISCADR+0",
+          "ISLIST+0",
+          "JOBSLEEP",
+          "ENDOFJOB"
+        ],
+        "L14/OUT@1440": [
+          "SCOUTEND"
+        ],
         "LEFT5@3397": [],
         "LEFTNCOM@2165": [
           "TPSL1",
@@ -7027,23 +6738,33 @@
           "ENDOFJOB"
         ],
         "LIMITCOM@1596": [
-          "SEPSECNR",
-          "SEPSEC",
-          "SHORTMP",
-          "BANKCALL",
-          "SEPMIN",
-          "POSTJUMP"
-        ],
-        "LOADLV1@818": [
-          "LOADLV"
+          "SEPSECNR"
         ],
         "LOADLV@1851": [
           "RELDSP",
-          "POSTJUMP"
+          "POSTJUMP",
+          "RECALTST"
         ],
         "LODSAMPT@3450": [],
-        "MIXAD@1024": [
-          "MIXTEMP"
+        "M/SLIMIT@1590": [
+          "+LIMIT"
+        ],
+        "M/SNORM@1602": [
+          "SEPSEC",
+          "SHORTMP",
+          "BANKCALL",
+          "DSPDC2NR",
+          "DSPIN",
+          "SEPMIN",
+          "POSTJUMP",
+          "DSPDCEND"
+        ],
+        "M/SOUT@1571": [
+          "BANKCALL",
+          "READLO",
+          "TPAGREE",
+          "M/SNORM",
+          "M/SLIMIT"
         ],
         "MIXNN1@1001": [
           "SFRUTMIX",
@@ -7053,7 +6774,8 @@
         "MIXNN2@1013": [
           "SETEBANK",
           "MIXNN1",
-          "VERBFAN"
+          "VERBFAN",
+          "MIXTEMP"
         ],
         "MIXNOUN@990": [
           "GODSPALM",
@@ -7063,7 +6785,9 @@
           "REQMM",
           "ALMCYCLE",
           "BANKCALL",
-          "POSTJUMP"
+          "2BLANK",
+          "POSTJUMP",
+          "MODROUTB"
         ],
         "MONBUSY@2448": [
           "RELDSPON",
@@ -7072,23 +6796,25 @@
         "MONDO@2391": [
           "ENDOFJOB",
           "MONBUSY",
-          "UPDATNN"
-        ],
-        "MONIT1@2329": [
-          "MONIT2"
+          "UPDATNN",
+          "TESTNN"
         ],
         "MONIT2@2340": [
           "LEFT5",
           "RELDSP1",
           "WAITLIST",
+          "MONREQ",
           "ENTRET"
         ],
-        "MONITOR@2327": [],
+        "MONITOR@2327": [
+          "MONIT2"
+        ],
         "MONREQ@2367": [
           "LODSAMPT",
           "KILLMON",
           "WAITLIST",
           "NOVAC",
+          "MONDO",
           "TASKOVER"
         ],
         "MORNUM@560": [
@@ -7096,9 +6822,6 @@
         ],
         "MPACTST@2260": [
           "ALMCYCLE"
-        ],
-        "NDCMPTST@1209": [
-          "L"
         ],
         "NEG180@2082": [
           "ENDSCALE"
@@ -7108,14 +6831,14 @@
           "CCSHOLE"
         ],
         "NEGSGN@622": [
-          "SIGNTEST"
+          "SIGNTEST",
+          "-ON"
         ],
         "NOUN@616": [
           "NVCOM"
         ],
         "NOUNTEST@1238": [
           "GETCOMP",
-          "L",
           "GODSPALM"
         ],
         "NUM@480": [
@@ -7126,17 +6849,9 @@
           "ENDNMTST"
         ],
         "NVCOM@606": [
+          "2BLANK",
           "ENDOFJOB"
         ],
-        "NVMONOPT@3015": [],
-        "NVSBCOM@3022": [
-          "KILMONON"
-        ],
-        "NVSBENDL@2750": [
-          "NVSUBEND"
-        ],
-        "NVSBWAIT@3572": [],
-        "NVSBWT1@3581": [],
         "NVSUB1@3075": [
           "GODSPALM",
           "BLANKDSP",
@@ -7146,67 +6861,54 @@
         "NVSUB2@3097": [
           "UPDATNN",
           "NVSUBEND",
-          "UPDATVB"
+          "UPDATVB",
+          "ENTPAS0"
         ],
-        "NVSUB@3014": [],
         "NVSUBB@817": [
-          "NVSUB1"
-        ],
-        "NVSUBCOM@3026": [
-          "NVSUBB"
+          "NVSUB1",
+          "LOADLV"
         ],
         "NVSUBEND@3041": [
           "SUPDXCHZ"
         ],
         "NVSUBSY1@3555": [
-          "ISCADR",
-          "ISLIST",
-          "RELDSPON"
-        ],
-        "NVSUBUSY@3545": [
-          "POSTJUMP"
+          "ISCADR+0",
+          "ISLIST+0",
+          "RELDSPON",
+          "JOBSLEEP"
         ],
         "OCTBACK@2621": [
-          "WDAGAIN"
-        ],
-        "ON@656": [
-          "GETINREL",
-          "SGNCOM"
-        ],
-        "OPDEGIN2@2117": [
-          "DMP",
-          "DEGINSF2"
+          "WDAGAIN",
+          "WDRET"
         ],
         "OPDEGOUT@1371": [
           "NEGOPT"
         ],
         "OPTDEGIN@2112": [
-          "ALMCYCLE"
+          "ALMCYCLE",
+          "DMP",
+          "2ROUND",
+          "DEGINSF2"
         ],
         "PASTEOPT@2428": [
           "BANKCALL",
-          "BLANKSUB"
+          "UPDATVB",
+          "BLANKSUB",
+          "ENDOFJOB"
         ],
         "PASTEVB@2422": [
           "PASTEOPT"
         ],
-        "POSEC@1649": [],
         "POSGN@634": [
           "SIGNTEST",
-          "BOTHSGN",
-          "GETINREL"
+          "+ON",
+          "BOTHSGN"
         ],
         "PREDSPAL@2731": [],
-        "PRENVBSY@3542": [],
-        "PROCKEY@2879": [
-          "VBPROC"
-        ],
         "PRSHRTMP@3473": [],
-        "PUTADD@1076": [
-          "SETNCADR"
-        ],
         "PUTCOM2@1985": [
-          "DECRET"
+          "DECRET",
+          "LOADLV"
         ],
         "PUTCOM@1930": [
           "PUTNORM",
@@ -7218,10 +6920,12 @@
           "PUTCOM2"
         ],
         "PUTDCSF2@2019": [
-          "BANKJUMP"
+          "BANKJUMP",
+          "GOALMCYC"
         ],
         "PUTDECSF@2007": [
           "SFCONUM",
+          "GTSFIN",
           "PUTSFNOR",
           "SFRUTMIX",
           "PUTDCSF2"
@@ -7241,19 +6945,9 @@
         "PUTSFNOR@2017": [
           "SFRUTNOR"
         ],
-        "PUTXY@1797": [
-          "ALLDC",
-          "PUTCOM",
-          "LOADLV"
+        "RDLONOR@1512": [
+          "READLO1"
         ],
-        "PUTXYZ@1745": [
-          "ALLDC",
-          "PUTCOM",
-          "LOADLV",
-          "SETNCADR",
-          "BITSOFF1"
-        ],
-        "RDLONOR@1512": [],
         "READLO1@1503": [
           "TEM4"
         ],
@@ -7267,8 +6961,7 @@
           "ENDOFJOB",
           "DOTERM"
         ],
-        "RECAL2@3333": [],
-        "RECAL3@3344": [
+        "RECAL2@3333": [
           "RELDSP",
           "ENDOFJOB"
         ],
@@ -7295,16 +6988,18 @@
           "USEADD",
           "FLASHON"
         ],
-        "REQCOM@1057": [
-          "BANKCALL",
-          "FLASHON"
-        ],
         "REQDATX@1052": [],
         "REQDATY@1054": [],
-        "REQDATZ@1056": [],
+        "REQDATZ@1056": [
+          "BANKCALL",
+          "5BLANK",
+          "FLASHON",
+          "ENTEXIT"
+        ],
         "REQEX1@2829": [],
         "REQMM@2803": [
           "BANKCALL",
+          "2BLANK",
           "FLASHON",
           "ENTEXIT"
         ],
@@ -7313,13 +7008,15 @@
           "MPAC"
         ],
         "RIGHT5@3389": [],
+        "RND/TST@2251": [],
         "SCOUTEND@1430": [
-          "POSTJUMP"
+          "POSTJUMP",
+          "DSPDCEND"
         ],
         "SEPMIN@1669": [
-          "DMP"
+          "DMP",
+          "SEPMNRET"
         ],
-        "SEPSEC1@1647": [],
         "SEPSEC@1641": [],
         "SEPSECNR@1652": [
           "DMP",
@@ -7335,18 +7032,20 @@
         ],
         "SFCONUM@1901": [
           "CONUMNOR",
+          "EXITEM",
+          "GOQ",
+          "RIGHT5",
+          "LEFT5"
+        ],
+        "SFRUTMIX@1888": [
           "EXITEM"
         ],
-        "SFRET1@1899": [
-          "EXITEM"
-        ],
-        "SFRUTMIX@1888": [],
         "SFRUTNOR@1881": [
           "RIGHT5",
           "EXITEM"
         ],
         "SGNCOM@646": [
-          "L"
+          "11DSPIN"
         ],
         "SGNTO1@2085": [
           "ENDSCALE"
@@ -7365,20 +7064,15 @@
         "SIZETST@2268": [
           "ALMCYCLE"
         ],
-        "TCFINDVC@3420": [
+        "SLEFT5@3406": [
+          "NOVAC",
+          "WAITLIST",
+          "TASKOVER",
           "FINDVAC"
-        ],
-        "TCNOVAC@3417": [
-          "NOVAC"
-        ],
-        "TCTSKOVR@3419": [
-          "TASKOVER"
-        ],
-        "TCWAIT@3418": [
-          "WAITLIST"
         ],
         "TESTBIT@3263": [],
         "TESTNN@865": [
+          "LODNNTAB",
           "MIXNOUN",
           "VERBFAN",
           "GODSPALM",
@@ -7389,58 +7083,64 @@
         "TESTOFUF@2182": [
           "ALMCYCLE"
         ],
-        "TESTVB@860": [],
         "TPLEFTN@2162": [],
         "TPSL1@3455": [],
-        "TRACE1@2514": [],
-        "TRACE1S@2523": [
-          "DSPIN",
-          "DSPDCWD1",
-          "WDRET"
-        ],
         "TSTAB@3773": [
-          "ERPLUS"
+          "ERPLUS",
+          "ERCOM"
         ],
         "TSTFORDP@1245": [
-          "L",
           "SFRUTNOR",
           "DPTEST"
         ],
         "TSTLTS1@3653": [
           "WAITLIST",
+          "TSTLTS2",
           "ENDOFJOB"
         ],
         "TSTLTS2@3686": [
           "NOVAC",
+          "TSTLTS3",
           "TASKOVER"
         ],
         "TSTLTS3@3693": [
           "BANKCALL",
+          "DSPMM",
           "KILMONON",
           "FLASHOFF",
-          "POSTJUMP"
+          "POSTJUMP",
+          "TSTLTS4"
         ],
         "TSTLTS4@2930": [
           "RELDSP",
           "ENDOFJOB",
-          "POSTJUMP"
+          "POSTJUMP",
+          "PINBRNCH"
         ],
         "UNSUSPEN@2936": [
           "ENDOFJOB",
-          "RELDSP1"
+          "RELDSP1",
+          "KILMONON",
+          "NVSUBB"
         ],
         "UPDAT1@1089": [
           "POSTJUMP",
+          "GOVNUPDT",
           "UPDATRET"
         ],
-        "UPDATNN@1066": [],
+        "UPDATNN@1066": [
+          "LODNNTAB",
+          "SETNCADR"
+        ],
         "UPDATVB@1083": [],
         "USEADD@896": [
           "SETNCADR",
+          "LODNNTAB",
           "VERBFAN"
         ],
         "VBFANDIR@935": [
-          "BANKJUMP"
+          "BANKJUMP",
+          "GODSPALM"
         ],
         "VBPROC@2865": [
           "KILMONON",
@@ -7457,325 +7157,276 @@
         "VBRQEXEC@2824": [
           "SETVAC"
         ],
-        "VBRQWAIT@2853": [],
+        "VBRQWAIT@2853": [
+          "REQUESTC"
+        ],
         "VBTERM@2873": [
           "VBPROC"
         ],
         "VBTSTLTS@3635": [
-          "BANKCALL"
+          "BANKCALL",
+          "CHKPOOH"
         ],
         "VERB@603": [],
         "VERBFAN@923": [
           "VBFANDIR",
           "RELDSP",
-          "POSTJUMP"
+          "POSTJUMP",
+          "GOEXTVB"
         ],
         "WDAGAIN@2605": [
-          "POSTJUMP"
+          "POSTJUMP",
+          "DSPOCTIN"
         ]
       },
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": {
-        "RCSMON@83": [],
-        "VOPENED@131": [
-          "NOVAC"
+        "RCSMON@83": [
+          "NOVAC",
+          "1/ACCJOB"
         ]
       },
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": {
-        "ASTNCLOK@207": [
-          "BANKCALL"
-        ],
         "ASTNRET@212": [
-          "INTPRET"
+          "INTPRET",
+          "R51P63"
         ],
         "DDUMCALC@135": [
-          "INTPRET"
-        ],
-        "FLAGORGY@64": [
-          "INTPRET"
-        ],
-        "IGNALGRT@204": [
-          "PHASCHNG"
-        ],
-        "IGNALOOP@110": [],
-        "LANDJUNK@286": [
+          "INTPRET",
+          "INTSTALL",
+          "INTEGRVS",
           "PHASCHNG",
           "BANKCALL",
-          "INTPRET"
+          "STCLOK2"
         ],
         "P63LM@40": [
           "PHASCHNG",
-          "BANKCALL"
-        ],
-        "P63SPOT3@239": [
-          "BANKCALL"
-        ],
-        "P63SPOT4@251": [
           "BANKCALL",
-          "POSTJUMP"
+          "R02BOTH",
+          "INTPRET",
+          "RP-TO-R",
+          "GUIDINIT",
+          "LEMPREC",
+          "MUNGRAV",
+          "?GUIDSUB"
+        ],
+        "P63SPOT2@217": [
+          "IBNKCALL",
+          "PFLITEDB",
+          "BANKCALL",
+          "R60LEM",
+          "PHASCHNG",
+          "GOPERF1",
+          "SETPOS1",
+          "POSTJUMP",
+          "BURNBABY",
+          "ZATTEROR",
+          "SETMAXDB",
+          "INTPRET",
+          "LAT-LONG",
+          "R-TO-RP",
+          "GOFLASH",
+          "REFMF"
         ]
       },
       "agc_assembly/apollo-11/WAITLIST.agc": {
-        "DELAYEX@182": [],
-        "DLY2@147": [],
         "FIXDELAY@165": [],
         "GETCADR@553": [],
-        "LASTTIME@533": [
-          "WAITLIST"
-        ],
         "LNGCALL2@508": [],
         "LONGCALL@488": [],
-        "LONGCYCL@514": [],
-        "LONGRTRN@539": [],
-        "LVWTLIST@156": [],
-        "MUCHTIME@544": [
-          "WAITLIST"
+        "LONGCYCL@514": [
+          "WAITLIST",
+          "GETCADR"
         ],
-        "NOQBRSM@436": [],
-        "NOQRSM@434": [],
         "RESUME@432": [],
         "SVCT3@191": [
-          "NOVAC"
+          "NOVAC",
+          "NBDONLY",
+          "FIXDELAY"
         ],
-        "SVCT3X@211": [
-          "FIXDELAY",
-          "SVCT3"
-        ],
-        "T3RUPT2@384": [],
-        "T3RUPT@378": [],
         "TASKOVER@423": [],
         "TWIDDLE@129": [],
         "VARDELAY@171": [],
-        "WAIT2@221": [],
-        "WAITLIST@138": [],
-        "WATLST0-@151": [
+        "WAIT2@221": [
+          "WTLST2",
+          "BAILOUT"
+        ],
+        "WAITLIST@138": [
           "POODOO"
         ],
-        "WTABORT@339": [
-          "BAILOUT",
-          "WTLST2"
-        ],
-        "WTLST2@361": [],
-        "WTLST4@259": [],
-        "WTLST5@288": [
-          "WTLST2"
-        ]
+        "WTLST2@361": []
       }
     },
     "agc_assembly/apollo-11_comanche055_cm": {
       "agc_assembly/apollo-11_comanche055_cm/CONIC_SUBROUTINES.agc": {
-        "BADR2@1701": [],
-        "BADX@771": [],
-        "BIGTIME@1540": [],
+        "BRNCHCTR@758": [
+          "CHECKCTR",
+          "STORBNDS"
+        ],
         "CHECKCTR@1010": [
           "DANZIG"
         ],
         "CMNTOVFL@782": [
-          "STCALL"
+          "BRNCHCTR",
+          "KEPRTN"
         ],
-        "COMMNOUT@1124": [],
-        "COMMONLM@1530": [],
-        "DELOK@998": [],
-        "DXCOMP@679": [],
-        "FIRSTIME@975": [],
-        "INFINAPO@1746": [
+        "COMMONLM@1530": [
+          "LAMBLOOP",
+          "LAMENTER",
+          "RTNLAMB",
+          "PARAM",
+          "GETX",
           "POODOO"
         ],
-        "INITV@1583": [],
-        "INVRSEQN@1328": [],
-        "KEPCONVG@794": [
-          "X",
+        "DELTIME@851": [
           "POLY",
-          "INTPRET"
+          "INTPRET",
+          "TPMODE"
         ],
-        "KEPLOOP@690": [
-          "X1"
+        "DXCOMP@679": [
+          "DELTIME"
         ],
-        "LOLIM@1579": [],
-        "MAXCOGA@1442": [],
-        "MINCOGA@1456": [],
-        "MODNGDEL@968": [],
-        "MODPSDEL@1003": [],
-        "NDXCHNGE@734": [],
-        "NEGP@1522": [],
-        "NEWDEL@1000": [],
-        "NEWDELX@751": [
-          "BRNCHCTR"
+        "GEOM@1185": [],
+        "GETX@1224": [
+          "POLY",
+          "INTPRET",
+          "TPMODE",
+          "GEOM"
+        ],
+        "ITERATOR@931": [],
+        "KEPLERN@586": [],
+        "LAMBLOOP@1465": [
+          "GETX",
+          "DELTIME",
+          "CHECKCTR",
+          "ITERATOR"
+        ],
+        "LAMENTER@1041": [
+          "PARAM",
+          "GETX",
+          "DELTIME",
+          "NEWSTATE"
         ],
         "NEWSTATE@1019": [],
-        "PDXCHNGE@764": [],
-        "POLYCOEF@1259": [
-          "POLY",
-          "INTPRET"
+        "PARAM@1145": [
+          "GEOM",
+          "RTNPRM"
         ],
-        "POSDEL@987": [],
-        "POSDELX@741": [],
-        "STORBNDS@667": [],
-        "STOREMAX@634": [],
-        "STOREMIN@676": [],
-        "SUFFCHEK@1550": [],
-        "TARGETV@1612": [],
-        "TIMEOVFL@778": [],
-        "TRUE360X@1365": [],
-        "UPLIM@1439": []
+        "STORBNDS@667": [
+          "DXCOMP"
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": {
-        "AGAINMM@880": [],
-        "BUTTONS@310": [
-          "LIGHTSET",
-          "STARTSUB"
-        ],
-        "CANTR00@871": [
-          "ALARM"
-        ],
-        "CANV37@907": [
-          "PHASCHNG"
-        ],
-        "CHECKTAB@879": [],
-        "DOFSTART@169": [
-          "MR"
-        ],
-        "DSPOFF@587": [],
-        "ELRSKIP@340": [
+        "DUMMYAD@917": [
+          "INITSUB",
+          "CLEARMRK",
+          "DOWNFLAG",
+          "BANKCALL",
+          "UPACTOFF",
+          "RELDSP",
           "IBNKCALL",
-          "WAITLIST"
-        ],
-        "ENDRSTRT@261": [
-          "POSTJUMP"
+          "V37KLEAN",
+          "P00KLEAN",
+          "POSTJUMP",
+          "GOPROG2",
+          "FALTON"
         ],
         "ENEMA@393": [
           "LIGHTSET",
           "STARTSB2",
-          "WAITLIST"
+          "WAITLIST",
+          "TVCEXEC",
+          "MMDSPLAY",
+          "STOPRATE",
+          "SWCALL",
+          "ALARM"
         ],
-        "GOGOPROG@997": [
-          "POSTJUMP"
-        ],
-        "GOMOD@994": [],
         "GOP00FIX@724": [
           "INITSUB",
           "CLEARMRK",
-          "BANKCALL"
-        ],
-        "GOPROG3@410": [],
-        "GOPROG@290": [
-          "BANKCALL"
+          "BANKCALL",
+          "GOFLASH"
         ],
         "GOTOPOOH@713": [
           "PHASCHNG",
-          "POSTJUMP"
-        ],
-        "GROUPKIL@985": [
-          "IBNKCALL"
+          "POSTJUMP",
+          "GOP00FIX"
         ],
         "INITSUB@1097": [
           "STOPRATE",
-          "BANKCALL"
-        ],
-        "ISITP00@863": [],
-        "ISSERVON@895": [],
-        "KILL20@1019": [],
-        "LIGHTSET@482": [],
-        "NOCOARSE@378": [],
-        "NONAVKEY@500": [
-          "STARTSUB"
-        ],
-        "NOUVEAU@1044": [
-          "DOWNFLAG"
-        ],
-        "NXTRST@444": [],
-        "P00FIZZ@1015": [],
-        "P00KLEAN@268": [],
-        "PACTIVE@451": [
-          "SWCALL"
-        ],
-        "PCLOOP@411": [
-          "MMDSPLAY",
-          "STOPRATE"
-        ],
-        "PINACT@457": [],
-        "POOH@953": [
-          "RELDSP"
-        ],
-        "PTBAD@467": [
-          "ALARM"
-        ],
-        "R00TOP00@835": [
-          "IBNKCALL",
-          "BANKCALL"
-        ],
-        "RAKE@1115": [
+          "BANKCALL",
+          "SETMINDB",
+          "SETMAXDB",
           "UPFLAG",
           "MPAC"
         ],
-        "RENDN00@1005": [],
-        "RENDV00@1000": [],
-        "REV37@1027": [],
-        "ROC@913": [
-          "INTPRET",
-          "INITSUB",
-          "CLEARMRK",
-          "DOWNFLAG",
-          "BANKCALL"
-        ],
-        "SETMAXER@1112": [
-          "BANKCALL"
-        ],
-        "SEUDOP00@977": [],
-        "SKIPSIM@154": [],
-        "SLAP1@145": [
+        "LIGHTSET@482": [
           "STARTSUB"
         ],
+        "MR.KLEAN@264": [],
+        "P00KLEAN@268": [],
+        "SLAP1@145": [
+          "STARTSUB",
+          "FINDVAC",
+          "MR.KLEAN",
+          "POSTJUMP",
+          "DUMMYJOB"
+        ],
         "STARTSB2@515": [],
-        "STARTSIM@149": [
-          "FINDVAC"
-        ],
         "STARTSUB@504": [],
-        "STARTSW@148": [],
-        "STATQUO@1033": [],
         "T5IDLOC@632": [],
-        "V37@815": [],
-        "V37BAD@874": [
+        "V37@815": [
+          "IBNKCALL",
+          "SPSOFF",
+          "MASSPROP",
+          "RCSDAPON",
+          "TVCZAP",
+          "BANKCALL",
+          "DELAYJOB",
+          "ALARM",
           "RELDSP",
-          "POSTJUMP"
+          "POSTJUMP",
+          "PINBRNCH",
+          "PHASCHNG",
+          "INTPRET",
+          "INTSTALL"
         ],
-        "V37KLEAN@274": [],
-        "V37NONO@1056": [
-          "FALTON"
+        "V37KLEAN@274": [
+          "BANKCALL",
+          "VAC5STOR",
+          "LIGHTSET",
+          "STARTSUB",
+          "IBNKCALL",
+          "SETCOARS",
+          "WAITLIST",
+          "CA+ECE"
         ],
         "V37XEQ@1060": [
-          "SPVAC"
-        ],
-        "V37XEQC@1088": [
+          "SPVAC",
           "NEWMODEA",
           "RELDSP",
           "ENDOFJOB"
         ],
-        "V5LOOP1@1154": [],
-        "V5LOOP2@1189": [],
-        "V5OUT1@1177": [
-          "GENTRAN"
-        ],
-        "V5OUT2@1205": [
-          "SWRETURN"
-        ],
-        "VAC5STOR@1150": []
+        "VAC5STOR@1150": [
+          "GENTRAN",
+          "SWRETURN",
+          "INTEGRV",
+          "INTSTALL",
+          "SETIFLGS"
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": {
         "8192AUG@628": [
           "CAGETEST"
         ],
-        "AOTSTALL@796": [
+        "CA+ECE@259": [
+          "TASKOVER"
+        ],
+        "CAGETEST@696": [],
+        "CAGETSTJ@708": [
+          "JOBWAKE",
           "STALL"
         ],
-        "AUG2@649": [],
-        "AUG3@619": [
-          "WAITLIST"
-        ],
-        "BADEND@721": [],
-        "CAGETEST@696": [],
-        "CAGETSTJ@708": [],
         "CAGETSTQ@702": [],
-        "CHKCORS@210": [],
         "COARS1@151": [
           "VARDELAY"
         ],
@@ -7788,119 +7439,59 @@
         "COARS@145": [
           "CAGETEST"
         ],
-        "COARSERR@226": [
-          "ALARM"
-        ],
         "COMNEG@238": [
           "NEXTCDU"
         ],
         "COMPOS@187": [],
-        "COMZERO@247": [
-          "NEXTCDU"
-        ],
-        "CORSCHK2@222": [],
-        "ENDIMU@685": [],
-        "ENDMODE@745": [],
-        "GMERGE@572": [],
-        "GOMANUR@844": [
-          "POODOO",
-          "POSTJUMP"
-        ],
-        "GOODEND@725": [
-          "JOBWAKE"
-        ],
-        "GSELECT@526": [],
-        "GWAKE2@440": [
-          "WAITLIST"
+        "GSELECT@526": [
+          "WAITLIST",
+          "STRTGYRO",
+          "8192AUG"
         ],
         "GWAKE@481": [],
-        "GYROAGRE@452": [
-          "TPAGREE"
-        ],
         "GYROBUSY@475": [],
-        "GYROEXIT@608": [],
         "IFAILOK@345": [
-          "CAGETSTQ"
+          "CAGETSTQ",
+          "IBNKCALL",
+          "SETISSW"
         ],
         "IMUBAD@693": [],
-        "IMUCOARS@134": [
-          "CAGETSTJ",
-          "SETCOARS",
-          "WAITLIST"
-        ],
-        "IMUFINE@316": [
-          "CAGETSTJ",
-          "NOATTOFF",
-          "WAITLIST"
-        ],
         "IMUFINED@341": [
           "CAGETEST"
         ],
-        "IMUGOOD@691": [],
-        "IMUPULSE@428": [
-          "CAGETSTJ",
-          "GYROBUSY"
-        ],
-        "IMUSTALL@805": [],
         "IMUZERO2@107": [
           "CAGETEST",
           "ZEROICDU",
-          "VARDELAY"
-        ],
-        "IMUZERO3@117": [
-          "CAGETEST",
-          "IBNKCALL"
-        ],
-        "IMUZERO@59": [
-          "ALARM"
-        ],
-        "IMUZEROA@70": [
+          "VARDELAY",
+          "IBNKCALL",
+          "SETISSW",
           "CAGETSTJ",
-          "NOATTOFF",
-          "ZEROICDU",
+          "SETCOARS",
           "WAITLIST",
-          "ALARM"
-        ],
-        "LASTSEG@600": [
-          "WAITLIST"
-        ],
-        "LONGGYRO@613": [],
-        "MAJ-@660": [],
-        "MG2@815": [],
-        "MIN-@656": [],
-        "MODABORT@830": [
-          "POODOO"
-        ],
-        "MODEEXIT@104": [],
-        "MODEGOOD@819": [],
-        "MODESLP@825": [
-          "MAKECADR"
+          "COARS"
         ],
         "NEXTCDU@194": [
           "COARS2",
-          "FIXDELAY"
+          "FIXDELAY",
+          "ALARM"
         ],
-        "NOATTOFF@378": [],
-        "NORESET@521": [],
+        "NOATTOFF@378": [
+          "CAGETSTQ",
+          "IBNKCALL",
+          "SETISSW",
+          "ALARM",
+          "CAGETSTJ",
+          "GYROBUSY",
+          "WAITLIST",
+          "STRTGYRO",
+          "TPAGREE"
+        ],
         "P06@954": [
           "UPFLAG"
-        ],
-        "PFAILOK2@358": [
-          "IBNKCALL"
         ],
         "PFAILOK@364": [
           "CAGETSTQ"
         ],
-        "PIPFREE2@400": [
-          "IBNKCALL"
-        ],
-        "PIPFREE@405": [
-          "ALARM"
-        ],
-        "PIPUSE1@392": [
-          "CAGETSTQ"
-        ],
-        "PIPUSE@387": [],
         "POSTAND@1033": [
           "SCALPREP",
           "SHORTMP",
@@ -7915,268 +7506,261 @@
         "PRESTAND@957": [
           "SCALPREP",
           "BANKCALL",
+          "RNDREFDR",
           "DOWNFLAG",
-          "PHASCHNG"
-        ],
-        "R02BOTH@905": [
-          "R02ZERO",
-          "VARALARM",
-          "GOTOPOOH"
+          "PHASCHNG",
+          "GOPERF1"
         ],
         "R02ZERO@921": [
           "UPFLAG"
         ],
-        "RADSTALL@799": [],
-        "REGSLEEP@478": [],
-        "RNDREFDR@297": [],
+        "RNDREFDR@297": [
+          "CAGETSTJ",
+          "NOATTOFF",
+          "WAITLIST",
+          "IFAILOK",
+          "IMUFINED"
+        ],
         "SCALPREP@1005": [
           "FINETIME",
           "MPAC"
         ],
-        "SENDPULS@252": [
-          "TASKOVER"
-        ],
         "SETCOARS@265": [],
-        "STALL@807": [],
-        "STRTGYR2@502": [
+        "STALL@807": [
+          "MAKECADR",
+          "POODOO",
+          "POSTJUMP",
+          "KALCMAN3",
+          "R02ZERO",
+          "VARALARM",
+          "GOTOPOOH"
+        ],
+        "STRTGYRO@496": [
+          "CAGETEST",
           "GSELECT",
           "JOBWAKE"
         ],
-        "STRTGYRO@496": [
-          "CAGETEST"
-        ],
-        "ZEROICDU@42": []
+        "ZEROICDU@42": [
+          "ALARM",
+          "CAGETSTJ",
+          "NOATTOFF",
+          "WAITLIST",
+          "IMUZERO2"
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": {
         "BANKCALL@41": [],
-        "BANKJUMP@70": [],
-        "IBNKCALL@107": [],
-        "ISWCALL@113": [],
-        "ISWRETRN@121": [
+        "IBNKCALL@107": [
           "RUPTREG3"
         ],
         "MAKECADR@79": [],
         "POSTJUMP@64": [],
-        "PRIO12@74": [],
-        "SUPDACAL@84": [],
-        "SUPERSW@176": [],
         "SWCALL@48": [],
         "SWRETURN@56": [
           "BUF2"
-        ],
-        "USPRCADR@131": []
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": {
-        "2NDRETRN@125": [],
-        "CONTMANU@169": [],
-        "ENDMANU@208": [
+        "CONTMANU@169": [
+          "WAITLIST",
+          "UPDTCALL"
+        ],
+        "INCRDCDU@69": [
+          "TIMECHK",
+          "POSTJUMP",
+          "CONTMANU",
+          "WAITLIST",
+          "MANUSTOP"
+        ],
+        "LOADYZ@261": [],
+        "MANUSTOP@201": [
+          "STOPYZ",
+          "IBNKCALL",
+          "LOADYZ",
+          "STOPRATE",
           "SPVAC",
           "TASKOVER"
         ],
-        "ENDROLL@205": [
-          "STOPRATE"
+        "NEWDELHI@44": [
+          "INTPRET",
+          "MXM3",
+          "DCMTOCDU",
+          "V1STO2S"
         ],
-        "HIGHGAIN@148": [
-          "POSTJUMP"
-        ],
-        "INCRDCDU@69": [],
-        "LOADCDUD@259": [],
-        "LOADYZ@261": [],
-        "MANUCALL@177": [
-          "WAITLIST"
-        ],
-        "MANUOFF@121": [],
-        "MANUSTAL@99": [
-          "WAITLIST"
-        ],
-        "MANUSTOP@201": [
-          "STOPYZ",
-          "IBNKCALL"
-        ],
-        "NEWANGL@47": [
-          "INTPRET"
-        ],
-        "NEWDELHI@44": [],
         "STOPRATE@220": [],
         "STOPYZ@231": [],
-        "TIMECHK@107": [],
-        "TMANUCHK@94": [
-          "TIMECHK",
-          "POSTJUMP"
+        "TIMECHK@107": [
+          "POSTJUMP",
+          "INCRDCDU"
         ],
         "UPDTCALL@188": [
           "FINDVAC",
+          "NEWDELHI",
           "TASKOVER"
-        ],
-        "ZEROERROR@248": []
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": {
-        "CALLRECT@524": [],
-        "COMTERM@352": [],
-        "COSPHIE@485": [],
+        "CHKSWTCH@546": [
+          "LUNPOS",
+          "ORIGCHNG"
+        ],
+        "DIFEQ+0@645": [
+          "DIFEQCOM"
+        ],
+        "DIFEQ+1@649": [
+          "DIFEQCOM"
+        ],
+        "DIFEQ+2@658": [
+          "GRP2PC",
+          "DIFEQ0",
+          "PHASCHNG",
+          "UPFLAG",
+          "INTPRET",
+          "INTEGRV2"
+        ],
+        "DIFEQ0@534": [],
         "DIFEQCOM@763": [
           "ALARM",
-          "INTPRET"
+          "INTPRET",
+          "DOW..1",
+          "NBRANCH"
         ],
-        "DOSWITCH@577": [],
-        "MINIRECT@632": [
-          "STORE"
+        "DOW..1@823": [],
+        "GAMCOMP@214": [
+          "KEPPREP",
+          "RECTIFY",
+          "POODOO",
+          "R-TO-RP",
+          "QUALITY1",
+          "RP-TO-R"
         ],
-        "NEXTCOL@708": [],
-        "RELOADSV@759": []
+        "KEPPREP@42": [
+          "GAMCOMP",
+          "LSPOS"
+        ],
+        "NBRANCH@478": [
+          "CHKSWTCH",
+          "RECTIFY"
+        ],
+        "ORIGCHNG@583": [
+          "RECTIFY",
+          "LUNVEL"
+        ],
+        "RECTIFY@620": []
       },
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": {
-        "ADOTLOOP@227": [],
-        "DACLOOP@491": [],
-        "DACNDLS@368": [],
-        "DCDUINCR@314": [],
-        "DELOOP@315": [
-          "DPADD"
-        ],
-        "DRHOLOOP@159": [
-          "SMALLMP"
-        ],
-        "FDAIDSP1@373": [
-          "NEEDLER"
-        ],
-        "FDAIDSP2@912": [],
-        "FDAITOTL@927": [],
-        "FREECHK@127": [],
-        "FREEFUNC@828": [],
-        "FRESHDAP@547": [],
-        "GETAKS@937": [],
-        "IMUAOK@604": [
-          "NOVAC"
-        ],
-        "KALUPDT@897": [],
-        "KMATRIX@258": [
-          "NOVAC"
-        ],
-        "KRESUME1@375": [],
-        "KRESUME2@908": [],
-        "MERUPDAT@795": [],
-        "NEEDLE11@459": [],
-        "NEEDLER1@448": [],
-        "NEEDLER2@475": [],
-        "NEEDLER@438": [],
-        "NEEDLES3@484": [],
-        "NEEDLES@490": [],
-        "NOCHANGE@710": [
-          "STICKCHK"
-        ],
-        "NOHIAUTO@675": [],
-        "RATEFILT@141": [],
-        "RCSATT@56": [],
-        "RCSSWIT@610": [
+        "NEEDLER@438": [
+          "IBNKCALL",
+          "S41.2",
+          "S40.14",
+          "ZEROJET",
+          "NOVAC",
+          "AMBGUPDT",
           "RESUME"
         ],
-        "REDAP@551": [
-          "IBNKCALL"
+        "RCSATT@56": [
+          "ZEROJET",
+          "SMALLMP",
+          "NOVAC",
+          "AMBGUPDT",
+          "DPADD",
+          "NEEDLER"
         ],
         "REDORCS@42": [],
-        "REINIT@521": [],
-        "SETT5@109": [],
-        "SETWBODY@755": [],
-        "SPNDXCHK@802": [],
         "STICKCHK@881": [],
-        "T5PHASE2@661": [],
-        "T6PROGM@845": [],
-        "TENTHSEK@269": [],
-        "WRTN17@969": [],
-        "WRTN22@932": [],
-        "ZEROER@780": [],
-        "ZEROJET@631": [],
-        "ZEROT5@558": []
+        "ZEROJET@631": [
+          "STICKCHK"
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": {
-        "BACK2@1164": [
-          "INTPRET"
+        "DCONSTD@1014": [
+          "KILLGRP4",
+          "P66"
         ],
-        "BACK@1140": [],
-        "CONT1@900": [],
-        "CONT3@909": [],
-        "CONTINU2@946": [],
-        "D0EQ@434": [],
-        "DCONSTD@1014": [],
-        "FOREHUNT@852": [],
-        "GETDHOOK@609": [],
-        "GETDLEWD@737": [
-          "PHASCHNG",
-          "PRIOCHNG",
-          "INTPRET"
+        "DHOOKYQ7@831": [
+          "INTPRET",
+          "FOREHUNT"
         ],
-        "GETETA@334": [],
-        "GLIMITER@1238": [],
-        "GONEGLAD@1230": [],
-        "GOPOSLAD@1260": [],
-        "HAVDNRNG@1213": [],
-        "HUNTEST1@540": [],
-        "HUNTEST3@633": [],
-        "HUNTEST@493": [],
-        "INITRL1@478": [],
-        "KATEST@471": [],
-        "KEP2@1098": [],
-        "L353@1287": [],
-        "L355@1299": [],
-        "L357@1351": [],
-        "LEWDOVFL@785": [],
-        "LEWDPTR@790": [],
-        "NEXT1@990": [],
-        "NODISKY@1319": [
+        "ENDEXIT@1308": [
+          "BANKCALL",
+          "REGODSPR",
           "CHANG1"
         ],
-        "NOLDCALC@318": [],
-        "OVERNOUT@1310": [
-          "BANKCALL"
+        "FOREHUNT@852": [
+          "P65",
+          "LIMITL/D"
         ],
-        "PRE-HUNT@845": [
-          "INTPRET"
+        "GLIMITER@1238": [],
+        "GONEGLAD@1230": [
+          "SIGNMPAC"
         ],
-        "PREDICT3@1130": [],
-        "REFAZE10@161": [
+        "HUNTEST@493": [
+          "DHOOKYQ7",
+          "LOG",
+          "PHASCHNG",
+          "PRIOCHNG",
+          "INTPRET",
+          "DCONSTD"
+        ],
+        "INITROLL@395": [
+          "P64",
+          "FOREHUNT"
+        ],
+        "KEP2@1098": [
+          "P62.3"
+        ],
+        "L355@1299": [],
+        "LIMITL/D@1265": [],
+        "PREFINAL@1116": [
+          "P67",
+          "INTPRET",
+          "GONEGLAD",
+          "GLIMITER"
+        ],
+        "SCALEPOP@156": [
+          "TARGETNG",
           "PHASCHNG",
           "INTPRET"
         ],
-        "SCALEPOP@156": [],
         "SERVNOUT@1322": [
           "POSTJUMP",
+          "SERVEXIT",
           "NOVAC",
-          "INTPRET"
+          "P67.1",
+          "2PHSCHNG",
+          "INTPRET",
+          "L355"
         ],
-        "SETMIND@372": [],
-        "SUBETA2@364": [],
-        "SUBETA@357": [],
-        "THETDONE@290": [],
-        "UPCNTRL3@966": [],
-        "UPCONTRL@873": [],
-        "V1LEAD@530": [],
-        "VLTEST@893": []
+        "STARTEN1@123": [
+          "LALOTORV",
+          "EARROT1",
+          "GOTOADDR"
+        ],
+        "STARTENT@48": [
+          "INTPRET",
+          "STARTEN1",
+          "SIGNMPAC",
+          "SERVNOUT"
+        ],
+        "TARGETNG@212": [
+          "EARROT2"
+        ]
       },
       "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": {
-        "B5OFF@254": [
-          "ENDOFJOB"
-        ],
-        "COMFLAG@107": [
-          "L"
-        ],
         "DEBIT@120": [],
-        "DELAYJOB@156": [],
-        "DELLOOP@160": [
+        "DELAYJOB@156": [
           "BAILOUT"
         ],
-        "DOWNENT2@58": [],
         "DOWNFLAG@114": [
           "DEBIT"
         ],
-        "GENTRAN@231": [],
-        "OK2DELAY@172": [],
-        "REQ@272": [],
+        "GENTRAN@231": [
+          "ENDOFJOB"
+        ],
         "TCGETCAD@182": [
           "MAKECADR",
           "JOBSLEEP"
         ],
-        "TRFAILOF@263": [],
-        "TRFAILON@275": [],
         "UPENT2@40": [],
         "UPFLAG@102": [
           "DEBIT"
@@ -8187,9 +7771,10 @@
         ]
       },
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": {
-        "33OPTMON@1065": [],
         "C33JMP@1029": [],
-        "C33TEST@522": [],
+        "C33TEST@522": [
+          "C33JMP"
+        ],
         "CAGESUB1@1002": [],
         "CAGESUB2@1006": [],
         "CAGESUB@995": [],
@@ -8197,46 +7782,35 @@
           "SETDESMD"
         ],
         "CANZOPT@1139": [],
-        "CDRVE@85": [
-          "DSPOUT",
-          "HANG20"
-        ],
         "CMDSETUP@1407": [
           "POSOPCMD",
           "NEXTOPT",
-          "NEGOPCMD"
+          "NEGOPCMD",
+          "GETOPCMD",
+          "STORCMD"
         ],
         "COARSLOK@1126": [],
-        "CONTDRVE@1324": [
-          "RESUME",
-          "ALARM"
-        ],
         "CSCDES@1177": [
           "SETDESMD",
-          "CSCTOMAN"
+          "CSCTOMAN",
+          "INITZOPT"
         ],
         "CSCTOMAN@1184": [
           "CANCOARS",
           "SETDESMD"
         ],
-        "CSCTOZOP@1180": [
-          "INITZOPT"
-        ],
-        "DELOPCMD@1450": [],
         "DNTMFAST@922": [
           "ALARM"
         ],
-        "DSPLAY@120": [],
         "DSPOUT@133": [
           "DSPOUTSB"
         ],
         "DSPOUTSB@100": [],
-        "DSPSCAN@106": [],
-        "ENDTNON2@427": [
-          "IBNKCALL"
-        ],
         "ENDTNON@408": [
-          "POSTJUMP"
+          "POSTJUMP",
+          "IMUBAD",
+          "IBNKCALL",
+          "NOATTOFF"
         ],
         "ENDZOPT@1222": [
           "ZEROPCDU",
@@ -8245,47 +7819,45 @@
           "TASKOVER"
         ],
         "GETOPCMD@1353": [],
-        "GLAMPTST@642": [
+        "GLOCKMON@587": [
+          "IBNKCALL",
+          "SETCOARS",
+          "WAITLIST",
+          "CA+ECE",
           "LAMPTEST"
         ],
-        "GLINVERT@634": [],
-        "GLOCKCHK@593": [
+        "HANG20@140": [
+          "NOVAC",
+          "PROCKEY",
           "IBNKCALL",
-          "WAITLIST"
+          "OPTDRIVE",
+          "DSPOUTSB",
+          "RESUME"
         ],
-        "GLOCKMON@587": [],
-        "HANG20@140": [],
         "IFAILJMP@1022": [],
         "IMUCAGE@772": [
           "CAGESUB1",
-          "IBNKCALL"
+          "IBNKCALL",
+          "RNDREFDR"
         ],
-        "IMUMON@278": [],
-        "IMUOP2@849": [],
+        "IMUMON@278": [
+          "IFAILJMP"
+        ],
         "IMUOP@827": [
           "IBNKCALL",
+          "RNDREFDR",
           "ALARM"
         ],
         "INITZOPT@1248": [],
-        "ISSUP@442": [
-          "SETISSW",
-          "WAITLIST"
-        ],
-        "ISSWOFF@976": [],
-        "ISSWON@986": [
-          "VARALARM",
-          "ITEMP6"
-        ],
-        "ISSZERO@477": [
-          "IBNKCALL",
-          "ZEROICDU",
-          "WAITLIST"
-        ],
-        "ITURNON2@744": [],
         "ITURNON@720": [
           "ALARM"
         ],
-        "LAMPTEST@1035": [],
+        "LAMPTEST@1035": [
+          "OCDUFTST",
+          "CSCDES",
+          "MANUDES",
+          "ZOPTDES"
+        ],
         "MANTOCSC@1162": [
           "COARSLOK",
           "SETDESMD"
@@ -8300,121 +7872,74 @@
           "INITZOPT",
           "SETDESMD"
         ],
-        "NEGOPCMD@1444": [],
+        "NEGOPCMD@1444": [
+          "RESUME"
+        ],
         "NEXTOPT@1432": [
           "CMDSETUP",
           "RESUME"
         ],
-        "NODSPOUT@196": [],
-        "NODSPY@221": [],
-        "NOGIMRUN@616": [],
-        "NORMT4@48": [],
-        "NXTFL33@558": [],
-        "NXTIBT@546": [
-          "C33JMP"
-        ],
-        "NXTIFAIL@311": [],
-        "NXTIFBIT@299": [
-          "IFAILJMP"
-        ],
         "OCDUFTST@1256": [],
-        "OPFAILOF@1282": [],
-        "OPFAILON@1267": [],
-        "OPONLY@463": [
-          "CAGESUB2"
-        ],
-        "OPT2@1349": [],
-        "OPTDRIVE@1307": [],
-        "OPTMON@1057": [
-          "OCDUFTST"
-        ],
-        "OPTTEST@191": [
-          "IBNKCALL"
+        "OPTDRIVE@1307": [
+          "RESUME",
+          "ALARM"
         ],
         "OPTZERO@1200": [
           "INITZOPT"
         ],
-        "OZONE@1321": [],
         "PIPFAIL@877": [
           "SETISSW",
           "ALARM"
         ],
         "POSOPCMD@1427": [],
-        "PROCEEDE@156": [
-          "NOVAC"
-        ],
-        "PROCESSW@1092": [
-          "CSCDES",
-          "MANUDES",
-          "ZOPTDES"
-        ],
-        "PROCTNON@381": [
-          "ALARM",
-          "CAGESUB",
-          "WAITLIST"
-        ],
-        "QUIKDSP@202": [
-          "DSPOUTSB"
-        ],
-        "QUIKOFF@236": [],
-        "QUIKRUPT@211": [
-          "RESUME"
-        ],
-        "RETNON@405": [
-          "VARDELAY"
-        ],
-        "SENDOCMD@1454": [
-          "RESUME"
-        ],
-        "SETBIT@1459": [
-          "RESUME"
-        ],
         "SETCNT@1203": [],
         "SETDESMD@1204": [
           "RESUME"
         ],
-        "SETGLOCK@620": [],
-        "SETISSW@964": [],
-        "SETOFF@1270": [],
-        "SETSAMP@1090": [],
-        "SETTIME4@145": [],
+        "SETISSW@964": [
+          "VARALARM",
+          "ITEMP6"
+        ],
         "SETZOEND@1208": [
           "WAITLIST",
+          "ENDZOPT",
           "SETDESMD"
         ],
         "STORCMD@1366": [],
         "SYNCT4@224": [
           "RESUME"
         ],
-        "T4JUMP@179": [],
-        "T4RUPT@38": [],
-        "TEMPOK@682": [
+        "T4RUPT@38": [
+          "DSPOUT",
+          "HANG20"
+        ],
+        "TLIM@670": [
           "LAMPTEST"
         ],
-        "TLIM@670": [],
-        "TNONTEST@364": [],
-        "TRUNCMD@1416": [
-          "GETOPCMD",
-          "STORCMD"
+        "TNONTEST@364": [
+          "ALARM",
+          "CAGESUB",
+          "WAITLIST",
+          "ENDTNON",
+          "VARDELAY"
         ],
         "UNZ2@433": [
           "ZEROICDU",
-          "VARDELAY"
+          "VARDELAY",
+          "SETISSW",
+          "WAITLIST",
+          "PFAILOK",
+          "CAGESUB2",
+          "IBNKCALL",
+          "NOATTOFF"
         ],
         "UPTMFAST@929": [
           "ALARM"
         ],
         "ZEROPCDU@1241": [],
-        "ZOPALARM@1110": [
-          "ALARM",
-          "CANZOPT",
-          "SETDESMD"
-        ],
         "ZOPFIN1@1128": [
           "RESUME"
         ],
-        "ZOPFIN2@1134": [],
-        "ZOPFIN3@1135": [],
         "ZOPTDES@1097": [
           "ZTOCSC",
           "ZTOMAN",
@@ -8431,670 +7956,446 @@
         ],
         "ZTOMAN@1107": [
           "ZOPFIN1",
-          "SETDESMD"
+          "SETDESMD",
+          "ALARM",
+          "CANZOPT"
         ]
       }
     },
     "agc_assembly/apollo-11_luminary099_lm": {
       "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": {
-        "ACCHERE@743": [],
-        "ACCTHERE@776": [
-          "DO1"
+        "1/ACCS@103": [
+          "MAKECADR",
+          "DVOVSUB",
+          "IBNKCALL",
+          "TIMEGMBL"
         ],
-        "BIGAOS@678": [],
-        "BIGIQ@223": [],
-        "BOTHAXES@659": [],
-        "COMMEQS@200": [],
-        "DBFUN@843": [
-          "GENTRAN"
+        "1/ACCSET@92": [
+          "BANKCALL",
+          "1/ACCS",
+          "ENDOFJOB"
         ],
-        "DBONE@700": [],
-        "DOACCFUN@975": [
+        "1/ANET-@954": [],
+        "1/NETMIN@960": [],
+        "DO1/NET+@968": [
+          "INVERT",
           "ARET"
         ],
-        "DOCKED@471": [],
-        "DOCKTEST@350": [],
-        "DOPAXIS@627": [
-          "INVERT"
-        ],
-        "DOWNGTS@949": [
-          "INVERT"
-        ],
-        "DPSFLITE@151": [],
-        "DRFDB@917": [
+        "DVOVSUB@376": [
+          "IBNKCALL",
+          "ROT-TOUV",
+          "INVERT",
+          "DO1/NET+",
+          "1/ANET-",
+          "1/NETMIN",
+          "GENTRAN",
           "BANKJUMP"
         ],
-        "DVOVSUB@376": [],
-        "FAIL-@832": [],
-        "FIXMIN@986": [],
-        "FRSTZERO@327": [],
-        "GETAOSUV@603": [
-          "IBNKCALL"
-        ],
-        "GOODEPS1@212": [],
-        "GOODEPS2@233": [],
-        "GOODNEG@399": [],
-        "INVERT@942": [],
-        "JACCUV@243": [
-          "DVOVSUB"
-        ],
-        "LOOP3@313": [],
-        "MAKEMAX@408": [],
-        "MASSFIX@143": [],
-        "MAXPLUS@414": [],
-        "NETNEG@981": [],
-        "NOAOS@766": [],
-        "NOTMUCH@745": [],
-        "SKIPDB1@706": [
-          "INVERT"
-        ],
-        "SKIPDB2@770": [
-          "DO1"
-        ],
-        "SOMEAOS@758": [],
-        "SPSCONT@299": [],
-        "SPSLOOP1@472": [],
-        "SPSLOOP2@488": [
-          "DVOVSUB"
-        ],
-        "STACCDOT@331": [
-          "IBNKCALL"
-        ],
-        "STCTR@172": [],
-        "STMIN-@817": [],
-        "STORV@878": [
-          "GENTRAN"
-        ],
-        "UAXIS@656": [],
-        "ZACCDOT@330": [],
-        "ZEROPLUS@393": []
+        "INVERT@942": []
       },
       "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": {
-        "ASCTERM3@373": [
-          "IBNKCALL"
+        "ASCENT@90": [
+          "YCOMP",
+          "ASCTERM2",
+          "LOGSUB",
+          "PROK"
+        ],
+        "ASCTERM2@372": [
+          "IBNKCALL",
+          "ZATTEROR",
+          "MAINLINE",
+          "ASCTERM",
+          "LOADTIME",
+          "TPAGREE",
+          "TWIDDLE",
+          "ENGOFF1",
+          "PHASCHNG",
+          "INTPRET"
+        ],
+        "ASCTERM@351": [
+          "INTPRET",
+          "FINDCDUW",
+          "BANKCALL",
+          "GODSPR"
         ],
         "ATMAG@38": [
           "PHASCHNG",
-          "INTPRET"
-        ],
-        "CHECKALT@380": [
-          "TPAGREE",
-          "TWIDDLE",
-          "PHASCHNG",
-          "INTPRET"
-        ],
-        "CONST@262": [],
-        "CUTOFF1@530": [
-          "IBNKCALL",
-          "POSTJUMP"
+          "INTPRET",
+          "ASCENT"
         ],
         "CUTOFF2@545": [
           "PHASCHNG",
-          "BANKCALL"
+          "BANKCALL",
+          "GOFLASH"
         ],
         "CUTOFF@517": [
           "UPFLAG",
           "BANKCALL",
-          "POSTJUMP"
+          "GOFLASH",
+          "POSTJUMP",
+          "TERMASC",
+          "IBNKCALL",
+          "ZATTEROR",
+          "SETMINDB",
+          "CUTOFF2"
         ],
         "ENGOFF1@501": [
           "IBNKCALL",
+          "ENGINOF2",
           "FINDVAC",
+          "CUTOFF",
           "PHASCHNG"
         ],
-        "NO-ATP@316": [
-          "INTPRET",
-          "BANKCALL"
+        "LOGSUB@616": [
+          "POLY",
+          "SHORTMP",
+          "INTPRET"
         ],
-        "NORATES@205": [],
+        "MAINLINE@338": [],
         "PROK@247": [],
-        "RATES@211": [],
-        "T2TEST@179": [],
         "TERMASC@555": [
           "PHASCHNG",
           "IBNKCALL",
+          "RESTORDB",
           "DOWNFLAG"
-        ]
+        ],
+        "YCOMP@572": []
       },
       "agc_assembly/apollo-11_luminary099_lm/ATTITUDE_MANEUVER_ROUTINE.agc": {
-        "CHECKMAX@512": [],
-        "COFMAXGO@566": [],
-        "COMP12@578": [],
-        "DCMTOCDU@961": [],
-        "KALCMAN3@429": [
-          "INTPRET"
-        ],
-        "METHOD1@604": [],
-        "METHOD2@584": [],
-        "METHOD3@625": [],
-        "NOGO@1013": [
-          "BANKCALL",
-          "WAITLIST"
-        ],
-        "OKPHI@999": [
+        "CDUTODCM@736": [
+          "CDULOGIC",
           "ALARM",
-          "BANKCALL"
+          "BANKCALL",
+          "ZATTEROR",
+          "STOPRATE",
+          "WAITLIST",
+          "GOODMANU"
         ],
-        "OKTHETA@983": [],
-        "OKU12@616": [],
-        "OKU21@596": [],
-        "OKU31@637": [
-          "INTPRET"
+        "KALCMAN3@429": [
+          "INTPRET",
+          "READCDUK",
+          "CDUTODCM",
+          "TRANSPOS",
+          "MXM3",
+          "TRNSPSPD",
+          "TOOBADI"
         ],
+        "MXM3@654": [],
         "READCDUK@730": [],
-        "U1POS@610": [],
-        "U2POS@590": [],
-        "U3POS@631": []
+        "TOOBADI@1024": [],
+        "TRANSPOS@669": [],
+        "TRNSPSPD@676": [
+          "INTPRET"
+        ]
       },
       "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": {
-        "ALTDSPLY@247": [],
-        "CHECKUP@83": [
-          "CHEKBITS"
+        "ALTDSPLY@247": [
+          "OVERSUB2"
         ],
         "CHEKBITS@41": [],
         "CHEKMORE@57": [],
-        "DACLOOP@444": [],
         "DAPIDLER@68": [
-          "NOVAC"
+          "NOVAC",
+          "1/ACCSET",
+          "CHEKBITS",
+          "IBNKCALL",
+          "ZATTEROR",
+          "QERRCALC",
+          "CALCPERR"
         ],
-        "DSPLYTOT@275": [
-          "OVERSUB2"
-        ],
-        "JUMPDSP@201": [],
-        "MOREIDLE@171": [
-          "IBNKCALL"
-        ],
-        "NEEDLE11@407": [],
-        "NEEDLER2@423": [],
-        "NEEDLER@396": [],
-        "NEEDLES3@431": [],
-        "NEEDLES@443": [],
-        "OVERSUB2@481": [],
-        "RETNMORE@488": [],
-        "SETTIME5@164": [],
-        "SHUTDOWN@177": [],
-        "STARTDAP@91": [
-          "IBNKCALL"
-        ]
+        "OVERSUB2@481": []
       },
       "agc_assembly/apollo-11_luminary099_lm/GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc": {
         "P31@104": [
           "P20FLGON",
           "VNPOOH",
-          "INTPRET"
+          "INTPRET",
+          "LEMPREC",
+          "INITVEL",
+          "GET.LVC",
+          "PERIAPO1",
+          "SHIFTR1",
+          "MAXCHK",
+          "VN1645"
         ]
       },
       "agc_assembly/apollo-11_luminary099_lm/KALMAN_FILTER.agc": {
-        "LOOPRATE@60": [],
-        "RATELOOP@37": [],
-        "ROTORQUE@84": [],
-        "SMALLTJU@76": [],
-        "STORTORK@70": []
+        "RATELOOP@37": []
       },
       "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": {
-        "ABORTON@520": [],
-        "ALTOUT@92": [
-          "DISINDAT"
-        ],
-        "ALTROUT@49": [
-          "DISINDAT"
-        ],
-        "ARCOMP@56": [],
-        "CHKLASTY@365": [],
-        "DATAOUT@86": [],
         "DISINDAT@146": [
-          "TWIDDLE"
+          "TWIDDLE",
+          "INTLZE"
         ],
-        "DISPRSET@508": [],
-        "INTLZE@179": [],
-        "LANDISP@37": [],
-        "LASTNEGY@405": [],
-        "LASTOK@380": [],
-        "LASTPOSY@391": [],
-        "LATFWDV@313": [],
-        "LATVNEG@450": [],
-        "LATVPOS@445": [],
-        "LVLIMITS@419": [],
-        "LVMINLM@476": [],
-        "NEGLMLV@457": [],
-        "NEGVMAXY@411": [],
-        "NEWDATA@137": [],
-        "OLDDATA@119": [],
-        "POSVMAXY@398": [],
-        "SPEEDRUN@188": [
+        "INTLZE@179": [
           "VARDELAY",
           "LADQSAVE"
         ],
-        "VMONITOR@346": [],
-        "ZDATA2@117": [],
-        "ZERODATA@502": [],
-        "ZEROLSTY@480": [
-          "LADQSAVE"
+        "LANDISP@37": [
+          "DISINDAT"
         ]
       },
       "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": {
         "1STOTWOS@100": [],
-        "ABORTYZ@496": [
-          "ALARM"
-        ],
-        "ALTERYZ@505": [],
-        "ALTSYST@886": [],
-        "BACKP@139": [
-          "SUBDIVDE",
-          "OVERSUB"
-        ],
-        "CALCPERR@904": [],
-        "CHECKP@567": [],
-        "CHKRTIMR@412": [
-          "CHKVISFZ"
-        ],
-        "CHKVISFZ@470": [],
-        "DECQTIMR@427": [],
-        "DECRTIMR@429": [],
-        "DETENTCK@611": [],
-        "DIVIDER@125": [],
-        "DKALT@895": [
-          "ALTSYST"
-        ],
-        "FIREP@553": [],
-        "HEADTJET@943": [
-          "IBNKCALL"
-        ],
-        "JETSOFF@897": [
+        "ALTSYST@886": [
           "WRITEP"
         ],
-        "JUSTOUT@683": [
+        "BACKP@139": [
+          "SUBDIVDE",
+          "OVERSUB",
+          "ACDT+C12"
+        ],
+        "CALCPERR@904": [],
+        "CHKVISFZ@470": [
+          "SELECTYZ",
+          "ALARM",
+          "IBNKCALL",
+          "ZATTEROR",
           "ZEROENBL"
         ],
-        "LAST@788": [
-          "OVERSUB"
-        ],
-        "LMONLY@258": [
-          "OVERSUB"
-        ],
-        "MANMODE@536": [],
         "OVERSUB@130": [],
-        "P-RATE@280": [
-          "OVERSUB"
-        ],
-        "PAXFILT@387": [
-          "ACDT"
-        ],
         "PAXIS@43": [
           "BAILOUT",
-          "CHEKBITS"
+          "CHEKBITS",
+          "1STOTWOS"
         ],
-        "PEGI@767": [],
-        "PJETSLEC@836": [
+        "PEGI@767": [
+          "OVERSUB",
           "SELECTP",
           "WRITEP",
           "IBNKCALL",
+          "JTLST",
           "ALTSYST"
         ],
-        "PRETIMCK@409": [],
         "PURGENCY@923": [
           "CALCPERR",
-          "IBNKCALL"
+          "IBNKCALL",
+          "SPSRCS",
+          "TJETLAW"
         ],
-        "Q-RATE@310": [
+        "SELECTP@975": [
+          "ALARM"
+        ],
+        "SELECTYZ@991": [
           "OVERSUB"
         ],
-        "QRAXIS@1043": [
-          "OVERSUB"
+        "SKIPPAXS@452": [],
+        "SUBDIVDE@105": [],
+        "SUPERJOB@408": [
+          "CHKVISFZ"
         ],
-        "R-RATE@342": [
-          "OVERSUB"
-        ],
-        "RATEDAMP@717": [],
-        "RATEDONE@662": [
-          "IBNKCALL"
-        ],
-        "RATERROR@725": [
-          "ZEROENBL",
+        "ZEROENBL@706": [
           "PEGI",
           "PURGENCY"
-        ],
-        "RHCMOVED@721": [],
-        "RUTH@639": [],
-        "SELECTP@975": [],
-        "SELECTYZ@991": [],
-        "SKIPPAXS@452": [],
-        "SMALPDIF@279": [],
-        "SUBDIVDE@105": [],
-        "SUPERJOB@408": [],
-        "TRYUORV@481": [
-          "SELECTYZ"
-        ],
-        "TSNEXTP@515": [],
-        "TURNOFFQ@432": [],
-        "TURNOFFR@441": [],
-        "WORKTIME@366": [],
-        "XMIN@574": [],
-        "ZEROENBL@706": []
+        ]
       },
       "agc_assembly/apollo-11_luminary099_lm/P12.agc": {
-        "COMMINIT@200": [],
-        "NEWLOAD@111": [
-          "BANKCALL",
-          "PHASCHNG",
-          "INTPRET"
+        "GUIDINIT@222": [
+          "LOADTIME",
+          "RP-TO-R",
+          "TEMPR60"
         ],
         "P12INIT@179": [],
         "P12LM@35": [
           "PHASCHNG",
           "BANKCALL",
+          "R02BOTH",
           "UPFLAG",
           "CLRADMOD",
           "DOWNFLAG",
-          "INTPRET"
+          "GOFLASH",
+          "INTPRET",
+          "GUIDINIT",
+          "P12INIT",
+          "LEMPREC",
+          "MUNGRAV",
+          "YCOMP"
         ],
-        "P12LMB@79": [],
-        "P12RET@147": []
+        "P12RET@147": [
+          "PHASCHNG",
+          "DOWNFLAG",
+          "IBNKCALL",
+          "PFLITEDB",
+          "POSTJUMP",
+          "BURNBABY"
+        ]
       },
       "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": {
-        "35KCHK@924": [
+        "ALTCHK@887": [
+          "BRANCH",
           "BANKCALL",
           "UPFLAG"
-        ],
-        "ALTCHK@887": [
-          "BRANCH"
-        ],
-        "AVEGOUT@141": [
-          "GNUTFAZ5",
-          "TASKOVER"
-        ],
-        "AVERTRN@378": [
-          "BANKJUMP"
         ],
         "AVGEND@350": [
           "UPFLAG",
           "BANKCALL",
-          "INTPRET"
+          "PIPFREE",
+          "2PHSCHNG",
+          "INTPRET",
+          "AVETOMID",
+          "BANKJUMP"
         ],
-        "BIBIBIAS@49": [
-          "PIPASR",
-          "FINDVAC"
-        ],
-        "CALCGRV1@966": [
+        "CALCGRAV@937": [],
+        "CALCRVG@976": [
+          "CALCGRAV",
+          "MUNGRAV",
           "QUIKFAZ5",
-          "INTPRET"
-        ],
-        "CHKTEMX@620": [],
-        "CONTSERV@777": [
-          "IBNKCALL"
-        ],
-        "COPYCYC1@786": [
-          "QUIKFAZ5"
+          "INTPRET",
+          "MUNRETRN"
         ],
         "COPYCYC@492": [],
-        "COPYCYCL@241": [
-          "COPYCYC"
-        ],
-        "DECCNTR@317": [
-          "QUIKFAZ5",
-          "IBNKCALL"
-        ],
-        "DODELVZ@569": [],
-        "DVCNTSET@271": [],
-        "DVMON@262": [],
-        "ENDLRH@1559": [
-          "ENDOFJOB"
-        ],
-        "ENDLRV@1512": [],
         "GETABVAL@187": [
-          "INTPRET"
+          "INTPRET",
+          "SHORTMP",
+          "TMPTOSPT",
+          "BANKCALL",
+          "QUICTRIG",
+          "FLESHPOT",
+          "CALCRVG",
+          "QUIKFAZ5",
+          "COPYCYC",
+          "PHASCHNG",
+          "NOVAC",
+          "COMFAIL",
+          "IBNKCALL",
+          "STOPRATE",
+          "1/ACCS"
         ],
         "GNUFAZE5@154": [],
         "GNURVST@1396": [],
         "GNUTFAZ5@149": [],
-        "GOREADAX@72": [
-          "GNUTFAZ5",
-          "VARDELAY"
-        ],
-        "GOSERV@239": [
-          "QUIKFAZ5"
-        ],
-        "GRP2OFF@684": [],
-        "HBAD@1562": [
-          "DOWNFLAG",
-          "ENDOFJOB"
-        ],
-        "HFAIL@1421": [
-          "UPFLAG"
-        ],
-        "HIGATASK@702": [
-          "FINDVAC"
-        ],
-        "HIGATCHK@750": [],
         "HIGATJOB@1621": [
-          "BANKCALL"
-        ],
-        "HITEST@733": [],
-        "HSTILBAD@1571": [
-          "ENDOFJOB"
-        ],
-        "LOTHRUST@300": [
-          "QUIKFAZ5",
-          "PHASCHNG",
-          "NOVAC"
+          "BANKCALL",
+          "LRPOS2",
+          "RADSTALL",
+          "PRIOCHNG",
+          "SETPOS2",
+          "DOWNFLAG",
+          "ENDOFJOB",
+          "PRIOLARM",
+          "MAKECADR",
+          "SETPOS",
+          "BANKJUMP"
         ],
         "LRHJOB@1533": [
-          "BANKCALL"
-        ],
-        "LRHTASK@664": [
-          "NOVAC"
-        ],
-        "LRPOSALM@775": [
-          "ALARM"
+          "BANKCALL",
+          "LRALT",
+          "RADSTALL",
+          "ENDOFJOB",
+          "DOWNFLAG"
         ],
         "LRVJOB@1471": [
           "WAITLIST",
-          "BANKCALL"
-        ],
-        "MAKEACCS@138": [],
-        "MASSMON@199": [],
-        "MOONSPOT@219": [
-          "SHORTMP",
-          "TMPTOSPT",
+          "RDGIMS",
           "BANKCALL",
-          "INTPRET"
+          "LRVEL",
+          "RADSTALL"
         ],
-        "NODVMON1@291": [],
-        "NODVMON2@295": [],
-        "NOLITE@1451": [
-          "UPFLAG"
-        ],
-        "NOR29NOW@810": [
-          "INTPRET"
-        ],
-        "NOREASON@1164": [
+        "MUNGRAV@1076": [
           "INTPRET",
+          "SHORTMP",
+          "BRANCH",
+          "DOWNFLAG",
           "ALSIGNAG",
-          "SHORTMP2"
+          "SHORTMP2",
+          "QUIKFAZ5",
+          "GNURVST",
+          "BANKCALL",
+          "QUICTRIG",
+          "*NBSM*",
+          "UPFLAG",
+          "NOVAC",
+          "LRVJOB"
         ],
-        "NORLITE@1433": [],
-        "NORMLIZ1@484": [],
+        "MUNRETRN@717": [
+          "ALARM",
+          "IBNKCALL",
+          "R12LITES",
+          "QUIKFAZ5",
+          "INTPRET",
+          "SGNAGREE"
+        ],
         "NORMLIZ2@488": [
           "COPYCYC",
           "ENDOFJOB"
         ],
         "NORMLIZE@453": [
           "INTPRET",
-          "POSTJUMP"
+          "MUNGRAV",
+          "POSTJUMP",
+          "NORMLIZ2",
+          "CALCGRAV"
         ],
-        "OCT10002@214": [],
         "PIPASR@542": [],
         "PIPSDONE@92": [
           "GNUFAZE5",
           "FINDVAC",
-          "WAITLIST"
-        ],
-        "POS1CHK@769": [],
-        "POS2CHK@738": [],
-        "POSALARM@1636": [
-          "BANKCALL",
-          "ENDOFJOB"
-        ],
-        "POSGOOD@1627": [
-          "PRIOCHNG",
-          "SETPOS2",
-          "DOWNFLAG",
-          "ENDOFJOB"
-        ],
-        "POSUPDAT@1110": [
-          "INTPRET",
-          "SHORTMP"
+          "SERVICER",
+          "WAITLIST",
+          "R10,R11",
+          "GNUTFAZ5",
+          "TASKOVER"
         ],
         "PREREAD@42": [
           "GNUFAZE5",
-          "NOVAC"
+          "NOVAC",
+          "LASTBIAS",
+          "PIPASR",
+          "FINDVAC",
+          "NORMLIZE",
+          "GNUTFAZ5",
+          "VARDELAY"
         ],
         "QUIKFAZ5@1412": [
-          "A"
+          "UPFLAG"
         ],
-        "R29NODES@805": [],
         "RDGIMS@1585": [
           "TASKOVER"
-        ],
-        "READACCS@79": [
-          "PIPASR"
-        ],
-        "READV@1389": [
-          "NOVAC"
-        ],
-        "REPIP1@559": [],
-        "REPIP3@566": [],
-        "REPIP4@571": [],
-        "REREADAC@594": [],
-        "RUPDATED@1204": [
-          "GNURVST"
         ],
         "SERVEXIT@441": [
           "PHASCHNG"
         ],
         "SERVICER@175": [
           "PHASCHNG",
-          "BANKCALL"
-        ],
-        "SERVIDLE@389": [],
-        "SERVOUT@328": [
           "BANKCALL",
-          "QUIKFAZ5"
-        ],
-        "SETPOS1@1655": [
-          "MAKECADR",
-          "SETPOS",
-          "BANKJUMP"
+          "1/PIPA"
         ],
         "SETPOS2@1675": [],
         "SETPOS@1676": [
-          "INTPRET"
+          "INTPRET",
+          "TRG*SMNB",
+          "*SMNB*",
+          "LRADRET"
         ],
-        "TMPTOSPT@644": [],
-        "UPDATCHK@1101": [],
-        "USEGTS@286": [],
-        "USEJETS@325": [],
-        "USEVF@1343": [],
-        "VALTCHK@1375": [
-          "QUIKFAZ5",
-          "UPFLAG"
-        ],
-        "VBAD@1518": [],
-        "VELUPDAT@1212": [
-          "BANKCALL",
-          "INTPRET"
-        ],
-        "VFAIL@1438": [
-          "UPFLAG"
-        ],
-        "VMEASCHK@1206": [
-          "QUIKFAZ5"
-        ],
-        "VSTILBAD@1519": [],
-        "VUPDAT@1310": [],
-        "VUPDATED@1372": [
-          "GNURVST"
-        ],
-        "WSTOR@1348": [
-          "INTPRET"
-        ],
-        "XORCHK@914": [
-          "BANKCALL",
-          "UPFLAG"
+        "TMPTOSPT@644": [
+          "NOVAC",
+          "LRHJOB",
+          "FINDVAC",
+          "HIGATJOB"
         ]
       },
       "agc_assembly/apollo-11_luminary099_lm/THROTTLE_CONTROL_ROUTINES.agc": {
-        "AFDUMP@42": [
-          "MASSMULT"
-        ],
-        "DOIT@124": [],
-        "DOPIF@114": [
-          "FASTCHNG"
-        ],
-        "FCOMPSET@90": [],
-        "FLATOUT1@100": [],
-        "FLATOUT2@102": [],
-        "FLATOUT@191": [],
-        "FWCOMP@159": [],
-        "LOWFCOLD@94": [],
         "MASSMULT@202": [
           "DMP",
           "TPAGREE",
           "BUF"
         ],
-        "THDUMP@187": [
+        "THROTTLE@37": [
+          "MASSMULT",
+          "FASTCHNG",
           "RTNHOLD"
-        ],
-        "THROTTLE@37": [],
-        "WHATOUT@192": [],
-        "WHERETO@67": []
+        ]
       },
       "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": {
-        "CHKMINTJ@412": [],
-        "COASTTJ@224": [
-          "Z123COMP"
-        ],
-        "ERRTEST@150": [],
-        "FORMULA1@294": [],
-        "FORMULA2@305": [],
-        "FORMULA3@403": [],
-        "FULLTIME@273": [],
-        "JETSON@206": [
-          "Z123COMP"
-        ],
-        "MAXJETS@159": [],
-        "NEGEDOT@101": [],
-        "RETURNTJ@277": [
+        "RUFSETUP@490": [],
+        "TJETLAW@84": [
+          "Z123COMP",
+          "CCSHOLE",
           "HOLDQ"
         ],
-        "RUFLAW12@438": [],
-        "RUFLAW1@431": [
+        "Z123COMP@321": [
+          "CCSHOLE",
           "RUFSETUP"
-        ],
-        "RUFLAW2@463": [
-          "RUFSETUP"
-        ],
-        "RUFLAW3@471": [
-          "RUFSETUP"
-        ],
-        "RUFSETUP@490": [],
-        "SCALEDOT@141": [],
-        "SCALEE@122": [],
-        "SENSTEST@163": [],
-        "SETSENSE@109": [],
-        "SMALRATE@453": [
-          "RUFSETUP"
-        ],
-        "TJCALC@166": [],
-        "TJETLAW@84": [],
-        "Z123COMP@321": [],
-        "ZONE1@360": [],
-        "ZONE3@354": [
-          "CCSHOLE"
-        ],
-        "ZONE4@199": [],
-        "ZONE5@230": [
-          "CCSHOLE"
         ]
       }
     },

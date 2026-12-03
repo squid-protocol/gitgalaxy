@@ -59,6 +59,18 @@ EXCERPTS = REPO_ROOT / "tests" / "cobol_mainframe" / "refraction_excerpts"
 PROVENANCE = "SOURCE.md"
 CACHE_ENV = "GITGALAXY_MAINFRAME_CORPORA"
 
+# #9631 (owner, 2026-12-02): pins whose upstream repository is gone, keyed by the pinned commit. The private archive
+# holds the identical tree under a new commit, so a clone of it counts as the pin: that commit AND that tree, nothing
+# else. It is here, not in corpora.json, because CI keys its corpora cache (the original clone; CI cannot read the
+# archive) by that file's hash.
+ARCHIVES = {
+    "9cfe321e2028f4f91a780bbb7d4cbb8393565f76": {  # ibm/example-health-apis
+        "url": "https://github.com/squid-protocol/example-health-apis-archive",
+        "commit": "2e84b0d0105d37abf52283db45efb4d8a90debb5",
+        "tree": "6951c06d498ce6d15f0ec77e1105ba45eea2907f",
+    },
+}
+
 # In-process imports must see this checkout's engine (see ENGINE above; scan() does the same for its subprocess).
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -163,6 +175,37 @@ def clone_path(corpus: dict[str, Any]) -> Path:
     return cache_root() / corpus["name"]
 
 
+def at_pin(corpus: dict[str, Any], dest: Path) -> bool:
+    """Whether the clone at `dest` is at the pin: the pinned commit, or its archive copy (ARCHIVES)."""
+    if not (dest / ".git").exists():
+        return False
+    head = _git("rev-parse", "HEAD", cwd=dest, check=False)
+    if head == corpus["ref"]:
+        return True
+    archive = ARCHIVES.get(corpus["ref"])
+    if not archive or head != archive["commit"]:
+        return False
+    return _git("rev-parse", "HEAD^{tree}", cwd=dest, check=False) == archive["tree"]
+
+
+def _fetch_pin(corpus: dict[str, Any], dest: Path) -> None:
+    """Check out the pin in `dest`: from origin, else from the archive of a removed upstream."""
+    try:
+        # GitHub serves any reachable commit by SHA, so no branch walk is needed.
+        _git("fetch", "-q", "--depth", "1", "origin", corpus["ref"], cwd=dest)
+    except RuntimeError as gone:
+        archive = ARCHIVES.get(corpus["ref"])
+        if not archive:
+            raise
+        try:
+            _git("fetch", "-q", "--depth", "1", archive["url"], archive["commit"], cwd=dest)
+        except RuntimeError as denied:
+            raise RuntimeError(
+                f"{gone}\nand its archive {archive['url']} is private: `gh auth setup-git` with access to it\n{denied}"
+            ) from denied
+    _git("checkout", "-q", "--detach", "FETCH_HEAD", cwd=dest)
+
+
 def unsafe_path_parts(path: Path) -> list[str]:
     """Components of `path` that galaxyscope treats as ignored directories. A corpus
     under one (e.g. a `tmp` scratch dir) silently loses documentation-coverage
@@ -189,13 +232,10 @@ def fetch(corpus: dict[str, Any], force: bool = False) -> Path:
             sys.exit(f"{dest} has local changes; re-run fetch with --force to discard them:\n{dirty}")
         _git("reset", "-q", "--hard", cwd=dest)
         _git("clean", "-qfdx", cwd=dest)
-    if _git("rev-parse", "HEAD", cwd=dest, check=False) != corpus["ref"]:
-        # GitHub serves any reachable commit by SHA, so no branch walk is needed.
-        _git("fetch", "-q", "--depth", "1", "origin", corpus["ref"], cwd=dest)
-        _git("checkout", "-q", "--detach", "FETCH_HEAD", cwd=dest)
-    head = _git("rev-parse", "HEAD", cwd=dest)
-    if head != corpus["ref"]:
-        raise RuntimeError(f"{dest} is at {head}, not the pinned {corpus['ref']}")
+    if not at_pin(corpus, dest):
+        _fetch_pin(corpus, dest)
+    if not at_pin(corpus, dest):
+        raise RuntimeError(f"{dest} is at {_git('rev-parse', 'HEAD', cwd=dest)}, not the pinned {corpus['ref']}")
     return dest
 
 
@@ -221,8 +261,7 @@ def require_clone(corpus: dict[str, Any]) -> Path:
     if corpus.get("crucible"):
         return _require_crucible(corpus)
     dest = clone_path(corpus)
-    head = _git("rev-parse", "HEAD", cwd=dest, check=False) if (dest / ".git").exists() else ""
-    if head != corpus["ref"]:
+    if not at_pin(corpus, dest):
         sys.exit(f"{corpus['name']} is not fetched at its pinned ref; run: mainframe_corpus.py fetch {corpus['name']}")
     return dest
 

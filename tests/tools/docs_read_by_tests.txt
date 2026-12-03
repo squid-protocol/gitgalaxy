@@ -105,7 +105,7 @@
 /__init__.py	tests/tools/import_graph_accuracy.py
 /a	tests/cobol_mainframe
 /a.c	tests/core_engine
-/a.py	tests/core_engine
+/a.py	tests/core_engine,tests/tools/test_graph_shapes.py
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
@@ -216,6 +216,7 @@
 /testing	tests/cobol_mainframe
 /tests	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/test_golden_store.py,tests/test_signal_contract_sheet.py,tests/test_source_reads.py,tests/tools/audit_check.py,tests/tools/cics_crucible.py,tests/tools/coverage_map.py,tests/tools/crucible_path_check.py,tests/tools/crucible_port_provenance.py,tests/tools/equivalence_env.py,tests/tools/estate_crucible.py,tests/tools/evidence.py,tests/tools/evidence_report.py,tests/tools/family_oracle_sweep.py,tests/tools/family_string_mask_diff.py,tests/tools/graph_coverage_chart.py,tests/tools/ladder_refresh.py,tests/tools/language_sheets.py,tests/tools/literal_shield_oracle.py,tests/tools/mainframe_corpus.py,tests/tools/test_env_gated_tests_run_in_ci_5954.py,tests/tools/test_no_raw_wall_clock_timing_8423.py,tests/tools/test_posix_only_imports_4934.py,tests/tools/test_timeouts_4904.py,tests/tools/tree_sitter_accuracy_audit.py
 /unreadable.dat	tests/security_auditing
+/untracked.py	tests/tools/test_graph_shapes.py
 /zlib	tests/tools/test_callgraph_oracle.py
 0.md	tests/tools/test_doc_drift_issues.py
 01-01-project-overview.md	tests/tools/test_readme_hand_counts.py
@@ -362,6 +363,7 @@ docs/func_start_rule_contract.md	gitgalaxy
 docs/function_signal_columns.md	tests/tools/test_function_signal_audit.py
 docs/gitgalaxy_architecture_brief.md	tests/tools/test_generated_branch.py
 docs/globals_rule_contract.md	gitgalaxy
+docs/graph_shape_mining.md	tests/tools/graph_shape_miner.py
 docs/guide/intro.md	tests/core_engine
 docs/h.csv	tests/tools/test_generated_branch.py
 docs/high_risk_execution_rule_contract.md	gitgalaxy
@@ -514,7 +516,7 @@ docs/self_scan/tree_sitter_accuracy_history.csv	tests/tools/test_generated_branc
 docs/self_scan/tri_comparison_chart.svg	tests/tools/tri_comparison_chart.py
 docs/self_scan/tri_comparison_ledger.json	tests/tools/test_generated_branch.py,tests/tools/tri_comparison_chart.py,tests/tools/tri_comparison_ledger.py
 docs/setup.md	tests/extraction
-docs/short_circuit_rule_contract.md	gitgalaxy,tests/planted_holdout
+docs/short_circuit_rule_contract.md	gitgalaxy
 docs/signal_contracts.md	tests/signal_contract_audit.py
 docs/signals.md	tests/core_engine
 docs/state_mutation_rule_contract.md	gitgalaxy
@@ -626,7 +628,7 @@ port_order.md	gitgalaxy
 porting_loop.md	tests/tools/test_status_page_snapshots.py
 prompt.md	gitgalaxy,tests/tools/strengthen.py,tests/tools/test_maven_exe_4939.py
 quote.md	tests/core_engine
-r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py
+r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/tools/test_graph_shapes.py
 readiness.md	tests/cobol_mainframe
 recorders/README.md	tests/core_engine
 refusal_map.json	tests/tools/support_matrix.py
@@ -634,7 +636,7 @@ register/probe_a.md	tests/tools/test_pr_runner_cost.py
 register/probe_b.md	tests/tools/test_pr_runner_cost.py
 repo/b.md	tests/security_auditing
 repo_galaxy_llm.md	tests/tools/test_cli_contract.py
-report.md	tests/core_engine,tests/cultural_gauntlet,tests/tools/cics_crucible.py,tests/tools/cultural_gauntlet.py,tests/tools/equivalence.py,tests/tools/equivalence_cics.py,tests/tools/estate_evidence.py,tests/tools/evidence_report.py,tests/tools/publish_examples.py,tests/tools/test_estate_evidence.py,tests/tools/test_evidence_report.py,tests/tools/test_generated_branch.py,tests/tools/test_unicode_gauntlet_vs_treesitter.py,tests/tools/unicode_gauntlet.py,tests/tools/unicode_gauntlet_vs_treesitter.py
+report.md	tests/core_engine,tests/cultural_gauntlet,tests/tools/cics_crucible.py,tests/tools/cultural_gauntlet.py,tests/tools/equivalence.py,tests/tools/equivalence_cics.py,tests/tools/estate_evidence.py,tests/tools/evidence_report.py,tests/tools/publish_examples.py,tests/tools/test_estate_evidence.py,tests/tools/test_evidence_report.py,tests/tools/test_generated_branch.py,tests/tools/test_graph_shapes.py,tests/tools/test_unicode_gauntlet_vs_treesitter.py,tests/tools/unicode_gauntlet.py,tests/tools/unicode_gauntlet_vs_treesitter.py
 report_generated.md	tests/tools/publish_examples.py
 report_ported.md	tests/tools/publish_examples.py
 response.md	tests/tools/strengthen.py

@@ -54,6 +54,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -715,11 +716,7 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 if lang == "groovy":
                     stack.extend((child, owners) for child in reversed(node.named_children[1:]))
                     continue
-        elif (
-            node.type in CALL_NODE_TYPES
-            or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)
-            or (lang == "fsharp" and node.type == "infix_expression")  # pipes; other grammars' infix is no call
-        ) and owners:
+        elif (_is_call_node(node, lang) or (lang == "tcl" and node.type in _TCL_BUILTIN_NODE_TYPES)) and owners:
             if lang == "fortran" and node.type != "subroutine_call":
                 pass
             else:
@@ -837,6 +834,28 @@ def _overlaps_parse_error(fn: Any, body: Any) -> bool:
     return any(start <= hi and end >= lo for start, end in _ERROR_SPANS[key])
 
 
+_CRYSTAL_KEYWORDS = frozenset({"as", "begin", "def", "end", "for", "in", "uninitialized"})
+
+
+def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | None:
+    """The Crystal labels read off the source text rather than the node shape (None: use the node shape)."""
+    if kind == "fn":
+        if callee in _CRYSTAL_KEYWORDS:  # the grammar reads a keyword as a call (macro misparse, `uninitialized`)
+            return "fn:keyword-read-as-call"
+        return "fn:in-ts-parse-error" if fn.has_error else None
+    text = b"\n".join(n.text for n in (fn, *bodies))
+    if re.search(rb"\." + re.escape(callee.encode()) + rb"[ \t]*=(?![=~>])", text):
+        return "fp:setter-assignment"  # `a.x = v` calls `x=`; the contract does not rule on it
+    if callee[:1].isupper() or callee == "self?":  # a constant or `self?` names a type, never a method
+        return "fp:type-name"
+    return None
+
+
+def _is_call_node(node: Any, lang: str) -> bool:
+    """A node the callee reader is asked about. F# pipes are infix nodes; other grammars' infix is no call."""
+    return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
+
+
 def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
     """Why one side has `callee` in `fn` and the other does not, as a shape label.
 
@@ -852,8 +871,11 @@ def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewh
     calls = [
         n
         for n in [*_walk(fn), *(n for b in bodies for n in _walk(b))]
-        if n.type in CALL_NODE_TYPES and _callee(n) == callee
+        if _is_call_node(n, lang) and _callee(n) == callee
     ]
+    # #3799: Crystal's mixed shapes split by what the source says, so each can be judged on its own.
+    if lang == "crystal" and (split := _crystal_split(kind, callee, fn, bodies)):
+        return split, calls[0] if calls else None
     if kind == "fp":
         if callee in CONTRACT_NON_CALLS.get(lang, ()):
             return "fp:contract-non-call", None
@@ -905,7 +927,7 @@ def cause_family(label: str) -> str:
         if rest.startswith("not-a-call-in-ts"):
             return "fp:not-a-call-in-ts"
         return label
-    if rest.startswith("engine-attributes") or rest == "?":
+    if rest.startswith("engine-attributes") or rest in ("?", "in-ts-parse-error", "keyword-read-as-call"):
         return label
     shape, plus, _ = rest.partition("+")
     field = shape.partition("/")[2]

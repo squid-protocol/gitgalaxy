@@ -33,13 +33,18 @@
       "ada/functional/functional-scoped.ads": "2 instances"
     },
     "agc_assembly/apollo-11": {
-      "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": "1 instances",
+      "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": "2 instances",
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": "1 instances",
-      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": "4 instances",
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": "8 instances",
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": "2 instances"
     },
     "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": "1 instances",
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": "9 instances"
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": "1 instances",
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": "1 instances"
     },
     "c/doom": {
       "c/doom/d_main.c": "2 instances",

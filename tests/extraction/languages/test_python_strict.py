@@ -23,7 +23,7 @@ if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
-from _timing import assert_cpu_below  # noqa: E402
+from _timing import REDOS_LIMIT_S, assert_cpu_below  # noqa: E402
 
 # ==============================================================================
 # PYTHON: STRICT STRUCTURAL SIGNATURE COVERAGE (Issue #606)
@@ -578,6 +578,31 @@ def _pipeline_count(rule: str, code: str) -> int:
         ('m = a | f("x|y") | b', 2),
         ('m = a | b | f("x|y")', 2),
         ("def pack(r, g, b):\n    value = (r << 16) | (g << 8) | b\n    f &= ~0x1\n", 6),
+        # a value line that ends in a comma is not a parameter union
+        ("return acc | 0x1, size", 1),
+        ("return a | b,", 1),
+        ("yield a | b, c", 1),
+        ("await a | b, c", 1),
+        ('assert a | b, "m"', 1),
+        ("return [a | b, c]", 1),
+        ("    x if a else b | c,", 1),
+        ("    flags | 0x1,", 1),
+        ("    1 | x,", 1),
+        # a continuation line whose operand cannot be a type
+        ("x = (a\n     | 0x1)", 1),
+        ("x = (a\n     | (b << 8))", 2),
+        ("x = (a\n     | ~mask)", 2),
+        ("x = (a\n     | -1)", 1),
+        ("x = (a\n     | f(b))", 1),
+        ("x = (a\n     | {1, 2})", 1),
+        # further operators before a trailing comma
+        ("x = a & m | b, c", 2),
+        ("m = a | b | c, d", 2),
+        ("return (x << 8) | y, z", 2),
+        # an annotated parameter union later on a counted line is still skipped
+        ("    x=1 << 2, y: A | B = None,", 1),
+        # no annotation colon, but a chain holding `None` is still a type union past its first `|`
+        ("body=cast(Any | FormData | bytes | None, body),", 1),
     ],
 )
 def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
@@ -600,11 +625,24 @@ def test_python_bitwise_ops_counts_each_operator_9585(src, expected):
         "    A | B | C,",
         "def f(x: str | None) -> None: ...",
         "y = x < 2 and z > 1",
+        "    A | B,",
+        "    int | str = 1,",
+        "    typing.List[int] | Dict[str, int],",
+        "    A[int] | B = None,",
+        "    x: A | None = None,",
+        "    | mod.Type",
+        "    | List[int]",
     ],
 )
 def test_python_bitwise_ops_type_union_lines_count_zero_9585(src):
     assert PY_RULES["bitwise_ops"].findall(src) == [], src
     assert _pipeline_count("bitwise_ops", src + "\n") == 0, src
+
+
+# #9585: the union-line test looks for one `|` only, so a long line of pipes with no closing `,` stays cheap.
+def test_python_bitwise_ops_long_pipe_line_is_not_quadratic_9585():
+    line = "a | " * 20000 + "a\n"
+    assert_cpu_below(lambda: PY_RULES["bitwise_ops"].findall(line), REDOS_LIMIT_S, what="python bitwise_ops, 20k pipes")
 
 
 # #8865: every subprocess entry point that spawns a process counts as high_risk_execution;

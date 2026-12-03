@@ -39,10 +39,14 @@ def test_every_listed_horror_passes_at_the_pin():
     assert [h for h in horrors if BASELINE.get(h) != "PASS"] == []
 
 
-def test_a_construct_with_no_horror_is_the_stated_upgrade_set_gap_only():
-    # Planted but unscored: the pin names it so the gap stays visible. A second unscored construct must be a decision.
-    unscored = [c["name"] for c in AIXA["constructs"] if not c["horrors"]]
-    assert unscored == ["alternate-index upgrade-set behaviour"]
+def test_every_construct_has_a_horror():
+    # H-0133 (v0.9.0) scores the upgrade set, the last unscored construct. A new unscored construct must be a decision.
+    assert [c["name"] for c in AIXA["constructs"] if not c["horrors"]] == []
+
+
+def test_the_file_status_horrors_added_at_v0_9_0_are_listed():
+    listed = {h for c in AIXA["constructs"] for h in c["horrors"]}
+    assert {f"H-0{n}" for n in range(129, 139)} <= listed
 
 
 def test_the_first_time_run_is_recorded_once_with_scan_and_translate():

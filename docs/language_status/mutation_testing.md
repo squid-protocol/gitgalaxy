@@ -230,6 +230,22 @@ report, or inputs that cannot be read prove it again; a refuted baseline is neve
 baseline is the one a fresh proof of the same inputs would make. Not shared *between* cases: each case has its own port
 and report, so the sharing is across runs of one case, not across a batch's cases.
 
+**The batch in-process runner reads the baseline's COBOL outputs (2026-12-02, #8599).** `_DirectContext.build` ran the
+baseline's COBOL again, once for the main run and once for every fault run, each a container with its own cobc and gcc
+compile, although the baseline had just left those outputs in its work directory. It now reads them
+(`baseline_cobol_outputs`, pinned equal to `equivalence.run_cobol`'s return), as the CICS branch already did. It also no
+longer overwrites the baseline's `run.sh` files. Measured on the smallest batch case, carddemo-readxref (6 fault runs),
+`--files 'service/*.java' --sample 20 --seed 1 --jobs 2`, fast+one-jvm, load about 1, one run each (n=1):
+
+| code | warm-up | whole run |
+|---|---|---|
+| before | 17.6 s | 144 s |
+| after | 8.5 s | 132 s |
+
+`mutation.py compare`: 20 judged by both, 20 agree. Only the warm-up change is attributable to this; the whole-run
+totals include the baseline proof and one run each says little about their noise. Cases with more or fewer fault runs
+were not measured. The "warm-up" figures in the per-phase tables below predate this change for batch cases.
+
 **`survivor_attack.py try` proves a CICS attack through the facades too (#8599).** It ran every proof with `--no-facades`
 while `live_methods` counts `handleLink` / `lastLinkBytes` as live, so an attack on a facade-only survivor could report
 `survived` where the facade side kills it. `attack_flags` now drops `--no-facades` for a CICS case (batch and the other
@@ -461,6 +477,27 @@ What it says:
   one call needs the session JVM to stop at the first differing scenario, which means judging in Java; a second call
   never wins while a call costs the context start. Not a gap in a case with few scenarios and a slow program; no such
   CICS ledger is known. The change was dropped; the checklist line stays open for that Java-side form.
+
+**What two cases of one estate still repeat in a baseline proof (measured 2026-12-02, #8599).** `equivalence.py run`
+of the det ports of `cbsa-updcust` then `cbsa-inqcust`, corpus caches warm, nyx, one run each, both proven. UPDCUST took
+36.6 s and INQCUST 28.8 s. Of that, `java_cics` was 22.2 / 22.5 s: `java_javac` 11.2 / 11.5 s, `java_direct` (two runs)
+8.4 / 8.5 s, `java_generate` 2.5 / 2.5 s. `cobol_cics` was 1.6 / 1.9 s and is per case. The two generated projects hold
+233 Java files each and **229 are byte-identical** (the three services and `EquivalenceRunTest.java` differ), yet each
+proof generates and compiles all of them. Only CBSA was measured. Nothing was changed:
+
+- **Generate (not cached; the one candidate cut found).** On the CBSA clean room, copying the cached refactor took 0.2 s
+  and `java_target_matrix.generate` 3.5 / 1.9 / 2.3 s in one process (the first includes imports); two of the outputs,
+  made in different directories, were identical once run timestamps were blanked. Keeping it per corpus, engine,
+  target config and `java_target_matrix.py` would save about 2 s a case (6-8% of these two proofs, nothing per mutant).
+  Not built: the cache lives in `equivalence_java.py` / `equivalence_cache.py`, both in `evidence.HARNESS`, and
+  `harness` is one of `MUTATION_INPUTS`, so the edit stales proof records and mutation scores. Worth taking only inside
+  a change that edits the harness anyway, after checking that `generate` writes nothing into the clean room that a
+  later step reads (not checked).
+- **javac (about 10 s, main sources; tests 1.5 s).** Three alternating runs on UPDCUST's project: current flags 9.8 /
+  10.6 / 10.7 s, a CDS archive of the compiler's classes 9.9 / 10.5 / 10.4 s (same class files), `-Xms512m -Xmn256m`
+  9.8 / 9.8 / 9.6 s (load rose from 2 to 5 during the runs; class files not compared). Neither was kept. Reusing the
+  229 shared files' classes across cases is not done: an unchanged file's class can depend on a changed one (inlined
+  constants, signatures, Lombok), so it needs a proof of equal output first.
 
 ## Scores
 

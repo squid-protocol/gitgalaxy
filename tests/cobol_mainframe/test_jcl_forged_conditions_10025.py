@@ -33,6 +33,9 @@ REFUSED = {
     "flag-ordering": ("ABEND > TRUE", None, "tested against TRUE or FALSE"),
     "flag-value": ("S1.RUN = YES", None, "tested against TRUE or FALSE"),
     "rc-not-a-number": ("S1.RC = HIGH", None, "RC is compared with a number"),
+    "rc-above-4095": ("S1.RC < 4096", None, "from 0 through 4095"),
+    "rc-past-a-java-int": ("RC = 99999999999", None, "from 0 through 4095"),
+    "cond-code-above-4095": (None, "(4096,LT)", "COND test not understood"),
     "unknown-keyword": ("S1.XYZ = 0", None, "IF relation not understood"),
     "unknown-operator": ("RC XX 0", None, "IF operator not understood"),
     "bang-equals": ("RC != 0", None, "IF expression not understood"),
@@ -77,6 +80,7 @@ def _accepted() -> list[str]:
     out += flags + [f"NOT {f}" for f in flags] + [f"{NOT}({f} = FALSE)" for f in flags]
     codes = ("ABENDCC", "S1.ABENDCC", "S2.ABENDCC", "S3.ABENDCC")
     out += [f"{lhs} {op} {c}" for lhs in codes for op in EQUALITY for c in ("S0C7", "U0001")]
+    out += ["RC < 4095", "S1.RC NG 4095"]  # the largest return code is still read
     out += ["RC = 4 & ABEND", "RC = 4 AND S3.RUN", "RC = 0 | S2.ABEND", "RC = 0 OR S1.ABEND"]
     out += ["(RC = 0 | RC = 4) & S2.RUN", f"ABEND NE TRUE | S1.RC {NOT}< 4"]
     return out

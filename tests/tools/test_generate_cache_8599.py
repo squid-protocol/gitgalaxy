@@ -27,7 +27,7 @@ def fake(monkeypatch, tmp_path):
         project = work / f"java_{name}"
         (project / "src").mkdir(parents=True)
         text = f"// {clean.name} {config['db']}\n" + (str(work) if state["record_work"] else "")
-        (project / "src" / "A.java").write_text(text, encoding="utf-8")
+        (project / "src" / "A.java").write_bytes(text.encode("utf-8"))  # LF on every OS: the tests compare bytes
         (work / f"{name}.json").write_text(json.dumps(config), encoding="utf-8")
         if state["say"]:
             print(state["say"])

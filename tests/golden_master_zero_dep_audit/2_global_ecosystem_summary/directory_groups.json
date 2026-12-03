@@ -1304,7 +1304,7 @@
         "concurrency": 5.36,
         "dead_code": 0.0,
         "documentation": 29.19,
-        "safety_score": 40.87,
+        "safety_score": 40.89,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -1313,7 +1313,7 @@
         "verification": 40.41
       },
       "file_count": 12,
-      "total_mass": 8998.84
+      "total_mass": 9019.84
     },
     "cpp/godot": {
       "avg_exposures": {
@@ -2178,7 +2178,7 @@
         "concurrency": 21.99,
         "dead_code": 0.0,
         "documentation": 3.58,
-        "safety_score": 70.68,
+        "safety_score": 70.88,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2187,7 +2187,7 @@
         "verification": 30.23
       },
       "file_count": 14,
-      "total_mass": 3608.22
+      "total_mass": 3669.22
     },
     "erlang": {
       "avg_exposures": {
@@ -5442,11 +5442,11 @@
       "avg_exposures": {
         "api_exposure": 4.3,
         "churn": 0.0,
-        "cognitive_load": 37.61,
-        "concurrency": 29.35,
+        "cognitive_load": 38.04,
+        "concurrency": 29.38,
         "dead_code": 0.0,
         "documentation": 48.43,
-        "safety_score": 51.69,
+        "safety_score": 51.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 37.5,
@@ -5455,7 +5455,7 @@
         "verification": 60.0
       },
       "file_count": 4,
-      "total_mass": 3623.52
+      "total_mass": 3656.52
     },
     "python/airflow_ai_providers": {
       "avg_exposures": {
@@ -5503,7 +5503,7 @@
         "concurrency": 0.0,
         "dead_code": 0.88,
         "documentation": 64.94,
-        "safety_score": 42.43,
+        "safety_score": 42.57,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -5512,26 +5512,26 @@
         "verification": 27.48
       },
       "file_count": 6,
-      "total_mass": 12920.42
+      "total_mass": 13003.42
     },
     "python/django_db_tests": {
       "avg_exposures": {
         "api_exposure": 9.35,
         "churn": 0.0,
-        "cognitive_load": 13.01,
+        "cognitive_load": 16.73,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 90.0,
-        "safety_score": 43.85,
+        "safety_score": 44.56,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 58.99,
+        "state_flux": 59.71,
         "tech_debt": 99.21,
         "verification": 2.33
       },
       "file_count": 2,
-      "total_mass": 64.5
+      "total_mass": 66.5
     },
     "python/fastapi": {
       "avg_exposures": {
@@ -5556,20 +5556,20 @@
       "avg_exposures": {
         "api_exposure": 24.64,
         "churn": 0.0,
-        "cognitive_load": 13.47,
+        "cognitive_load": 13.51,
         "concurrency": 18.7,
         "dead_code": 0.0,
         "documentation": 58.68,
-        "safety_score": 58.83,
+        "safety_score": 58.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 42.74,
+        "state_flux": 42.75,
         "tech_debt": 6.42,
         "verification": 15.79
       },
       "file_count": 23,
-      "total_mass": 3580.3
+      "total_mass": 3599.3
     },
     "python/fastapi/tests": {
       "avg_exposures": {
@@ -5670,20 +5670,20 @@
       "avg_exposures": {
         "api_exposure": 14.04,
         "churn": 0.0,
-        "cognitive_load": 38.59,
+        "cognitive_load": 38.97,
         "concurrency": 0.0,
         "dead_code": 0.81,
         "documentation": 31.55,
-        "safety_score": 61.24,
+        "safety_score": 61.97,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.74,
-        "state_flux": 73.51,
+        "state_flux": 73.64,
         "tech_debt": 13.06,
         "verification": 42.97
       },
       "file_count": 19,
-      "total_mass": 16790.98
+      "total_mass": 17241.98
     },
     "python/opencv_dnn_conversion": {
       "avg_exposures": {
@@ -5731,16 +5731,16 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 37.91,
+        "safety_score": 39.05,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
-        "state_flux": 65.35,
+        "state_flux": 65.36,
         "tech_debt": 20.75,
         "verification": 1.54
       },
       "file_count": 3,
-      "total_mass": 40.34
+      "total_mass": 45.34
     },
     "python/tensorflow_ml_ops": {
       "avg_exposures": {
@@ -5788,7 +5788,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 16.28,
-        "safety_score": 52.22,
+        "safety_score": 53.54,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -5797,7 +5797,7 @@
         "verification": 1.59
       },
       "file_count": 3,
-      "total_mass": 126.52
+      "total_mass": 135.52
     },
     "python/twisted": {
       "avg_exposures": {
@@ -5807,7 +5807,7 @@
         "concurrency": 0.0,
         "dead_code": 1.23,
         "documentation": 29.63,
-        "safety_score": 72.64,
+        "safety_score": 73.69,
         "secrets_risk": 6.14,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -5816,7 +5816,7 @@
         "verification": 80.0
       },
       "file_count": 4,
-      "total_mass": 4476.28
+      "total_mass": 4602.28
     },
     "python/wtfpython": {
       "avg_exposures": {
@@ -5826,16 +5826,16 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 27.08,
-        "safety_score": 51.5,
+        "safety_score": 51.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 75.39,
+        "state_flux": 76.12,
         "tech_debt": 8.48,
         "verification": 14.88
       },
       "file_count": 6,
-      "total_mass": 510.92
+      "total_mass": 530.92
     },
     "r": {
       "avg_exposures": {

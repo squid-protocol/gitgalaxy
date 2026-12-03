@@ -122,6 +122,8 @@ statements. Import causes name the LAYER that disagrees:
 | `fn:token-unresolved` | resolution | a token names the target file, but no edge |
 | `fn:declaration-unresolved` | resolution | a dotted token names a declaration in the target's package |
 | `fn:truth-names-several-files` | truth side | the parser's answer is several files (wildcard, package, duplicate) |
+| `fn:several-files-path-picks-one` | resolution | Ada only, instead of the row above: one unit declared in several directories, and the importer's own directory or its build-variant name picks one |
+| `fn:several-files-no-path-pick` | build config | Ada only: the importer's path picks none (a shared tree; the project file decides, so C8 owes no single edge) |
 | `fp:same-name-other-path` | resolution | the engine linked a same-named file at another path |
 | `fp:truth-sees-no-import-in-file` | capture / truth | the parser resolves no import in this file at all |
 | `fp:target-is-test-file` / `fp:target-not-imported` | resolution | the target is not among the importer's real imports |

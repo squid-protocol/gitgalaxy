@@ -1450,7 +1450,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -1500,6 +1500,132 @@
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. Nearly all are `with` clauses of a dotted unit it captured but cannot map to the GNAT file name (Nrf.Gpio -> nrf-gpio.ads); the rest are `private with` / `limited with`, which the pattern in languages/ada.py does not read."
     },
+    "ada/import/several-files-no-path-pick/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-03T06:41:13Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "ada",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_seen_count": 405,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf52/nrf-device.adb -> arch/ARM/cortex_m/src/cm0/cortex_m_svd-debug.ads (+3)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-interrupts.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf51/nrf-interrupts.ads -> arch/ARM/cortex_m/src/nvic_cm0/cortex_m-nvic.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-interrupts.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf52/nrf-interrupts.ads -> arch/ARM/cortex_m/src/nvic_cm0/cortex_m-nvic.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb -> arch/ARM/Nordic/drivers/nrf51/nrf-tasks.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/drivers/nrf_common/nrf-clock.adb -> arch/ARM/Nordic/svd/nrf51/nrf_svd-clock.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "several-files-no-path-pick",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": "The importer's path picks no file: shared trees (boards/stm32_common to each board's adl_config or each chip's devices dir, drivers/nrf_common to nrf51/nrf52, nrf-interrupts to either cortex_m NVIC variant). Which file is compiled is decided by the .gpr project, not the source, so no single edge is owed (import contract C8, shared tree). Not counted as an engine miss; #261 asks whether such imports should get a labelled edge."
+    },
+    "ada/import/several-files-path-picks-one/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-03T06:41:13Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "ada",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_seen_count": 149,
+      "last_seen_examples": [
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-rtc.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-spi.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-timer.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-twi.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads",
+          "name": "Ada_Drivers_Library/arch/ARM/Nordic/devices/nrf51/nrf-device.ads -> arch/ARM/Nordic/svd/nrf51/nrf_svd-uart.ads (+1)",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "several-files-path-picks-one",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": "GitGalaxy missed them. One unit name is declared in several directories, and the importer's path picks one: the candidate beside it (46: boards, drivers, demo and example src dirs) or the one for its own chip (103: Nordic and STM32 devices/<chip> and drivers/<chip> to svd/<chip>). scripts/config/devices.py and boards/MicroBit/microbit_zfp.gpr put the same directories in one build. Contract C8: the importer's own variant. The engine draws no Ada file edge at all."
+    },
     "ada/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -1514,7 +1640,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -1576,7 +1702,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -1622,7 +1748,7 @@
       ],
       "metric": "truth-names-several-files",
       "status": "unvalidated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": null
     },
@@ -3084,7 +3210,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "c",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5224,7 +5350,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5818,7 +5944,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -6234,7 +6360,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6280,7 +6406,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. All 5 are `using Alias = Namespace.Type;` directives naming a type declared in the target file."
     },
@@ -6296,7 +6422,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -6326,7 +6452,7 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "Tree-sitter right: JsonValidatingReaderTests.cs, JsonSchemaGeneratorTests.cs, and SerializationErrorHandlingTests.cs contain `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, where LinqBridge.cs declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (not a type named LinqBridge). Per Import Contract C7, a plain C# namespace `using` has no file of its own and draws no edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
@@ -6344,7 +6470,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -6390,7 +6516,7 @@
       ],
       "metric": "token-unresolved",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. All 8 are `using X = Namespace.Type;` alias directives whose target file declares that type (Newtonsoft.Json.JsonConstructorAttribute, Newtonsoft.Json.Schema.Extensions, Xunit.Runner.Common.DiagnosticMessage / ErrorMessage, each partial or same-stem elsewhere in the repo). The engine captured the token and did not resolve it to that file. Engine defect."
     },
@@ -6406,7 +6532,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 115,
       "last_seen_examples": [
         {
@@ -6452,9 +6578,9 @@
       ],
       "metric": "truth-sees-no-import-in-file",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` — it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
+      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` \u2014 it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
     "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -6470,7 +6596,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 468,
       "last_seen_examples": [
         {
@@ -7598,7 +7724,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 35,
       "last_seen_examples": [
         {
@@ -7660,7 +7786,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -7714,7 +7840,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7746,7 +7872,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -7786,7 +7912,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7816,7 +7942,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -7870,7 +7996,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -7900,15 +8026,17 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -7953,10 +8081,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed them. `from . import core` (asyncio_alt/event.py:4 and four siblings) imports the submodule core.py. languages/embedded_python.py captures only the module part (`.`); python.py also captures the imported names of a relative from-import."
     },
     "embedded_python/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7967,10 +8095,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -8015,10 +8143,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong. The same five `from . import core` lines are bound to the package's __init__.py; the file named is core.py."
     },
     "erlang/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -8034,7 +8162,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "erlang",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -9368,7 +9496,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -9406,7 +9534,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -9470,7 +9598,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -9502,7 +9630,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -9566,7 +9694,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -10204,7 +10332,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10236,7 +10364,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10263,10 +10391,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T09:12:03Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -10311,10 +10439,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy is wrong, all 13. 8 are `open Giraffe.EndpointRouting`, which opens a namespace (EndpointRouting.fs:1), no file of its own under import contract C7 even though one file declares it, as ruled for C#. 5 are opens of external libraries matched on the last segment: `open FSharp.Core` -> Core.fs (EndpointRouting.fs:11, FormatExpressions.fs:6), `open Microsoft.AspNetCore.Routing` -> Routing.fs, `open Newtonsoft.Json` -> Json.fs, `open BenchmarkDotNet.Attributes` -> src/Argu/Attributes.fs."
     },
     "go/call/call_expression/func_literal+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -10890,7 +11018,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "go",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10920,7 +11048,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "go",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11576,7 +11704,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 44,
       "last_seen_examples": [
         {
@@ -11638,7 +11766,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -11700,7 +11828,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -13730,7 +13858,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "hcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -13792,7 +13920,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13824,7 +13952,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -14844,7 +14972,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14876,7 +15004,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -14914,7 +15042,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14946,7 +15074,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15288,7 +15416,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -15328,7 +15456,7 @@
       "investigated_at": "2026-10-02T15:31:51Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 JVM sweep)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15738,7 +15866,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "lua",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -15784,7 +15912,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "lua",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -15832,7 +15960,7 @@
       "investigated_at": "2026-11-29",
       "investigated_by": "antigravity",
       "language": "matlab",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -15896,7 +16024,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -15958,7 +16086,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -16020,7 +16148,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16050,7 +16178,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -17530,7 +17658,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -17594,7 +17722,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "ocaml",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -21300,7 +21428,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -21364,7 +21492,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -21410,7 +21538,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "perl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -22246,7 +22374,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -23210,7 +23338,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -23752,15 +23880,17 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -23773,24 +23903,26 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed it. flask examples/javascript/js_example/__init__.py:5 `from js_example import views` names its own package's submodule absolutely. A three-file fixture of the same shape records only the token `js_example` for the file, nothing naming `views`, so no edge reaches views.py."
     },
     "python/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -23803,10 +23935,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy right. test_tutorial004.py:17 `importlib.import_module(\"docs_src.generate_clients.tutorial004_py310\")` loads that file; import contract C1 counts the call form. The reference reads static import statements only."
     },
     "r/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -23820,7 +23952,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -23882,7 +24014,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -24136,7 +24268,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -24166,7 +24298,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25566,7 +25698,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -25628,7 +25760,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -26312,7 +26444,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -26376,7 +26508,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -26440,7 +26572,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -26478,7 +26610,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -26516,7 +26648,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -26548,7 +26680,7 @@
       "investigated_at": "2026-09-25T18:40:28Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -26612,7 +26744,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -27028,7 +27160,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1358,
       "last_seen_examples": [
         {
@@ -27092,7 +27224,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 162,
       "last_seen_examples": [
         {
@@ -27156,7 +27288,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 281,
       "last_seen_examples": [
         {
@@ -27220,7 +27352,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28438,7 +28570,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28476,7 +28608,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -28942,7 +29074,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -29004,7 +29136,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "swift",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -30214,7 +30346,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -30276,7 +30408,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -30306,7 +30438,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -30370,7 +30502,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 437,
       "last_seen_examples": [
         {
@@ -30434,7 +30566,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -30496,7 +30628,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-02T12:52:23Z",
+      "last_reconciled_at": "2026-12-03T06:41:13Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -31586,7 +31718,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -31624,7 +31756,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -31654,7 +31786,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-02T12:52:22Z",
+      "last_reconciled_at": "2026-12-03T06:41:12Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -32482,9 +32614,11 @@
     "import": {
       "ada": {
         "fn:capture-missed/no-token": 714,
-        "fn:token-unresolved/bare-name": 635,
-        "fn:truth-names-several-files/bare-name": 84,
-        "fn:truth-names-several-files/no-token": 470
+        "fn:several-files-no-path-pick/bare-name": 53,
+        "fn:several-files-no-path-pick/no-token": 352,
+        "fn:several-files-path-picks-one/bare-name": 31,
+        "fn:several-files-path-picks-one/no-token": 118,
+        "fn:token-unresolved/bare-name": 635
       },
       "c": {},
       "cpp": {

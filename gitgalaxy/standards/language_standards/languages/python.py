@@ -32,6 +32,16 @@ from .._shared_patterns import (
 # word `for` in a log string or comment between brackets is not one.
 _COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
 
+# #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
+# One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
+_NAME = "[" + ID_START + "][" + ID_CONTINUE + "]*"
+_TARGET = r"\*?" + _NAME + r"(?:\." + _NAME + r"|\[[^\]\n]{0,80}\])*"
+_WRAPPED = r"[(\[][ \t]*" + _TARGET + r"(?:[ \t]*,[ \t]*" + _TARGET + r"){0,40}(?:[ \t]*,)?[ \t]*[)\]]"
+_ITEM = r"(?:" + _TARGET + r"|" + _WRAPPED + r")"
+_UNPACK_LVALUE = (
+    r"(?:" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r"){1,40}(?:[ \t]*,)?|" + _WRAPPED + r"|" + _ITEM + r"[ \t]*,)"
+)
+
 # #9587: `print(x, file=fh)` addresses a file/writer, not the console. The lookahead walks the call's depth-0
 # arguments (comma-split; brackets matched to depth 3, strings atomic, possessive so each argument has one parse:
 # linear) and refuses a `file=<target>` keyword. `file=sys.stdout/stderr/None` is still the console.
@@ -395,15 +405,13 @@ DEFINITION: dict[str, Any] = {
             # write. Needs re.M for the `^` anchor.
             # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
             # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
-            r"(?:^|;)[ \t]*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=)(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"(?:^|;)[ \t]*(?:"
+            + _UNPACK_LVALUE
+            + r"[ \t]+=|"
+            + _NAME
+            + r"(?:\."
+            + _NAME
+            + r"|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*$)"
             r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\(",
             re.M,
         ),

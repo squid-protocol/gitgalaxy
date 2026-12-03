@@ -1201,8 +1201,8 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 503,
-      "cpp/NVDA/braille.py": 702,
+      "cpp/NVDA/__init__.py": 504,
+      "cpp/NVDA/braille.py": 710,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 73,
@@ -1602,18 +1602,18 @@
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": 126,
-      "embedded_python/meow_turtle/app.py": 344,
+      "embedded_python/meow_turtle/app.py": 352,
       "embedded_python/meow_turtle/bldc_driver.py": 21,
-      "embedded_python/meow_turtle/boot.py": 70,
+      "embedded_python/meow_turtle/boot.py": 78,
       "embedded_python/meow_turtle/diagnostics.py": 14,
       "embedded_python/meow_turtle/logging.py": 23,
-      "embedded_python/meow_turtle/meowprotocol.py": 63,
+      "embedded_python/meow_turtle/meowprotocol.py": 65,
       "embedded_python/meow_turtle/mpu6050.py": 34,
       "embedded_python/meow_turtle/ota.py": 35,
       "embedded_python/meow_turtle/pio_programs.py": 0,
-      "embedded_python/meow_turtle/sensors.py": 122,
+      "embedded_python/meow_turtle/sensors.py": 124,
       "embedded_python/meow_turtle/tester.py": 16,
-      "embedded_python/meow_turtle/tsl2591.py": 29,
+      "embedded_python/meow_turtle/tsl2591.py": 30,
       "embedded_python/meow_turtle/vibration_driver.py": 14
     },
     "erlang": {
@@ -3566,8 +3566,8 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 85,
-      "python/airflow/s3.py": 209,
-      "python/airflow/scheduler_job_runner.py": 345
+      "python/airflow/s3.py": 213,
+      "python/airflow/scheduler_job_runner.py": 353
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3585,11 +3585,11 @@
       "python/cython/CodeGeneration.py": 2,
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
-      "python/cython/MemoryView.pyx": 220,
-      "python/cython/Nodes.py": 2006
+      "python/cython/MemoryView.pyx": 225,
+      "python/cython/Nodes.py": 2032
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 8,
+      "python/django_db_tests/test_iterator.py": 10,
       "python/django_db_tests/test_utils.py": 3
     },
     "python/fastapi": {
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 36,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 2,
-      "python/fastapi/fastapi/routing.py": 212,
+      "python/fastapi/fastapi/routing.py": 219,
       "python/fastapi/fastapi/sse.py": 9,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3852,23 +3852,23 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
-      "python/numpy/_linalg.py": 245,
+      "python/numpy/_linalg.py": 290,
       "python/numpy/cfuncs.py": 161,
-      "python/numpy/core.py": 1045,
-      "python/numpy/crackfortran.py": 1200,
+      "python/numpy/core.py": 1072,
+      "python/numpy/crackfortran.py": 1236,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 100,
-      "python/numpy/genapi.py": 149,
-      "python/numpy/generate_numpy_api.py": 48,
+      "python/numpy/genapi.py": 151,
+      "python/numpy/generate_numpy_api.py": 49,
       "python/numpy/generate_ufunc_api.py": 32,
-      "python/numpy/generate_umath.py": 173,
+      "python/numpy/generate_umath.py": 174,
       "python/numpy/generate_umath_doc.py": 12,
       "python/numpy/lapack_litemodule.c": 9,
-      "python/numpy/numpy_api.py": 12,
-      "python/numpy/symbolic.py": 303,
-      "python/numpy/testutils.py": 27,
+      "python/numpy/numpy_api.py": 13,
+      "python/numpy/symbolic.py": 348,
+      "python/numpy/testutils.py": 29,
       "python/numpy/ufunc_docstrings.py": 6,
-      "python/numpy/verify_c_api_version.py": 8
+      "python/numpy/verify_c_api_version.py": 9
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 6
@@ -3879,7 +3879,7 @@
     },
     "python/scikit-learn_examples": {
       "python/scikit-learn_examples/COPYING": 0,
-      "python/scikit-learn_examples/linear_model_plot_nnls.py": 13,
+      "python/scikit-learn_examples/linear_model_plot_nnls.py": 18,
       "python/scikit-learn_examples/svm_plot_custom_kernel.py": 7
     },
     "python/tensorflow_ml_ops": {
@@ -3892,21 +3892,21 @@
     },
     "python/thealgorithms_machine_learning": {
       "python/thealgorithms_machine_learning/LICENSE.md": 0,
-      "python/thealgorithms_machine_learning/logistic_regression.py": 16,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 22
+      "python/thealgorithms_machine_learning/logistic_regression.py": 19,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 24
     },
     "python/twisted": {
-      "python/twisted/defer.py": 203,
-      "python/twisted/http.py": 390,
-      "python/twisted/reflect.py": 51,
-      "python/twisted/transport.py": 315
+      "python/twisted/defer.py": 207,
+      "python/twisted/http.py": 408,
+      "python/twisted/reflect.py": 52,
+      "python/twisted/transport.py": 346
     },
     "python/wtfpython": {
-      "python/wtfpython/2_tricky_strings.py": 6,
+      "python/wtfpython/2_tricky_strings.py": 7,
       "python/wtfpython/README.md": 0,
       "python/wtfpython/insert_ids.py": 7,
       "python/wtfpython/mixed_tabs_and_spaces.py": 2,
-      "python/wtfpython/notebook_generator.py": 97,
+      "python/wtfpython/notebook_generator.py": 104,
       "python/wtfpython/noxfile.py": 2
     },
     "r": {

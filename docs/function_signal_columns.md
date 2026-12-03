@@ -1,7 +1,7 @@
 # Structurally-zero `function_data` signal columns (#8012)
 
 **Status: documented and measured only.** Nothing is dropped, populated or retrained here; that choice
-belongs to the archetype retrain (`archetype-retrain` label on #8012).
+belongs to the archetype retrain (`archetype-retrain` issue, #4111).
 
 ## Why they are zero
 

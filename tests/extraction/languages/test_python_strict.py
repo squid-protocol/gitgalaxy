@@ -1432,3 +1432,95 @@ def test_python_listeners_bare_identifier_is_not_a_registration_9604(word, src):
 )
 def test_python_listeners_registration_counts_once_9604(src):
     assert len(PY_RULES["listeners"].findall(src)) == 1
+
+
+# #9605: handler-binding calls and decorators outside the word list
+@pytest.mark.parametrize(
+    "src",
+    [
+        "emitter.on('data', cb)",
+        "emitter.once(Events.DATA, self.on_data)",
+        "emitter.on(\n    'data',\n    cb,\n)",
+        "@sio.on('connect')\ndef f():\n    pass",
+        "@bot.on(events.NewMessage)\nasync def f(e):\n    pass",
+        "@sio.on('connect', namespace='/chat')\ndef f():\n    pass",
+        "button.bind('<Button-1>', cb)",
+        "root.bind_all('<Key>', cb)",
+        "w.bind_class('Entry', '<Key>', cb)",
+        "canvas.tag_bind(item, '<Enter>', cb)",
+        "signal.signal(signal.SIGINT, cb)",
+        "prev = signal.signal(signal.SIGTERM, self._exit)",
+        "loop.add_signal_handler(signal.SIGINT, stop)",
+        "app.add_event_handler('startup', connect)",
+        "future.add_done_callback(done)",
+        "event.listen(Engine, 'connect', on_connect)",
+        "@event.listens_for(Engine, 'connect')\ndef f(conn, rec):\n    pass",
+        "@receiver(post_save)\ndef f(sender, **kw):\n    pass",
+        "@dispatch.receiver(post_save, sender=User)\ndef f(sender, **kw):\n    pass",
+        "post_save.connect(on_saved, sender=User)",
+        "signals.m2m_changed.connect(changed)",
+        "request_finished.connect(receiver=log_it)",
+    ],
+)
+def test_python_listeners_binding_forms_count_once_9605(src):
+    assert len(PY_RULES["listeners"].findall(src)) == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "led.on()",
+        "query.join(B).on(B.id == A.id)",
+        "x.on(flag)",
+        "def on(self, name, cb):",
+        "sock.bind(('0.0.0.0', 80))",
+        "zmq_sock.bind('tcp://*:5555')",
+        "bound = signature.bind(*args, **kwargs)",
+        "log = logger.bind(user='x')",
+        "w.bind('<Key>')",
+        "signal.signal(signal.SIGPIPE, signal.SIG_DFL)",
+        "signal.signal(signal.SIGINT, signal.SIG_IGN)",
+        "signal.alarm(5)",
+        "def add_done_callback(self, fn):",
+        "sock.connect(addr)",
+        "db.connect()",
+        "server.listen(5)",
+        "receiver(msg)",
+        "def receiver(sender):",
+        "post_save.disconnect(on_saved)",
+    ],
+)
+def test_python_listeners_non_bindings_do_not_count_9605(src):
+    assert not PY_RULES["listeners"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src,n",
+    [
+        ("from signal import signal, SIGINT\nsignal(SIGINT, cb)\n", 1),
+        ("import signal as sg\nsg.signal(sg.SIGINT, cb)\n", 1),
+        ("import signal\nsignal.signal(signal.SIGINT, cb)\n", 1),
+        ("def signal(a, b):\n    pass\nsignal(1, 2)\n", 0),
+        ("x = 'emitter.on(\"a\", cb)'  # button.bind('<K>', cb)\n", 0),
+    ],
+)
+def test_python_listeners_through_the_detector_9605(src, n):
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "python")
+    res = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(
+        code_stream=streams["code_stream"], comment_stream=streams["comment_stream"], raw_content=src
+    )
+    assert res["equations"].get("listeners", 0) == n
+
+
+def test_python_listeners_redos_9605():
+    for evil in (
+        "@" + "a." * 20000,
+        (".on(" + " " * 90) * 400,
+        (".on(" + "a" * 200) * 200,
+        (".bind('" + "a" * 190) * 200,
+        "signal.signal(" * 3000,
+        (".tag_bind(" + "a" * 190) * 200,
+        "\n" * 20000,
+        " " * 20000,
+    ):
+        assert_cpu_below(lambda p=evil: PY_RULES["listeners"].findall(p), 1.0, what="listeners branches")

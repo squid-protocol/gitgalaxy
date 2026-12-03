@@ -1,6 +1,6 @@
 """Python calls through a name an import bound (#9590).
 
-The python rules for `regex_execution`, `thread_sleeps`, `io` and `events` are vocabularies of module-qualified spellings
+The python rules for `regex_execution`, `thread_sleeps`, `io`, `events` and `listeners` are vocabularies of module-qualified spellings
 (`re.sub`, `time.sleep`, `urllib.request.urlopen`). A file's own import line picks other names:
 `from time import sleep as nap`, `import urllib.request as ur`, `from re import sub`. No static regex can know those
 names, so this module reads the segment's import lines, resolves each local name to its dotted target, and reports
@@ -20,6 +20,7 @@ SIGNAL_TARGETS: dict[str, frozenset[str]] = {
         f"re.{n}" for n in ("compile", "search", "match", "fullmatch", "sub", "subn", "findall", "finditer", "split")
     ),
     "thread_sleeps": frozenset({"time.sleep", "asyncio.sleep", "anyio.sleep"}),
+    "listeners": frozenset({"signal.signal"}),  # #9605: `from signal import signal`, `import signal as sg`
     # #9602: broker and bus client constructors (`from confluent_kafka import Producer`)
     "events": frozenset(
         {f"kafka.{n}" for n in ("KafkaProducer", "KafkaConsumer", "KafkaAdminClient", "admin.KafkaAdminClient")}

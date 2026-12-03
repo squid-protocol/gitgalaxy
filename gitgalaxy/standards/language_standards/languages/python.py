@@ -632,8 +632,27 @@ DEFINITION: dict[str, Any] = {
         ),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
-            r"(?<!def )\b(on_event|add_listener|subscribe)\b"
-        ),  # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers
+            # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers.
+            r"(?<!def )\b(?:on_event|add_listener|subscribe)\b"
+            # #9605: handler-binding calls and decorators. Emitter: `@x.on(..)`, or `x.on(event, handler)` (an event is a
+            # string or a name; `led.on()` and a join's `.on(a == b)` bind nothing).
+            r"|^[ \t]*@[\w.]{1,200}\.(?:on|once)[ \t]*\("
+            r"|\.(?:on|once)[ \t]*\(\s{0,100}(?:[rRbBuUfF]{0,2}(?:\"[^\"\n]{0,200}\"|'[^'\n]{0,200}')|[A-Za-z_][\w.]{0,200})"
+            r"\s{0,100},(?=\s{0,100}[^\s)])"
+            # Tk: `bind("<seq>", handler)` (not `sock.bind((host, port))`), and the Tk-only bind names with 2+ arguments
+            r"|\.bind[ \t]*\(\s{0,100}[rRuUfF]{0,2}(?:\"[^\"\n]{0,200}\"|'[^'\n]{0,200}')\s{0,100},(?=\s{0,100}[^\s)])"
+            r"|\.(?:bind_all|bind_class|tag_bind)[ \t]*\((?=[^()\n]{0,200},)"
+            # stdlib signals (installing SIG_IGN / SIG_DFL receives nothing); asyncio, Starlette, futures
+            r"|\bsignal\.signal[ \t]*\((?![^()\n]{0,200}\bSIG_(?:IGN|DFL)\b)"
+            r"|\.(?:add_signal_handler|add_event_handler|add_done_callback)[ \t]*\("
+            # SQLAlchemy event API
+            r"|\bevent\.(?:listen|listens_for)[ \t]*\("
+            # Django: `@receiver(..)`, and `.connect(` on the built-in signals
+            r"|^[ \t]*@(?:[\w.]{1,200}\.)?receiver[ \t]*\("
+            r"|\b(?:(?:pre|post)_(?:init|save|delete|migrate)|m2m_changed|class_prepared|request_started|request_finished"
+            r"|got_request_exception|setting_changed|template_rendered|connection_created)\.connect[ \t]*\(",
+            re.M,
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

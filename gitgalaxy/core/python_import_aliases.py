@@ -1,6 +1,6 @@
 """Python calls through a name an import bound (#9590).
 
-The python rules for `regex_execution`, `thread_sleeps`, `io` and `events` are vocabularies of module-qualified spellings
+The python rules for `regex_execution`, `thread_sleeps`, `io`, `events` and `time_date_logic` are vocabularies of module-qualified spellings
 (`re.sub`, `time.sleep`, `urllib.request.urlopen`). A file's own import line picks other names:
 `from time import sleep as nap`, `import urllib.request as ur`, `from re import sub`. No static regex can know those
 names, so this module reads the segment's import lines, resolves each local name to its dotted target, and reports
@@ -20,6 +20,56 @@ SIGNAL_TARGETS: dict[str, frozenset[str]] = {
         f"re.{n}" for n in ("compile", "search", "match", "fullmatch", "sub", "subn", "findall", "finditer", "split")
     ),
     "thread_sleeps": frozenset({"time.sleep", "asyncio.sleep", "anyio.sleep"}),
+    # #9595: clock reads, calendar value constructors and calendar / format / parse calls
+    "time_date_logic": frozenset(
+        {f"datetime.{n}" for n in ("datetime", "date", "time", "timedelta", "timezone")}
+        | {
+            f"datetime.datetime.{n}"
+            for n in (
+                "now",
+                "utcnow",
+                "today",
+                "fromtimestamp",
+                "utcfromtimestamp",
+                "fromisoformat",
+                "fromordinal",
+                "fromisocalendar",
+                "strptime",
+                "combine",
+            )
+        }
+        | {f"datetime.date.{n}" for n in ("today", "fromtimestamp", "fromisoformat", "fromordinal", "fromisocalendar")}
+        | {"datetime.time.fromisoformat"}
+        | {
+            f"time.{n}{ns}"
+            for n in ("time", "perf_counter", "monotonic", "process_time", "thread_time")
+            for ns in ("", "_ns")
+        }
+        | {f"time.{n}" for n in ("gmtime", "localtime", "mktime", "strftime", "strptime", "ctime", "asctime")}
+        | {
+            f"calendar.{n}"
+            for n in (
+                "Calendar",
+                "TextCalendar",
+                "HTMLCalendar",
+                "LocaleTextCalendar",
+                "LocaleHTMLCalendar",
+                "calendar",
+                "month",
+                "monthcalendar",
+                "monthrange",
+                "weekday",
+                "weekheader",
+                "firstweekday",
+                "setfirstweekday",
+                "isleap",
+                "leapdays",
+                "prcal",
+                "prmonth",
+                "timegm",
+            )
+        }
+    ),
     # #9602: broker and bus client constructors (`from confluent_kafka import Producer`)
     "events": frozenset(
         {f"kafka.{n}" for n in ("KafkaProducer", "KafkaConsumer", "KafkaAdminClient", "admin.KafkaAdminClient")}

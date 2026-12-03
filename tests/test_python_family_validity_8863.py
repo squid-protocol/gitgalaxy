@@ -2,6 +2,7 @@
 
 import pytest
 
+from gitgalaxy.core.python_import_aliases import alias_hits
 from gitgalaxy.standards.language_standards.languages import python as py_lang
 
 
@@ -92,3 +93,66 @@ def test_embedded_python_log_receiver_counts():
     rx = emb.DEFINITION["rules"]["telemetry"]
     assert rx.search('log.info("ACT", "x")') and rx.search("self._log.warn(m)")
     assert not rx.search("catalog.info = 1")
+
+
+# #9595: a type-only mention is a reference, not a time_date_logic site.
+TIME_SITES = [
+    ("def f(born: datetime.date, at: datetime.datetime) -> datetime.timedelta:", 0),
+    ("label: datetime.timedelta = None", 0),
+    ("wait: Optional[timedelta] = None", 0),
+    ("rows: list[datetime.datetime] = []", 0),
+    ("cal: calendar.Calendar", 0),
+    ("isinstance(x, (datetime.datetime, timedelta))", 0),
+    ("class Stamp(datetime.datetime):", 0),
+    ("class Month(calendar.HTMLCalendar):", 0),
+    ("from datetime import date, datetime, timedelta", 0),
+    ("import calendar", 0),
+    ("Interval = None | str | timedelta", 0),
+    ("{datetime.timedelta: handler}", 0),
+    ("self.calendar.refresh()", 0),
+    ("x.__class__ is timedelta.__class__", 0),
+    ("d = timedelta(days=1)", 1),
+    ("d = datetime.timedelta(days=1)", 1),
+    ("d = datetime.datetime(2020, 1, 1)", 1),
+    ("d = datetime.datetime.now()", 1),
+    ("d = datetime.datetime.combine(a, b)", 1),
+    ("d = datetime.datetime.min", 1),
+    ("d = timedelta.max", 1),
+    ("leap = calendar.isleap(year)", 1),
+    ("days = calendar.mdays[month]", 1),
+]
+
+
+@pytest.mark.parametrize(("text", "count"), TIME_SITES)
+def test_time_date_logic_counts_uses_not_type_mentions(text, count):
+    assert len(_rule("time_date_logic").findall(text)) == count, text
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from datetime import timedelta as td\ntd(days=2)",
+        "from datetime import datetime as D\nD(2020, 1, 1)",
+        "from datetime import datetime as D\nD.now()",
+        "from datetime import date as day\nday.today()",
+        "import datetime as dt\ndt.timezone(offset)",
+        "from time import time\ntime()",
+        "from time import monotonic_ns as clock\nclock()",
+        "import calendar as cal\ncal.monthrange(2020, 1)",
+    ],
+)
+def test_time_date_logic_reads_import_bound_calls(code):
+    assert len(alias_hits(code).get("time_date_logic", [])) == 1, code
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from datetime import timedelta as td\nx: td = None",
+        "from arrow import now as clock\nclock()",
+        "from time import sleep as nap\nnap(1)",
+        "from datetime import timedelta as td\ndef td(x): return x",
+    ],
+)
+def test_time_date_logic_alias_references_are_not_sites(code):
+    assert alias_hits(code).get("time_date_logic", []) == [], code

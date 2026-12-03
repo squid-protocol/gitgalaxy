@@ -271,7 +271,9 @@ static void init_mask(Pcb *p) {
     memset(p->mask, ' ', 36);
     const char *nm = p->gsam ? p->dbname : dbs[p->db].name;
     memcpy(p->mask, nm, strlen(nm));
-    if (!p->gsam) memcpy(p->mask + 8, "00", 2); /* a GSAM PCB has no segment level: blank (ASSUMED, register I5) */
+    /* GSAM: at scheduling the segment name is the database type (register I4); the level stays blank (register I5) */
+    if (p->gsam) memcpy(p->mask + 20, "GSAM", 4);
+    else memcpy(p->mask + 8, "00", 2);
     memcpy(p->mask + 12, p->procopt, strlen(p->procopt));
     put_fullword(p->mask + 16, 0);
     put_fullword(p->mask + 28, 0);

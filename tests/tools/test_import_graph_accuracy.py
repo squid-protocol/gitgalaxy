@@ -1458,3 +1458,38 @@ def test_lua_require_does_not_fall_back_to_init_past_an_unscanned_module(tmp_pat
     scanned = iga.Group({"main.lua", "lr/cmd/init.lua"}, tmp_path)
     assert iga.lua_imports(b'require("lr.cmd")', "main.lua", scanned) == [set()]
     assert iga.lua_imports(b'require("lr.cmd.init")', "main.lua", scanned) == [{"lr/cmd/init.lua"}]
+
+
+@pytest.mark.parametrize(
+    "importer,truth,picks",
+    [
+        # one candidate sits beside the importer
+        ("drivers/nrf51/adc.adb", {"drivers/nrf51/tasks.ads", "drivers/nrf52/tasks.ads"}, True),
+        # parallel trees differing in one directory, whose name is on the importer's path
+        ("devices/nrf52/dev.ads", {"svd/nrf51/rtc.ads", "svd/nrf52/rtc.ads"}, True),
+        # a shared tree: no candidate's variant is on the path
+        ("boards/common/sd.adb", {"svd/f40x/rcc.ads", "svd/f429x/rcc.ads"}, False),
+        # the importer's path names both variants
+        ("nrf51/nrf52/x.adb", {"svd/nrf51/rtc.ads", "svd/nrf52/rtc.ads"}, False),
+        # trees differing in two directories, or in depth, are not C8's shape
+        ("a/x/main.adb", {"a/p/q/u.ads", "b/r/q/u.ads"}, False),
+        ("a/main.adb", {"a/p/u.ads", "b/u.ads"}, False),
+        # two candidates beside the importer pick nothing
+        ("p/main.adb", {"p/u.ads", "p/u2.ads"}, False),
+        # a directory the candidates share (`src`) is not a pick
+        ("demo/src/main.adb", {"one/src/board.ads", "two/src/board.ads"}, False),
+    ],
+)
+def test_ada_several_files_cause_splits_on_what_the_importer_path_picks(importer, truth, picks):
+    want = "fn:several-files-path-picks-one" if picks else "fn:several-files-no-path-pick"
+    assert iga.ada_several_files_cause(importer, truth) == want
+
+
+@pytest.mark.parametrize(
+    "lang,name", [("ada", "fn:several-files-no-path-pick"), ("hcl", "fn:truth-names-several-files")]
+)
+def test_only_ada_splits_a_several_file_miss(tmp_path, monkeypatch, lang, name):
+    (tmp_path / "m").write_text("")
+    monkeypatch.setitem(iga.EXTRACTORS, lang, lambda src, rel, group: [{"x/u", "y/u"}])
+    r = iga.score_group(tmp_path, {"m": lang}, set(), (lang,))[lang]
+    assert [c for c, _, _ in r["causes"]] == [name]

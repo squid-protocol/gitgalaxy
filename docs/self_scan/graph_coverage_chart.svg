@@ -33,14 +33,14 @@
 <text class="panel-sub" x="1038" y="97">top-10 PageRank files, vs parser truth</text>
 <rect class="stripe" x="16" y="106" width="1212" height="34"/>
 <text class="lang" x="22" y="127.0">ada</text>
-<g><title>ada imports: precision - of 0, recall 0.0% of 1,903 (raw - / 0.0%; 1 shapes without a verdict); corpus AdaCore/Ada_Drivers_Library</title>
+<g><title>ada imports: precision - of 0, recall 0.0% of 1,903; corpus AdaCore/Ada_Drivers_Library</title>
 <text class="pr" x="120" y="120.5">Precision</text>
 <rect class="track" x="166" y="113" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="121">-</text>
 <text class="pr" x="120" y="132.5">Recall</text>
 <rect class="track" x="166" y="125" width="110" height="8" rx="2"/>
 <rect x="166" y="125" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="133">0.0%*</text>
+<text class="val" x="281" y="133">0.0%</text>
 <text class="n" x="324" y="121">n=1,903 imports</text>
 <text class="n" x="324" y="133">repos 1 · files 1,027</text>
 </g>
@@ -356,15 +356,15 @@
 <text class="n" x="1240" y="393">repos=1</text>
 </g>
 <text class="lang" x="22" y="433.0">embedded_python</text>
-<g><title>embedded_python imports: precision 96.4% of 139, recall 96.5% of 142 (raw 96.4% / 96.5%; 2 shapes without a verdict); corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
+<g><title>embedded_python imports: precision 96.4% of 139, recall 96.5% of 142; corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
 <text class="pr" x="120" y="426.5">Precision</text>
 <rect class="track" x="166" y="419" width="110" height="8" rx="2"/>
 <rect x="166" y="419" width="106.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="427">96.4%*</text>
+<text class="val" x="281" y="427">96.4%</text>
 <text class="pr" x="120" y="438.5">Recall</text>
 <rect class="track" x="166" y="431" width="110" height="8" rx="2"/>
 <rect x="166" y="431" width="106.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="439">96.5%*</text>
+<text class="val" x="281" y="439">96.5%</text>
 <text class="n" x="324" y="427">n=142 imports</text>
 <text class="n" x="324" y="439">repos 2 · files 108</text>
 </g>
@@ -458,11 +458,11 @@
 </g>
 <rect class="stripe" x="16" y="514" width="1212" height="34"/>
 <text class="lang" x="22" y="535.0">fsharp</text>
-<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5 (raw 18.8% / 60.0%; 1 shapes without a verdict); corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
+<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5; corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
 <text class="pr" x="120" y="528.5">Precision</text>
 <rect class="track" x="166" y="521" width="110" height="8" rx="2"/>
 <rect x="166" y="521" width="20.7" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="529">18.8%*</text>
+<text class="val" x="281" y="529">18.8%</text>
 <text class="pr" x="120" y="540.5">Recall</text>
 <rect class="track" x="166" y="533" width="110" height="8" rx="2"/>
 <rect x="166" y="533" width="66.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
@@ -1147,15 +1147,15 @@
 <text class="n" x="1240" y="1141">repos=1</text>
 </g>
 <text class="lang" x="22" y="1181.0">python</text>
-<g><title>python imports: precision 99.9% of 1,916, recall 100.0% of 2,101 (raw 99.9% / 100.0%; 2 shapes without a verdict); corpus encode/httpx, fastapi/fastapi, pallets/flask</title>
+<g><title>python imports: precision 100.0% of 1,916, recall 100.0% of 2,101; corpus encode/httpx, fastapi/fastapi, pallets/flask</title>
 <text class="pr" x="120" y="1174.5">Precision</text>
 <rect class="track" x="166" y="1167" width="110" height="8" rx="2"/>
-<rect x="166" y="1167" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1175">99.9%*</text>
+<rect x="166" y="1167" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="1175">100.0%</text>
 <text class="pr" x="120" y="1186.5">Recall</text>
 <rect class="track" x="166" y="1179" width="110" height="8" rx="2"/>
 <rect x="166" y="1179" width="110.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1187">100.0%*</text>
+<text class="val" x="281" y="1187">100.0%</text>
 <text class="n" x="324" y="1175">n=2,101 imports</text>
 <text class="n" x="324" y="1187">repos 3 · files 1,277</text>
 </g>
@@ -1570,15 +1570,15 @@
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>
-<g><title>typescript callee names: precision 99.8% of 27,434, recall 99.5% of 27,530</title>
+<g><title>typescript callee names: precision 99.8% of 27,468, recall 99.6% of 27,530</title>
 <text class="pr" x="426" y="1548.5">Precision</text>
 <rect class="track" x="472" y="1541" width="110" height="8" rx="2"/>
 <rect x="472" y="1541" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1549">99.8%</text>
 <text class="pr" x="426" y="1560.5">Recall</text>
 <rect class="track" x="472" y="1553" width="110" height="8" rx="2"/>
-<rect x="472" y="1553" width="109.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1561">99.5%</text>
+<rect x="472" y="1553" width="109.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1561">99.6%</text>
 <text class="n" x="630" y="1549">n=27,530 calls</text>
 <text class="n" x="630" y="1561">functions 8,473</text>
 </g>

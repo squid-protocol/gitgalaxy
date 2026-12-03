@@ -24,10 +24,13 @@
 #   about procedures and `RC` before any step, also in a construct the run would never have evaluated.
 # - IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF construct: "a maximum of 15 levels").
 #   ASSUMED: a procedure's own constructs count with those around its call; IBM does not say.
+#   ASSUMED (not refused): a level counts only when it encloses a step, so a 16th level holding no EXEC runs. The
+#   construct page (z/OS 2.5) gives the maximum and states no rule for a construct without an EXEC.
 # - a COND test or IF relation naming a stepname that is not unique (JCL Reference, EXEC name field and COND stepname:
 #   "results might be unpredictable").
-# A repeated stepname nothing names is accepted: each occurrence keeps its own outcome for COND and IF
-# (`FlowResult.occurrences`, keyed `NAME#<position>`; `given` takes that key or the shared name).
+# ASSUMED (not refused): a repeated stepname nothing names runs: IBM's "unpredictable" is read as about references.
+# Each occurrence keeps its own outcome for COND and IF (`FlowResult.occurrences`, keyed `NAME#<position>`; `given`
+# takes that key or the shared name).
 # Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
 # resolves it, this run starts at the first step); a cancel or time-expiry abend code, taken as an ordinary abend (IBM:
 # the remaining steps do not run). No job completion code is computed.

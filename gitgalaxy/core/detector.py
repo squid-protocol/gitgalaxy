@@ -13569,13 +13569,16 @@ class StructuralExtractor:
     def _call_scan_shield(self, text: str) -> str:
         """The literal shield for the `calls_out` scan. #6266: a C# interpolated string's holes are code, so they are
         exposed first (`csharp_interpolation`); every other language shields as before. #8161 (X6): so are a JS/TS
-        template literal's `${...}` holes and a Python f-string's `{...}` holes (`template_holes`)."""
+        template literal's `${...}` holes and a Python f-string's `{...}` holes (`template_holes`). #3641: and the holes
+        of ruby, crystal, swift, kotlin, scala, dart and groovy strings."""
         if self.primary_lang_id == "csharp":
             text = csharp_interpolation.expose_holes(text)
         elif self.primary_lang_id in ("typescript", "javascript"):
             text = template_holes.expose_js_holes(text)
         elif self.primary_lang_id == "python":
             text = template_holes.expose_python_holes(text)
+        elif self.primary_lang_id in template_holes.STRING_HOLE_LANGS:
+            text = template_holes.expose_string_holes(text, self.primary_lang_id)
         # #6770: dead branches (`#if 0`, `#if defined(X)` of a toggle nothing defines) are no calls. Blanked BEFORE the
         # shield, which reads every directive line as a comment and drops it.
         unset = _C_REPO_UNSET_TOGGLES if self.primary_lang_id in _UNSET_TOGGLE_LANGS else frozenset()

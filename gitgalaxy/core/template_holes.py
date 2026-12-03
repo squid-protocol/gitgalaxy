@@ -1,4 +1,4 @@
-"""JS/TS template-literal holes and Python f-string holes, made visible to the call scan (#8161, X6).
+"""String-interpolation holes (JS/TS template literals, Python f-strings, ...), made visible to the call scan (#8161, X6).
 
 `` `Total: ${counts.total()}` `` and `f"Total: {counts.total()}"` run `total` at run time, but the literal shield
 blanks the whole literal, so the `calls_out` scan never sees the hole. Like `csharp_interpolation.expose_holes`
@@ -6,8 +6,13 @@ blanks the whole literal, so the `calls_out` scan never sees the hole. Like `csh
 expressions (`"" +(counts.total())`): the shield then blanks what is still a literal (strings nested inside a hole) and
 the call pattern finds the calls. Comments, plain strings and (JS) regex literals are copied through untouched for the
 shield to strip. Newlines are kept, so line numbers hold; other offsets are not preserved (the shield does not preserve
-them either). Stdlib only, one forward pass, no regex: the cost is linear in the text.
+them either). Stdlib only, one forward pass: the cost is linear in the text.
+
+#3641: `expose_string_holes` does the same for ruby / crystal `#{...}`, swift `\\(...)` and kotlin / scala / dart /
+groovy `${...}`, keeping the line count.
 """
+
+import re
 
 _OPEN = {"(": ")", "[": "]", "{": "}"}
 _CLOSE = frozenset(_OPEN.values())
@@ -287,4 +292,258 @@ def expose_python_holes(text: str) -> str:
             end = _py_plain_end(text, q)
             out.append(text[i:end])
         i = end
+    return "".join(out)
+
+
+# ----------------------------------------------------------------------------- `#{...}`, `\(...)`, `${...}` (#3641)
+
+# Which opener starts a hole, by language. Which quote forms interpolate is decided in `_hole_opener`.
+_STRING_HOLES = {
+    "ruby": "#{",
+    "crystal": "#{",
+    "swift": "\\(",
+    "kotlin": "${",
+    "scala": "${",
+    "dart": "${",
+    "groovy": "${",
+}
+STRING_HOLE_LANGS = frozenset(_STRING_HOLES)
+_HASH_COMMENT_LANGS = ("ruby", "crystal")
+_TRIPLE_QUOTE_LANGS = ("swift", "kotlin", "scala", "dart", "groovy")
+_SLASH_REGEX_LANGS = ("ruby", "crystal", "groovy")
+_SLASH_REGEX_KEYWORDS = frozenset({"if", "unless", "when", "while", "until", "and", "or", "not", "return", "case"})
+# `<<~SQL`, `<<-'END'`, `<<EOF` (not the append `a << b`): a ruby/crystal heredoc opener. Its body is left to the
+# literal shield.
+_HEREDOC_OPEN_RE = re.compile(r"""<<(?:[~-]['"`]?|['"`]|(?=[A-Z]))([A-Za-z_]\w{0,60})['"`]?""")
+_PERCENT_OPEN_RE = re.compile(r"%[qQwWiIrsx]?([(\[{<|/])")
+# The only characters at which the walk below can act; everything between two of them is copied in one step.
+_NOTABLE_RE = re.compile("[\"'`#/%?$<=\n]")
+# Strings nested inside holes of strings, beyond this, are not read (a bound on recursion).
+_MAX_NESTING = 8
+
+
+def _hole_opener(text: str, i: int, lang: str, quote: str) -> str:
+    """The hole opener of the literal whose quote is at `i`, or "" when that literal does not interpolate."""
+    prev = text[i - 1] if i else ""
+    if lang != "dart" and quote[0] != '"':  # only dart interpolates a single-quoted string
+        return ""
+    if lang == "scala":  # only `s"..."`, `f"..."` and custom interpolators: an identifier right before the quote
+        return "${" if prev.isalnum() or prev == "_" else ""
+    if lang == "dart" and prev == "r" and (i < 2 or not (text[i - 2].isalnum() or text[i - 2] == "_")):
+        return ""  # a raw string
+    return _STRING_HOLES[lang]
+
+
+def _quote_at(text: str, i: int, lang: str) -> str:
+    q = text[i]
+    return q * 3 if lang in _TRIPLE_QUOTE_LANGS and text.startswith(q * 3, i) else q
+
+
+def _literal(text: str, i: int, lang: str, holes: list[str], nesting: int = 0) -> tuple[int, int] | None:
+    """Walk the quoted literal at `i`; append each hole's expression to `holes`. Returns `(end_index, newlines
+    outside holes)`, or None when it does not close or holds a hole that cannot be read."""
+    quote = _quote_at(text, i, lang)
+    opener = _hole_opener(text, i, lang, quote)
+    escapes = not (len(quote) == 3 and lang in ("kotlin", "scala"))  # their triple-quoted strings are raw
+    j, newlines, n = i + len(quote), 0, len(text)
+    while j < n:
+        if lang == "scala" and opener and text.startswith("$$", j):  # a literal `$`, never the start of a hole
+            j += 2
+            continue
+        if opener and text.startswith(opener, j):
+            end = _hole_close(text, j + len(opener), lang, len(quote) == 3, nesting + 1)
+            if end is None:
+                return None
+            holes.append(text[j + len(opener) : end])
+            j = end + 1
+            continue
+        ch = text[j]
+        if ch == "\\" and escapes:
+            newlines += text.startswith("\n", j + 1)  # a line continuation still counts as a line
+            j += 2
+            continue
+        if text.startswith(quote, j):
+            return j + len(quote), newlines
+        if ch == "\n":
+            if len(quote) == 1:  # one line only: a quote left open must not pair with one further down
+                return None
+            newlines += 1
+        j += 1
+    return None
+
+
+def _hole_close(text: str, i: int, lang: str, multiline: bool, nesting: int) -> int | None:
+    """Index of the `}` / `)` closing a hole whose expression starts at `i`, or None when it cannot be read. One
+    forward pass: a string, comment or regex inside the hole is stepped over whole (it may hold a bracket), and
+    one that does not close ends the attempt instead of being rescanned."""
+    depth, n = 0, len(text)
+    if nesting > _MAX_NESTING:
+        return None
+    while i < n:
+        ch = text[i]
+        if ch == "\n" and not multiline:
+            return None
+        if ch in "'\"":
+            if not multiline and len(_quote_at(text, i, lang)) == 3:
+                return None
+            found = _literal(text, i, lang, [], nesting)
+            if found is None:
+                return None
+            i = found[0]
+            continue
+        if ch in "/?$%`" and (skipped := _skip_unread(text, i, lang)) is not None:
+            i = skipped
+            continue
+        if ch in _OPEN:
+            depth += 1
+        elif ch in _CLOSE:
+            if depth == 0:
+                return i
+            depth -= 1
+        i += 1
+    return None
+
+
+def _line_end(text: str, i: int) -> int:
+    end = text.find("\n", i)
+    return len(text) if end < 0 else end
+
+
+def _value_position(text: str, i: int) -> bool:
+    """Whether a value (so a `/regex/` or `%literal`, not an operator) is expected at `i`."""
+    k = i
+    while k > 0 and text[k - 1] in " \t":
+        k -= 1
+    if k == 0 or text[k - 1] in "\n(,=[!&|?{};~:":
+        return True
+    start = k
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+        start -= 1
+    return text[start:k] in _SLASH_REGEX_KEYWORDS
+
+
+def _delimited_end(text: str, i: int, opener: str) -> int:
+    """Index after the `%w[...]`-style literal whose delimiter `opener` is at `i` (brackets nest). An unclosed one
+    runs to the end of the text, so it is never scanned twice."""
+    closer = {"(": ")", "[": "]", "{": "}", "<": ">"}.get(opener, opener)
+    depth, j = 0, i + 1
+    while j < len(text):
+        ch = text[j]
+        if ch == "\\":
+            j += 2
+            continue
+        if ch == closer:
+            if depth == 0:
+                return j + 1
+            depth -= 1
+        elif ch == opener:
+            depth += 1
+        j += 1
+    return len(text)
+
+
+def _skip_unread(text: str, i: int, lang: str) -> int | None:
+    """Index after a span copied through untouched at `i` (comment, regex, `%literal`, char literal), or None."""
+    ch = text[i]
+    if lang in _HASH_COMMENT_LANGS:
+        if ch == "#":
+            return _line_end(text, i)
+        if ch == "=" and text.startswith("=begin", i) and (i == 0 or text[i - 1] == "\n"):
+            end = text.find("\n=end", i)
+            return len(text) if end < 0 else _line_end(text, end + 1)
+        if ch == "$" and text[i + 1 : i + 2] in ('"', "'", "`"):  # the `$'` global
+            return i + 2
+        # the `?"` / `?}` character, not a ternary: a delimiter follows it
+        after = text[i + 2 : i + 3]
+        if ch == "?" and text[i + 1 : i + 2] in tuple("\"'`()[]{}") and after in ("", *" )]},\n.;:"):
+            return i + 2
+        if ch == "%" and (m := _PERCENT_OPEN_RE.match(text, i)) and _value_position(text, i):
+            return _delimited_end(text, m.start(1), m.group(1))
+    else:
+        if text.startswith("//", i):
+            return _line_end(text, i)
+        if text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            return len(text) if end < 0 else end + 2
+        if lang == "swift" and ch == "#" and text[i + 1 : i + 2] == '"':  # `#"..."#`: its holes are `\#(`
+            end = text.find('"#', i + 2)
+            return len(text) if end < 0 else end + 2
+    if lang == "groovy" and text.startswith("$/", i):  # a dollar-slashy string
+        end = text.find("/$", i + 2)
+        return len(text) if end < 0 else end + 2
+    if ch == "`":  # a command literal or a quoted identifier
+        end = text.find("`", i + 1, _line_end(text, i))
+        return None if end < 0 else end + 1
+    slash_regex = ch == "/" and lang in _SLASH_REGEX_LANGS and text[i + 1 : i + 2] not in ("", " ", "=", "\n")
+    if slash_regex and _value_position(text, i):
+        j, stop = i + 1, _line_end(text, i)
+        while j < stop and text[j] != "/":
+            j += 2 if text[j] == "\\" else 1
+        return j + 1 if j < stop else stop  # unclosed: the rest of the line is copied, once
+    return None
+
+
+def _heredoc_bodies_end(text: str, i: int, tags: list[str]) -> int:
+    """Index after the last terminator line of the heredocs `tags`, whose first body line starts at `i`."""
+    for tag in tags:
+        while i < len(text):
+            end = _line_end(text, i)
+            line, i = text[i:end], end + 1
+            if line.strip() == tag:
+                break
+    return min(i, len(text))
+
+
+def expose_string_holes(text: str, lang: str) -> str:
+    """`text` with every interpolating literal that holds a hole replaced by `""` plus its hole expressions, for
+    the languages of `_STRING_HOLES`. Heredocs, `%literals`, regexes and unterminated strings are copied through.
+
+    Linear: after a quote fails to close, later quotes of the same kind are not tried again before the end of its
+    line (the end of the text for a triple quote). That can only miss a call, never add one."""
+    if _STRING_HOLES[lang] not in text:
+        return text
+    out: list[str] = []
+    heredocs: list[str] = []
+    dead: dict[str, int] = {}
+    i, n = 0, len(text)
+    while i < n:
+        notable = _NOTABLE_RE.search(text, i)
+        if notable is None:
+            out.append(text[i:])
+            break
+        out.append(text[i : notable.start()])
+        i = notable.start()
+        ch = text[i]
+        if ch == "\n" and heredocs:
+            end = _heredoc_bodies_end(text, i + 1, heredocs)
+            heredocs = []
+            out.append(text[i:end])
+            i = end
+            continue
+        if ch == "<" and lang in _HASH_COMMENT_LANGS and (m := _HEREDOC_OPEN_RE.match(text, i)):
+            heredocs.append(m.group(1))
+            out.append(m.group(0))
+            i = m.end()
+            continue
+        skipped = _skip_unread(text, i, lang)
+        if skipped is not None:
+            out.append(text[i:skipped])
+            i = skipped
+            continue
+        if ch in "'\"" and i >= dead.get(quote := _quote_at(text, i, lang), 0):
+            holes: list[str] = []
+            found = _literal(text, i, lang, holes)
+            if found is None:
+                dead[quote] = n if len(quote) == 3 else _line_end(text, i)
+            else:
+                end, newlines = found
+                if holes:
+                    inner = "".join(f"+({expose_string_holes(h, lang)})" for h in holes)
+                    out.append('""' + "\n" * newlines + inner)
+                else:
+                    out.append(text[i:end])
+                i = end
+                continue
+        out.append(ch)
+        i += 1
     return "".join(out)

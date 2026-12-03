@@ -64,7 +64,8 @@ inherent limit, recorded per language, not something a rule fix can reach.
 Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
-unscoped core class name (`Hash.new`), or classes of one name it cannot tell apart; a class's own
+unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
+classes of one name it cannot tell apart; a class's own
 `def self.new` keeps the call.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring

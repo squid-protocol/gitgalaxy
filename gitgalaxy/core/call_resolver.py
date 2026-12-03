@@ -1623,11 +1623,14 @@ def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chai
     """The leaf class `chain.new` constructs, or None when the scan cannot say it is a repository class.
 
     Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
-    `HTTP`). A class with its own `new` keeps the call. Same-named classes in one file, or a scoped
-    name whose leaf is declared in several files, cannot be told apart.
+    `HTTP`), and a scoped name's namespaces must be declared in the leaf's file. A class with its own
+    `new` keeps the call. A repeated segment (`Cask::Cask`), same-named classes in one file, or a scoped
+    leaf declared in several files cannot be told apart.
     """
     segments = chain.split(".")
-    if not all(s[:1].isupper() and _is_class(index, group, s, lang) for s in segments):
+    if len(set(segments)) != len(segments) or not all(
+        s[:1].isupper() and _is_class(index, group, s, lang) for s in segments
+    ):
         return None
     leaf = segments[-1]
     if len(segments) == 1 and leaf in _CORE_CLASS_NAMES:
@@ -1635,6 +1638,8 @@ def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chai
     defs = index[(group, _key(leaf, lang))].defs
     paths = {d.path for d in defs}
     if any(d.kind != "class" for d in defs) or len(paths) != len(defs) or (len(segments) > 1 and len(paths) > 1):
+        return None
+    if any(paths.isdisjoint(d.path for d in index[(group, _key(s, lang))].defs) for s in segments[:-1]):
         return None
     news = index.get((group, _key("new", lang)))
     if news is not None and news.by_owner.get(_key(leaf, lang)):

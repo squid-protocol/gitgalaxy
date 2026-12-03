@@ -91,6 +91,16 @@ def test_scoped_name_with_the_leaf_in_two_files_draws_nothing():
     assert _main("  Api::Client.new\n", api=api, other=other) == set()
 
 
+def test_repeated_segment_needs_more_than_one_namespace():
+    module = "module Homebrew\n  module Cask\n  end\nend\n"
+    assert _main("  Cask::Cask.new\n", cask=module) == set()
+
+
+def test_namespace_declared_only_in_another_file_draws_nothing():
+    api = "module Api\nend\n"
+    assert _main("  Api::Greeter.new\n", api=api, greeter=GREETER) == set()
+
+
 def test_two_same_named_classes_in_one_file_draw_nothing():
     both = "module Api\n  class Client\n    def initialize\n    end\n  end\nend\nmodule Other\n  class Client\n  end\nend\n"
     assert _main("  Api::Client.new\n  Other::Client.new\n", both=both) == set()

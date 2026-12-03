@@ -2456,12 +2456,17 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   EVEN / ONLY Table 2 rows follow the prose, its cell alignment was lost in extraction. **Refused by name** (`JclFlowRefused`):
   AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY), a COND test or parameter it cannot
   read (a null positional subparameter), a bare `RUN` with no stepname, `IF RC` before any step executed, and an ordering
-  test on ABENDCC. (The forged batch job
+  test on ABENDCC. **Refused for the whole job, by `jcl_flow` and the forged batch job alike** (`jcl_flow.flow_refusal`, #10025;
+  no step is decided, and every forged step fails by name without running its program): IF/THEN/ELSE/ENDIF nested past 15
+  levels (JCL Reference, IF/THEN/ELSE/ENDIF construct: "a maximum of 15 levels"), and a COND test or IF relation naming a
+  stepname that is not unique in the job (EXEC name field and COND stepname: "results might be unpredictable"). **ASSUMED:**
+  a procedure's own IF constructs count with those around its call (IBM does not say). A repeated stepname that nothing
+  names is accepted, and each occurrence keeps its own return code and abend. (The forged batch job
   does not refuse mixed AND and OR: its parser binds AND first.) A bare `ABEND` or `stepname.RUN` means = TRUE, and `CALLSTEP.PROCSTEP` names a procedure's step.
   **Not refused, with no IBM answer in the fixture** (`not_refused` in `scenarios.json`): the evaluator does not read a
   JOB-statement COND (the forged batch job applies it as one more bypass test on each step); a COND on a step inside
-  THEN / ELSE is evaluated after the IF; duplicate stepnames, IF nesting past 15 and a cancel or time-expiry abend code
-  (122, 222) are taken as ordinary input, although IBM says the remaining steps do not run after such a cancel; no job
+  THEN / ELSE is evaluated after the IF; a cancel or time-expiry abend code
+  (122, 222) is taken as ordinary input, although IBM says the remaining steps do not run after such a cancel; no job
   completion code is computed. **Restart:** `gitgalaxy/core/jcl_restart.py` resolves a resubmitted JOB RESTART= and
   refuses by name what it cannot place; automatic restart and checkpoint program state are not modelled, and the forged
   batch job does not read RESTART=. A dataset a bypassed or abended step was to create is undefined by IBM and never compared.

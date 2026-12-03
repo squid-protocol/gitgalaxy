@@ -1465,10 +1465,10 @@ public final class JclConditions {
     static boolean compare(int left, String op, int right) {
         return switch (op) {
             case "GT", ">" -> left > right;
-            case "GE", ">=" -> left >= right;
+            case "GE", ">=", "NL" -> left >= right;  // NL: not less than
             case "EQ", "=" -> left == right;
             case "LT", "<" -> left < right;
-            case "LE", "<=" -> left <= right;
+            case "LE", "<=", "NG" -> left <= right;  // NG: not greater than
             case "NE", "\\u00ac=", "^=" -> left != right;
             default -> throw new IllegalArgumentException("unknown operator " + op);
         };

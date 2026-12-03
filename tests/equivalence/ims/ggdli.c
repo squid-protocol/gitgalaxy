@@ -247,6 +247,11 @@ static void read_psb(void) {
         p->db = -1;
         snprintf(p->procopt, 5, "%.4s", b);
         if (gsam) {
+            if (strcmp(p->procopt, "LS")) { /* a read puts an RSA in the mask's key feedback area: not modelled */
+                char what[64];
+                snprintf(what, sizeof what, "a GSAM PCB with PROCOPT %s (only LS, load mode)", p->procopt);
+                refuse(what);
+            }
             for (int i = 0; i < npcb; i++)
                 if (!strcmp(pcbs[i].dbname, a)) refuse("two GSAM PCBs on one database");
             p->gsam = 1;

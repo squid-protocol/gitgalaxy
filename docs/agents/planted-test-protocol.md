@@ -140,4 +140,35 @@ Work 1 to 3 languages per PR, one family per case set; a first PR can be one lan
 - [ ] Score, interval, per-class table and `added_after_run` count recorded in the `planted` baseline section
 - [ ] Independent review by a second LLM recorded
 - [ ] `pytest tests/planted/test_planted_<lang>.py` passes (xfails strict)
+- [ ] Engine-fix PRs: section 10 followed (construct named, complete vocabulary, neighbours swept or listed open, every case edit listed with its ruling)
 - [ ] `ruff_audit.py --ci`, `mypy_audit.py --ci`, `dead_key_audit.py --ci`, `doc_refs_audit.py --ci` pass with 0 new findings
+
+## 10. Fixing what the planted test finds
+
+Evidence: the Java, Go and JavaScript holdouts (`docs/agents/planted-holdout-java.md`, `-go.md`, `-javascript.md`, 2026-12-02). The first sets
+scored 0.959, 0.982 and 0.965 after the fixes; fresh blind holdouts scored 0.914, 0.907 and 0.887. Families fixed by construct-level rules held
+at 1.000; the losses were families fixed by token lists naming the first set's spellings (Go: `.Go(` added but not `wg.Wait`; `close`/`clear` but not
+`os.Remove`; `Test` funcs but not `t.Errorf`; package atomics but not typed atomics). These rules apply to every engine-fix PR that closes a planted gap.
+
+1. **Fix the construct the contract names, not the failing spelling.** Before editing a rule, write down which construct the contract sentence
+   names and what makes its form (declaration shape, call-site shape, receiver type or import-bound name, annotation form). A fix that only
+   appends the failing token to a list is incomplete. *Why: the spelling is one sample of the construct; the next author writes another.*
+   What worked: a call counts when the receiver is declared as the right type in the file; "a call is `name(`, not a spelling".
+2. **Where a vocabulary is unavoidable (a stdlib or framework API), make it the complete vocabulary of that API for the family**, name the API,
+   and say so in the PR. *Why: half an API is the same bug as one spelling.*
+3. **Sweep the neighbours before closing a gap.** List the sibling forms the same rule would still miss (`wg.Wait` beside `.Go(`, `os.Remove`
+   beside `close()`, typed atomics beside `atomic.AddInt64`) and either cover them or name them as open in the PR. This extends the class
+   sweep (`.claude/agents/gitgalaxy-pr-worker.md`, "Class sweep"); do not duplicate it.
+4. **Holdouts.** Keep one blind holdout set per language. A holdout is **spent** the moment a fixer reads its cases: it becomes a regression
+   set. Fixers never read the holdout they will be scored on unless they declare it spent. Report the holdout mean next to the planted mean and treat
+   the gap as the honest accuracy. The next honest measurement is a freshly written blind set by an author who has not seen the fixes.
+   *Why: a set read by the fixer measures the fixer.*
+5. **Case edits are open and ruled.** Never delete or reword a plant, a fake-out or an expected count to raise a score. An edit is allowed only
+   under a recorded owner ruling, or to correct a documented author count error; the PR body lists every edit with the ruling or the note. An
+   owner-question xfail is released only by a ruling.
+6. **Read the whole contract**: the contract text, the per-family rule-contract doc (`docs/branch_rule_contract.md`,
+   `docs/short_circuit_rule_contract.md`, ...) and earlier rulings. Never filter contract lines by keyword (a worker that dropped lines containing
+   "javascript" missed the `??` ruling and wrote 3 bad cases). When a ruling goes against a contract sentence, update the sentence in the same PR,
+   in every place it is quoted (grep for it). *Why: a ruling the contract still contradicts gets re-asked and re-broken.*
+7. **Reporting.** Planted scores on the set a rule was tuned against are optimistic; the blind-holdout mean is the honest figure. Say so wherever a
+   planted score is described.

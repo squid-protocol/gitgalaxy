@@ -45,8 +45,43 @@ def test_success_closes_only_after_the_issue_was_opened():
     assert mw.decide(snap(conclusion="success")) == []  # nothing open: nothing to do
 
 
-def test_success_already_reported_is_not_closed_twice():
-    assert mw.decide(snap(conclusion="success", issue=issue(URL))) == []
+GREEN = f"Green again (workflow_dispatch) at `{'a' * 12}`: {URL}"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"**{WF}** failed on main (schedule) at `abc`: {URL}",  # the body main-watch opened it with
+        f"opened for another run\nFailed again (push) at `abc`: {URL}",
+        f"**{WF}** failed on main (push) at `abc`: {URL}\n\nEvery failed job lost its runner: rerun once. "
+        "This issue closes when that rerun, or the next run, is green on main.",  # #8673's automatic rerun
+        f"someone pasted {URL} and wrote Green again about it",
+        f"{GREEN}7",  # another run whose id this one's id is a prefix of
+    ],
+)
+@pytest.mark.parametrize("via", ["event", "reconcile"])
+def test_a_green_rerun_closes_the_issue_that_lists_its_url_as_red(text, via):
+    (a,) = mw.decide(snap(conclusion="success", issue=issue(text), via=via))  # #9981
+    assert a["op"] == "close" and a["body"].startswith("Green again")
+
+
+@pytest.mark.parametrize("text", [GREEN, f"opened for {URL}\n{GREEN} (found by reconcile)"])
+def test_success_already_reported_is_not_closed_twice(text):
+    assert mw.decide(snap(conclusion="success", issue=issue(text))) == []
+
+
+def test_a_listed_url_still_needs_a_run_that_finished_after_the_issue():
+    assert mw.decide(snap(conclusion="success", issue=issue(URL), after_issue=False)) == []
+
+
+def test_the_close_comment_is_recognised_as_its_own_report():
+    (a,) = mw.decide(snap(conclusion="success", issue=issue(URL)))
+    assert mw.decide(snap(conclusion="success", issue=issue(f"{URL}\n{a['body']}"))) == []
+
+
+def test_a_failure_is_not_repeated_for_a_listed_run_but_a_longer_run_id_is_another_run():
+    assert mw.decide(snap(issue=issue(GREEN))) == []
+    assert [a["op"] for a in mw.decide(snap(issue=issue(f"opened for {URL}7")))] == ["comment"]
 
 
 def test_reconcile_says_so_in_the_comment():
@@ -129,6 +164,23 @@ def test_reconcile_reads_the_workflows_own_runs_not_a_window_of_all_main_runs(mo
     mw.cmd_reconcile("x/y", True)
     assert any("/actions/workflows/77/runs?branch=main" in p for p in asked)
     assert [a["op"] for a in applied] == ["close"] and applied[0]["number"] == 8572
+    applied.clear()  # #9981: the same when the green run is a rerun of the very run the issue lists as red
+    monkeypatch.setattr(mw, "issue_text", lambda repo, i: {"number": i["number"], "text": f"failed on main: {URL}"})
+    mw.cmd_reconcile("x/y", True)
+    assert [a["op"] for a in applied] == ["close"]
+
+
+def test_the_event_path_closes_on_a_green_second_attempt(monkeypatch):
+    applied = []
+    opened = {"number": 9981, "body": f"**{WF}** failed on main (workflow_dispatch) at `abc`: {URL}"}
+    for key, value in {"WF": WF, "CONCLUSION": "success", "EVENT": "workflow_dispatch", "SHA": "a" * 40,
+                       "RUN_URL": URL, "RUN_ID": "101", "RUN_ATTEMPT": "2"}.items():  # fmt: skip
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(mw, "open_issues", lambda repo: {f"main is red: {WF}": opened})
+    monkeypatch.setattr(mw, "paged", lambda path, key=None, limit=3: [])  # no comments
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    mw.cmd_event("x/y", True)
+    assert [(a["op"], a["number"]) for a in applied] == [("close", 9981)]
 
 
 NOW = "2026-11-18T12:00:00+00:00"

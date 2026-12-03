@@ -2,6 +2,7 @@
 
 import pytest
 
+from gitgalaxy.core.python_import_aliases import alias_hits, compiled_pattern_hits
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 RULE = LANGUAGE_DEFINITIONS["python"]["rules"]["regex_execution"]
@@ -112,3 +113,36 @@ def test_glued_and_indexed_pattern_receivers_count_9591(src):
 )
 def test_glued_short_tokens_and_indexed_non_patterns_do_not_count_9591(src):
     assert _n(src) == 0
+
+
+# #9591: a compiled pattern under a name the rule cannot read as a pattern is recovered from its assignment.
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'header = re.compile(r"^#")\nif header.match(line):\n    pass\n',
+        'kvPair = re.compile("a")\nm = kvPair.search(s)\n',
+        'class P:\n    def __init__(self):\n        self.cont1 = re.compile("x")\n    def f(self, s):\n        return self.cont1.match(s)\n',
+        'VERRE = re.compile("v")\nm = VERRE[0].match(s)\n',
+        'expr: Pattern[str] = re.compile("h")\nexpr.fullmatch(s)\n',
+    ],
+)
+def test_compiled_binding_recovers_unnamed_pattern_9591(src):
+    assert len(compiled_pattern_hits(src)) == 1
+    assert len(alias_hits(src)["regex_execution"]) == 1  # no import line needed
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "return self.index.search(key)",
+        "header = make_pattern()\nheader.match(line)\n",
+        'header = re.compile("a")\nother.match(line)\n',
+        'header = re.compile("a")\nmyheader.match(line)\n',
+        'header = re.compile("a")\ndef header(): pass\nheader.match(x)\n',
+        'header = re.compile("a")\nheader.sub("b", s)\n',
+    ],
+)
+def test_compiled_binding_ignores_other_receivers_9591(src):
+    assert compiled_pattern_hits(src) == []

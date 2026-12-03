@@ -20,6 +20,7 @@ from gitgalaxy.core.copy_libraries import (
     jcl_syslib_orders,
     named_library_dirs,
 )
+from gitgalaxy.core.csharp_namespaces import CSharpNamespaces
 from gitgalaxy.core.go_modules import GoModules
 from gitgalaxy.core.graph_engine import (
     GraphIndex,
@@ -135,6 +136,11 @@ GO_MODULE_LANGS = frozenset(
 )
 MATLAB_PACKAGE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_matlab_packages")
+)
+CSHARP_NAMESPACE_LANGS = frozenset(
+    lang_id
+    for lang_id, definition in LANGUAGE_DEFINITIONS.items()
+    if definition.get("imports_follow_csharp_namespaces")
 )
 _CRATE_ROOT_DIRS = frozenset({"tests", "examples", "benches"})
 # #8161: languages whose system-header includes (`<errno.h>`, `<sys/time.h>`) resolve only on the repo's include
@@ -270,6 +276,7 @@ class NetworkRiskSensor:
         # #3798: the Go module resolver of the latest _build_resolution_map, or None.
         self._go: GoModules | None = None
         self._matlab: MatlabPackages | None = None
+        self._csharp: CSharpNamespaces | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -367,6 +374,11 @@ class NetworkRiskSensor:
         self._matlab = (
             MatlabPackages(files)
             if any(str(f.get("lang_id", "")).lower() in MATLAB_PACKAGE_LANGS for f in files)
+            else None
+        )
+        self._csharp = (
+            CSharpNamespaces(files, self.root)
+            if any(str(f.get("lang_id", "")).lower() in CSHARP_NAMESPACE_LANGS for f in files)
             else None
         )
         return resolution_map
@@ -549,6 +561,9 @@ class NetworkRiskSensor:
 
         if src_def.get("imports_follow_matlab_packages"):
             return self._matlab.resolve(target_token, curr_path) if self._matlab is not None else None
+
+        if src_def.get("imports_follow_csharp_namespaces"):
+            return self._csharp.resolve_token(target_token, curr_path) if self._csharp is not None else None
 
         # #6572: an Elixir module name (`MyApp.Accounts.User`) is the file lib/my_app/accounts/user.ex (Macro.underscore
         # per segment); stdlib / dependency modules have no such file and draw no edge.
@@ -1565,21 +1580,28 @@ class NetworkRiskSensor:
                 continue
 
             # Identify which production files this test file imports
+            src_lang = str(f.get("lang_id", "")).lower()
             target_paths = set()
-            for imp in f.get("raw_imports", []):
-                target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
-                target_path = self._resolve_target(
-                    target_token,
-                    resolution_map,
-                    path,
-                    folded_maps=folded_maps,
-                    fold_lang=self._fold_lang(f),
-                    src_lang=str(f.get("lang_id", "")).lower(),
-                    file_facts=file_facts,
-                )
+            if src_lang in CSHARP_NAMESPACE_LANGS and self._csharp is not None and self._csharp.has_source(path):
+                for resolved_group in self._csharp.resolve_file_imports(path):
+                    for resolved_path in resolved_group:
+                        if resolved_path and resolved_path != path:
+                            target_paths.add(resolved_path)
+            else:
+                for imp in f.get("raw_imports", []):
+                    target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
+                    target_path = self._resolve_target(
+                        target_token,
+                        resolution_map,
+                        path,
+                        folded_maps=folded_maps,
+                        fold_lang=self._fold_lang(f),
+                        src_lang=src_lang,
+                        file_facts=file_facts,
+                    )
 
-                if target_path and target_path != path:
-                    target_paths.add(target_path)
+                    if target_path and target_path != path:
+                        target_paths.add(target_path)
 
             if not target_paths:
                 continue
@@ -1662,6 +1684,20 @@ class NetworkRiskSensor:
                     # #8161 (G1): a Go import name bound to a package outside the scan (`errors`, `net/http`): `""`,
                     # so the call resolver knows `errors.New()` names that package and no repo function
                     self.namespace_aliases.setdefault(curr_path, {})[alias] = ""
+
+            if src_lang in CSHARP_NAMESPACE_LANGS and self._csharp is not None and self._csharp.has_source(curr_path):
+                for resolved_targets in self._csharp.resolve_file_imports(curr_path):
+                    seen_targets: set[str] = set()
+                    for target_path in resolved_targets:
+                        if not isinstance(target_path, str) or target_path == curr_path or target_path in seen_targets:
+                            continue
+                        seen_targets.add(target_path)
+                        edge = edges.setdefault(
+                            (curr_path, target_path), {"weight": 0.0, "import_statements": 0, "entity_imports": 0}
+                        )
+                        edge["weight"] += 1.0
+                        edge["import_statements"] += 1
+                continue
 
             for imp in f.get("raw_imports", []):
                 # Check if it's a Level 2 Tuple (Entity Import) or Level 1 String

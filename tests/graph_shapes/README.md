@@ -2,13 +2,14 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
-change that moves one shape fails by its ID. Python is seeded; JavaScript / TypeScript and Ruby are not yet.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript and Ruby are seeded.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
 python tests/tools/graph_shapes.py python --only IMP-PY-006
 python -m pytest -q tests/tools/test_graph_shapes.py       # the per-PR gate
 python tests/tools/graph_shape_miner.py <dir> --uncovered  # shapes real code uses that have no entry
+python tests/tools/graph_shape_miner.py --pinned --lang ruby  # the same, over the pinned local corpora
 ```
 
 ## An entry
@@ -68,6 +69,18 @@ It parses real code with tree-sitter and counts shape keys: the structure of an 
 name, e.g. `import:from-relative+alias`, `call:self+in-fstring`. Beside each key is the family the accuracy bucketers
 give it, and the catalog IDs that pin it or `UNCOVERED`. The most frequent uncovered shapes are the next entries to
 write. `--examples N` prints `file:line` for each shape.
+
+**tags.scm cross-check** (`--tags`, always on with `--pinned`). The grammar's own `tags.scm` query lists call
+references independently of the miner's walk. Each one is paired with the shape of the same node; one with no shape is
+listed by node types, as `UNSEEN` (the miner has a blind spot: fix the extractor) or with the reason it is left out (Ruby
+`raise` and `attr_*`). It checks calls only: no query captures an import statement or a decorator without arguments, and
+the check cannot show a shape both the walk and the query miss.
+
+**Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
+repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;
+`import_graph_accuracy.py --fetch-only` fetches them). Record all four languages with
+`python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md`
+([the report](../../docs/graph_shape_mining.md), a snapshot: nothing in CI regenerates it).
 
 ## Adding a language
 

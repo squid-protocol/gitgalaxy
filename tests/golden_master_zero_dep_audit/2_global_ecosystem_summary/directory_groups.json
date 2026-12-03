@@ -179,58 +179,58 @@
       "avg_exposures": {
         "api_exposure": 2.63,
         "churn": 0.0,
-        "cognitive_load": 37.12,
-        "concurrency": 37.14,
+        "cognitive_load": 38.03,
+        "concurrency": 45.78,
         "dead_code": 2.97,
-        "documentation": 33.32,
-        "safety_score": 52.07,
+        "documentation": 34.62,
+        "safety_score": 53.25,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 81.08,
-        "tech_debt": 40.03,
+        "state_flux": 81.18,
+        "tech_debt": 14.58,
         "verification": 47.26
       },
       "file_count": 12,
-      "total_mass": 4844.96
+      "total_mass": 4931.46
     },
     "agc_assembly/apollo-11_comanche055_cm": {
       "avg_exposures": {
         "api_exposure": 3.99,
         "churn": 0.0,
-        "cognitive_load": 24.3,
-        "concurrency": 17.17,
+        "cognitive_load": 25.52,
+        "concurrency": 26.54,
         "dead_code": 1.39,
-        "documentation": 61.54,
-        "safety_score": 54.58,
+        "documentation": 54.99,
+        "safety_score": 56.04,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.45,
-        "state_flux": 85.3,
-        "tech_debt": 42.47,
-        "verification": 44.5
+        "state_flux": 86.44,
+        "tech_debt": 21.69,
+        "verification": 44.49
       },
       "file_count": 11,
-      "total_mass": 2846.52
+      "total_mass": 2900.12
     },
     "agc_assembly/apollo-11_luminary099_lm": {
       "avg_exposures": {
-        "api_exposure": 4.31,
+        "api_exposure": 3.5,
         "churn": 0.0,
-        "cognitive_load": 31.61,
-        "concurrency": 23.26,
+        "cognitive_load": 33.34,
+        "concurrency": 24.59,
         "dead_code": 1.68,
-        "documentation": 68.03,
-        "safety_score": 56.18,
+        "documentation": 63.55,
+        "safety_score": 57.71,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
-        "state_flux": 89.72,
-        "tech_debt": 15.72,
-        "verification": 49.96
+        "state_flux": 89.98,
+        "tech_debt": 8.98,
+        "verification": 38.01
       },
       "file_count": 13,
-      "total_mass": 2785.56
+      "total_mass": 2946.76
     },
     "apex": {
       "avg_exposures": {

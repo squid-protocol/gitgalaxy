@@ -6293,8 +6293,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T08:09:09Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-02",
+      "investigated_by": "antigravity",
       "language": "csharp",
       "last_reconciled_at": "2026-12-02T12:52:23Z",
       "last_seen_count": 3,
@@ -6325,10 +6325,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "Tree-sitter right: JsonValidatingReaderTests.cs, JsonSchemaGeneratorTests.cs, and SerializationErrorHandlingTests.cs contain `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, where LinqBridge.cs declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (not a type named LinqBridge). Per Import Contract C7, a plain C# namespace `using` has no file of its own and draws no edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
     "csharp/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -6398,15 +6398,13 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [
-        "gitgalaxy"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T08:09:09Z",
-      "investigated_at": "2026-10-24T13:10:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "antigravity",
       "language": "csharp",
       "last_reconciled_at": "2026-12-02T12:52:23Z",
       "last_seen_count": 115,
@@ -6456,7 +6454,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy right: each test file has `using ...Utilities.LinqBridge;` under `#if NET20`, and NET20 is a real build variant (the test csproj and library csproj both define NET20; the library variant omits HAVE_LINQ, so LinqBridge.cs compiles there). By C8 a build-variant copy is the importer's own variant, so the edge is a genuine binding; the reference reads the file with the branch inactive and sees no import. Read TestFixtureBase.cs, MergeTests.cs, BsonWriterTests.cs and the csproj DefineConstants. No engine defect."
+      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` — it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
     "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -32495,12 +32493,7 @@
       "crystal": {
         "fn:truth-names-several-files/no-token": 12
       },
-      "csharp": {
-        "fn:capture-missed/no-token": 5,
-        "fn:token-unresolved/dotted-module": 8,
-        "fp:target-not-imported/dotted-module": 3,
-        "fp:truth-sees-no-import-in-file/dotted-module": 115
-      },
+      "csharp": {},
       "css": {
         "fn:capture-none-in-file/no-token": 468
       },

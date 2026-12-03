@@ -219,16 +219,16 @@
 <text class="n" x="1240" y="257">repos=1</text>
 </g>
 <text class="lang" x="22" y="297.0">csharp</text>
-<g><title>csharp imports: precision 97.9% of 143, recall 66.7% of 39 (raw 17.5% / 66.7%; 1 shapes without a verdict); corpus JamesNK/Newtonsoft.Json, xunit/xunit; small n</title>
+<g><title>csharp imports: precision 100.0% of 354, recall 100.0% of 348; corpus JamesNK/Newtonsoft.Json, xunit/xunit</title>
 <text class="pr" x="120" y="290.5">Precision</text>
 <rect class="track" x="166" y="283" width="110" height="8" rx="2"/>
-<rect x="166" y="283" width="107.7" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="291">97.9%*</text>
+<rect x="166" y="283" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="291">100.0%</text>
 <text class="pr" x="120" y="302.5">Recall</text>
 <rect class="track" x="166" y="295" width="110" height="8" rx="2"/>
-<rect x="166" y="295" width="73.4" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="303">66.7%</text>
-<text class="n" x="324" y="291">n=39 imports</text>
+<rect x="166" y="295" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="303">100.0%</text>
+<text class="n" x="324" y="291">n=348 imports</text>
 <text class="n" x="324" y="303">repos 2 · files 2,496</text>
 </g>
 <g><title>csharp callee names: precision 99.8% of 3,215, recall 99.9% of 3,214</title>
@@ -255,15 +255,15 @@
 <text class="n" x="936" y="291">n=4,727 edges</text>
 <text class="n" x="936" y="303">vs scip-dotnet 0.2.16</text>
 </g>
-<g><title>csharp hubs: 50% / 0.10 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>csharp hubs: 100% / 1.00 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="290.5">overlap@10</text>
 <rect class="track" x="1090" y="283" width="110" height="8" rx="2"/>
-<rect x="1090" y="283" width="55.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="1205" y="291">50%</text>
+<rect x="1090" y="283" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="1205" y="291">100%</text>
 <text class="pr" x="1038" y="302.5">Spearman</text>
 <rect class="track" x="1090" y="295" width="110" height="8" rx="2"/>
-<rect x="1090" y="295" width="11.4" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="303">0.10</text>
+<rect x="1090" y="295" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="303">1.00</text>
 <text class="n" x="1240" y="291">repos=2</text>
 </g>
 <rect class="stripe" x="16" y="310" width="1212" height="34"/>

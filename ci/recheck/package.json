@@ -1,0 +1,9 @@
+{
+  "name": "gitgalaxy-ci-recheck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pinned static ReDoS analyser for tests/tools/redos_recheck.py (#3641 step 6). CI only; not shipped.",
+  "dependencies": {
+    "recheck": "4.5.0"
+  }
+}

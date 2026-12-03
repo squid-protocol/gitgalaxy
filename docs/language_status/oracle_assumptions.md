@@ -2455,18 +2455,28 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   abend an IF that does not name ABEND / ABENDCC / the negated ABEND starts nothing (inferred from the COND page); A4 the
   EVEN / ONLY Table 2 rows follow the prose, its cell alignment was lost in extraction. **Refused by name** (`JclFlowRefused`):
   AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY), a COND test or parameter it cannot
-  read (a null positional subparameter), a bare `RUN` with no stepname, `IF RC` before any step executed, and an ordering
-  test on ABENDCC. **Refused for the whole job, by `jcl_flow` and the forged batch job alike** (`jcl_flow.flow_refusal`, #10025;
-  no step is decided, and every forged step fails by name without running its program): IF/THEN/ELSE/ENDIF nested past 15
-  levels (JCL Reference, IF/THEN/ELSE/ENDIF construct: "a maximum of 15 levels"), and a COND test or IF relation naming a
-  stepname that is not unique in the job (EXEC name field and COND stepname: "results might be unpredictable"). **ASSUMED:**
-  a procedure's own IF constructs count with those around its call (IBM does not say). A repeated stepname that nothing
-  names is accepted, and each occurrence keeps its own return code and abend. (The forged batch job
-  does not refuse mixed AND and OR: its parser binds AND first.) A bare `ABEND` or `stepname.RUN` means = TRUE, and `CALLSTEP.PROCSTEP` names a procedure's step.
+  read (a null positional subparameter), a bare `RUN` with no stepname, `IF RC` before any step executed, an ordering
+  test on ABENDCC, an ABENDCC value that is not `Sxxx` (3 hex) or `Uxxxx` (4 digits), a COND test naming a step that calls
+  a procedure (IBM, COND stepname: the step must contain PGM), a COND or IF naming a calling stepname once its procedure
+  steps are expanded, and `CALLSTEP.PROCSTEP` while that call is not expanded. **Refused for the whole job, by `jcl_flow`
+  and the forged batch job alike** (`jcl_flow.flow_refusal`, #10025; no step is decided, and every forged step fails by
+  name without running its program): IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF
+  construct: "a maximum of 15 levels"), and a COND test or IF relation naming a stepname that is not unique in the job
+  (EXEC name field and COND stepname: "results might be unpredictable"). **ASSUMED:** a procedure's own IF constructs
+  count with those around its call (IBM does not say). A repeated stepname that nothing names is accepted, and each
+  occurrence keeps its own return code and abend. (The forged batch job does not refuse mixed AND and OR: its parser
+  binds AND first. Nor does it refuse such an ABENDCC value: it compares the text.) **JCLLIB ORDER** (procedure and
+  INCLUDE search, and the compile SYSLIB order of `copy_libraries`): library names may be in apostrophes (IBM).
+  **ASSUMED:** a SET symbol assigned before the statement is substituted as in any later statement (the JCLLIB pages read
+  say nothing about symbols). A symbol no earlier SET assigns, or a SET value holding a symbol, is refused by procedure
+  resolution; the compile SYSLIB reader then searches no library for that job's cataloged procedures and INCLUDE groups.
+  A bare `ABEND` or `stepname.RUN` means = TRUE, and `CALLSTEP.PROCSTEP` names a procedure's step.
   **Not refused, with no IBM answer in the fixture** (`not_refused` in `scenarios.json`): the evaluator does not read a
   JOB-statement COND (the forged batch job applies it as one more bypass test on each step); a COND on a step inside
-  THEN / ELSE is evaluated after the IF; a cancel or time-expiry abend code
-  (122, 222) is taken as ordinary input, although IBM says the remaining steps do not run after such a cancel; no job
+  THEN / ELSE is evaluated after the IF; a cancel or time-expiry abend code (122, 222) is taken as ordinary input,
+  although IBM says the remaining steps do not run after such a cancel; TYPRUN=SCAN on the JOB statement is recorded by
+  `job_flow` (`typrun`) but neither the evaluator nor the forged job acts on it (IBM: it checks syntax and runs nothing;
+  the answer is the flow of the job submitted without it); no job
   completion code is computed. **Restart:** `gitgalaxy/core/jcl_restart.py` resolves a resubmitted JOB RESTART= and
   refuses by name what it cannot place; automatic restart and checkpoint program state are not modelled, and the forged
   batch job does not read RESTART=. A dataset a bypassed or abended step was to create is undefined by IBM and never compared.
@@ -2474,9 +2484,11 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   with an EXEC COND (DEFGDGD, CREASTMT, TRANBKP, TRANEXTR, CREADB2, TXT2PDF1, IMSMQCMP, LISTFILS): each step's RC or abend in, run / bypass
   out, answers written from SA23-1385 (EXEC COND) and the job text before `jcl_flow` ran on them; the first run reproduced all of them
   (`test_jcl_flow_carddemo_case.py`, which also pins each member's sha256 and sweeps the corpus for a COND job left unlisted).
-  **ASSUMED:** A1 (as above); A5 a PROC call is one step row (TRANBKP's REPROC has the single step PRC001). **Outside the case:** `TYPRUN=SCAN` on
-  CREADB21 (nothing executes; the evaluator does not read TYPRUN, so the scenarios assume it is removed) and a PROC call
-  that expands to several steps (samples CICCMP / BUILDONL; A5 was written before PROC expansion). IDCAMS `IF MAXCC` and DFSORT
+  A further 7 answers read CICCMP's call of BUILDONL expanded, one row per procedure step (`expanded_jobs`), committed
+  before any run; `JclFlow` and the forged job reproduced all 7.
+  **ASSUMED:** A1 (as above); A5 in the 34 a PROC call is one step row (TRANBKP's REPROC has the single step PRC001); T1
+  `TYPRUN=SCAN` on CREADB21's JOB statement (nothing executes; `job_flow` records it and `jcl_flow` does not act on it, so
+  the CREADB2 answers are the flow of the job submitted without it). IDCAMS `IF MAXCC` and DFSORT
   `INCLUDE COND=` are not JCL flow and are listed as not modelled.
 
 ### F5. RECORD KEY / ALTERNATE RECORD KEY outside the file's record

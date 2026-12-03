@@ -3585,7 +3585,7 @@
       "python/cython/CodeGeneration.py": 0,
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
-      "python/cython/MemoryView.pyx": 78,
+      "python/cython/MemoryView.pyx": 79,
       "python/cython/Nodes.py": 2
     },
     "python/django_db_tests": {
@@ -3854,7 +3854,7 @@
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 3,
       "python/numpy/cfuncs.py": 0,
-      "python/numpy/core.py": 36,
+      "python/numpy/core.py": 37,
       "python/numpy/crackfortran.py": 1,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 0,

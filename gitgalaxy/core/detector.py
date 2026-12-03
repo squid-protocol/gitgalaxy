@@ -141,10 +141,12 @@ _SHELL_ONELINE_FUNCTION = re.compile(
     r"\{[^\n]*\}[ \t]*(?:;[ \t]*)?\r?\n?$"
 )
 # #9585: a python bitwise operator after the first on its line (augmented forms once; a `| None` union is not one). A `|`
-# followed only by names up to a `,` or `=` default closes a parameter type-union chain and is skipped.
-_PY_FURTHER_BITWISE_OP = re.compile(
-    r"<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)(?![\w.\[\], \t|]*(?:,|=(?!=)))"
-)
+# followed only by type terms up to a `,` or `=` default closes a type-union chain, and is skipped, when the line has an
+# annotation colon before it or the chain holds `None`; the terms are the ones python.py's `bitwise_ops` line test uses.
+_PY_FURTHER_BITWISE_OP = re.compile(r"<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b)")
+_PY_ANNOTATION_COLON = re.compile(r":(?!=)")
+_PY_NONE_TERM = re.compile(r"\bNone\b")
+_PY_UNION_TAIL = re.compile(r"(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t|])*(?:,|=(?!=))")
 
 _INDENT_TABS_PATTERN = re.compile(r"^\t+(?=\S)", flags=re.MULTILINE)
 _INDENT_SPACES_PATTERN = re.compile(r"^[ ]{2,}(?=\S)", flags=re.MULTILINE)
@@ -3278,6 +3280,33 @@ def _header_macro_span(text: str) -> int:
         ):
             return i
     return 0
+
+
+# #9328: a user-defined literal calls its literal operator (`"x"_a`, `42_km`), a name written at the site. Read on
+# the shielded call text, where a literal is `""` / `''` and comments and directives are gone. Only a `_` suffix is the
+# repo's own (the others are the standard library's).
+_UDL_USE_RE = re.compile(r"""(?:""|'')(_\w*)|(?<![\w$.'])\.?[0-9](?:[0-9A-Za-z.']|(?<=[eEpP])[+-])*(_\w*)""")
+# The definition's name as written: the shield blanks `""`, which left the unit named `operator _a`.
+_UDL_DEFINITION_RE = re.compile(r'\boperator\s*""\s*(_\w*)')
+
+
+def _is_udl_suffix(safe: str, pos: int, callee: str) -> bool:
+    """#9328: the `_a` of `"x"_a(` or of the header `operator"" _a(` is a literal's suffix, no callee of its own."""
+    if not callee.startswith("_"):
+        return False
+    before = safe[max(0, pos - 32) : pos]
+    return before.endswith(('""', "''")) or before.rstrip().endswith(('operator""', 'operator ""'))
+
+
+def _cpp_udl_callees(safe: str) -> list[str]:
+    """The literal operators `safe` (shielded C++ unit text) calls, in order of first use (#9328)."""
+    found: dict[str, None] = {}
+    for m in _UDL_USE_RE.finditer(safe):
+        # `operator""_a(` is the definition's own header, not a use
+        if safe[max(0, m.start() - 32) : m.start()].rstrip().endswith("operator"):
+            continue
+        found['operator""' + (m.group(1) or m.group(2))] = None
+    return list(found)
 
 
 _FUNCTION_TYPE_OPEN_RE = re.compile(r"<[ \t]*(?:const[ \t]+)?(?:\w+[ \t]*::[ \t]*)*$")
@@ -10356,6 +10385,10 @@ class StructuralExtractor:
                 raw_name = _ts_js_quoted_method_name(code, match) or raw_name  # #3760
 
             name = self._extract_name(raw_name)
+            # #9328: `operator""_a` reads as `operator _a` on the shielded stream; the written `""` names it
+            udl = lang_id == "cpp" and "operator _" in name and _UDL_DEFINITION_RE.search(code, *match.span())
+            if udl:
+                name = name[: name.index("operator _")] + 'operator""' + udl.group(1)
             current_line_count += code.count("\n", last_counted_idx, start_idx)
             last_counted_idx = start_idx
 
@@ -12535,8 +12568,14 @@ class StructuralExtractor:
             expanded = []
             for m in matches:
                 eol = safe.find("\n", m.end())
+                eol = len(safe) if eol < 0 else eol
                 expanded.append(m)
-                expanded.extend(_PY_FURTHER_BITWISE_OP.finditer(safe, m.end(), len(safe) if eol < 0 else eol))
+                colon = _PY_ANNOTATION_COLON.search(safe, m.start(), eol)  # once per line: `m` starts it
+                for op in _PY_FURTHER_BITWISE_OP.finditer(safe, m.end(), eol):
+                    tail = _PY_UNION_TAIL.match(safe, op.end(), eol) if op.group() == "|" else None
+                    annotated = colon is not None and colon.start() < op.start()
+                    if not (tail and (annotated or _PY_NONE_TERM.search(tail.group()))):
+                        expanded.append(op)
             return expanded
         if filter_name == "typed_receiver":
             # #9941 / #9945 / #9947: a call on a receiver is the construct only when the receiver is DECLARED as the API's type
@@ -13583,6 +13622,9 @@ class StructuralExtractor:
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
                     if qualifier not in seen:
                         seen.append(qualifier)
+            if self.primary_lang_id == "cpp":
+                for c in _cpp_udl_callees(safe):
+                    kept.setdefault(c, [""])
             macro_calls = _C_REPO_MACRO_CALLS
             if _C_REPO_MACRO_CALLS and self._c_local_macro_calls and self.primary_lang_id == "c":
                 s_idx = sat.get("start_idx", -1)
@@ -14070,6 +14112,8 @@ class StructuralExtractor:
                     # #5629: a macro in the unit's header (its defining macro, a parameter-list macro).
                     if callee_pos < header_end and _HEADER_MACRO_NAME.match(callee):
                         continue
+                    if self.primary_lang_id == "cpp" and _is_udl_suffix(safe_block, callee_pos, callee):
+                        continue
                     if self.primary_lang_id == "cpp" and _is_function_type_arg(safe_block, callee_pos, m.end(1)):
                         continue
                     if self.primary_lang_id == "cpp" and _CONVERSION_OPERATOR_RE.search(
@@ -14332,6 +14376,12 @@ class StructuralExtractor:
                             for ak in aks:
                                 if ak not in arg0_kinds_seen.setdefault(c, []):
                                     arg0_kinds_seen[c].append(ak)
+
+        if invocation_pattern and self.primary_lang_id == "cpp":
+            for c in _cpp_udl_callees(safe_block):
+                raw_calls.append(c)
+                if qualifiers_seen:
+                    qualifiers_seen.setdefault(c, [""])
 
         # Per-language additions to the global ignore set (Epic #3264 Phase 3).
         # Authored lowercase in the profile. A case-insensitive language

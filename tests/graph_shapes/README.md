@@ -2,7 +2,7 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behaviour per shape, so a
-change that moves one shape fails by its ID. Python is seeded; JavaScript / TypeScript and Ruby are not yet.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript and Ruby are seeded.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid

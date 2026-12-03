@@ -1,0 +1,1003 @@
+# The Ruby graph shape catalog (#3641 step 4). Format and statuses: tests/graph_shapes/README.md.
+# Run: python tests/tools/graph_shapes.py ruby
+# An id is permanent: never renumber or reuse one. Every fixture is our own code.
+
+# ------------------------------------------------------------------------------------------------ imports
+
+[[case]]
+id = "IMP-RB-001"
+kind = "import"
+title = "require_relative a sibling"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-002"
+kind = "import"
+title = "require_relative a subdirectory"
+shape = "import:require-relative+path"
+status = "supported"
+expect = ["app.rb -> util/helpers.rb"]
+[case.files]
+"app.rb" = "require_relative \"util/helpers\"\n"
+"util/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-003"
+kind = "import"
+title = "require_relative ../"
+shape = "import:require-relative+parent"
+status = "supported"
+expect = ["bin/app.rb -> helpers.rb"]
+[case.files]
+"bin/app.rb" = "require_relative \"../helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-004"
+kind = "import"
+title = "require_relative ./"
+shape = "import:require-relative+relative"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require_relative \"./helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-005"
+kind = "import"
+title = "require_relative with the .rb suffix"
+shape = "import:require-relative+bare-name+suffix"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require_relative \"helpers.rb\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-006"
+kind = "import"
+title = "require_relative with parentheses"
+shape = "import:require-relative+bare-name+parenthesized"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require_relative(\"helpers\")\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-007"
+kind = "import"
+title = "require a load-path file under lib/"
+shape = "import:require+path"
+status = "supported"
+expect = ["app.rb -> lib/mylib/tool.rb"]
+[case.files]
+"app.rb" = "require \"mylib/tool\"\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-008"
+kind = "import"
+title = "require a bare name beside the requirer"
+shape = "import:require+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-009"
+kind = "import"
+title = "require with parentheses"
+shape = "import:require+parenthesized+path"
+status = "supported"
+expect = ["app.rb -> lib/mylib/tool.rb"]
+[case.files]
+"app.rb" = "require(\"mylib/tool\")\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-010"
+kind = "import"
+title = "Kernel.require"
+shape = "import:require+kernel+parenthesized+path"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> lib/mylib/tool.rb"]
+observed = []
+[case.files]
+"app.rb" = "Kernel.require(\"mylib/tool\")\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-011"
+kind = "import"
+title = "require a standard library with no local file"
+shape = "import:require+bare-name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require \"json\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-012"
+kind = "import"
+title = "load a file by name"
+shape = "import:load+bare-name+suffix"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "load \"helpers.rb\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-013"
+kind = "import"
+title = "autoload a constant"
+shape = "import:autoload+bare-name"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "autoload :Helpers, \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-014"
+kind = "import"
+title = "require inside a method"
+shape = "import:require-relative+bare-name+in-method"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "def main\n  require_relative \"helpers\"\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-015"
+kind = "import"
+title = "require under a modifier if"
+shape = "import:require-relative+bare-name+in-if"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require_relative \"helpers\" if ENV[\"X\"]\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-016"
+kind = "import"
+title = "require inside begin / rescue"
+shape = "import:require-relative+bare-name+in-rescue"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "begin\n  require_relative \"helpers\"\nrescue LoadError\n  nil\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-017"
+kind = "import"
+title = "require File.join(__dir__, ...)"
+shape = "import:require+computed"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "require File.join(__dir__, \"helpers\")\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-018"
+kind = "import"
+title = "require File.expand_path(..., __dir__)"
+shape = "import:require+computed"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "require File.expand_path(\"helpers\", __dir__)\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-019"
+kind = "import"
+title = "require an interpolated __dir__ path"
+shape = "import:require+interpolated"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require \"#{__dir__}/helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-020"
+kind = "import"
+title = "require each file a Dir glob finds"
+shape = "import:require+computed+in-block"
+status = "out-of-contract"
+why = "the file set is decided at run time by a glob; the source names no file to draw an edge to"
+expect = ["app.rb -> plugins/helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "Dir[File.join(__dir__, \"plugins\", \"*.rb\")].each { |f| require f }\n"
+"plugins/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-021"
+kind = "import"
+title = "include a module"
+shape = "import:include"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> boot.rb", "app.rb -> helpers.rb"]
+observed = ["app.rb -> boot.rb"]
+[case.files]
+"app.rb" = "require_relative \"boot\"\n\nclass App\n  include Helpers\nend\n"
+"boot.rb" = "X = 1\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-022"
+kind = "import"
+title = "extend a module"
+shape = "import:extend"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "class App\n  extend Helpers\nend\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-023"
+kind = "import"
+title = "prepend a module"
+shape = "import:prepend"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "class App\n  prepend Helpers\nend\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-024"
+kind = "import"
+title = "include a namespaced module"
+shape = "import:include+scoped"
+status = "gap"
+issue = 3641
+expect = ["app.rb -> util/helpers.rb"]
+observed = []
+[case.files]
+"app.rb" = "class App\n  include Util::Helpers\nend\n"
+"util/helpers.rb" = "module Util\n  module Helpers\n  end\nend\n"
+
+[[case]]
+id = "IMP-RB-025"
+kind = "import"
+title = "require spelled in a string"
+decoy = "string"
+status = "gap"
+issue = 3641
+expect = []
+observed = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "HINT = 'require \"helpers\"'\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-026"
+kind = "import"
+title = "require spelled in a heredoc"
+decoy = "string"
+status = "gap"
+issue = 3641
+expect = []
+observed = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "TEXT = <<~DOC\n  require_relative \"helpers\"\nDOC\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-027"
+kind = "import"
+title = "require in a # comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "# require_relative \"helpers\"\nX = 1 # require \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-028"
+kind = "import"
+title = "require in an =begin block"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "=begin\nrequire_relative \"helpers\"\n=end\nX = 1\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-029"
+kind = "import"
+title = "methods and symbols named like require"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "def require_all(loader)\n  loader.require \"helpers\"\n  loader.load(\"helpers\")\n  [:require, :load]\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-030"
+kind = "import"
+title = "require a load path inside a method"
+shape = "import:require+in-method+path"
+status = "supported"
+expect = ["app.rb -> lib/mylib/tool.rb"]
+[case.files]
+"app.rb" = "def main\n  require \"mylib/tool\"\nend\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+# ------------------------------------------------------------------------------------------------ calls
+
+[[case]]
+id = "CALL-RB-001"
+kind = "call"
+title = "bare call with parentheses"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run()\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-002"
+kind = "call"
+title = "command call without parentheses"
+shape = "call:name+command"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run 1\nend\n"
+"helpers.rb" = "def run(x)\n  x\nend\n"
+
+[[case]]
+id = "CALL-RB-003"
+kind = "call"
+title = "bare word, no parentheses and no argument"
+shape = "call:bare"
+status = "out-of-contract"
+why = "calls_out contract, Ruby row (#3377): a bare word with no receiver, parentheses or argument is not recorded, since it reads like a local variable"
+expect = ["app.rb:main -> helpers.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-004"
+kind = "call"
+title = "predicate method, bare"
+shape = "call:name+no-parens+predicate"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:ready?"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  ready?\nend\n"
+"helpers.rb" = "def ready?\n  true\nend\n"
+
+[[case]]
+id = "CALL-RB-005"
+kind = "call"
+title = "bang method, bare"
+shape = "call:name+bang+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:reset!"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  reset!\nend\n"
+"helpers.rb" = "def reset!\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-006"
+kind = "call"
+title = "receiver-dot with parentheses"
+shape = "call:local+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.hello()\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-007"
+kind = "call"
+title = "receiver-dot without parentheses"
+shape = "call:local+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-008"
+kind = "call"
+title = "receiver-dot command with arguments"
+shape = "call:local+command"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.hello 1\nend\n"
+"greeter.rb" = "class Greeter\n  def hello(x)\n    x\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-009"
+kind = "call"
+title = "instance-variable receiver"
+shape = "call:ivar+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  @greeter.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-010"
+kind = "call"
+title = "module method on a constant"
+shape = "call:constant+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> util.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"util\"\n\ndef main\n  Util.run()\nend\n"
+"util.rb" = "module Util\n  def self.run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-011"
+kind = "call"
+title = "module method on a constant, no parentheses"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["app.rb:main -> util.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"util\"\n\ndef main\n  Util.run\nend\n"
+"util.rb" = "module Util\n  def self.run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-012"
+kind = "call"
+title = "method on a scoped constant"
+shape = "call:scoped+no-parens"
+status = "supported"
+expect = ["app.rb:main -> client.rb:fetch_rows"]
+[case.files]
+"app.rb" = "require_relative \"client\"\n\ndef main\n  Api::Client.fetch_rows\nend\n"
+"client.rb" = "module Api\n  class Client\n    def self.fetch_rows\n      []\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-013"
+kind = "call"
+title = "method called with ::"
+shape = "call:constant+double-colon+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> util.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"util\"\n\ndef main\n  Util::run()\nend\n"
+"util.rb" = "module Util\n  def self.run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-014"
+kind = "call"
+title = "constructor Cls.new"
+shape = "call:new+no-parens"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> greeter.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize\n    @n = 1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-015"
+kind = "call"
+title = "chained call on a constructor"
+shape = "call:chained+no-parens"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> greeter.rb:hello", "app.rb:main -> greeter.rb:Greeter"]
+observed = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-016"
+kind = "call"
+title = "safe navigation &."
+shape = "call:local+no-parens+safe-nav"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g&.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-017"
+kind = "call"
+title = "self.method"
+shape = "call:self+no-parens"
+status = "supported"
+expect = ["app.rb:main -> app.rb:run"]
+[case.files]
+"app.rb" = "class App\n  def run\n    1\n  end\n\n  def main\n    self.run\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-018"
+kind = "call"
+title = "inherited method, bare with parentheses"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> base.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"base\"\n\nclass App < Base\n  def main\n    run()\n  end\nend\n"
+"base.rb" = "class Base\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-019"
+kind = "call"
+title = "super without parentheses"
+shape = "call:super"
+status = "out-of-contract"
+why = "calls_out contract C2 (#3361): `super` is a keyword in Ruby, so super is not recorded"
+expect = ["app.rb:run -> base.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"base\"\n\nclass App < Base\n  def run\n    super\n  end\nend\n"
+"base.rb" = "class Base\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-020"
+kind = "call"
+title = "super() with parentheses"
+shape = "call:super+parenthesized"
+status = "out-of-contract"
+why = "calls_out contract C2 (#3361): `super` is a keyword in Ruby, so super() is not recorded"
+expect = ["app.rb:run -> base.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"base\"\n\nclass App < Base\n  def run\n    super()\n  end\nend\n"
+"base.rb" = "class Base\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-021"
+kind = "call"
+title = "method mixed in by include"
+shape = "call:name+parenthesized"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> helpers.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-022"
+kind = "call"
+title = "method mixed in by extend"
+shape = "call:self+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  extend Helpers\n\n  def self.main\n    self.run\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-023"
+kind = "call"
+title = "send(:name) is a call to the dispatcher only"
+shape = "call:name+parenthesized+symbol-dispatch"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  send(:run)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-024"
+kind = "call"
+title = "public_send on a receiver"
+shape = "call:local+parenthesized+symbol-dispatch"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(o)\n  o.public_send(:run)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-025"
+kind = "call"
+title = "method(:name) is a reference"
+shape = "call:name+parenthesized+symbol-dispatch"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  method(:run)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-026"
+kind = "call"
+title = "&:name block pass is a reference"
+shape = "call:local+block-pass+parenthesized"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.map(&:run)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-027"
+kind = "call"
+title = "call inside a block"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  [1].each { |x| run(x) }\nend\n"
+"helpers.rb" = "def run(x)\n  x\nend\n"
+
+[[case]]
+id = "CALL-RB-028"
+kind = "call"
+title = "method taking a do block"
+shape = "call:name+block+command"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run 1 do\n    2\n  end\nend\n"
+"helpers.rb" = "def run(x)\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-029"
+kind = "call"
+title = "call inside string interpolation"
+shape = "call:name+in-interpolation+parenthesized"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> helpers.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"v=#{run()}\"\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-030"
+kind = "call"
+title = "multiline chain, leading dot"
+shape = "call:local+multiline+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g\n    .hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-031"
+kind = "call"
+title = "proc call f.()"
+shape = "call:local+dot-call"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(run)\n  run.()\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-032"
+kind = "call"
+title = "attribute writer calls name="
+shape = "call:writer"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> greeter.rb:title="]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title = 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-033"
+kind = "call"
+title = "splat argument"
+shape = "call:name+parenthesized+spread"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  run(*xs)\nend\n"
+"helpers.rb" = "def run(*x)\n  x\nend\n"
+
+[[case]]
+id = "CALL-RB-034"
+kind = "call"
+title = "module-level call"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:<module> -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nrun()\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-035"
+kind = "call"
+title = "call inside define_method"
+shape = "call:name+in-block+parenthesized"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> helpers.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method(:main) do\n    run()\n  end\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-036"
+kind = "call"
+title = "local variable named like a method is not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run = 1\n  run\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-037"
+kind = "call"
+title = "symbols and longer names are not calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(runner)\n  runner\n  [:run, { run: 1 }]\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-038"
+kind = "call"
+title = "call spelled in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"run() and x.run\"\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-039"
+kind = "call"
+title = "call spelled in a heredoc"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  <<~DOC\n    run()\n    x.run\n  DOC\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-040"
+kind = "call"
+title = "call in a # comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  # run()\n  1 # x.run\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-041"
+kind = "call"
+title = "call in an =begin block"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\n=begin\nrun()\n=end\ndef main\n  1\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-042"
+kind = "call"
+title = "constructor Cls.new with parentheses"
+shape = "call:new+parenthesized"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> greeter.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new(1)\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-043"
+kind = "call"
+title = "constructor of a class with no initialize"
+shape = "call:new+no-parens"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> greeter.rb:Greeter"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  g = Greeter.new\n  g\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-044"
+kind = "call"
+title = "constructor of a scoped class"
+shape = "call:new+parenthesized"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> client.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"client\"\n\ndef main\n  Api::Client.new(1)\nend\n"
+"client.rb" = "module Api\n  class Client\n    def initialize(n)\n      @n = n\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-045"
+kind = "call"
+title = "bare name with a block and no arguments"
+shape = "call:name+block+no-parens"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> helpers.rb:run"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  run do\n    1\n  end\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-046"
+kind = "call"
+title = "command with a block inside a block"
+shape = "call:name+block+command+in-block"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x|\n    run x do\n      2\n    end\n  end\nend\n"
+"helpers.rb" = "def run(x = nil)\n  x\nend\n"
+
+[[case]]
+id = "CALL-RB-047"
+kind = "call"
+title = "command inside a block"
+shape = "call:name+command+in-block"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x|\n    run x\n  end\nend\n"
+"helpers.rb" = "def run(x = nil)\n  x\nend\n"
+
+[[case]]
+id = "CALL-RB-048"
+kind = "call"
+title = "module method inside a block"
+shape = "call:constant+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> util.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"util\"\n\ndef main(xs)\n  xs.each do |x|\n    Util.run()\n  end\nend\n"
+"util.rb" = "module Util\n  def self.run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-049"
+kind = "call"
+title = "local receiver inside a block"
+shape = "call:local+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    x.hello\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-050"
+kind = "call"
+title = "chained receiver inside a block"
+shape = "call:chained+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(xs)\n  xs.each do |x|\n    x.itself.hello\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-051"
+kind = "call"
+title = "chained receiver with parentheses"
+shape = "call:chained+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.itself.hello()\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-052"
+kind = "call"
+title = "predicate on a receiver, no parentheses"
+shape = "call:local+no-parens+predicate"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:ready?"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.ready?\nend\n"
+"greeter.rb" = "class Greeter\n  def ready?(x = nil)\n    true\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-053"
+kind = "call"
+title = "predicate on a receiver with parentheses"
+shape = "call:local+parenthesized+predicate"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:ready?"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.ready?(1)\nend\n"
+"greeter.rb" = "class Greeter\n  def ready?(x = nil)\n    true\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-054"
+kind = "call"
+title = "scoped constant with parentheses"
+shape = "call:scoped+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> client.rb:fetch_rows"]
+[case.files]
+"app.rb" = "require_relative \"client\"\n\ndef main\n  Api::Client.fetch_rows()\nend\n"
+"client.rb" = "module Api\n  class Client\n    def self.fetch_rows\n      []\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-055"
+kind = "call"
+title = "bang command over several lines"
+shape = "call:name+bang+command+multiline"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:reset!"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  reset! 1,\n         2\nend\n"
+"helpers.rb" = "def reset!(a, b)\n  a\nend\n"
+
+[[case]]
+id = "CALL-RB-056"
+kind = "call"
+title = "receiver call inside interpolation"
+shape = "call:local+in-interpolation+no-parens"
+status = "gap"
+issue = 3641
+expect = ["app.rb:main -> greeter.rb:hello"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  \"v=#{g.hello}\"\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\nend\n"

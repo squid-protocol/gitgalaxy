@@ -495,6 +495,20 @@ def test_no_call_text_bucket_is_c_family_only_and_needs_the_name_absent(lang, ca
 
 
 @pytest.mark.parametrize(
+    ("callee", "line", "defined_on_line", "expected"),
+    [
+        # #9328: the `operator()` is the lambda the macro on this line expands to
+        ("operator()", 'fmt::format(FMT_COMPILE("{}"), 1);', True, "not_extracted/macro_expanded"),
+        ("operator()", "less(a, b);", True, "not_extracted/operator_syntax"),  # no macro on the line
+        ("operator()", 'FMT_COMPILE("{}")', False, "not_extracted/operator_syntax"),  # defined elsewhere
+        ("operator=", "CHECK(a = b);", True, "not_extracted/operator_syntax"),  # only a call operator is a lambda
+    ],
+)
+def test_a_call_operator_made_by_the_lines_macro_is_macro_expansion(callee, line, defined_on_line, expected):
+    assert callgraph_triage._no_call_text_bucket("cpp", callee, line, defined_on_line) == expected
+
+
+@pytest.mark.parametrize(
     ("lang", "callee", "expected"),
     [
         ("cpp", "operator=", "not_extracted/operator_syntax"),

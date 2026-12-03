@@ -913,6 +913,28 @@ _SHELL_KEYWORDS = frozenset({"then", "fi", "do", "done", "else", "elif", "esac"}
 _OBJC_PLATFORMS = frozenset({"ios", "macos", "macosx", "tvos", "watchos"})
 _SHELL_PREFIXES = frozenset({"sudo", "nohup", "nice", "time"})  # #5640: they name the command after them
 _POWERSHELL_KEYWORDS = frozenset({"else", "elseif"})
+_FORTRAN_INTRINSICS = frozenset({"loc", "alog", "alog10"})
+_OBJC_DIRECTIVES = frozenset({"protocol", "selector", "encode"})
+_TEXT_SPLITS = (  # (language, shape, what the unit's text shows (NAME is the callee), the narrower label)
+    ("groovy", "fp:not-a-call-in-ts:unit<command", r"(?<![\w.])(?=null\b)NAME\b", "fp:literal-read-as-call"),
+    # `Plain{}:_ ->` matches a constructor; `Stream{ .. }` builds one.
+    ("haskell", "fp:not-a-call-in-ts:record<infix", r"\bNAME\s*\{[^{}]*\}\s*(?::\s*\w+\s*)?->", "fp:record-pattern"),
+    (
+        "shell",
+        "fp:not-a-call-in-ts:command<compound_statement",
+        r"(?m)^[ \t]*(?:exec|nice|nohup|sudo|time)[ \t]+NAME(?![\w-])",
+        "fp:command-after-wrapper-prefix",
+    ),
+    # `... as (i _) { }` names match bindings, in any position.
+    ("shell", "fp:ts-parse-error", r"\bas[ \t]*\((?:[^)\n]*[ \t])?NAME(?![\w:])", "fp:match-binding-name"),
+    # A macro with no `;` swallows the next statement into one declaration.
+    (
+        "c",
+        "fp:not-a-call-in-ts:function_declarator<declaration",
+        r"(?m)^[ \t]*[A-Z]\w*_[A-Z0-9_]+[ \t]*\r?\n[ \t]*NAME[ \t]*\(",
+        "fp:statement-joined-to-macro-line",
+    ),
+)
 _OBJC_AVAILABILITY = re.compile(r"[A-Z]+(?:_[A-Z]+)*_(?:AVAILABLE|UNAVAILABLE|DEPRECATED)\w*")
 
 
@@ -982,6 +1004,14 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
         declared = rb"(?im)^(?!\s*end\b)[^!\n'\"]*\b(?:function|subroutine)\s+%s\b" % re.escape(callee).encode()
         if re.search(declared, source):
             return "fp:function-of-this-file"
+        if "<math_" in label or "<relational_" in label:
+            if callee.lower() in _FORTRAN_INTRINSICS:
+                return "fp:intrinsic-function"
+            if re.search(rb"(?<![\w%%])%s\s*\(\s*\)" % re.escape(callee).encode(), fn.text):
+                return "fp:empty-argument-call"  # `OS_TYPE()`: an array reference needs a subscript
+    other = _more_splits(label, callee, fn, lang, calls)
+    if other:
+        return other
     if lang == "ada" and elsewhere and any(n.type == "procedure_call_statement" for n in calls):
         # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
         return "fn:engine-attributes-statement-call"
@@ -1024,6 +1054,51 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
     if lang == "powershell" and elsewhere and calls and all(_in_attribute(n) for n in calls):
         return "fn:engine-attributes-inside-attribute"
     return label
+
+
+def _more_splits(label: str, callee: str, fn: Any, lang: str, calls: list[Any]) -> str | None:
+    """Further #3799 splits, each settled by the unit's own text."""
+    word = re.escape(callee)
+    if lang == "crystal" and label == "fn:in-ts-parse-error" and calls:
+        return _crystal_parse_error_split(word, fn, calls)
+    if lang == "javascript" and label == "fn:call_expression/identifier":
+        if callee == "if":
+            return "fn:keyword-read-as-call"
+        if callee == "require":  # the `import` contract owns it
+            return "fn:load-form-read-as-call"
+    if lang == "powershell" and label == "fp:ts-parse-error":
+        why = _powershell_non_call(callee, fn)
+        return why if why == "fp:braced-variable-name" else None
+    if lang == "objective-c" and label == "fn:call_expression/identifier" and callee in _OBJC_DIRECTIVES:
+        text = fn.text.decode("utf-8", "replace")
+        if re.search(rf"@{word}\s*\(", text) and not re.search(rf"(?<![\w@]){word}\s*\(", text):
+            return "fn:compiler-directive-read-as-call"
+    for in_lang, shape, pattern, new in _TEXT_SPLITS:
+        if (
+            lang == in_lang
+            and label.startswith(shape)
+            and re.search(pattern.replace("NAME", word), fn.text.decode("utf-8", "replace"))
+        ):
+            return new
+    return None
+
+
+def _crystal_parse_error_split(word: str, fn: Any, calls: list[Any]) -> str | None:
+    """A unit the broken parse ran past its own `end`, or a parameter it read as a call."""
+    root = fn
+    while root.parent is not None:
+        root = root.parent
+    line = root.text[: fn.start_byte - root.start_byte].rsplit(b"\n", 1)[-1]
+    indent = len(line) - len(line.lstrip(b" \t"))
+    end = re.search(rb"(?m)^[ \t]{%d}end\b" % indent, fn.text)
+    if end and all(n.start_byte - fn.start_byte >= end.end() for n in calls):
+        return "fn:ts-unit-runs-past-end"
+    text = fn.text.decode("utf-8", "replace")
+    head = text.split("\n", 1)[0]
+    parameter = re.search(rf"\bdef\b[^(]*\((?:[^)]*[,(\s])?{word}\s*[,):=]", head)
+    if parameter and not re.search(rf"(?<![\w.]){word}\(|\.{word}\b", text):
+        return "fn:parameter-read-as-call"
+    return None
 
 
 def _ada_split(elsewhere: bool, callee: str, calls: list[Any]) -> str | None:
@@ -1275,6 +1350,10 @@ _OWN_FAMILY_FN = (
     "quoted-template-read-as-call",
     "output-template-form",
     "attribute-prefix-read-as-call",
+    "load-form-read-as-call",
+    "compiler-directive-read-as-call",
+    "ts-unit-runs-past-end",
+    "parameter-read-as-call",
 )
 
 

@@ -887,8 +887,8 @@ def test_detdli_a_planned_schd_tc_leaves_the_psb_scheduled(tmp_path, plan, expec
 def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_number(tmp_path):
     """ISRT of a root and of a child under a qualified parent (blank), a duplicate (II), a missing parent (GE), a
     PROCOPT G PCB (AM); REPL after a get-hold (blank, the segment changed), with no hold (DJ), with the key changed
-    (DA); DLET (blank, then GE); a SEGLENGTH that is not the fixed length, or a SEGMENT that is not the held type, is
-    refused by name."""
+    (DA); DLET (blank, then GE); a longer SEGLENGTH inserts as the fixed length does; a shorter or negative one, or a
+    SEGMENT that is not the held type, is refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     _stage(tmp_path / "dli")
@@ -914,6 +914,8 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
         f'put("E009ZED                 ", into); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
         f'p({d}.get("GU", 1, into, {key}, {d}.ssa("EMP", "EMPNO", "EQ", ev)) + new String(st.bytes, 0, 8));',
         f'try {{ {d}.execIsrt(1, into, 19, {key}, {d}.ssa("EMP")); }} {refused}',
+        f'try {{ {d}.execIsrt(1, into, -5, {key}, {d}.ssa("EMP")); }} {refused}',
+        f'put("E010LONG                ", into); p({d}.execIsrt(1, into, 30, {key}, {d}.ssa("EMP")));',
         f'put("D999", v); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
         f'p({d}.execIsrt(2, into, -1, {d}.ssa("DEPT")));',
         f'put("D400", v); {d}.get("GU", 1, into, {key}); p({d}.execChange("DLET", 1, into, "DEPT"));',
@@ -937,11 +939,11 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
                     *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
     out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}", "-cp", str(tmp_path / "classes"),  # noqa: S603
                           "Main"], capture_output=True, check=True).stdout.decode("utf-8").splitlines()  # fmt: skip
-    nothing = "CBLTDLI: an ISRT whose SEGLENGTH is not the segment's fixed length is not modelled"
+    short = "CBLTDLI: an ISRT whose SEGLENGTH is shorter than the segment is not modelled"
     wrong = "CBLTDLI: an EXEC DLI REPL whose SEGMENT is not the held segment's type is not modelled"
     no_pcb = "CBLTDLI: a PCB number the scheduled PSB does not have is not modelled"
     assert out == ["[  ]", "[  ]", "[DJ]", "[  D200RENAMED         ]", "[DA]", f"[{wrong}]", "[  ]", "[II]", "[  ]",
-                   "[  E009ZED ]", f"[{nothing}]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
+                   "[  E009ZED ]", f"[{short}]", f"[{short}]", "[  ]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
 
 
 def test_every_burned_exec_dli_command_translates_cics_and_cbpaup0c_bmp(tmp_path):
@@ -1434,3 +1436,52 @@ def test_a_hold_ibm_does_not_state_is_refused_by_name_on_both_runtimes(tmp_path,
     with pytest.raises(subprocess.CalledProcessError) as e:
         _java_side(tmp_path / "java", edit=lambda _: program, psb=psb)
     assert why in (e.value.stderr or b"").decode("utf-8")
+
+
+# an ISRT whose FROM area, and so SEGLENGTH, is 30 bytes for the 20-byte DEPT; bytes 21-30 are not the segment's
+LONG_ISRT = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLICLNG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-LONG                PIC X(30).
+       01  WS-OUT                 PIC X(4) VALUE '[  ]'.
+       PROCEDURE DIVISION.
+           EXEC DLI SCHD PSB(LVLPSB) END-EXEC.
+           MOVE 'D400FINANCE' TO WS-LONG.
+           MOVE 'ZZZZZZZZZZ' TO WS-LONG(21:10).
+           EXEC DLI ISRT USING PCB(1) SEGMENT(DEPT) FROM(WS-LONG)
+                SEGLENGTH(LENGTH OF WS-LONG) END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+           EXEC CICS SEND TEXT FROM(WS-OUT) LENGTH(4) END-EXEC.
+           EXEC CICS RETURN END-EXEC.
+"""
+
+
+def _prove_long_isrt(tmp_path: Path, program: str) -> dict:
+    sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
+    import test_equivalence_cics_dli as cics
+
+    case = {**cics._case(), "program": "DLICLNG", "program_source": "cbl/DLICLNG.cbl"}
+    csd = cics.CSD.replace("DLICDEM", "DLICLNG")
+    return cics._prove(tmp_path, "DLICLNG", program, csd, case)
+
+
+@E2E
+def test_an_exec_dli_isrt_with_a_longer_seglength_stores_the_fixed_length_on_both_runtimes(tmp_path):
+    """IBM (APIs, ISRT command): SEGLENGTH is the length of the I/O area the segment is obtained from and "must be
+    greater than or equal to the length of the longest segment that can be processed by this call". DEPT is
+    BYTES=20: the status is blank and the database holds the first 20 bytes of the 30."""
+    report = _prove_long_isrt(tmp_path, LONG_ISRT)
+    events = report["outputs"]["run"]["cobol"]
+    assert [e["text"] for e in events if e.get("event") == "SEND-TEXT"] == ["[  ]"]
+    (dbs,) = [e["dbs"] for e in events if e.get("event") == "DLI-DBS"]
+    data = bytes.fromhex(dbs["LVLDBD"])
+    assert b"DEPT    " + b"D400FINANCE".ljust(20) in data and b"Z" not in data, data
+
+
+@E2E
+def test_an_exec_dli_isrt_with_a_shorter_seglength_is_still_refused(tmp_path):
+    short = LONG_ISRT.replace("SEGLENGTH(LENGTH OF WS-LONG)", "SEGLENGTH(19)")
+    with pytest.raises(AssertionError, match="an ISRT whose SEGLENGTH is shorter than the segment"):
+        _prove_long_isrt(tmp_path, short)

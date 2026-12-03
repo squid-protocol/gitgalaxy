@@ -63,55 +63,55 @@
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0.0,
       "ada/alire/alire-conditional_trees.adb": 0.725,
-      "ada/alire/alire-crate_configuration.adb": -0.447,
-      "ada/alire/alire-dependencies-states.ads": 0.246,
-      "ada/alire/alire-directories.adb": 0.176,
-      "ada/alire/alire-index_on_disk-loading.adb": -0.692,
-      "ada/alire/alire-origins.adb": 0.849,
-      "ada/alire/alire-properties-configurations.adb": 0.063,
+      "ada/alire/alire-crate_configuration.adb": -0.388,
+      "ada/alire/alire-dependencies-states.ads": 0.415,
+      "ada/alire/alire-directories.adb": 0.202,
+      "ada/alire/alire-index_on_disk-loading.adb": -0.586,
+      "ada/alire/alire-origins.adb": 0.942,
+      "ada/alire/alire-properties-configurations.adb": 0.091,
       "ada/alire/alire-publish.adb": 0.753,
-      "ada/alire/alire-releases.adb": 0.842,
-      "ada/alire/alire-releases.ads": 0.317,
+      "ada/alire/alire-releases.adb": 0.865,
+      "ada/alire/alire-releases.ads": 0.359,
       "ada/alire/alire-roots-editable.adb": 0.233,
-      "ada/alire/alire-roots.adb": 0.706,
-      "ada/alire/alire-roots.ads": 0.302,
-      "ada/alire/alire-solutions-diffs.adb": -0.152,
-      "ada/alire/alire-solutions.adb": 1.472,
-      "ada/alire/alire-solutions.ads": 1.886,
-      "ada/alire/alire-solver.adb": 0.455,
+      "ada/alire/alire-roots.adb": 0.663,
+      "ada/alire/alire-roots.ads": 0.512,
+      "ada/alire/alire-solutions-diffs.adb": 0.105,
+      "ada/alire/alire-solutions.adb": 1.433,
+      "ada/alire/alire-solutions.ads": 1.978,
+      "ada/alire/alire-solver.adb": 0.561,
       "ada/alire/alire-test-runner.adb": -0.687,
-      "ada/alire/alire-toml_index.adb": 0.173,
-      "ada/alire/alire-toolchains.adb": -0.06,
-      "ada/alire/alire-user_pins.adb": 0.317,
-      "ada/alire/alire-vcss-git.adb": -0.35,
-      "ada/alire/alr-commands-init.adb": -0.37,
-      "ada/alire/alr-commands-self_update.adb": 0.579,
-      "ada/alire/alr-commands-show.adb": 1.253,
+      "ada/alire/alire-toml_index.adb": 0.208,
+      "ada/alire/alire-toolchains.adb": 0.121,
+      "ada/alire/alire-user_pins.adb": 0.531,
+      "ada/alire/alire-vcss-git.adb": -0.247,
+      "ada/alire/alr-commands-init.adb": -0.312,
+      "ada/alire/alr-commands-self_update.adb": 0.634,
+      "ada/alire/alr-commands-show.adb": 1.305,
       "ada/alire/alr-commands.adb": 0.41
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 1.164,
-      "ada/functional/functional-either.ads": -0.337,
+      "ada/functional/functional-either.ads": -0.258,
       "ada/functional/functional-option.adb": 1.943,
-      "ada/functional/functional-option.ads": -0.187,
+      "ada/functional/functional-option.ads": -0.055,
       "ada/functional/functional-result.adb": 0.641,
-      "ada/functional/functional-result.ads": -0.136,
+      "ada/functional/functional-result.ads": -0.006,
       "ada/functional/functional-scoped.adb": 2.081,
-      "ada/functional/functional-scoped.ads": -0.031,
+      "ada/functional/functional-scoped.ads": -0.067,
       "ada/functional/functional-try-map_to_result.adb": 0.651,
-      "ada/functional/functional-try-map_to_result.ads": -0.053,
+      "ada/functional/functional-try-map_to_result.ads": 0.386,
       "ada/functional/functional-try-map_to_result_with_param.adb": 1.489,
       "ada/functional/functional-try-map_to_result_with_param.ads": -0.058,
       "ada/functional/functional-try-to_option.adb": 2.458,
-      "ada/functional/functional-try-to_option.ads": 0.109,
+      "ada/functional/functional-try-to_option.ads": 0.174,
       "ada/functional/functional-try-to_result.adb": 2.458,
-      "ada/functional/functional-try-to_result.ads": -0.023,
-      "ada/functional/functional-try.adb": 0.914,
-      "ada/functional/functional-try.ads": 1.364,
+      "ada/functional/functional-try-to_result.ads": -0.06,
+      "ada/functional/functional-try.adb": 0.812,
+      "ada/functional/functional-try.ads": 1.342,
       "ada/functional/functional.ads": 0.0,
       "ada/functional/functional_tests_config.ads": -0.4,
       "ada/functional/test_framework.adb": 1.118,
-      "ada/functional/test_framework.ads": 0.051,
+      "ada/functional/test_framework.ads": 0.474,
       "ada/functional/test_try_map_to_result.adb": 1.311
     },
     "agc_assembly": {
@@ -126,7 +126,7 @@
       "agc_assembly/apollo-11/INTERPRETER.agc": 2.2,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
       "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 1.09,
-      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 2.455,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 2.439,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": -0.703,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": 2.402,
       "agc_assembly/apollo-11/WAITLIST.agc": 0.22
@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -207,7 +207,7 @@
     "assembly/bootos": {
       "assembly/bootos/Makefile": 3.003,
       "assembly/bootos/counter.asm": 0.511,
-      "assembly/bootos/os.asm": 1.151
+      "assembly/bootos/os.asm": 1.132
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 3.201,
@@ -546,7 +546,7 @@
       "c/doom/m_fixed.c": -0.827,
       "c/doom/m_fixed.h": 0.414,
       "c/doom/p_mobj.c": 1.139,
-      "c/doom/p_mobj.h": 0.293,
+      "c/doom/p_mobj.h": 0.267,
       "c/doom/r_bsp.c": 0.823,
       "c/doom/r_defs.h": 1.544,
       "c/doom/w_wad.c": 0.7,
@@ -631,9 +631,9 @@
       "cobol/CICS-Cobol/CBL1001v01ManejoCICS.cbl": 0.861
     },
     "cobol/Z-SMS-Gateway": {
-      "cobol/Z-SMS-Gateway/BALANCE.cbl": 2.959,
-      "cobol/Z-SMS-Gateway/HISTORY.cbl": 2.994,
-      "cobol/Z-SMS-Gateway/MESSAGES.cbl": 2.944,
+      "cobol/Z-SMS-Gateway/BALANCE.cbl": 2.934,
+      "cobol/Z-SMS-Gateway/HISTORY.cbl": 2.969,
+      "cobol/Z-SMS-Gateway/MESSAGES.cbl": 2.919,
       "cobol/Z-SMS-Gateway/SENDSMS.cbl": -0.718
     },
     "cobol/aws-mainframe-modernization-carddemo": {
@@ -715,8 +715,8 @@
     },
     "cobol/cash-account-cobol": {
       "cobol/cash-account-cobol/CASH00.cbl": 2.782,
-      "cobol/cash-account-cobol/DCLCASH.cpy": 0.179,
-      "cobol/cash-account-cobol/DCLFRANK.cpy": 0.018
+      "cobol/cash-account-cobol/DCLCASH.cpy": 0.151,
+      "cobol/cash-account-cobol/DCLFRANK.cpy": -0.011
     },
     "cobol/che-che4z-lsp-for-cobol": {
       "cobol/che-che4z-lsp-for-cobol/LICENSE.md": 0.0,
@@ -995,7 +995,7 @@
       "cobol/cics-banking-sample-application-cbsa/INQACC.cbl": 1.421,
       "cobol/cics-banking-sample-application-cbsa/INQACC.cpy": -0.51,
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl": 1.407,
-      "cobol/cics-banking-sample-application-cbsa/INQACCCU.cpy": -0.535,
+      "cobol/cics-banking-sample-application-cbsa/INQACCCU.cpy": -0.575,
       "cobol/cics-banking-sample-application-cbsa/INQACCCZ.cpy": -0.694,
       "cobol/cics-banking-sample-application-cbsa/INQACCZ.cpy": -0.624,
       "cobol/cics-banking-sample-application-cbsa/INQCUST.cbl": 1.676,
@@ -1404,8 +1404,8 @@
     "css/tailwindcss_atrules": {
       "css/tailwindcss_atrules/index.css": 0.0,
       "css/tailwindcss_atrules/playground_vite_index.css": 0.0,
-      "css/tailwindcss_atrules/preflight.css": 2.956,
-      "css/tailwindcss_atrules/theme.css": 0.945,
+      "css/tailwindcss_atrules/preflight.css": 2.931,
+      "css/tailwindcss_atrules/theme.css": 0.923,
       "css/tailwindcss_atrules/utilities.css": 0.0
     },
     "css/threejs_app_ui": {
@@ -1526,7 +1526,7 @@
       "dockerfile/moby/builder/remotecontext/remote.go": -0.053,
       "dockerfile/moby/builder/remotecontext/remote_test.go": -0.071,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 0.541,
-      "dockerfile/moby/builder/remotecontext/utils_test.go": -0.698
+      "dockerfile/moby/builder/remotecontext/utils_test.go": -0.729
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": -0.088,
@@ -1537,7 +1537,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 1.552,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 0.076,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 3.201,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.398,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0.377,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0.0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 0.045,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0.414,
@@ -1828,7 +1828,7 @@
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 1.614,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": -0.002,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": 0.369,
-      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0.287,
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": 0.253,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": 1.967,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": 2.222,
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": -0.493,
@@ -2158,7 +2158,7 @@
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 0.366,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": -0.639,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": -0.366,
-      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 0.417,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 0.397,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": -1.118,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 0.474,
       "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": -0.386
@@ -2743,7 +2743,7 @@
       "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": -0.334,
       "livecode/livecode/background-pattern-scroll.livecodescript": 3.236,
       "livecode/livecode/basic.livecodescript": 2.459,
-      "livecode/livecode/binary.lcb": 0.041,
+      "livecode/livecode/binary.lcb": 0.011,
       "livecode/livecode/bitwise.lcb": -0.023,
       "livecode/livecode/bom.livecodescript": 3.34,
       "livecode/livecode/builder_tool.livecodescript": 0.737,
@@ -2947,7 +2947,7 @@
       "lua/redis/readonly.lua": -0.238,
       "lua/redis/sieve.lua": 0.642,
       "lua/redis/sort.lua": 1.035,
-      "lua/redis/strict.lua": 1.177,
+      "lua/redis/strict.lua": 1.149,
       "lua/redis/table.lua": 0.243,
       "lua/redis/trace-calls.lua": -0.758,
       "lua/redis/trace-globals.lua": -0.196,
@@ -3047,7 +3047,7 @@
       "matlab/eeglab/eegobj.m": 2.423,
       "matlab/eeglab/pop_loadset.m": 1.256,
       "matlab/eeglab/runica.m": 1.22,
-      "matlab/eeglab/supergui.m": -0.558
+      "matlab/eeglab/supergui.m": -0.589
     },
     "matlab/fieldtrip_core": {
       "matlab/fieldtrip_core/COPYING": 0.0,
@@ -3168,7 +3168,7 @@
     },
     "objective-c/godot_ios": {
       "objective-c/godot_ios/LICENSE.txt": 0.0,
-      "objective-c/godot_ios/device_metrics.mm": 3.32,
+      "objective-c/godot_ios/device_metrics.mm": 3.294,
       "objective-c/godot_ios/display_layer_ios.mm": 2.173,
       "objective-c/godot_ios/display_server_ios.mm": 1.581,
       "objective-c/godot_ios/godot_view_ios.mm": 2.054,
@@ -3262,10 +3262,10 @@
     },
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 0.444,
-      "perl/spamassassin/Bayes.pm": 2.019,
+      "perl/spamassassin/Bayes.pm": 2.004,
       "perl/spamassassin/HTML.pm": 1.595,
       "perl/spamassassin/Makefile.PL": 1.465,
-      "perl/spamassassin/Message.pm": 1.045,
+      "perl/spamassassin/Message.pm": 1.029,
       "perl/spamassassin/Parser.pm": 0.322,
       "perl/spamassassin/PerMsgStatus.pm": 0.4,
       "perl/spamassassin/SpamAssassin.pm": 1.023
@@ -3275,7 +3275,7 @@
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 0.573,
-      "php/guzzle/CurlFactory.php": -0.515,
+      "php/guzzle/CurlFactory.php": -0.535,
       "php/guzzle/CurlMultiHandler.php": -0.015,
       "php/guzzle/Middleware.php": 0.763,
       "php/guzzle/Pool.php": 1.249,
@@ -3624,7 +3624,7 @@
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/__init__.py": 0.0,
-      "python/fastapi/tests/main.py": -0.313,
+      "python/fastapi/tests/main.py": -0.337,
       "python/fastapi/tests/test_additional_properties.py": 1.613,
       "python/fastapi/tests/test_additional_properties_bool.py": 0.577,
       "python/fastapi/tests/test_additional_response_extra.py": 1.813,
@@ -3865,7 +3865,7 @@
       "python/numpy/generate_umath_doc.py": 1.118,
       "python/numpy/lapack_litemodule.c": 0.893,
       "python/numpy/numpy_api.py": -0.507,
-      "python/numpy/symbolic.py": 0.627,
+      "python/numpy/symbolic.py": 0.61,
       "python/numpy/testutils.py": 1.623,
       "python/numpy/ufunc_docstrings.py": 2.078,
       "python/numpy/verify_c_api_version.py": 0.639
@@ -3899,7 +3899,7 @@
       "python/twisted/defer.py": -0.001,
       "python/twisted/http.py": 0.67,
       "python/twisted/reflect.py": -0.404,
-      "python/twisted/transport.py": 0.552
+      "python/twisted/transport.py": 0.531
     },
     "python/wtfpython": {
       "python/wtfpython/2_tricky_strings.py": -0.425,
@@ -4094,7 +4094,7 @@
       "rust/serde/serde_core_de_mod.rs": 0.298,
       "rust/serde/serde_core_macros.rs": -0.007,
       "rust/serde/serde_derive_de.rs": -0.456,
-      "rust/serde/serde_internals_ast.rs": -0.325,
+      "rust/serde/serde_internals_ast.rs": -0.35,
       "rust/serde/serde_internals_attr.rs": 0.299,
       "rust/serde/test_annotations.rs": 2.24
     },
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.12
+      "rust/tokio_util_rand/rand.rs": -1.146
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,
@@ -4246,7 +4246,7 @@
       "shell/curl/ech_tests.sh": 2.34,
       "shell/curl/firefox-db2pem.sh": 0.469,
       "shell/curl/gnv_curl_configure.sh": 0.276,
-      "shell/curl/initscript.sh": 0.521,
+      "shell/curl/initscript.sh": 0.497,
       "shell/curl/make-docs.sh": 0.208,
       "shell/curl/make-include.sh": -0.015,
       "shell/curl/make-lib.sh": 0.567,
@@ -4372,7 +4372,7 @@
       "shell/kubernetes/build-image.sh": -0.246,
       "shell/kubernetes/build.sh": 0.108,
       "shell/kubernetes/cluster__common.sh": -0.163,
-      "shell/kubernetes/common.sh": 0.381,
+      "shell/kubernetes/common.sh": 0.36,
       "shell/kubernetes/config-common.sh": 1.513,
       "shell/kubernetes/config-default.sh": 0.179,
       "shell/kubernetes/configure-helper.sh": -0.079,
@@ -4759,7 +4759,7 @@
       "tcl/macports_port_api/portactivate.tcl": 0.907,
       "tcl/macports_port_api/portbuild.tcl": 1.326,
       "tcl/macports_port_api/portbump.tcl": 1.287,
-      "tcl/macports_port_api/portchecksum.tcl": 1.997,
+      "tcl/macports_port_api/portchecksum.tcl": 1.98,
       "tcl/macports_port_api/portclean.tcl": 0.008,
       "tcl/macports_port_api/portdeactivate.tcl": 2.13,
       "tcl/macports_port_api/portdepends.tcl": 2.098,
@@ -4775,7 +4775,7 @@
       "tcl/macports_port_api/portmain.tcl": 1.271
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": -0.328,
+      "tcl/macports_registry/common.tcl": -0.358,
       "tcl/macports_registry/depends.tcl": 3.188,
       "tcl/macports_registry/entry.tcl": 3.148,
       "tcl/macports_registry/portimage.tcl": 1.17,
@@ -4854,7 +4854,7 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 1.061
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 0.469,
+      "typescript/fp-ts/Either.ts": 0.451,
       "typescript/fp-ts/HKT.ts": 0.708,
       "typescript/fp-ts/TaskEither.ts": 0.158,
       "typescript/fp-ts/package.json": 0.0,
@@ -4898,7 +4898,7 @@
       "typescript/vscode/gulpfile.vscode.ts": 0.966,
       "typescript/vscode/instantiationService.ts": -1.34,
       "typescript/vscode/ipc.ts": -0.763,
-      "typescript/vscode/lifecycle.ts": -0.795,
+      "typescript/vscode/lifecycle.ts": -0.822,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 0.907
     },
@@ -5070,7 +5070,7 @@
       "zig/mach/graph.zig": 0.13,
       "zig/mach/main.zig": 1.385,
       "zig/mach/module.zig": 0.273,
-      "zig/mach/testing.zig": 0.191,
+      "zig/mach/testing.zig": 0.16,
       "zig/mach/win32.zig": 1.808
     },
     "zig/tigerbeetle": {

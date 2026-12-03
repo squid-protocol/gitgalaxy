@@ -108,3 +108,6 @@ paths:
 * **Test stubs that replace a translator method** (`_OverCics`, `no_dto` in `test_det_translate.py`) break on a new keyword arg: grep `dto_for =` / `def no_dto` when its signature changes (#7009).
 * **A translator change that makes the det port record new events must run `proof_sweep.py --det-only --cases ...` on every case using that verb, and the harness must compare them in the same PR:** a case PR proven on a base without the change goes NOT PROVEN in the nightly sweep and turns Evidence Refresh red (#7569 / #7585 / #7590, #7592).
 * **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
+* **After a rerun of a cancelled `full-suite part N`, `suite time budget` can fail `expected 5 parts' test times`:** the
+  part's times upload runs `if: always()`, so the cancelled attempt can leave a partial `test-times-part-N`. A new head
+  gets a clean run (#10057).

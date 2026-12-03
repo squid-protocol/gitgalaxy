@@ -610,6 +610,83 @@ def test_split_labels_powershell_parameter_words_and_attributes():
     assert _split("powershell", elsewhere, calls=[quoted, plain]) == elsewhere
 
 
+@pytest.mark.parametrize(
+    "lang, label, callee, body, expected",
+    [
+        ("javascript", "fn:call_expression/identifier", "if", "", "fn:keyword-read-as-call"),
+        ("javascript", "fn:call_expression/identifier", "require", "", "fn:load-form-read-as-call"),
+        ("javascript", "fn:call_expression/identifier", "mark", "", None),
+        ("groovy", "fp:not-a-call-in-ts:unit<command", "null", "x : null", "fp:literal-read-as-call"),
+        ("groovy", "fp:not-a-call-in-ts:unit<command", "File", "def a = null", None),
+        ("haskell", "fp:not-a-call-in-ts:record<infix", "Plain", "f (Plain{}:_ -> x)", "fp:record-pattern"),
+        ("haskell", "fp:not-a-call-in-ts:record<infix", "Para", "Para{} -> x", "fp:record-pattern"),
+        ("haskell", "fp:not-a-call-in-ts:record<infix", "Stream", "return Stream{ name = n }", None),
+        (
+            "objective-c",
+            "fn:call_expression/identifier",
+            "protocol",
+            "@protocol(A)",
+            "fn:compiler-directive-read-as-call",
+        ),
+        ("objective-c", "fn:call_expression/identifier", "protocol", "@protocol(A); protocol(x);", None),
+        ("objective-c", "fn:call_expression/identifier", "setenv", "setenv(a);", None),
+        (
+            "shell",
+            "fp:not-a-call-in-ts:command<compound_statement",
+            "nsenter",
+            "  exec nsenter -m",
+            "fp:command-after-wrapper-prefix",
+        ),
+        ("shell", "fp:not-a-call-in-ts:command<compound_statement", "mkdir", '  atf_check -s "a\n" mkdir -m', None),
+        ("shell", "fp:ts-parse-error", "_", "[*] as (i _) { id=$i }", "fp:match-binding-name"),
+        ("shell", "fp:ts-parse-error", "ps", "for $(ps -e) { as (i _) }", None),
+        (
+            "c",
+            "fp:not-a-call-in-ts:function_declarator<declaration",
+            "fprintf",
+            "  Py_BEGIN_ALLOW_THREADS\n  fprintf(fp);",
+            "fp:statement-joined-to-macro-line",
+        ),
+        ("c", "fp:not-a-call-in-ts:function_declarator<declaration", "lock", "  MutexLock lock(_m);", None),
+        ("powershell", "fp:ts-parse-error", "Tag", "$a = ${Tag}", "fp:braced-variable-name"),
+        ("powershell", "fp:ts-parse-error", "ConvertFrom-Json", "$a | ConvertFrom-Json", None),
+    ],
+)
+def test_split_labels_of_the_smaller_mixed_shapes(lang, label, callee, body, expected):
+    fn = _fake(text=body.encode(), children=[], type="function", start_byte=0)
+    assert cga._split_cause(label, None, callee, fn, lang, audit, []) == (expected or label)
+
+
+def test_split_labels_crystal_calls_past_the_unit_and_parameters():
+    label = "fn:in-ts-parse-error"
+    text = b"def a(reader)\n    return reader, nil\n  end\n  other.upcase\n"
+    root = _fake(text=b"  " + text, parent=None)
+    fn = _fake(text=text, parent=root, start_byte=2)
+    after = _fake(start_byte=2 + text.index(b"upcase"))
+    inside = _fake(start_byte=2 + text.index(b"reader, nil"))
+    assert cga._split_cause(label, None, "upcase", fn, "crystal", audit, [after]) == "fn:ts-unit-runs-past-end"
+    assert cga._split_cause(label, None, "reader", fn, "crystal", audit, [inside]) == "fn:parameter-read-as-call"
+    assert cga._split_cause(label, None, "nil", fn, "crystal", audit, [inside]) == label
+    assert cga._split_cause(label, None, "reader", fn, "crystal", audit, [inside, after]) == "fn:parameter-read-as-call"
+
+
+@pytest.mark.parametrize(
+    "callee, body, expected",
+    [
+        ("ALOG", "x = 2.0 * ALOG(y)", "fp:intrinsic-function"),
+        ("OS_TYPE", "x = OS_TYPE() == 1", "fp:empty-argument-call"),
+        ("MAXALB", "x = 2.0 * MAXALB(i)", None),
+    ],
+)
+def test_split_labels_fortran_calls_inside_expressions(callee, body, expected):
+    src = f"subroutine run(i)\n  {body}\nend subroutine\n"
+    kind = "relational" if "==" in body else "math"
+    label = f"fp:not-a-call-in-ts:call_expression<{kind}_expression"
+    fns = {n: node for n, _, _, node in cga.ts_functions(src.encode(), "fortran", audit)}
+    fn = fns["run"]
+    assert cga._split_cause(label, fn, callee, fn, "fortran", audit, []) == (expected or label)
+
+
 def test_split_labels_that_name_non_calls_keep_their_own_family():
     for rest in (
         "keyword-read-as-call",

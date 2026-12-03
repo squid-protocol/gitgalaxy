@@ -1305,10 +1305,10 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
             refuse("an EXEC DLI REPL / DLET whose SEGMENT is not the held segment's type");
         k = 0;
     }
-    if (!strcmp(fn, "ISRT") && by_value(seglen) >= 0 && k > 0) {
+    if (!strcmp(fn, "ISRT") && by_value(seglen) != -1 && k > 0) {
         Ssa parsed[3];
-        if (!parse_ssas(p->db, ssa, k, parsed) && segs[parsed[k - 1].seg].bytes != by_value(seglen))
-            refuse("an ISRT whose SEGLENGTH is not the segment's fixed length");
+        if (!parse_ssas(p->db, ssa, k, parsed) && segs[parsed[k - 1].seg].bytes > by_value(seglen))
+            refuse("an ISRT whose SEGLENGTH is shorter than the segment");
     }
     P args[6] = {(P)fn, p->mask, io, k > 0 ? ssa[0] : NULL, k > 1 ? ssa[1] : NULL, k > 2 ? ssa[2] : NULL};
     do_call(args, 3 + k);

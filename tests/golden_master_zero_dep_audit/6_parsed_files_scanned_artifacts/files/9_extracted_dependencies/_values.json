@@ -101,6 +101,7 @@
         "TOML"
       ],
       "ada/alire/alire-dependencies-states.ads": [
+        "AAA.Containers.Indefinite_Holders",
         "Alire.Releases.Containers",
         "Alire.TOML_Adapters",
         "Alire.User_Pins"
@@ -151,8 +152,7 @@
         "Alire.URI",
         "Alire.Utils.TTY",
         "Alire.VFS",
-        "Semantic_Versioning",
-        "null"
+        "Semantic_Versioning"
       ],
       "ada/alire/alire-properties-configurations.adb": [
         "AAA.Enum_Tools",
@@ -235,6 +235,7 @@
         "Alire.Interfaces",
         "Alire.Manifest",
         "Alire.Milestones",
+        "Alire.OS_Lib",
         "Alire.Origins.Mirrors",
         "Alire.Platforms.Current",
         "Alire.Properties.Actions",
@@ -246,9 +247,10 @@
         "Alire.TOML_Keys",
         "Alire.User_Pins.Maps",
         "Alire.Utils",
+        "Alire.Utils.TTY",
+        "CLIC.TTY",
         "Semantic_Versioning",
-        "TOML",
-        "record"
+        "TOML"
       ],
       "ada/alire/alire-roots-editable.adb": [
         "Ada.Directories",
@@ -295,18 +297,22 @@
         "Unreferenced"
       ],
       "ada/alire/alire-roots.ads": [
+        "AAA.Caches.Files",
         "AAA.Strings",
+        "Ada.Finalization",
         "Alire.Builds",
+        "Alire.Builds.Hashes",
         "Alire.Containers",
         "Alire.Crate_Configuration",
         "Alire.Dependencies.States",
         "Alire.Directories",
+        "Alire.Environment",
+        "Alire.Lockfiles",
         "Alire.Paths",
         "Alire.Properties",
         "Alire.Releases.Containers",
         "Alire.Solutions",
-        "Alire.Solver",
-        "Type_Invariant"
+        "Alire.Solver"
       ],
       "ada/alire/alire-solutions-diffs.adb": [
         "AAA.Strings",
@@ -340,6 +346,8 @@
         "Alire.Optional",
         "Alire.Properties",
         "Alire.Releases.Containers",
+        "Alire.Roots",
+        "Alire.Solutions.Diffs",
         "Alire.TOML_Adapters",
         "Semantic_Versioning",
         "TOML"
@@ -453,8 +461,7 @@
         "Alire.Utils.User_Input.Query_Config",
         "Alire.VFS",
         "GNAT.Source_Info",
-        "Unreferenced",
-        "null"
+        "Unreferenced"
       ],
       "ada/alire/alr-commands-init.adb": [
         "AAA.Text_IO",
@@ -566,56 +573,36 @@
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": [],
-      "ada/functional/functional-either.ads": [
-        "function"
-      ],
+      "ada/functional/functional-either.ads": [],
       "ada/functional/functional-option.adb": [],
-      "ada/functional/functional-option.ads": [
-        "function",
-        "procedure"
-      ],
+      "ada/functional/functional-option.ads": [],
       "ada/functional/functional-result.adb": [],
-      "ada/functional/functional-result.ads": [
-        "function",
-        "procedure"
-      ],
+      "ada/functional/functional-result.ads": [],
       "ada/functional/functional-scoped.adb": [],
       "ada/functional/functional-scoped.ads": [
-        "Ada.Finalization",
-        "function",
-        "procedure"
+        "Ada.Finalization"
       ],
       "ada/functional/functional-try-map_to_result.adb": [],
       "ada/functional/functional-try-map_to_result.ads": [
-        "Ada.Exceptions",
-        "function"
+        "Ada.Exceptions"
       ],
       "ada/functional/functional-try-map_to_result_with_param.adb": [
         "Ada.Exceptions"
       ],
       "ada/functional/functional-try-map_to_result_with_param.ads": [
-        "Ada.Exceptions",
-        "function"
+        "Ada.Exceptions"
       ],
       "ada/functional/functional-try-to_option.adb": [],
-      "ada/functional/functional-try-to_option.ads": [
-        "function",
-        "package"
-      ],
+      "ada/functional/functional-try-to_option.ads": [],
       "ada/functional/functional-try-to_result.adb": [],
       "ada/functional/functional-try-to_result.ads": [
-        "Ada.Exceptions",
-        "function",
-        "package"
+        "Ada.Exceptions"
       ],
       "ada/functional/functional-try.adb": [],
       "ada/functional/functional-try.ads": [
         "Ada.Exceptions",
         "Functional.Option",
-        "Functional.Result",
-        "Obsolescent",
-        "function",
-        "package"
+        "Functional.Result"
       ],
       "ada/functional/functional.ads": [],
       "ada/functional/functional_tests_config.ads": [],

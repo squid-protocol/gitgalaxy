@@ -516,6 +516,9 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        # #3641: Ada -- a token names a unit; no file-name lookup, dotted or not.
+        if src_def.get("imports_name_only_declarations"):
+            return self._resolve_unit(target_token, curr_path, file_facts, src_lang)
         # #3554: a language whose module separator is not `.` (perl
         # `HTTP::Headers` -> HTTP/Headers.pm) spells the path with it.
         separator = src_def.get("import_path_separator")
@@ -1325,6 +1328,37 @@ class NetworkRiskSensor:
             hits = [c for c in hits if not _is_test_path(c)]
         return hits
 
+    def _resolve_unit(
+        self,
+        target_token: str,
+        curr_path: str,
+        file_facts: dict[str, tuple[str, bool]] | None,
+        src_lang: str | None,
+    ) -> str | None:
+        """#3641: the one file declaring the compilation unit `target_token`, or None.
+
+        A spec (`.ads`) stands for its unit over the body. Several remaining declarers are picked
+        by the path only: the importer's own directory, else its parallel tree (contract C8).
+        No nearest-tree guess: alternative sources for one unit are chosen by a build file (#261).
+        """
+        key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
+        hits = [
+            c
+            for c in dict.fromkeys(self._declared_in.get(key, ()))
+            if not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang
+        ]
+        if not _is_test_path(curr_path):
+            hits = [c for c in hits if not _is_test_path(c)] or hits
+        hits = [c for c in hits if not c.lower().endswith(".adb")] or hits
+        hits = self._collapse_same_file([c for c in hits if c != curr_path])
+        if len(hits) <= 1:
+            return hits[0] if hits else None
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        beside = [c for c in hits if posixpath.dirname(c.replace("\\", "/")) == here]
+        if beside:
+            return beside[0] if len(beside) == 1 else None
+        return self._build_variant(hits, curr_path, named=False)
+
     def _resolve_declaration(
         self,
         target_token: str,
@@ -1471,7 +1505,7 @@ class NetworkRiskSensor:
             return candidates
 
     @staticmethod
-    def _build_variant(candidates: list[str], curr_path: str) -> str | None:
+    def _build_variant(candidates: list[str], curr_path: str, named: bool = True) -> str | None:
         """#3665 (import contract C8): the candidate in the importer's own build variant, or None.
 
         Only for parallel source trees: every candidate has the same depth and
@@ -1481,7 +1515,7 @@ class NetworkRiskSensor:
         segment of the importer's own directory is the copy its build compiles.
         Anything else (different depths, several differing segments, the
         importer in none or several variants) is not this shape and stays
-        ambiguous.
+        ambiguous. `named=False` (Ada units, #3641) accepts any directory name there.
         """
         split = [c.replace("\\", "/").split("/") for c in candidates]
         if len({len(parts) for parts in split}) != 1:
@@ -1490,7 +1524,7 @@ class NetworkRiskSensor:
         if len(differing) != 1:
             return None
         at = differing[0]
-        if not all(_BUILD_VARIANT_DIR.fullmatch(parts[at]) for parts in split):
+        if named and not all(_BUILD_VARIANT_DIR.fullmatch(parts[at]) for parts in split):
             return None
         importer_dirs = set(curr_path.replace("\\", "/").split("/")[:-1])
         hits = [c for c, parts in zip(candidates, split, strict=True) if parts[at] in importer_dirs]

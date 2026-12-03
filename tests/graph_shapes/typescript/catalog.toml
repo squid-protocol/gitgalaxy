@@ -603,3 +603,136 @@ expect = []
 [case.files]
 "app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  let h: { run?(): void };\n  return x;\n}\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+# ---------------------------------------- frequent shapes from the miner report
+
+[[case]]
+id = "CALL-TS-032"
+kind = "call"
+title = "call passing a variable"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x: any) {\n  return run(x);\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-033"
+kind = "call"
+title = "namespace .function() inside a callback"
+shape = "call:attribute+in-callback"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x: any) {\n  return x.map(() => h.run());\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-034"
+kind = "call"
+title = "method on a call result inside a callback"
+shape = "call:chained+in-callback"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:make", "app.ts:main -> helpers.ts:go", "helpers.ts:make -> helpers.ts:Parser"]
+[case.files]
+"app.ts" = "import { make } from './helpers';\nexport function main(x: any) {\n  return x.map(() => make().go());\n}\n"
+"helpers.ts" = "export class Parser {\n  go(a?: any) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-TS-035"
+kind = "call"
+title = "namespace .function(value)"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x: any) {\n  return h.run(x);\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-036"
+kind = "call"
+title = "call passing a variable inside a callback"
+shape = "call:name+in-callback+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x: any, y: any) {\n  return x.map(() => run(y));\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-037"
+kind = "call"
+title = "bare call inside a callback"
+shape = "call:name+in-callback"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x: any) {\n  return x.map(() => run());\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-038"
+kind = "call"
+title = "namespace .function(value) inside a callback"
+shape = "call:attribute+in-callback+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x: any) {\n  return x.map((v: any) => h.run(v));\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-039"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x: any) {\n  return run(\n    1,\n    2,\n  );\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-040"
+kind = "call"
+title = "multi-line namespace .function() inside a callback"
+shape = "call:attribute+in-callback+multiline"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x: any) {\n  return x.map(() => h.run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-041"
+kind = "call"
+title = "namespace .function() over several lines"
+shape = "call:attribute+multiline"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x: any) {\n  return h.run(\n    1,\n    2,\n  );\n}\n"
+"helpers.ts" = "export function run(a?: any, b?: any) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-042"
+kind = "call"
+title = "this.method(value)"
+shape = "call:this+name-argument"
+status = "supported"
+expect = ["app.ts:main -> app.ts:run"]
+[case.files]
+"app.ts" = "export class App {\n  run(a: any) {\n    return a;\n  }\n  main(x: any) {\n    return this.run(x);\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-043"
+kind = "call"
+title = "multi-line method on a call result inside a callback"
+shape = "call:chained+in-callback+multiline"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:make", "app.ts:main -> helpers.ts:go", "helpers.ts:make -> helpers.ts:Parser"]
+[case.files]
+"app.ts" = "import { make } from './helpers';\nexport function main(x: any) {\n  return x.map(() => make().go(\n    1,\n  ));\n}\n"
+"helpers.ts" = "export class Parser {\n  go(a?: any) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"

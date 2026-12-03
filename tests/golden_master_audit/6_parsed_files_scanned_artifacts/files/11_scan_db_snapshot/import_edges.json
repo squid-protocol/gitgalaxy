@@ -3405,6 +3405,7 @@
         "import:embedded_python/meow_turtle/logging.py"
       ],
       "python/fastapi/fastapi/param_functions.py": [
+        "fcall:python/fastapi/fastapi/params.py",
         "import:python/fastapi/fastapi/__init__.py",
         "import:python/fastapi/fastapi/datastructures.py"
       ],

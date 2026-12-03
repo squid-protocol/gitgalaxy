@@ -3609,7 +3609,7 @@
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
       "python/fastapi/fastapi/logger.py": 3.668,
-      "python/fastapi/fastapi/param_functions.py": 8.458,
+      "python/fastapi/fastapi/param_functions.py": 8.451,
       "python/fastapi/fastapi/params.py": 8.405,
       "python/fastapi/fastapi/requests.py": 6.561,
       "python/fastapi/fastapi/responses.py": 7.653,

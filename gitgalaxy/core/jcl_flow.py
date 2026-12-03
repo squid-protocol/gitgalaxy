@@ -18,14 +18,24 @@
 # `CALLSTEP.PROCSTEP` while that call is not expanded.
 # ASSUMED: TYPRUN=SCAN on the JOB statement is not read. IBM: SCAN checks the syntax and runs nothing; the answer here is
 # the flow of the job submitted without it.
+# Refused for the whole job before any step runs (`flow_refusal`, shared with the forged batch job, #10025):
+# - IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF construct: "a maximum of 15 levels").
+#   ASSUMED: a procedure's own constructs count with those around its call; IBM does not say.
+# - a COND test or IF relation naming a stepname that is not unique (JCL Reference, EXEC name field and COND stepname:
+#   "results might be unpredictable").
+# A repeated stepname nothing names is accepted: each occurrence keeps its own outcome for COND and IF
+# (`FlowResult.occurrences`, keyed `NAME#<position>`; `given` takes that key or the shared name).
 # Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
-# resolves it, this run starts at the first step); duplicate stepnames; IF nesting past IBM's 15; a cancel or time-expiry
-# abend code, taken as an ordinary abend (IBM: the remaining steps do not run). No job completion code is computed.
+# resolves it, this run starts at the first step); a cancel or time-expiry abend code, taken as an ordinary abend (IBM:
+# the remaining steps do not run). No job completion code is computed.
 # A procedure's step is a step named `CALLSTEP.PROCSTEP` (`jcl_proc.expand_flow_rows` splices them in, #8413): the
 # IF `CALLSTEP.PROCSTEP.RC` and the COND `(4,LT,CALLSTEP.PROCSTEP)` read it like any step name.
 from __future__ import annotations
 
+import contextlib
 import re
+from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -69,6 +79,8 @@ class StepResult:
 @dataclass
 class FlowResult:
     steps: dict[str, StepResult] = field(default_factory=dict)
+    # each row of a repeated (or several-times unnamed) stepname, `NAME#<position>`; `steps` keeps one entry per name
+    occurrences: dict[str, StepResult] = field(default_factory=dict)
 
     @property
     def actions(self) -> dict[str, str]:
@@ -76,7 +88,7 @@ class FlowResult:
 
     @property
     def highest_rc(self) -> int | None:
-        rcs = [s.rc for s in self.steps.values() if s.rc is not None]
+        rcs = [s.rc for s in (*self.steps.values(), *self.occurrences.values()) if s.rc is not None]
         return max(rcs) if rcs else None
 
 
@@ -286,6 +298,68 @@ def _names_abend(expr: str) -> bool:
     return bool(re.search(r"(?<![A-Za-z0-9@#$])(?:[A-Za-z0-9@#$]+\.)?ABEND(?:CC)?(?![A-Za-z0-9@#$])", expr.upper()))
 
 
+MAX_IF_NESTING = 15
+_STEP_KEYS = ("RC", "ABEND", "ABENDCC", "RUN")
+
+
+def _referenced_steps(cond: str | None, exprs: list[str]) -> list[str]:
+    """The stepnames a step's COND tests and IF relations name. Text the evaluator cannot read is left to its refusal."""
+    refs: list[str] = []
+    with contextlib.suppress(JclFlowRefused):
+        refs += [step for _code, _op, step in parse_cond(cond)[0] if step]
+    for expr in exprs:
+        try:
+            toks = _tokens(expr.replace(" AND ", " & "))
+        except JclFlowRefused:
+            continue
+        for tok in toks:
+            step, _, key = tok.rpartition(".")
+            if step and key.upper() in _STEP_KEYS:
+                refs.append(step)
+    return refs
+
+
+def flow_refusal(steps: Iterable[tuple[str | None, str | None, list[str], int]]) -> str | None:
+    """Why a whole job's step flow is refused, or None. `steps`: per step of the job (name or `CALLSTEP.PROCSTEP`,
+    COND text, IF expressions around it, IF nesting depth)."""
+    steps = list(steps)
+    deepest = max((depth for *_rest, depth in steps), default=0)
+    if deepest > MAX_IF_NESTING:
+        return (
+            f"IF/THEN/ELSE/ENDIF nested {deepest} levels deep: the JCL Reference allows a maximum of "
+            f"{MAX_IF_NESTING} levels"
+        )
+    counts = Counter(name for name, *_rest in steps if name)
+    calls = {name.partition(".")[0] for name in counts if "." in name}
+    ambiguous = {name for name, n in counts.items() if n > 1} | (calls & set(counts))
+    for _name, cond, exprs, _depth in steps:
+        for ref in _referenced_steps(cond, exprs):
+            if ref in ambiguous or ref.partition(".")[0] in ambiguous:
+                return (
+                    f"COND or IF names {ref}, which is not a unique stepname: the JCL Reference (EXEC name field) "
+                    "says results might be unpredictable"
+                )
+    return None
+
+
+def _row_flow(row: dict[str, Any]) -> tuple[str | None, str | None, list[str], int]:
+    chain = row.get("if_chain") or []
+    exprs = [expr for _line, expr, _in_else in chain] or ([row["if_cond"]] if row.get("if_cond") else [])
+    return row["step_name"], row.get("cond"), exprs, len(chain)
+
+
+def _row_keys(rows: list[dict[str, Any]]) -> list[str]:
+    """One state key per row: the stepname, or `NAME#<position>` where the name alone would overwrite another row."""
+    job_names = Counter(r["step_name"] for r in rows if not r.get("in_proc"))
+    all_names = Counter(r["step_name"] for r in rows)
+    keys = []
+    for position, row in enumerate(rows, 1):
+        name = row["step_name"]
+        count = all_names[name] if row.get("in_proc") else job_names[name]
+        keys.append(name if count == 1 else f"{name or ''}#{position}")
+    return keys
+
+
 class JclFlow:
     """The STEP rows of each job in a `jcl_job_flow` result, ready to run against per-step outcomes."""
 
@@ -301,25 +375,38 @@ class JclFlow:
 
     def run(self, job: str, given: dict[str, dict[str, Any]]) -> FlowResult:
         """`given`: per step that starts, {"rc": n} or {"abend": "S0C7"}. A step the flow starts that has no entry
-        raises: the caller owes an outcome for every step that runs."""
+        raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`)."""
+        rows = self.jobs[job]
+        why = flow_refusal(_row_flow(r) for r in rows if not r.get("in_proc"))
+        if why:
+            raise JclFlowRefused(why)
         state = _Run()
-        state.names = {r["step_name"] for r in self.jobs[job] if r["step_name"]}
-        state.calls = {r["step_name"] for r in self.jobs[job] if r.get("proc") and r["step_name"]}
-        for row in self.jobs[job]:
+        state.names = {r["step_name"] for r in rows if r["step_name"]}
+        state.calls = {r["step_name"] for r in rows if r.get("proc") and r["step_name"]}
+        result = FlowResult()
+        used: set[str] = set()
+        for row, key in zip(rows, _row_keys(rows), strict=True):
             name = row["step_name"]
             if self._starts(row, state):
-                if name not in given:
-                    raise KeyError(f"step {name} starts but no outcome was given")
-                g = given[name]
-                rc, abend = (g.get(k) for k in _OUTCOME_KEYS)
+                source = key if key in given else name
+                if source not in given:
+                    raise KeyError(f"step {key} starts but no outcome was given")
+                used.add(source)
+                rc, abend = (given[source].get(k) for k in _OUTCOME_KEYS)
                 res = StepResult(name, "run", rc=rc, abend=abend)
             else:
                 res = StepResult(name, "bypass")
-            state.out[name] = res
-        unused = set(given) - {n for n, s in state.out.items() if s.action == "run"}
+            state.out[key] = res
+            if key != name:
+                result.occurrences[key] = res
+            # one entry per name: a later bypass never hides a run, nor a later run an abend
+            seen = result.steps.get(name)
+            if seen is None or seen.action == "bypass" or (res.action == "run" and not seen.abend):
+                result.steps[name] = res
+        unused = set(given) - used
         if unused:
             raise KeyError(f"outcome given for steps that do not start: {sorted(unused)}")
-        return FlowResult(dict(state.out))
+        return result
 
     @staticmethod
     def _starts(row: dict[str, Any], state: _Run) -> bool:

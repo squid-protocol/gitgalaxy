@@ -78,8 +78,6 @@
     {"construct": "COND on a step inside an IF THEN / ELSE clause", "today": "evaluated, by jcl_flow and by the forged job: the IF first, then the step's COND", "why_no_answer": "nothing found in IBM's pages"},
     {"construct": "the job's final completion code", "today": "not computed, never compared", "why_no_answer": "not in the pages read; a JES matter"},
     {"construct": "RESTART=, RD=, SYSCHK, checkpoint", "today": "jcl_flow runs from the first step. jcl_restart resolves a resubmitted JOB RESTART= (and refuses by name what it cannot place); automatic restart and checkpoint program state are not modelled; the forged job does not read RESTART=.", "why_no_answer": "this fixture has no restart scenario; tests/equivalence/jcl/restart holds them"},
-    {"construct": "duplicate stepnames in one job", "today": "accepted: both steps are decided, and the result keeps one entry under the shared name", "why_no_answer": "IBM: results might be unpredictable"},
-    {"construct": "IF nested deeper than 15 levels", "today": "accepted by jcl_flow", "why_no_answer": "over IBM's maximum"},
     {"construct": "operator or TSO cancel (122, 222), job time expiry, an abend while scheduling (JCL error, allocation)", "today": "a given S122 / S222 is treated as an ordinary abend, so EVEN, ONLY and an IF naming ABEND still start steps", "why_no_answer": "IBM: the remaining steps do not run whatever COND, EVEN, ONLY or IF say; no scenario states a step answer"}
   ]
 }

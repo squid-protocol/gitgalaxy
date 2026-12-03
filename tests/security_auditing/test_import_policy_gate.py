@@ -1,5 +1,8 @@
 import json
 import multiprocessing
+import os
+import re
+import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -9,6 +12,7 @@ import yaml
 
 import gitgalaxy.tools.supply_chain_security.import_policy_gate as gate_module
 from gitgalaxy.metrics.signal_processor import SignalProcessor
+from gitgalaxy.security.manifest_parser import ManifestParser
 from gitgalaxy.standards.config_resolver import ResolvedConfig, resolve_config
 
 
@@ -748,8 +752,6 @@ def test_yaml_config_flag_actually_changes_standalone_import_gate_behavior(tmp_p
 # #8432: manifest flags, package.json hooks, anchored test-path skip
 # ==============================================================================
 def test_manifest_flags_are_threats_with_near_misses(tmp_path):
-    from gitgalaxy.security.manifest_parser import ManifestParser
-
     bad = tmp_path / "bad"
     ok = tmp_path / "ok"
     bad.mkdir()
@@ -913,3 +915,105 @@ def test_audit_risk_exposure_round_trips_to_the_import_gate():
     assert node["risk_vector"][idx] == 70.0
     unscanned = {"4. Vulnerability & Risk Exposures": {labels[idx]: "[UNSCANNED - NO DATA]"}}
     assert gate_module._audit_file_to_node("a.md", unscanned, labels)["risk_vector"][idx] == 0.0
+
+
+# ==============================================================================
+# Alias resolution and manifest collection in a real scan (#8427)
+# ==============================================================================
+# One directory per manifest name the gate reads, each holding one thing it must flag.
+_PIP_HTTP = "[global]\nindex-url = http://pip.example.test/simple\n"
+_FLAGGED_MANIFESTS = {
+    "package.json": json.dumps({"dependencies": {"a": "file:./local"}}),
+    "package-lock.json": json.dumps({"packages": {"node_modules/a": {"resolved": "http://l.example.test/a.tgz"}}}),
+    "requirements.txt": "git+https://r.example.test/x.git\n",
+    "pip.conf": _PIP_HTTP,
+    "pip.ini": _PIP_HTTP,
+    ".pypirc": "[corp]\nrepository = http://pypi.example.test/\n",
+    "pyproject.toml": '[project]\nname = "x"\ndependencies = ["m @ git+https://p.example.test/m.git"]\n',
+    "yarn.lock": 'a@^1:\n  version "1.0.0"\n  resolved "http://y.example.test/a.tgz"\n',
+    "build.gradle": "repositories { maven { url 'http://g.example.test/m2' } }\n",
+    "build.gradle.kts": 'repositories { maven { url = "http://k.example.test/m2" } }\n',
+}
+
+
+def _plant_manifest_repo(repo):
+    files = {f"m{i}/{name}": body for i, (name, body) in enumerate(sorted(_FLAGGED_MANIFESTS.items()))}
+    # Near misses: a manifest inside an ignored directory is a dependency's own, not this repo's.
+    files["node_modules/dep/pip.conf"] = _PIP_HTTP
+    files["vendor/dep/requirements.txt"] = "git+https://v.example.test/x.git\n"
+    # The alias: a lockfile beside package.json names the same dependency and must not overwrite it.
+    files["web/package.json"] = json.dumps({"dependencies": {"innocent": "npm:evil-pkg@1.0"}})
+    files["web/package-lock.json"] = json.dumps(
+        {"packages": {"node_modules/innocent": {"resolved": "http://l.example.test/e.tgz"}}}
+    )
+    files["web/src/app.js"] = "import x from 'innocent';\nexport function run() {\n  return x();\n}\n"
+    for rel, body in files.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body)
+    (repo.parent / "cfg.yaml").write_text(yaml.dump({"galaxyscope": {"BLACKLISTED_IMPORTS": ["evil-pkg"]}}))
+
+
+@pytest.mark.parametrize("census", ["git", "walk"])
+def test_real_scan_resolves_aliases_and_reads_every_manifest(census, tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _plant_manifest_repo(repo)
+    env = dict(os.environ, GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER", GITGALAXY_DISABLE_GIT_HISTORY="1")
+    env["PYTHONPATH"] = str(Path(gate_module.__file__).parents[3])
+    env["PYTHONIOENCODING"] = "utf-8"
+    if census == "git":
+        for cmd in (["git", "init", "-q"], ["git", "add", "-A", "-f"]):
+            subprocess.run(cmd, cwd=repo, check=True, capture_output=True)
+    run = subprocess.run(
+        [sys.executable, "-m", "gitgalaxy.galaxyscope", str(repo), "--config", str(tmp_path / "cfg.yaml")]
+        + ["--output", str(tmp_path / "out" / "r.json")],
+        capture_output=True,
+        encoding="utf-8",
+        env=env,
+        timeout=120,
+    )
+    log = run.stdout + run.stderr
+    assert run.returncode == 0, log[-3000:]
+    flagged = set(re.findall(r"\[MANIFEST \w+\] .*\(manifest dir: (.+?)\)", log))
+    assert flagged == {f"m{i}" for i in range(len(_FLAGGED_MANIFESTS))} | {"web"}
+    assert "Spoofed alias blocked: 'innocent' -> 'evil-pkg' in: web/src/app.js" in log
+
+
+def _judge(path, imports, alias_map, **cfg):
+    node = {"path": path, "raw_imports": imports, "risk_vector": _risk_vector()}
+    return gate_module.run_import_gate_audit([node], alias_map=alias_map, config=_make_config(**cfg))
+
+
+def test_alias_resolution_never_loosens_the_import_verdict():
+    # A direct-reference or lockfile URL is not a rename: the imported name is still the one banned.
+    for value in ("git+https://x.test/a.git", "file:../a", "https://x.test/a.tgz", "packages/a"):
+        assert _judge("a.js", ["bad"], {".": {"bad": value}}, BLACKLISTED_IMPORTS=["bad"])["imports_blacklisted"] == 1
+    # A banned name stays banned when it is aliased to something else.
+    assert _judge("a.js", ["bad"], {".": {"bad": "fine"}}, BLACKLISTED_IMPORTS=["bad"])["imports_blacklisted"] == 1
+    # An approved alias name does not approve the package behind it.
+    hidden = _judge("a.js", ["ok"], {".": {"ok": "other"}}, APPROVED_IMPORTS=["ok"], STRICT_IMPORT_MODE=True)
+    assert (hidden["imports_whitelisted"], hidden["threats_found"]) == (0, 1)
+    assert _judge("a.js", ["ok"], {".": {"ok": "real"}}, APPROVED_IMPORTS=["real"])["imports_whitelisted"] == 1
+    # A nearer manifest that does not mention the name does not hide the ancestor's alias.
+    nested = {".": {"x": "bad"}, "pkg": {"y": "y"}}
+    assert _judge("pkg/a.js", ["x"], nested, BLACKLISTED_IMPORTS=["bad"])["imports_blacklisted"] == 1
+
+
+def test_manifests_in_one_directory_keep_each_others_findings(tmp_path):
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"a": "npm:real@1"}}))
+    (tmp_path / "package-lock.json").write_text(
+        json.dumps({"packages": {"node_modules/a": {"resolved": "http://l.example.test/a.tgz"}}})
+    )
+    pairs = [(name, str(tmp_path / name)) for name in ("package.json", "package-lock.json")]
+    amap = gate_module.build_scan_alias_map(pairs, ManifestParser())
+    assert gate_module._alias_targets(amap, "src/i.js", "a") == ["real"]
+    assert gate_module.manifest_flag_findings(amap) == [(".", "direct_reference", "http://l.example.test/a.tgz")]
+
+
+def test_manifest_flag_allowlist_with_repo_relative_directories():
+    node = [{"path": "x.py", "raw_imports": [], "risk_vector": _risk_vector()}]
+    amap = {".": {"a": "file:./a"}, "tests/fixtures": {"b": "file:./b"}}
+    for entries, threats in (([], 2), (["."], 2), (["tests/"], 1)):
+        result = gate_module.run_import_gate_audit(node, alias_map=amap, config=_make_config(ALLOWLIST_PATHS=entries))
+        assert result["threats_found"] == threats, entries

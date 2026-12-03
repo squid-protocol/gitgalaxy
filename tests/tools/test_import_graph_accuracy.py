@@ -308,6 +308,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
             "src/Wrapped.cs": "#if NET\n#region r\nnamespace Acme.Wrapped\n{\n    public interface IThing { }\n}\n#endregion\n#endif\n",
             "src/Partial1.cs": "namespace Acme.Util { public partial class Split { } }\n",
             "src/Partial2.cs": "namespace Acme.Util { public partial class Split { } }\n",
+            "src/SharedPartial.cs": "#if RUNNER\nnamespace Acme.Runner;\n#else\nnamespace Acme.Core;\n#endif\npublic partial class Msg { }\n",
+            "src/SplitHeader.cs": "namespace Acme.Tests\n{\n    public class XAssert { }\n    public class Base\n    {\n#if A\n        protected Base()\n#else\n        protected void Setup()\n#endif\n        { }\n    }\n}\n",
         },
     )
     src = (
@@ -318,6 +320,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
         b"using Pair = Acme.Scoped.Pair;\n"
         b"using Ns = Acme.Wrapped;\n"  # an alias of a namespace is a namespace
         b"global using static Acme.Util.Split;\n"
+        b"using M = Acme.Runner.Msg;\n"
+        b"using Assert = Acme.Tests.XAssert;\n"
         b"using static Missing.Thing;\n"
         b"namespace Acme.Util { using Scoped; using static Helper; class C { void M() { using (var x = new D()) { } } } }\n"
     )
@@ -329,6 +333,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
         {"src/Scoped.cs"},
         set(),
         {"src/Partial1.cs", "src/Partial2.cs"},  # a partial type is several files
+        {"src/SharedPartial.cs"},
+        {"src/SplitHeader.cs"},
         set(),
         set(),  # relative `using Scoped;` under Acme.Util is no namespace of the repo
         {"src/Misc/Odd.cs"},  # `using static Helper;` under the enclosing Acme.Util

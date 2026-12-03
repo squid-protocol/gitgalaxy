@@ -1,6 +1,7 @@
 """The graph shape catalog (#3641 step 4): the per-PR grid gate, the runner's format and status rules, the miner."""
 
 import functools
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,18 +16,28 @@ CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
 GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
 
+# Cases per scan. One scan of a whole catalog lands on whichever case runs first and passed the 15 s per-test limit.
+BATCH = 20
+
+
 @pytest.fixture(scope="module")
 def edges():
-    """One scan per language, made when the first case of that language asks for it."""
-    return functools.cache(gs.scan_catalog)
+    """One scan per batch of a language's cases, made when the first case of that batch asks for it."""
 
+    @functools.cache
+    def scan(lang, start):
+        return gs.scan_catalog(lang, only=[c["id"] for c in CATALOGS[lang][start : start + BATCH]])
 
-# ------------------------------------------------------------------------------------------------ the gate
+    def of(lang, case):
+        index = CATALOGS[lang].index(case)
+        return scan(lang, index - index % BATCH)[case["id"]]
+
+    return of
 
 
 @pytest.mark.parametrize("lang, case", GRID, ids=[c["id"] for _, c in GRID])
 def test_shape(lang, case, edges):
-    why = gs.verdict(case, edges(lang)[case["id"]])
+    why = gs.verdict(case, edges(lang, case))
     assert why is None, f"{case['id']} ({case['title']}): {why}. See tests/graph_shapes/README.md."
 
 
@@ -222,3 +233,118 @@ def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     assert "call:other" in text and "UNCOVERED" in text
     assert "import:module " not in text
     assert "2 shapes, 1 uncovered; 1 of 2 occurrences" in text
+
+
+# ------------------------------------------------------------------------------------------------ tags.scm
+
+# Bare, member, chained, constructor and multi-line calls, in each language's spelling.
+CALL_FIXTURES = {
+    "python": b"f()\na.b()\na.b().c()\nFoo(1)\nrun(\n    1,\n)\n",
+    "javascript": b"f();\na.b();\na.b().c();\nnew Foo(1);\nrun(\n  1,\n);\ntag`x`;\na.tag`y`;\n",
+    "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
+    "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
+}
+
+
+def _paths(tmp_path, lang, sources):
+    paths = []
+    for number, source in enumerate(sources):
+        path = tmp_path / f"{number}{miner.EXTRACTORS[lang][0][0]}"
+        path.write_bytes(source)
+        paths.append(path)
+    return paths
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_tags_reference_has_a_shape(lang, tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    source = CALL_FIXTURES[lang]
+    references = miner.tags_references(source, lang)
+    assert len(references) >= 5
+    seen, unpaired = miner.tags_check(_paths(tmp_path, lang, [source]), lang)
+    assert unpaired == {}
+    assert sum(seen.values()) == len(references)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_no_catalog_fixture_holds_a_call_the_miner_does_not_see(lang, tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    suffixes = miner.EXTRACTORS[lang][0]
+    sources = [t.encode() for c in CATALOGS[lang] for name, t in c["files"].items() if name.endswith(suffixes)]
+    _, unpaired = miner.tags_check(_paths(tmp_path, lang, sources), lang)
+    assert [key for key in unpaired if key[1] == "UNSEEN"] == []
+
+
+def test_a_call_the_extractor_drops_is_reported_unseen(tmp_path, monkeypatch):
+    pytest.importorskip("tree_sitter_language_pack")
+    suffixes, extract = miner.EXTRACTORS["python"]
+    monkeypatch.setitem(
+        miner.EXTRACTORS, "python", (suffixes, lambda source: [s for s in extract(source) if s.key != "call:name"])
+    )
+    seen, unpaired = miner.tags_check(_paths(tmp_path, "python", [b"f()\na.b()\n"]), "python")
+    assert seen == {"call:attribute": 1}
+    assert unpaired == {("call/identifier", "UNSEEN"): 1}
+    assert "1 have a shape, 1 do not" in miner.tags_report(seen, unpaired)
+
+
+def test_ruby_words_that_are_not_counted_are_named(tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    _, unpaired = miner.tags_check(_paths(tmp_path, "ruby", [b"def f\n  raise ArgumentError\nend\n"]), "ruby")
+    assert list(unpaired) == [("call/identifier", "`raise` is not counted as a call")]
+
+
+# ------------------------------------------------------------------------------------------------ pinned corpora
+
+
+def _git(repo, *args):
+    identity = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false")
+    done = subprocess.run(["git", "-C", str(repo), *identity, *args], check=True, capture_output=True, text=True)
+    return done.stdout.strip()
+
+
+def _repo(path, files):
+    path.mkdir()
+    _git(path, "init", "-q")
+    for name, text in files.items():
+        (path / name).write_text(text, encoding="utf-8")
+    _git(path, "add", *files)
+    _git(path, "commit", "-q", "-m", "one")
+    return _git(path, "rev-parse", "HEAD")
+
+
+def test_a_pinned_corpus_must_be_present_on_its_pin_and_unmodified(tmp_path):
+    repo = tmp_path / "corpus"
+    with pytest.raises(SystemExit, match="no checkout"):
+        miner._pinned("c", repo, "", "0" * 40)
+    first = _repo(repo, {"a.py": "f()\n"})
+    (repo / "untracked.py").write_text("g()\n", encoding="utf-8")
+    corpus = miner._pinned("c", repo, "", first)
+    assert corpus.name == f"c@{first}"
+    assert [p.name for p in miner.tracked_files(corpus, (".py",))] == ["a.py"]
+    (repo / "a.py").write_text("h()\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="modified tracked files"):
+        miner._pinned("c", repo, "", first)
+    _git(repo, "commit", "-q", "-a", "-m", "two")
+    with pytest.raises(SystemExit, match="not at its pin"):
+        miner._pinned("c", repo, "", first)
+
+
+def test_the_written_report_names_pins_and_no_paths(tmp_path, monkeypatch):
+    pytest.importorskip("tree_sitter_language_pack")
+    repo = tmp_path / "corpus"
+    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in miner.EXTRACTORS}
+    head = _repo(repo, {name: CALL_FIXTURES[lang].decode() for lang, name in names.items()})
+    monkeypatch.setattr(miner, "pinned_corpora", lambda lang: [miner._pinned("c", repo, "", head)])
+    target = tmp_path / "report.md"
+    assert miner.main(["--write", str(target)]) == 0
+    text = target.read_text(encoding="utf-8")
+    assert all(f"## {lang}" in text for lang in LANGS)
+    assert f"`c@{head}` (1 files)" in text
+    assert str(tmp_path) not in text and "secret_name" not in text
+
+
+@pytest.mark.parametrize("argv", [[], ["--pinned", "."], ["--write", "r.md", "."]])
+def test_the_miner_takes_a_directory_or_a_pinned_run_not_both(argv):
+    with pytest.raises(SystemExit) as refused:
+        miner.main(argv)
+    assert refused.value.code == 2

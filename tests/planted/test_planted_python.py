@@ -33,10 +33,7 @@ LANGUAGE = "python"
 
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
-XFAIL: dict[tuple[str, str], str] = {
-    ("regex_execution", "f8"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
-    ("regex_execution", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9591",
-}
+XFAIL: dict[tuple[str, str], str] = {}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # branch: an if/elif/else arm, a match and its case arms. Not try/except/assert/raise, not boolean operators.

@@ -489,25 +489,24 @@
   },
   "typescript": {
     "families": {
-      "fn:bare-name-call": 21,
-      "fn:engine-attributes-to-another-function": 51,
+      "fn:bare-name-call": 4,
+      "fn:engine-attributes-to-another-function": 41,
       "fn:other-call-shape": 5,
-      "fn:other-call-shape+bang": 3,
       "fn:other-call-shape+generic": 2,
-      "fn:receiver-qualified-call": 64,
+      "fn:receiver-qualified-call": 60,
       "fn:receiver-qualified-call+generic": 1,
       "fp:callback-attribution": 10,
       "fp:nested-named-function": 5,
       "fp:not-a-call-in-ts": 31,
       "fp:outside-ts-function": 5
     },
-    "fn": 147,
+    "fn": 113,
     "fp": 51,
     "matched_functions": 8473,
     "parse_failures": 0,
     "precision_pct": 99.8,
-    "recall_pct": 99.5,
-    "tp": 27383
+    "recall_pct": 99.6,
+    "tp": 27417
   },
   "zig": {
     "families": {

@@ -3567,7 +3567,7 @@
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
       "python/airflow/s3.py": 0,
-      "python/airflow/scheduler_job_runner.py": 0
+      "python/airflow/scheduler_job_runner.py": 4
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
-      "python/fastapi/fastapi/routing.py": 0,
+      "python/fastapi/fastapi/routing.py": 3,
       "python/fastapi/fastapi/sse.py": 0,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 0,
+      "python/twisted/defer.py": 2,
       "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0

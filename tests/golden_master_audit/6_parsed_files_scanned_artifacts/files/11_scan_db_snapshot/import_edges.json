@@ -1358,18 +1358,12 @@
         "import:cobol/Z-SMS-Gateway/MESSAGES.cbl"
       ]
     },
-    "csharp/powershell_commands_utility": {
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": [
-        "import:php/magento2/Http.php"
-      ]
-    },
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": [
         "fcall:csharp/roslyn/CSharpSyntaxTree.cs",
         "fcall:csharp/roslyn/DiagnosticAnalyzer.cs",
         "fcall:csharp/roslyn/LanguageParser.cs",
-        "fcall:csharp/roslyn/MethodCompiler.cs",
-        "import:java/springboot/Binder.java"
+        "fcall:csharp/roslyn/MethodCompiler.cs"
       ],
       "csharp/roslyn/CSharpSyntaxTree.cs": [
         "fcall:csharp/roslyn/LanguageParser.cs"
@@ -1384,8 +1378,7 @@
       ],
       "csharp/roslyn/Workspace.cs": [
         "fcall:csharp/roslyn/CSharpCompilation.cs",
-        "fcall:csharp/roslyn/CSharpSyntaxTree.cs",
-        "import:haskell/pandoc/Options.hs"
+        "fcall:csharp/roslyn/CSharpSyntaxTree.cs"
       ]
     },
     "csharp/runtime_linq": {

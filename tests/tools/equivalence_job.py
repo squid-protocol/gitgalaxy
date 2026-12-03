@@ -263,6 +263,16 @@ def _digest(data: bytes) -> dict[str, Any]:
     return {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def forged_stop_run(case: dict[str, Any], java: dict[str, bytes]) -> dict[str, Any]:
+    """#8886: the generated job's answer at the step IBM ends (ICE043A), held against IBM and not against the COBOL
+    stand-in, which runs the sort IBM refuses: RETURN-CODE 16, no abend, and none of the step's compared outputs."""
+    rc = java.get("RETURN-CODE", b"").decode()
+    abend = java.get("ABEND", b"").decode() or None
+    written = sorted(dd for dd, spec in case["datasets"].items() if spec.get("compare") and dd in java)
+    return {"ok": rc == "16" and abend is None and not written, "abend": {"ibm": None, "java": abend},
+            "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written}  # fmt: skip
+
+
 def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol_only: bool = False) -> int:
     """Prove the job. `api` is the `equivalence` module (its run_cobol, compare_run, load_case, ... -- passed in so
     the script run as __main__ and this module share one set of globals)."""
@@ -341,12 +351,18 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
                 continue
             runs = ej.run_java_environments(case, corpus, sw / "java", sw / "cobol", [ej.environment("default")],
                                             port=port)  # fmt: skip
-            run = api.compare_run(case, corpus, cobol, runs["default"])
+            held_to_ibm = i == stop and "forged_job" in step
+            if held_to_ibm:
+                run = forged_stop_run(case, runs["default"])
+            else:
+                run = api.compare_run(case, corpus, cobol, runs["default"])
             ported = java_generations(step, gdg_created, runs["default"])
             java_out = java_outputs(step, case, cobol, runs["default"], run["outputs"])
             report["steps"].append({"case": name, "program": case["program"], "fed": fed, "ok": run["ok"],
                                     "return_code": run["return_code"], "abend": run["abend"],
                                     "outputs": run["outputs"],
+                                    **({"held_against": "IBM ICE043A, not the COBOL stand-in",
+                                        "written": run["written"]} if held_to_ibm else {}),
                                     **({"gdg_created": gdg_created} if gdg_created else {}),
                                     **({"java_gdg": ported} if ported else {}),
                                     **({"java_out": java_out} if java_out else {}),
@@ -378,6 +394,10 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             print(f"{job['name']} step {s['case']}: IDCAMS model only, rc {s.get('rc')} (Java not compared)")
             continue
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
+        if s.get("held_against"):
+            print(f"{job['name']} step {s['case']}: {'as' if s['ok'] else 'NOT as'} IBM ends it -- forged job RC "
+                  f"{s['return_code']['java']}, outputs written {s['written']} ({s['held_against']})")  # fmt: skip
+            continue
         print(f"{job['name']} step {s['case']}: {'equal' if s['ok'] else 'DIFFERS'}"
               + (f" ({outs})" if outs else "") + (f" -- {s['stopped']}" if s.get("stopped") else ""))  # fmt: skip
     if report.get("ibm_stop"):

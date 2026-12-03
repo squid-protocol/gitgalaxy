@@ -1,10 +1,13 @@
 {
   "ada": {
     "families": {
-      "fn:bare-name-call": 73,
+      "fn:attribute-prefix-read-as-call": 11,
+      "fn:bare-name-call": 64,
+      "fn:engine-attributes-class-wide-conversion": 2,
+      "fn:engine-attributes-function-of-this-file": 29,
       "fn:engine-attributes-statement-call": 16,
-      "fn:engine-attributes-to-another-function": 75,
-      "fn:other-call-shape": 113,
+      "fn:engine-attributes-to-another-function": 44,
+      "fn:other-call-shape": 111,
       "fp:class-wide-conversion": 3,
       "fp:nested-named-function": 33,
       "fp:not-a-call-in-ts": 147,
@@ -351,9 +354,13 @@
       "fn:fragment-read-as-command": 1,
       "fn:keyword-read-as-call": 10,
       "fn:no-callee-field": 55,
+      "fp:braced-variable-name": 18,
+      "fp:comment-word": 10,
+      "fp:module-qualifier": 4,
       "fp:nested-named-function": 1,
+      "fp:new-object-constructor": 6,
       "fp:not-a-call-in-ts": 19,
-      "fp:outside-ts-function": 40,
+      "fp:outside-ts-function": 2,
       "fp:ts-parse-error": 11
     },
     "fn": 96,

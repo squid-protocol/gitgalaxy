@@ -985,6 +985,12 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
     if lang == "ada" and elsewhere and any(n.type == "procedure_call_statement" for n in calls):
         # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
         return "fn:engine-attributes-statement-call"
+    if lang == "ada" and label.startswith("fn:") and calls:
+        ada = _ada_split(elsewhere, callee, calls)
+        if ada:
+            return ada
+    if lang == "powershell" and label == "fp:outside-ts-function":
+        return _powershell_non_call(callee, fn) or label
     if lang == "ada" and callee == "Class" and label.startswith("fp:not-a-call-in-ts:attribute_designator<"):
         return "fp:class-wide-conversion"  # `T'Class (X)` converts to a class-wide type; `Class` is no function
     if lang == "objective-c" and label.startswith("fp:not-a-call-in-ts:ERROR<") and callee in _OBJC_PLATFORMS:
@@ -1018,6 +1024,55 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
     if lang == "powershell" and elsewhere and calls and all(_in_attribute(n) for n in calls):
         return "fn:engine-attributes-inside-attribute"
     return label
+
+
+def _ada_split(elsewhere: bool, callee: str, calls: list[Any]) -> str | None:
+    """The Ada call shapes the source settles by itself. `X (I)` of a name this file does not declare as a
+    function may be indexing, so it stays in the mixed label."""
+    root = calls[0]
+    while root.parent is not None:
+        root = root.parent
+    source = root.text
+    word = re.escape(callee.encode())
+    ticks = [
+        re.match(rb"(?:[\w.]*\.)?%s\s*'\s*([A-Za-z_]+)" % word, source[n.start_byte - root.start_byte :]) for n in calls
+    ]
+    if all(ticks):
+        if all(t.group(1).lower() == b"class" for t in ticks):  # `T'Class (X)` converts to a class-wide type
+            return "fn:engine-attributes-class-wide-conversion" if elsewhere else None
+        if all(t.group(1).lower() != b"class" for t in ticks):  # `Natural'Image (N)` applies `Image`
+            return "fn:attribute-prefix-read-as-call"
+    if not elsewhere:
+        return None
+    code = re.sub(rb"(?m)--.*$", b"", source)
+    declared = rb"(?im)^\s*(?:(?:not\s+)?overriding\s+)?function\s+%s\b" % word
+    shadowed = rb"(?im)(?:^|[(;])\s*(?:\w+\s*,\s*)*%s\s*(?:,\s*\w+\s*)*:(?!=)|\bfor\s+%s\s+(?:of|in)\b" % (word, word)
+    if re.search(declared, code) and not re.search(shadowed, code):
+        return "fn:engine-attributes-function-of-this-file"
+    return None
+
+
+def _powershell_non_call(callee: str, fn: Any) -> str | None:
+    """Why GitGalaxy has a call tree-sitter has no node for: what the function's own source says the name is."""
+    text = bytearray(fn.text)
+    for n in _walk(fn):
+        if n.type == "comment":
+            start, end = n.start_byte - fn.start_byte, n.end_byte - fn.start_byte
+            text[start:end] = re.sub(rb"[^\n]", b" ", bytes(text[start:end]))
+    code = text.decode("utf-8", "replace")
+    word = re.escape(callee)
+    if re.search(rf"(?i)\bNew-Object\s+(?:-TypeName\s+)?(?:\w+\.)*{word}\s*\(", code):
+        return "fp:new-object-constructor"
+    if re.search(rf"(?<![\w.\\/-]){word}\\[A-Za-z]+-\w", code):
+        return "fp:module-qualifier"
+    whole = rf"(?<![\w-]){word}(?![\w-])"
+    unbraced = re.sub(r"\$\{[^}\n]*\}", " ", code)
+    command = rf"(?m)(?:^|[|;(&={{])[ \t]*{word}(?![\w.:\\-])"
+    if re.search(rf"\$\{{{word}[:}}]", code) and not re.search(command, unbraced):
+        return "fp:braced-variable-name"
+    if re.search(whole, fn.text.decode("utf-8", "replace")) and not re.search(whole, code):
+        return "fp:comment-word"
+    return None
 
 
 def _in_parameter_word(node: Any) -> bool:
@@ -1219,6 +1274,7 @@ _OWN_FAMILY_FN = (
     "clause-head-read-as-call",
     "quoted-template-read-as-call",
     "output-template-form",
+    "attribute-prefix-read-as-call",
 )
 
 

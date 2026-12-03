@@ -44,15 +44,15 @@
 <text class="n" x="324" y="121">n=1,903 imports</text>
 <text class="n" x="324" y="133">repos 1 · files 1,027</text>
 </g>
-<g><title>ada callee names: precision 91.2% of 3,080, recall 90.9% of 3,034 (raw 89.5% / 90.9%; 4 shapes without a verdict)</title>
+<g><title>ada callee names: precision 91.2% of 3,080, recall 91.2% of 3,034 (raw 89.5% / 90.9%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="120.5">Precision</text>
 <rect class="track" x="472" y="113" width="110" height="8" rx="2"/>
 <rect x="472" y="113" width="100.3" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="121">91.2%*</text>
+<text class="val" x="587" y="121">91.2%</text>
 <text class="pr" x="426" y="132.5">Recall</text>
 <rect class="track" x="472" y="125" width="110" height="8" rx="2"/>
-<rect x="472" y="125" width="100.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="133">90.9%*</text>
+<rect x="472" y="125" width="100.3" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="133">91.2%*</text>
 <text class="n" x="630" y="121">n=3,034 calls</text>
 <text class="n" x="630" y="133">functions 928</text>
 </g>
@@ -556,7 +556,7 @@
 <text class="n" x="324" y="597">n=1,233 imports</text>
 <text class="n" x="324" y="609">repos 1 · files 635</text>
 </g>
-<g><title>groovy callee names: precision 99.2% of 779, recall 95.4% of 737 (raw 90.1% / 95.3%; 3 shapes without a verdict)</title>
+<g><title>groovy callee names: precision 99.2% of 779, recall 95.4% of 737 (raw 90.1% / 95.3%; 2 shapes without a verdict)</title>
 <text class="pr" x="426" y="596.5">Precision</text>
 <rect class="track" x="472" y="589" width="110" height="8" rx="2"/>
 <rect x="472" y="589" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
@@ -1122,15 +1122,15 @@
 <text class="n" x="324" y="1141">n=84 imports</text>
 <text class="n" x="324" y="1153">repos 1 · files 264</text>
 </g>
-<g><title>powershell callee names: precision 98.1% of 2,722, recall 96.9% of 2,747 (raw 97.4% / 96.5%; 3 shapes without a verdict)</title>
+<g><title>powershell callee names: precision 98.3% of 2,722, recall 96.9% of 2,747 (raw 97.4% / 96.5%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1140.5">Precision</text>
 <rect class="track" x="472" y="1133" width="110" height="8" rx="2"/>
-<rect x="472" y="1133" width="107.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1141">98.1%*</text>
+<rect x="472" y="1133" width="108.1" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1141">98.3%*</text>
 <text class="pr" x="426" y="1152.5">Recall</text>
 <rect class="track" x="472" y="1145" width="110" height="8" rx="2"/>
 <rect x="472" y="1145" width="106.6" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1153">96.9%*</text>
+<text class="val" x="587" y="1153">96.9%</text>
 <text class="n" x="630" y="1141">n=2,747 calls</text>
 <text class="n" x="630" y="1153">functions 492</text>
 </g>

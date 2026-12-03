@@ -146,6 +146,13 @@ GATES = (
         f"{HERE}::test_ast_accuracy_audit_fails_on_a_regression_drift_or_missing_baseline",
         open_gap="the corpus measurement is stubbed: a broken scan or ast reader is not exercised",
     ),
+    Gate(
+        "redos-recheck",
+        "small-audits.yml",
+        "a changed regex pattern with a worse static ReDoS verdict (exponential, or polynomial of degree 3 or more)",
+        "tests/tools/test_redos_recheck.py::test_a_planted_catastrophic_pattern_turns_the_run_red",
+        open_gap="the analyser is faked: only the canary exercises the installed recheck in CI; degree 2 never fails",
+    ),
     Gate("golden-master-guard", "small-audits.yml", "flags golden fixture changes", notice=True),
     # Scanners
     Gate(

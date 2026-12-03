@@ -303,6 +303,10 @@ CALLS_OUT_C_STYLE_GENERIC = re.compile(
     r"\s*\("
 )
 
+# #3641 (CALL-JS-017): JavaScript is CALLS_OUT_C_STYLE plus the optional call `run?.()`. No `\s*` after `?.`: the
+# final one reads it, two in a row are quadratic.
+CALLS_OUT_JAVASCRIPT = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)(?:\s*\?\.)?\s*\(")
+
 # #4124 (contract C3): the generic-aware pattern for the JVM languages (java, kotlin, groovy).
 # It adds the C1 `@Name(` annotation guard and accepts an empty list, the Java diamond
 # `new ArrayList<>(`. Without it, `new HashMap<K, V>()`, `ArrayDeque<T>()` and
@@ -341,20 +345,25 @@ CALLS_OUT_TYPESCRIPT = re.compile(
 # Group 1 is the callee (the optional group 2, a zero-width "a dot comes before" mark, sits inside it), so detector.py
 # reads it like the C-style family.
 _KOTLIN_STDLIB_LAMBDA = "run|with|apply|let|also|takeIf|takeUnless|repeat|times|map|filter|forEach"
+# #3641: `f!!(x)` calls `f`; after these keywords `!!(` is a double negation (a property after a dot).
+_KOTLIN_NEGATION_PREFIXES = "else|in|return|throw"
 CALLS_OUT_KOTLIN = re.compile(
-    rf"(?<!@)\b((?P<lambda_ok>(?<=\.)(?!(?:{_KOTLIN_STDLIB_LAMBDA})\b))?[{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_KOTLIN_NEGATION_PREFIXES})!)((?P<lambda_ok>(?<=\.)(?!(?:{_KOTLIN_STDLIB_LAMBDA})\b))?[{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:" + _GENERIC_ARG_CHAR + r"|<" + _GENERIC_ARG_CHAR + r"{0,200}>){0,200}>[ \t]*)?"
-    r"(?:\s*\(|(?(lambda_ok)[ \t]*\{|(?!)))"
+    r"(?:(?:!!)?\s*\(|(?(lambda_ok)[ \t]*\{|(?!)))"
 )
 
 # #6454: Dart's form of the C3 generic pattern. A Dart type argument may be nullable
 # (`ValueNotifier<String?>(null)`, `Completer<T?>()`), so `?` is allowed inside the list; `:` is
 # not (no Dart type-argument list holds one), which keeps a ternary `a<b ? c : d>(e)` out.
 # Everything else is CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION's, bounds included.
+# #3641: the null assertion `f!(x)` calls `f`; the `!` touches the name. A keyword before `!(` is a negation
+# (`return!(x)`), never a callee; after a dot the same word is a member.
 _DART_GENERIC_ARG_CHAR = r"[^<>()\n;{}=|!:\"']"
+_DART_NEGATION_PREFIXES = "await|case|do|else|in|is|return|throw|when|yield"
 CALLS_OUT_DART = re.compile(
-    rf"(?<!@)\b([{ID_START}][{ID_CONTINUE}]*)"
-    r"(?:<(?:" + _DART_GENERIC_ARG_CHAR + r"|<" + _DART_GENERIC_ARG_CHAR + r"{0,200}>\??){0,200}>[ \t]*)?"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_DART_NEGATION_PREFIXES})!)([{ID_START}][{ID_CONTINUE}]*)"
+    r"!?(?:<(?:" + _DART_GENERIC_ARG_CHAR + r"|<" + _DART_GENERIC_ARG_CHAR + r"{0,200}>\??){0,200}>[ \t]*)?"
     r"\s*\("
 )
 
@@ -606,10 +615,14 @@ CALLS_OUT_PYTHON = re.compile(rf"(?<!\bclass )(?<!\bclass\t)\b([{ID_START}][{ID_
 # and trailing-closure calls omit `(` after a receiver dot (`queue.async { ... }`,
 # `mutableState.write { ... }`, `xs.map { ... }`). Only dotted trailing closures are matched so
 # `if cond {`, `else {`, `class C {`, `switch x {`, `do {`, `catch {` are never calls.
+# #3641: `f?(x)` and `f!(x)` call an optional closure; the operator touches both the name and the `(`, so a spaced
+# ternary is not read. Before `?(` / `!(` a keyword is `try?(`, `as!(` or a negation, and `init?(` is a failable
+# initializer's declaration; after a dot the same word is a member.
+_SWIFT_POSTFIX_KEYWORDS = "as|await|case|else|guard|if|in|init|is|return|throw|try|where|while|yield"
 CALLS_OUT_SWIFT = re.compile(
-    rf"(?<!@)\b((?P<closure_ok>(?<=\.))?[{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_SWIFT_POSTFIX_KEYWORDS})[?!]\()((?P<closure_ok>(?<=\.))?[{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:" + _GENERIC_ARG_CHAR + r"|<" + _GENERIC_ARG_CHAR + r"{0,200}>){0,200}>[ \t]*)?"
-    r"(?:\s*\(|(?(closure_ok)[ \t]*\{|(?!)))"
+    r"(?:(?:[?!]|\s*)\(|(?(closure_ok)[ \t]*\{|(?!)))"
 )
 
 # Scala calls: `@Name(` is an annotation (C1); bracket type arguments `f[A, B](...)` sit between
@@ -653,6 +666,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_C_STYLE_GENERIC,
     CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,
     CALLS_OUT_TYPESCRIPT,
+    CALLS_OUT_JAVASCRIPT,
     CALLS_OUT_DART,
     CALLS_OUT_KOTLIN,
     CALLS_OUT_SWIFT,

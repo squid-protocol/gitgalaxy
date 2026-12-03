@@ -13,41 +13,45 @@ description: "> **The Illusion of the SBOM**"
 
 GitGalaxy introduces a new enterprise standard: the **SHBOM (Structural Health Bill of Materials)**. 
 
-The SHBOM is a deterministic, point-in-time mathematical snapshot of a repository's complete architectural reality. It justifies the existence of the GitGalaxy engine by transforming subjective code quality debates into objective, auditable liability metrics.
+The SHBOM is a deterministic, point-in-time snapshot of what the engine measured in a repository: counts, risk scores and a dependency graph, produced by static analysis. The scores are heuristics. They are a place to start a review, not a proof of quality, safety or security.
 
 ---
 
 ## 1. What is the SHBOM?
 
-While a standard SBOM outputs a JSON list of packages and versions, the GitGalaxy SHBOM (exported natively via the `AuditRecorder` and `SQLite RecordKeeper`) captures the physical physics and risk exposures of the entire proprietary ecosystem. 
+While a standard SBOM outputs a JSON list of packages and versions, the GitGalaxy SHBOM (exported via the `AuditRecorder` and the SQLite `RecordKeeper`) records structural measurements and risk scores for the repository's own code.
 
-A generated SHBOM mathematically guarantees the state of:
-* **Structural Liabilities:** The exact density of Technical Debt, Cognitive Load, and State Flux across the monolithic codebase.
-* **Network Topology:** The precise Blast Radius (PageRank) and Choke Points (Betweenness Centrality) of every file. It identifies the "God Nodes" that, if broken, shatter the application.
-* **Threat Surfaces:** The physical exposure of the system to RCE Funnels, unhandled exceptions, and obscured payloads.
-* **Physical Supply Chain Verification:** Rather than just trusting `package.json`, the SHBOM physically audits the installed dependencies on disk, proving they are not spoofed, infected with high-entropy payloads, or hiding malicious execution headers.
+A generated SHBOM records:
+* **Structural Liabilities:** Technical Debt, Cognitive Load and State Flux scores across the codebase.
+* **Network Topology:** Blast Radius (PageRank) and Choke Points (Betweenness Centrality) per file, computed from the import graph the engine resolved.
+* **Threat Surfaces:** Pattern-based security signals and risk scores. No detection rate has been measured, so a file with no hits is not shown to be safe. See [known blind spots](../known_blind_spots.md).
+* **Installed-package check:** The CycloneDX SBOM (`*_sbom.json`, written by `SbomRecorder`) lists the dependencies declared in the manifests the scan reads and looks for each one on disk. This is a limited pattern check, not verification of a package:
+  * A package that is not found is marked `UNVERIFIED_MISSING_ON_DISK`.
+  * In a package that is found, only `.js`, `.ts`, `.py`, `.php` and `.rs` files are read, and only the first 8,192 bytes of each. `SPOOF_DETECTED` means one of them held a high-entropy string literal, or the engine's language identification reported a conflicting identity (for example, an extension that contradicts the shebang line).
+  * With the dependency cache (the default), each run reads at most 25 not-yet-cached files per package (`--dependency-scan-budget`, `--full-dependency-scan`); a package with files still unread is marked `PARTIALLY_VERIFIED`. Without the cache, only a sample of at most 5 files per directory is read.
+  * `VERIFIED_SAFE` means only that nothing matched in what was read. Nothing is compared with a registry hash or signature, binaries and other file types are not read, and no detection rate has been measured.
 
 ## 2. The Enterprise Justification (The "Why")
 
-Why does an enterprise need an AST-free structural parser running at hyper-velocity? Because architectural rot is a financial liability. The SHBOM provides the deterministic proof required for high-stakes business operations.
+Why would an enterprise want this? Because architectural rot is a financial liability, and repeatable measurements help to discuss it.
 
 ### A. M&A Technical Due Diligence
-When a corporation acquires a software company, they are acquiring its technical debt. Traditional due diligence relies on developer interviews and subjective, high-level architecture reviews. GitGalaxy allows acquiring firms to drop the target repository into the engine and generate a SHBOM in seconds. It provides an immediate, mathematically undeniable map of the system's fragility, key-person dependencies (Silo Risk), and architectural drift, directly informing the valuation of the asset.
+When a corporation acquires a software company, it also acquires its technical debt. Traditional due diligence relies on developer interviews and high-level architecture reviews. An acquiring firm can run the engine over the target repository and get a map of scored hotspots, key-person dependencies (Silo Risk, from git history) and coupling, as input to that review.
 
 ### B. Air-Gapped Security Compliance
-Security and compliance audits (like SOC2) increasingly demand proof of secure software development lifecycles. The SHBOM provides a permanent, immutable ledger of the system's structural integrity. Because GitGalaxy parses code without executing it, security teams can audit massive, highly classified, or broken legacy codebases in fully air-gapped environments.
+Security and compliance audits (like SOC2) ask for evidence of a secure development lifecycle. Dated SHBOMs can be kept as one such record; GitGalaxy does not sign them or make them immutable, and it does not certify compliance. Because GitGalaxy parses code without executing it, teams can scan classified or broken legacy codebases in air-gapped environments.
 
 ### C. Autonomous AI Readiness Assessment
-As enterprises rush to deploy Autonomous AI Agents (like Devin or GitHub Copilot Workspace) to refactor code, they face a massive risk: LLMs hallucinate when context windows are overwhelmed, and they break systems when state mutation is highly coupled.
-The SHBOM acts as a DevAgent Firewall. It tells engineering leadership exactly which modules are safe for an AI to modify, and which modules are "Context Window Shredders" or "Hallucination Zones" that strictly require a Human-in-the-Loop (HITL).
+Autonomous AI agents that refactor code can do badly when files are too large for their context or state mutation is highly coupled.
+With `--ai-guardrails` (off by default), the DevAgent Firewall flags files by thresholds on size, coupling and similar measurements, for example as a hallucination zone or as needing a Human-in-the-Loop (HITL). A file without a flag has not been shown safe for an agent to modify.
 
 ## 3. A Deterministic Ledger of Reality
 
 Codebases are living organisms; they decay over time. 
 
-By integrating GitGalaxy into a CI/CD pipeline, the engine generates a continuous stream of SHBOMs. This allows architectural leadership to track the delta of structural decay. You no longer have to guess if a refactoring initiative was successful, or if a new team is introducing systemic fragility. The physics engine proves it.
+By running GitGalaxy in a CI/CD pipeline you get a series of SHBOMs, and can compare the scores over time, for example before and after a refactoring effort.
 
-The SHBOM elevates software architecture from an abstract engineering concept into a measurable, auditable, and quantifiable business asset.
+The SHBOM turns part of the architecture discussion into numbers that can be compared and questioned.
 
 <br><br>
 

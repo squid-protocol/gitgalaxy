@@ -132,53 +132,59 @@ Even with the detection pass, these stay blind and belong on this page:
 
 ## Blind spot 2: lines of 250+ characters, in the security lens (gitgalaxy#8429)
 
-**Update:** `hardcoded_secrets` (first slice) and every other one-line signature now read long lines in overlapping pieces (#8429, second slice): `reflection_metaprogramming`, `safety_bypasses`, `io`, `high_risk_execution`, `state_mutation`, `bitwise_ops`, `shadow_imports`, `db_hooks`, `unicode_steganography` and `self_propagation`. The entropy check also reads long lines now (#8429, third slice; it reads the raw line, since its extractor is already bounded at 1024 characters). **Still blind on a line of 250+ characters:** `dead_code` (it reads comment text, which the code stream blanks, and one finding is one line) and `homoglyphs` (needs its whole line to judge a script). A literal longer than 1024 characters is still not entropy-checked (the extractor's own bound). A hit that spans more than the 200-character piece (a signature whose own text is longer than the 80-character overlap) can still be missed. A minified file can count a literal twice: the nine-literal fallback and the piece scan both see it.
+Most of this blind spot was closed under gitgalaxy#8429. What follows is the state of `main` on 2026-12-03.
 
-**Affects:** every security-lens regex (hard-coded secrets, eval/exec, safety bypasses, unusual imports, environment
-mutation, raw database calls and the rest of `SecurityLens.scan_content`) and the high-entropy string check.
-Vault Sentinel is the one caller that is not affected.
+**Affects:** `SecurityLens.scan_content` (`gitgalaxy/security/security_lens.py`), the security pass of a scan.
 
 ### Plain-language version
 
-Before any security regex runs, `SecurityLens._armor` (`gitgalaxy/security/security_lens.py`) empties every line of
-250 or more characters. The line is kept as an empty line so later line numbers stay right, but its text is gone. This
-is a ReDoS guard: it bounds how much text any one regex sees. The cost is that whatever sits on a long line is never
-looked at: a secret in a one-line JSON or YAML config, an `eval` buried in minified JavaScript, a base64 payload in a
-long string literal. The entropy check reads the same emptied text, so a string literal longer than about 248
-characters is never entropy-checked at all, which is the opposite of what a "payload hidden in a huge string" check
-needs.
+Before the main security regexes run, `SecurityLens._armor` empties every line of 250 or more characters, keeping the
+line itself so later line numbers stay right. This is a ReDoS guard: it bounds how much text any one regex sees. A
+second pass then re-reads only those long lines, in overlapping 200-character pieces (80 characters of overlap), and the
+entropy check reads the raw text.
+
+### What is read on a long line
+
+- The one-line signatures: `hardcoded_secrets`, `reflection_metaprogramming` (its code patterns), `safety_bypasses`,
+  `io`, `high_risk_execution`, `state_mutation`, `bitwise_ops`, `shadow_imports`, `db_hooks`, `unicode_steganography`
+  and `self_propagation`. Files with no executable surface (plain text, Markdown, CSV) skip the code-behaviour signals,
+  on long lines as on short ones.
+- The high-entropy string check, for literals up to 1,024 characters.
+
+### What is still blind
+
+- **Hidden-text characters.** The invisible-Unicode patterns (bidirectional controls, zero-width and similar characters,
+  counted under `reflection_metaprogramming`; Hangul fillers, counted under `homoglyphs`) are not re-read on a long
+  line. A change to this is open in PR #10017.
+- **`homoglyphs`** (it needs its whole line to judge a script) and **`dead_code`** (it reads comment text, and one
+  finding is one line).
+- **A string literal longer than 1,024 characters** is not entropy-checked (the extractor's own bound).
+- **A match longer than the overlap** that falls across two pieces can be missed.
+
+A minified file can also count one thing twice: when emptying long lines removes more than 90% of a file, a literal
+search for nine strings (`eval(`, `child_process`, `fetch(` and others, labelled `[Minified Literal Hit]`) runs on the
+raw text as well as the piece scan.
 
 ### The evidence
 
-Probed on `SecurityLens.scan_content` directly (2026-11-13, engine at main):
+Probed on `SecurityLens.scan_content` directly (2026-12-03, `main`):
 
 | input | longest line | counts |
 |---|---:|---|
-| `aws_access_key_id = "AKIA..."` alone | 42 | `hardcoded_secrets: 1` |
-| the same key inside a one-line dict padded to 290 characters | 290 | nothing |
-| a 96-character high-entropy string literal | 102 | `entropy: 1` |
-| the same text repeated to a 288-character literal | 294 | nothing |
+| a line assigning an AWS-style access key id | 42 | `hardcoded_secrets: 1` |
+| the same assignment at the end of a padded one-line dict | 288 | `hardcoded_secrets: 1` |
+| a string with a zero-width space and a bidirectional override | 11 | `reflection_metaprogramming: 2` |
+| the same string followed by padding | 272 | nothing |
 
-### Why the engine cannot see it
-
-- **The cut is unconditional.** `_armor` blanks the whole line; there is no chunking or windowing in
-  `scan_content`. The code-stream haystack goes through the same `_armor`.
-- **The minified fallback is narrow.** When armoring removes more than 90% of a file, `scan_content` runs a literal
-  search on the raw text for nine strings (`eval(`, `setTimeout(`, `child_process`, `shell_exec(`, `XMLHttpRequest`,
-  `fetch(`, `http.request`, `NODE_TLS_REJECT_UNAUTHORIZED`, `disable_functions`). It has no secret, entropy or import
-  patterns, and it does not run at all on a file where long lines are under 90% of the text (one long line in an
-  ordinary file).
-- **Only Vault Sentinel chunks long lines.** `gitgalaxy/security/long_lines.py` (`chunk_long_lines`) splits long lines
-  into scannable pieces, and only `gitgalaxy/tools/supply_chain_security/vault_sentinel.py` calls it. The main scan
-  does not.
+An earlier probe (2026-11-13, before the #8429 slices) found nothing at all for a key or a high-entropy literal on a
+line of 290 characters or more.
 
 ### What this means when reading output
 
-- **Zero security hits on minified bundles, base64 blobs, lockfile-style one-line JSON or generated configs means
-  "not examined", not "clean".**
-- **A file whose findings are all `[Minified Literal Hit]` was scanned only by the nine-literal fallback.**
-- For secrets in such files, run Vault Sentinel or a dedicated secret scanner.
+- **Zero security hits on minified bundles, base64 blobs or one-line generated files is not "clean".** The gaps above
+  apply, and there is no measured detection rate on long or short lines.
+- For secrets in such files, also run Vault Sentinel or a dedicated secret scanner.
 
 ### What is planned
 
-Tracked as gitgalaxy#8429 (under the security-claims epic gitgalaxy#8427). Nothing is merged yet.
+Tracked as gitgalaxy#8429 and the security-claims epic gitgalaxy#8427.

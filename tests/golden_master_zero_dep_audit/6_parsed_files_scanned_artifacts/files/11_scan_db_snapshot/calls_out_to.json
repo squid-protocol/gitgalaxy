@@ -173617,7 +173617,6 @@
         "command@42": [
           "find",
           "command_name",
-          "sig",
           "returns",
           "must",
           "start_with?",
@@ -173648,7 +173647,6 @@
         "dev_cmd?@45": [
           "must",
           "start_with?",
-          "sig",
           "returns",
           "include?",
           "new",
@@ -173674,7 +173672,6 @@
         ],
         "parser@51": [
           "new",
-          "sig",
           "params",
           "proc",
           "bind",
@@ -173686,7 +173683,6 @@
         ],
         "ruby_cmd?@48": [
           "include?",
-          "sig",
           "returns",
           "new",
           "params",

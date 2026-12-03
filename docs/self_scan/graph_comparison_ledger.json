@@ -8084,7 +8084,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed them. `from . import core` (asyncio_alt/event.py:4 and four siblings) imports the submodule core.py. languages/embedded_python.py captures only the module part (`.`); python.py captures the imported names too."
+      "verdict": "GitGalaxy missed them. `from . import core` (asyncio_alt/event.py:4 and four siblings) imports the submodule core.py. languages/embedded_python.py captures only the module part (`.`); python.py also captures the imported names of a relative from-import."
     },
     "embedded_python/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -23906,7 +23906,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed it. flask examples/javascript/js_example/__init__.py:5 `from js_example import views` names its own package's submodule absolutely; the engine's pattern takes only the module part of a non-relative from-import, so no edge reaches views.py."
+      "verdict": "GitGalaxy missed it. flask examples/javascript/js_example/__init__.py:5 `from js_example import views` names its own package's submodule absolutely. A three-file fixture of the same shape records only the token `js_example` for the file, nothing naming `views`, so no edge reaches views.py."
     },
     "python/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [

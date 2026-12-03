@@ -1284,7 +1284,8 @@
         "import:crystal/crystal_stdlib_http/cookie.cr"
       ],
       "crystal/crystal_stdlib_http/formdata.cr": [
-        "fcall:crystal/crystal_stdlib_http/common.cr"
+        "fcall:crystal/crystal_stdlib_http/common.cr",
+        "fcall:crystal/crystal_stdlib_http/formdata_builder.cr"
       ],
       "crystal/crystal_stdlib_http/formdata_builder.cr": [
         "fcall:crystal/crystal_stdlib_http/common.cr"
@@ -1311,6 +1312,7 @@
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": [
         "fcall:crystal/crystal_stdlib_http/server.cr",
+        "fcall:crystal/kemal_framework/kemal_cli.cr",
         "fcall:crystal/kemal_framework/kemal_config.cr",
         "fcall:crystal/kemal_framework/kemal_dsl.cr",
         "import:python/twisted/http.py"
@@ -1318,10 +1320,14 @@
       "crystal/kemal_framework/kemal_cli.cr": [
         "fcall:crystal/kemal_framework/kemal_config.cr"
       ],
+      "crystal/kemal_framework/kemal_config.cr": [
+        "fcall:crystal/kemal_framework/kemal_exception_handler.cr"
+      ],
       "crystal/kemal_framework/kemal_dsl.cr": [
         "fcall:crystal/crystal_stdlib_http/request.cr",
         "fcall:crystal/kemal_framework/kemal_config.cr",
-        "fcall:crystal/kemal_framework/kemal_event_stream.cr"
+        "fcall:crystal/kemal_framework/kemal_event_stream.cr",
+        "fcall:crystal/kemal_framework/kemal_filter_handler.cr"
       ],
       "crystal/kemal_framework/kemal_exception_handler.cr": [
         "fcall:crystal/kemal_framework/kemal_config.cr"

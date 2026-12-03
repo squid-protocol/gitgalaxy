@@ -1,5 +1,5 @@
 {
- "commit": "5e2a70636",
+ "commit": "a58d5cbf3",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-03T01:05:25Z",
+  "as_of": "2026-12-03T01:21:51Z",
   "core": {
    "closed": 268,
    "open": 14,
@@ -1125,8 +1125,8 @@
    "total": 64
   },
   "infra": {
-   "closed": 541,
-   "open": 33,
+   "closed": 542,
+   "open": 32,
    "total": 574
   },
   "measured": true,
@@ -1391,9 +1391,9 @@
     "total": 5
    },
    {
-    "closed": 269,
+    "closed": 270,
     "number": 40,
-    "open": 13,
+    "open": 12,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
     "total": 282
    },

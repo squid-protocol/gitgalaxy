@@ -3,7 +3,7 @@ description: "Set up the Import Policy Gate: import block and allow lists plus a
 ---
 # How to Enforce the Import Policy Gate
 
-> **Fixed in #8595 (#8428):** the standalone CLI and the Action's `tool: import-policy-gate` now read the audit JSON's real keys and exit 1 on a counted threat. Before the fix they never blocked. In a `galaxyscope` scan the gate's result is recorded in the scan summary (`ecosystem_audits.firewall`) and does not fail the scan; only the standalone CLI sets an exit code. The enforcement gaps that remain are tracked in #8432.
+> **Fixed in #8595 (#8428):** the standalone CLI and the Action's `tool: import-policy-gate` now read the audit JSON's real keys and exit 1 on a counted threat. Before the fix they never blocked. In a `galaxyscope` scan the gate's result is recorded in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan; only the standalone CLI sets an exit code.
 
 ## What the gate gates
 
@@ -12,11 +12,13 @@ The gate checks the scanned repository's **own** files. It does not read install
 1. **Imports against your lists** (`gitgalaxy_config.py` or `.galaxyscope.yaml`):
    * **Audit mode (default):** blocks packages listed in `BLACKLISTED_IMPORTS`. The list ships empty, so add entries before relying on it.
    * **Strict mode:** with `STRICT_IMPORT_MODE = True`, also blocks every package not in `APPROVED_IMPORTS`.
-2. **One behavioural score:** the engine's `secrets_risk` score for the file, flagged at 50 or above. The score is multiplied by 10 for setup.py, `build.rs`, `preinstall.js` and `postinstall.js`.
+2. **One behavioural score:** the engine's `secrets_risk` score for the file, flagged at 50 or above. The score is multiplied by 10 for setup.py, `build.rs`, `preinstall.js`, `postinstall.js` and `package.json`.
+
+Inside a `galaxyscope` scan only, the gate also counts flagged manifest entries: an npm install hook that matches a fetch-or-eval pattern, a `file:` / `git+` / `http:` style dependency reference, or an insecure registry. **The standalone CLI reads no manifests and does not enforce these flags.** Aliased package names are not resolved in either path today. Details: [Import Policy Gate](../04-03-import-policy-gate.md).
 
 Both checks are tested on hand-built inputs, and the import checks also end to end (a real scan of a planted repo, then the CLI on its audit JSON) in `tests/security_auditing/test_import_policy_gate.py`. There is no measured detection rate on real compromised packages.
 
-What it does not check: network calls, typosquatting, Unicode homoglyphs, files hidden in images, I/O taint, or `package.json` install scripts (`.json` files are skipped). It also skips any path containing `/test/` or `/tests/` and any file name containing `test_` or `_test` (#8432). These gaps are tracked in #8432.
+What it does not check: network calls, typosquatting, Unicode homoglyphs, files hidden in images or I/O taint. The secrets-risk check skips files under a directory named `test` or `tests`; the import lists still apply to them.
 
 ## Configuration
 

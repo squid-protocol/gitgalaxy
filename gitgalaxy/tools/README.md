@@ -7,8 +7,8 @@
 `gitgalaxy/tools/` contains the operational tool suites built on top of the GitGalaxy engine.
 Each package takes the structural facts extracted by the core scanner (or the deterministic COBOL/CICS
 parser) and turns them into concrete engineering outputs: an offline mainframe readiness assessment,
-a compiling Spring Boot project with byte-for-byte equivalence proofs against GnuCOBOL, a supply-chain
-and secrets firewall, an OpenAPI vs. code route auditor, or a streaming PII log scanner.
+a compiling Spring Boot project with byte-for-byte equivalence proofs against GnuCOBOL, supply-chain
+and secrets gates, an OpenAPI vs. code route auditor, or a streaming PII log scanner.
 
 <table>
 <tr>
@@ -69,7 +69,7 @@ The mainframe toolchain spans three packages that run in sequence:
 ## Security, network, and log auditing suites
 
 - **[Supply Chain & CI/CD Defense](./supply_chain_security/README.md):**
-  - `import-policy-gate`: gates the repository's own imports (audit-mode blacklist, strict-mode allowlist) and one behavioural score, `secrets_risk` >= 50. It does not read `node_modules`/`venv` or check network calls, typosquatting or install hooks. The standalone CLI and the Action's `tool: import-policy-gate` exit 1 when it counts a threat (fixed in #8595; before that they never blocked, #8428).
+  - `import-policy-gate`: gates the repository's own imports (audit-mode blacklist, strict-mode allowlist) and one behavioural score, `secrets_risk` >= 50. It does not read `node_modules`/`venv` or check network calls or typosquatting. Inside a `galaxyscope` scan the same gate also counts flagged manifest entries, including npm install hooks that match a fetch-or-eval pattern; that result is recorded and does not fail the scan. The standalone CLI and the Action's `tool: import-policy-gate` read no manifests, so they do not check install hooks; they exit 1 when they count a threat (fixed in #8595; before that they never blocked, #8428).
   - `vault-sentinel`: two-stage secrets scanner: file-name blocking, then the `hardcoded_secrets` regexes plus its own `EXTRA_SECRETS` patterns (no entropy check).
   - `xray-inspector`: magic-byte and embedded-header checks, entropy thresholds (string literals 4.8, raw bytes 7.95, dense text runs 5.0) and an indexed-XOR trap.
 - **[API Network Auditing](./network_auditing/README.md):**

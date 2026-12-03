@@ -5,13 +5,13 @@ description: "> **File Reference:** [gitgalaxy/tools/supply_chain_security/impor
 
 > **File Reference:** [gitgalaxy/tools/supply_chain_security/import_policy_gate.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/supply_chain_security/import_policy_gate.py)
 
-> **Fixed in #8595 (#8428):** the standalone `import-policy-gate` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys and exit 1 on a counted threat; before the fix they never blocked. The engine-internal call in `galaxyscope.py` (`run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.firewall`) and does not fail the scan. Other enforcement gaps: #8432.
+> **Fixed in #8595 (#8428):** the standalone `import-policy-gate` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys and exit 1 on a counted threat; before the fix they never blocked. The engine-internal call in `galaxyscope.py` (`run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. Further enforcement changes were made in #8432.
 
 ## Engineering Summary
 The Import Policy Gate is a gate over the scanned repository's own files. It compares each file's imports with configured block and allow lists, and checks one behavioural risk score the engine has already computed. It does not read installed dependency code: `node_modules`, `venv`, `.venv`, `vendor` and `third_party` are excluded by the default scan config (`gitgalaxy/standards/gitgalaxy_config.py`).
 
 ## Purpose
-Fail a build when the repository imports a blocked package (audit mode) or an unapproved one (strict mode), or when a file's secrets-risk score crosses the threshold.
+Fail a build when the repository imports a blocked package (audit mode) or an unapproved one (strict mode), or when a file's secrets-risk score crosses the threshold. Inside a scan it also counts flagged manifest entries, but a scan is not failed by the gate.
 
 ## Design
 ### Input
@@ -23,19 +23,28 @@ Imports are normalized to a root package name (relative imports dropped, deep mo
 * **Audit mode (default):** a package in `BLACKLISTED_IMPORTS` is blocked; everything else passes. `BLACKLISTED_IMPORTS` ships empty, so audit mode blocks nothing until you add entries.
 * **Strict mode (`STRICT_IMPORT_MODE = True`):** anything not in `APPROVED_IMPORTS` is also blocked.
 
-When the engine supplies a manifest alias map, an aliased package is resolved to its true name before the blacklist check, so an alias cannot hide a blacklisted package (`test_alias_spoofing_detection`). The standalone CLI passes an empty alias map. The manifest auditor's other flags (namespace hijacking, direct-URI resolution, insecure registries) are written but not read by the gate (#8432).
+The function can resolve an aliased package to its true name before the blacklist check (`test_alias_spoofing_detection`, on a hand-built alias map). **This does not work in a `galaxyscope` scan today:** the scan keys the map by absolute manifest directory while file paths are repository-relative, so the lookup misses and an `npm:` alias of a blacklisted package is not blocked. The standalone CLI passes an empty alias map, so it does not resolve aliases either.
+
+### Manifest Flags (scan only)
+Inside a scan, each of these counts as a threat in both modes (`manifest_flag_findings`):
+
+* **Install hook:** a `preinstall`, `install`, `postinstall` or `prepare` script in `package.json` that matches a fetch-or-eval pattern (`curl`, `wget`, `Invoke-WebRequest`, a pipe into a shell or interpreter, `eval`, `base64` decoding). Other scripts are not flagged.
+* **Direct reference:** a parsed dependency value that starts with `file:`, `github:`, `git+`, `http:`, `hg+`, `svn+` or `bzr+`. An `https:` tarball URL is not flagged.
+* **Insecure registry:** an `http://` repository in `build.gradle` / `build.gradle.kts`, or a direct reference to an ngrok or localtunnel host.
+
+The parser also has code for `package-lock.json`, `pip.conf`, `.pypirc` and `pip.ini`, but a scan does not pass those files to it. The standalone CLI reads no manifests, so none of these flags apply there.
 
 ### Behavioural Gate
-The gate reads one risk vector from `SignalProcessor.RISK_SCHEMA`: `secrets_risk`, labelled "Secrets Leak Risk" (`_IMPORT_GATE_RISK_MAP` in `import_policy_gate.py`). A file is flagged when the score, after multipliers, reaches 50 (`_IMPORT_GATE_BLOCK_THRESHOLD`). No other risk category is gated. This vector (now `credential_material`) is REWORK-flagged as a formula artifact (#2979); see [`docs/vectors.md`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md).
+The gate reads one risk vector from `SignalProcessor.RISK_SCHEMA`: `secrets_risk`, labelled "Secrets Leak Risk" (`_IMPORT_GATE_RISK_MAP` in `import_policy_gate.py`). A file is flagged when the score, after multipliers, reaches 50 (`_IMPORT_GATE_BLOCK_THRESHOLD`). No other risk category is gated. This vector is REWORK-flagged as a formula artifact (#2979); see [`docs/vectors.md`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md).
 
 ### Multipliers
-1. **Build-time multiplier (10x):** the secrets-risk score is multiplied by 10 for files named setup.py, `build.rs`, `preinstall.js` or `postinstall.js` (`test_build_time_execution_multiplier`). `package.json` is also in the code's list, but `.json` files are skipped before this point, so it never gets the multiplier, and npm `scripts` hooks are not parsed.
+1. **Build-time multiplier (10x):** the secrets-risk score is multiplied by 10 for files named setup.py, `build.rs`, `preinstall.js`, `postinstall.js` or `package.json` (`test_build_time_execution_multiplier`, `test_package_json_is_not_shielded_and_gets_build_multiplier`). This multiplies the secrets score only; install-hook commands are checked separately, as a manifest flag.
 2. **Network-centrality multiplier (opt-in):** off unless `IMPORT_GATE_NETWORK_WEIGHTING = True`. When on, files with a normalized blast radius above 1.0 or betweenness above 0.05 get a higher multiplier (`test_network_weighting_*`).
 
 ### Skipped files
-* Extensions treated as inert: `.svg`, `.xml`, `.jelly`, `.html`, `.css`, `.md`, `.json`, `.yaml`, `.yml`, `.txt`, `.properties`, and `.d.ts`.
-* Any path containing `/test/` or `/tests/`, or a file name containing `test_` or `_test`. This is a substring match, so for example latest_config.py is skipped too (#8432).
-* Paths in `ALLOWLIST_PATHS` are evaluated, but a flagged file there is counted as an allowlist bypass rather than a threat.
+* Extensions treated as inert: `.svg`, `.xml`, `.jelly`, `.html`, `.css`, `.md`, `.json` (except `package.json`), `.yaml`, `.yml`, `.txt`, `.properties`, and `.d.ts`. The skip applies to the behavioural gate; imports are still checked.
+* Files under a directory named exactly `test` or `tests` (any letter case) skip the behavioural gate. File names are not matched (`test_test_path_skip_is_anchored`).
+* Paths in `ALLOWLIST_PATHS` are evaluated, but a strict-mode unknown or a secrets-risk file there is counted as an allowlist bypass rather than a threat. A blacklisted import is always a threat.
 
 ## Pipeline Integration
 ```mermaid
@@ -45,13 +54,14 @@ graph LR
     B --> D[Blacklist / strict-mode check]
     A --> E[secrets_risk x multipliers >= 50?]
     D --> F[Gate result]
+    G[Manifest flags: scan only] --> F
     E --> F
 ```
 
-In a `galaxyscope` scan the result is attached to the scan summary. The standalone CLI exits 1 when it counts threats (blacklisted imports, strict-mode unknowns, secrets-risk files).
+In a `galaxyscope` scan the result is attached to the scan summary. The standalone CLI exits 1 when it counts threats (blacklisted imports, strict-mode unknowns, secrets-risk files). A scan's result also counts manifest flags.
 
 ## Evidence
-The import checks, alias resolution and multipliers are tested with hand-built file entries (`tests/security_auditing/test_import_policy_gate.py`). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (`test_real_audit_json_*`, `test_audit_risk_exposure_round_trips_to_the_firewall`). Before that, no test did, which is how #8428 went unnoticed. There is no measured detection rate on real compromised packages.
+The import checks, alias resolution and multipliers are tested with hand-built file entries (`tests/security_auditing/test_import_policy_gate.py`). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (`test_real_audit_json_*`, `test_audit_risk_exposure_round_trips_to_the_firewall`). Before that, no test did, which is how #8428 went unnoticed. Manifest flags are tested on a parsed manifest and a hand-built file list (`test_manifest_flags_are_threats_with_near_misses`). There is no measured detection rate on real compromised packages.
 
 ## Tradeoffs
 * **Strict mode vs. developer velocity:** strict mode fails on every new dependency until it is approved.
@@ -59,7 +69,8 @@ The import checks, alias resolution and multipliers are tested with hand-built f
 
 ## Limitations
 * Only static imports are read. Dynamic imports (strings built at runtime) are not.
-* Only `secrets_risk` is gated. Network calls, process execution, typosquatting and install hooks are not.
+* `secrets_risk` is the only behavioural score gated. Network calls, process execution and typosquatting are not checked. Install hooks are checked only inside a scan, by pattern, in `package.json`.
+* Alias resolution does not take effect in a scan or in the standalone CLI (above).
 * Installed dependencies are excluded by the default config.
 * Accuracy depends on the engine's import extraction for each language.
 

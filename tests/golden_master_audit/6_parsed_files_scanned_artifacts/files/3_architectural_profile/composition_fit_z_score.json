@@ -1342,12 +1342,12 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 1.141
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.887,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -0.076,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 0.531,
-      "csharp/roslyn/LanguageParser.cs": 1.172,
+      "csharp/roslyn/CSharpCompilation.cs": 0.91,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -0.026,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 0.583,
+      "csharp/roslyn/LanguageParser.cs": 1.195,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": -0.232,
+      "csharp/roslyn/MethodCompiler.cs": -0.185,
       "csharp/roslyn/Workspace.cs": -0.608
     },
     "csharp/runtime_linq": {
@@ -2148,7 +2148,7 @@
       "haskell/pandoc/Options.hs": 0.421,
       "haskell/pandoc/Pandoc.hs": 0.444,
       "haskell/pandoc/Parsing.hs": 0.53,
-      "haskell/pandoc/Shared.hs": 0.789
+      "haskell/pandoc/Shared.hs": 0.76
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0.0,
@@ -2368,7 +2368,7 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 0.736,
-      "java/springboot/Binder.java": 1.248,
+      "java/springboot/Binder.java": 1.229,
       "java/springboot/JarLauncher.java": 3.007,
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": -0.151,

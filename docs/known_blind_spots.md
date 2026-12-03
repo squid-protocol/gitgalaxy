@@ -140,8 +140,8 @@ Most of this blind spot was closed under gitgalaxy#8429. What follows is the sta
 
 Before the main security regexes run, `SecurityLens._armor` empties every line of 250 or more characters, keeping the
 line itself so later line numbers stay right. This is a ReDoS guard: it bounds how much text any one regex sees. A
-second pass then re-reads only those long lines, in overlapping 200-character pieces (80 characters of overlap), and the
-entropy check reads the raw text.
+second pass then re-reads only those long lines: most signatures in overlapping 200-character pieces (80 characters of
+overlap), the invisible-Unicode patterns on the whole raw line. The entropy check reads the raw text.
 
 ### What is read on a long line
 
@@ -149,14 +149,13 @@ entropy check reads the raw text.
   `io`, `high_risk_execution`, `state_mutation`, `bitwise_ops`, `shadow_imports`, `db_hooks`, `unicode_steganography`
   and `self_propagation`. Files with no executable surface (plain text, Markdown, CSV) skip the code-behaviour signals,
   on long lines as on short ones.
+- The invisible-Unicode patterns (bidirectional controls, zero-width and similar characters, counted under
+  `reflection_metaprogramming`), since PR #10017.
 - The high-entropy string check, for literals up to 1,024 characters.
 
 ### What is still blind
 
-- **Hidden-text characters.** The invisible-Unicode patterns (bidirectional controls, zero-width and similar characters,
-  counted under `reflection_metaprogramming`; Hangul fillers, counted under `homoglyphs`) are not re-read on a long
-  line. A change to this is open in PR #10017.
-- **`homoglyphs`** (it needs its whole line to judge a script) and **`dead_code`** (it reads comment text, and one
+- **`homoglyphs`**, including its Hangul filler characters, and **`dead_code`** (it reads comment text, and one
   finding is one line).
 - **A string literal longer than 1,024 characters** is not entropy-checked (the extractor's own bound).
 - **A match longer than the overlap** that falls across two pieces can be missed.
@@ -174,7 +173,7 @@ Probed on `SecurityLens.scan_content` directly (2026-12-03, `main`):
 | a line assigning an AWS-style access key id | 42 | `hardcoded_secrets: 1` |
 | the same assignment at the end of a padded one-line dict | 288 | `hardcoded_secrets: 1` |
 | a string with a zero-width space and a bidirectional override | 11 | `reflection_metaprogramming: 2` |
-| the same string followed by padding | 272 | nothing |
+| the same string followed by padding | 272 | `reflection_metaprogramming: 2` |
 
 An earlier probe (2026-11-13, before the #8429 slices) found nothing at all for a key or a high-entropy literal on a
 line of 290 characters or more.

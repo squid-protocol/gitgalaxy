@@ -10,7 +10,8 @@ carries the family the accuracy bucketers use (`call_graph_resolution.shape_fami
     python tests/tools/graph_shape_miner.py --pinned [--lang python]
     python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md
 
-`--tags` cross-checks the extractor against the grammar's `tags.scm`, which captures calls only (no import statements).
+`--tags` runs two cross-checks of the extractor: the grammar's `tags.scm` (calls only), and its import and decorator
+tokens.
 `--pinned` reads only the tracked files of the pinned corpora; `--write` records all languages from them.
 Needs tree-sitter-language-pack (a test extra). A new language is one extractor in `EXTRACTORS`.
 JavaScript and TypeScript share one; a TypeScript file with JSX is parsed with the tsx grammar. In Ruby a
@@ -43,6 +44,7 @@ class Shape(NamedTuple):
     family: str
     line: int
     span: tuple[int, int] | None = None  # bytes of the call node, to pair it with a tags.scm reference
+    anchor: tuple[int, int] | None = None  # bytes of an import or decorator node, to pair it with its token
 
 
 def _span(node: Any) -> tuple[int, int]:
@@ -177,18 +179,19 @@ def python_shapes(source: bytes) -> list[Shape]:
         line = node.start_point[0] + 1
         if node.type in ("import_statement", "import_from_statement", "future_import_statement"):
             key, token = _py_import(node, ancestors)
-            found.append(Shape(key, import_shape(token), line))
+            found.append(Shape(key, import_shape(token), line, anchor=_span(node)))
         elif node.type == "call":
             if ancestors and ancestors[-1].type == "decorator":
                 continue  # counted as the decorator
             key, name = _py_call(node, ancestors)
             row = node.child_by_field_name("arguments").start_point[0]
-            family = "dynamic-import" if key.startswith("import:") else shape_family(lines[row], name)
-            found.append(Shape(key, family, line, _span(node)))
+            loads = key.startswith("import:")
+            family = "dynamic-import" if loads else shape_family(lines[row], name)
+            found.append(Shape(key, family, line, _span(node), _span(node) if loads else None))
         elif node.type == "decorator" and node.named_children:
             key, name = _py_decorator(node)
             family = shape_family(lines[node.start_point[0]], name)
-            found.append(Shape(key, family, line, _span(node.named_children[0])))
+            found.append(Shape(key, family, line, _span(node.named_children[0]), _span(node)))
     return found
 
 
@@ -370,21 +373,23 @@ def javascript_shapes(source: bytes, grammar: str = "javascript") -> list[Shape]
     lines = source.decode("utf-8", "replace").split("\n")
     found: list[Shape] = []
 
-    def call(key: str, name: str, at: Any, node: Any) -> None:
+    def call(key: str, name: str, at: Any, node: Any, anchor: Any = None) -> None:
         row = at.start_point[0]
-        found.append(Shape(key, shape_family(lines[row], name), row + 1, _span(node)))
+        anchored = _span(anchor) if anchor is not None else None
+        found.append(Shape(key, shape_family(lines[row], name), row + 1, _span(node), anchored))
 
     for node, ancestors in _walk(root):
         line = node.start_point[0] + 1
         if node.type in ("import_statement", "export_statement"):
             statement = _js_statement(node, ancestors)
             if statement:
-                found.append(Shape(statement[0], import_shape(statement[1]), line))
+                found.append(Shape(statement[0], import_shape(statement[1]), line, anchor=_span(node)))
         elif node.type == "call_expression":
             function = node.child_by_field_name("function")
             loader = "dynamic" if function.type == "import" else "require" if _text(function) == "require" else ""
             if loader:
-                found.append(Shape(_js_load(node, loader, ancestors)[0], "dynamic-import", line, _span(node)))
+                key = _js_load(node, loader, ancestors)[0]
+                found.append(Shape(key, "dynamic-import", line, _span(node), _span(node)))
             elif not (ancestors and ancestors[-1].type == "decorator"):
                 call(*_js_call(node, ancestors), node.child_by_field_name("arguments") or node, node)
         elif node.type == "new_expression":
@@ -396,7 +401,7 @@ def javascript_shapes(source: bytes, grammar: str = "javascript") -> list[Shape]
                 features.add("call")
                 target = target.child_by_field_name("function")
             head, _, name = _js_callee(target)
-            call(_key("decorator", head, features), name, node, node.named_children[0])
+            call(_key("decorator", head, features), name, node, node.named_children[0], node)
         elif node.type in ("jsx_opening_element", "jsx_self_closing_element"):
             tag = node.child_by_field_name("name")
             if tag is not None and (tag.type == "member_expression" or _text(tag)[:1].isupper()):
@@ -553,13 +558,13 @@ def ruby_shapes(source: bytes) -> list[Shape]:
                 call(_key("call", "writer", _rb_context(ancestors)), name + "=", node, node)
             elif name in _RB_LOADS and (receiver is None or _text(receiver) == "Kernel"):
                 key, token = _rb_load(node, name, ancestors)
-                found.append(Shape(key, import_shape(token), line, _span(node)))
+                found.append(Shape(key, import_shape(token), line, _span(node), _span(node)))
             elif (
                 name in _RB_MIXINS and receiver is None and given and given[0].type in ("constant", "scope_resolution")
             ):
                 features = {"scoped"} if given[0].type == "scope_resolution" else set()
                 family = import_shape(_text(given[0]))
-                found.append(Shape(_key("import", name, features), family, line, _span(node)))
+                found.append(Shape(_key("import", name, features), family, line, _span(node), _span(node)))
             elif name not in _RB_KEYWORDS:
                 call(*_rb_call(node, ancestors), node.child_by_field_name("method") or node, node)
         elif node.type == "super" and not (parent is not None and parent.type == "call"):
@@ -648,6 +653,107 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
                 seen[keys.pop(0)] += 1
             else:
                 unpaired[_tags_key(node), _skip_reason(node, lang)] += 1
+    return seen, unpaired
+
+
+# ------------------------------------------------------------------------------------------------ tokens
+# The second check for what no tags.scm captures: import statements and decorators without arguments. It reads the
+# grammar's leaf tokens, not the node types the extractors switch on. Every head token has one shape of its own.
+
+_HEAD_WORDS = {
+    "python": frozenset({"import", "__import__", "import_module"}),
+    "javascript": frozenset({"import", "from", "require"}),
+    "typescript": frozenset({"import", "from", "require"}),
+    "ruby": _RB_LOADS | _RB_MIXINS,
+}
+# words that are a name, not a keyword: they head an import only as the thing called
+_CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS
+
+
+def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
+    """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
+    root, _ = _parse(source, lang)
+    words = _HEAD_WORDS[lang]
+    found = []
+    for node, ancestors in _walk(root):
+        if node.child_count or not ancestors:
+            continue
+        if node.is_named and node.type not in ("identifier", "import"):
+            continue  # a comment, a string's content, a property name
+        word = _text(node) if node.is_named else node.type
+        if word == "@" and lang != "ruby":
+            found.append((word, node, ancestors))
+            continue
+        if word not in words:
+            continue
+        parent = ancestors[-1].type
+        if word == "from" and parent != "export_statement":
+            continue  # an `import ... from` is headed by `import`; `yield from` and `raise from` load nothing
+        if word == "require" and parent == "import_require_clause":
+            continue  # `import x = require(...)` is headed by `import`
+        found.append((word, node, ancestors))
+    return sorted(found, key=lambda row: row[1].start_byte)
+
+
+def _call_of(node: Any, ancestors: list[Any]) -> Any:
+    """The call this name is the callee of, or None."""
+    name, parent = node, ancestors[-1]
+    if parent.type == "attribute" and parent.child_by_field_name("attribute") == node:
+        name, parent = parent, ancestors[-2]
+    if parent.type not in ("call", "call_expression"):
+        return None
+    return parent if name in (parent.child_by_field_name("function"), parent.child_by_field_name("method")) else None
+
+
+def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
+    """Why an unpaired token heads no import or decorator, or UNSEEN."""
+    parent = ancestors[-1]
+    if word == "@":
+        return "UNSEEN" if parent.type == "decorator" else "`@` as an operator"
+    if parent.type == "meta_property":
+        return "`import.meta` loads no module"
+    if parent.type == "import_alias":
+        return "a namespace alias loads no module"
+    if word not in _CALLED_WORDS:
+        return "UNSEEN"
+    call = _call_of(node, ancestors)
+    if call is None:
+        defines = parent.type in ("method", "singleton_method") and parent.child_by_field_name("name") == node
+        return "a method definition" if defines else f"`{word}` is named, not called"
+    if lang == "ruby":
+        receiver = call.child_by_field_name("receiver")
+        if receiver is not None and (word in _RB_MIXINS or _text(receiver) != "Kernel"):
+            return "a method with a receiver, not a load or mixin"
+        if word in _RB_MIXINS:
+            arguments = call.child_by_field_name("arguments")
+            given = arguments.named_children if arguments is not None else []
+            if not given or given[0].type not in ("constant", "scope_resolution"):
+                return "the mixin's argument is not a constant"
+    return "UNSEEN"
+
+
+def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[tuple[str, str]]]:
+    """(shape -> how many of its occurrences a token confirmed, (structure, reason) -> unpaired tokens)."""
+    extract = EXTRACTORS[lang][1]
+    seen: Counter[str] = Counter()
+    unpaired: Counter[tuple[str, str]] = Counter()
+    for path in paths:
+        source = path.read_bytes()
+        free: dict[str, list[tuple[tuple[int, int], str]]] = {"import": [], "decorator": []}
+        for shape in extract(source):
+            if shape.anchor is not None:
+                free[shape.key.partition(":")[0]].append((shape.anchor, shape.key))
+        for word, node, ancestors in head_tokens(source, lang):
+            anchors = free["decorator" if word == "@" else "import"]
+            # a name that is not called heads nothing: it must not take the anchor of the statement around it
+            heads = word not in _CALLED_WORDS or _call_of(node, ancestors) is not None
+            around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
+            if around:
+                best = min(around, key=lambda a: a[0][1] - a[0][0])
+                anchors.remove(best)
+                seen[best[1]] += 1
+            else:
+                unpaired[f"{word}/{ancestors[-1].type}", _token_reason(word, node, ancestors, lang)] += 1
     return seen, unpaired
 
 
@@ -763,8 +869,8 @@ def report(
     return "\n".join(lines)
 
 
-def tags_report(seen: Counter[str], unpaired: Counter[tuple[str, str]]) -> str:
-    lines = [f"tags.scm call references: {sum(seen.values())} have a shape, {sum(unpaired.values())} do not"]
+def tags_report(seen: Counter[str], unpaired: Counter[tuple[str, str]], title: str = "tags.scm call references") -> str:
+    lines = [f"{title}: {sum(seen.values())} have a shape, {sum(unpaired.values())} do not"]
     for (structure, reason), count in sorted(unpaired.items(), key=lambda kv: (-kv[1], kv[0])):
         lines.append(f"{count:>7}  {structure:<44} {reason}")
     return "\n".join(lines)
@@ -772,6 +878,15 @@ def tags_report(seen: Counter[str], unpaired: Counter[tuple[str, str]]) -> str:
 
 def _cell(text: str) -> str:
     return text.replace("|", "\\|")
+
+
+def _unpaired_table(what: str, unpaired: Counter[tuple[str, str]]) -> list[str]:
+    lines = ["", f"{what} with no shape: {sum(unpaired.values())}."]
+    if unpaired:
+        lines += ["", "| count | node structure | why |", "|---:|---|---|"]
+        for (structure, reason), count in sorted(unpaired.items(), key=lambda kv: (-kv[1], kv[0])):
+            lines.append(f"| {count} | `{structure}` | {reason} |")
+    return lines
 
 
 def language_section(
@@ -782,6 +897,8 @@ def language_section(
     families: dict[str, Counter[str]],
     seen: Counter[str],
     unpaired: Counter[tuple[str, str]],
+    tokens: Counter[str],
+    loose: Counter[tuple[str, str]],
 ) -> str:
     """One language of the recorded report. No paths and no names from the source."""
     ids = covered_ids(lang)
@@ -796,18 +913,15 @@ def language_section(
         f"{len(counts)} shapes, {uncovered} uncovered; {inside} of {total} occurrences "
         f"({100 * inside / total if total else 0:.1f}%) have a catalog entry.",
         "",
-        "| count | tags.scm | shape | family | catalog |",
-        "|---:|---:|---|---|---|",
+        "| count | tags.scm | tokens | shape | family | catalog |",
+        "|---:|---:|---:|---|---|---|",
     ]
     for key, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
         family = min(families[key].items(), key=lambda kv: (-kv[1], kv[0]))[0]
         covered = ", ".join(ids.get(key, [])) or "**UNCOVERED**"
-        lines.append(f"| {count} | {seen[key]} | `{_cell(key)}` | {_cell(family)} | {covered} |")
-    lines += ["", f"tags.scm call references with no shape: {sum(unpaired.values())}."]
-    if unpaired:
-        lines += ["", "| count | node structure | why |", "|---:|---|---|"]
-        for (structure, reason), count in sorted(unpaired.items(), key=lambda kv: (-kv[1], kv[0])):
-            lines.append(f"| {count} | `{structure}` | {reason} |")
+        lines.append(f"| {count} | {seen[key]} | {tokens[key]} | `{_cell(key)}` | {_cell(family)} | {covered} |")
+    lines += _unpaired_table("tags.scm call references", unpaired)
+    lines += _unpaired_table("Import and decorator tokens", loose)
     return "\n".join(lines) + "\n"
 
 
@@ -821,6 +935,9 @@ Which import and call shapes the pinned local corpora write, by frequency, and w
 - **count**: occurrences found by the miner's walk of the grammar.
 - **tags.scm**: how many of those the grammar's `tags.scm` query also captures. The four queries capture calls only: an
   import statement reads 0, and only a load written as a call can be captured.
+- **tokens**: for imports and decorators, how many a head token of the grammar confirms (`import`, `from` of a re-export,
+  `require` and the other load words, `@`). Calls read 0. A token with no shape is listed with why, or as `UNSEEN`.
+  Both checks share the grammar's parse, so neither can show what the walk and the check both miss.
 - **catalog**: the entries that pin the shape. `UNCOVERED` shapes are candidates for the next entries.
 
 This is a small sample (language-crucible and the import-graph corpus repos), a snapshot at the pins below. The broad
@@ -838,8 +955,9 @@ def write_report(target: Path) -> None:
             raise SystemExit(f"graph_shape_miner: no {lang} file in the pinned corpora")
         counts, families, _ = mine_files(paths, lang)
         seen, unpaired = tags_check(paths, lang)
+        tokens, loose = token_check(paths, lang)
         names = [c.name for c in corpora]
-        sections.append(language_section(lang, names, len(paths), counts, families, seen, unpaired))
+        sections.append(language_section(lang, names, len(paths), counts, families, seen, unpaired, tokens, loose))
     target.write_text("\n".join(sections), encoding="utf-8")
 
 
@@ -849,7 +967,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lang", default="python", choices=sorted(EXTRACTORS))
     parser.add_argument("--examples", type=int, default=0, help="file:line examples per shape")
     parser.add_argument("--uncovered", action="store_true", help="only shapes with no catalog entry")
-    parser.add_argument("--tags", action="store_true", help="cross-check the shapes against tags.scm")
+    parser.add_argument("--tags", action="store_true", help="cross-check against tags.scm and tokens")
     parser.add_argument("--pinned", action="store_true", help="mine the pinned corpora instead of <dir>")
     parser.add_argument("--write", type=Path, help="record every language from the pinned corpora")
     args = parser.parse_args(argv)
@@ -872,6 +990,7 @@ def main(argv: list[str] | None = None) -> int:
     print(report(counts, families, examples, covered_ids(args.lang), args.examples, args.uncovered))
     if args.tags or args.pinned:
         print(tags_report(*tags_check(paths, args.lang)))
+        print(tags_report(*token_check(paths, args.lang), title="import and decorator tokens"))
     return 0
 
 

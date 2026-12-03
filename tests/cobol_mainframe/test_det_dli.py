@@ -295,14 +295,6 @@ def test_what_the_translator_does_not_model_is_a_hole_by_name(tmp_path, proc, en
 
 
 # ---- the level fixture on both runtimes (the first-time number: PR body) ----------------------------------------------
-def _step_27_without_a_hold(text: str) -> str:
-    """DLILVL's step 27 expects DJ for "no get-hold just before", but it directly follows step 26's successful REPL,
-    which keeps the hold (RT-DLI-CHANGE). A GU of the same segment ends the hold; the printed lines are unchanged."""
-    mark = "REPL with no get-hold just before: DJ\n"
-    assert mark in text
-    return text.replace(mark, mark + "           CALL 'CBLTDLI' USING F-GU PCB1 IOA Q-DEPT Q-EMP\n", 1)
-
-
 def _cobol_side(
     work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
 ) -> tuple[str, bytes]:
@@ -368,8 +360,8 @@ def _java_side(
 @E2E
 def test_the_level_fixture_prints_what_ibm_documents_on_both_runtimes(tmp_path):
     expected = _lines((FIXTURE / "expected.txt").read_text(encoding="latin-1"))
-    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", edit=_step_27_without_a_hold)
-    java_out, java_db = _java_side(tmp_path / "java", edit=_step_27_without_a_hold)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol")
+    java_out, java_db = _java_side(tmp_path / "java")
     assert _lines(cobol_out) == expected
     assert _lines(java_out) == expected
     assert cobol_db == java_db

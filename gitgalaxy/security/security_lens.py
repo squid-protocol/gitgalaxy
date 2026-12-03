@@ -1023,10 +1023,20 @@ class SecurityLens:
         # blanks) and homoglyphs (needs its whole line). See docs/known_blind_spots.md.
         has_long_line = any(len(line) >= 250 for line in content.splitlines())
         for key, regex, raw_only in self._scan_plan if has_long_line else ():
-            if raw_only or key in self.LONG_LINE_SKIPPED or (prose and key in self.PROSE_SKIPPED_SIGNALS):
+            if key in self.LONG_LINE_SKIPPED or (prose and key in self.PROSE_SKIPPED_SIGNALS):
                 continue
-            src = code_stream if (code_stream is not None and key in self.CODE_STREAM_SIGNALS) else content
-            long_hits = self._long_line_secret_hits(src, regex)
+            if raw_only:
+                # Hidden text reads the raw line whole: its lookbehinds / pairing lookaheads would misfire at a
+                # piece edge, and the pattern is character classes with bounded lookarounds (linear).
+                long_hits = [
+                    (line_no, m.start() + 1, m.group(0))
+                    for line_no, line in enumerate(content.splitlines(), 1)
+                    if len(line) >= 250
+                    for m in regex.finditer(line)
+                ]
+            else:
+                src = code_stream if (code_stream is not None and key in self.CODE_STREAM_SIGNALS) else content
+                long_hits = self._long_line_secret_hits(src, regex)
             if key == "high_risk_execution":
                 long_hits = [h for h in long_hits if self._high_risk_applies(h[2], language)]
             if not long_hits:

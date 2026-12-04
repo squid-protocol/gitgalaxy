@@ -32,6 +32,7 @@ import test_jcl_forged_job_carddemo as slice1  # noqa: E402
 import test_jcl_forged_job_fixture as level  # noqa: E402
 from scan_server import scan_to_db  # noqa: E402
 
+from gitgalaxy.core import jcl_gdg  # noqa: E402
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir  # noqa: E402
 from gitgalaxy.tools.cobol_to_java import cobol_to_java_batch_forge as forge_mod  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_worklist import classify  # noqa: E402
@@ -466,3 +467,75 @@ def test_a_record_length_is_lent_only_between_dds_that_name_one_dataset(facts, d
     forge.file_dds = {("u",): [own, {"dd": "OUT", "dsn": dsn, "generation": None, "lrecl": 80, "recfm": "FB"}]}
     got = forge._sort_reclen(("u",), SimpleNamespace(dds=[own]), ["SORTIN"], rebuilt=True)
     assert (got == (80, "the same dataset elsewhere in the job")) is lent, got
+
+
+# #10065: a `&symbol` this path never substitutes, in DISP or COND. Each step would otherwise run: with no disposition
+# (read as "none coded"), a status word the runtime does not know, or a COND test on a step name no step has.
+_UNAPPLIED = {
+    "STAT": ["//STAT     EXEC PGM=IEFBR14", "//D        DD DSN=A.STAT,DISP=&S"],
+    "NORM": ["//NORM     EXEC PGM=IEFBR14", "//D        DD DSN=A.NORM,DISP=(NEW,&N)"],
+    # a procedure's own default: not substituted into DISP either
+    "CALL": ["//CALL     EXEC GITP"],
+}
+_BY_COND = ["(4,LT,&W)", "(4,LT,CALL.&W)", "((0,NE,PLAIN),(4,LT,&W))", "&C", "(&N,LT)", "(4,&OP)"]
+
+
+@pytest.fixture(scope="module")
+def unapplied(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("unapplied")
+    repo = tmp / "repo"
+    _write(
+        repo / "jcl/DISPS.jcl",
+        ["//DISPS    JOB 1", "//GITP     PROC DSP=CATLG", "//A        EXEC PGM=IEFBR14",
+         "//D        DD DSN=A.CALL,DISP=(NEW,&DSP)", "//         PEND",
+         *(line for lines in _UNAPPLIED.values() for line in lines),
+         "//PLAIN    EXEC PGM=IEFBR14", "//D        DD DSN=A.OK,DISP=(NEW,CATLG)"],
+    )  # fmt: skip
+    cards = {f"C{n}": ("1", f"PGM=IEFBR14,COND={cond}") for n, cond in enumerate(_BY_COND)}
+    cards |= {"JOBC": ("1,COND=(4,LT,&W)", "PGM=IEFBR14"), "JOBW": ("1,COND=&C", "PGM=IEFBR14")}
+    cards["OK"] = ("1,COND=(4,LT)", "PGM=IEFBR14,COND=(0,NE)")
+    for job, (job_card, step) in cards.items():
+        _write(repo / f"jcl/{job}.jcl", [f"//{job:<8} JOB {job_card}", f"//S        EXEC {step}"])
+    _write(
+        repo / "jcl/IFS.jcl",
+        ["//IFS      JOB 1", "//         IF (RC = &R) THEN", "//S        EXEC PGM=IEFBR14", "//         ENDIF"],
+    )
+    ir = load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    dds = ir.job_dds()
+    return {fact["job"]: _plan(fact, dds) for fact in ir.job_steps()}, dds
+
+
+def test_a_symbol_in_disp_is_refused_by_name(unapplied):
+    forged, dds = unapplied
+    forge, job = forged["DISPS"]
+    steps = {s.jcl: s for s in job.steps}
+    for name, field, symbol in (("STAT", "symbol_refused", "&S"), ("NORM", "symbol_refused", "&N"),
+                                ("CALL.A", "call_refused", "&DSP")):  # fmt: skip
+        assert f"leaves the symbol {symbol} unsubstituted" in getattr(steps[name], field), name
+        assert "-- not run" in forge._step_todo(steps[name])
+        assert forge._run_tasklet(job, steps[name], "D").startswith("steps.utility(")
+    assert (steps["PLAIN"].symbol_refused, steps["PLAIN"].call_refused) == (None, None)
+    assert forge._run_tasklet(job, steps["PLAIN"], "D").startswith('steps.program("PLAIN", "PLAIN",')
+    # the fact keeps the symbol; "none coded" would be a different disposition
+    assert {d["disp_normal"] for d in dds if d["dsn"] in ("A.NORM", "A.CALL")} == {"&N", "&DSP"}
+
+
+@pytest.mark.parametrize("job", [*(f"C{n}" for n in range(len(_BY_COND))), "JOBC", "JOBW", "IFS"])
+def test_a_symbol_in_a_condition_refuses_the_job_flow(unapplied, job):
+    forge, planned = unapplied[0][job]
+    (step,) = planned.steps
+    assert step.job_refused and "&" in step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
+
+
+def test_conditions_with_no_symbol_still_run(unapplied):
+    forge, planned = unapplied[0]["OK"]
+    (step,) = planned.steps
+    assert not step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.program("S", "S", "(4,LT)", "(0,NE)",')
+
+
+@pytest.mark.parametrize("abended", [False, True])
+def test_the_gdg_model_refuses_a_symbolic_disposition(abended):
+    with pytest.raises(jcl_gdg.JclGdgRefused, match="&N is an unsubstituted symbol"):
+        jcl_gdg._step_end({"dd_name": "D", "disp": "NEW", "disp_normal": "&N"}, abended)

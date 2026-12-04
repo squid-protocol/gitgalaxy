@@ -52,7 +52,8 @@ zig's `@intFromEnum(`. A load form that the `import` contract owns (`require(`, 
 `include`) is `import`'s, not a second signal here (COUNT_CONTRACT corollary 4). Keywords are per
 language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw("...")`, matlab's
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
-the global set (#3645).
+the global set (#3645). A keyword written as a member name is a call:
+`p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641).
 
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all

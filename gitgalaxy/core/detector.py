@@ -20,6 +20,7 @@ import logging
 import math
 import re
 import time
+from keyword import iskeyword
 from typing import Any, ClassVar, TypedDict, cast
 
 from gitgalaxy.core import (
@@ -3749,6 +3750,40 @@ def _default_arg_spans(text: str) -> list[tuple[int, int]]:
         elif ch == ";" and depth == 0:
             return spans
     return spans
+
+
+# #3641: languages whose keywords are legal member names (`p.catch(f)`, `$q->unless(...)`), with the
+# separators that write one. An ignored name right after a separator is a call (contract C2). Never
+# `.` for PHP/Perl: there it joins strings.
+_KEYWORD_MEMBER_SEPARATORS: dict[str, tuple[str, ...]] = {
+    "javascript": (".",),
+    "typescript": (".",),
+    "python": (".",),
+    "zig": (".",),
+    "php": ("->", "::"),
+    "perl": ("->", "::"),
+}
+
+
+def _is_member_name(text: str, pos: int, lang: str) -> bool:
+    """Whether the ignored name starting at `pos` is written as a member of something.
+
+    Python's hard keywords are never member names, so `from . import (a)` stays an import. A second
+    dot before the separator is a spread or a range (`...await (x)`), not a member access.
+    """
+    if lang == "python":
+        word_end = pos
+        while word_end < len(text) and word_end - pos < 16 and (text[word_end].isalnum() or text[word_end] == "_"):
+            word_end += 1
+        if iskeyword(text[pos:word_end]):
+            return False
+    j = pos
+    while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 80:
+        j -= 1
+    for sep in _KEYWORD_MEMBER_SEPARATORS[lang]:
+        if j >= len(sep) and text.startswith(sep, j - len(sep)):
+            return sep != "." or not text.startswith("..", j - 2)
+    return False
 
 
 _CALLS_OUT_GLOBAL_IGNORE = frozenset(
@@ -14101,6 +14136,13 @@ class StructuralExtractor:
         own_qualifiers: set[str] = set()
         bare_self_hits = 0
         kept_super = False
+        # #3641: the ignored names that are still calls when written as members (`p.catch(`)
+        member_ignored: frozenset[str] = frozenset()
+        if self.primary_lang_id in _KEYWORD_MEMBER_SEPARATORS:
+            member_ignored = (
+                _CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self.primary_lang_id, frozenset())
+            ) | (rules.get("_calls_out_ignore") or frozenset())
+        member_kept: set[str] = set()
         # #5699: an Objective-C method header (`- (int)f:(int)a`) is no call match, so its first bare `f(` is a body call
         own_header_seen = self.primary_lang_id == "objective-c" and block.lstrip()[:1] in ("-", "+")
         arrow_header = self.primary_lang_id in ("typescript", "javascript")
@@ -14196,6 +14238,11 @@ class StructuralExtractor:
                     ):
                         tilde = safe_block.rindex("~", 0, callee_pos)
                         callee, callee_pos = "~" + callee, tilde
+                    if callee in member_ignored:
+                        if _is_member_name(safe_block, callee_pos, self.primary_lang_id):
+                            member_kept.add(callee)
+                        elif callee != "super":  # a bare `super(` is kept below (#3772)
+                            continue  # the bare keyword adds no qualifier or arity
                     if is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
@@ -14477,8 +14524,13 @@ class StructuralExtractor:
                 for c in raw_calls
                 # #4305: a pattern alternative that only consumes text (COBOL `EXIT PERFORM`) captures ""
                 if c
-                and (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
-                and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                and (
+                    c in member_kept
+                    or (
+                        (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
+                        and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                    )
+                )
                 and (c != self_name or bool(foreign_self))
             )
         )

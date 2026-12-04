@@ -769,3 +769,58 @@ expect = []
 [case.files]
 "app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  const y: `run${string}` = x;\n}\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-047"
+kind = "call"
+title = "member call named like a keyword"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.ts" = "export class Chain {\n  catch = (a: any) => a;\n  if = (a: any) => a;\n}\n"
+
+[[case]]
+id = "CALL-TS-048"
+kind = "call"
+title = "optional member call named catch, on its own line"
+shape = "call:attribute+name-argument+optional"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:catch"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c\n    ?.catch(x);\n}\n"
+"helpers.ts" = "export class Chain {\n  catch = (a: any) => a;\n  if = (a: any) => a;\n}\n"
+
+[[case]]
+id = "CALL-TS-049"
+kind = "call"
+title = "keyword statements are not member calls"
+decoy = "name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  try {\n    if (x) {\n      return x;\n    }\n  } catch (e) {\n    return e;\n  }\n}\n"
+"helpers.ts" = "export class Chain {\n  catch = (a: any) => a;\n  if = (a: any) => a;\n}\n"
+
+[[case]]
+id = "CALL-TS-050"
+kind = "call"
+title = "keyword member call inside a string"
+decoy = "string"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return 'c.catch(x)';\n}\n"
+"helpers.ts" = "export class Chain {\n  catch = (a: any) => a;\n  if = (a: any) => a;\n}\n"
+
+[[case]]
+id = "CALL-TS-051"
+kind = "call"
+title = "keyword member call in a comment"
+decoy = "comment"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  // c.if(x)\n  return x;\n}\n"
+"helpers.ts" = "export class Chain {\n  catch = (a: any) => a;\n  if = (a: any) => a;\n}\n"

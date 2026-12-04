@@ -891,6 +891,10 @@ class BatchForge:
                 refs = ",".join(d.get("output_refs") or []) or None
                 out.append(f"Dd.spool({_jstr(name)}, {_jstr(d.get('sysout'))}, {_jstr(refs)})")
                 continue
+            if kind == "UNCARRIED":  # a concatenation member the facts carry no dataset for: refused by name
+                why = "a DD that names no dataset (in-stream, PATH= or the like), which is not bound"
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
+                continue
             dsn, status = d.get("dsn"), d.get("disp")
             if kind == "TEMP":  # a temporary of this step and DD alone; its DISP is not recorded, so NEW
                 dsn, status = f"&&SYS{len(out)}.{st.name}.{name}", "NEW"
@@ -2159,7 +2163,8 @@ public class JclSteps {
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             List<Path> in = dds.stream()
-                    .filter(d -> d.name().equals(inDd) && (d.dsn() != null || "DUMMY".equals(d.kind())))
+                    .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
+                            && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())))
                     .map(datasets::path).toList();
             Dd target = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).findFirst()
                     .orElse(null);

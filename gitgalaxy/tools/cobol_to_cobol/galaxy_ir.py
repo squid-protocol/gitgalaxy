@@ -4720,8 +4720,8 @@ class GalaxyIR:
         states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
         with `sysout` (the class as written, `*` the job's MSGCLASS, None when omitted) and `output_refs` (OUTPUT=
-        as written, only when coded). A dataset DD has no `kind` key. The rows
-        are job_flow's DD, DUMMY, TEMP and SYSOUT rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
+        as written, only when coded), or "UNCARRIED" (a concatenation member naming no dataset, e.g. `DD *` or PATH=).
+        A dataset DD has no `kind` key. The rows are job_flow's DD, DUMMY, TEMP, SYSOUT and UNCARRIED rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
         defaulted: set[tuple[str, int]] = set()
@@ -4767,7 +4767,7 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind in ("DD", "DUMMY", "SYSOUT", "TEMP") and current is not None:  # #4891
+                elif r.kind in ("DD", "DUMMY", "SYSOUT", "TEMP", "UNCARRIED") and current is not None:  # #4891
                     out_.setdefault(current, []).append(r)
             return out_
 

@@ -11,7 +11,8 @@ A DD that names no dataset is carried too: `Dd.dummy`, `Dd.spool` (class and OUT
 reads empty and drops what is written; a SYSOUT DD is refused by name when opened (there is no spool).
 
 A program step is run on `steps.bind(DDS_..)`: the entries of one DD name are their concatenation, read in the order
-coded by the program's files and by those of a program it CALLs; opened any other way it is refused by name.
+coded by the program's files and by those of a program it CALLs; opened any other way it is refused by name. So is one with a member that names no dataset (in-stream, PATH=), in any
+position.
 """
 
 from __future__ import annotations
@@ -164,6 +165,50 @@ def test_a_merge_input_that_is_a_concatenation_is_not_lowered():
     assert step.lowered is None and "SORTIN01 is a concatenation (not modelled)" in step.refused
 
 
+_MEMBERS = {"instream": ["DD *", "DATA", "/*"], "path": ["DD PATH='/u/x'"], "dataset": ["DD DSN=A.{n},DISP=SHR"]}
+
+
+def _member(kind: str, ddname: str, n: int) -> list[str]:
+    first, *body = _MEMBERS[kind]
+    return [f"//{ddname:<8} {first.format(n=n)}", *body]
+
+
+def test_an_instream_or_path_member_of_a_concatenation_is_carried_as_refused(tmp_path):
+    """In first, middle and last position, and beside a single dataset; a concatenation of in-stream decks alone, which
+    binds no dataset, is left as it was."""
+    shapes = {
+        f"{kind[0].upper()}{at}{of}": [kind if i == at else "dataset" for i in range(of)]
+        for kind in ("instream", "path")
+        for of in (2, 3)
+        for at in range(of)
+    }
+    lines = ["//CATJOB   JOB"]
+    for step, kinds in shapes.items():
+        lines.append(f"//{step:<8} EXEC PGM=RPT")
+        for i, kind in enumerate(kinds):
+            lines += _member(kind, "" if i else "IN", i)
+    lines += ["//DECKS    EXEC PGM=RPT", *_member("instream", "SYSIN", 0), *_member("instream", "", 1)]
+    proc._write(tmp_path / "repo/jcl/CATJOB.jcl", lines)
+    ir = load_galaxy_ir(scan_to_db(tmp_path / "repo", tmp_path / "scan"))
+    facts = ir.job_dds()
+    for step, kinds in shapes.items():
+        got = [d.get("kind") for d in facts if d["step"] == step]
+        assert got == [None if k == "dataset" else "UNCARRIED" for k in kinds], step
+    assert not [d for d in facts if d["step"] == "DECKS"]
+
+    skeletons = {"RPT": {"program": {"program_ids": ["RPT"], "file": "cbl/RPT.cbl"},
+                         "sections": {"dataset_lineage": {"facts": [{"dd_name": "IN", "modes": ["INPUT"]}]}}}}  # fmt: skip
+    sections = {"job_steps": {"facts": ir.job_steps()}, "job_dds": {"facts": facts}}
+    built = slice1.forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
+    (batch,) = [group for key, group in built.sources().items() if key[1] == "batch"]
+    config = batch[built.applications[0].cls]
+    for step, kinds in shapes.items():
+        (body,) = re.findall(rf"List<Dd> DDS_{step} = List\.of\((.*)\);", config)
+        entries = re.findall(r'(new Dd|Dd\.unbindable)\("IN"', body)
+        assert entries == ["new Dd" if k == "dataset" else "Dd.unbindable" for k in kinds], step
+        assert f".runBatch(steps.bind(DDS_{step}), " in config, step
+
+
 # ---- a det port's own files on a concatenation, run --------------------------------------------------------------
 
 CALLED = """       IDENTIFICATION DIVISION.
@@ -248,6 +293,19 @@ public class Main {
         run("missing", "INPUT", dd("ONE"), dd("NONE"));
         run("short", "INPUT", dd("ONE"), dd("SHORT"));
         run("override", "INPUT", dd("ONE"), Dd.unbindable("IN", "written in two places"));
+        Dd none = Dd.unbindable("IN", "a DD that names no dataset");
+        Dd[][] at = {{none, dd("ONE"), dd("TWO")}, {dd("ONE"), none, dd("TWO")}, {dd("ONE"), dd("TWO"), none},
+                {none, dd("ONE")}, {dd("ONE"), none}};
+        for (int i = 0; i < at.length; i++) {
+            run("called " + i, "INPUT", at[i]);
+            try {
+                new DatasetResolver(System.getProperty("probe.dir"))
+                        .path(Dd.concatenated(List.of(at[i])).get(0));
+                System.out.println("step " + i + "\\tread");
+            } catch (UnsupportedOperationException e) {
+                System.out.println("step " + i + "\\t" + e.getMessage());
+            }
+        }
     }
 }
 """
@@ -289,6 +347,9 @@ def test_what_a_concatenation_cannot_bind_is_refused_by_name(concatenated):
     assert "is concatenated and is no dataset that exists" in concatenated["missing"]
     assert concatenated["short"].startswith("IN concatenates SHORT, whose length is no multiple")
     assert concatenated["override"].startswith("IN concatenates written in two places")
+    for i in range(5):  # a member with no dataset, in every position: the CALLed program's lookup and the step's
+        for who in ("called", "step"):
+            assert concatenated[f"{who} {i}"].startswith("IN concatenates a DD that names no dataset"), (who, i)
 
 
 # ---- the generated runtime, run ----------------------------------------------------------------------------------
@@ -446,6 +507,9 @@ public class ProbeJobConfig {
                     steps.copy("REPRO", "REPRO", null, null, null, repro, "IN", "OUT").execute(contribution, chunk);
                 }
                 look("after append").execute(contribution, chunk);
+                refused("no dataset", steps.copy("NODS", "NODS", null, null, null, List.of(first,
+                        Dd.unbindable("SYSUT1", "a DD that names no dataset"),
+                        dd("SYSUT2", "MOD.OUT", "MOD", null)))).execute(contribution, chunk);
                 refused("mod member", steps.copy("MEM", "MEM", null, null, null,
                         List.of(second, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)))).execute(contribution, chunk);
                 refused("mod self", steps.copy("SELF", "SELF", null, null, null,
@@ -652,7 +716,7 @@ def test_a_temporary_outside_its_life_is_refused_by_name(ran):
     rows, _, _ = ran
     refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
     assert set(refused) == {"never", "twice", "deleted", "KEEP", "CATLG", "UNCATLG", "other job", "bypassed",
-                            "mod member", "mod self"}  # fmt: skip
+                            "mod member", "mod self", "no dataset"}  # fmt: skip
     assert refused["never"].startswith("A (DSN=&&NEVER) is received while the job does not have it")
     assert "is NEW while the job still has the temporary" in refused["twice"]
     assert "IBM names only PASS or DELETE" in refused["KEEP"]
@@ -705,6 +769,7 @@ def test_mod_onto_an_existing_member_or_an_input_is_refused_and_writes_nothing(r
     refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
     assert "on a member that already exists" in refused["mod member"]
     assert "also an input" in refused["mod self"]
+    assert refused["no dataset"].startswith("SYSUT1 is a DD that names no dataset")  # not copied without it
     assert seen["after refusals"] == seen["after append"]
 
 

@@ -1,6 +1,6 @@
 """#8883: GDG generations across a job case. The catalog rules (relative numbers resolved once per job, (+1)
-catalogued at step end, a base read newest first), every refusal by name, and an authored two-job chain run with the
-COBOL / Java sides stubbed (both sides read the same generation bytes). Real GnuCOBOL runs need Docker: not here."""
+catalogued at step end, a base read newest first; cited in `equivalence_gdg`, #4890), every refusal by name, and an
+authored two-job chain run with the COBOL / Java sides stubbed (both sides read the same generation bytes). Real GnuCOBOL runs need Docker: not here."""
 
 from __future__ import annotations
 
@@ -126,12 +126,30 @@ def test_relative_numbers_are_resolved_at_job_start_and_a_base_reads_newest_firs
     assert cat.create(BASE, b"CCCC") == f"{BASE}.G0003V00"
     assert cat.read(BASE, "0")[1] == [b"BBBB"]  # (0) did not move for the job that created (+1)
     assert cat.read(BASE, "+1")[1] == [b"CCCC"]
-    assert cat.read(BASE, "all")[1] == [b"CCCC", b"BBBB", b"AAAA"]
     cat.begin_step("J1")  # the same job: no new resolution
     assert cat.read(BASE, "0")[1] == [b"BBBB"]
     cat.begin_step("J2")
     assert cat.read(BASE, "0")[1] == [b"CCCC"]
+    assert cat.read(BASE, "all")[1] == [b"CCCC", b"BBBB", b"AAAA"]  # newest first: JCL User's Guide p. 240 (LIFO)
     assert cat.read(BASE, "-2")[1] == [b"AAAA"]
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        [{"case": "w1", **OUT}, {"case": "r1", **_in("all")}],  # a later step of the job that created (+1)
+        [{"case": "w1", **OUT, **_in("all")}, {"case": "r1"}],  # the creating step itself
+    ],
+)
+def test_a_whole_base_read_in_a_job_that_creates_a_generation_is_refused(steps):
+    # IBM does not say whether the new, perhaps not yet rolled in, generation is among "all existing data sets"
+    # (JCL User's Guide p. 240; the roll-in moment differs: p. 237 against DFSMS Using Data Sets p. 483).
+    with pytest.raises(gdg.Unsupported, match="whole-base read in a job that creates"):
+        gdg.check_gdg(_job(steps, _decl(generations=["a"])), _cases())
+
+
+def test_a_whole_base_read_is_answered_by_the_next_job():
+    gdg.check_gdg(_job([{"case": "w1", **OUT}, {"case": "r1", "job": "NEXT", **_in("all")}]), _cases())
 
 
 def test_the_job_names_default_to_the_previous_steps():

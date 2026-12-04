@@ -98,7 +98,7 @@ class Step:
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
     call_refused: str | None = None  # #4891: why every step of this step's procedure call is refused
-    symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM or DSN still holds a `&symbol`
+    symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -326,7 +326,10 @@ class BatchForge:
             if st.name in seen:
                 st.name = f"{st.name}.{at}"
             seen.add(st.name)
-        why = j.get("include_refused") or flow_refusal(
+        why = j.get("include_refused")
+        if not why and (name := _symbol_in(j.get("cond"))):  # #10065: every step is tested against it
+            why = f"the JOB statement's COND= leaves the symbol {name} unsubstituted"
+        why = why or flow_refusal(
             (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
             for st in steps
         )
@@ -374,9 +377,9 @@ class BatchForge:
         return None
 
     def _symbol_refusal(self, st: Step, parm: str | None) -> str | None:
-        """#10065: why a plain step (no PROC) is not run: its PGM, PARM or a DD's dataset name still holds `&name`. IBM's
+        """#10065: why a plain step (no PROC) is not run: its PGM, PARM or a DD's dataset name or DISP holds `&name`. IBM's
         JCL Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this
-        path substitutes none in PGM (even where a SET gives one) or PARM, and in a DSN only what the job's own SETs
+        path substitutes none in PGM (even where a SET gives one), PARM or DISP, and in a DSN only what the job's own SETs
         resolve. A DSNAME `&name` with no value
         assigned is a temporary dataset to IBM ("Data set name for temporary data set"), but this path does not treat it
         as one (nor can it rule out a system symbol), so it is refused too. `&&` and a SYSIN member whose text the
@@ -385,7 +388,8 @@ class BatchForge:
         if self._sysin_member(st) is not None:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
         values = [("its PGM", st.program), ("its PARM", parm)]
-        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds for k in ("dsn", "generation")]
+        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds
+                   for k in ("dsn", "disp", "disp_normal", "generation")]  # fmt: skip
         for where, value in values:
             if name := _symbol_in(value):
                 return f"leaves the symbol {name} unsubstituted in {where}"

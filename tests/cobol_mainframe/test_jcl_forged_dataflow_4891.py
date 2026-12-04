@@ -6,9 +6,9 @@ temporaries, DUMMY / NULLFILE, concatenations, SYSOUT).
 forged, and each answer is set against the generated `List<Dd>` constants and the step tasklets; the runtime behaviour
 (`DatasetResolver`, `JclSteps`) is run as Java.
 
-What the forged job does NOT carry is pinned by name in `NOT_CARRIED`: `galaxy_ir.job_dds` emits only DDs that name a
-dataset, so a DUMMY, SYSOUT or system-named temporary DD is absent from the generated list, and a step that asks the
-resolver for it is refused. The test fails if one starts to be carried, so the list is the measurement.
+A DD that names no dataset is carried too: `Dd.dummy`, `Dd.spool` (class and OUTPUT references as written: `*` and
+`*.NAME` are not resolved here) and a system-named temporary as a `&&SYS..` dataset of its own step and DD. A DUMMY
+reads empty and drops what is written; a SYSOUT DD is refused by name when opened (there is no spool).
 """
 
 from __future__ import annotations
@@ -37,13 +37,6 @@ DOC = json.loads((HERE.parent / "equivalence/jcl/dataflow/scenarios.json").read_
 PROGRAMS = {
     "RPT": ["IN"], "RPT2": ["IN"], "MAKE": ["OUT"], "USE": ["IN"], "USE2": ["IN"], "CHK": [], "COPY": ["SYSUT1"],
     "MERGE": ["IN", "IN2", "OUT"], "MERGE2": ["IN"],
-}  # fmt: skip
-# (job, STEP.DDNAME) the answers give and the generated job holds no `Dd` for
-NOT_CARRIED = {
-    "dummy": {("DUMJOB", "D1.SYSUT1"), ("DUMJOB", "D1.SYSUT2"), ("DUMJOB", "D1.SYSPRINT")},
-    "system-named": {("TMPJOB", "S1.WORK")},
-    "sysout": {("BYPJOB", "B3.OUT"), ("SYSJOB", "R1.SYSPRINT"), ("SYSJOB", "R1.REPORT"), ("SYSJOB", "R1.SPECIAL"),
-               ("SYSJOB", "R1.ONE"), ("SYSJOB", "R1.TWO"), ("SYSJOB", "R2.LATE")},
 }  # fmt: skip
 # (job, step) refused by name because the program opens a concatenation
 CONCAT_REFUSED = {("CATJOB", "M1"): "IN, IN2", ("CATJOB", "M2"): "IN", ("CATTMP", "K3"): "IN"}
@@ -84,6 +77,19 @@ def _generated(config: str) -> dict[str, list[tuple[str, str, str | None]]]:
     return out
 
 
+def _unnamed(config: str) -> dict[str, list[tuple]]:
+    """STEP.DDNAME -> the generated entries of a DD that names no dataset."""
+    out: dict[str, list] = {}
+    for step, body in re.findall(r"List<Dd> DDS_(\w+) = List\.of\((.*)\);", config):
+        for name in re.findall(r'Dd\.dummy\("([^"]+)"\)', body):
+            out.setdefault(f"{step}.{name}", []).append(("dummy",))
+        for name, cls, refs in re.findall(r'Dd\.spool\("([^"]+)", "([^"]+)", (null|"[^"]*")\)', body):
+            out.setdefault(f"{step}.{name}", []).append(("sysout", cls, None if refs == "null" else refs[1:-1]))
+        for name, dsn in re.findall(r'new Dd\("([^"]+)", "(&&SYS[^"]+)"', body):
+            out.setdefault(f"{step}.{name}", []).append(("temp", dsn))
+    return out
+
+
 def test_the_seven_answers_are_all_here(configs):
     assert len(DOC["scenarios"]) == 7
     assert {s["job"] for s in DOC["scenarios"]} == set(configs)
@@ -97,15 +103,20 @@ def test_each_bound_dd_is_the_answers_and_each_unbound_one_is_named(case, config
             read = [dsn if gen is None else f"{dsn}({gen})" for _, dsn, gen in got.get(key, [])]
             assert read == want["datasets"], key
             continue
-        kind = "dummy" if want.get("dummy") else "system-named" if want.get("temporary") else "sysout"
-        assert (case["job"], key) in NOT_CARRIED[kind], key
-        assert key not in got, key
+        (bound,) = _unnamed(configs[case["job"]])[key]
+        if want.get("dummy"):
+            assert bound == ("dummy",), key
+        elif want.get("temporary"):
+            assert bound[0] == "temp" and bound[1].startswith("&&SYS") and bound[1].endswith(key), key
+        else:  # the class and OUTPUT references as written: `*` is MSGCLASS, `*.NAME` an OUTPUT statement
+            msgclass = case.get("msgclass")
+            assert bound[0] == "sysout" and (msgclass if bound[1] == "*" else bound[1]) == want["dd_class"], key
+            refs = [r.removeprefix("*.") for r in bound[2].split(",")] if bound[2] else []
+            assert refs == want.get("output", []), key
 
 
-def test_the_not_carried_list_holds_nothing_the_answers_do_not(configs):
-    expected = {(s["job"], k) for s in DOC["scenarios"] for k, v in s["expect"].items() if "datasets" not in v}
-    assert set().union(*NOT_CARRIED.values()) == expected
-    assert "PAY.REAL" not in configs["DUMJOB"]  # DUMMY creates nothing
+def test_a_dummy_creates_nothing(configs):
+    assert "PAY.REAL" not in configs["DUMJOB"]
 
 
 @pytest.mark.parametrize("case", DOC["scenarios"], ids=lambda s: s["id"])
@@ -184,6 +195,23 @@ public class ProbeJobConfig {
             }
             return RepeatStatus.FINISHED;
         };
+        List<Dd> nul = List.of(Dd.dummy("SYSUT1"), dd("SYSUT2", "FROM.DUMMY", "NEW", "CATLG"),
+                Dd.dummy("NUL"), Dd.spool("OUT", "A", null));
+        Tasklet unnamed = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            try {
+                Path p = resolver.path(nul.get(0));
+                Files.writeString(p, "discarded");
+                System.out.println("DUMMY\\t" + Files.size(resolver.path(nul.get(0))));
+                resolver.path(nul.get(3));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            } catch (UnsupportedOperationException e) {
+                System.out.println("SPOOL\\t" + e.getMessage());
+            }
+            resolver.endJob(0);
+            return RepeatStatus.FINISHED;
+        };
         return new JobBuilder("probe", repo).listener(steps.abends())
                 .start(step(repo, tx, "make", steps.dropping(
                         steps.iefbr14("MAKE", "MAKE", null, null, null, make), make)))
@@ -193,7 +221,10 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "take", steps.dropping(
                         steps.copy("TAKE", "TAKE", null, null, null, take), take)))
                 .next(step(repo, tx, "after take", look("after take")))
+                .next(step(repo, tx, "alloc", steps.iefbr14("ALLOC", "ALLOC", null, null, null, nul)))
+                .next(step(repo, tx, "nulcopy", steps.copy("NULCOPY", "NULCOPY", null, null, null, nul)))
                 .next(step(repo, tx, "unbound", unbound))
+                .next(step(repo, tx, "unnamed", unnamed))
                 .build();
     }
 
@@ -252,7 +283,7 @@ def ran(forge, tmp_path_factory):
 
 def test_the_probe_job_completes(ran):
     rows, _, _ = ran
-    assert ["JOB", "probe", "COMPLETED", "COMPLETED"] in rows, rows
+    assert ["JOB", "probe", "COMPLETED", "COMPLETED"] in rows, [r for r in rows if r[0] != "SEEN"]
 
 
 def test_a_temporary_is_the_jobs_own_and_goes_when_its_step_ends_it(ran):
@@ -270,10 +301,18 @@ def test_a_concatenation_is_copied_whole_in_the_order_coded(ran):
 
 def test_no_temporary_is_left_when_the_job_ends(ran):
     _, _, left = ran
-    assert left == ["A.FIRST", "A.SECOND", "SEEN"]
+    # ALLOC creates the dataset DD alone; NULCOPY copies nothing (its input is DUMMY), as before it was carried
+    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "SEEN"]
 
 
 def test_a_dd_the_job_binds_nothing_to_is_refused_by_name(ran):
     rows, _, _ = ran
     (message,) = [r[1] for r in rows if r[0] == "UNBOUND"]
-    assert "DUMMY, SYSOUT, in-stream or system-named temporary DD is not carried" in message
+    assert "it has no such DD, or an in-stream one" in message
+
+
+def test_a_dummy_reads_empty_and_a_sysout_is_refused_by_name(ran):
+    rows, _, _ = ran
+    assert ["DUMMY", "0"] in rows  # what was written to it is gone at the next open
+    (message,) = [r[1] for r in rows if r[0] == "SPOOL"]
+    assert message.startswith("OUT is a SYSOUT DD")

@@ -27,6 +27,19 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
 
 - **Graph-ledger counts go stale.** `last_seen_count` in `docs/self_scan/graph_comparison_ledger.json` can be far
   off (nim: 135 recorded, 10 live): run the accuracy tool and read the current instances before sizing a slice (#9895).
+  `still_reproduces` can be false for most of a round's open shapes: count the reproducing ones first (#10077).
+- **Before judging graph-ledger shapes, read "Left open (needs an owner ruling)" in the earlier #3799 PR bodies:** a later
+  round re-judged shapes that were held on an unanswered question (#10077).
+- **A "zero wrong links" measurement needs a planted positive control:** one caught a script that read the wrong column
+  (the `fcall_data` bullet below) and so counted no links (#10079).
+- **Before calling a C/C++ callee that the unit never writes an engine error, look for a function-like macro it invokes:**
+  the unit gets the macro body's callees on purpose (#6770, #10089).
+- **A unit the slicer adds outside `func_start` (the JS/TS keyword-named class methods) must also be merged into the
+  rule-loop count, and needs its own argument count:** the `args` rule excludes the same names (#10100).
+- **The shape miner reads Ruby `autoload` only with no receiver or `Kernel`:** a catalog case with another receiver can't
+  carry an `import:autoload` shape (#10104).
+- **`graph_shapes.py <lang>` passes with a wrong catalog `shape` key:** run `tests/tools/test_graph_shapes.py` after
+  editing a catalog (#10107).
 - **Match CI's parser pack.** A local venv's `tree-sitter-language-pack` can trail the pin (1.21.0 vs 1.24.0), which
   shows as a failing tree-sitter step (php, powershell) that is not drift. Measure and regenerate graph baselines with
   `ci/requirements/treesitter.txt` in a private venv, or in a scratch `pip --target` dir first on `PYTHONPATH`
@@ -38,7 +51,9 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
 - **`import_graph_accuracy.py --ledger` rewrites every language's entries.** For a new language merge only its own
   results: `graph_ledger.merge(iga.measure(iga.CORPUS, (lang,), 1, 0, graph_ledger.LEDGER_EXAMPLES), "import")` (#9905).
   The CLI refuses a language list with `--ledger` or `--regenerate`; `--ci` accepts one (#9957). After a hand change to
-  a baseline `families` block, run that merge for the language too (#10068).
+  a baseline `families` block, run that merge for the language too (#10068). `--regenerate` therefore writes every
+  language: another language's drift fails `test_graph_ledger.py`, so keep only your language's baseline entry, or
+  refresh the ledger too (#10104).
 - **A regenerated `call_graph_accuracy.py` baseline needs `--ledger` too,** or `test_graph_ledger` fails: the ledger's
   `families` must match the baseline's. `--ledger` rewrites timestamps and examples across the whole ledger, so when
   another open PR touches it, copy over only your changed entries (#10057, #10059).

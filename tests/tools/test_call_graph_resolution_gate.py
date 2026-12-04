@@ -939,7 +939,7 @@ def test_gate_fails_a_grown_or_new_family_at_unchanged_precision_and_recall():
     shifted = _family_row({"fn:bare-name-call": 40, "fn:chained-call": 60})
     assert cgr.regressions(shifted, base, "go") == ["go: shape family fn:chained-call 50 -> 60 (60% of the side)"]
     new = _family_row({"fn:bare-name-call": 50, "fn:chained-call": 50, "fp:scoped-call": 4})
-    assert cgr.regressions(new, base, "go") == ["go: shape family fp:scoped-call 0 -> 4"]
+    assert cgr.regressions(new, base, "go") == ["go: shape family fp:scoped-call 0 -> 4 (100% of the side)"]
     old = {k: v for k, v in base.items() if not k.startswith("famil")}
     assert cgr.regressions(shifted, old, "go") == []  # a baseline from before the families
 

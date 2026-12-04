@@ -77,6 +77,9 @@ and a language with any open shape carries a `*`: its number is not a claim. Whe
   harness counts go `type_conversion_expression` and names a generic call by its function, not its
   type argument (`collect::<Vec<_>>()` is `collect`).
 
+Verdicts on setter assignments, shell wrapper prefixes, parenthesized callees, Scheme nested applications and
+Scheme templates follow that contract's "Rulings on call forms" (#3799).
+
 A mechanical harness bug is fixed in code; a judgment about which reader is right is a ledger
 verdict, never a hard-coded exclusion.
 
@@ -130,6 +133,8 @@ statements. Import causes name the LAYER that disagrees:
 
 The truth side follows `docs/import_rule_contract.md`: a whole-package wildcard expects its
 package object's edge or none (C7), and a build-variant copy is the importer's own variant (C8).
+R and HCL are the one exception to C7: a package or module is its folder, so every file in it is a correct
+target, and an engine that draws no edge there has missed it.
 Two scala truth-side bugs fixed with C7 held most of scala's old 51.6% recall: every top-level
 `import_declaration` was indexed as a declaration of its first name, and member imports cut back
 into the enclosing package -- together 410 "missed" imports that were never GitGalaxy's.

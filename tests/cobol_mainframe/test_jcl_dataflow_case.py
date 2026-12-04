@@ -120,7 +120,37 @@ def test_an_output_reference_to_no_output_statement_is_refused():
         _run(text, "J", {"A": {"rc": 0}})
 
 
-def test_an_abended_step_applies_its_abnormal_disposition_to_a_temporary():
-    text = HEAD + "//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(NEW,PASS,DELETE),UNIT=SYSDA,SPACE=(TRK,1)\n"
-    assert _run(text, "J", {"A": {"abend": "S0C7"}})[1]["&&T"]["deleted_after"] == "A"
-    assert _run(text, "J", {"A": {"rc": 0}})[1]["&&T"]["deleted_after"] == "JOB"
+# z/OS MVS JCL Reference (SA23-1385), DISP, "Disposition of temporary data sets": the third subparameter is ignored and
+# the normal disposition applies, abended step or not
+ABNORMAL = ("", "DELETE", "KEEP", "CATLG", "UNCATLG")
+NEW_NORMAL = {"": "A", "DELETE": "A", "PASS": "JOB"}  # normal word -> the step after which &&T is deleted
+RECEIVED_NORMAL = {"": "JOB", "DELETE": "B", "PASS": "JOB"}  # none coded leaves it passed (ASSUMED A1)
+
+
+def _disp(status, normal, abnormal):
+    return f"({status},{normal},{abnormal})" if abnormal else f"({status},{normal})"
+
+
+@pytest.mark.parametrize("abnormal", ABNORMAL)
+@pytest.mark.parametrize("normal", NEW_NORMAL)
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_a_new_temporary_ends_by_its_normal_disposition(end, normal, abnormal):
+    text = HEAD + f"//A EXEC PGM=X\n//O DD DSN=&&T,DISP={_disp('NEW', normal, abnormal)},UNIT=SYSDA\n"
+    assert _run(text, "J", {"A": end})[1]["&&T"]["deleted_after"] == NEW_NORMAL[normal]
+
+
+@pytest.mark.parametrize("abnormal", ABNORMAL)
+@pytest.mark.parametrize("normal", RECEIVED_NORMAL)
+@pytest.mark.parametrize("status", ["OLD", "SHR", "MOD"])
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_a_received_temporary_ends_by_its_normal_disposition(end, status, normal, abnormal):
+    text = HEAD + MK + f"//B EXEC PGM=X\n//I DD DSN=&&T,DISP={_disp(status, normal, abnormal)}\n"
+    assert _run(text, "J", {"A": {"rc": 0}, "B": end})[1]["&&T"]["deleted_after"] == RECEIVED_NORMAL[normal]
+
+
+@pytest.mark.parametrize("normal", ["KEEP", "CATLG", "UNCATLG"])
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_a_retained_normal_disposition_stays_refused_when_the_step_abends(end, normal):
+    text = HEAD + f"//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(NEW,{normal},DELETE),UNIT=SYSDA\n"
+    with pytest.raises(JclDataflowRefused, match="not answered"):
+        _run(text, "J", {"A": end})

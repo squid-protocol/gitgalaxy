@@ -791,8 +791,9 @@ def translate_dli(body: str) -> list[str]:
     if len(ssas) > 3:
         raise Unsupported(f"EXEC DLI {verb}: more than 3 SEGMENTs", ["EXEC DLI"])
     clause = dict(cl)
-    # absent: ISRT passes -1; REPL a length no segment exceeds, so that a stated -1 is refused as any short one is
-    absent = "BY VALUE 999999999" if verb == "REPL" else "BY VALUE -1"
+    # absent: ISRT and REPL pass a length no segment exceeds, so that a stated -1 is refused as any short one is
+    # (a get takes no SEGLENGTH and GGDLIX does not read it)
+    absent = "BY VALUE 999999999" if verb in ("ISRT", "REPL") else "BY VALUE -1"
     seglen = _dli_operand(clause["SEGLENGTH"], "SEGLENGTH") if "SEGLENGTH" in clause else absent
     io = clause[area].strip()
     if not re.fullmatch(r"[A-Za-z0-9-]*[A-Za-z][A-Za-z0-9-]*(?:\s*\([^()]*\))?", io):

@@ -13,8 +13,9 @@ and, under CICS (#5278, register I5), the EXEC DLI commands SCHD PSB, TERM, the 
     DIBSTAT = DetDli.terminate()                        EXEC DLI TERM
     DIBSTAT = DetDli.get(verb, pcb, into, ssa ...)      EXEC DLI GU | GN | GNP USING PCB(n) [SEGMENT(s) [WHERE(f op v)]
                                                         ...] INTO(area); ssa = DetDli.ssa(seg [, fld, op, value])
-    DIBSTAT = DetDli.execIsrt(pcb, from, seglength | -1, ssa ...)    EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ...
-                                                        SEGMENT(t) FROM(area) [SEGLENGTH(n)]
+    DIBSTAT = DetDli.execIsrt(pcb, from, ssa ...)       EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ...
+                                                        SEGMENT(t) FROM(area)
+    DIBSTAT = DetDli.execIsrt(pcb, from, seglength, ssa ...)    EXEC DLI ISRT ... FROM(area) SEGLENGTH(n)
     DIBSTAT = DetDli.execChange("REPL" | "DLET", pcb, from, seg)   EXEC DLI REPL | DLET USING PCB(n) SEGMENT(s) FROM(area)
     DIBSTAT = DetDli.execChange("REPL", pcb, from, seg, seglength)  EXEC DLI REPL ... FROM(area) SEGLENGTH(n)
 """
@@ -351,11 +352,12 @@ def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
         src = cics.read_field(dict(cl)["FROM"])
         runtime = "__PACKAGE__.cobolrt.dli.DetDli"
         if verb == "ISRT":
-            seglen = cics.int_(clause) if (clause := _clause(cl, "SEGLENGTH")) else "-1"
-            call = f"{runtime}.execIsrt({', '.join([pcb, src, seglen, *_ssas(gen, verb, cl)])})"
+            # the overload with a length: no value (-1 included) means absent
+            seglen = [cics.int_(_clause(cl, "SEGLENGTH"))] if "SEGLENGTH" in names else []
+            call = f"{runtime}.execIsrt({', '.join([pcb, src, *seglen, *_ssas(gen, verb, cl)])})"
         else:
             seg = jstr(_clause(cl, "SEGMENT").upper())
-            if "SEGLENGTH" in names:  # the overload with a length: no value (-1 included) means absent
+            if "SEGLENGTH" in names:  # as ISRT: the overload with a length
                 call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {seg}, {cics.int_(_clause(cl, 'SEGLENGTH'))})"
             else:
                 call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {seg})"

@@ -1096,3 +1096,69 @@ expect = ["app.js:main -> helpers.js:Chain"]
 [case.files]
 "app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  // c.if(x)\n  return x;\n}\n"
 "helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-063"
+kind = "call"
+title = "class method named if is a unit"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain {\n  if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-064"
+kind = "call"
+title = "async class method named catch"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:catch"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.catch(x);\n}\n"
+"helpers.js" = "export class Chain {\n  async catch(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-065"
+kind = "call"
+title = "a call inside a method named switch belongs to that method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:switch", "helpers.js:switch -> helpers.js:run"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.switch(x);\n}\n"
+"helpers.js" = "function run(a) {\n  return a;\n}\n\nexport class Chain {\n  switch(a) {\n    return run(a);\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-066"
+kind = "call"
+title = "statements in class members are not methods named if"
+decoy = "name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:constructor", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  constructor(a) {\n    if (a) {\n      this.a = a;\n    }\n  }\n  static {\n    if (Chain) {\n    }\n  }\n  go(a) {\n    const o = {\n      n: () => {\n        while (a) {\n          a = 0;\n        }\n      },\n    };\n    switch (a) {\n    }\n    return o;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-067"
+kind = "call"
+title = "a keyword method written in a string or comment"
+decoy = "string"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    // if(a) {}\n    return 'class X { if(a) {} }';\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-068"
+kind = "call"
+title = "a brace in a regex literal does not move a later if into the class body"
+decoy = "name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    const r = /}/;\n    if (r.test(a)) {\n      return a;\n    }\n  }\n}\n"

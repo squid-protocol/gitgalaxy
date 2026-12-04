@@ -11,6 +11,7 @@ import com.gitgalaxy.modernized.cobolrt.batch.DetFiles;
 import com.gitgalaxy.modernized.cobolrt.Cobol;
 import com.gitgalaxy.modernized.cobolrt.Field;
 import com.gitgalaxy.modernized.cobolrt.Figurative;
+import com.gitgalaxy.modernized.cobolrt.CobolProfile;
 import com.gitgalaxy.modernized.cobolrt.Funcs;
 import com.gitgalaxy.modernized.cobolrt.Hfp;
 import com.gitgalaxy.modernized.cobolrt.Hole;
@@ -40,7 +41,9 @@ import org.springframework.stereotype.Service;
 public class Copaua0cService {
 
     private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());
+    public static final String COBOLRT_VERSION = "0.1.0";
     private static final int GOTO = 1 << 20;
+    public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, "IBM037");
     private static final BigDecimal D0 = new BigDecimal("0");
     private static final BigDecimal D1 = new BigDecimal("1");
     private static final BigDecimal D50 = new BigDecimal("50");
@@ -417,19 +420,17 @@ public class Copaua0cService {
     private Runnable caBack = () -> { };
 
     /** The program ends because of an abend: a LINKed program's COMMAREA writes stay its caller's. */
-    private Goback abended() {
-        if (task.level() > 1) {
-            caBack.run();
-        }
-        return new Goback();
-    }
+    private Goback abended() { return DetCics.abended(task, caBack, Goback::new); }
 
     @SuppressWarnings("unchecked")
     private <E> DetCics.Store<E> store(String name) {
+        if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {
+            return DetCics.Store.undefined(CS);
+        }
         return (DetCics.Store<E>) stores.computeIfAbsent(name, n -> switch (n) {
-            case "ACCTDAT" -> new DetCics.Store<AccountRecord>(accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), e -> task.write("ACCTDAT", () -> accountRecordRepository.save(e)), e -> task.write("ACCTDAT", () -> accountRecordRepository.delete(e)), 0, 11, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec)));
-            case "CCXREF" -> new DetCics.Store<CardXrefRecord>(cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), e -> task.write("CCXREF", () -> cardXrefRecordRepository.save(e)), e -> task.write("CCXREF", () -> cardXrefRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec)));
-            case "CUSTDAT" -> new DetCics.Store<CustomerRecord>(customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), e -> task.write("CUSTDAT", () -> customerRecordRepository.save(e)), e -> task.write("CUSTDAT", () -> customerRecordRepository.delete(e)), 0, 9, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec)));
+            case "ACCTDAT" -> new DetCics.Store<AccountRecord>(accountRecordRepository::findAll, e -> e.toRecord(CS), b -> AccountRecord.fromRecord(b, CS), e -> task.write("ACCTDAT", () -> accountRecordRepository.save(e)), e -> task.write("ACCTDAT", () -> accountRecordRepository.delete(e)), 0, 11, CS).withFindById(rec -> accountRecordRepository.findById(id_AccountRecord(rec))).withLengths(CicsTask.recordLengths("AccountRecord"));
+            case "CCXREF" -> new DetCics.Store<CardXrefRecord>(cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), e -> task.write("CCXREF", () -> cardXrefRecordRepository.save(e)), e -> task.write("CCXREF", () -> cardXrefRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withLengths(CicsTask.recordLengths("CardXrefRecord"));
+            case "CUSTDAT" -> new DetCics.Store<CustomerRecord>(customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), e -> task.write("CUSTDAT", () -> customerRecordRepository.save(e)), e -> task.write("CUSTDAT", () -> customerRecordRepository.delete(e)), 0, 9, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec))).withLengths(CicsTask.recordLengths("CustomerRecord"));
             default -> throw new Hole("CICS file " + n + ": no store in the generated project");
         });
     }
@@ -480,41 +481,14 @@ public class Copaua0cService {
             java.util.Map.entry("MAIN-PARA", 0)
     );
 
-    private static int paragraph(String name) {
-        Integer i = PARAGRAPHS.get(name);
-        if (i == null) {
-            throw new IllegalStateException("no paragraph " + name);
-        }
-        return i;
-    }
+    private static int paragraph(String name) { return DetCics.paragraph(PARAGRAPHS, name); }
 
     /** A condition the command did not return in RESP: its HANDLE CONDITION label, or -1 (go on) when IGNOREd
      *  (#4414); else CICS's default action -- -1 for one whose default is to ignore it (#4413: EOC); else the
      *  ERROR label (#4502: IBM, HANDLE CONDITION: "if the default action for such a condition terminates the
      *  task abnormally, and the condition ERROR has been specified, the action for ERROR is taken"); else an
      *  abend, to this program's HANDLE ABEND exit or ending the task. */
-    private int condition(String cond) {
-        Integer h = handlers.get(cond);
-        if (h != null) {
-            return h;
-        }
-        if (DetCics.ignoredByDefault(cond)) {
-            return -1;
-        }
-        Integer error = handlers.get("ERROR");
-        if (error != null) {
-            return error;
-        }
-        String label = task.abendOnCondition(cond);
-        if (label == null) {
-            throw abended();
-        }
-        return paragraph(label);
-    }
-
-    private static int cx(CicsTask task, int whole) {
-        return task.eibcalen() == null ? whole : task.eibcalen();
-    }
+    private int condition(String cond) { return DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended); }
 
     private void in_Copaua0cDfhcommarea(Copaua0cDfhcommarea d, Storage s, int base) {
         if (d == null) {
@@ -531,14 +505,6 @@ public class Copaua0cService {
         Copaua0cDfhcommarea d = new Copaua0cDfhcommarea();
         fill_Copaua0cDfhcommarea(d, s, base);
         return d;
-    }
-
-    /** #4270 (X23): DFHCOMMAREA's whole record again, with what the task left in its EIBCALEN bytes. */
-    private void caWhole(byte[] whole) {
-        if (s_DFHCOMMAREA.bytes != whole) {
-            System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);
-            s_DFHCOMMAREA.bytes = whole;
-        }
     }
 
 
@@ -714,24 +680,20 @@ public class Copaua0cService {
             if (ca instanceof Copaua0cDfhcommarea x) {
                 in_Copaua0cDfhcommarea(x, s_DFHCOMMAREA, 0);
                 caBack = () -> fill_Copaua0cDfhcommarea(x, s_DFHCOMMAREA, 0);
-                calen = cx(task, 4096);
+                calen = DetCics.eibCalen(task, 4096);
             }
             s_DFHCOMMAREA.beyond = null;
             if (ca instanceof byte[] cb0) {
                 byte[] cb = DetCics.commareaIn(cb0, CS);
-                System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));
-                if (cb.length > s_DFHCOMMAREA.bytes.length) {
-                    s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);
-                }
-                calen = cx(task, cb.length);
+                DetCics.loadCommarea(s_DFHCOMMAREA, cb);
+                calen = DetCics.eibCalen(task, cb.length);
             }
             byte[] raw = task.linkArea();
             if (raw != null) {
-                System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));
+                DetCics.loadCommarea(s_DFHCOMMAREA, raw);
                 int keep = s_DFHCOMMAREA.bytes.length;
-                s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;
                 Runnable typed = caBack;
-                caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };
+                caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };
             }
             byte[] caWhole = null;
             if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {
@@ -739,7 +701,7 @@ public class Copaua0cService {
                 s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);
                 Runnable typed = caBack;
                 byte[] whole = caWhole;
-                caBack = () -> { caWhole(whole); typed.run(); };
+                caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };
             }
             Cobol.store(f348_EIBCALEN, BigDecimal.valueOf(calen), false, CS);
             try {
@@ -755,7 +717,7 @@ public class Copaua0cService {
                 throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");
             } finally {
                 if (caWhole != null) {
-                    caWhole(caWhole);
+                    DetCics.restoreCommarea(s_DFHCOMMAREA, caWhole);
                 }
             }
             if (!task.ended()) {
@@ -788,9 +750,7 @@ public class Copaua0cService {
 
     /** The bytes the last byte-carrying handleTransaction's RETURN passed on (a copy; null: none).
      *  @facade-helper */
-    public byte[] lastAnswerBytes() {
-        return lastAnswerBytes == null ? null : java.util.Arrays.copyOf(lastAnswerBytes, lastAnswerBytes.length);
-    }
+    public byte[] lastAnswerBytes() { return DetCics.copyBytes(lastAnswerBytes); }
 
 
     /** GOBACK / STOP RUN. */
@@ -848,6 +808,9 @@ public class Copaua0cService {
             performThru = java.util.Arrays.copyOf(performThru, mine * 2);
         }
         performThru[performDepth++] = thru;
+        if (performDepth >= 255) {
+            throw new PerformDepthExceeded();
+        }
         try {
             int i = from;
             while (true) {
@@ -875,6 +838,15 @@ public class Copaua0cService {
             }
         } finally {
             performDepth = mine;
+        }
+    }
+
+    /** C20: a PERFORM nested past the depth GnuCOBOL's stack check allows (the run stops there). */
+    private static final class PerformDepthExceeded extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        PerformDepthExceeded() {
+            super("stack overflow, possible PERFORM depth exceeded", null, false, false);
         }
     }
 
@@ -1069,9 +1041,14 @@ public class Copaua0cService {
             BigDecimal t3 = D1;
             f10_WS_MSG_PROCESSED = Cobol.binary(BigDecimal.valueOf(f10_WS_MSG_PROCESSED).add(t3), 4, true, false, CS);
             // EXEC CICS SYNCPOINT END-EXEC
-            task.syncpoint();
-            Cobol.store(f369_EIBRESP, BigDecimal.valueOf(0), false, CS);
-            Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(0), false, CS);
+            int[] planned5 = task.planned("SYNCPOINT", "-");
+            if (planned5[0] == 0) task.syncpoint();
+            Cobol.store(f369_EIBRESP, BigDecimal.valueOf(planned5[0]), false, CS);
+            Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS);
+            if (planned5[0] != 0) {
+                int to = condition(DetCics.condition(planned5[0]));
+                if (to >= 0) return GOTO | to;
+            }
             // SET IMS-PSB-NOT-SCHD TO TRUE
             f46_WS_IMS_PSB_SCHD_FLG = "N";
             // IF WS-MSG-PROCESSED > WS-REQSTS-PROCESS-LIMIT
@@ -1097,8 +1074,8 @@ public class Copaua0cService {
         // UNSTRING W01-GET-BUFFER(1:W01-DATALEN) DELIMITED BY ',' INTO PA-RQ-AUTH-DATE PA-RQ-AUTH-TIME PA-RQ-CARD-NUM PA-RQ-AUTH-TYPE PA-RQ-CARD-EXPIRY-DATE PA-
         Cobol.unstring(f51_W01_GET_BUFFER.ref(1, Integer.valueOf(Cobol.num(f50_W01_DATALEN, CS).intValue())), null, null, java.util.List.of(Cobol.Delim.of(",", false, CS)), CS, Cobol.Into.of(f218_PA_RQ_AUTH_DATE), Cobol.Into.of(f219_PA_RQ_AUTH_TIME), Cobol.Into.of(f220_PA_RQ_CARD_NUM), Cobol.Into.of(f221_PA_RQ_AUTH_TYPE), Cobol.Into.of(f222_PA_RQ_CARD_EXPIRY_DATE), Cobol.Into.of(f223_PA_RQ_MESSAGE_TYPE), Cobol.Into.of(f224_PA_RQ_MESSAGE_SOURCE), Cobol.Into.of(f225_PA_RQ_PROCESSING_CODE), Cobol.Into.of(f30_WS_TRANSACTION_AMT_AN), Cobol.Into.of(f227_PA_RQ_MERCHANT_CATAGORY_CODE), Cobol.Into.of(f228_PA_RQ_ACQR_COUNTRY_CODE), Cobol.Into.of(f229_PA_RQ_POS_ENTRY_MODE), Cobol.Into.of(f230_PA_RQ_MERCHANT_ID), Cobol.Into.of(f231_PA_RQ_MERCHANT_NAME), Cobol.Into.of(f232_PA_RQ_MERCHANT_CITY), Cobol.Into.of(f233_PA_RQ_MERCHANT_STATE), Cobol.Into.of(f234_PA_RQ_MERCHANT_ZIP), Cobol.Into.of(f235_PA_RQ_TRANSACTION_ID));
         // COMPUTE PA-RQ-TRANSACTION-AMT = FUNCTION NUMVAL(WS-TRANSACTION-AMT-AN)
-        BigDecimal v5 = Hfp.numval(Cobol.text(f30_WS_TRANSACTION_AMT_AN, CS), false);
-        Cobol.store(f226_PA_RQ_TRANSACTION_AMT, Hfp.fixedStore(v5, 2, false), false, CS);
+        BigDecimal v6 = Hfp.numval(Cobol.text(f30_WS_TRANSACTION_AMT_AN, CS), false);
+        Cobol.store(f226_PA_RQ_TRANSACTION_AMT, Hfp.fixedStore(v6, 2, false), false, CS);
         // MOVE PA-RQ-TRANSACTION-AMT TO WS-TRANSACTION-AMT
         Cobol.move(f226_PA_RQ_TRANSACTION_AMT, f31_WS_TRANSACTION_AMT, CS);
         return 10;
@@ -1113,8 +1090,8 @@ public class Copaua0cService {
     /** 3100-READ-REQUEST-MQ. */
     private int p11() {
         // COMPUTE MQGMO-OPTIONS = MQGMO-NO-SYNCPOINT + MQGMO-WAIT + MQGMO-CONVERT + MQGMO-FAIL-IF-QUIESCING
-        BigDecimal v6 = Cobol.align(Cobol.align(BigDecimal.valueOf(f163_MQGMO_NO_SYNCPOINT).add(BigDecimal.valueOf(f161_MQGMO_WAIT)), 0).add(BigDecimal.valueOf(f166_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f165_MQGMO_FAIL_IF_QUIESCING));
-        Cobol.store(f212_MQGMO_OPTIONS, v6, false, CS);
+        BigDecimal v7 = Cobol.align(Cobol.align(BigDecimal.valueOf(f163_MQGMO_NO_SYNCPOINT).add(BigDecimal.valueOf(f161_MQGMO_WAIT)), 0).add(BigDecimal.valueOf(f166_MQGMO_CONVERT)), 0).add(BigDecimal.valueOf(f165_MQGMO_FAIL_IF_QUIESCING));
+        Cobol.store(f212_MQGMO_OPTIONS, v7, false, CS);
         // MOVE WS-WAIT-INTERVAL TO MQGMO-WAITINTERVAL
         Cobol.move(BigDecimal.valueOf(f27_WS_WAIT_INTERVAL), f213_MQGMO_WAITINTERVAL, CS);
         // MOVE MQMI-NONE TO MQMD-MSGID OF MQM-MD-REQUEST
@@ -1216,15 +1193,15 @@ public class Copaua0cService {
         // MOVE PA-RQ-CARD-NUM TO XREF-CARD-NUM
         Cobol.move(f220_PA_RQ_CARD_NUM, f300_XREF_CARD_NUM, CS);
         // EXEC CICS READ DATASET (WS-CCXREF-FILE) INTO (CARD-XREF-RECORD) LENGTH (LENGTH OF CARD-XREF-RECORD) RIDFLD (XREF-CARD-NUM) KEYLENGTH (LENGTH OF XREF-C
-        byte[] rec8 = DetCics.bytes(f300_XREF_CARD_NUM);
-        CicsTask.FileRead<byte[]> read7 = task.read(f8_WS_CCXREF_FILE.strip(), () -> store(f8_WS_CCXREF_FILE.strip()).find(rec8));
-        if (read7.record() != null) {
-            DetCics.put(f299_CARD_XREF_RECORD, read7.record());
+        byte[] rec9 = DetCics.bytes(f300_XREF_CARD_NUM);
+        CicsTask.FileRead<byte[]> read8 = task.read(f8_WS_CCXREF_FILE.stripTrailing(), () -> store(f8_WS_CCXREF_FILE.stripTrailing()).find(rec9));
+        if (read8.record() != null) {
+            DetCics.put(f299_CARD_XREF_RECORD, read8.record());
         }
-        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(read7.resp()), false, CS);
-        Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(read7.resp2()), false, CS);
-        f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read7.resp()), 9, true, false, CS);
-        f16_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read7.resp2()), 9, true, false, CS);
+        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(read8.resp()), false, CS);
+        Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(read8.resp2()), false, CS);
+        f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read8.resp()), 9, true, false, CS);
+        f16_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read8.resp2()), 9, true, false, CS);
         // EVALUATE WS-RESP-CD
         if ((f15_WS_RESP_CD == 0L)) {
             // SET CARD-FOUND-XREF TO TRUE
@@ -1282,15 +1259,15 @@ public class Copaua0cService {
         // MOVE XREF-ACCT-ID TO WS-CARD-RID-ACCT-ID
         Cobol.move(f302_XREF_ACCT_ID, f39_WS_CARD_RID_ACCT_ID, CS);
         // EXEC CICS READ DATASET (WS-ACCTFILENAME) RIDFLD (WS-CARD-RID-ACCT-ID-X) KEYLENGTH (LENGTH OF WS-CARD-RID-ACCT-ID-X) INTO (ACCOUNT-RECORD) LENGTH (LENG
-        byte[] rec10 = DetCics.bytes(f40_WS_CARD_RID_ACCT_ID_X);
-        CicsTask.FileRead<byte[]> read9 = task.read(f4_WS_ACCTFILENAME.strip(), () -> store(f4_WS_ACCTFILENAME.strip()).find(rec10));
-        if (read9.record() != null) {
-            DetCics.put(f304_ACCOUNT_RECORD, read9.record());
+        byte[] rec11 = DetCics.bytes(f40_WS_CARD_RID_ACCT_ID_X);
+        CicsTask.FileRead<byte[]> read10 = task.read(f4_WS_ACCTFILENAME.stripTrailing(), () -> store(f4_WS_ACCTFILENAME.stripTrailing()).find(rec11));
+        if (read10.record() != null) {
+            DetCics.put(f304_ACCOUNT_RECORD, read10.record());
         }
-        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(read9.resp()), false, CS);
-        Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(read9.resp2()), false, CS);
-        f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read9.resp()), 9, true, false, CS);
-        f16_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read9.resp2()), 9, true, false, CS);
+        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(read10.resp()), false, CS);
+        Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(read10.resp2()), false, CS);
+        f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read10.resp()), 9, true, false, CS);
+        f16_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read10.resp2()), 9, true, false, CS);
         // EVALUATE WS-RESP-CD
         if ((f15_WS_RESP_CD == 0L)) {
             // SET FOUND-ACCT-IN-MSTR TO TRUE
@@ -1346,15 +1323,15 @@ public class Copaua0cService {
         // MOVE XREF-CUST-ID TO WS-CARD-RID-CUST-ID
         Cobol.move(f301_XREF_CUST_ID, f37_WS_CARD_RID_CUST_ID, CS);
         // EXEC CICS READ DATASET (WS-CUSTFILENAME) RIDFLD (WS-CARD-RID-CUST-ID-X) KEYLENGTH (LENGTH OF WS-CARD-RID-CUST-ID-X) INTO (CUSTOMER-RECORD) LENGTH (LEN
-        byte[] rec12 = DetCics.bytes(f38_WS_CARD_RID_CUST_ID_X);
-        CicsTask.FileRead<byte[]> read11 = task.read(f5_WS_CUSTFILENAME.strip(), () -> store(f5_WS_CUSTFILENAME.strip()).find(rec12));
-        if (read11.record() != null) {
-            DetCics.put(f318_CUSTOMER_RECORD, read11.record());
+        byte[] rec13 = DetCics.bytes(f38_WS_CARD_RID_CUST_ID_X);
+        CicsTask.FileRead<byte[]> read12 = task.read(f5_WS_CUSTFILENAME.stripTrailing(), () -> store(f5_WS_CUSTFILENAME.stripTrailing()).find(rec13));
+        if (read12.record() != null) {
+            DetCics.put(f318_CUSTOMER_RECORD, read12.record());
         }
-        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(read11.resp()), false, CS);
-        Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(read11.resp2()), false, CS);
-        f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read11.resp()), 9, true, false, CS);
-        f16_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read11.resp2()), 9, true, false, CS);
+        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(read12.resp()), false, CS);
+        Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(read12.resp2()), false, CS);
+        f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(read12.resp()), 9, true, false, CS);
+        f16_WS_REAS_CD = Cobol.binary(BigDecimal.valueOf(read12.resp2()), 9, true, false, CS);
         // EVALUATE WS-RESP-CD
         if ((f15_WS_RESP_CD == 0L)) {
             // SET FOUND-CUST-IN-MSTR TO TRUE
@@ -1468,8 +1445,8 @@ public class Copaua0cService {
         // IF FOUND-PAUT-SMRY-SEG
         if (isFoundPautSmrySeg()) {
             // COMPUTE WS-AVAILABLE-AMT = PA-CREDIT-LIMIT - PA-CREDIT-BALANCE
-            BigDecimal v13 = Cobol.num(f260_PA_CREDIT_LIMIT, CS).subtract(Cobol.num(f262_PA_CREDIT_BALANCE, CS));
-            f29_WS_AVAILABLE_AMT = Cobol.packed(v13, 11, 2, true, false, CS);
+            BigDecimal v14 = Cobol.num(f260_PA_CREDIT_LIMIT, CS).subtract(Cobol.num(f262_PA_CREDIT_BALANCE, CS));
+            f29_WS_AVAILABLE_AMT = Cobol.packed(v14, 11, 2, true, false, CS);
             // IF WS-TRANSACTION-AMT > WS-AVAILABLE-AMT
             if (f29_WS_AVAILABLE_AMT.compareTo(Cobol.num(f31_WS_TRANSACTION_AMT, CS)) < 0) {
                 // SET DECLINE-AUTH TO TRUE
@@ -1481,8 +1458,8 @@ public class Copaua0cService {
             // ELSE IF FOUND-ACCT-IN-MSTR
             if (isFoundAcctInMstr()) {
                 // COMPUTE WS-AVAILABLE-AMT = ACCT-CREDIT-LIMIT - ACCT-CURR-BAL
-                BigDecimal v14 = Cobol.num(f308_ACCT_CREDIT_LIMIT, CS).subtract(Cobol.num(f307_ACCT_CURR_BAL, CS));
-                f29_WS_AVAILABLE_AMT = Cobol.packed(v14, 11, 2, true, false, CS);
+                BigDecimal v15 = Cobol.num(f308_ACCT_CREDIT_LIMIT, CS).subtract(Cobol.num(f307_ACCT_CURR_BAL, CS));
+                f29_WS_AVAILABLE_AMT = Cobol.packed(v15, 11, 2, true, false, CS);
                 // IF WS-TRANSACTION-AMT > WS-AVAILABLE-AMT
                 if (f29_WS_AVAILABLE_AMT.compareTo(Cobol.num(f31_WS_TRANSACTION_AMT, CS)) < 0) {
                     // SET DECLINE-AUTH TO TRUE
@@ -1577,8 +1554,8 @@ public class Copaua0cService {
         // MOVE MQFMT-STRING TO MQMD-FORMAT OF MQM-MD-REPLY
         Cobol.move(f176_MQFMT_STRING, f122_MQMD_FORMAT, CS);
         // COMPUTE MQPMO-OPTIONS = MQPMO-NO-SYNCPOINT + MQPMO-DEFAULT-CONTEXT
-        BigDecimal v15 = BigDecimal.valueOf(f168_MQPMO_NO_SYNCPOINT).add(BigDecimal.valueOf(f169_MQPMO_DEFAULT_CONTEXT));
-        Cobol.store(f200_MQPMO_OPTIONS, v15, false, CS);
+        BigDecimal v16 = BigDecimal.valueOf(f168_MQPMO_NO_SYNCPOINT).add(BigDecimal.valueOf(f169_MQPMO_DEFAULT_CONTEXT));
+        Cobol.store(f200_MQPMO_OPTIONS, v16, false, CS);
         // MOVE WS-RESP-LENGTH TO W02-BUFFLEN
         Cobol.move(f14_WS_RESP_LENGTH, f53_W02_BUFFLEN, CS);
         // CALL 'MQPUT1' USING W02-HCONN-REPLY MQM-OD-REPLY MQM-MD-REPLY MQM-PUT-MESSAGE-OPTIONS W02-BUFFLEN W02-PUT-BUFFER WS-COMPCODE WS-REASON
@@ -1661,23 +1638,23 @@ public class Copaua0cService {
         // IF AUTH-RESP-APPROVED
         if (isAuthRespApproved()) {
             // ADD 1 TO PA-APPROVED-AUTH-CNT
-            BigDecimal t16 = D1;
-            Cobol.store(f264_PA_APPROVED_AUTH_CNT, Cobol.receiverNum(f264_PA_APPROVED_AUTH_CNT, CS).add(t16), false, CS);
+            BigDecimal t17 = D1;
+            Cobol.store(f264_PA_APPROVED_AUTH_CNT, Cobol.receiverNum(f264_PA_APPROVED_AUTH_CNT, CS).add(t17), false, CS);
             // ADD WS-APPROVED-AMT TO PA-APPROVED-AUTH-AMT
-            BigDecimal t18 = Cobol.num(f32_WS_APPROVED_AMT, CS);
-            Cobol.store(f266_PA_APPROVED_AUTH_AMT, Cobol.receiverNum(f266_PA_APPROVED_AUTH_AMT, CS).add(t18), false, CS);
+            BigDecimal t19 = Cobol.num(f32_WS_APPROVED_AMT, CS);
+            Cobol.store(f266_PA_APPROVED_AUTH_AMT, Cobol.receiverNum(f266_PA_APPROVED_AUTH_AMT, CS).add(t19), false, CS);
             // ADD WS-APPROVED-AMT TO PA-CREDIT-BALANCE
-            BigDecimal t20 = Cobol.num(f32_WS_APPROVED_AMT, CS);
-            Cobol.store(f262_PA_CREDIT_BALANCE, Cobol.receiverNum(f262_PA_CREDIT_BALANCE, CS).add(t20), false, CS);
+            BigDecimal t21 = Cobol.num(f32_WS_APPROVED_AMT, CS);
+            Cobol.store(f262_PA_CREDIT_BALANCE, Cobol.receiverNum(f262_PA_CREDIT_BALANCE, CS).add(t21), false, CS);
             // MOVE 0 TO PA-CASH-BALANCE
             Cobol.move(D0, f263_PA_CASH_BALANCE, CS);
         } else {
             // ADD 1 TO PA-DECLINED-AUTH-CNT
-            BigDecimal t22 = D1;
-            Cobol.store(f265_PA_DECLINED_AUTH_CNT, Cobol.receiverNum(f265_PA_DECLINED_AUTH_CNT, CS).add(t22), false, CS);
+            BigDecimal t23 = D1;
+            Cobol.store(f265_PA_DECLINED_AUTH_CNT, Cobol.receiverNum(f265_PA_DECLINED_AUTH_CNT, CS).add(t23), false, CS);
             // ADD PA-TRANSACTION-AMT TO PA-DECLINED-AUTH-AMT
-            BigDecimal t24 = Cobol.num(f284_PA_TRANSACTION_AMT, CS);
-            Cobol.store(f267_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f267_PA_DECLINED_AUTH_AMT, CS).add(t24), false, CS);
+            BigDecimal t25 = Cobol.num(f284_PA_TRANSACTION_AMT, CS);
+            Cobol.store(f267_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f267_PA_DECLINED_AUTH_AMT, CS).add(t25), false, CS);
         }
         // IF FOUND-PAUT-SMRY-SEG
         if (isFoundPautSmrySeg()) {
@@ -1685,7 +1662,7 @@ public class Copaua0cService {
             Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execChange("REPL", BigDecimal.valueOf(f44_PAUT_PCB_NUM).intValue(), f255_PENDING_AUTH_SUMMARY, "PAUTSUM0"), f375_DIBSTAT, CS);
         } else {
             // EXEC DLI ISRT USING PCB(PAUT-PCB-NUM) SEGMENT (PAUTSUM0) FROM (PENDING-AUTH-SUMMARY) END-EXEC
-            Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execIsrt(BigDecimal.valueOf(f44_PAUT_PCB_NUM).intValue(), f255_PENDING_AUTH_SUMMARY, -1, com.gitgalaxy.modernized.cobolrt.dli.DetDli.ssa("PAUTSUM0")), f375_DIBSTAT, CS);
+            Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execIsrt(BigDecimal.valueOf(f44_PAUT_PCB_NUM).intValue(), f255_PENDING_AUTH_SUMMARY, com.gitgalaxy.modernized.cobolrt.dli.DetDli.ssa("PAUTSUM0")), f375_DIBSTAT, CS);
         }
         // MOVE DIBSTAT TO IMS-RETURN-CODE
         f45_IMS_RETURN_CODE = Cobol.moveText(f375_DIBSTAT, 2, CS);
@@ -1730,14 +1707,14 @@ public class Copaua0cService {
         // MOVE WS-CUR-TIME-X6 TO WS-CUR-TIME-N6
         Cobol.move(f19_WS_CUR_TIME_X6, f20_WS_CUR_TIME_N6, CS);
         // COMPUTE WS-TIME-WITH-MS = (WS-CUR-TIME-N6 * 1000) + WS-CUR-TIME-MS
-        BigDecimal v26 = Cobol.align(Cobol.multiply(Cobol.num(f20_WS_CUR_TIME_N6, CS), DC_1000), 0).add(BigDecimal.valueOf(f21_WS_CUR_TIME_MS));
-        f23_WS_TIME_WITH_MS = Cobol.packed(v26, 9, 0, true, false, CS);
+        BigDecimal v27 = Cobol.align(Cobol.multiply(Cobol.num(f20_WS_CUR_TIME_N6, CS), DC_1000), 0).add(BigDecimal.valueOf(f21_WS_CUR_TIME_MS));
+        f23_WS_TIME_WITH_MS = Cobol.packed(v27, 9, 0, true, false, CS);
         // COMPUTE PA-AUTH-DATE-9C = 99999 - WS-YYDDD
-        BigDecimal v27 = D99999.subtract(Cobol.num(f22_WS_YYDDD, CS));
-        Cobol.store(f271_PA_AUTH_DATE_9C, v27, false, CS);
+        BigDecimal v28 = D99999.subtract(Cobol.num(f22_WS_YYDDD, CS));
+        Cobol.store(f271_PA_AUTH_DATE_9C, v28, false, CS);
         // COMPUTE PA-AUTH-TIME-9C = 999999999 - WS-TIME-WITH-MS
-        BigDecimal v28 = D999999999.subtract(f23_WS_TIME_WITH_MS);
-        Cobol.store(f272_PA_AUTH_TIME_9C, v28, false, CS);
+        BigDecimal v29 = D999999999.subtract(f23_WS_TIME_WITH_MS);
+        Cobol.store(f272_PA_AUTH_TIME_9C, v29, false, CS);
         // MOVE PA-RQ-AUTH-DATE TO PA-AUTH-ORIG-DATE
         Cobol.move(f218_PA_RQ_AUTH_DATE, f273_PA_AUTH_ORIG_DATE, CS);
         // MOVE PA-RQ-AUTH-TIME TO PA-AUTH-ORIG-TIME
@@ -1901,8 +1878,8 @@ public class Copaua0cService {
         // MOVE WS-CUR-TIME-X6 TO ERR-TIME
         Cobol.move(f19_WS_CUR_TIME_X6, f245_ERR_TIME, CS);
         // EXEC CICS WRITEQ TD QUEUE('CSSL') FROM (ERROR-LOG-RECORD) LENGTH (LENGTH OF ERROR-LOG-RECORD) NOHANDLE END-EXEC
-        int resp29 = task.writeqTd("CSSL".strip(), Cobol.text(f243_ERROR_LOG_RECORD, CS).substring(0, DetCics.within(f243_ERROR_LOG_RECORD, BigDecimal.valueOf(122).intValue(), "WRITEQ TD")));
-        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(resp29), false, CS);
+        int resp30 = task.writeqTd("CSSL".strip(), new String(DetCics.padded(f243_ERROR_LOG_RECORD, BigDecimal.valueOf(122).intValue(), "WRITEQ TD", CS), CS));
+        Cobol.store(f369_EIBRESP, BigDecimal.valueOf(resp30), false, CS);
         Cobol.store(f370_EIBRESP2, BigDecimal.valueOf(0), false, CS);
         // IF ERR-CRITICAL
         if (isErrCritical()) {

@@ -1311,6 +1311,9 @@ GSAM_NOT_LOAD = ("G", "GO", "GS", "GSP", "L", "A")
 # #10046: what may follow a psb.cfg GSAM line's record length is LARGE alone
 GSAM_BAD_FORMAT = ("BASIC", "EXTENDED", "LARGEFORMAT", "LARGE X")
 GSAM_FORMAT_REFUSAL = "CBLTDLI: a GSAM data set format other than LARGE is not modelled"
+# #10046: a GSAM ISRT takes an I/O area and an optional RSA, and no SSA
+GSAM_RSA_REFUSAL = "CBLTDLI: a GSAM ISRT with a record search argument (RSA) is not modelled"
+GSAM_EXTRA_REFUSAL = "CBLTDLI: a GSAM ISRT with more arguments than an I/O area and an RSA is not modelled"
 
 
 def _gsam_procopt_refusal(procopt: str) -> str:
@@ -1356,7 +1359,13 @@ public class Main {{
         for (String fn : new String[] {{ "GU  ", "GN  ", "GNP ", "REPL", "DLET" }}) {{
             System.out.println(fn + " " + call(m1, fn, area("CCCCCCCC", 8)));
         }}
-        System.out.println(call(m1, "ISRT", area("DDDDDDDD", 8), area("SEG     ", 8)));
+        Field io = area("DDDDDDDD", 8);
+        for (Field rsa : new Field[] {{ area("", 8), area("", 12), area("SEG     ", 8) }}) {{
+            System.out.println(call(m1, "ISRT", io, rsa));
+        }}
+        System.out.println(call(m1, "ISRT", io, area("", 8), area("", 8)));
+        System.out.println(call(m1, "ISRT", io, area("", 8), area("", 8), area("", 8)));
+        System.out.println(call(m1, "GN  ", io, area("", 8)));
         System.out.println(call(m1, "ISRT", area("EEEE", 4)));
         DetDli.leave();
     }}
@@ -1367,8 +1376,8 @@ public class Main {{
 @pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does_not_model(tmp_path):
     """#5233, RT-DLI-GSAM (DetDli.gsamCall): ISRT appends one record of the DBD's length (the I/O area's first 8 bytes), any
-    other function is AM, the mask's segment level is blank and its segment name GSAM at entry; an SSA, an I/O area shorter than the record and a second
-    GSAM PCB on the database are refused by name."""
+    other function is AM, the mask's segment level is blank and its segment name GSAM at entry; an RSA argument (#10046), more
+    arguments than that, an I/O area shorter than the record and a second GSAM PCB on the database are refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     src = tmp_path / "src"
@@ -1405,7 +1414,9 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
         "GNP  [AM]",
         "REPL [AM]",
         "DLET [AM]",
-        "CBLTDLI: a GSAM ISRT with an SSA is not modelled",
+        *[GSAM_RSA_REFUSAL] * 3,  # a blank 8-byte, a blank 12-byte and a filled argument alike
+        *[GSAM_EXTRA_REFUSAL] * 2,
+        "[AM]",  # a read with an RSA is still the load PCB's AM
         "CBLTDLI: a GSAM ISRT whose I/O area is shorter than the DBD's record is not modelled",
     ]
     assert records.read_bytes() == b"AAAAAAAABBBBBBBB"
@@ -1482,6 +1493,41 @@ def test_ggdli_refuses_a_gsam_pcb_that_is_not_load_mode(tmp_path):
     refused = [ln for p in GSAM_NOT_LOAD for ln in (_gsam_procopt_refusal(p), "rc=98")]
     refused += ["ENTERED", "rc=0", *[GSAM_FORMAT_REFUSAL, "rc=98"] * len(GSAM_BAD_FORMAT)]
     assert run.stdout.splitlines() == ["ENTERED", "rc=0", *refused], run.stdout + run.stderr
+
+
+@E2E
+def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
+    """#10046, the C twin of DetDli.gsamCall's argument checks, and the call with no I/O area, which only COBOL can make."""
+    psb = ("GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
+           "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
+    pcbs = _stage(tmp_path / "dli", SEED, psb)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    isrt = "CALL 'CBLTDLI' USING F-ISRT PCB1"
+    calls = (isrt, f"{isrt} IOA R8", f"{isrt} IOA R12", f"{isrt} IOA R8 R8", f"{isrt} IOA R8 R8 R8",
+             "CALL 'CBLTDLI' USING F-GN PCB1 IOA R8")  # fmt: skip
+    cbl = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLITCBL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+           "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.", "01  IOA PIC X(8) VALUE 'AAAAAAAA'.",
+           "01  R8 PIC X(8).", "01  R12 PIC X(12).", "01  V PIC 9.", "LINKAGE SECTION.", "01  PCB1.",
+           "    05 FILLER PIC X(10).", "    05 ST PIC X(2).", "    05 FILLER PIC X(24).",
+           "PROCEDURE DIVISION USING PCB1.", "    ACCEPT V", "    EVALUATE V"]  # fmt: skip
+    for i, call in enumerate(calls, 1):
+        cbl += [f"    WHEN {i}", f"        {call}"]
+    cbl += ["    END-EVALUATE", "    DISPLAY '[' ST ']'", "    GOBACK."]
+    (tmp_path / "P.cbl").write_text("\n".join(" " * 7 + ln for ln in cbl) + "\n")
+    (tmp_path / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
+    runs = "; ".join(f"echo {i} | ./prog 2>&1; echo rc=$?" for i in range(1, len(calls) + 1))
+    script = (
+        f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    )
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    refused = [
+        "CBLTDLI: a GSAM ISRT with no I/O area is not modelled",
+        *[GSAM_RSA_REFUSAL] * 2,
+        *[GSAM_EXTRA_REFUSAL] * 2,
+    ]
+    expected = [ln for name in refused for ln in (name, "rc=98")]
+    assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0"], run.stdout + run.stderr
 
 
 @E2E

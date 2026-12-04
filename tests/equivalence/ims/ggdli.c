@@ -22,9 +22,9 @@
  *   seed.<dbd> the database in hierarchic sequence: per segment, its 8-byte name and its BYTES of data
  * Output ($GGDLI_OUT/<dbd>.out): each database at the end, in the seed's format; each GSAM database (#5233) the records
  * inserted through its PCB, one record length each, in order.
- * A GSAM PCB (register I5, #5233) is a load-mode output file: ISRT with no SSA appends one fixed-length record (the
+ * A GSAM PCB (register I5, #5233) is a load-mode output file: ISRT with an I/O area alone appends one fixed-length record (the
  * DBD's RECORD length, taken from the I/O area), status blank. Any other function answers AM (IBM: the call is not
- * compatible with the PCB's processing option, here load); an ISRT with an SSA stops the run by name.
+ * compatible with the PCB's processing option, here load); an ISRT with a record search argument (RSA) stops the run by name.
  *
  * Modelled (IMS Messages and Codes, "DL/I status codes"): GU GHU GN GHN GNP GHNP ISRT REPL DLET through a DB PCB, with
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
@@ -1138,14 +1138,17 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
 }
 
 /* One DL/I call: args[0] function, args[1] the PCB mask, args[2] the I/O area, args[3..n-1] the SSAs */
-/* #5233: a GSAM PCB in load mode. ISRT with no SSA appends reclen bytes of the I/O area as one record; every other
- * function is not compatible with the load processing option (AM); an SSA on a GSAM call stops the run by name. */
+/* #5233: a GSAM PCB in load mode. ISRT with an I/O area alone appends reclen bytes of it as one record; every other
+ * function is not compatible with the load processing option (AM). A GSAM call takes no SSA: what may follow the I/O
+ * area is one record search argument (RSA), which IMS would fill with a disk address, so it stops the run by name (#10046). */
 static void gsam_call(Pcb *p, const char *fn, P *args, int n) {
     if (strcmp(fn, "ISRT")) {
         status(p, "AM");
         return;
     }
-    if (n != 3) refuse("a GSAM ISRT with an SSA, or with no I/O area");
+    if (n < 3) refuse("a GSAM ISRT with no I/O area");
+    if (n == 4) refuse("a GSAM ISRT with a record search argument (RSA)");
+    if (n > 4) refuse("a GSAM ISRT with more arguments than an I/O area and an RSA");
     p->out = realloc(p->out, p->outlen + p->reclen);
     if (!p->out) refuse("memory for a GSAM record");
     memcpy(p->out + p->outlen, args[2], p->reclen);

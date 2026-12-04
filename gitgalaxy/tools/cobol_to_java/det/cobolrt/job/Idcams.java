@@ -167,6 +167,14 @@ public final class Idcams {
     }
 
     /** What a step leaves: its return code (MAXCC at its end), the catalog and its sequential DDs. */
+    /** A DD of the step coded DUMMY or DSN=NULLFILE: no dataset, no I/O. */
+    public static final class Dummy {
+    }
+
+    /** A DD of the step coded SYSOUT=: no dataset (the spool is not modelled). */
+    public static final class Sysout {
+    }
+
     public static final class Result {
         public int rc;
         public int lastcc;
@@ -507,6 +515,7 @@ public final class Idcams {
         final Map<String, Entry> catalog = new LinkedHashMap<>();
         final Map<String, Sequential> seqs = new LinkedHashMap<>();
         final Map<String, Entry> vsam = new LinkedHashMap<>();
+        final Map<String, Object> noDataset = new HashMap<>();
         int lastcc;
         int maxcc;
         final List<String> log = new ArrayList<>();
@@ -522,6 +531,8 @@ public final class Idcams {
                             + ", which is not in the catalog (a JCL allocation error)");
                     }
                     vsam.put(e.getKey(), catalog.get(v.name));
+                } else if (e.getValue() instanceof Dummy || e.getValue() instanceof Sysout) {
+                    noDataset.put(e.getKey(), e.getValue());
                 } else {
                     Sequential d = (Sequential) e.getValue();
                     for (byte[] r : d.records) {
@@ -871,10 +882,21 @@ public final class Idcams {
             end(0, "BLDINDEX " + aix.name + ": " + base.records.size() + " records, " + groups.size() + " keys");
         }
 
-        /** A REPRO endpoint: a Sequential, or a Cluster as its records (a path reads as a Sequential). */
+        /** A REPRO endpoint: a Sequential, a Cluster as its records (a path reads as a Sequential), or a Dummy output. */
         private Object endpoint(String kind, String name, String side) {
             Entry ent;
             if (kind.endsWith("FILE")) {
+                Object dd = noDataset.get(name);
+                if (dd instanceof Sysout) {
+                    throw new Refused("REPRO " + kind + "(" + name + ") is a SYSOUT DD (the spool is not modelled)");
+                }
+                if (dd != null) {
+                    if (side.equals("IN")) {
+                        throw new Refused("REPRO " + kind + "(" + name
+                            + ") is a DUMMY DD: the IDCAMS REPRO of zero records (its condition code is not modelled)");
+                    }
+                    return dd;
+                }
                 if (seqs.containsKey(name)) {
                     return seqs.get(name);
                 }
@@ -951,14 +973,16 @@ public final class Idcams {
             }
             List<byte[]> recs = new ArrayList<>(recordsOf(src));
             int n = reclen(src);
-            int m = reclen(dst);
+            int m = dst instanceof Dummy ? n : reclen(dst); // a DUMMY output has no record length
             if (n != m) {
                 throw new Refused("the IDCAMS REPRO between record lengths " + n + " and " + m);
             }
             if (recs.isEmpty()) {
                 throw new Refused("the IDCAMS REPRO of zero records (its condition code is not modelled)");
             }
-            if (dst instanceof Sequential s) {
+            if (dst instanceof Dummy) {
+                // no I/O is performed: the records go nowhere
+            } else if (dst instanceof Sequential s) {
                 if (!(s.disp.equals("OLD") || s.disp.equals("NEW"))) {
                     throw new Refused("the IDCAMS REPRO onto a DD with DISP=" + s.disp);
                 }
@@ -1089,7 +1113,7 @@ public final class Idcams {
     /**
      * The test driver. The spec file has one line per item, blank-separated fields:
      * {@code CLUSTER name indexed(1|0) keyLen keyOff avg max hexrecords|-}, {@code SEQ dd lrecl disp hexrecords|-},
-     * {@code VSAM dd cluster}, and {@code STEP deck-file}: the steps run in order, each against the catalog the step
+     * {@code VSAM dd cluster}, {@code DUMMY dd}, {@code SYSOUT dd}, and {@code STEP deck-file}: the steps run in order, each against the catalog the step
      * before left, with the DDs as stated. Per step it prints {@code RC rc lastcc maxcc} or {@code REFUSED message},
      * then {@code LOG}, {@code CAT}, {@code DS} and {@code PATH} lines. {@code RESET} starts a new scenario (an empty catalog
      * and no DDs) and prints {@code --}.
@@ -1116,6 +1140,8 @@ public final class Idcams {
                     dds.put(f[1], s);
                 }
                 case "VSAM" -> dds.put(f[1], new Vsam(f[2]));
+                case "DUMMY" -> dds.put(f[1], new Dummy());
+                case "SYSOUT" -> dds.put(f[1], new Sysout());
                 case "RESET" -> {
                     catalog = new LinkedHashMap<>();
                     dds = new LinkedHashMap<>();

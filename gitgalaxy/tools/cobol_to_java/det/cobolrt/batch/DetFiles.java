@@ -1,6 +1,7 @@
 package __PACKAGE__.cobolrt.batch;
 
 import __PACKAGE__.batch.CobolFiles;
+import __PACKAGE__.batch.DatasetResolver;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -95,24 +96,6 @@ public final class DetFiles {
         }
     }
 
-    /** #4891: the datasets of a concatenated DD in the order coded, null for any other path. DatasetResolver hands a
-     *  concatenation over as a directory holding `.concatenation`, one dataset's path per line. It is read only. */
-    private static List<Path> parts(String dd, String mode, Path p) {
-        Path list = p == null ? null : p.resolve(".concatenation");
-        if (list == null || !Files.isRegularFile(list)) {
-            return null;
-        }
-        if (!mode.equals("INPUT")) {
-            throw new UnsupportedOperationException(
-                    "OPEN " + mode + " of " + dd + ", a concatenation: it is bound for input only (#4891)");
-        }
-        try {
-            return Files.readAllLines(list, java.nio.charset.StandardCharsets.UTF_8).stream().map(Path::of).toList();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
     /** A sequential (QSAM) dataset: fixed-length records, read and written as raw bytes. */
     public static final class Sequential implements DetFile {
         private final CobolFiles files;
@@ -136,7 +119,7 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             Path p = path.get();
-            List<Path> parts = parts(dd, mode, p);
+            List<Path> parts = DatasetResolver.parts(dd, mode, p);
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             String st = files.open(dd, p, input);
             if (!st.startsWith("0")) {
@@ -248,7 +231,7 @@ public final class DetFiles {
             }
             boolean input = mode.equals("INPUT");
             Path p = path.get();
-            List<Path> parts = parts(dd, mode, p);
+            List<Path> parts = DatasetResolver.parts(dd, mode, p);
             String st = files.open(dd, p, input);
             if (!st.startsWith("0")) {
                 return st;

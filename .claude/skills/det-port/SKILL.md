@@ -263,3 +263,8 @@ A translator fix is never a hand edit of a port.
 - **`dto_for`'s fallback to the program's own contract is wrong for a LINK:** a LINK area of another size with no DTO travels as bytes, and a translation that "builds whole" can still fail Java-side with `#5053 ... no layout converts`: read `java_failed` in `report.json` (#7009).
 - **`test_zuidstck_model_5945` needs every zecs-zecs001 scenario TOD unique in its first 12 hex digits:** re-check after merging main when a sibling PR adds scenarios (#7009).
 - **Lowered HLASM programs are EBCDIC by data** (translate tables, `CLI X'..'`): a COBOL -> HLASM boundary needs its inputs in cp037, or both legs agree on a path z/OS never takes (#7009).
+- **A forge test must hand `job_sysin` to the forge** (the `sysin` argument of `_plan` in `test_jcl_forged_job_proc.py`),
+  or SYSTSIN decks are invisible and `st.parm` stays None (#10096).
+- **`churn selfcheck` counts a regenerated committed port (`tests/equivalence/*/port/`) as hand-written,** so a runtime
+  signature change that moves ports can read as over the 5-file cap (#10101).
+- **An all-case `det_port.py check` can outlast the tool time limit:** pass the affected case names as arguments (#10108).

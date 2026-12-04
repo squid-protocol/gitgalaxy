@@ -36,6 +36,7 @@ public final class DetDli {
         int bytes;
         int level;
         int key = -1;
+        int fields; // how many FIELDs the DBD states on it
     }
 
     private static final class Fld {
@@ -79,6 +80,7 @@ public final class DetDli {
         Node loadLast; // the segment the last successful load ISRT inserted
         boolean gsam; // #5233: a GSAM PCB (load mode): db is -1, out collects the records ISRT appended
         int reclen;
+        boolean large; // #10046: a GSAM PCB on a large format data set
         String dbname;
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
     }
@@ -172,6 +174,18 @@ public final class DetDli {
         n.parent = parent;
     }
 
+    // IBM: "a maximum of 255 segment types" in a database (#10081)
+    private static final int MAX_SEGS = 255;
+    // IBM: at most 255 fields on a segment type and 1000 in a database (#10081)
+    private static final int MAX_FIELDS = 255;
+    private static final int MAX_DB_FIELDS = 1000;
+    // IBM: at most 32767 databases defined in a system, the DMB number being a halfword (APAR PK40245, #10081)
+    private static final int MAX_DBS = 32767;
+    // IBM: at most 2500 database PCBs in a PSB (PSBGEN, #10081)
+    private static final int MAX_PCBS = 2500;
+    // the harness's, not IBM's: the PCB areas ggdli.c's GGDLINIT / GGDLIBMP take from a CALL
+    private static final int MAX_AREAS = 16;
+
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {
         SEGS.clear();
@@ -179,14 +193,24 @@ public final class DetDli {
         DBS.clear();
         ROOTS.clear();
         PCBS.clear();
+        int dbSegs = 0; // the segment types of the DBD being read
+        int dbFields = 0; // and its fields
         for (String line : Files.readAllLines(dir().resolve("dbd.cfg"), StandardCharsets.ISO_8859_1)) {
             String[] w = line.trim().split("\\s+");
             if (w[0].equals("DBD")) {
+                dbSegs = 0;
+                dbFields = 0;
+                if (DBS.size() == MAX_DBS) {
+                    throw refuse("more than " + MAX_DBS + " databases");
+                }
                 DBS.add(w[1]);
                 Node root = new Node();
                 root.seg = -1;
                 ROOTS.add(root);
             } else if (w[0].equals("SEGM")) {
+                if (dbSegs++ == MAX_SEGS) {
+                    throw refuse("more than " + MAX_SEGS + " segment types in a database");
+                }
                 Segm s = new Segm();
                 s.db = DBS.size() - 1;
                 s.name = w[2];
@@ -197,6 +221,15 @@ public final class DetDli {
             } else if (w[0].equals("FIELD")) {
                 Fld f = new Fld();
                 f.seg = findSeg(DBS.size() - 1, w[2]);
+                if (f.seg < 0) {
+                    throw refuse("a FIELD on a segment the DBD does not define");
+                }
+                if (SEGS.get(f.seg).fields++ == MAX_FIELDS) {
+                    throw refuse("more than " + MAX_FIELDS + " fields in a segment type");
+                }
+                if (dbFields++ == MAX_DB_FIELDS) {
+                    throw refuse("more than " + MAX_DB_FIELDS + " fields in a database");
+                }
                 f.name = w[3];
                 f.start = Integer.parseInt(w[4]);
                 f.bytes = Integer.parseInt(w[5]);
@@ -285,9 +318,12 @@ public final class DetDli {
             if (!gsam && !w[0].equals("PCB")) {
                 continue;
             }
+            if (PCBS.size() == MAX_PCBS) {
+                throw refuse("more than " + MAX_PCBS + " database PCBs in a PSB");
+            }
             Pcb p = new Pcb();
             p.procopt = w[2].length() > 4 ? w[2].substring(0, 4) : w[2];
-            if (gsam) { // GSAM <dbd> <procopt> <record length> (tests/tools/equivalence_ims.py)
+            if (gsam) { // GSAM <dbd> <procopt> <record length> [LARGE] (tests/tools/equivalence_ims.py)
                 if (!p.procopt.equals("LS")) { // a read puts an RSA in the mask's key feedback area: not modelled
                     throw refuse("a GSAM PCB with PROCOPT " + p.procopt + " (only LS, load mode)");
                 }
@@ -296,6 +332,10 @@ public final class DetDli {
                         throw refuse("two GSAM PCBs on one database");
                     }
                 }
+                if (w.length > 4 && !(w.length == 5 && w[4].equals("LARGE"))) {
+                    throw refuse("a GSAM data set format other than LARGE");
+                }
+                p.large = w.length == 5;
                 p.gsam = true;
                 p.db = -1;
                 p.dbname = w[1];
@@ -454,7 +494,7 @@ public final class DetDli {
     /**
      * The batch entry (ENTRY 'DLITCBL' USING pcb ...): the stated databases loaded, each DB PCB of the PSB (in order)
      * bound to the area passed, its mask filled -- DBD name, level '00', status blank, PROCOPT, the number of
-     * sensitive segments, key feedback length 0, 12 for a GSAM PCB (register I4).
+     * sensitive segments, key feedback length 0, for a GSAM PCB 12, or 16 on a large format data set (register I4).
      */
     // [rule RT-DLI-ENTRY]
     public static void enter(Field... areas) {
@@ -470,6 +510,9 @@ public final class DetDli {
             buildPcbs();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+        if (PCBS.size() + (bmp ? 1 : 0) > MAX_AREAS) { // a BMP's I/O PCB is one of them
+            throw refuse("an entry of more than " + MAX_AREAS + " PCB areas");
         }
         if (areas.length != PCBS.size()) {
             throw refuse("an entry whose USING does not list one area per PCB of the PSB");
@@ -529,7 +572,7 @@ public final class DetDli {
     }
 
     /** A PCB mask at its start: DBD name, level '00', status blank, PROCOPT, sensitive segments, key feedback zero
-     *  (a GSAM PCB's key feedback length is 12, register I4; its area is zero too). */
+     *  (a GSAM PCB's key feedback length is 12, large format 16, register I4; its area is zero too). */
     private static void initMask(Pcb p) {
         byte[] b = p.mask.storage().bytes;
         int o = p.mask.offset();
@@ -542,7 +585,7 @@ public final class DetDli {
         }
         text(p.mask, 12, 4, p.procopt);
         fullword(p.mask, 16, 0);
-        fullword(p.mask, 28, p.gsam ? 12 : 0); // GSAM: 12, not a large format data set (16 is not modelled)
+        fullword(p.mask, 28, p.gsam ? p.large ? 16 : 12 : 0); // GSAM: 12, a large format data set 16
         fullword(p.mask, 32, p.sensegs);
         // the key feedback area, and the bytes past it the program's mask may name: X'00' (register I4)
         Arrays.fill(b, o + 36, o + p.mask.length(), (byte) 0);
@@ -606,6 +649,34 @@ public final class DetDli {
         return new String(p.mask.storage().bytes, p.mask.offset() + 10, 2, StandardCharsets.ISO_8859_1);
     }
 
+    /**
+     * EXEC DLI GU / GN / GNP ... INTO(area) SEGLENGTH(n) (register I5): the get above, with the stated length. IBM (APIs,
+     * GU / GN / GNP commands): SEGLENGTH "must be greater than or equal to the length of the longest segment that can be
+     * processed by this call": the last SEGMENT's, else the longest of the PCB's database. A longer one changes nothing
+     * (fixed length); a shorter one, any negative value included, stops the run by name before the get.
+     */
+    // [rule RT-DLI-EXEC-GET]
+    public static String get(String verb, int pcbNum, Field into, int seglen, Field... ssas) {
+        Pcb p = execPcb(pcbNum);
+        int longest = 0; // a GSAM PCB has no segment (db -1): only a negative length is short, the call answers AM
+        if (ssas.length > 0) {
+            String[] st = new String[1];
+            Ssa[] s = parseSsas(p.db, ssas, st);
+            // SSAs that name no segment: nothing is retrieved, the call answers their status
+            longest = st[0] == null ? SEGS.get(s[s.length - 1].seg).bytes : Integer.MIN_VALUE;
+        } else {
+            for (Segm segm : SEGS) {
+                if (segm.db == p.db) {
+                    longest = Math.max(longest, segm.bytes);
+                }
+            }
+        }
+        if (longest > seglen) {
+            throw refuse("an EXEC DLI get whose SEGLENGTH is shorter than the longest segment it can process");
+        }
+        return get(verb, pcbNum, into, ssas);
+    }
+
     private static Pcb execPcb(int pcbNum) {
         if (!scheduled) {
             throw refuse("an EXEC DLI command with no PSB scheduled");
@@ -627,15 +698,25 @@ public final class DetDli {
     }
 
     /**
-     * EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE(..)] ... SEGMENT(t) FROM(area) [SEGLENGTH(n)] under CICS (register
-     * I5): the CBLTDLI ISRT of the same SSAs, the last one unqualified. Segments are fixed length (the DBD's): the
-     * segment stored is that many bytes of FROM. IBM: SEGLENGTH (the I/O area's length; seglen, -1 where absent) must be
-     * greater than or equal to the segment's, so a longer one changes nothing; a shorter one stops the run by name.
+     * EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE(..)] ... SEGMENT(t) FROM(area) under CICS (register I5): the CBLTDLI
+     * ISRT of the same SSAs, the last one unqualified. Segments are fixed length (the DBD's): the segment stored is that
+     * many bytes of FROM.
+     */
+    // [rule RT-DLI-EXEC-ISRT]
+    public static String execIsrt(int pcbNum, Field from, Field... ssas) {
+        return execCall("ISRT", execPcb(pcbNum), from, ssas);
+    }
+
+    /**
+     * EXEC DLI ISRT ... FROM(area) SEGLENGTH(n) (register I5): the ISRT above, with the stated length. IBM (APIs, ISRT
+     * command): SEGLENGTH "must be greater than or equal to the length of the longest segment that can be processed by
+     * this call": here the inserted segment. A longer one changes nothing; a shorter one, any negative value included,
+     * stops the run by name.
      */
     // [rule RT-DLI-EXEC-ISRT]
     public static String execIsrt(int pcbNum, Field from, int seglen, Field... ssas) {
         Pcb p = execPcb(pcbNum);
-        if (seglen != -1 && ssas.length > 0) {
+        if (ssas.length > 0) {
             String[] st = new String[1];
             Ssa[] s = parseSsas(p.db, ssas, st);
             if (st[0] == null && SEGS.get(s[s.length - 1].seg).bytes > seglen) {
@@ -663,6 +744,20 @@ public final class DetDli {
         p.holdSkip = null;
         p.holdStale = false;
         return status;
+    }
+
+    /**
+     * EXEC DLI REPL ... FROM(area) SEGLENGTH(n) (register I5): the REPL above, with the stated length. IBM (APIs, REPL command):
+     * SEGLENGTH "must be greater than or equal to the length of the longest segment that can be processed by this call":
+     * here the held segment. A longer one changes nothing (fixed length); a shorter one stops the run by name.
+     */
+    // [rule RT-DLI-EXEC-CHANGE]
+    public static String execChange(String function, int pcbNum, Field from, String segment, int seglen) {
+        Pcb p = execPcb(pcbNum);
+        if (p.hold != null && SEGS.get(p.hold.seg).name.equals(segment) && SEGS.get(p.hold.seg).bytes > seglen) {
+            throw refuse("an EXEC DLI REPL whose SEGLENGTH is shorter than the segment");
+        }
+        return execChange(function, pcbNum, from, segment);
     }
 
     /** The step ended: each database, in hierarchic sequence (8-byte segment name, then its data), to gitgalaxy.dli.out. */
@@ -762,6 +857,7 @@ public final class DetDli {
     // [rule RT-DLI-SSA]
     private static Ssa[] parseSsas(int db, Field[] raw, String[] st) {
         Ssa[] out = new Ssa[raw.length];
+        int quals = 0; // qualification statements on this call
         for (int i = 0; i < raw.length; i++) {
             byte[] b = raw[i].storage().bytes;
             int o = raw[i].offset();
@@ -831,6 +927,9 @@ public final class DetDli {
                 return out;
             }
             for (int k = 0; ; k++) {
+                if (quals++ == MAX_QUALS) {
+                    throw refuse("more than " + MAX_QUALS + " qualification statements on a call");
+                }
                 int fld = findFld(s.seg, name8(b, at));
                 if (fld < 0) {
                     st[0] = "AK";
@@ -875,9 +974,6 @@ public final class DetDli {
                     st[0] = "AJ";
                     return out;
                 }
-                if (k == MAX_TERMS - 1) {
-                    throw refuse("a boolean SSA of more than " + MAX_TERMS + " qualification statements");
-                }
                 Term m = new Term();
                 m.or = end == '+' || end == '|';
                 s.more.add(m);
@@ -887,7 +983,8 @@ public final class DetDli {
         return out;
     }
 
-    private static final int MAX_TERMS = 16;
+    // IBM: "a maximum of 1024 qualification statements on a call" (#4893)
+    private static final int MAX_QUALS = 1024;
 
     /** The bytes of a concatenated key down to a segment type (#5233, command code C). */
     private static int catLength(int seg) {
@@ -1287,7 +1384,7 @@ public final class DetDli {
         }
         if (hold) {
             p.hold = n;
-            if (out.size() > 1 || s[k - 1].noRepl) {
+            if (out.size() > 1 || k > 0 && s[k - 1].noRepl) { // k 0: an unqualified GHN
                 // #5233: a path get-hold: REPL replaces each segment returned, but those coded N
                 p.holdPath = out;
                 p.holdSkip = new boolean[out.size()];
@@ -1577,8 +1674,11 @@ public final class DetDli {
             status(p, "AM");
             return;
         }
-        if (ssas.length != 0) {
-            throw refuse("a GSAM ISRT with an SSA");
+        if (ssas.length == 1) { // #10046: a GSAM call takes no SSA; the argument after the I/O area is the RSA
+            throw refuse("a GSAM ISRT with a record search argument (RSA)");
+        }
+        if (ssas.length > 1) {
+            throw refuse("a GSAM ISRT with more arguments than an I/O area and an RSA");
         }
         if (io.storage().bytes.length - io.offset() < p.reclen) {
             throw refuse("a GSAM ISRT whose I/O area is shorter than the DBD's record");

@@ -56,9 +56,11 @@ SEED = b"".join([
 ])  # fmt: skip
 
 
-def _stage(dest: Path, seed: bytes = SEED, psb: str | None = None) -> list[dict]:
+def _stage(dest: Path, seed: bytes = SEED, psb: str | None = None, large: bool = False) -> list[dict]:
     db = ei.dbd((FIXTURE / "LVLDBD.dbd").read_text(encoding="latin-1"), "LVLDBD.dbd")
     dbds = {db["name"]: db, "G": ei.dbd(GSAM_DBD.replace("(100)", "(8)"), "G.dbd")}  # G: only a GSAM PCB names it
+    if large:
+        dbds["G"]["large"] = True
     pcbs = ei.psb(psb or (FIXTURE / "LVLPSB.psb").read_text(encoding="latin-1"), "LVLPSB.psb", dbds)
     dbd_cfg, psb_cfg = ei.config(dbds, pcbs)
     dest.mkdir(parents=True, exist_ok=True)
@@ -156,6 +158,46 @@ def test_a_gsam_database_and_its_load_mode_pcb_become_a_gsam_line_and_a_record_c
             ei.diff_db(case, ROOT, "G", a[:5], a)
     finally:
         ei.dbd_definitions = keep
+
+
+def _gsam_case(tmp_path: Path, gsam: dict) -> dict:
+    """A case with GSAM DBDs G and H and a HIDAM DBD X, `gsam` as its `ims.gsam`."""
+    for name, text in (("G", GSAM_DBD), ("H", GSAM_DBD.replace("NAME=G,", "NAME=H,")), ("X", DBD_HEAD + SEGM + KEY)):
+        (tmp_path / f"{name}.dbd").write_text(text, encoding="latin-1")
+    return {"ims": {"dbd": ["G.dbd", "H.dbd", "X.dbd"], "gsam": gsam}}
+
+
+@pytest.mark.parametrize(
+    "gsam, lines",
+    [
+        ({}, ["GSAM G LS 100", "GSAM H LS 100"]),
+        ({"G": {"dsntype": "BASIC"}}, ["GSAM G LS 100", "GSAM H LS 100"]),
+        ({"G": {"dsntype": "LARGE"}}, ["GSAM G LS 100 LARGE", "GSAM H LS 100"]),
+        ({"G": {"dsntype": "BASIC"}, "H": {"dsntype": "LARGE"}}, ["GSAM G LS 100", "GSAM H LS 100 LARGE"]),
+    ],
+)
+def test_a_case_states_a_gsam_data_set_format(tmp_path, gsam, lines):
+    """#10046: `ims.gsam.<DBD>.dsntype` reaches the PCB's psb.cfg line; an entry with no copybook compares bytes."""
+    case = _gsam_case(tmp_path, gsam)
+    dbds = ei.dbd_definitions(case, tmp_path)
+    text = "".join(f"{n}        PCB     TYPE=GSAM,DBDNAME={n},PROCOPT=LS\n" for n in "GH") + GEN
+    assert ei.config(dbds, ei.psb(text, "P.psb", dbds))[1].splitlines() == lines
+    record = bytes([65]) * 100
+    assert ei.diff_db(case, tmp_path, "G", record, record)["equal"] == 1
+
+
+@pytest.mark.parametrize(
+    "gsam, why",
+    [
+        ({"G": {"dsntype": "EXTPREF"}}, "dsntype EXTPREF (only BASIC and LARGE"),
+        ({"G": {"dsntype": "large"}}, "dsntype large (only BASIC and LARGE"),
+        ({"X": {"dsntype": "LARGE"}}, "ims.gsam.X: a dsntype on what is not"),
+        ({"Y": {"dsntype": "BASIC"}}, "ims.gsam.Y: a dsntype on what is not"),
+    ],
+)
+def test_a_gsam_data_set_format_the_model_does_not_take_is_refused(tmp_path, gsam, why):
+    with pytest.raises(ei.Unsupported, match=re.escape(why)):
+        ei.dbd_definitions(_gsam_case(tmp_path, gsam), tmp_path)
 
 
 def test_a_pcb_not_sensitive_to_every_segment_is_refused():
@@ -297,9 +339,18 @@ def test_what_the_translator_does_not_model_is_a_hole_by_name(tmp_path, proc, en
 
 # ---- the level fixture on both runtimes (the first-time number: PR body) ----------------------------------------------
 def _cobol_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
+    work: Path,
+    seed: bytes = SEED,
+    prog: str = "DLILVL",
+    edit=None,
+    psb: str | None = None,
+    cobc_flags: str = "",
+    large: bool = False,
+    stated=None,
 ) -> tuple[str, bytes]:
-    pcbs = _stage(work / "dli", seed, psb)
+    pcbs = _stage(work / "dli", seed, psb, large)
+    if stated:
+        stated(work / "dli")
     (work / "dliout").mkdir()
     src = work / "src"
     src.mkdir()
@@ -307,7 +358,7 @@ def _cobol_side(
     (src / f"{prog}.cbl").write_text(edit(text) if edit else text)
     shutil.copy(ei.STUB, src / "ggdli.c")
     (src / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
-    script = (f"cobc -x -std=ibm -fsign=EBCDIC -o prog src/EQDRIVER.cbl src/{prog}.cbl src/ggdli.c && "
+    script = (f"cobc -x -std=ibm -fsign=EBCDIC {cobc_flags} -o prog src/EQDRIVER.cbl src/{prog}.cbl src/ggdli.c && "
               "GGDLI_DIR=/w/dli GGDLI_OUT=/w/dliout ./prog")  # fmt: skip
     run = subprocess.run(["docker", "run", "--rm", "-v", f"{work}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
                          capture_output=True, text=True, check=False)  # fmt: skip
@@ -316,14 +367,22 @@ def _cobol_side(
 
 
 def _java_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
+    work: Path,
+    seed: bytes = SEED,
+    prog: str = "DLILVL",
+    edit=None,
+    psb: str | None = None,
+    large: bool = False,
+    stated=None,
 ) -> tuple[str, bytes]:
     pytest.importorskip("tree_sitter_language_pack")
     sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
     import test_det_programs as tdp
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    _stage(work / "dli", seed, psb)
+    _stage(work / "dli", seed, psb, large)
+    if stated:
+        stated(work / "dli")
     (work / "dliout").mkdir()
     project = work / "project"
     tdp._batch_package(project / "src/main/java")
@@ -356,6 +415,13 @@ def _java_side(
                           f"-Dgitgalaxy.dli.dir={work / 'dli'}", f"-Dgitgalaxy.dli.out={work / 'dliout'}",
                           "-cp", str(work / "classes"), "Main"], capture_output=True, check=True)  # fmt: skip
     return run.stdout.decode("utf-8"), (work / "dliout" / "LVLDBD.out").read_bytes()
+
+
+# #4893: the stub once read an SSA field its parser never set (stack garbage); pattern-filled locals make that certain
+@E2E
+def test_the_stub_reads_no_uninitialized_ssa_field(tmp_path):
+    out, _ = _cobol_side(tmp_path, cobc_flags="-A -ftrivial-auto-var-init=pattern")
+    assert _lines(out) == _lines((FIXTURE / "expected.txt").read_text(encoding="latin-1"))
 
 
 @E2E
@@ -403,6 +469,49 @@ def test_boolean_ssas_answer_the_same_on_both_runtimes(tmp_path):
 )  # fmt: skip
 def test_what_a_boolean_ssa_still_leaves_out_is_refused_by_both_runtimes(tmp_path, edit, why):
     with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
+def _many_statements(first_ssa: int, in_q1: int):
+    """DLIBOOL with Q1 widened to `in_q1` statements joined by OR (E001 first, E003 last, none between naming a
+    segment), and its first GU led by `first_ssa` statements on the DEPT SSA (0: the unqualified SSA)."""
+    stmt = "EMPNO    ="
+
+    def edit(s: str) -> str:
+        head, rest = s.split("       01  Q1.\n", 1)
+        q1 = ["01  Q1.", "    05 FILLER PIC X(9) VALUE 'EMP     ('.",
+              f"    05 FILLER PIC X(15) VALUE '{stmt}E001|'.",
+              f"    05 FILLER PIC X({15 * (in_q1 - 2)}) VALUE ALL '{stmt}E999|'.",
+              f"    05 FILLER PIC X(15) VALUE '{stmt}E003)'."]  # fmt: skip
+        if first_ssa:
+            q1 += ["01  QD.", "    05 FILLER PIC X(9) VALUE 'DEPT    ('.",
+                   "    05 FILLER PIC X(15) VALUE 'DEPTNO   =D100)'."]  # fmt: skip
+        out = head + "".join(f"       {ln}\n" for ln in q1) + "       01  Q2." + rest.split("       01  Q2.", 1)[1]
+        return _swap("IOA S-DEPT Q1", "IOA QD Q1")(out) if first_ssa else out
+
+    return edit
+
+
+# #4893: IBM allows "a maximum of 1024 qualification statements on a call" (Application Programming, "Multiple
+# qualification statements"). The GN after E001 finds E003 only if the last statement is read.
+@E2E
+@pytest.mark.parametrize("first_ssa, in_q1", [(0, 17), (0, 1024), (1, 1023)])
+def test_a_call_with_up_to_1024_qualification_statements_answers_the_same_on_both_runtimes(tmp_path, first_ssa, in_q1):
+    edit = _many_statements(first_ssa, in_q1)
+    cobol_out, _ = _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
+    java_out, _ = _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
+    assert _lines(cobol_out) == _lines(java_out) == BOOL_EXPECTED
+
+
+@E2E
+@pytest.mark.parametrize("first_ssa, in_q1", [(0, 1025), (1, 1024)])  # the limit is the call's, not one SSA's
+def test_more_than_1024_qualification_statements_are_refused_by_both_runtimes(tmp_path, first_ssa, in_q1):
+    why = "more than 1024 qualification statements on a call"
+    edit = _many_statements(first_ssa, in_q1)
+    with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
     with pytest.raises(subprocess.CalledProcessError) as e:
         _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
@@ -476,6 +585,152 @@ def test_command_codes_answer_the_same_on_both_runtimes(tmp_path):
         for n, d in ei.split(cobol_db, {"DEPT": 20, "EMP": 20, "SKILL": 8, "PROJ": 12})
     ]
     assert ("EMP", "E004") in keys and keys.index(("EMP", "E004")) == keys.index(("EMP", "E003")) + 2
+
+
+# #10081: IBM, "A database record can contain a maximum of 255 segment types" (Database Administration)
+def _types(db: str, parent: str, first: int, last: int) -> tuple[list[str], list[str]]:
+    """dbd.cfg SEGM and FIELD lines: segment types T<first>..T<last> under `parent`, each 4 bytes, all sequence field."""
+    names = [f"T{i:03d}" for i in range(first, last + 1)]
+    return ([f"SEGM {db} {n} {parent} 4" for n in names], [f"FIELD {db} {n} K 1 4 C S" for n in names])
+
+
+def _widened(n: int):
+    """LVLDBD with `n` segment types."""
+
+    def stated(dli: Path) -> None:
+        lines = (dli / "dbd.cfg").read_text().splitlines()
+        segm, field = _types("LVLDBD", "DEPT", 5, n)
+        out = [ln for ln in lines if not ln.startswith("FIELD")] + segm
+        out += [ln for ln in lines if ln.startswith("FIELD")] + field
+        (dli / "dbd.cfg").write_text("\n".join(out) + "\n", encoding="ascii")
+
+    return stated
+
+
+def _second_database(n: int):
+    """A database BIG of `n` segment types beside LVLDBD, no PCB on it, its first and last type seeded."""
+
+    def stated(dli: Path) -> None:
+        segm, field = _types("BIG", "T001", 2, n)
+        root_segm, root_field = _types("BIG", "0", 1, 1)
+        with (dli / "dbd.cfg").open("a", encoding="ascii") as f:
+            f.write("\n".join(["DBD BIG", *root_segm, *segm, *root_field, *field]) + "\n")
+        (dli / "seed.BIG").write_bytes(_segment("T001", b"R001") + _segment(f"T{n:03d}", b"L001"))
+
+    return stated
+
+
+@E2E
+@pytest.mark.parametrize("types", [65, 255])
+def test_a_database_of_up_to_255_segment_types_answers_the_same_on_both_runtimes(tmp_path, types):
+    last = _segment(f"T{types:03d}", b"LAST")
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", SEED + last, prog="DLICMD", stated=_widened(types))
+    java_out, java_db = _java_side(tmp_path / "java", SEED + last, prog="DLICMD", stated=_widened(types))
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+    assert cobol_db.count(last) == 1  # the type past the old cap was stored and written back
+
+
+@E2E
+def test_the_segment_type_limit_is_each_databases_not_the_runs(tmp_path):
+    stated = _second_database(200)  # 204 types in the run
+    cobol_out, _ = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, _ = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    seed = (tmp_path / "cobol" / "dli" / "seed.BIG").read_bytes()
+    assert (tmp_path / "cobol" / "dliout" / "BIG.out").read_bytes() == seed
+    assert (tmp_path / "java" / "dliout" / "BIG.out").read_bytes() == seed
+
+
+@E2E
+@pytest.mark.parametrize("stated", [_widened(256), _second_database(256)], ids=["first-database", "second-database"])
+def test_a_256th_segment_type_is_refused_by_both_runtimes(tmp_path, stated):
+    why = "more than 255 segment types in a database"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
+# #10081: IBM, at most 255 fields on a segment type and 1000 in a database (DBD generation, FIELD statements)
+def _padding(db: str, segment: str, count: int) -> list[str]:
+    return [f"FIELD {db} {segment} P{i:04d} 1 1 C -" for i in range(count)]
+
+
+def _fields(**totals: int):
+    """LVLDBD with each named segment type padded to that many FIELDs. The padding is stated before the real fields, so
+    the keys DLICMD qualifies on are the table's last entries, and a segment's FIELD lines are not adjacent."""
+
+    def stated(dli: Path) -> None:
+        lines = (dli / "dbd.cfg").read_text().splitlines()
+        real = [ln for ln in lines if ln.startswith("FIELD")]
+        padding = []
+        for segment, total in totals.items():
+            padding += _padding("LVLDBD", segment, total - sum(ln.split()[2] == segment for ln in real))
+        out = [ln for ln in lines if not ln.startswith("FIELD")] + padding + real
+        (dli / "dbd.cfg").write_text("\n".join(out) + "\n", encoding="ascii")
+
+    return stated
+
+
+# 1000 in the database, whatever DLICMD's own four segment types already state
+FULL = {"DEPT": 255, "EMP": 255, "SKILL": 255, "PROJ": 235}
+
+
+def _fields_in_a_second_database(*totals: int):
+    """A database BIG beside LVLDBD, no PCB on it: segment type T<i> holds totals[i] FIELDs, the sequence field one."""
+
+    def stated(dli: Path) -> None:
+        segm, field = _types("BIG", "T001", 2, len(totals))
+        root_segm, root_field = _types("BIG", "0", 1, 1)
+        padding = [ln for i, n in enumerate(totals, 1) for ln in _padding("BIG", f"T{i:03d}", n - 1)]
+        with (dli / "dbd.cfg").open("a", encoding="ascii") as f:
+            f.write("\n".join(["DBD BIG", *root_segm, *segm, *padding, *root_field, *field]) + "\n")
+
+    return stated
+
+
+def _both(*edits):
+    def stated(dli: Path) -> None:
+        for one in edits:
+            one(dli)
+
+    return stated
+
+
+@E2E
+@pytest.mark.parametrize(
+    "stated",
+    [_fields(DEPT=255), _fields(**FULL), _both(_fields(**FULL), _fields_in_a_second_database(255, 255, 255, 235))],
+    ids=["255-in-a-segment-type", "1000-in-a-database", "2000-in-the-run"],
+)
+def test_the_fields_ibm_allows_answer_the_same_on_both_runtimes(tmp_path, stated):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+@pytest.mark.parametrize(
+    "stated, why",
+    [
+        (_fields(DEPT=256), "more than 255 fields in a segment type"),
+        (_fields(PROJ=256), "more than 255 fields in a segment type"),
+        (_fields_in_a_second_database(1, 256), "more than 255 fields in a segment type"),
+        (_fields(**{**FULL, "PROJ": 236}), "more than 1000 fields in a database"),
+        (_fields_in_a_second_database(255, 255, 255, 236), "more than 1000 fields in a database"),
+        (_fields(NOSUCH=1), "a FIELD on a segment the DBD does not define"),
+    ],
+    ids=["256th-root", "256th-dependent", "256th-second-database", "1001st", "1001st-second-database", "no-segment"],
+)
+def test_fields_past_ibms_limits_are_refused_by_both_runtimes(tmp_path, stated, why):
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")
 
 
 def _swap(old: str, new: str):
@@ -677,6 +932,26 @@ def test_exec_dli_gets_are_detdli_get_with_their_ssas_and_answer_dibstat(tmp_pat
     assert re.search(rx, r.java), r.java
 
 
+@pytest.mark.parametrize("verb", ["GU", "GN", "GNP"])
+@pytest.mark.parametrize(
+    "ssas, ssas_java",
+    [("", ""), (" SEGMENT(S1)", r', {d}\.ssa\("S1"\)'),
+     (" SEGMENT(S1) WHERE(F1 = IOA)", r', {d}\.ssa\("S1", "F1", "EQ", \w+\)')],
+)  # fmt: skip
+@pytest.mark.parametrize(
+    "length, length_java",
+    [("LENGTH OF IOA", r"BigDecimal\.valueOf\(20\)\.intValue\(\)"), ("8", "8"),
+     ("PSB-NUM", r"Cobol\.num\(\w+, CS\)\.intValue\(\)"), ("-1", r"[^;]*-\W*1\b[^;]*")],
+)  # fmt: skip
+def test_exec_dli_gets_pass_a_stated_seglength_to_detdli(tmp_path, verb, ssas, ssas_java, length, length_java):
+    stmt = f"EXEC DLI {verb} USING PCB(1){ssas} INTO(IOA) SEGLENGTH({length}) END-EXEC"
+    r = _translate_cics(tmp_path, _cics_program(_wrap(stmt)))
+    assert not r.stats["holes"], r.stats["holes"]
+    d = r"\w+\.cobolrt\.dli\.DetDli"
+    rx = rf'{d}\.get\("{verb}", 1, \w+, {length_java}{ssas_java.format(d=d)}\), \w+_DIBSTAT'
+    assert re.search(rx, r.java), r.java
+
+
 def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
     r = _translate_cics(tmp_path, _cics_program(["    EXEC DLI GU PCB(1) SEGMENT(S1) INTO(IOA) END-EXEC"]))
     assert not r.stats["holes"], r.stats["holes"]
@@ -691,6 +966,8 @@ def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
         ("EXEC DLI GU SEGMENT(S1) PCB(1) INTO(IOA) END-EXEC", "one PCB(n) first and one INTO(area)"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) FIELDLENGTH(4) END-EXEC", "FIELDLENGTH: only PCB"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) KEYS(IOA) END-EXEC", "KEYS: only PCB"),
+        ("EXEC DLI GN USING PCB(1) SEGMENT(S1) INTO(IOA) KEYLENGTH(4) END-EXEC", "KEYLENGTH: only PCB"),
+        ("EXEC DLI GNP USING PCB(1) INTO(IOA) SEGLENGTH(20) SEGLENGTH(8) END-EXEC", "one PCB(n) first and one INTO"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) WHERE(F1 = IOA AND F2 = IOA) INTO(IOA) END-EXEC", "only field op value"),
         ("EXEC DLI GU USING PCB(1) WHERE(F1 = IOA) INTO(IOA) END-EXEC", "WHERE must follow its SEGMENT"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) WHERE(F1 = 5) INTO(IOA) END-EXEC", "not a data area"),
@@ -699,7 +976,7 @@ def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
         ("EXEC DLI REPL USING PCB(1) FROM(IOA) END-EXEC", "SEGMENT(s) expected, once"),
         ("EXEC DLI REPL USING PCB(1) SEGMENT(S1) SEGMENT(S2) FROM(IOA) END-EXEC", "SEGMENT(s) expected, once"),
         ("EXEC DLI REPL USING PCB(1) SEGMENT(S1) WHERE(F1 = IOA) FROM(IOA) END-EXEC", "REPL WHERE: only PCB"),
-        ("EXEC DLI REPL USING PCB(1) SEGMENT(S1) FROM(IOA) SEGLENGTH(20) END-EXEC", "REPL SEGLENGTH: only PCB"),
+        ("EXEC DLI DLET USING PCB(1) SEGMENT(S1) FROM(IOA) SEGLENGTH(20) END-EXEC", "DLET SEGLENGTH: only PCB"),
         ("EXEC DLI DLET USING PCB(1) SEGMENT(S1) FROM(IOA) FIELDLENGTH(4) END-EXEC", "DLET FIELDLENGTH: only PCB"),
         ("EXEC DLI ISRT USING PCB(1) SEGMENT(S1) FROM(IOA) FROM(IOA) END-EXEC", "one PCB(n) first and one FROM(area)"),
         ("EXEC DLI ISRT USING PCB(1) SEGMENT(S1) FROM(IOA) KEYS(IOA) END-EXEC", "ISRT KEYS: only PCB"),
@@ -723,11 +1000,21 @@ def test_the_exec_dli_forms_not_modelled_are_holes_by_name(tmp_path, stmt, why):
 @pytest.mark.parametrize(
     "stmt, call",
     [
-        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA)", r'execIsrt\({p}, \w+, -1, {d}\.ssa\("S1"\)\)'),
+        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA)", r'execIsrt\({p}, \w+, {d}\.ssa\("S1"\)\)'),
         ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(LENGTH OF IOA)", r'execIsrt\({p}, \w+, BigDecimal\.valueOf\(20\)\.intValue\(\), {d}\.ssa\("S1"\)\)'),
         ("ISRT USING PCB({p}) SEGMENT(S1) WHERE(F1 = IOA) SEGMENT(S2) FROM(IOA) SEGLENGTH(8)",
          r'execIsrt\({p}, \w+, 8, {d}\.ssa\("S1", "F1", "EQ", \w+\), {d}\.ssa\("S2"\)\)'),
+        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(PSB-NUM)",
+         r'execIsrt\({p}, \w+, Cobol\.num\(\w+, CS\)\.intValue\(\), {d}\.ssa\("S1"\)\)'),
+        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(-1)",
+         r'execIsrt\({p}, \w+, [^;]*-\W*1\b[^;]*, {d}\.ssa\("S1"\)\)'),
         ("REPL USING PCB({p}) SEGMENT(s1) FROM(IOA)", r'execChange\("REPL", {p}, \w+, "S1"\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(8)", r'execChange\("REPL", {p}, \w+, "S1", 8\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(LENGTH OF IOA)",
+         r'execChange\("REPL", {p}, \w+, "S1", BigDecimal\.valueOf\(20\)\.intValue\(\)\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(PSB-NUM)",
+         r'execChange\("REPL", {p}, \w+, "S1", Cobol\.num\(\w+, CS\)\.intValue\(\)\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(-1)", r'execChange\("REPL", {p}, \w+, "S1", [^;]*-\W*1\b[^;]*\)'),
         ("DLET USING PCB({p}) SEGMENT(S1) FROM(IOA)", r'execChange\("DLET", {p}, \w+, "S1"\)'),
     ],
 )  # fmt: skip
@@ -887,8 +1174,9 @@ def test_detdli_a_planned_schd_tc_leaves_the_psb_scheduled(tmp_path, plan, expec
 def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_number(tmp_path):
     """ISRT of a root and of a child under a qualified parent (blank), a duplicate (II), a missing parent (GE), a
     PROCOPT G PCB (AM); REPL after a get-hold (blank, the segment changed), with no hold (DJ), with the key changed
-    (DA); DLET (blank, then GE); a longer SEGLENGTH inserts as the fixed length does; a shorter or negative one, or a
-    SEGMENT that is not the held type, is refused by name."""
+    (DA); DLET (blank, then GE); a longer SEGLENGTH inserts as the fixed length does; a shorter or negative one (-1 included), or a
+    SEGMENT that is not the held type, is refused by name. A REPL with a SEGLENGTH: longer or equal replaces, with no
+    hold DJ, shorter or negative is refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     _stage(tmp_path / "dli")
@@ -909,18 +1197,25 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
         f'put("D999RENAMED        ", into); p({d}.execChange("REPL", 1, into, "DEPT"));',
         f'put("D200", v); {d}.get("GU", 1, into, {key});',
         f'try {{ {d}.execChange("REPL", 1, into, "EMP"); }} {refused}',
-        f'put("D400NEWDEPT         ", into); p({d}.execIsrt(1, into, -1, {d}.ssa("DEPT")));',
+        f'put("D200", v); {d}.get("GU", 1, into, {key}); p({d}.execChange("REPL", 1, into, "DEPT", 30));',
+        f'p({d}.execChange("REPL", 1, into, "DEPT", 30));',
+        f'{d}.get("GU", 1, into, {key});',
+        f'try {{ {d}.execChange("REPL", 1, into, "DEPT", 19); }} {refused}',
+        f'try {{ {d}.execChange("REPL", 1, into, "DEPT", -1); }} {refused}',
+        f'p({d}.execChange("REPL", 1, into, "DEPT", 20));',
+        f'put("D400NEWDEPT         ", into); p({d}.execIsrt(1, into, {d}.ssa("DEPT")));',
         f'p({d}.execIsrt(1, into, 20, {d}.ssa("DEPT")));',
         f'put("E009ZED                 ", into); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
         f'p({d}.get("GU", 1, into, {key}, {d}.ssa("EMP", "EMPNO", "EQ", ev)) + new String(st.bytes, 0, 8));',
         f'try {{ {d}.execIsrt(1, into, 19, {key}, {d}.ssa("EMP")); }} {refused}',
         f'try {{ {d}.execIsrt(1, into, -5, {key}, {d}.ssa("EMP")); }} {refused}',
+        f'try {{ {d}.execIsrt(1, into, -1, {key}, {d}.ssa("EMP")); }} {refused}',
         f'put("E010LONG                ", into); p({d}.execIsrt(1, into, 30, {key}, {d}.ssa("EMP")));',
         f'put("D999", v); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
-        f'p({d}.execIsrt(2, into, -1, {d}.ssa("DEPT")));',
+        f'p({d}.execIsrt(2, into, {d}.ssa("DEPT")));',
         f'put("D400", v); {d}.get("GU", 1, into, {key}); p({d}.execChange("DLET", 1, into, "DEPT"));',
         f'p({d}.get("GU", 1, into, {key}));',
-        f'try {{ {d}.execIsrt(3, into, -1, {d}.ssa("DEPT")); }} {refused}',
+        f'try {{ {d}.execIsrt(3, into, {d}.ssa("DEPT")); }} {refused}',
     ]  # fmt: skip
     setup = ("static t.cobolrt.Storage st = new t.cobolrt.Storage(64); "
              "static t.cobolrt.Field into = t.cobolrt.Field.group(st, 0, 20); "
@@ -939,11 +1234,13 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
                     *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
     out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}", "-cp", str(tmp_path / "classes"),  # noqa: S603
                           "Main"], capture_output=True, check=True).stdout.decode("utf-8").splitlines()  # fmt: skip
+    short_repl = "CBLTDLI: an EXEC DLI REPL whose SEGLENGTH is shorter than the segment is not modelled"
     short = "CBLTDLI: an ISRT whose SEGLENGTH is shorter than the segment is not modelled"
     wrong = "CBLTDLI: an EXEC DLI REPL whose SEGMENT is not the held segment's type is not modelled"
     no_pcb = "CBLTDLI: a PCB number the scheduled PSB does not have is not modelled"
-    assert out == ["[  ]", "[  ]", "[DJ]", "[  D200RENAMED         ]", "[DA]", f"[{wrong}]", "[  ]", "[II]", "[  ]",
-                   "[  E009ZED ]", f"[{short}]", f"[{short}]", "[  ]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
+    assert out == ["[  ]", "[  ]", "[DJ]", "[  D200RENAMED         ]", "[DA]", f"[{wrong}]", "[  ]", "[DJ]",
+                   f"[{short_repl}]", f"[{short_repl}]", "[  ]", "[  ]", "[II]", "[  ]",
+                   "[  E009ZED ]", f"[{short}]", f"[{short}]", f"[{short}]", "[  ]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
 
 
 def test_every_burned_exec_dli_command_translates_cics_and_cbpaup0c_bmp(tmp_path):
@@ -1112,6 +1409,12 @@ def test_detdli_bmp_entry_numbers_pcbs_after_the_io_pcb_and_chkp_releases_positi
 # #10046: a GSAM PCB that is not load mode (LS). A reading one would have GSAM put a record search argument in the mask's
 # key feedback area, which neither runtime models.
 GSAM_NOT_LOAD = ("G", "GO", "GS", "GSP", "L", "A")
+# #10046: what may follow a psb.cfg GSAM line's record length is LARGE alone
+GSAM_BAD_FORMAT = ("BASIC", "EXTENDED", "LARGEFORMAT", "LARGE X")
+GSAM_FORMAT_REFUSAL = "CBLTDLI: a GSAM data set format other than LARGE is not modelled"
+# #10046: a GSAM ISRT takes an I/O area and an optional RSA, and no SSA
+GSAM_RSA_REFUSAL = "CBLTDLI: a GSAM ISRT with a record search argument (RSA) is not modelled"
+GSAM_EXTRA_REFUSAL = "CBLTDLI: a GSAM ISRT with more arguments than an I/O area and an RSA is not modelled"
 
 
 def _gsam_procopt_refusal(procopt: str) -> str:
@@ -1151,12 +1454,19 @@ public class Main {{
         }}
         System.out.println("mask [" + new String(m1.storage().bytes, 0, 16) + "]");
         System.out.println("name [" + new String(m1.storage().bytes, 20, 8) + "]");
+        System.out.println("kfblen " + java.nio.ByteBuffer.wrap(m1.storage().bytes, 28, 4).getInt());
         System.out.println(call(m1, "ISRT", area("AAAAAAAA", 8)));
         System.out.println(call(m1, "ISRT", area("BBBBBBBBXXXX", 12)));
         for (String fn : new String[] {{ "GU  ", "GN  ", "GNP ", "REPL", "DLET" }}) {{
             System.out.println(fn + " " + call(m1, fn, area("CCCCCCCC", 8)));
         }}
-        System.out.println(call(m1, "ISRT", area("DDDDDDDD", 8), area("SEG     ", 8)));
+        Field io = area("DDDDDDDD", 8);
+        for (Field rsa : new Field[] {{ area("", 8), area("", 12), area("SEG     ", 8) }}) {{
+            System.out.println(call(m1, "ISRT", io, rsa));
+        }}
+        System.out.println(call(m1, "ISRT", io, area("", 8), area("", 8)));
+        System.out.println(call(m1, "ISRT", io, area("", 8), area("", 8), area("", 8)));
+        System.out.println(call(m1, "GN  ", io, area("", 8)));
         System.out.println(call(m1, "ISRT", area("EEEE", 4)));
         DetDli.leave();
     }}
@@ -1167,8 +1477,8 @@ public class Main {{
 @pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does_not_model(tmp_path):
     """#5233, RT-DLI-GSAM (DetDli.gsamCall): ISRT appends one record of the DBD's length (the I/O area's first 8 bytes), any
-    other function is AM, the mask's segment level is blank and its segment name GSAM at entry; an SSA, an I/O area shorter than the record and a second
-    GSAM PCB on the database are refused by name."""
+    other function is AM, the mask's segment level is blank and its segment name GSAM at entry; an RSA argument (#10046), more
+    arguments than that, an I/O area shorter than the record and a second GSAM PCB on the database are refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     src = tmp_path / "src"
@@ -1196,7 +1506,8 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
     lines, records = run("GSAM G LS 8\n", "one")
     assert lines[0] == "mask [G           LS  ]"  # DBD name, blank level and status, PROCOPT
     assert lines[1] == "name [GSAM    ]"  # the database type, at scheduling
-    assert lines[2:] == [
+    assert lines[2] == "kfblen 12"  # #10046: 16 on a large format data set
+    assert lines[3:] == [
         "[  ]",
         "[  ]",
         "GU   [AM]",
@@ -1204,7 +1515,9 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
         "GNP  [AM]",
         "REPL [AM]",
         "DLET [AM]",
-        "CBLTDLI: a GSAM ISRT with an SSA is not modelled",
+        *[GSAM_RSA_REFUSAL] * 3,  # a blank 8-byte, a blank 12-byte and a filled argument alike
+        *[GSAM_EXTRA_REFUSAL] * 2,
+        "[AM]",  # a read with an RSA is still the load PCB's AM
         "CBLTDLI: a GSAM ISRT whose I/O area is shorter than the DBD's record is not modelled",
     ]
     assert records.read_bytes() == b"AAAAAAAABBBBBBBB"
@@ -1213,6 +1526,11 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
     for procopt in GSAM_NOT_LOAD:  # #10046: refused at entry, not answered AM
         out, _ = run(f"GSAM G {procopt} 8\n", procopt)
         assert out == [_gsam_procopt_refusal(procopt)], procopt
+    large, _ = run("GSAM G LS 8 LARGE\n", "large")
+    assert large[2] == "kfblen 16" and large[:2] + large[3:] == lines[:2] + lines[3:]
+    for i, tail in enumerate(GSAM_BAD_FORMAT):
+        out, _ = run(f"GSAM G LS 8 {tail}\n", f"format{i}")
+        assert out == [GSAM_FORMAT_REFUSAL], tail
 
 
 def _gsam_name_program() -> str:
@@ -1236,19 +1554,20 @@ def _gsam_name_program() -> str:
 
 
 @E2E
-def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path):
+@pytest.mark.parametrize("large, kfblen", [(False, "0012"), (True, "0016")])
+def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path, large, kfblen):
     """IBM: at scheduling the database type is put in SEGNAME (register I4). A HIDAM PCB's stays blank (no stated value);
-    GSAM does not use the field afterwards, so an ISRT leaves it. A GSAM PCB's key feedback length is 12 (register I4),
-    at scheduling and after a successful and an AM call; the HIDAM PCB's is 0 before its first call."""
+    GSAM does not use the field afterwards, so an ISRT leaves it. A GSAM PCB's key feedback length is 12, or 16 on a large
+    format data set (register I4), at scheduling and after a successful and an AM call; the HIDAM PCB's is 0 before its first call."""
     psb = ("DBPCB    PCB     TYPE=DB,DBDNAME=LVLDBD,PROCOPT=G,KEYLEN=10\n         SENSEG  NAME=DEPT,PARENT=0\n"
            "         SENSEG  NAME=EMP,PARENT=DEPT\n         SENSEG  NAME=SKILL,PARENT=EMP\n"
            "         SENSEG  NAME=PROJ,PARENT=DEPT\n"
            "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
            "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
-    expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", "GSLEN 0012", "ISRT [  ][GSAM    ]", "GSLEN 0012",
-                "GN [AM]", "GSLEN 0012"]  # fmt: skip
+    expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", f"GSLEN {kfblen}", "ISRT [  ][GSAM    ]",
+                f"GSLEN {kfblen}", "GN [AM]", f"GSLEN {kfblen}"]  # fmt: skip
     for side, run in (("cobol", _cobol_side), ("java", _java_side)):
-        out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb)
+        out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb, large=large)
         assert _lines(out) == expected, side
         assert (tmp_path / side / "dliout" / "G.out").read_bytes() == b"AAAAAAAA", side
 
@@ -1265,11 +1584,51 @@ def test_ggdli_refuses_a_gsam_pcb_that_is_not_load_mode(tmp_path):
     (tmp_path / "P.cbl").write_text("\n".join(" " * 7 + ln for ln in cbl) + "\n")
     (tmp_path / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
     runs = "; ".join(f"echo 'GSAM G {p} 8' > dli/psb.cfg; ./prog 2>&1; echo rc=$?" for p in ("LS", *GSAM_NOT_LOAD))
-    script = f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    formats = ("LARGE", *GSAM_BAD_FORMAT)
+    runs += "; " + "; ".join(f"echo 'GSAM G LS 8 {f}' > dli/psb.cfg; ./prog 2>&1; echo rc=$?" for f in formats)
+    script = (
+        f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    )
     run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
                          capture_output=True, text=True, check=False)  # fmt: skip
     refused = [ln for p in GSAM_NOT_LOAD for ln in (_gsam_procopt_refusal(p), "rc=98")]
+    refused += ["ENTERED", "rc=0", *[GSAM_FORMAT_REFUSAL, "rc=98"] * len(GSAM_BAD_FORMAT)]
     assert run.stdout.splitlines() == ["ENTERED", "rc=0", *refused], run.stdout + run.stderr
+
+
+@E2E
+def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
+    """#10046, the C twin of DetDli.gsamCall's argument checks, and the call with no I/O area, which only COBOL can make."""
+    psb = ("GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
+           "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
+    pcbs = _stage(tmp_path / "dli", SEED, psb)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    isrt = "CALL 'CBLTDLI' USING F-ISRT PCB1"
+    calls = (isrt, f"{isrt} IOA R8", f"{isrt} IOA R12", f"{isrt} IOA R8 R8", f"{isrt} IOA R8 R8 R8",
+             "CALL 'CBLTDLI' USING F-GN PCB1 IOA R8")  # fmt: skip
+    cbl = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLITCBL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+           "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.", "01  IOA PIC X(8) VALUE 'AAAAAAAA'.",
+           "01  R8 PIC X(8).", "01  R12 PIC X(12).", "01  V PIC 9.", "LINKAGE SECTION.", "01  PCB1.",
+           "    05 FILLER PIC X(10).", "    05 ST PIC X(2).", "    05 FILLER PIC X(24).",
+           "PROCEDURE DIVISION USING PCB1.", "    ACCEPT V", "    EVALUATE V"]  # fmt: skip
+    for i, call in enumerate(calls, 1):
+        cbl += [f"    WHEN {i}", f"        {call}"]
+    cbl += ["    END-EVALUATE", "    DISPLAY '[' ST ']'", "    GOBACK."]
+    (tmp_path / "P.cbl").write_text("\n".join(" " * 7 + ln for ln in cbl) + "\n")
+    (tmp_path / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
+    runs = "; ".join(f"echo {i} | ./prog 2>&1; echo rc=$?" for i in range(1, len(calls) + 1))
+    script = (
+        f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    )
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    refused = [
+        "CBLTDLI: a GSAM ISRT with no I/O area is not modelled",
+        *[GSAM_RSA_REFUSAL] * 2,
+        *[GSAM_EXTRA_REFUSAL] * 2,
+    ]
+    expected = [ln for name in refused for ln in (name, "rc=98")]
+    assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0"], run.stdout + run.stderr
 
 
 @E2E
@@ -1469,6 +1828,29 @@ def test_a_hold_ibm_does_not_state_is_refused_by_name_on_both_runtimes(tmp_path,
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+@pytest.mark.parametrize("verb", ["ISRT", "REPL"])
+def test_the_oracle_translation_passes_a_seglength_and_one_no_segment_exceeds_when_absent(verb):
+    """An absent SEGLENGTH must not read as -1: a stated -1 is refused as any short length is."""
+    import equivalence_cics as ec  # noqa: E402
+
+    repl = f"{verb} USING PCB(1) SEGMENT(A) FROM(X)"
+    assert "    BY VALUE 999999999" in ec.translate_dli(repl)
+    assert "    BY VALUE -1" in ec.translate_dli(repl + " SEGLENGTH(-1)")
+    assert "    BY VALUE 30" in ec.translate_dli(repl + " SEGLENGTH(30)")
+
+
+@pytest.mark.parametrize("verb", ["GU", "GN", "GNP"])
+def test_the_oracle_translation_passes_a_gets_seglength(verb):
+    import equivalence_cics as ec  # noqa: E402
+
+    get = f"{verb} USING PCB(1) SEGMENT(A) INTO(X)"
+    assert "    BY VALUE 999999999" in ec.translate_dli(get)
+    assert "    BY VALUE -1" in ec.translate_dli(get + " SEGLENGTH(-1)")
+    assert "    BY VALUE 30" in ec.translate_dli(get + " SEGLENGTH(30)")
+    with pytest.raises(ec.Unsupported, match="SEGLENGTH twice"):
+        ec.translate_dli(get + " SEGLENGTH(30) SEGLENGTH(8)")
+
+
 # an ISRT whose FROM area, and so SEGLENGTH, is 30 bytes for the 20-byte DEPT; bytes 21-30 are not the segment's
 LONG_ISRT = """\
        IDENTIFICATION DIVISION.
@@ -1489,12 +1871,13 @@ LONG_ISRT = """\
 """
 
 
-def _prove_long_isrt(tmp_path: Path, program: str) -> dict:
+def _prove_long_isrt(tmp_path: Path, program: str, more_seed: tuple = ()) -> dict:
     sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
     import test_equivalence_cics_dli as cics
 
     case = {**cics._case(), "program": "DLICLNG", "program_source": "cbl/DLICLNG.cbl"}
     csd = cics.CSD.replace("DLICDEM", "DLICLNG")
+    case["ims"]["seed"]["LVLDBD"]["segments"][2:2] = [cics._seg(*s) for s in more_seed]  # under EMP E001
     return cics._prove(tmp_path, "DLICLNG", program, csd, case)
 
 
@@ -1512,7 +1895,279 @@ def test_an_exec_dli_isrt_with_a_longer_seglength_stores_the_fixed_length_on_bot
 
 
 @E2E
-def test_an_exec_dli_isrt_with_a_shorter_seglength_is_still_refused(tmp_path):
-    short = LONG_ISRT.replace("SEGLENGTH(LENGTH OF WS-LONG)", "SEGLENGTH(19)")
+@pytest.mark.parametrize("seglength", ["19", "-1"])
+def test_an_exec_dli_isrt_with_a_shorter_seglength_is_still_refused(tmp_path, seglength):
+    short = LONG_ISRT.replace("SEGLENGTH(LENGTH OF WS-LONG)", f"SEGLENGTH({seglength})")
     with pytest.raises(AssertionError, match="an ISRT whose SEGLENGTH is shorter than the segment"):
         _prove_long_isrt(tmp_path, short)
+
+
+# the long ISRT, then a get-hold of that DEPT and a REPL from the same 30-byte area
+LONG_REPL = LONG_ISRT.replace(
+    "       01  WS-OUT ",
+    "       01  WS-KEY                 PIC X(4) VALUE 'D400'.\n       01  WS-OUT ",
+).replace(
+    "           MOVE DIBSTAT TO WS-OUT(2:2).\n",
+    """\
+           EXEC DLI GU USING PCB(1) SEGMENT(DEPT) WHERE(DEPTNO = WS-KEY)
+                INTO(WS-LONG) END-EXEC.
+           MOVE 'D400RENAMED' TO WS-LONG.
+           MOVE 'ZZZZZZZZZZ' TO WS-LONG(21:10).
+           EXEC DLI REPL USING PCB(1) SEGMENT(DEPT) FROM(WS-LONG)
+                SEGLENGTH(LENGTH OF WS-LONG) END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+""",
+)
+
+
+@E2E
+def test_an_exec_dli_repl_with_a_longer_seglength_stores_the_fixed_length_on_both_runtimes(tmp_path):
+    """IBM (APIs, REPL command): SEGLENGTH "must be greater than or equal to the length of the longest segment that
+    can be processed by this call"."""
+    report = _prove_long_isrt(tmp_path, LONG_REPL)
+    events = report["outputs"]["run"]["cobol"]
+    assert [e["text"] for e in events if e.get("event") == "SEND-TEXT"] == ["[  ]"]
+    (dbs,) = [e["dbs"] for e in events if e.get("event") == "DLI-DBS"]
+    data = bytes.fromhex(dbs["LVLDBD"])
+    assert b"DEPT    " + b"D400RENAMED".ljust(20) in data and b"Z" not in data, data
+
+
+@E2E
+def test_an_exec_dli_repl_with_a_shorter_seglength_is_refused(tmp_path):
+    repl = "FROM(WS-LONG)\n                SEGLENGTH(LENGTH OF WS-LONG) END-EXEC.\n           MOVE DIBSTAT"
+    assert LONG_REPL.count(repl) == 1
+    short = LONG_REPL.replace(repl, repl.replace("LENGTH OF WS-LONG", "19"))
+    with pytest.raises(AssertionError, match="an EXEC DLI REPL whose SEGLENGTH is shorter than the segment"):
+        _prove_long_isrt(tmp_path, short)
+
+
+# a SKILL (8 bytes) under EMP E001; the get under test is the line {get}
+SKILL_SEED = (("SKILL", "JACOBOL"),)
+SEG_GET = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLICLNG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-LONG                PIC X(30) VALUE ALL 'Z'.
+       01  WS-OUT                 PIC X(4) VALUE '[  ]'.
+       PROCEDURE DIVISION.
+           EXEC DLI SCHD PSB(LVLPSB) END-EXEC.
+           EXEC DLI GU USING PCB(1) SEGMENT(DEPT) SEGMENT(EMP)
+                INTO(WS-LONG) SEGLENGTH(20) END-EXEC.
+           EXEC DLI {get} END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+           EXEC CICS SEND TEXT FROM(WS-OUT) LENGTH(4) END-EXEC.
+           EXEC CICS SEND TEXT FROM(WS-LONG) LENGTH(30) END-EXEC.
+           EXEC CICS RETURN END-EXEC.
+"""
+SHORT_GET = "an EXEC DLI get whose SEGLENGTH is shorter than the longest segment"
+
+
+@E2E
+@pytest.mark.parametrize(
+    "get, area",
+    [
+        # longer than the segment: the segment's 20 bytes, the rest of the area untouched
+        ("GU USING PCB(1) SEGMENT(DEPT) INTO(WS-LONG)\n                SEGLENGTH(30)", "D100SALES".ljust(20)),
+        # the last SEGMENT's length is enough, though the database has longer segments
+        ("GNP USING PCB(1) SEGMENT(SKILL) INTO(WS-LONG)\n                SEGLENGTH(8)", "JACOBOL".ljust(8)),
+        # unqualified: the longest segment of the database
+        ("GN USING PCB(1) INTO(WS-LONG) SEGLENGTH(20)", "JACOBOL".ljust(8)),
+    ],
+    ids=["longer", "last-segment", "unqualified-longest"],
+)  # fmt: skip
+def test_an_exec_dli_get_with_a_long_enough_seglength_reads_the_segment_on_both_runtimes(tmp_path, get, area):
+    report = _prove_long_isrt(tmp_path, SEG_GET.format(get=get), SKILL_SEED)
+    events = report["outputs"]["run"]["cobol"]
+    status, text = [e["text"] for e in events if e.get("event") == "SEND-TEXT"]
+    assert status == "[  ]" and text.startswith(area) and text.endswith("Z" * 10), (status, text)
+
+
+@E2E
+@pytest.mark.parametrize(
+    "get",
+    [
+        "GU USING PCB(1) SEGMENT(DEPT) INTO(WS-LONG)\n                SEGLENGTH(19)",
+        "GNP USING PCB(1) SEGMENT(SKILL) INTO(WS-LONG)\n                SEGLENGTH(-1)",
+        # the SKILL it would retrieve fits in 8 bytes, the database's longest segment does not
+        "GN USING PCB(1) INTO(WS-LONG) SEGLENGTH(8)",
+    ],
+    ids=["shorter", "negative", "unqualified"],
+)
+def test_an_exec_dli_get_with_a_shorter_seglength_is_refused(tmp_path, get):
+    with pytest.raises(AssertionError, match=SHORT_GET):
+        _prove_long_isrt(tmp_path, SEG_GET.format(get=get), SKILL_SEED)
+
+
+# ---- #10081: PCBs in a PSB ----------------------------------------------------------------------------------------
+# IBM (PSBGEN): at most 2500 database PCBs in a PSB. The 16 areas of a batch / BMP entry are the harness's own limit.
+PCB_2501 = "CBLTDLI: more than 2500 database PCBs in a PSB is not modelled"
+AREAS_17 = "CBLTDLI: an entry of more than 16 PCB areas is not modelled"
+
+
+def _psb_of(dest: Path, count: int, last: str | None = None) -> None:
+    """The level fixture's database under a psb.cfg of `count` DB PCBs, then `last` as one more line."""
+    _stage(dest)
+    lines = ["PCB LVLDBD G 10"] * count + ([last] if last else [])  # G: a get, not a get-hold
+    (dest / "psb.cfg").write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
+# (name, how the PSB is entered, DB PCBs, one more psb.cfg line, what the run answers)
+PCB_RUNS = [
+    ("schd17", "schd", 17, None, "[  D100SALE]"),
+    ("schd33", "schd", 33, None, "[  D100SALE]"),
+    ("schd2500", "schd", 2500, None, "[  D100SALE]"),
+    ("schd2501", "schd", 2501, None, PCB_2501),
+    ("gsam2501", "schd", 2500, "GSAM G LS 8", PCB_2501),
+    ("batch16", "batch", 16, None, "[entered]"),
+    ("batch17", "batch", 17, None, AREAS_17),
+    ("bmp15", "bmp", 15, None, "[entered]"),  # the I/O PCB is the 16th area
+    ("bmp16", "bmp", 16, None, AREAS_17),
+]
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_detdli_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "src"
+    for rel, text in P.runtime_files("t", batch=False).items():
+        if not rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
+            (src / "t" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (src / "t" / rel).write_text(text)
+    (src / "Main.java").write_text("""import t.cobolrt.Field;
+import t.cobolrt.Storage;
+import t.cobolrt.dli.DetDli;
+
+public class Main {
+    static Field area() { return Field.group(new Storage(64), 0, 46); }
+    public static void main(String[] a) {
+        int n = Integer.parseInt(a[1]);
+        try {
+            if (a[0].equals("schd")) { // GU through the last PCB
+                Storage st = new Storage(64);
+                DetDli.schedule("LVLPSB", true);
+                String status = DetDli.get("GU", n, Field.group(st, 0, 20));
+                System.out.print("[" + status + new String(st.bytes, 0, 8) + "]");
+                return;
+            }
+            Field[] areas = new Field[n];
+            for (int i = 0; i < n; i++) areas[i] = area();
+            if (a[0].equals("bmp")) DetDli.enterBmp(area(), areas);
+            else DetDli.enter(areas);
+            System.out.print("[entered]");
+        } catch (UnsupportedOperationException e) {
+            System.out.print(e.getMessage());
+        }
+    }
+}
+""")
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                    *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
+    got = {}
+    for name, how, count, last, _ in PCB_RUNS:
+        _psb_of(tmp_path / name, count, last)
+        got[name] = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",  # noqa: S603
+                                    f"-Dgitgalaxy.dli.dir={tmp_path / name}", "-cp", str(tmp_path / "classes"), "Main",
+                                    how, str(count)], capture_output=True, check=True).stdout.decode("utf-8")  # fmt: skip
+    assert got == {name: want for name, *_, want in PCB_RUNS}
+
+
+def _pcb_program(how: str, count: int) -> str:
+    """The twin of Main above: SCHD and a GU through PCB `count`, or an entry passing 16 areas (all it can take)."""
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PCBS.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+             "01 ST PIC XX.", "01 IOA PIC X(20)."]  # fmt: skip
+    lines += [f"01 A{i} PIC X(46)." for i in range(1, 17)] + ["PROCEDURE DIVISION."]
+    if how == "schd":
+        lines += ["    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1",
+                  "    CALL 'GGDLIX' USING BY REFERENCE ST BY CONTENT 'GU  '",
+                  f"        BY VALUE {count} BY REFERENCE IOA BY VALUE 20",
+                  "    DISPLAY '[' ST IOA(1:8) ']' WITH NO ADVANCING"]  # fmt: skip
+    else:
+        lines += [f"    CALL '{'GGDLIBMP' if how == 'bmp' else 'GGDLINIT'}' USING"]
+        lines += [f"        A{i}" for i in range(1, 17)]
+        lines += ["    DISPLAY '[entered]' WITH NO ADVANCING"]
+    return "".join(f"       {ln}\n" for ln in [*lines, "    STOP RUN."])
+
+
+@E2E
+def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    script = []
+    for name, how, count, last, _ in PCB_RUNS:
+        _psb_of(tmp_path / name, count, last)
+        (tmp_path / name / "p.cbl").write_text(_pcb_program(how, count), encoding="ascii")
+        script += [f"cobc -x -std=ibm -fsign=EBCDIC -o {name}/prog {name}/p.cbl ggdli.c || exit 1",
+                   f"GGDLI_DIR=/w/{name} {name}/prog > {name}/out 2>&1; echo $? > {name}/rc"]  # fmt: skip
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c",  # noqa: S607
+                          "\n".join(script)], capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0, run.stdout + run.stderr
+    for name, *_, want in PCB_RUNS:
+        out, rc = (tmp_path / name / "out").read_text(), (tmp_path / name / "rc").read_text().strip()
+        assert want in out and rc == ("98" if want in (PCB_2501, AREAS_17) else "0"), (name, rc, out)
+
+
+# ---- #10081: databases ---------------------------------------------------------------------------------------------
+# IBM (APAR PK40245, IMS V10): "The maximum number of databases that can be defined is 32767."
+def _databases_before(extra: list[str]):
+    """dbd.cfg with `extra` stated first, so the level fixture's database, segments and fields come after them all."""
+
+    def stated(dli: Path) -> None:
+        cfg = dli / "dbd.cfg"
+        cfg.write_text("\n".join(extra) + "\n" + cfg.read_text(encoding="ascii"), encoding="ascii")
+
+    return stated
+
+
+def _empty_databases(count: int) -> list[str]:
+    return [f"DBD X{i:05d}" for i in range(1, count + 1)]
+
+
+def _full_databases(count: int) -> list[str]:
+    """`count` databases of IBM's 255 segment types and 1000 fields each."""
+    lines = []
+    for i in range(1, count + 1):
+        db = f"BIG{i:02d}"
+        segm, field = _types(db, "T001", 2, 255)
+        root_segm, root_field = _types(db, "0", 1, 1)
+        padding = [ln for s, n in (("T001", 254), ("T002", 254), ("T003", 237)) for ln in _padding(db, s, n)]
+        lines += [f"DBD {db}", *root_segm, *segm, *root_field, *field, *padding]
+    return lines
+
+
+@E2E
+def test_databases_past_16_and_their_segment_types_and_fields_answer_the_same_on_both_runtimes(tmp_path):
+    # 18 databases, 4339 segment types and more than 17000 fields: each past what 16 databases' tables held
+    big = _segment("T001", b"R001") + _segment("T255", b"L001")
+
+    def stated(dli: Path) -> None:
+        _databases_before(_full_databases(17))(dli)
+        (dli / "seed.BIG17").write_bytes(big)
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+    assert (tmp_path / "cobol" / "dliout" / "BIG17.out").read_bytes() == big
+    assert (tmp_path / "java" / "dliout" / "BIG17.out").read_bytes() == big
+
+
+@E2E
+def test_ibms_32767_databases_answer_the_same_on_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32766))  # LVLDBD is the 32767th
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_32768th_database_is_refused_by_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32767))
+    why = "CBLTDLI: more than 32767 databases is not modelled"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")

@@ -368,6 +368,18 @@ public class ProbeJobConfig {
         };
     }
 
+    /** A program that opens none of its DDs: only the allocation acts (#10086). */
+    private static Tasklet idle(JclSteps steps, String name, String cond, List<Dd> dds, String label) {
+        return steps.dropping(steps.program(name, name, null, cond, null, () -> {
+            try {
+                look(label).execute(null, null);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return 0;
+        }), dds);
+    }
+
     public Job probe(JobRepository repo, PlatformTransactionManager tx, JclSteps steps) {
         List<Dd> make = List.of(dd("K", "&&KEPT", "NEW", "PASS"), dd("G", "&&GONE", "NEW", null));
         List<Dd> join = List.of(dd("SYSUT1", "A.FIRST", "SHR", null), dd("SYSUT1", "A.SECOND", "SHR", null),
@@ -401,6 +413,74 @@ public class ProbeJobConfig {
         List<Dd> skipped = List.of(dd("S", "&&SKIPPED", "NEW", "PASS"));
         List<Dd> wants = List.of(dd("S", "&&SKIPPED", "OLD", null));
         List<Dd> modded = List.of(dd("M", "&&MODDED", "MOD", null));
+        List<Dd> unopened = List.of(dd("P", "&&UNOPENED", "NEW", "PASS"), dd("D", "&&DROPPED", "NEW", null),
+                dd("M", "&&UNMOD", "MOD", "PASS"), dd("S", "&&SYS0.IDLE.S", "NEW", null),
+                dd("L", "&&LIB(ONE)", "NEW", "PASS"));
+        List<Dd> receive = List.of(dd("SYSUT1", "&&UNOPENED", "OLD", "DELETE"),
+                dd("SYSUT2", "FROM.UNOPENED", "NEW", "CATLG"));
+        List<Dd> never = List.of(dd("N", "&&NOTRUN", "NEW", "PASS"));
+        Dd first = dd("SYSUT1", "A.FIRST", "SHR", null);
+        Dd second = dd("SYSUT1", "A.SECOND", "SHR", null);
+        // DISP=MOD outputs (#10086): the steps run in this order, each onto what the ones before it left
+        List<List<Dd>> appends = List.of(
+                List.of(first, dd("SYSUT2", "MOD.OUT", "MOD", null)),  // missing: created
+                List.of(second, dd("SYSUT2", "MOD.OUT", "MOD", null)),
+                List.of(first, second, dd("SYSUT2", "MOD.OUT", "MOD", null)),
+                List.of(Dd.dummy("SYSUT1"), dd("SYSUT2", "MOD.OUT", "MOD", null)),
+                List.of(first, dd("SYSUT2", "&&APPEND", "MOD", "PASS")),
+                List.of(second, dd("SYSUT2", "&&APPEND", "MOD", "PASS")),
+                List.of(first, dd("SYSUT2", "&&NEWMOD", "NEW", "PASS")),
+                List.of(second, dd("SYSUT2", "&&NEWMOD", "MOD", "PASS")),
+                List.of(first, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)),  // a new member
+                List.of(first, dd("SYSUT2", "OLD.OUT", "NEW", null)),
+                List.of(second, dd("SYSUT2", "OLD.OUT", "OLD", null)),
+                List.of(second, dd("SYSUT2", "OLD.OUT", "SHR", null)));
+        Tasklet append = (contribution, chunk) -> {
+            try {
+                for (List<Dd> dds : appends) {
+                    steps.dropping(steps.copy("APPEND", "APPEND", null, null, null, dds), dds)
+                            .execute(contribution, chunk);
+                }
+                List<Dd> repro = List.of(dd("IN", "A.SECOND", "SHR", null), dd("OUT", "MOD.REPRO", "MOD", null));
+                for (int i = 0; i < 2; i++) {
+                    steps.copy("REPRO", "REPRO", null, null, null, repro, "IN", "OUT").execute(contribution, chunk);
+                }
+                look("after append").execute(contribution, chunk);
+                refused("mod member", steps.copy("MEM", "MEM", null, null, null,
+                        List.of(second, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)))).execute(contribution, chunk);
+                refused("mod self", steps.copy("SELF", "SELF", null, null, null,
+                        List.of(first, dd("SYSUT1", "MOD.OUT", "SHR", null), dd("SYSUT2", "MOD.OUT", "MOD", null))))
+                        .execute(contribution, chunk);
+                look("after refusals").execute(contribution, chunk);
+                Path root = Path.of(System.getProperty("probe.dir"));
+                for (String left : List.of("MOD.OUT", "MOD.REPRO", "MOD.LIB(ONE)", "OLD.OUT")) {
+                    Files.delete(root.resolve(left));
+                }
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return RepeatStatus.FINISHED;
+        };
+        Tasklet kept = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            resolver.enter(7003);
+            try {
+                Dd made = dd("W", "&&WRITTEN", "NEW", "PASS");
+                Path p = resolver.path(made);
+                Files.writeString(p, "stale;");
+                resolver.allocate(List.of(made));
+                System.out.println("KEPT\tnew\t" + Files.size(p));
+                Files.writeString(p, "data;");
+                for (String status : List.of("OLD", "SHR", "MOD")) {
+                    resolver.allocate(List.of(dd("W", "&&WRITTEN", status, "PASS")));
+                    System.out.println("KEPT\t" + status + "\t" + Files.size(p));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            resolver.endJob(7003);
+            return RepeatStatus.FINISHED;
+        };
         Tasklet life = (contribution, chunk) -> {
             DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
             resolver.enter(7001);
@@ -432,6 +512,9 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "after take", look("after take")))
                 .next(step(repo, tx, "alloc", steps.iefbr14("ALLOC", "ALLOC", null, null, null, nul)))
                 .next(step(repo, tx, "nulcopy", steps.copy("NULCOPY", "NULCOPY", null, null, null, nul)))
+                .next(step(repo, tx, "empties", steps.copy("EMPTIES", "EMPTIES", null, null, null,
+                        List.of(Dd.dummy("SYSUT1"), dd("SYSUT2", "STALE", "OLD", null)))))
+                .next(step(repo, tx, "after empties", look("after empties")))
                 .next(step(repo, tx, "unbound", unbound))
                 .next(step(repo, tx, "unnamed", unnamed))
                 .next(step(repo, tx, "skipped", steps.dropping(
@@ -441,6 +524,15 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "modded", steps.dropping(
                         steps.iefbr14("MODDED", "MODDED", null, null, null, modded), modded)))
                 .next(step(repo, tx, "after mod", look("after mod")))
+                .next(step(repo, tx, "idle", idle(steps, "IDLE", null, unopened, "during idle")))
+                .next(step(repo, tx, "after idle", look("after idle")))
+                .next(step(repo, tx, "receive", steps.dropping(
+                        steps.copy("RECEIVE", "RECEIVE", null, null, null, receive), receive)))
+                .next(step(repo, tx, "after receive", look("after receive")))
+                .next(step(repo, tx, "notrun", idle(steps, "NOTRUN", "(0,LE)", never, "during notrun")))
+                .next(step(repo, tx, "after notrun", look("after notrun")))
+                .next(step(repo, tx, "append", append))
+                .next(step(repo, tx, "kept", kept))
                 .next(step(repo, tx, "life", life))
                 .next(step(repo, tx, "answers", answers()))
                 .build();
@@ -497,6 +589,7 @@ def ran(forge, tmp_path_factory):
     ds.mkdir()
     (ds / "A.FIRST").write_bytes(b"one;")
     (ds / "A.SECOND").write_bytes(b"two;")
+    (ds / "STALE").write_bytes(b"old;")
     out = subprocess.run(
         ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dprobe.dir={ds}", "-cp", f"{classes}:{cp}",
          f"{efs.PKG}.SpringDrive", str(ds), "false", f"{efs.PKG}.ProbeJobConfig"],
@@ -532,8 +625,14 @@ def test_a_concatenation_is_copied_whole_in_the_order_coded(ran):
 
 def test_no_temporary_is_left_when_the_job_ends(ran):
     _, _, left = ran
-    # ALLOC creates the dataset DD alone; NULCOPY copies nothing (its input is DUMMY), as before it was carried
-    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "SEEN"]
+    # ALLOC creates the dataset DD alone; NULCOPY and EMPTIES copy a DUMMY input onto their outputs
+    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "FROM.UNOPENED", "SEEN", "STALE"]
+
+
+def test_a_dummy_input_leaves_the_output_empty(ran):
+    _, seen, _ = ran
+    assert seen["after take"]["STALE"] == "old;"
+    assert seen["after empties"]["STALE"] == "" and seen["after empties"]["FROM.DUMMY"] == ""
 
 
 def test_a_dd_the_job_binds_nothing_to_is_refused_by_name(ran):
@@ -552,7 +651,8 @@ def test_a_dummy_reads_empty_and_a_sysout_is_refused_by_name(ran):
 def test_a_temporary_outside_its_life_is_refused_by_name(ran):
     rows, _, _ = ran
     refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
-    assert set(refused) == {"never", "twice", "deleted", "KEEP", "CATLG", "UNCATLG", "other job", "bypassed"}
+    assert set(refused) == {"never", "twice", "deleted", "KEEP", "CATLG", "UNCATLG", "other job", "bypassed",
+                            "mod member", "mod self"}  # fmt: skip
     assert refused["never"].startswith("A (DSN=&&NEVER) is received while the job does not have it")
     assert "is NEW while the job still has the temporary" in refused["twice"]
     assert "IBM names only PASS or DELETE" in refused["KEEP"]
@@ -562,6 +662,50 @@ def test_a_temporary_outside_its_life_is_refused_by_name(ran):
 def test_mod_on_a_temporary_the_job_does_not_have_creates_it_for_the_step(ran):
     _, seen, _ = ran
     assert "_TEMP/J/&&MODDED" not in seen["after mod"] and "_TEMP/J/&&KEPT" in seen["after mod"]
+
+
+def test_a_new_temporary_no_program_opens_is_an_empty_data_set(ran):
+    _, seen, _ = ran
+    during = seen["during idle"]
+    for name in ("&&UNOPENED", "&&DROPPED", "&&UNMOD", "&&SYS0.IDLE.S"):  # NEW, MOD-as-NEW, system-named
+        assert during[f"_TEMP/J/{name}"] == "", name
+    assert not [f for f in during if "&&LIB" in f]  # a new partitioned data set has no member
+    after = seen["after idle"]
+    assert "_TEMP/J/&&UNOPENED" in after and "_TEMP/J/&&UNMOD" in after
+    assert "_TEMP/J/&&DROPPED" not in after and "_TEMP/J/&&SYS0.IDLE.S" not in after
+    assert seen["after receive"]["FROM.UNOPENED"] == ""
+    assert "_TEMP/J/&&UNOPENED" not in seen["after receive"]
+
+
+def test_a_bypassed_step_creates_no_temporary(ran):
+    _, seen, _ = ran
+    assert "during notrun" not in seen
+    assert not [f for f in seen["after notrun"] if "&&NOTRUN" in f]
+
+
+def test_only_a_new_temporary_is_emptied(ran):
+    rows, _, _ = ran
+    sizes = {r[1]: r[2] for r in rows if r[0] == "KEPT"}
+    assert sizes == {"new": "0", "OLD": "5", "SHR": "5", "MOD": "5"}
+
+
+def test_a_mod_output_keeps_its_records_and_gets_the_input_after_them(ran):
+    _, seen, _ = ran
+    after = seen["after append"]
+    assert after["MOD.OUT"] == "one;two;one;two;"  # created, appended, a concatenation, then nothing from a DUMMY
+    assert after["MOD.REPRO"] == "two;two;"
+    assert after["_TEMP/J/&&APPEND"] == after["_TEMP/J/&&NEWMOD"] == "one;two;"
+    assert after["MOD.LIB(ONE)"] == "one;"
+    assert after["OLD.OUT"] == "two;"  # NEW, OLD and SHR still replace
+    assert not [f for f in after if "concat" in f]
+
+
+def test_mod_onto_an_existing_member_or_an_input_is_refused_and_writes_nothing(ran):
+    rows, seen, _ = ran
+    refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
+    assert "on a member that already exists" in refused["mod member"]
+    assert "also an input" in refused["mod self"]
+    assert seen["after refusals"] == seen["after append"]
 
 
 def test_no_answer_job_is_refused_a_temporary(ran):

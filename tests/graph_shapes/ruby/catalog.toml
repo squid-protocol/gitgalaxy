@@ -108,10 +108,8 @@ id = "IMP-RB-010"
 kind = "import"
 title = "Kernel.require"
 shape = "import:require+kernel+parenthesized+path"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> lib/mylib/tool.rb"]
-observed = []
 [case.files]
 "app.rb" = "Kernel.require(\"mylib/tool\")\n"
 "lib/mylib/tool.rb" = "def run\n  1\nend\n"
@@ -143,10 +141,8 @@ id = "IMP-RB-013"
 kind = "import"
 title = "autoload a constant"
 shape = "import:autoload+bare-name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "autoload :Helpers, \"helpers\"\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -189,10 +185,8 @@ id = "IMP-RB-017"
 kind = "import"
 title = "require File.join(__dir__, ...)"
 shape = "import:require+computed"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "require File.join(__dir__, \"helpers\")\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -202,10 +196,8 @@ id = "IMP-RB-018"
 kind = "import"
 title = "require File.expand_path(..., __dir__)"
 shape = "import:require+computed"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "require File.expand_path(\"helpers\", __dir__)\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -589,10 +581,8 @@ id = "CALL-RB-021"
 kind = "call"
 title = "method mixed in by include"
 shape = "call:name+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:run"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
 "helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
@@ -1273,4 +1263,236 @@ status = "supported"
 expect = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  # run do\n  1\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-083"
+kind = "call"
+title = "include with a comma list and parentheses"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include(Comparable, Helpers)\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-084"
+kind = "call"
+title = "prepend a module"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  prepend Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-085"
+kind = "call"
+title = "include a namespaced module"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Util::Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Util\n  module Helpers\n    def run\n      1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-086"
+kind = "call"
+title = "mixin before the superclass"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nrequire_relative \"base\"\n\nclass App < Base\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+"base.rb" = "class Base\n  def run\n    2\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-087"
+kind = "call"
+title = "include spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  # include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-088"
+kind = "call"
+title = "include spelled in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  NOTE = \"include Helpers\"\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-089"
+kind = "call"
+title = "include inside a nested class is not the outer class's"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  class Inner\n    include Helpers\n  end\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "IMP-RB-031"
+kind = "import"
+title = "autoload with a directory path"
+shape = "import:autoload+path"
+status = "supported"
+expect = ["app.rb -> lib/mylib/tool.rb"]
+[case.files]
+"app.rb" = "autoload :Tool, \"mylib/tool\"\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-032"
+kind = "import"
+title = "autoload with parentheses"
+shape = "import:autoload+parenthesized+path"
+status = "supported"
+expect = ["app.rb -> lib/mylib/tool.rb"]
+[case.files]
+"app.rb" = "autoload(:Tool, \"mylib/tool\")\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-033"
+kind = "import"
+title = "autoload on the Kernel receiver"
+shape = "import:autoload+kernel+path"
+status = "supported"
+expect = ["app.rb -> lib/mylib/tool.rb"]
+[case.files]
+"app.rb" = "Kernel.autoload :Tool, \"mylib/tool\"\n"
+"lib/mylib/tool.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-034"
+kind = "import"
+title = "autoload with a __dir__ path"
+shape = "import:autoload+computed"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "autoload :Helpers, File.join(__dir__, \"helpers\")\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-035"
+kind = "import"
+title = "Kernel.load"
+shape = "import:load+bare-name+kernel+suffix"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "Kernel.load \"helpers.rb\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-036"
+kind = "import"
+title = "File.join on File.dirname(__FILE__)"
+shape = "import:require+computed"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require File.join(File.dirname(__FILE__), \"helpers\")\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-037"
+kind = "import"
+title = "File.expand_path against __FILE__"
+shape = "import:require+computed"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require File.expand_path(\"../helpers\", __FILE__)\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-038"
+kind = "import"
+title = "File.dirname(__FILE__) plus a literal"
+shape = "import:require+computed"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require File.dirname(__FILE__) + \"/helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-039"
+kind = "import"
+title = "__dir__ interpolated into the path"
+shape = "import:require+interpolated"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "require \"#{__dir__}/helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-040"
+kind = "import"
+title = "require on another receiver"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "loader.require \"helpers\"\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-041"
+kind = "import"
+title = "File.join from a variable directory"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require File.join(root, \"helpers\")\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-042"
+kind = "import"
+title = "File.join with a second segment"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require File.join(__dir__, \"helpers\", name)\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-043"
+kind = "import"
+title = "autoload with no path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "autoload :Helpers\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-044"
+kind = "import"
+title = "autoload spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "# autoload :Helpers, \"helpers\"\n"
 "helpers.rb" = "def run\n  1\nend\n"

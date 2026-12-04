@@ -321,6 +321,8 @@ def _step_end(dd: dict[str, Any], abended: bool) -> str | None:
     normal = dd.get("disp_normal")
     abnormal = dd.get("disp_abnormal")
     word = (abnormal or normal) if abended else normal
+    if word and "&" in word:  # #10065: the reader keeps an unsubstituted symbol as written
+        raise JclGdgRefused(f"{dd['dd_name']}: the disposition {word} is an unsubstituted symbol")
     if word is None:
         if dd["disp"] == "NEW":
             word = "DELETE"

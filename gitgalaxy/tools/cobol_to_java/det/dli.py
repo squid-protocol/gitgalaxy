@@ -13,9 +13,12 @@ and, under CICS (#5278, register I5), the EXEC DLI commands SCHD PSB, TERM, the 
     DIBSTAT = DetDli.terminate()                        EXEC DLI TERM
     DIBSTAT = DetDli.get(verb, pcb, into, ssa ...)      EXEC DLI GU | GN | GNP USING PCB(n) [SEGMENT(s) [WHERE(f op v)]
                                                         ...] INTO(area); ssa = DetDli.ssa(seg [, fld, op, value])
-    DIBSTAT = DetDli.execIsrt(pcb, from, seglength | -1, ssa ...)    EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ...
-                                                        SEGMENT(t) FROM(area) [SEGLENGTH(n)]
+    DIBSTAT = DetDli.get(verb, pcb, into, seglength, ssa ...)   EXEC DLI GU | GN | GNP ... INTO(area) SEGLENGTH(n)
+    DIBSTAT = DetDli.execIsrt(pcb, from, ssa ...)       EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ...
+                                                        SEGMENT(t) FROM(area)
+    DIBSTAT = DetDli.execIsrt(pcb, from, seglength, ssa ...)    EXEC DLI ISRT ... FROM(area) SEGLENGTH(n)
     DIBSTAT = DetDli.execChange("REPL" | "DLET", pcb, from, seg)   EXEC DLI REPL | DLET USING PCB(n) SEGMENT(s) FROM(area)
+    DIBSTAT = DetDli.execChange("REPL", pcb, from, seg, seglength)  EXEC DLI REPL ... FROM(area) SEGLENGTH(n)
 """
 
 from __future__ import annotations
@@ -166,25 +169,29 @@ def _clauses(body: str) -> list[tuple[str, str]]:
 
 
 def _get(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
-    """GU / GN / GNP USING PCB(n) [SEGMENT(s) [WHERE(f op v)] ...] INTO(area): DetDli.get, DIBSTAT answered."""
+    """GU / GN / GNP USING PCB(n) [SEGMENT(s) [WHERE(f op v)] ...] INTO(area) [SEGLENGTH(n)]: DetDli.get, DIBSTAT
+    answered."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import CicsError, Untranslatable, jstr
 
     cl = _clauses(re.sub(r"(?is)^\s*USING\b", "", rest))
     names = [k for k, _ in cl]
     for k in names:
-        if k not in ("PCB", "SEGMENT", "INTO", "WHERE"):
-            raise Untranslatable(f"EXEC DLI {verb} {k}: only PCB, SEGMENT, WHERE and INTO are modelled (register I5)")
-    if names.count("PCB") != 1 or names.count("INTO") != 1 or names[0] != "PCB":
+        if k not in ("PCB", "SEGMENT", "INTO", "WHERE", "SEGLENGTH"):
+            raise Untranslatable(f"EXEC DLI {verb} {k}: only PCB, SEGMENT, WHERE and INTO are modelled, with SEGLENGTH "
+                                 "(register I5)")  # fmt: skip
+    if names.count("PCB") != 1 or names.count("INTO") != 1 or names[0] != "PCB" or names.count("SEGLENGTH") > 1:
         raise Untranslatable(f"EXEC DLI {verb}: one PCB(n) first and one INTO(area) expected (register I5)")
     cics = _ops(gen)
     try:
         pcb = cics.int_(dict(cl)["PCB"])
         into = gen.field_expr(cics.ref(dict(cl)["INTO"]))
+        # the overload with a length: no value (-1 included) means absent
+        seglen = [cics.int_(_clause(cl, "SEGLENGTH"))] if "SEGLENGTH" in names else []
         ssas = _ssas(gen, verb, cl)
     except CicsError as e:
         raise Untranslatable(f"EXEC DLI {verb}: {e}") from e
     runtime = "__PACKAGE__.cobolrt.dli.DetDli"
-    args = ", ".join([into, *ssas])
+    args = ", ".join([into, *seglen, *ssas])
     call = f"{runtime}.get({jstr(verb)}, {pcb}, {args})"
     dibstat = gen.field_expr(E.Ref("DIBSTAT"))
     return [f"{ind}Cobol.move({call}, {dibstat}, CS);"]
@@ -330,13 +337,13 @@ def _ssas(gen: Any, verb: str, cl: list[tuple[str, str]]) -> list[str]:
 
 
 def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
-    """ISRT / REPL / DLET USING PCB(n) SEGMENT(s) [WHERE ...] ... FROM(area) [SEGLENGTH(n), ISRT only]: DetDli.execIsrt /
-    DetDli.execChange, DIBSTAT answered. REPL and DLET name the one segment they act on (the one the last get held)."""
+    """ISRT / REPL / DLET USING PCB(n) SEGMENT(s) [WHERE ...] ... FROM(area) [SEGLENGTH(n), not DLET]: DetDli.execIsrt /
+    execChange, DIBSTAT answered. REPL and DLET name the one segment they act on (the one the last get held)."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import CicsError, Untranslatable, jstr
 
     cl = _clauses(re.sub(r"(?is)^\s*USING\b", "", rest))
     names = [k for k, _ in cl]
-    allowed = ("PCB", "SEGMENT", "WHERE", "FROM", "SEGLENGTH") if verb == "ISRT" else ("PCB", "SEGMENT", "FROM")
+    allowed = ("PCB", "SEGMENT", "FROM", *{"ISRT": ("WHERE", "SEGLENGTH"), "REPL": ("SEGLENGTH",)}.get(verb, ()))
     for k in names:
         if k not in allowed:
             raise Untranslatable(f"EXEC DLI {verb} {k}: only {', '.join(allowed)} are modelled (register I5)")
@@ -350,10 +357,15 @@ def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
         src = cics.read_field(dict(cl)["FROM"])
         runtime = "__PACKAGE__.cobolrt.dli.DetDli"
         if verb == "ISRT":
-            seglen = cics.int_(clause) if (clause := _clause(cl, "SEGLENGTH")) else "-1"
-            call = f"{runtime}.execIsrt({', '.join([pcb, src, seglen, *_ssas(gen, verb, cl)])})"
+            # the overload with a length: no value (-1 included) means absent
+            seglen = [cics.int_(_clause(cl, "SEGLENGTH"))] if "SEGLENGTH" in names else []
+            call = f"{runtime}.execIsrt({', '.join([pcb, src, *seglen, *_ssas(gen, verb, cl)])})"
         else:
-            call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {jstr(_clause(cl, 'SEGMENT').upper())})"
+            seg = jstr(_clause(cl, "SEGMENT").upper())
+            if "SEGLENGTH" in names:  # as ISRT: the overload with a length
+                call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {seg}, {cics.int_(_clause(cl, 'SEGLENGTH'))})"
+            else:
+                call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {seg})"
             _ssas(gen, verb, cl)  # the SEGMENT is a segment name
     except CicsError as e:
         raise Untranslatable(f"EXEC DLI {verb}: {e}") from e

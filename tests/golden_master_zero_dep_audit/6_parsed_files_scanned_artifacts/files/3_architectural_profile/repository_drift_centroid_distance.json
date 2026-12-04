@@ -3600,7 +3600,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 9.014,
       "python/fastapi/fastapi/__main__.py": 3.887,
-      "python/fastapi/fastapi/applications.py": 7.774,
+      "python/fastapi/fastapi/applications.py": 7.78,
       "python/fastapi/fastapi/background.py": 7.913,
       "python/fastapi/fastapi/cli.py": 6.45,
       "python/fastapi/fastapi/concurrency.py": 7.934,
@@ -3609,7 +3609,7 @@
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
       "python/fastapi/fastapi/logger.py": 3.668,
-      "python/fastapi/fastapi/param_functions.py": 8.451,
+      "python/fastapi/fastapi/param_functions.py": 8.458,
       "python/fastapi/fastapi/params.py": 8.405,
       "python/fastapi/fastapi/requests.py": 6.561,
       "python/fastapi/fastapi/responses.py": 7.653,
@@ -4191,7 +4191,7 @@
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.626,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.333,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 4.591,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.812,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.798,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.322,
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.972,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 3.743

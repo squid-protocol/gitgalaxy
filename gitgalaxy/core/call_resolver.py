@@ -1514,9 +1514,13 @@ def _qualified_parent_pairs(raw: Any) -> list[tuple[str, str]]:
     return out
 
 
-def _ancestry(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], set[str]]:
-    """(link group, class key) -> the names it inherits from, directly."""
-    parents: dict[tuple[str, str], set[str]] = {}
+# (link group, class key) -> its direct parents, an insertion-ordered set
+_Parents = dict[tuple[str, str], dict[str, None]]
+
+
+def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
+    """(link group, class key) -> the names it inherits from, directly, in the order the class rows record them."""
+    parents: _Parents = {}
     for f in parsed_files:
         lang = str(f.get("lang_id", "")).lower()
         group = _group(lang)
@@ -1524,15 +1528,15 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], set[s
             name = str(cls.get("name") or "")
             if not name:
                 continue
-            bases = {n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)}
-            parents.setdefault((group, _key(name, lang)), set()).update(_key(b, lang) for b in bases)
+            bases = [n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)]
+            parents.setdefault((group, _key(name, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
     return parents
 
 
 def _expand_super_ctor(
     func: dict[str, Any],
     index: dict[tuple[str, str], "_Bucket"],
-    parents: dict[tuple[str, str], set[str]],
+    parents: _Parents,
     group: str,
     lang: str,
     local: dict[str, set[str]],
@@ -1673,11 +1677,21 @@ def _expand_new_calls(
     return out, new_quals
 
 
-def _lineage(owner: str | None, group: str, lang: str, parents: dict[tuple[str, str], set[str]]) -> list[str]:
+def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> list[str]:
     """The caller's class followed by its ancestors, nearest first (bounded)."""
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
+    if lang == "ruby":
+        # #3641: Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
+        # mixins come before the superclass
+        stack = list(reversed(parents.get((group, out[0]), {})))
+        while stack and len(out) < 16:
+            c = stack.pop()
+            if c not in out:
+                out.append(c)
+                stack.extend(reversed(parents.get((group, c), {})))
+        return out
     frontier = [out[0]]
     while frontier and len(out) < 16:
         nxt = []
@@ -2604,7 +2618,7 @@ _GUARD_ONLY_RECEIVER_TYPES = frozenset({"kotlin"})
 
 
 def _java_subtype(
-    index: dict[tuple[str, str], "_Bucket"], parents: dict[tuple[str, str], set[str]], group: str, lang: str
+    index: dict[tuple[str, str], "_Bucket"], parents: _Parents, group: str, lang: str
 ) -> Callable[[str, str], bool | None]:
     """#8161 (J1): is class `sub` a subtype of `sup`? Certain only when both name exactly one repo class:
     then `sub`'s in-repo lineage decides (a library class cannot extend a repo class). None otherwise."""
@@ -2764,7 +2778,7 @@ def _resolve_call_return_type(
     caller: _File,
     lineage: list[str],
     cache: _Cache,
-    parents: dict[tuple[str, str], set[str]],
+    parents: _Parents,
     typed: dict[str, list[str]],
     typed_scope: dict[str, set[str]],
     static_memo: dict[tuple[int, str], _Bucket],
@@ -2868,7 +2882,7 @@ def _resolve_call_return_name(
     caller: _File,
     lineage: list[str],
     cache: _Cache,
-    parents: dict[tuple[str, str], set[str]],
+    parents: _Parents,
     typed: dict[str, list[str]],
     typed_scope: dict[str, set[str]],
     static_memo: dict[tuple[int, str], _Bucket],

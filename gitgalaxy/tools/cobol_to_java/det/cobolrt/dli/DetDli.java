@@ -179,6 +179,8 @@ public final class DetDli {
     // IBM: at most 255 fields on a segment type and 1000 in a database (#10081)
     private static final int MAX_FIELDS = 255;
     private static final int MAX_DB_FIELDS = 1000;
+    // IBM: at most 32767 databases defined in a system, the DMB number being a halfword (APAR PK40245, #10081)
+    private static final int MAX_DBS = 32767;
     // IBM: at most 2500 database PCBs in a PSB (PSBGEN, #10081)
     private static final int MAX_PCBS = 2500;
     // the harness's, not IBM's: the PCB areas ggdli.c's GGDLINIT / GGDLIBMP take from a CALL
@@ -198,6 +200,9 @@ public final class DetDli {
             if (w[0].equals("DBD")) {
                 dbSegs = 0;
                 dbFields = 0;
+                if (DBS.size() == MAX_DBS) {
+                    throw refuse("more than " + MAX_DBS + " databases");
+                }
                 DBS.add(w[1]);
                 Node root = new Node();
                 root.seg = -1;

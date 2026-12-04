@@ -47,10 +47,8 @@ extern int cob_get_num_params(void); /* libcob: the argument count of the curren
 #define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
 #define MAXPCB 2500 /* IBM: at most 2500 database PCBs in a PSB (PSBGEN) */
 #define MAXAREAS 16 /* the harness's, not IBM's: the PCB areas GGDLINIT / GGDLIBMP take from a CALL */
-#define MAXDB 16
+#define MAXDB 32767 /* IBM: at most 32767 databases defined in a system (the DMB number is a halfword; APAR PK40245) */
 #define MAXSSA 15
-#define MAXSEGS (MAXSEG * MAXDB) /* the segment types of all the databases */
-#define MAXFLDS (MAXDBFLD * MAXDB) /* the fields of all the databases */
 
 typedef struct {
     char name[9];
@@ -97,9 +95,10 @@ typedef struct {
     Node root; /* a virtual node: its children are the root segments */
 } Db;
 
-static Segm segs[MAXSEGS];
-static Fld flds[MAXFLDS];
-static Db dbs[MAXDB];
+static Segm *segs; /* the segment types, fields and databases of the run: grown as dbd.cfg states them (#10081) */
+static Fld *flds;
+static Db *dbs;
+static int capseg, capfld, capdb;
 static Pcb pcbs[MAXPCB];
 static int nseg, nfld, ndb, npcb, loaded, refused;
 static int bmp; /* 1 in a BMP entered by GGDLIBMP: PCB numbers of an EXEC DLI count the I/O PCB (#5857) */
@@ -108,6 +107,17 @@ static void refuse(const char *what) {
     fprintf(stderr, "CBLTDLI: %s is not modelled\n", what);
     refused = 1; /* a refused run writes no database (the atexit dump of an EXEC DLI task) */
     exit(98);
+}
+
+/* Room for one more entry after the `used` of a table, the new ones zeroed. No pointer into a table outlives load(). */
+static void *grow(void *table, int used, int *cap, size_t size) {
+    if (used < *cap) return table;
+    int more = *cap ? *cap * 2 : 64;
+    char *t = realloc(table, more * size);
+    if (!t) refuse("a database configuration there is no storage for");
+    memset(t + *cap * size, 0, (more - *cap) * size);
+    *cap = more;
+    return t;
 }
 
 static void name8(char *out, const unsigned char *in) {
@@ -158,7 +168,8 @@ static void load_db(int d) {
     snprintf(file, sizeof file, "seed.%s", dbs[d].name);
     FILE *f = open_in(file);
     if (!f) return; /* no seed: an empty database */
-    Node *last[MAXSEGS] = {0};
+    Node **last = calloc(nseg + 1, sizeof *last); /* per segment type, the last one read */
+    if (!last) refuse("a database configuration there is no storage for");
     unsigned char nm[8];
     while (fread(nm, 1, 8, f) == 8) {
         char name[9];
@@ -188,6 +199,7 @@ static void load_db(int d) {
         for (int c = 0; c < nseg; c++)
             if (segs[c].db == d && segs[c].level > segs[s].level) last[c] = NULL;
     }
+    free(last);
     fclose(f);
 }
 
@@ -202,11 +214,14 @@ static void load(void) {
         if (sscanf(line, "DBD %63s", a) == 1) {
             dbsegs = 0;
             dbflds = 0;
+            if (ndb == MAXDB) refuse("more than 32767 databases");
+            dbs = grow(dbs, ndb, &capdb, sizeof *dbs);
             snprintf(dbs[ndb].name, 9, "%.8s", a);
             dbs[ndb].root.seg = -1;
             ndb++;
         } else if (sscanf(line, "SEGM %63s %63s %63s %d", a, b, c, &x) == 4) {
             if (dbsegs++ == MAXSEG) refuse("more than 255 segment types in a database");
+            segs = grow(segs, nseg, &capseg, sizeof *segs);
             Segm *s = &segs[nseg];
             s->db = ndb - 1;
             snprintf(s->name, 9, "%.8s", b);
@@ -221,6 +236,7 @@ static void load(void) {
             if (of < 0) refuse("a FIELD on a segment the DBD does not define");
             if (segs[of].fields++ == MAXFLD) refuse("more than 255 fields in a segment type");
             if (dbflds++ == MAXDBFLD) refuse("more than 1000 fields in a database");
+            flds = grow(flds, nfld, &capfld, sizeof *flds);
             Fld *fl = &flds[nfld];
             fl->seg = of;
             snprintf(fl->name, 9, "%.8s", e);

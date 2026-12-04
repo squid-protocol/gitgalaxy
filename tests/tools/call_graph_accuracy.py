@@ -1209,9 +1209,9 @@ def _ada_corpus_split(callee: str, fn: Any, calls: list[Any], corpus: Any) -> st
     spec = corpus["specs"].get(body.group(1).lower(), b"") if body else b""
     records = b"".join(re.findall(rb"(?is)(?<!end )\brecord\b(.*?)\bend\s+record\b", spec + b"\n" + code))
     component = re.search(rb"(?im)^\s*%s\s*:\s*[\w.]+\s*(?::=[^;]*)?;" % word, records)
-    if component and not _ada_declares_function(word, spec + b"\n" + code):
-        if all(re.match(rb"(?i)This\.%s\b" % word, w) for w in written):
-            return "fn:engine-attributes-component-indexed"  # `This.Map (Key)` indexes the record's component
+    indexed = component is not None and not _ada_declares_function(word, spec + b"\n" + code)
+    if indexed and all(re.match(rb"(?i)This\.%s\b" % word, w) for w in written):
+        return "fn:engine-attributes-component-indexed"  # `This.Map (Key)` indexes the record's component
     # `This.Name (..)` and `Name (This)` hand over the object itself: a local `Name` elsewhere hides neither
     on_this = all(re.match(rb"(?i)This\.%s\b" % word, w) for w in written)
     if on_this and not component and _ada_declares_function(word, spec + b"\n" + code):

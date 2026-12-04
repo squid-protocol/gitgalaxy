@@ -4280,7 +4280,7 @@
   {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
-   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an SSA or an I/O area shorter than the record is refused",
+   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, or with an I/O area shorter than the record is refused",
    "methods": [
     "gsamCall"
    ],
@@ -4288,7 +4288,7 @@
     "doc": "ims-codes",
     "section": "DL/I status codes"
    },
-   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AM; IMS 15.4 Application Programming APIs, \"ISRT call\"; IMS 15.4 Application Programming, \"PCB masks for GSAM databases\"): AM \"If the processing option is L and the program issued a call other than an ISRT call. Load programs can issue only ISRT calls.\" (the runtime's AM for any other function MATCHES). \"When you use the ISRT call with GSAM, the area named by the i/o area parameter contains the record you want to add. The area must be long enough to hold these records\" (an area shorter than the record refused is the caller's error). Open in IBM: the mask's segment level, \"Segment Level Number. Not used by GSAM, but you must code it. It is 2 bytes\", no value stated, so the runtime's blank is its own choice; the SSA refusal is not IBM text either. Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AM; IMS 15.4 Application Programming APIs, \"ISRT call\"; IMS 15.4 Application Programming, \"PCB masks for GSAM databases\"): AM \"If the processing option is L and the program issued a call other than an ISRT call. Load programs can issue only ISRT calls.\" (the runtime's AM for any other function MATCHES). \"When you use the ISRT call with GSAM, the area named by the i/o area parameter contains the record you want to add. The area must be long enough to hold these records\" (an area shorter than the record refused is the caller's error). Open in IBM: the mask's segment level, \"Segment Level Number. Not used by GSAM, but you must code it. It is 2 bytes\", no value stated, so the runtime's blank is its own choice; a GSAM call takes no SSA, and the argument IBM allows after an ISRT's I/O area is an optional RSA: it is refused by name because it is not modelled (IMS would put the record's disk address there, register I4), and so is any argument past it. Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I5"

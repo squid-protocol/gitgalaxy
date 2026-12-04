@@ -7523,6 +7523,12 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     and XDFLD statements together against the 1000, and every field stated to the harness is a named FIELD (XDFLD is
     refused). IMS 15.5 Database Administration states the same 255 and 1000. The limits are each segment type's and
     each database's, not the run's.
+  - More than 2500 database PCBs in one PSB (the stated psb.cfg; #10081). IBM: "The maximum number of database PCBs that
+    can be defined in a PSBGEN is 2500, including alternate terminal PCBs" (IMS 15.4 System Utilities, "Full-function or
+    Fast Path database PCB statement"). A GSAM PCB is counted with them (our reading: the sentence is on the
+    full-function / Fast Path statement); an alternate PCB is refused already.
+  - A batch or BMP entry of more than 16 PCB areas, a BMP's I/O PCB included. This limit is the harness's, **not IBM's**
+    (`GGDLINIT` / `GGDLIBMP` take 16 CALL arguments). EXEC DLI after SCHD names a PCB by number and has IBM's 2500.
   - SSAs that leave out a level (a GU or path ISRT not starting at the root, or a gap between two SSAs).
   - REPL / DLET with SSAs, an ISRT with no SSA or a qualified last SSA, and get-hold under PROCOPT O.
   - The open-position cases of I3 and the comparisons of I2.

@@ -2504,6 +2504,11 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   The third `DISP` subparameter of a temporary is ignored, abended step or not: "For a temporary data set, the system
   ignores any abnormal termination disposition specified in the third subparameter" and processes it by the normal one
   (JCL Reference, "Disposition of temporary data sets"); `jcl_dataflow` and the forged job both do so.
+  Both also take `MOD` on a temporary the job does not have as `NEW`: for a data set with no volume information (none on
+  the DD, not cataloged, not passed) "the system assumes that the data set is being created in this job step" (JCL
+  Reference, DISP status subparameter), so its default disposition is `DELETE`. `jcl_dataflow` records one lifetime per
+  name, so `NEW` or `MOD` after the temporary was deleted is **REFUSED** there. Not covered: `VOLUME=SER` / `REF` on such a
+  DD (IBM takes the data set as existing; the flow rows carry no volume, so `jcl_dataflow` answers it as `NEW`).
   Not covered: the disposition of a system-named temporary.
 - **Job step flow, CardDemo case (#7065, #4891).** `tests/equivalence/jcl/carddemo/scenarios.json` holds 34 scenarios over the 8 CardDemo jobs
   with an EXEC COND (DEFGDGD, CREASTMT, TRANBKP, TRANEXTR, CREADB2, TXT2PDF1, IMSMQCMP, LISTFILS): each step's RC or abend in, run / bypass

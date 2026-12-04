@@ -14660,15 +14660,13 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-03",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": null,
+      "investigated_by": null,
       "language": "hcl",
       "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 30,
@@ -14715,10 +14713,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "validated",
+      "status": "unvalidated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed: all 30 read in terraform-aws-eks. Each is a `module` block whose literal `source` is a relative directory (\"../..\", \"../../modules/<name>\", \"../_user_data\", \"./modules/<name>\"); Terraform loads every .tf file of that directory as the module, a set the language itself names. The engine captures the source string and draws no edge. HCL has no recorded whole-package (C7) rule, so the set's files are owed. Not read: tests/user-data/main.tf is excluded by the aperture's line-saturation rule, so it is not scored."
+      "verdict": null
     },
     "html/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -25264,15 +25262,13 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-03",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": null,
+      "investigated_by": null,
       "language": "r",
       "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 2,
@@ -25295,24 +25291,22 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "validated",
+      "status": "unvalidated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed: both read. test-parallel/startup/tests/testthat.R `library(ok)` sits inside the one `Package: ok` fixture that holds it (R/fail.R), and testConfigLoadAll/tests/testthat.R `library(testConfigLoadAll)` names its own package (R/config.R); the engine draws neither edge. Five other occurrences were a harness artifact and are gone: an importer outside every `Package: ok` directory (five declare it) names none of them (several candidates, nothing picks one)."
+      "verdict": null
     },
     "r/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-03",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": null,
+      "investigated_by": null,
       "language": "r",
       "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 13,
@@ -25359,10 +25353,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "validated",
+      "status": "unvalidated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed: all 13 read in r-lib/testthat. Each is `library(testthat)` (R/test-files.R inside a function body, tests/test-catch.R, tests/testthat.R, nine test-parallel fixtures, testConfigLoadAll); testthat is the `Package:` of the repo's own DESCRIPTION, which holds the importer, and loading it loads every R/*.R of the package. The engine captures the name and draws no edge. R has no recorded whole-package (C7) rule, so the set's files are owed."
+      "verdict": null
     },
     "ruby/call/call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [

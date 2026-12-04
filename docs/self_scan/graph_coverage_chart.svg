@@ -1222,7 +1222,7 @@
 <text class="n" x="1240" y="1209">repos=1</text>
 </g>
 <text class="lang" x="22" y="1249.0">ruby</text>
-<g><title>ruby imports: precision 100.0% of 238, recall 99.6% of 239; corpus rack/rack</title>
+<g><title>ruby imports: precision 100.0% of 279, recall 99.6% of 281; corpus rack/rack</title>
 <text class="pr" x="120" y="1242.5">Precision</text>
 <rect class="track" x="166" y="1235" width="110" height="8" rx="2"/>
 <rect x="166" y="1235" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1231,7 +1231,7 @@
 <rect class="track" x="166" y="1247" width="110" height="8" rx="2"/>
 <rect x="166" y="1247" width="109.6" height="8" rx="2" fill="#eda100"/>
 <text class="val" x="281" y="1255">99.6%</text>
-<text class="n" x="324" y="1243">n=239 imports</text>
+<text class="n" x="324" y="1243">n=281 imports</text>
 <text class="n" x="324" y="1255">repos 1 · files 106</text>
 </g>
 <g><title>ruby callee names: precision 95.5% of 1,276, recall 96.1% of 1,269</title>
@@ -1247,15 +1247,15 @@
 <text class="n" x="630" y="1255">functions 441</text>
 </g>
 <text class="none" x="732" y="1248.0">not measured</text>
-<g><title>ruby hubs: 100% / 0.98 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>ruby hubs: 100% / 0.99 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1242.5">overlap@10</text>
 <rect class="track" x="1090" y="1235" width="110" height="8" rx="2"/>
 <rect x="1090" y="1235" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
 <text class="val" x="1205" y="1243">100%</text>
 <text class="pr" x="1038" y="1254.5">Spearman</text>
 <rect class="track" x="1090" y="1247" width="110" height="8" rx="2"/>
-<rect x="1090" y="1247" width="107.4" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="1255">0.98</text>
+<rect x="1090" y="1247" width="108.7" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="1255">0.99</text>
 <text class="n" x="1240" y="1243">repos=1</text>
 </g>
 <rect class="stripe" x="16" y="1262" width="1212" height="34"/>

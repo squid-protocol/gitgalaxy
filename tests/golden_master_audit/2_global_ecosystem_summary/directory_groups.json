@@ -3521,7 +3521,7 @@
     },
     "javascript/jquery": {
       "avg_exposures": {
-        "api_exposure": 11.2,
+        "api_exposure": 14.74,
         "churn": 0.0,
         "cognitive_load": 74.43,
         "concurrency": 15.18,
@@ -3532,11 +3532,11 @@
         "spec_match": 0.0,
         "stability": 43.75,
         "state_flux": 87.5,
-        "tech_debt": 16.23,
+        "tech_debt": 13.42,
         "verification": 60.32
       },
       "file_count": 8,
-      "total_mass": 2907.02
+      "total_mass": 2910.02
     },
     "javascript/node_tls_security_tests": {
       "avg_exposures": {

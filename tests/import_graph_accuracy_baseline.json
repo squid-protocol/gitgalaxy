@@ -285,19 +285,17 @@
     "repos": "google/gson"
   },
   "javascript": {
-    "engine_edges": 427,
-    "families": {
-      "fn:capture-missed/no-token": 1
-    },
+    "engine_edges": 428,
+    "families": {},
     "files": 380,
-    "fn": 1,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 1.0,
     "imports": 435,
     "precision_pct": 100.0,
-    "recall_pct": 99.8,
+    "recall_pct": 100.0,
     "repos": "axios/axios, expressjs/express"
   },
   "julia": {

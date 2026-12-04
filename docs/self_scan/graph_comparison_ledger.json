@@ -2000,7 +2000,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -2062,7 +2062,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 405,
       "last_seen_examples": [
         {
@@ -2126,7 +2126,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -2190,7 +2190,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -2252,7 +2252,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -3784,7 +3784,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "c",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5964,7 +5964,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6638,7 +6638,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -7054,7 +7054,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -7116,7 +7116,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -7164,7 +7164,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -7226,7 +7226,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 115,
       "last_seen_examples": [
         {
@@ -7290,7 +7290,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 468,
       "last_seen_examples": [
         {
@@ -8562,7 +8562,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 35,
       "last_seen_examples": [
         {
@@ -8624,7 +8624,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8678,7 +8678,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8710,7 +8710,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8750,7 +8750,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8780,7 +8780,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8834,7 +8834,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -9018,7 +9018,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -9080,7 +9080,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -9144,7 +9144,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "erlang",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -10844,7 +10844,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -10882,7 +10882,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -10946,7 +10946,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10978,7 +10978,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -11042,7 +11042,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -11680,7 +11680,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11712,7 +11712,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11742,7 +11742,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -12366,7 +12366,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "go",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12396,7 +12396,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "go",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -13194,7 +13194,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 44,
       "last_seen_examples": [
         {
@@ -13256,7 +13256,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -13318,7 +13318,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -15374,7 +15374,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "hcl",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -15436,7 +15436,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15468,7 +15468,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -16558,7 +16558,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16572,7 +16572,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed it. tests/setup/browser.setup.js:2 is a side-effect `import './nativeCookieStore.js';`."
     },
@@ -16590,7 +16590,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -16628,7 +16628,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16660,7 +16660,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17004,7 +17004,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17044,7 +17044,7 @@
       "investigated_at": "2026-10-02T15:31:51Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 JVM sweep)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17454,7 +17454,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "lua",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17500,7 +17500,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "lua",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17548,7 +17548,7 @@
       "investigated_at": "2026-11-29",
       "investigated_by": "antigravity",
       "language": "matlab",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -17612,7 +17612,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -17674,7 +17674,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -17736,7 +17736,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17766,7 +17766,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -19338,7 +19338,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -19402,7 +19402,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "ocaml",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -23108,7 +23108,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -23172,7 +23172,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -23218,7 +23218,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "perl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -24054,7 +24054,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -25362,7 +25362,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25916,7 +25916,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:51Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25948,7 +25948,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:51Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25978,7 +25978,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -26018,7 +26018,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -26256,7 +26256,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -26286,7 +26286,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -27686,7 +27686,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -27748,7 +27748,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28438,7 +28438,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -28502,7 +28502,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -28566,7 +28566,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28604,7 +28604,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28642,7 +28642,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28674,7 +28674,7 @@
       "investigated_at": "2026-09-25T18:40:28Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -28738,7 +28738,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29624,7 +29624,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1358,
       "last_seen_examples": [
         {
@@ -29688,7 +29688,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 162,
       "last_seen_examples": [
         {
@@ -29752,7 +29752,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29784,7 +29784,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -31224,7 +31224,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -31262,7 +31262,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -31696,7 +31696,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -31758,7 +31758,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "swift",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -32968,7 +32968,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -33030,7 +33030,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33060,7 +33060,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -33124,7 +33124,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 437,
       "last_seen_examples": [
         {
@@ -33188,7 +33188,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -33250,7 +33250,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34340,7 +34340,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -34378,7 +34378,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34408,7 +34408,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -35305,9 +35305,7 @@
         "fp:target-not-imported/dotted-module": 1
       },
       "java": {},
-      "javascript": {
-        "fn:capture-missed/no-token": 1
-      },
+      "javascript": {},
       "julia": {
         "fn:capture-missed/no-token": 2,
         "fn:truth-names-several-files/dotted-module": 1,

@@ -28,8 +28,9 @@
 #                         bypasses the step, as JCL does;
 #   JclSteps              the tasklets: a program step calls its service's `runBatch(dds, parm)`
 #                         and records RETURN-CODE; IEFBR14 creates / deletes datasets per
-#                         their DISP; IEBGENER copies SYSUT1 to SYSUT2 (a DUMMY
-#                         SYSUT1 leaves SYSUT2 empty); any other utility
+#                         their DISP; IEBGENER copies SYSUT1 to SYSUT2 (appending
+#                         with DISP=MOD, else a DUMMY SYSUT1 leaves SYSUT2
+#                         empty); any other utility
 #                         (SORT, IDCAMS, ...) fails the job unless
 #                         gitgalaxy.batch.skip-unimplemented -- never a silent success;
 #   JclJobLauncher        runs a job by its JCL name (the REST endpoint, and the programs
@@ -97,7 +98,7 @@ class Step:
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
     call_refused: str | None = None  # #4891: why every step of this step's procedure call is refused
-    symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM or DSN still holds a `&symbol`
+    symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -325,7 +326,10 @@ class BatchForge:
             if st.name in seen:
                 st.name = f"{st.name}.{at}"
             seen.add(st.name)
-        why = j.get("include_refused") or flow_refusal(
+        why = j.get("include_refused")
+        if not why and (name := _symbol_in(j.get("cond"))):  # #10065: every step is tested against it
+            why = f"the JOB statement's COND= leaves the symbol {name} unsubstituted"
+        why = why or flow_refusal(
             (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
             for st in steps
         )
@@ -373,9 +377,9 @@ class BatchForge:
         return None
 
     def _symbol_refusal(self, st: Step, parm: str | None) -> str | None:
-        """#10065: why a plain step (no PROC) is not run: its PGM, PARM or a DD's dataset name still holds `&name`. IBM's
+        """#10065: why a plain step (no PROC) is not run: its PGM, PARM or a DD's dataset name or DISP holds `&name`. IBM's
         JCL Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this
-        path substitutes none in PGM (even where a SET gives one) or PARM, and in a DSN only what the job's own SETs
+        path substitutes none in PGM (even where a SET gives one), PARM or DISP, and in a DSN only what the job's own SETs
         resolve. A DSNAME `&name` with no value
         assigned is a temporary dataset to IBM ("Data set name for temporary data set"), but this path does not treat it
         as one (nor can it rule out a system symbol), so it is refused too. `&&` and a SYSIN member whose text the
@@ -384,7 +388,8 @@ class BatchForge:
         if self._sysin_member(st) is not None:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
         values = [("its PGM", st.program), ("its PARM", parm)]
-        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds for k in ("dsn", "generation")]
+        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds
+                   for k in ("dsn", "disp", "disp_normal", "generation")]  # fmt: skip
         for where, value in values:
             if name := _symbol_in(value):
                 return f"leaves the symbol {name} unsubstituted in {where}"
@@ -411,20 +416,14 @@ class BatchForge:
         (`dfsort.iebgener`, proven against GnuCOBOL); a control statement, or a SYSIN dataset the engine cannot read
         here, edits or reformats records, so the step is refused by name rather than copied. A deck written inside a
         PROC definition is not carried by `job_sysin` (it is the procedure's): that case is not seen.
-        A DUMMY / NULLFILE SYSUT1 reads end of data at once and SYSUT2 is opened and closed, so it is left empty
-        (IBM Support node 668887). With SYSUT2 DISP=MOD nothing is appended, but the tasklet replaces: refused."""
+        A DUMMY / NULLFILE SYSUT1 reads end of data at once and SYSUT2 is opened and closed (IBM Support node
+        668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086)."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return "its SYSIN is a dataset of control statements (not read)"
         have = {d.get("dd") for d in st.dds if d.get("dsn")}
-        if "SYSUT2" in have and "SYSUT1" not in have:
-            if [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"] != ["DUMMY"]:  # in-stream is not bound
-                return (
-                    "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
-                )
-            if any(d.get("dd") == "SYSUT2" and d.get("disp") == "MOD" for d in st.dds):
-                return (
-                    "its SYSUT1 is DUMMY and its SYSUT2 is DISP=MOD: nothing is appended, and the copy would replace it"
-                )
+        sysut1 = [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"]  # in-stream is not bound
+        if "SYSUT2" in have and "SYSUT1" not in have and sysut1 != ["DUMMY"]:
+            return "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
         for body in self._deck(unit, ordinal, st, "SYSIN"):
             try:
                 dfsort.iebgener(body)
@@ -1940,6 +1939,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -2027,31 +2027,55 @@ public class JclSteps {
 
     /** IDCAMS REPRO INFILE(inDd) OUTFILE(outDd): copies the input data set's records to the output. A concatenated
      *  input is read whole, its datasets in the order coded (#4891). A DUMMY input is at end of data at once, so
-     *  the output is left empty. */
+     *  the output is left empty. A DISP=MOD output keeps its records and gets the input's after them, and is
+     *  created when missing (#10086). Refused with MOD: a member that already exists (IBM ends the job), and an
+     *  output that is also an input. */
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
             List<Path> in = dds.stream()
                     .filter(d -> d.name().equals(inDd) && (d.dsn() != null || "DUMMY".equals(d.kind())))
                     .map(datasets::path).toList();
-            Path out = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).map(datasets::path)
-                    .findFirst().orElse(null);
+            Dd target = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).findFirst()
+                    .orElse(null);
+            Path out = target == null ? null : datasets.path(target);
             if (in.isEmpty() || out == null) {
                 LOG.warn("{}: {} / {} is not a dataset (in-stream, SYSOUT or DUMMY): nothing copied", jcl, inDd, outDd);
                 return 0;
             }
+            boolean mod = "MOD".equals(target.status());
             try {
+                if (mod && target.dsn().contains("(") && Files.exists(out)) {
+                    throw new UnsupportedOperationException(outDd + " (DSN=" + target.dsn() + ") is DISP=MOD on a "
+                            + "member that already exists: IBM ends the job (#10086)");
+                }
+                if (mod && Files.exists(out)) {
+                    for (Path p : in) {
+                        if (Files.isSameFile(p, out)) {
+                            throw new UnsupportedOperationException(outDd + " (DSN=" + target.dsn() + ") is DISP=MOD "
+                                    + "and also an input: appending a data set to itself is not modelled (#10086)");
+                        }
+                    }
+                }
                 Files.createDirectories(out.getParent() == null ? Path.of(".") : out.getParent());
-                if (in.size() == 1) {
+                if (in.size() == 1 && !mod) {
                     Files.copy(in.get(0), out, StandardCopyOption.REPLACE_EXISTING);
-                } else {  // into a new file first: the output may be one of the inputs
+                } else {  // into a new file first: the output may be one of the inputs, or an input may be missing
                     Path joined = Files.createTempFile(out.toAbsolutePath().getParent(), "concat", null);
                     try (OutputStream o = Files.newOutputStream(joined)) {
                         for (Path p : in) {
                             Files.copy(p, o);
                         }
                     }
-                    Files.move(joined, out, StandardCopyOption.REPLACE_EXISTING);
+                    if (mod) {
+                        try (OutputStream o = Files.newOutputStream(out, StandardOpenOption.CREATE,
+                                StandardOpenOption.APPEND)) {
+                            Files.copy(joined, o);
+                        }
+                        Files.delete(joined);
+                    } else {
+                        Files.move(joined, out, StandardCopyOption.REPLACE_EXISTING);
+                    }
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

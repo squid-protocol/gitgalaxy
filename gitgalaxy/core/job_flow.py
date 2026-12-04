@@ -246,12 +246,13 @@ _NORMAL_ENDS = ("KEEP", "CATLG", "DELETE", "PASS", "UNCATLG")
 
 
 def _disp_normal(value: str | None) -> str | None:
-    """#3622: DISP's normal-end disposition -- `(MOD,DELETE,DELETE)` -> DELETE -- or None."""
+    """#3622: DISP's normal-end disposition -- `(MOD,DELETE,DELETE)` -> DELETE -- or None. A `&symbol` there is kept as
+    written (#10065): dropping it would read as "none coded", which has a meaning of its own."""
     if value is None:
         return None
     parts = value.strip("()").split(",")
     end = parts[1].strip().upper() if len(parts) > 1 else ""
-    return end if end in _NORMAL_ENDS else None
+    return end if end in _NORMAL_ENDS or "&" in end else None
 
 
 def _disp_abnormal(value: str | None) -> str | None:

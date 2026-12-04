@@ -932,6 +932,26 @@ def test_exec_dli_gets_are_detdli_get_with_their_ssas_and_answer_dibstat(tmp_pat
     assert re.search(rx, r.java), r.java
 
 
+@pytest.mark.parametrize("verb", ["GU", "GN", "GNP"])
+@pytest.mark.parametrize(
+    "ssas, ssas_java",
+    [("", ""), (" SEGMENT(S1)", r', {d}\.ssa\("S1"\)'),
+     (" SEGMENT(S1) WHERE(F1 = IOA)", r', {d}\.ssa\("S1", "F1", "EQ", \w+\)')],
+)  # fmt: skip
+@pytest.mark.parametrize(
+    "length, length_java",
+    [("LENGTH OF IOA", r"BigDecimal\.valueOf\(20\)\.intValue\(\)"), ("8", "8"),
+     ("PSB-NUM", r"Cobol\.num\(\w+, CS\)\.intValue\(\)"), ("-1", r"[^;]*-\W*1\b[^;]*")],
+)  # fmt: skip
+def test_exec_dli_gets_pass_a_stated_seglength_to_detdli(tmp_path, verb, ssas, ssas_java, length, length_java):
+    stmt = f"EXEC DLI {verb} USING PCB(1){ssas} INTO(IOA) SEGLENGTH({length}) END-EXEC"
+    r = _translate_cics(tmp_path, _cics_program(_wrap(stmt)))
+    assert not r.stats["holes"], r.stats["holes"]
+    d = r"\w+\.cobolrt\.dli\.DetDli"
+    rx = rf'{d}\.get\("{verb}", 1, \w+, {length_java}{ssas_java.format(d=d)}\), \w+_DIBSTAT'
+    assert re.search(rx, r.java), r.java
+
+
 def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
     r = _translate_cics(tmp_path, _cics_program(["    EXEC DLI GU PCB(1) SEGMENT(S1) INTO(IOA) END-EXEC"]))
     assert not r.stats["holes"], r.stats["holes"]
@@ -946,6 +966,8 @@ def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
         ("EXEC DLI GU SEGMENT(S1) PCB(1) INTO(IOA) END-EXEC", "one PCB(n) first and one INTO(area)"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) FIELDLENGTH(4) END-EXEC", "FIELDLENGTH: only PCB"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) KEYS(IOA) END-EXEC", "KEYS: only PCB"),
+        ("EXEC DLI GN USING PCB(1) SEGMENT(S1) INTO(IOA) KEYLENGTH(4) END-EXEC", "KEYLENGTH: only PCB"),
+        ("EXEC DLI GNP USING PCB(1) INTO(IOA) SEGLENGTH(20) SEGLENGTH(8) END-EXEC", "one PCB(n) first and one INTO"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) WHERE(F1 = IOA AND F2 = IOA) INTO(IOA) END-EXEC", "only field op value"),
         ("EXEC DLI GU USING PCB(1) WHERE(F1 = IOA) INTO(IOA) END-EXEC", "WHERE must follow its SEGMENT"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) WHERE(F1 = 5) INTO(IOA) END-EXEC", "not a data area"),
@@ -1817,6 +1839,18 @@ def test_the_oracle_translation_passes_a_seglength_and_one_no_segment_exceeds_wh
     assert "    BY VALUE 30" in ec.translate_dli(repl + " SEGLENGTH(30)")
 
 
+@pytest.mark.parametrize("verb", ["GU", "GN", "GNP"])
+def test_the_oracle_translation_passes_a_gets_seglength(verb):
+    import equivalence_cics as ec  # noqa: E402
+
+    get = f"{verb} USING PCB(1) SEGMENT(A) INTO(X)"
+    assert "    BY VALUE 999999999" in ec.translate_dli(get)
+    assert "    BY VALUE -1" in ec.translate_dli(get + " SEGLENGTH(-1)")
+    assert "    BY VALUE 30" in ec.translate_dli(get + " SEGLENGTH(30)")
+    with pytest.raises(ec.Unsupported, match="SEGLENGTH twice"):
+        ec.translate_dli(get + " SEGLENGTH(30) SEGLENGTH(8)")
+
+
 # an ISRT whose FROM area, and so SEGLENGTH, is 30 bytes for the 20-byte DEPT; bytes 21-30 are not the segment's
 LONG_ISRT = """\
        IDENTIFICATION DIVISION.
@@ -1837,12 +1871,13 @@ LONG_ISRT = """\
 """
 
 
-def _prove_long_isrt(tmp_path: Path, program: str) -> dict:
+def _prove_long_isrt(tmp_path: Path, program: str, more_seed: tuple = ()) -> dict:
     sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
     import test_equivalence_cics_dli as cics
 
     case = {**cics._case(), "program": "DLICLNG", "program_source": "cbl/DLICLNG.cbl"}
     csd = cics.CSD.replace("DLICDEM", "DLICLNG")
+    case["ims"]["seed"]["LVLDBD"]["segments"][2:2] = [cics._seg(*s) for s in more_seed]  # under EMP E001
     return cics._prove(tmp_path, "DLICLNG", program, csd, case)
 
 
@@ -1904,6 +1939,64 @@ def test_an_exec_dli_repl_with_a_shorter_seglength_is_refused(tmp_path):
     short = LONG_REPL.replace(repl, repl.replace("LENGTH OF WS-LONG", "19"))
     with pytest.raises(AssertionError, match="an EXEC DLI REPL whose SEGLENGTH is shorter than the segment"):
         _prove_long_isrt(tmp_path, short)
+
+
+# a SKILL (8 bytes) under EMP E001; the get under test is the line {get}
+SKILL_SEED = (("SKILL", "JACOBOL"),)
+SEG_GET = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLICLNG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-LONG                PIC X(30) VALUE ALL 'Z'.
+       01  WS-OUT                 PIC X(4) VALUE '[  ]'.
+       PROCEDURE DIVISION.
+           EXEC DLI SCHD PSB(LVLPSB) END-EXEC.
+           EXEC DLI GU USING PCB(1) SEGMENT(DEPT) SEGMENT(EMP)
+                INTO(WS-LONG) SEGLENGTH(20) END-EXEC.
+           EXEC DLI {get} END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+           EXEC CICS SEND TEXT FROM(WS-OUT) LENGTH(4) END-EXEC.
+           EXEC CICS SEND TEXT FROM(WS-LONG) LENGTH(30) END-EXEC.
+           EXEC CICS RETURN END-EXEC.
+"""
+SHORT_GET = "an EXEC DLI get whose SEGLENGTH is shorter than the longest segment"
+
+
+@E2E
+@pytest.mark.parametrize(
+    "get, area",
+    [
+        # longer than the segment: the segment's 20 bytes, the rest of the area untouched
+        ("GU USING PCB(1) SEGMENT(DEPT) INTO(WS-LONG)\n                SEGLENGTH(30)", "D100SALES".ljust(20)),
+        # the last SEGMENT's length is enough, though the database has longer segments
+        ("GNP USING PCB(1) SEGMENT(SKILL) INTO(WS-LONG)\n                SEGLENGTH(8)", "JACOBOL".ljust(8)),
+        # unqualified: the longest segment of the database
+        ("GN USING PCB(1) INTO(WS-LONG) SEGLENGTH(20)", "JACOBOL".ljust(8)),
+    ],
+    ids=["longer", "last-segment", "unqualified-longest"],
+)  # fmt: skip
+def test_an_exec_dli_get_with_a_long_enough_seglength_reads_the_segment_on_both_runtimes(tmp_path, get, area):
+    report = _prove_long_isrt(tmp_path, SEG_GET.format(get=get), SKILL_SEED)
+    events = report["outputs"]["run"]["cobol"]
+    status, text = [e["text"] for e in events if e.get("event") == "SEND-TEXT"]
+    assert status == "[  ]" and text.startswith(area) and text.endswith("Z" * 10), (status, text)
+
+
+@E2E
+@pytest.mark.parametrize(
+    "get",
+    [
+        "GU USING PCB(1) SEGMENT(DEPT) INTO(WS-LONG)\n                SEGLENGTH(19)",
+        "GNP USING PCB(1) SEGMENT(SKILL) INTO(WS-LONG)\n                SEGLENGTH(-1)",
+        # the SKILL it would retrieve fits in 8 bytes, the database's longest segment does not
+        "GN USING PCB(1) INTO(WS-LONG) SEGLENGTH(8)",
+    ],
+    ids=["shorter", "negative", "unqualified"],
+)
+def test_an_exec_dli_get_with_a_shorter_seglength_is_refused(tmp_path, get):
+    with pytest.raises(AssertionError, match=SHORT_GET):
+        _prove_long_isrt(tmp_path, SEG_GET.format(get=get), SKILL_SEED)
 
 
 # ---- #10081: PCBs in a PSB ----------------------------------------------------------------------------------------
@@ -2013,3 +2106,68 @@ def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
     for name, *_, want in PCB_RUNS:
         out, rc = (tmp_path / name / "out").read_text(), (tmp_path / name / "rc").read_text().strip()
         assert want in out and rc == ("98" if want in (PCB_2501, AREAS_17) else "0"), (name, rc, out)
+
+
+# ---- #10081: databases ---------------------------------------------------------------------------------------------
+# IBM (APAR PK40245, IMS V10): "The maximum number of databases that can be defined is 32767."
+def _databases_before(extra: list[str]):
+    """dbd.cfg with `extra` stated first, so the level fixture's database, segments and fields come after them all."""
+
+    def stated(dli: Path) -> None:
+        cfg = dli / "dbd.cfg"
+        cfg.write_text("\n".join(extra) + "\n" + cfg.read_text(encoding="ascii"), encoding="ascii")
+
+    return stated
+
+
+def _empty_databases(count: int) -> list[str]:
+    return [f"DBD X{i:05d}" for i in range(1, count + 1)]
+
+
+def _full_databases(count: int) -> list[str]:
+    """`count` databases of IBM's 255 segment types and 1000 fields each."""
+    lines = []
+    for i in range(1, count + 1):
+        db = f"BIG{i:02d}"
+        segm, field = _types(db, "T001", 2, 255)
+        root_segm, root_field = _types(db, "0", 1, 1)
+        padding = [ln for s, n in (("T001", 254), ("T002", 254), ("T003", 237)) for ln in _padding(db, s, n)]
+        lines += [f"DBD {db}", *root_segm, *segm, *root_field, *field, *padding]
+    return lines
+
+
+@E2E
+def test_databases_past_16_and_their_segment_types_and_fields_answer_the_same_on_both_runtimes(tmp_path):
+    # 18 databases, 4339 segment types and more than 17000 fields: each past what 16 databases' tables held
+    big = _segment("T001", b"R001") + _segment("T255", b"L001")
+
+    def stated(dli: Path) -> None:
+        _databases_before(_full_databases(17))(dli)
+        (dli / "seed.BIG17").write_bytes(big)
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+    assert (tmp_path / "cobol" / "dliout" / "BIG17.out").read_bytes() == big
+    assert (tmp_path / "java" / "dliout" / "BIG17.out").read_bytes() == big
+
+
+@E2E
+def test_ibms_32767_databases_answer_the_same_on_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32766))  # LVLDBD is the 32767th
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_32768th_database_is_refused_by_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32767))
+    why = "CBLTDLI: more than 32767 databases is not modelled"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")

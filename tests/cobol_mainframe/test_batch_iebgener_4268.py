@@ -1,7 +1,8 @@
 """#4268: an IEBGENER / ICEGENER step of a generated JCL job runs as a copy only while its SYSIN is DUMMY or empty
 (`dfsort.iebgener`, proven against GnuCOBOL in test_dfsort_4268.py); a control statement or a SYSIN dataset is refused by
 name through `steps.utility`, never copied as if it were a plain copy.
-#10086: a DUMMY / NULLFILE SYSUT1 is a copy too (it leaves SYSUT2 empty, IBM Support node 668887)."""
+#10086: a DUMMY / NULLFILE SYSUT1 is a copy too (it leaves SYSUT2 empty, IBM Support node 668887; with DISP=MOD
+the tasklet appends nothing, run in test_jcl_forged_dataflow_4891.py)."""
 
 import pytest
 
@@ -74,9 +75,9 @@ def test_a_dummy_sysut1_is_a_copy_that_empties_sysut2(program, sysut2):
 
 
 @pytest.mark.parametrize("dsn", ["APP.OUT", "&&T"])
-def test_a_dummy_sysut1_does_not_replace_a_mod_sysut2(dsn):
+def test_a_dummy_sysut1_onto_a_mod_sysut2_is_a_copy(dsn):
     line = _gen_tasklet(_forge("IEBGENER", [], [_DUMMY_IN, {"dd": "SYSUT2", "dsn": dsn, "disp": "MOD"}]))
-    assert 'steps.utility("GEN"' in line and "its SYSUT2 is DISP=MOD" in line
+    assert 'steps.copy("GEN"' in line and 'steps.utility("GEN"' not in line
 
 
 @pytest.mark.parametrize("sysut1", [[], [{"dd": "SYSUT1", "kind": "TEMP"}], [_DUMMY_IN, _DUMMY_IN]])

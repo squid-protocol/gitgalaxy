@@ -1,5 +1,5 @@
 {
- "commit": "52a4943c4",
+ "commit": "428a02102",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-04T21:40:29Z",
+  "as_of": "2026-12-04T22:09:54Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1125,9 +1125,9 @@
    "total": 71
   },
   "infra": {
-   "closed": 549,
-   "open": 27,
-   "total": 576
+   "closed": 550,
+   "open": 32,
+   "total": 582
   },
   "measured": true,
   "milestones": [
@@ -1209,11 +1209,11 @@
     "total": 57
    },
    {
-    "closed": 106,
+    "closed": 107,
     "number": 14,
-    "open": 3,
+    "open": 8,
     "title": "Compiler call-graph comparison",
-    "total": 109
+    "total": 115
    },
    {
     "closed": 98,

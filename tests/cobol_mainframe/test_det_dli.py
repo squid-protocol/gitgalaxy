@@ -616,10 +616,12 @@ GN_P_STEPS = [
 GN_P_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GN_P_STEPS, 83)]
 
 
-def _gn_p(then: tuple[str, ...] = ()):
+def _appended(steps, then: tuple[str, ...] = ()):
+    """DLICMD with `steps` (and then the `then` statements) called after Q82."""
     lines = []
-    for q, (fn, ssas, area, para, _) in enumerate(GN_P_STEPS, 83):
-        lines += [f"MOVE {q} TO W-Q", f"MOVE SPACES TO {area}", f"CALL 'CBLTDLI' USING F-{fn} PCB1 {area} {ssas}".rstrip(),
+    for q, (fn, ssas, area, para, _) in enumerate(steps, 83):
+        clear = [] if fn == "REPL" else [f"MOVE SPACES TO {area}"]  # a REPL sends back what the get-hold read
+        lines += [f"MOVE {q} TO W-Q", *clear, f"CALL 'CBLTDLI' USING F-{fn} PCB1 {area} {ssas}".rstrip(),
                   f"PERFORM {para}"]  # fmt: skip
     calls = "".join(f"           {ln}\n" for ln in [*lines, *then])
 
@@ -628,6 +630,10 @@ def _gn_p(then: tuple[str, ...] = ()):
         return _swap("           GOBACK.\n", calls + "           GOBACK.\n")(s)
 
     return edit
+
+
+def _gn_p(then: tuple[str, ...] = ()):
+    return _appended(GN_P_STEPS, then)
 
 
 @E2E
@@ -643,6 +649,62 @@ def test_command_code_p_on_a_gn_answers_the_same_on_both_runtimes(tmp_path):
 def test_a_gnp_after_a_gn_with_p_that_found_nothing_is_refused_by_both_runtimes(tmp_path):
     edit = _gn_p(then=("CALL 'CBLTDLI' USING F-GNP PCB1 IOA",))
     why = "a GNP after a call that leaves parentage open"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
+# #4893: command code C alone on a GN / GHN, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
+# Application Programming APIs, "C command code" (pp. 202-203) and Table 57, before either runtime ran it: "You can use
+# the C command code for all Get calls", and the key "is the equivalent of giving all the SSA in the path to the segment
+# qualified on their keys".
+GN_C_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # forward from the DEPT to the EMP the key names (not E001, the next one); parentage is that EMP, which is childless
+    ("GN", "C-CE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # GHN, three levels: the hold lets the REPL through
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-CS2", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    # every level of the key counts: S1 under D100 / E001 comes first in the database and does not satisfy D200E003S1
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CS3", "IOA", "SHOW1", "[  ] S1DB2"),
+    # position is the segment found: the next EMP is the one after E003
+    ("GN", "S-EMP", "IOA", "SHOW1", "[  ] E004DAVE"),
+]
+GN_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GN_C_STEPS, 83)]
+CS3 = """       01  C-CS3.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *C('.
+           05 FILLER             PIC X(10) VALUE 'D200E003S1'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+def _gn_c(then: tuple[str, ...] = ()):
+    appended = _appended(GN_C_STEPS, then)
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CS3 + "       LINKAGE SECTION.")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_on_a_gn_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gn_c())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gn_c())
+    assert _lines(cobol_out) == CMD_EXPECTED + GN_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GN_C_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_gn_with_c_naming_a_segment_behind_position_is_refused_by_both_runtimes(tmp_path):
+    edit = _gn_c(then=("CALL 'CBLTDLI' USING F-GN PCB1 IOA C-CE2",))  # a qualified GN that finds nothing
+    why = "a qualified GN that finds nothing"
     with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
     with pytest.raises(subprocess.CalledProcessError) as e:
@@ -851,7 +913,7 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code P on a GNP"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DP C-EP C-SKL"), "the command code P on more than one SSA"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-CE2"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
          "the command code C other than"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),

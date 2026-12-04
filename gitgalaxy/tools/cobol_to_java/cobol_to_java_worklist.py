@@ -74,6 +74,9 @@ CATEGORIES = (
              ("the queue name is data-driven", "is an installation symbol"),
              "Resolve the name (the MOVEs into the operand, or the installation's symbol table) and pass it: "
              "the port takes any queue name."),
+    Category("job-symbol", "Job steps whose program is an unresolved JCL symbol", "fact-gap",
+             ("the program to run is unresolved",),
+             "Write the program's name in the step's PGM= (a SET is not applied to PGM here) and re-run."),
     Category("batch-utility", "Utility job steps to port", "port",
              ("a utility step to port",),
              "Replace the utility with its Spring Batch equivalent (SORT -> a sorting step, IDCAMS REPRO -> a copy, "

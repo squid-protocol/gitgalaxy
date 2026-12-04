@@ -34,6 +34,7 @@ from scan_server import scan_to_db  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir  # noqa: E402
 from gitgalaxy.tools.cobol_to_java import cobol_to_java_batch_forge as forge_mod  # noqa: E402
+from gitgalaxy.tools.cobol_to_java.cobol_to_java_worklist import classify  # noqa: E402
 
 DOC = json.loads((HERE.parent / "equivalence/jcl/proc/scenarios.json").read_text(encoding="utf-8"))
 # (job, calling step) -> the procedure the forged job refuses to run
@@ -288,6 +289,12 @@ PLAIN = {
     "D4": (["PGM=IEBGENER", "//SYSUT1   DD DSN=&HLQ..A,DISP=SHR", "//SYSUT2   DD DSN=A.COPY,DISP=OLD",
             "//SYSIN    DD DUMMY"], "&HLQ unsubstituted in DD SYSUT1"),
     "D5": (["PGM=APP", "//T        DD DSN=&WORK,DISP=(NEW,PASS)"], "&WORK unsubstituted in DD T"),
+    "G1": (["PGM=&X"], "&X unsubstituted in its PGM"),  # no value anywhere
+    "G2": (["PGM=&X."], "&X unsubstituted in its PGM"),
+    "G3": (["PGM=&PRE.PGM"], "&PRE unsubstituted in its PGM"),
+    "G4": (["PGM=APP&SFX"], "&SFX unsubstituted in its PGM"),
+    "G5": (["PGM=&QUAL"], "&QUAL unsubstituted in its PGM"),  # SET is not applied to PGM
+    "G6": (["PGM=&X,PARM=&RUN", "//IN       DD DSN=&HLQ..IN,DISP=SHR"], "&X unsubstituted in its PGM"),
     "R1": (["PGM=APP,PARM='A&&B'", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
     "R2": (["PGM=APP,PARM=PLAIN", "//IN       DD DSN=&QUAL..IN,DISP=SHR"], None),  # resolved by the SET
     "R3": (["PGM=IDCAMS", "//SYSIN    DD DSN=&LIB(DECK),DISP=SHR"], None),  # the caller supplied the member
@@ -318,6 +325,8 @@ def test_a_plain_step_holding_a_symbol_is_refused_by_name(tmp_path):
             assert st.symbol_refused == f"leaves the symbol {why}", name
             assert st.symbol_refused in forge._step_todo(st) and "not run" in forge._step_todo(st), name
             assert forge._run_tasklet(job, st, "DDS").startswith("steps.utility("), name
+            category = "job-symbol" if why.endswith("its PGM") else "batch-utility"
+            assert classify(forge._step_todo(st)).id == category, name
 
 
 CALL = {"step": "R1", "proc": "PP"}

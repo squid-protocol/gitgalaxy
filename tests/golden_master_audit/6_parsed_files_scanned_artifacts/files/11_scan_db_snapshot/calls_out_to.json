@@ -113591,6 +113591,7 @@
           "finishHaltedTask",
           "erroredTask",
           "enqueueFlush",
+          "throw",
           "then"
         ],
         "abortStream@1233": [
@@ -113798,6 +113799,7 @@
           "removeEventListener",
           "erroredTask",
           "enqueueFlush",
+          "throw",
           "then"
         ],
         "error@3252": [
@@ -114046,14 +114048,16 @@
           "enqueueFlush",
           "push",
           "read",
-          "then"
+          "then",
+          "catch"
         ],
         "progress@3284": [
           "removeEventListener",
           "pingTask",
           "push",
           "read",
-          "then"
+          "then",
+          "catch"
         ],
         "renderAsyncFragment@1990": [],
         "renderClientElement@2037": [
@@ -114198,6 +114202,7 @@
           "serializeServerReference",
           "isOpaqueTemporaryReference",
           "test",
+          "for",
           "emitSymbolChunk",
           "serializeBigInt"
         ],
@@ -114267,6 +114272,7 @@
           "getReader",
           "read",
           "then",
+          "catch",
           "addEventListener",
           "toString"
         ],
@@ -114293,6 +114299,7 @@
           "getReader",
           "read",
           "then",
+          "catch",
           "toString"
         ],
         "serializeDebugClientReference@2950": [
@@ -115673,6 +115680,7 @@
           "revokeObjectURL",
           "assignExtrasToUserData",
           "getImageURIMimeType",
+          "catch",
           "error"
         ],
         "loadMaterial@3542": [
@@ -115781,7 +115789,8 @@
           "loadImageSource",
           "then",
           "startsWith",
-          "set"
+          "set",
+          "catch"
         ],
         "onLoad@3333": [
           "Texture",
@@ -115799,7 +115808,8 @@
           "assignExtrasToUserData",
           "afterRoot",
           "updateMatrixWorld",
-          "onLoad"
+          "onLoad",
+          "catch"
         ],
         "parse@429": [
           "parse",
@@ -136526,7 +136536,8 @@
           "shift",
           "can",
           "die",
-          "isa"
+          "isa",
+          "import"
         ],
         "quote@127": [
           "shift",
@@ -138584,6 +138595,7 @@
         ],
         "AWAIT_WAIT@45": [
           "shift",
+          "catch",
           "wait",
           "AWAIT_GET"
         ],
@@ -138615,6 +138627,7 @@
           "clone",
           "resolve",
           "then",
+          "catch",
           "delete"
         ],
         "_settle@216": [
@@ -138716,6 +138729,7 @@
           "is_running",
           "_finally",
           "stop",
+          "catch",
           "start"
         ]
       },
@@ -142221,7 +142235,8 @@
           "newInstance",
           "all",
           "is_array",
-          "func_get_args"
+          "func_get_args",
+          "except"
         ],
         "filter@424": [
           "newInstance",
@@ -143714,6 +143729,7 @@
           "getCreatedAtColumn",
           "getUpdatedAtColumn",
           "uniqueIds",
+          "except",
           "getAttributes",
           "array_unique",
           "array_merge",
@@ -209957,6 +209973,7 @@
           "getConstValueF32",
           "getConstValueF64",
           "makeAbort",
+          "if",
           "unary",
           "binary",
           "f32",
@@ -213266,6 +213283,7 @@
           "i64",
           "i32",
           "local_get",
+          "if",
           "local_tee",
           "global_get",
           "addFunction",
@@ -213279,10 +213297,12 @@
           "Array",
           "Map_keys",
           "get",
+          "return",
           "block",
           "call",
           "local_get",
           "ensureVisitMembersOf",
+          "switch",
           "load",
           "binary",
           "i64",
@@ -213472,7 +213492,9 @@
           "ensureArgumentsLength",
           "local_get",
           "unshift",
+          "if",
           "global_get",
+          "return",
           "typesToRefs",
           "getNonParameterLocalTypes",
           "flatten",
@@ -213577,6 +213599,7 @@
           "makeIsTrueish",
           "evaluateCondition",
           "inherit",
+          "if",
           "i32",
           "mergeBranch",
           "noteThen",
@@ -214019,6 +214042,7 @@
           "push",
           "forkElse",
           "inheritAlternatives",
+          "if",
           "flatten",
           "isAny",
           "inherit",
@@ -214211,7 +214235,8 @@
           "unreachable",
           "assert",
           "block",
-          "br"
+          "br",
+          "return"
         ],
         "compileStatement@2235": [
           "compileBlockStatement",
@@ -214349,7 +214374,8 @@
           "toString",
           "unreachable",
           "convertExpression",
-          "inheritAlternatives"
+          "inheritAlternatives",
+          "if"
         ],
         "compileThrowStatement@2989": [
           "set",
@@ -214571,6 +214597,7 @@
           "mergeBranch",
           "br",
           "resetIfNeedsRecompile",
+          "if",
           "loop",
           "is",
           "unreachable"
@@ -214596,6 +214623,7 @@
           "mergeSideEffects",
           "inheritAlternatives",
           "loop",
+          "if",
           "flatten",
           "unreachable",
           "block"
@@ -214643,8 +214671,10 @@
           "i32",
           "i64_low",
           "global_get",
+          "if",
           "binary",
           "local_get",
+          "return",
           "ensureStaticString",
           "push",
           "unreachable",
@@ -214705,6 +214735,7 @@
           "set",
           "ensureArgumentsLength",
           "block",
+          "switch",
           "binary",
           "global_get",
           "i32",
@@ -214742,6 +214773,7 @@
           "Set_values",
           "add",
           "br",
+          "return",
           "block",
           "removeFunction",
           "addFunction"
@@ -214759,6 +214791,7 @@
           "add",
           "Set_values",
           "br",
+          "return",
           "block",
           "removeFunction",
           "addFunction"
@@ -214786,6 +214819,7 @@
           "global_set",
           "ensureArgumentsLength",
           "call",
+          "return",
           "getBoundClassOrInterface",
           "addCase",
           "Set_values",
@@ -214971,6 +215005,7 @@
         "makeConditionalAllocation@10381": [
           "toRef",
           "assert",
+          "if",
           "unary",
           "local_get",
           "local_set",
@@ -215040,6 +215075,7 @@
           "i32",
           "extends",
           "getTempLocal",
+          "if",
           "unary",
           "local_tee",
           "call",
@@ -215057,6 +215093,7 @@
           "hasSubtypeAssignableTo",
           "pedantic",
           "getTempLocal",
+          "if",
           "unary",
           "local_tee",
           "call",
@@ -215192,6 +215229,7 @@
           "makeStaticAbort",
           "ensureStaticString",
           "isNonnull",
+          "if",
           "call",
           "prepareInstanceOf",
           "local_tee",
@@ -215210,6 +215248,7 @@
           "toRef",
           "hasFeature",
           "ref_as_nonnull",
+          "if",
           "ref_is_null",
           "local_tee"
         ],
@@ -215258,6 +215297,7 @@
           "is",
           "errorRelated",
           "getTempLocal",
+          "if",
           "local_tee",
           "local_get",
           "toRef",
@@ -216099,7 +216139,9 @@
         "catch@44": [
           "UnknownError"
         ],
-        "tokenize@18": [],
+        "tokenize@18": [
+          "try"
+        ],
         "try@20": [
           "getTokenizer",
           "flatMap",
@@ -216241,6 +216283,7 @@
           "join"
         ],
         "containsCJK@30": [
+          "class",
           "values",
           "test"
         ],
@@ -217177,6 +217220,7 @@
         ],
         "sendMayFail@207": [
           "send",
+          "catch",
           "log"
         ]
       },
@@ -217291,6 +217335,7 @@
           "log",
           "stringify",
           "addStackToTracingNoReply",
+          "catch",
           "run",
           "onmessage",
           "Promise",
@@ -217339,6 +217384,7 @@
         ],
         "_sendMayFail@148": [
           "send",
+          "catch",
           "log"
         ],
         "attachToTarget@229": [
@@ -217422,6 +217468,7 @@
           "_disposeRecursively",
           "assert",
           "abort",
+          "catch",
           "_onDispose",
           "removeEventListeners",
           "delete",
@@ -217701,6 +217748,7 @@
         "_raceWithCSPError@1063": [
           "func",
           "then",
+          "catch",
           "Promise",
           "push",
           "addEventListener",
@@ -217781,6 +217829,8 @@
           "waitForEvent",
           "log",
           "raceMultiple",
+          "catch",
+          "finally",
           "dispose",
           "release"
         ],
@@ -218037,6 +218087,7 @@
           "on",
           "race",
           "navigateFrame",
+          "finally",
           "off",
           "filter",
           "waitForEvent",
@@ -218228,6 +218279,7 @@
         "raceNavigationAction@605": [
           "raceMultiple",
           "action",
+          "catch",
           "get",
           "log",
           "race"
@@ -218251,6 +218303,7 @@
           "run",
           "gotoImpl",
           "set",
+          "finally",
           "delete"
         ],
         "release@1803": [
@@ -218282,6 +218335,7 @@
           "_inflightRequestStarted",
           "_setPendingDocument",
           "abort",
+          "catch",
           "addNetworkRequest",
           "emitOnContext",
           "Route",
@@ -218332,6 +218386,7 @@
           "write",
           "close",
           "all",
+          "finally",
           "delete"
         ],
         "setInputFiles@1386": [
@@ -218388,6 +218443,7 @@
           "next",
           "evaluate",
           "abort",
+          "catch",
           "dispose"
         ],
         "waitForFunctionValueInUtility@1585": [
@@ -247299,7 +247355,9 @@
         "filter@2493": [
           "filter"
         ],
-        "finally@77": [],
+        "finally@77": [
+          "finally"
+        ],
         "finish@654": [
           "cancel"
         ],
@@ -247313,6 +247371,7 @@
           "then",
           "shouldStop",
           "finish",
+          "catch",
           "reject"
         ],
         "flush@1157": [
@@ -247505,7 +247564,9 @@
         "queue@302": [
           "get",
           "resolve",
+          "catch",
           "then",
+          "finally",
           "delete",
           "set"
         ],
@@ -247543,7 +247604,8 @@
           "map",
           "then",
           "race",
-          "cancel"
+          "cancel",
+          "finally"
         ],
         "raceCancellation@87": [],
         "raceCancellation@93": [],
@@ -247552,7 +247614,8 @@
           "onCancellationRequested",
           "dispose",
           "resolve",
-          "then"
+          "then",
+          "finally"
         ],
         "raceCancellationError@109": [
           "Promise",
@@ -247560,13 +247623,15 @@
           "dispose",
           "reject",
           "CancellationError",
-          "then"
+          "then",
+          "finally"
         ],
         "raceTimeout@150": [
           "setTimeout",
           "promiseResolve",
           "onTimeout",
           "race",
+          "finally",
           "clearTimeout"
         ],
         "read@2556": [
@@ -250577,6 +250642,7 @@
           "then",
           "sendResponse",
           "split",
+          "finally",
           "dispose",
           "delete",
           "toDisposable",
@@ -250669,7 +250735,8 @@
           "onCancellationRequested",
           "createSingleCallFunction",
           "dispose",
-          "add"
+          "add",
+          "finally"
         ],
         "requestTypeToStr@47": [],
         "responseTypeToStr@74": [],
@@ -278048,7 +278115,8 @@
           "keys",
           "deinit",
           "values",
-          "destroy"
+          "destroy",
+          "await"
         ],
         "collectCMacros@1757": [
           "ArrayList",
@@ -278151,6 +278219,7 @@
           "lock",
           "unlock",
           "getOrPut",
+          "await",
           "reset",
           "swapRemoveAt",
           "dupe",
@@ -278212,6 +278281,7 @@
           "cancel",
           "keys",
           "values",
+          "await",
           "destroy"
         ],
         "get@613": [
@@ -278274,7 +278344,8 @@
         "getHandle@728": [
           "lockUncancelable",
           "unlock",
-          "get"
+          "get",
+          "await"
         ],
         "getOrLoadBuildFile@810": [
           "assert",
@@ -278424,6 +278495,7 @@
           "join",
           "fromPath",
           "async",
+          "await",
           "load"
         ],
         "loadTrigramStore@1066": [
@@ -278448,6 +278520,7 @@
           "init",
           "getOrNull",
           "async",
+          "await",
           "load",
           "toOwnedSlice"
         ],
@@ -278456,7 +278529,8 @@
           "unlock",
           "order",
           "count",
-          "values"
+          "values",
+          "await"
         ],
         "notifyBuildEnd@1158": [
           "fetchSub",
@@ -278563,6 +278637,7 @@
           "end",
           "getIndex",
           "values",
+          "await",
           "swapRemoveAt",
           "deinit",
           "destroy",
@@ -278891,6 +278966,7 @@
           "parseFromSliceLeaky",
           "allocator",
           "isBlockingMessage",
+          "await",
           "processMessageReportError",
           "async"
         ],

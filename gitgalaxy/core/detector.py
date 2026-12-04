@@ -4033,6 +4033,80 @@ def _ts_js_def_shape(code: str, match: "re.Match[str]", bodyless: bool) -> str:
     return "binding" if _TS_JS_BINDING_KEYWORD.search(segment) else "member"
 
 
+# #3641: a class method named like a statement keyword (`if(a) {}`, `switch(a) {}`).
+# The javascript/typescript func_start rules exclude these names because a
+# statement has the same text; only the enclosing brace tells them apart, and no
+# statement sits directly in a class body. Anything unclear is not a method.
+_TS_JS_KEYWORD_METHOD = re.compile(
+    r"(?:^|(?<=[{};]))[ \t]*"
+    r"(?:(?:static|async|get|set|public|private|protected|override)[ \t]+){0,5}(?:\*[ \t]*)?"
+    r"(if|for|while|switch|catch|return|throw|new|typeof|function|with|await|yield|void|class|interface|enum|type)"
+    r"(?=[ \t]*[(<])",
+    re.MULTILINE,
+)
+_TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-Za-z_$])")
+_TS_JS_HEADER_BOUND = 500  # characters read back for a class header
+_TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
+_TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
+_TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::[^{};=]{0,200})?\{")
+_JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
+
+
+def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
+    """The parameter text when `safe[pos:]` is `<generics>(params) [: type] {`, else None."""
+    if typed and (generics := _TS_JS_GENERICS.match(safe, pos)):
+        pos = generics.end()
+    while pos < len(safe) and safe[pos] in " \t":
+        pos += 1
+    if not safe.startswith("(", pos):
+        return None
+    depth = 0
+    for i in range(pos, min(len(safe), pos + _TS_JS_PARAMS_BOUND)):
+        if safe[i] == "(":
+            depth += 1
+        elif safe[i] == ")":
+            depth -= 1
+            if not depth:
+                body = _TS_JS_RETURN_TYPE if typed else _JS_METHOD_BODY
+                return safe[pos + 1 : i] if body.match(safe, i + 1) else None
+    return None
+
+
+def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
+    """(match, parameter text) for each keyword-named method directly in a class body.
+
+    `safe` is the brace-safe stream. One pass over its braces, shared by all
+    candidates, so the cost stays linear.
+    """
+    if not _TS_JS_CLASS_WORD.search(safe):
+        return []
+    found: list[tuple[re.Match[str], str]] = []
+    braces = re.finditer(r"[{};]", safe)
+    brace = next(braces, None)
+    open_is_class: list[bool] = []
+    statement_start = 0
+    for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
+        while brace is not None and brace.start() < match.start(1):
+            if brace.group() == "{":
+                header_start = max(statement_start, brace.start() - _TS_JS_HEADER_BOUND)
+                open_is_class.append(_TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None)
+            elif brace.group() == "}" and open_is_class:
+                open_is_class.pop()
+            statement_start = brace.end()
+            brace = next(braces, None)
+        if open_is_class and open_is_class[-1]:
+            params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
+            if params is not None:
+                found.append((match, params))
+    return found
+
+
+def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
+    """func_start's matches plus the keyword methods it did not already name, in file order."""
+    named = {m.end(m.lastindex or 0) for m in matches}
+    return sorted(matches + [m for m, _ in extra if m.end(1) not in named], key=lambda m: m.start())
+
+
 # #3836: a java method ending in `;` with no body is an interface or `abstract`
 # declaration -- a `signature`, never a call target -- unless it is `native`.
 _JAVA_NATIVE_MODIFIER = re.compile(r"\bnative\b")
@@ -7056,6 +7130,12 @@ class StructuralExtractor:
                             )
                         if hyphen_words and matches:
                             matches = [m for m in matches if not _glued_to_hyphen_word(seg_code, m.start(), m.end())]
+                        # #3641: the same keyword-named methods the slicer adds, so
+                        # the count and the function list agree (#2753).
+                        class_methods = rule_name == "func_start" and seg_lang in ("javascript", "typescript")
+                        if class_methods and _TS_JS_CLASS_WORD.search(seg_code):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
                         hit_indices = [m.start() for m in matches]
 
                         # ---> Offset to LOC Conversion (#PERF: bind the
@@ -9181,6 +9261,14 @@ class StructuralExtractor:
         except Exception:
             return [], 0.0
 
+        # #3641: keyword-named class methods, with their own parameter lists (the
+        # `args` rule excludes these names, so it cannot count them).
+        keyword_params: dict[int, str] = {}  # by where the name ends
+        if lang_id in ("javascript", "typescript"):
+            keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
+            matches = _ts_js_merge_matches(matches, keyword_methods)
+            keyword_params = {m.end(1): params for m, params in keyword_methods}
+
         # #2492: html's `func_start` carries a negative lookahead that rejects a
         # `<script>` whose `type` is a non-executable value (a `text/template`
         # slide sample, `x-shader/*` GLSL, ...). That lookahead fires for the raw
@@ -10499,6 +10587,10 @@ class StructuralExtractor:
                 )
 
             test_named = lang_id in ("c", "cpp") and _named_by_test_macro(match.group(0), name)
+
+            name_end = match.end(match.lastindex or 0) if keyword_params else -1
+            if name_end in keyword_params:
+                args_count_override = self._count_top_level_args(keyword_params[name_end], treat_as_body=True)
 
             block_nl = block.count("\n")  # #3174: scan the (often large) body once, not twice
             sat, mag = self._calculate_block_metrics(

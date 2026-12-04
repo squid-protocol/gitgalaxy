@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `a1b698a8eaa08859eb4efc123fac900a476079b9` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `565600ef9b310850d8290f72f95a33dc6ced81a9` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `c6f306720174`).
+The translation survey matches the translator in the tree (translator fingerprint `340d510f8a9f`).
 
 ## How to read this report
 
@@ -42,13 +42,13 @@ The translation survey matches the translator in the tree (translator fingerprin
 |---|---|---|
 | L0 | 1 | 0 |
 | L1 | 0 | 0 |
-| L2 | 4 | 0 |
-| L3 | 3 | 0 |
-| L4 | 21 | 0 |
+| L2 | 4 | 1 |
+| L3 | 1 | 0 |
+| L4 | 23 | 22 |
 | L5 | 0 | 0 |
 
-- stale (`*`, last measured): 0 of 29 programs; the rest are current
-- L2+: 28 (0 awaiting re-check); L3+: 24 (0 awaiting re-check); L4+: 21 (0 awaiting re-check)
+- stale (`*`, last measured): 23 of 29 programs; the rest are current
+- L2+: 28 (23 awaiting re-check); L3+: 24 (22 awaiting re-check); L4+: 23 (22 awaiting re-check)
 
 - programs: 29 (with an EXEC CICS command: 29; source not read: 0)
 - translated whole: 28; refused whole: 1; holes left: 0
@@ -88,31 +88,31 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 | program | level | translated / statements | holes | case | det port | scenarios | record | paragraphs | branches (raw) | branches (net of infeasible) | det-port mutation (raw) | det-port mutation | CICS commands oracle-backed |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl | L4 | 42/42 | 0 | health-hcapdb01 | equal | 5 | none | 4/4 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl | L4 | 39/39 | 0 | health-hcapdb02 | equal | 6 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl | L4 | 52/52 | 0 | health-hcavdb01 | equal | 6 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl | L4* | 42/42 | 0 | health-hcapdb01 | equal | 5 | none | 4/4 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl | L4* | 39/39 | 0 | health-hcapdb02 | equal | 6 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl | L4* | 40/40 | 0 | health-hcatdb01 | equal | 5 | none | 3/3 (100.0%) | 5/6 (83.3%) | 5/5 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl | L4* | 52/52 | 0 | health-hcavdb01 | equal | 6 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZMENU.cbl | L4 | 29/29 | 0 | health-hcazmenu | equal | 16 | none | 5/5 (100.0%) | 11/11 (100.0%) | 11/11 (100.0%) | — | not measured (no det_mutation/ entry) | 6/6 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl | L4 | 41/41 | 0 | health-hcipdb01 | equal | 6 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl | L4 | 45/45 | 0 | health-hcitdb01 | equal | 6 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl | L4 | 57/57 | 0 | health-hcivdb01 | equal | 10 | none | 5/5 (100.0%) | 14/14 (100.0%) | 14/14 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl | L4 | 42/42 | 0 | health-hcm1bi01 | equal | 9 | none | 4/4 (100.0%) | 11/11 (100.0%) | 11/11 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl | L4 | 37/37 | 0 | health-hcmaba01 | equal | 4 | none | 5/5 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl | L4 | 44/44 | 0 | health-hcmadb01 | equal | 5 | none | 4/4 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl | L4 | 88/88 | 0 | health-hcmadb02 | equal | 10 | none | 7/7 (100.0%) | 11/11 (100.0%) | 11/11 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl | L4 | 68/68 | 0 | health-hcmapl01 | equal | 8 | none | 10/10 (100.0%) | 9/10 (90.0%) | 9/9 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl | L4 | 37/37 | 0 | health-hcp1ba01 | equal | 6 | none | 4/4 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl | L4 | 33/33 | 0 | health-hcp1bi01 | equal | 4 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl | L4 | 92/92 | 0 | health-hcp1pl01 | equal | 13 | none | 11/11 (100.0%) | 18/18 (100.0%) | 18/18 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl | L4 | 34/34 | 0 | health-hct1ba01 | equal | 5 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl | L4 | 33/33 | 0 | health-hct1bi01 | equal | 4 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl | L4 | 78/78 | 0 | health-hct1pl01 | equal | 12 | none | 12/12 (100.0%) | 18/18 (100.0%) | 18/18 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl | L4 | 34/34 | 0 | health-hcv1ba01 | equal | 4 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl | L4 | 33/33 | 0 | health-hcv1bi01 | equal | 5 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl | L4 | 82/82 | 0 | health-hcv1pl01 | equal | 15 | none | 12/12 (100.0%) | 20/20 (100.0%) | 20/20 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl | L3 | 40/40 | 0 | health-hcatdb01 | equal | 5 | none | 3/3 (100.0%) | 5/6 (83.3%) | 5/6 (83.3%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl | L4* | 69/69 | 0 | health-hcimdb01 | equal | 7 | none | 6/6 (100.0%) | 12/14 (85.7%) | 12/12 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl | L4* | 41/41 | 0 | health-hcipdb01 | equal | 6 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl | L4* | 45/45 | 0 | health-hcitdb01 | equal | 6 | none | 4/4 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl | L4* | 57/57 | 0 | health-hcivdb01 | equal | 10 | none | 5/5 (100.0%) | 14/14 (100.0%) | 14/14 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl | L4* | 42/42 | 0 | health-hcm1bi01 | equal | 9 | none | 4/4 (100.0%) | 11/11 (100.0%) | 11/11 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl | L4* | 37/37 | 0 | health-hcmaba01 | equal | 4 | none | 5/5 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl | L4* | 44/44 | 0 | health-hcmadb01 | equal | 5 | none | 4/4 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl | L4* | 88/88 | 0 | health-hcmadb02 | equal | 10 | none | 7/7 (100.0%) | 11/11 (100.0%) | 11/11 (100.0%) | — | not measured (no det_mutation/ entry) | 2/2 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl | L4* | 68/68 | 0 | health-hcmapl01 | equal | 8 | none | 10/10 (100.0%) | 9/10 (90.0%) | 9/9 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl | L4* | 37/37 | 0 | health-hcp1ba01 | equal | 6 | none | 4/4 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl | L4* | 33/33 | 0 | health-hcp1bi01 | equal | 4 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl | L4* | 92/92 | 0 | health-hcp1pl01 | equal | 13 | none | 11/11 (100.0%) | 18/18 (100.0%) | 18/18 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl | L4* | 34/34 | 0 | health-hct1ba01 | equal | 5 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl | L4* | 33/33 | 0 | health-hct1bi01 | equal | 4 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl | L4* | 78/78 | 0 | health-hct1pl01 | equal | 12 | none | 12/12 (100.0%) | 18/18 (100.0%) | 18/18 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl | L4* | 34/34 | 0 | health-hcv1ba01 | equal | 4 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl | L4* | 33/33 | 0 | health-hcv1bi01 | equal | 5 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl | L4* | 82/82 | 0 | health-hcv1pl01 | equal | 15 | none | 12/12 (100.0%) | 20/20 (100.0%) | 20/20 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl | L3 | 23/23 | 0 | health-hcazerrs | equal | 7 | none | 1/1 (100.0%) | 2/4 (50.0%) | 2/4 (50.0%) | — | not measured (no det_mutation/ entry) | 5/6 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl | L3 | 69/69 | 0 | health-hcimdb01 | equal | 6 | none | 6/6 (100.0%) | 12/14 (85.7%) | 12/13 (92.3%) | — | not measured (no det_mutation/ entry) | 2/2 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl | L2 | 75/75 | 0 | health-hcm1pl01 | equal | 10 | none | 10/11 (90.9%) | 3/12 (25.0%) | 3/12 (25.0%) | — | not measured (no det_mutation/ entry) | 7/7 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl | L2* | 75/75 | 0 | health-hcm1pl01 | equal | 10 | none | 10/11 (90.9%) | 3/12 (25.0%) | 3/12 (25.0%) | — | not measured (no det_mutation/ entry) | 7/7 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl | L2 | 120/120 | 0 | health-hcmrestw | equal | 5 | none | 8/12 (66.7%) | 10/26 (38.5%) | 10/26 (38.5%) | — | not measured (no det_mutation/ entry) | 5/7 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl | L2 | 110/110 | 0 | health-hcprestw | equal | 5 | none | 8/12 (66.7%) | 10/24 (41.7%) | 10/24 (41.7%) | — | not measured (no det_mutation/ entry) | 5/7 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl | L2 | 93/93 | 0 | health-hctrestw | equal | 5 | none | 8/12 (66.7%) | 10/24 (41.7%) | 10/24 (41.7%) | — | not measured (no det_mutation/ entry) | 5/7 |
@@ -120,7 +120,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ## Per program
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcapdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -146,7 +148,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcapdb02 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -172,7 +176,38 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `1a2f8cb23dae` (harness); not yet re-checked
+
+- **Executed equivalent** on the 5 scenarios of health-hcatdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
+- **Translation:** 40/40 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP') via the compile PARM [no effect; found at HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31]
+- **Executed equivalence** (health-hcatdb01, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (5 scenarios in case.json)
+- **Executed equivalence** (health-hct1ba01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (5 scenarios in case.json)
+- **Executed equivalence** (health-hct1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (12 scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 3/3 (100.0%), branch outcomes 5/6 (83.3%) raw, 5/5 (100.0%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
+- **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
+
+  | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
+  |---|---|---|---|
+  | ABEND | full | gt-start-retrieve (yes / yes), hc-abend-link (yes / yes) | yes |
+  | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
+
+- **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
+  - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
+  - stated infeasible branch outcome (reviewed claim, family G): MAINLINE:130:true (IF) -- `IF EIBCALEN IS LESS THAN WS-REQUIRED-CA-LEN` (line 130; WS-REQUIRED-CA-LEN is 18: VALUE +0 plus WS-CA-HEADER-LEN +18, line 126) is true only for EIBCALEN under 18, and 0 never gets there (line 114 ABENDs HCCA), so it takes a COMMAREA of 1 to 17 bytes. Line 108 has already run `MOVE CA-PATIENT-ID TO DB2-PATIENT-ID`, and CA-PATIENT-ID is bytes 9-18 of DFHCOMMAREA, so every such task references storage past EIBCALEN, which IBM leaves undefined (X23, RT-CICS trace: a program 'might attempt to read data outside the area that has been passed') and the oracle refuses by name: the short-commarea scenario (EIBCALEN 17) is judged up to that MOVE and never reaches this test. The estate's only caller, HCT1BA01 (line 131), LINKs with LENGTH(32500), so EIBCALEN is 32500 from it. Not claimed: what z/OS does if the over-read succeeds (it would return '98'). Precedent: genapp-lgacus01 112:true.
+- **Det-port mutation:** not measured (no det_mutation/ entry)
+- **Residual risk:** 1 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
+
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAVDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcavdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -224,7 +259,40 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X31, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `61215c126126` (harness); not yet re-checked
+
+- **Executed equivalent** on the 7 scenarios of health-hcimdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
+- **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
+- **Translation:** 69/69 statements, 0 holes; whole: yes
+- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
+  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP') via the compile PARM [no effect; found at HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31]
+- **Executed equivalence** (health-hcimdb01, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (7 scenarios in case.json)
+- **Executed equivalence** (health-hcm1bi01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (9 scenarios in case.json)
+- **Executed equivalence** (health-hcm1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (10 scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 6/6 (100.0%), branch outcomes 12/14 (85.7%) raw, 12/12 (100.0%) net of 1 stated infeasible and 1 undefined by IBM; unrun paragraphs by name: not recorded
+  - undefined by IBM (owner ruling 2026-10-29; not proven, not infeasible): GET-MEDICATION-INFO:221:WHEN@222
+- **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
+
+  | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
+  |---|---|---|---|
+  | ABEND | full | gt-start-retrieve (yes / yes), hc-abend-link (yes / yes) | yes |
+  | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
+
+- **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
+  - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
+  - stated infeasible branch outcome (reviewed claim, family C): GET-MEDICATION-INFO:226:false (IF) -- IF ws-counter > 0 in GET-MEDICATION-INFO (HCIMDB01.cbl:226): the loop PERFORM runs only while SQLCODE is 0 after OPEN-CURSOR, and the only arm of OPEN-CURSOR's EVALUATE that leaves SQLCODE 0 is WHEN 0, which PERFORMs LOAD-COMMAREA (ADD 1 to ws-counter, VALUE +0), so ws-counter is at least 1 whenever the loop FETCH returns 100. branch_solver reports a witness (EIBCALEN=18) because it does not follow the PERFORM UNTIL's ws-counter across iterations (ladder-slice: a plain PERFORM UNTIL counter's bounds are not modelled); the claim rests on the program text above, not on the solver.
+  - undefined by IBM outcome (owner ruling 2026-10-29; not proven, not infeasible): GET-MEDICATION-INFO:221:WHEN@222 (EVALUATE) -- WHEN 0 (HCIMDB01.cbl:222) of GET-MEDICATION-INFO's EVALUATE SQLCODE is the loop's successful FETCH, the task's second or later one. The loop (lines 163-165) runs only while SQLCODE is 0, which after OPEN-CURSOR means its WHEN 0 PERFORMed LOAD-COMMAREA: ws-counter is 1 and line 259 has set CA-NUM-MEDICATIONS, the ODO object of CA-MEDICATIONS (HCCMARE2.cpy:30-32), to 1. Taking the arm PERFORMs LOAD-COMMAREA again, which adds 1 to ws-counter and stores into CA-MEDICATIONS (2), past the current ODO count, before it updates that count: every task that takes the arm does this. Compiled without SSRANGE, IBM leaves the result undefined; libcob refuses (register X8, bounds_refused two-medications). Owner ruling 2026-10-29: undefined by IBM, not infeasible.
+- **Det-port mutation:** not measured (no det_mutation/ entry)
+- **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
+
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcipdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -258,7 +326,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCITDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcitdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -286,7 +356,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIVDB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of health-hcivdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -312,7 +384,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 9 scenarios of health-hcm1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -337,7 +411,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMABA01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcmaba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -362,7 +438,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcmadb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -388,7 +466,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of health-hcmadb02 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -414,7 +494,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 8 scenarios of health-hcmapl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -443,7 +525,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** 1 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X31, X42; commands without oracle backing: SYNCPOINT ROLLBACK; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 6 scenarios of health-hcp1ba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -468,7 +552,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcp1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -501,7 +587,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 13 scenarios of health-hcp1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -529,7 +617,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X31, X42; commands without oracle backing: SYNCPOINT ROLLBACK; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hct1ba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -554,7 +644,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hct1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -581,7 +673,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 12 scenarios of health-hct1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -609,7 +703,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X31, X42; commands without oracle backing: SYNCPOINT ROLLBACK; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 4 scenarios of health-hcv1ba01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -634,7 +730,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 5 scenarios of health-hcv1bi01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -659,7 +757,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl -- L4
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl -- L4*
+
+- **Stale level:** L4 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 15 scenarios of health-hcv1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))
@@ -687,32 +787,6 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** ASSUMED / DIFFERS entries named: X27, X31, X42; commands without oracle backing: SYNCPOINT ROLLBACK; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCATDB01.cbl -- L3
-
-- **Executed equivalent** on the 5 scenarios of health-hcatdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
-- **Next level needs:** branch coverage >= 100.0 net (now 83.3 raw, 83.3 net of the reviewed infeasible outcomes)
-- **Translation:** 40/40 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP') via the compile PARM [no effect; found at HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31]
-- **Executed equivalence** (health-hcatdb01, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (5 scenarios in case.json)
-- **Executed equivalence** (health-hct1ba01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (5 scenarios in case.json)
-- **Executed equivalence** (health-hct1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (12 scenarios in case.json)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 3/3 (100.0%), branch outcomes 5/6 (83.3%) raw, 5/6 (83.3%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
-- **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
-
-  | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
-  |---|---|---|---|
-  | ABEND | full | gt-start-retrieve (yes / yes), hc-abend-link (yes / yes) | yes |
-  | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
-
-- **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
-  - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
-- **Det-port mutation:** not measured (no det_mutation/ entry)
-- **Residual risk:** 1 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
-
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl -- L3
 
 - **Executed equivalent** on the 7 scenarios of health-hcazerrs against GnuCOBOL + the gitgalaxy CICS stub (det port: CI det-sweep ratchet on main), given the assumptions below
@@ -731,7 +805,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcazerrs, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record: none (7 scenarios in case.json)
 - **Executed equivalence** (health-hcimdb01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (6 scenarios in case.json)
+  - evidence record: none (7 scenarios in case.json)
 - **Executed equivalence** (health-hcipdb01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (6 scenarios in case.json)
 - **Executed equivalence** (health-hcitdb01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -786,34 +860,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X15, X19, X27, X42; commands without oracle backing: WRITEQ TD; assumption reach (where not stated above) and the migration dimensions above: not measured
 
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl -- L3
+### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl -- L2*
 
-- **Executed equivalent** on the 6 scenarios of health-hcimdb01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
-- **Next level needs:** branch coverage >= 100.0 net (now 85.7 raw, 92.3 net of the reviewed infeasible outcomes)
-- **Translation:** 69/69 statements, 0 holes; whole: yes
-- **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
-  - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP') via the compile PARM [no effect; found at HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31]
-- **Executed equivalence** (health-hcimdb01, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (6 scenarios in case.json)
-- **Executed equivalence** (health-hcm1bi01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (9 scenarios in case.json)
-- **Executed equivalence** (health-hcm1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (10 scenarios in case.json)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 6/6 (100.0%), branch outcomes 12/14 (85.7%) raw, 12/13 (92.3%) net of 1 stated infeasible; unrun paragraphs by name: not recorded
-- **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
-
-  | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
-  |---|---|---|---|
-  | ABEND | full | gt-start-retrieve (yes / yes), hc-abend-link (yes / yes) | yes |
-  | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
-
-- **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
-  - z/OS-calibrated: 0 of 2 named assumptions (none measured on z/OS)
-  - stated infeasible branch outcome (reviewed claim, family C): GET-MEDICATION-INFO:226:false (IF) -- IF ws-counter > 0 in GET-MEDICATION-INFO (HCIMDB01.cbl:226): the loop PERFORM runs only while SQLCODE is 0 after OPEN-CURSOR, and the only arm of OPEN-CURSOR's EVALUATE that leaves SQLCODE 0 is WHEN 0, which PERFORMs LOAD-COMMAREA (ADD 1 to ws-counter, VALUE +0), so ws-counter is at least 1 whenever the loop FETCH returns 100. branch_solver reports a witness (EIBCALEN=18) because it does not follow the PERFORM UNTIL's ws-counter across iterations (ladder-slice: a plain PERFORM UNTIL counter's bounds are not modelled); the claim rests on the program text above, not on the solver.
-- **Det-port mutation:** not measured (no det_mutation/ entry)
-- **Residual risk:** 2 branch outcomes unrun; ASSUMED / DIFFERS entries named: X27, X42; assumption reach (where not stated above) and the migration dimensions above: not measured
-
-### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl -- L2
+- **Stale level:** L2 is the last measurement, stale since `a1b698a8eaa0` (harness); not yet re-checked
 
 - **Executed equivalent** on the 10 scenarios of health-hcm1pl01 against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
 - **Next level needs:** paragraph coverage >= 100.0 (now 90.9)
@@ -970,7 +1019,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `a1b698a8eaa08859eb4efc123fac900a476079b9`
+- translator commit (the survey's): `565600ef9b310850d8290f72f95a33dc6ced81a9`
 - corpus pin: `example-health-apis` at `9cfe321e2028f4f91a780bbb7d4cbb8393565f76`
 - crucible pins: cics `v0.19.0`, estate `v0.10.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -980,8 +1029,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha a1b698a8eaa08859eb4efc123fac900a476079b9
-python tests/tools/evidence_report.py example-health-apis --baseline --sha a1b698a8eaa08859eb4efc123fac900a476079b9
+python tests/tools/cics_census.py survey --baseline --sha 565600ef9b310850d8290f72f95a33dc6ced81a9
+python tests/tools/evidence_report.py example-health-apis --baseline --sha 565600ef9b310850d8290f72f95a33dc6ced81a9
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (23) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

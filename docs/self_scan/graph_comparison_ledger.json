@@ -108,6 +108,62 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 3 are the `'Class` attribute of a type (`Vector_Node'Class (...)`, `Action'Class (Prop)`, `Property'Class renames`): `Class` names no function."
     },
+    "ada/call/engine-attributes-argument-cannot-index/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "ada",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 4,
+      "last_seen_examples": [
+        {
+          "file_path": "ada/alire/alire-solutions-diffs.adb",
+          "name": "Best_Version -> Warn",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 286
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-vcss-git.adb",
+          "name": "Worktree -> Unchecked_Spawn_And_Capture",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 811
+          }
+        },
+        {
+          "file_path": "ada/alire/alr-commands-init.adb",
+          "name": "Long_Description -> Append",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 495
+          }
+        },
+        {
+          "file_path": "ada/alire/alr-commands-show.adb",
+          "name": "Long_Description -> Append",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 349
+          }
+        }
+      ],
+      "metric": "engine-attributes-argument-cannot-index",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 4 read: real calls GitGalaxy misses (`TTY.Warn (\"unknown\")`, `Unchecked_Spawn_And_Capture (Command => ..)`, `Empty_Vector.Append (\"..\")` twice). A string literal or a named association opens the list, so it is no index."
+    },
     "ada/call/engine-attributes-class-wide-conversion/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -147,6 +203,132 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "Both read: `T'Class (Object)` converts to the class-wide type of the name written (contract C3); the unit's calls_out lacks that name."
+    },
+    "ada/call/engine-attributes-component-indexed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "ada",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 6,
+      "last_seen_examples": [
+        {
+          "file_path": "ada/alire/alire-solutions.adb",
+          "name": "Missing -> Dependencies",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 259
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-solutions.adb",
+          "name": "Pinning -> Dependencies",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 273
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-solutions.adb",
+          "name": "Setting -> Dependencies",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 315
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-solutions.adb",
+          "name": "Unlinking -> Dependencies",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 328
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-solutions.adb",
+          "name": "Unpinning -> Dependencies",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 342
+          }
+        }
+      ],
+      "metric": "engine-attributes-component-indexed",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 6 read: tree-sitter is wrong. `This.Dependencies (Crate)` in alire-solutions.adb indexes the map component `Dependencies : State_Map` of the Solution record (alire-solutions.ads); Solution has no function of that name."
+    },
+    "ada/call/engine-attributes-declared-function/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "ada",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 21,
+      "last_seen_examples": [
+        {
+          "file_path": "ada/alire/alire-origins.adb",
+          "name": "Is_Available -> Evaluate",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 970
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-releases.adb",
+          "name": "All_Properties -> Materialize",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 51
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-releases.adb",
+          "name": "Whenever -> Evaluate",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1366
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Has_Lockfile -> Exists",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1704
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Has_Lockfile -> Path",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1702
+          }
+        }
+      ],
+      "metric": "engine-attributes-declared-function",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 21 read: real calls GitGalaxy misses in that unit. Each is `This.Name (..)`, `Name (This)`, a prefixed or unshadowed name that the corpus declares `function` (State, New_State, Enumerate, Evaluate, Materialize, Path, Short_Commit and others), so `X (..)` is no indexing."
     },
     "ada/call/engine-attributes-function-of-this-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -211,6 +393,36 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "All 29 read: real calls GitGalaxy misses in that unit (Including, Contains, Depends_On, Missing, To_String, Satisfies, Path_Of and others), each declared `function` in the same file, so `X (..)` is no indexing."
+    },
+    "ada/call/engine-attributes-loop-element-indexed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "ada",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "ada/alire/alire-vcss-git.adb",
+          "name": "Branch -> Line",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 91
+          }
+        }
+      ],
+      "metric": "engine-attributes-loop-element-indexed",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Read: tree-sitter is wrong. In `Branch` (alire-vcss-git.adb) `Line (Line'First)` indexes the string that `for Line of Output` names."
     },
     "ada/call/engine-attributes-statement-call/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -288,8 +500,8 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 44,
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 12,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-conditional_trees.adb",
@@ -301,7 +513,7 @@
         },
         {
           "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Save_Last_Build_Profiles -> Key",
+          "name": "Save_Last_Build_Profiles -> Element",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 1056
@@ -309,7 +521,7 @@
         },
         {
           "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Save_Last_Build_Profiles -> Element",
+          "name": "Save_Last_Build_Profiles -> Key",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 1056
@@ -1786,7 +1998,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T20:57:03Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -1848,7 +2060,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T20:57:03Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 405,
       "last_seen_examples": [
         {
@@ -1912,7 +2124,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T20:57:03Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -1976,7 +2188,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T20:57:03Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -2038,7 +2250,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T20:57:03Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -3570,7 +3782,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "c",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5702,7 +5914,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6366,15 +6578,17 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -6419,10 +6633,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy missed: all 12 read in crystal-ameba/ameba. Each is a literal glob require (`require \"./ameba/*\"`, `.../**`): 7 in src/ameba.cr, 2 specs, json-schema-builder.cr, config.cr, ast/scope.cr. The language itself names the set (every .cr in the directory, recursively for `**`). The engine captures the string and draws no edge for a glob. Crystal has no recorded whole-package (C7) rule, so the set's files are owed."
     },
     "csharp/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -6790,7 +7004,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6852,7 +7066,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -6900,7 +7114,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -6962,7 +7176,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 115,
       "last_seen_examples": [
         {
@@ -7026,7 +7240,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 468,
       "last_seen_examples": [
         {
@@ -8292,7 +8506,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 35,
       "last_seen_examples": [
         {
@@ -8354,7 +8568,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8408,7 +8622,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8440,7 +8654,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8480,7 +8694,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8510,7 +8724,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8564,7 +8778,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8748,7 +8962,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -8810,7 +9024,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -8874,7 +9088,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "erlang",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -8923,6 +9137,68 @@
       "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. Read in cowboy/src/cowboy_compress_h.erl:16 (`-behavior(cowboy_stream).`) and `examples/.../directory_lister.erl` (`-behaviour(cowboy_middleware).`): real behaviour imports where the engine captures the token but fails to resolve it to `src/<mod>.erl`. Engine gap."
+    },
+    "fortran/call/array-the-file-sizes/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "fortran",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 7,
+      "last_seen_examples": [
+        {
+          "file_path": "fortran/wrf/module_sf_noahdrv.F",
+          "name": "lsm_mosaic -> REFSMC",
+          "readings": {
+            "gitgalaxy": 3496,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_sf_noahdrv.F",
+          "name": "lsm_mosaic -> SHDTBL",
+          "readings": {
+            "gitgalaxy": 3463,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_sf_noahdrv.F",
+          "name": "lsm -> REFSMC",
+          "readings": {
+            "gitgalaxy": 1019,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_sf_noahdrv.F",
+          "name": "lsm -> SHDTBL",
+          "readings": {
+            "gitgalaxy": 971,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_sf_noahdrv.F",
+          "name": "LSMINIT -> BB",
+          "readings": {
+            "gitgalaxy": 1925,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "array-the-file-sizes",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 7 read: GitGalaxy is wrong. SHDTBL, REFSMC, SATPSI, MAXSMC and BB are module arrays indexed in module_sf_noahdrv.F, which also asks their `SIZE`."
     },
     "fortran/call/empty-argument-call/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9206,9 +9482,17 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 7,
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 10,
       "last_seen_examples": [
+        {
+          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
+          "name": "lib_is_loaded -> c_associated",
+          "readings": {
+            "gitgalaxy": 351,
+            "tree_sitter": null
+          }
+        },
         {
           "file_path": "fortran/wrf/module_configure.F",
           "name": "get_config_as_buffer -> loc",
@@ -9240,21 +9524,117 @@
             "gitgalaxy": 7463,
             "tree_sitter": null
           }
-        },
-        {
-          "file_path": "fortran/wrf/module_initialize_real.F",
-          "name": "levels -> alog",
-          "readings": {
-            "gitgalaxy": 7909,
-            "tree_sitter": null
-          }
         }
       ],
       "metric": "intrinsic-function",
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "All 7 read: `loc(...)` and `ALOG` / `alog10` are intrinsic function references, calls to the name written (built-ins are calls); GitGalaxy is right."
+      "verdict": "All 10 read: intrinsic function calls (loc, ALOG, alog10, SNGL, c_associated), calls by contract C2."
+    },
+    "fortran/call/keyword-argument-call/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "fortran",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "fortran/wrf/module_domain.F",
+          "name": "domain_alarm_create -> WRFU_AlarmCreate",
+          "readings": {
+            "gitgalaxy": 2305,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_domain.F",
+          "name": "domain_clock_create -> WRFU_ClockCreate",
+          "readings": {
+            "gitgalaxy": 2246,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_domain.F",
+          "name": "domain_clockisstoptime -> WRFU_ClockIsStopTime",
+          "readings": {
+            "gitgalaxy": 1915,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "keyword-argument-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 3 read: function calls (WRFU_AlarmCreate, WRFU_ClockCreate, WRFU_ClockIsStopTime) with a `name=` argument, which an array subscript cannot take."
+    },
+    "fortran/call/non-integer-argument-call/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T01:31:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "fortran",
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 4,
+      "last_seen_examples": [
+        {
+          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
+          "name": "lib_open -> FS_ERROR",
+          "readings": {
+            "gitgalaxy": 255,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
+          "name": "lookup -> FS_ERROR",
+          "readings": {
+            "gitgalaxy": 406,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
+          "name": "lib_close -> FS_ERROR",
+          "readings": {
+            "gitgalaxy": 338,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/wrf/module_domain.F",
+          "name": "domain_clockisstopsubtime -> ESMF_TimeIntervalIsPositive",
+          "readings": {
+            "gitgalaxy": 1941,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "non-integer-argument-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 4 read: function calls (FS_ERROR(msg) three times, ESMF_TimeIntervalIsPositive(timeStep)) whose argument is declared character or a derived type, which cannot be a subscript."
     },
     "fortran/call/not-a-call-in-ts:argument_list<call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9394,8 +9774,8 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 20,
+      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
           "file_path": "fortran/fpm_fortran/app_main.f90",
@@ -9414,26 +9794,10 @@
           }
         },
         {
-          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
-          "name": "lib_open -> FS_ERROR",
+          "file_path": "fortran/wrf/module_configure.F",
+          "name": "set_scalar_indices_from_config -> chm_opts_cnt",
           "readings": {
-            "gitgalaxy": 255,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
-          "name": "lookup -> FS_ERROR",
-          "readings": {
-            "gitgalaxy": 406,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
-          "name": "lib_close -> FS_ERROR",
-          "readings": {
-            "gitgalaxy": 338,
+            "gitgalaxy": 716,
             "tree_sitter": null
           }
         }
@@ -10400,7 +10764,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -10438,7 +10802,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -10502,7 +10866,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10534,7 +10898,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -10598,7 +10962,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -11236,7 +11600,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11268,7 +11632,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11298,7 +11662,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -11922,7 +12286,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "go",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11952,7 +12316,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "go",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12642,7 +13006,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 44,
       "last_seen_examples": [
         {
@@ -12704,7 +13068,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -12766,7 +13130,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -14820,7 +15184,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "hcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -14882,7 +15246,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -14914,7 +15278,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -16004,7 +16368,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16036,7 +16400,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -16074,7 +16438,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16106,7 +16470,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16450,7 +16814,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -16490,7 +16854,7 @@
       "investigated_at": "2026-10-02T15:31:51Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 JVM sweep)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16900,7 +17264,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -16946,7 +17310,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -16994,7 +17358,7 @@
       "investigated_at": "2026-11-29",
       "investigated_by": "antigravity",
       "language": "matlab",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -17058,7 +17422,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -17120,7 +17484,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -17182,7 +17546,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17212,7 +17576,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "nim",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -18784,7 +19148,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -18848,7 +19212,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "ocaml",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -22554,7 +22918,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -22618,7 +22982,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -22664,7 +23028,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "perl",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -23500,7 +23864,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -24808,7 +25172,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25360,7 +25724,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25392,7 +25756,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25422,25 +25786,9 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
-      "last_seen_count": 7,
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
-        {
-          "file_path": "testthat/tests/testthat/test-parallel/outside/tests/testthat.R",
-          "name": "testthat/tests/testthat/test-parallel/outside/tests/testthat.R -> tests/testthat/test-parallel/startup/R/fail.R",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "testthat/tests/testthat/test-parallel/setup/tests/testthat.R",
-          "name": "testthat/tests/testthat/test-parallel/setup/tests/testthat.R -> tests/testthat/test-parallel/startup/R/fail.R",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "testthat/tests/testthat/test-parallel/startup/tests/testthat.R",
           "name": "testthat/tests/testthat/test-parallel/startup/tests/testthat.R -> tests/testthat/test-parallel/startup/R/fail.R",
@@ -25450,16 +25798,8 @@
           }
         },
         {
-          "file_path": "testthat/tests/testthat/test-parallel/stdout/tests/testthat.R",
-          "name": "testthat/tests/testthat/test-parallel/stdout/tests/testthat.R -> tests/testthat/test-parallel/startup/R/fail.R",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "testthat/tests/testthat/test-parallel/syntax-error/tests/testthat.R",
-          "name": "testthat/tests/testthat/test-parallel/syntax-error/tests/testthat.R -> tests/testthat/test-parallel/startup/R/fail.R",
+          "file_path": "testthat/tests/testthat/testConfigLoadAll/tests/testthat.R",
+          "name": "testthat/tests/testthat/testConfigLoadAll/tests/testthat.R -> tests/testthat/testConfigLoadAll/R/config.R",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -25484,7 +25824,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "r",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -25722,7 +26062,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25752,7 +26092,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -27152,7 +27492,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -27214,7 +27554,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -27904,7 +28244,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -27968,7 +28308,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -28032,7 +28372,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28070,7 +28410,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28108,7 +28448,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28140,7 +28480,7 @@
       "investigated_at": "2026-09-25T18:40:28Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -28204,7 +28544,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29090,7 +29430,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 1358,
       "last_seen_examples": [
         {
@@ -29154,7 +29494,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 162,
       "last_seen_examples": [
         {
@@ -29218,7 +29558,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 281,
       "last_seen_examples": [
         {
@@ -29282,7 +29622,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:31Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30720,7 +31060,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30758,7 +31098,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -31192,7 +31532,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -31254,7 +31594,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "swift",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -32464,7 +32804,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -32526,7 +32866,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -32556,7 +32896,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -32620,7 +32960,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 437,
       "last_seen_examples": [
         {
@@ -32684,7 +33024,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -32746,7 +33086,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "tcl",
-      "last_reconciled_at": "2026-12-03T06:41:13Z",
+      "last_reconciled_at": "2026-12-03T22:09:30Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33836,7 +34176,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -33874,7 +34214,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33904,7 +34244,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T06:41:12Z",
+      "last_reconciled_at": "2026-12-03T22:09:29Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -34502,10 +34842,14 @@
       "ada": {
         "fn:attribute-prefix-read-as-call": 11,
         "fn:bare-name-call": 64,
+        "fn:engine-attributes-argument-cannot-index": 4,
         "fn:engine-attributes-class-wide-conversion": 2,
+        "fn:engine-attributes-component-indexed": 6,
+        "fn:engine-attributes-declared-function": 21,
         "fn:engine-attributes-function-of-this-file": 29,
+        "fn:engine-attributes-loop-element-indexed": 1,
         "fn:engine-attributes-statement-call": 16,
-        "fn:engine-attributes-to-another-function": 44,
+        "fn:engine-attributes-to-another-function": 12,
         "fn:other-call-shape": 111,
         "fp:class-wide-conversion": 3,
         "fp:nested-named-function": 33,
@@ -34575,11 +34919,14 @@
         "fn:bare-name-call": 7,
         "fn:engine-attributes-past-unit-end": 107,
         "fn:engine-attributes-to-another-function": 2,
+        "fp:array-the-file-sizes": 7,
         "fp:empty-argument-call": 2,
         "fp:function-of-this-file": 25,
         "fp:indexed-assignment-target": 8,
-        "fp:intrinsic-function": 7,
-        "fp:not-a-call-in-ts": 112,
+        "fp:intrinsic-function": 10,
+        "fp:keyword-argument-call": 3,
+        "fp:non-integer-argument-call": 4,
+        "fp:not-a-call-in-ts": 95,
         "fp:outside-ts-function": 2
       },
       "fsharp": {
@@ -34863,7 +35210,7 @@
         "fp:target-not-imported/dotted-module": 1
       },
       "r": {
-        "fn:capture-missed/no-token": 7,
+        "fn:capture-missed/no-token": 2,
         "fn:truth-names-several-files/no-token": 13
       },
       "ruby": {

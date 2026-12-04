@@ -534,7 +534,7 @@ def test_split_labels_a_fortran_call_past_the_units_own_end(monkeypatch):
 
 def test_split_labels_ada_statement_calls_apart_from_expressions():
     elsewhere = "fn:engine-attributes-to-another-function"
-    node = {"text": b"", "parent": None, "start_byte": 0}
+    node = {"text": b"", "parent": None, "start_byte": 0, "end_byte": 0}
     statement, expression = _fake(type="procedure_call_statement", **node), _fake(type="function_call", **node)
     assert _split("ada", elsewhere, calls=[statement]) == "fn:engine-attributes-statement-call"
     assert _split("ada", elsewhere, calls=[expression]) == elsewhere
@@ -852,3 +852,70 @@ def test_split_labels_ada_calls_to_a_function_declared_in_the_same_file():
         assert _label("ada", "fn", "Image", _ada(body, extra), True) == mixed
     assert cga.cause_family(own) == own
     assert "attribute-prefix-read-as-call" in cga.cause_family("fn:attribute-prefix-read-as-call")
+
+
+_ADA_SPEC = b"""package Pkg is
+   function State (This : T) return S;
+   function Evaluate (This : T) return S;
+   type T is record
+      Dependencies : State_Map;
+   end record;
+end Pkg;
+"""
+_ADA_OTHER = b"""package Other is
+   function Dependencies (R : Release) return D;
+   function Path (This : Root) return S;
+   --  function Remarked return S;
+end Other;
+"""
+
+
+@pytest.mark.parametrize(
+    "callee, written, extra, expected",
+    [
+        ("Warn", 'TTY.Warn ("unknown")', "", "argument-cannot-index"),
+        ("Spawn", 'OS.Spawn\n        (Command => "git")', "", "argument-cannot-index"),
+        ("Append", 'Empty\n      .Append ("x")', "", "argument-cannot-index"),
+        ("Line", "Line (Line'First)", "for Line of Output loop", "loop-element-indexed"),
+        ("Dependencies", "This.Dependencies (Crate)", "", "component-indexed"),
+        ("State", "This.State (Crate)", "State : Boolean;", "declared-function"),
+        ("Evaluate", "R.Item.Evaluate (P)", "", "declared-function"),
+        ("Path", "Path (This)", "Path : String := X;", "declared-function"),
+        ("Path", "Path (I)", "Path : String := X;", None),
+        ("Path", "Path (I)", "", "declared-function"),
+        ("Element", "Element (I)", "", None),
+        ("Remarked", "Remarked (I)", "", None),
+    ],
+)
+def test_split_labels_ada_indexed_names_the_spec_and_corpus_settle(callee, written, extra, expected):
+    source = f"package body Pkg is\n{extra}\n   X := {written};\nend Pkg;\n".encode()
+    root = _fake(text=source)
+    at = source.rindex(written.encode())
+    node = _fake(type="function_call", parent=root, start_byte=at, end_byte=at + len(written))
+    corpus = cga.ada_declarations([_ADA_SPEC, _ADA_OTHER, source])
+    label = "fn:engine-attributes-to-another-function"
+    fn = _fake(text=source)
+    got = cga._split_cause(label, None, callee, fn, "ada", audit, [node], corpus)
+    assert got == (f"fn:engine-attributes-{expected}" if expected else label)
+
+
+@pytest.mark.parametrize(
+    "callee, body, expected",
+    [
+        ("SNGL", "x = SNGL(y)", "fp:intrinsic-function"),
+        ("make", "call_ = make(name='a', rc=rc)", "fp:keyword-argument-call"),
+        ("make", "x = make(a, &\n& rc=rc)", "fp:keyword-argument-call"),
+        ("make", "x = make(a(i), 'k=v')", None),
+        ("make", "x = make(i == 1)", None),
+        ("err", "character(len=9) :: msg\n x = err(msg)", "fp:non-integer-argument-call"),
+        ("err", "integer :: msg\n x = err(msg)", None),
+        ("err", "type(t), intent(in) :: msg\n x = err(msg)", "fp:non-integer-argument-call"),
+        ("tbl", "n = size(tbl)\n x = tbl(i)", "fp:array-the-file-sizes"),
+        ("tbl", "! size(tbl)\n x = tbl(i)", None),
+    ],
+)
+def test_split_labels_fortran_names_in_assignments(callee, body, expected):
+    label = "fp:not-a-call-in-ts:call_expression<assignment_statement"
+    source = f"subroutine run()\n {body}\nend subroutine run\n".encode()
+    fn = next(node for name, _, _, node in cga.ts_functions(source, "fortran", audit) if name == "run")
+    assert cga._split_cause(label, fn, callee, fn, "fortran", audit, []) == (expected or label)

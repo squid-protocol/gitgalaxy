@@ -1136,7 +1136,37 @@ def test_r_duplicate_package_name_means_the_importers_own_package(tmp_path):
     )
     assert iga.r_imports(b"library(ok)\n", "fx/one/t.R", g) == [{"fx/one/R/f.R"}]
     assert iga.r_imports(b"library(ok)\n", "fx/two/t.R", g) == [set()]  # its own package has no R/
-    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [{"fx/one/R/f.R"}]
+    # no declaring package holds the importer: nothing picks one, even though only one has R/ files
+    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [set()]
+
+
+@pytest.mark.parametrize(
+    "call",
+    ["library(ok)", 'library("ok")', "require(ok)", 'requireNamespace("ok")', "loadNamespace('ok')"],
+)
+def test_r_duplicate_package_name_in_every_package_spelling(tmp_path, call):
+    g = _group(
+        tmp_path,
+        {
+            "DESCRIPTION": "Package: top\n",
+            "R/top.R": "",
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/a.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/R/b.R": "",
+            "fx/two/in/DESCRIPTION": "Package: ok\n",
+            "fx/two/in/R/c.R": "",
+            "solo/DESCRIPTION": "Package: solo\n",
+            "solo/R/s.R": "",
+        },
+    )
+    src = (call + "\n").encode()
+    assert iga.r_imports(src, "fx/two/t.R", g) == [{"fx/two/R/b.R"}]
+    assert iga.r_imports(src, "fx/two/in/t.R", g) == [{"fx/two/in/R/c.R"}]  # nearest holding package
+    assert iga.r_imports(src, "fx/other/t.R", g) == [set()]
+    # a name only one package declares, and the repo-root package, are named from anywhere
+    assert iga.r_imports(src.replace(b"ok", b"solo"), "fx/other/t.R", g) == [{"solo/R/s.R"}]
+    assert iga.r_imports(src.replace(b"ok", b"top"), "fx/other/t.R", g) == [{"R/top.R"}]
 
 
 def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):

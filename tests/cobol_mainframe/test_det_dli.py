@@ -297,7 +297,12 @@ def test_what_the_translator_does_not_model_is_a_hole_by_name(tmp_path, proc, en
 
 # ---- the level fixture on both runtimes (the first-time number: PR body) ----------------------------------------------
 def _cobol_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
+    work: Path,
+    seed: bytes = SEED,
+    prog: str = "DLILVL",
+    edit=None,
+    psb: str | None = None,
+    cobc_flags: str = "",
 ) -> tuple[str, bytes]:
     pcbs = _stage(work / "dli", seed, psb)
     (work / "dliout").mkdir()
@@ -307,7 +312,7 @@ def _cobol_side(
     (src / f"{prog}.cbl").write_text(edit(text) if edit else text)
     shutil.copy(ei.STUB, src / "ggdli.c")
     (src / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
-    script = (f"cobc -x -std=ibm -fsign=EBCDIC -o prog src/EQDRIVER.cbl src/{prog}.cbl src/ggdli.c && "
+    script = (f"cobc -x -std=ibm -fsign=EBCDIC {cobc_flags} -o prog src/EQDRIVER.cbl src/{prog}.cbl src/ggdli.c && "
               "GGDLI_DIR=/w/dli GGDLI_OUT=/w/dliout ./prog")  # fmt: skip
     run = subprocess.run(["docker", "run", "--rm", "-v", f"{work}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
                          capture_output=True, text=True, check=False)  # fmt: skip
@@ -358,6 +363,13 @@ def _java_side(
     return run.stdout.decode("utf-8"), (work / "dliout" / "LVLDBD.out").read_bytes()
 
 
+# #4893: the stub once read an SSA field its parser never set (stack garbage); pattern-filled locals make that certain
+@E2E
+def test_the_stub_reads_no_uninitialized_ssa_field(tmp_path):
+    out, _ = _cobol_side(tmp_path, cobc_flags="-A -ftrivial-auto-var-init=pattern")
+    assert _lines(out) == _lines((FIXTURE / "expected.txt").read_text(encoding="latin-1"))
+
+
 @E2E
 def test_the_level_fixture_prints_what_ibm_documents_on_both_runtimes(tmp_path):
     expected = _lines((FIXTURE / "expected.txt").read_text(encoding="latin-1"))
@@ -403,6 +415,49 @@ def test_boolean_ssas_answer_the_same_on_both_runtimes(tmp_path):
 )  # fmt: skip
 def test_what_a_boolean_ssa_still_leaves_out_is_refused_by_both_runtimes(tmp_path, edit, why):
     with pytest.raises(AssertionError, match=re.escape(why)):
+        _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
+def _many_statements(first_ssa: int, in_q1: int):
+    """DLIBOOL with Q1 widened to `in_q1` statements joined by OR (E001 first, E003 last, none between naming a
+    segment), and its first GU led by `first_ssa` statements on the DEPT SSA (0: the unqualified SSA)."""
+    stmt = "EMPNO    ="
+
+    def edit(s: str) -> str:
+        head, rest = s.split("       01  Q1.\n", 1)
+        q1 = ["01  Q1.", "    05 FILLER PIC X(9) VALUE 'EMP     ('.",
+              f"    05 FILLER PIC X(15) VALUE '{stmt}E001|'.",
+              f"    05 FILLER PIC X({15 * (in_q1 - 2)}) VALUE ALL '{stmt}E999|'.",
+              f"    05 FILLER PIC X(15) VALUE '{stmt}E003)'."]  # fmt: skip
+        if first_ssa:
+            q1 += ["01  QD.", "    05 FILLER PIC X(9) VALUE 'DEPT    ('.",
+                   "    05 FILLER PIC X(15) VALUE 'DEPTNO   =D100)'."]  # fmt: skip
+        out = head + "".join(f"       {ln}\n" for ln in q1) + "       01  Q2." + rest.split("       01  Q2.", 1)[1]
+        return _swap("IOA S-DEPT Q1", "IOA QD Q1")(out) if first_ssa else out
+
+    return edit
+
+
+# #4893: IBM allows "a maximum of 1024 qualification statements on a call" (Application Programming, "Multiple
+# qualification statements"). The GN after E001 finds E003 only if the last statement is read.
+@E2E
+@pytest.mark.parametrize("first_ssa, in_q1", [(0, 17), (0, 1024), (1, 1023)])
+def test_a_call_with_up_to_1024_qualification_statements_answers_the_same_on_both_runtimes(tmp_path, first_ssa, in_q1):
+    edit = _many_statements(first_ssa, in_q1)
+    cobol_out, _ = _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
+    java_out, _ = _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
+    assert _lines(cobol_out) == _lines(java_out) == BOOL_EXPECTED
+
+
+@E2E
+@pytest.mark.parametrize("first_ssa, in_q1", [(0, 1025), (1, 1024)])  # the limit is the call's, not one SSA's
+def test_more_than_1024_qualification_statements_are_refused_by_both_runtimes(tmp_path, first_ssa, in_q1):
+    why = "more than 1024 qualification statements on a call"
+    edit = _many_statements(first_ssa, in_q1)
+    with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
     with pytest.raises(subprocess.CalledProcessError) as e:
         _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)

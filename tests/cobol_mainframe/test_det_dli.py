@@ -899,10 +899,14 @@ def test_the_exec_dli_forms_not_modelled_are_holes_by_name(tmp_path, stmt, why):
 @pytest.mark.parametrize(
     "stmt, call",
     [
-        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA)", r'execIsrt\({p}, \w+, -1, {d}\.ssa\("S1"\)\)'),
+        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA)", r'execIsrt\({p}, \w+, {d}\.ssa\("S1"\)\)'),
         ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(LENGTH OF IOA)", r'execIsrt\({p}, \w+, BigDecimal\.valueOf\(20\)\.intValue\(\), {d}\.ssa\("S1"\)\)'),
         ("ISRT USING PCB({p}) SEGMENT(S1) WHERE(F1 = IOA) SEGMENT(S2) FROM(IOA) SEGLENGTH(8)",
          r'execIsrt\({p}, \w+, 8, {d}\.ssa\("S1", "F1", "EQ", \w+\), {d}\.ssa\("S2"\)\)'),
+        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(PSB-NUM)",
+         r'execIsrt\({p}, \w+, Cobol\.num\(\w+, CS\)\.intValue\(\), {d}\.ssa\("S1"\)\)'),
+        ("ISRT USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(-1)",
+         r'execIsrt\({p}, \w+, [^;]*-\W*1\b[^;]*, {d}\.ssa\("S1"\)\)'),
         ("REPL USING PCB({p}) SEGMENT(s1) FROM(IOA)", r'execChange\("REPL", {p}, \w+, "S1"\)'),
         ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(8)", r'execChange\("REPL", {p}, \w+, "S1", 8\)'),
         ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(LENGTH OF IOA)",
@@ -1069,7 +1073,7 @@ def test_detdli_a_planned_schd_tc_leaves_the_psb_scheduled(tmp_path, plan, expec
 def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_number(tmp_path):
     """ISRT of a root and of a child under a qualified parent (blank), a duplicate (II), a missing parent (GE), a
     PROCOPT G PCB (AM); REPL after a get-hold (blank, the segment changed), with no hold (DJ), with the key changed
-    (DA); DLET (blank, then GE); a longer SEGLENGTH inserts as the fixed length does; a shorter or negative one, or a
+    (DA); DLET (blank, then GE); a longer SEGLENGTH inserts as the fixed length does; a shorter or negative one (-1 included), or a
     SEGMENT that is not the held type, is refused by name. A REPL with a SEGLENGTH: longer or equal replaces, with no
     hold DJ, shorter or negative is refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
@@ -1098,18 +1102,19 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
         f'try {{ {d}.execChange("REPL", 1, into, "DEPT", 19); }} {refused}',
         f'try {{ {d}.execChange("REPL", 1, into, "DEPT", -1); }} {refused}',
         f'p({d}.execChange("REPL", 1, into, "DEPT", 20));',
-        f'put("D400NEWDEPT         ", into); p({d}.execIsrt(1, into, -1, {d}.ssa("DEPT")));',
+        f'put("D400NEWDEPT         ", into); p({d}.execIsrt(1, into, {d}.ssa("DEPT")));',
         f'p({d}.execIsrt(1, into, 20, {d}.ssa("DEPT")));',
         f'put("E009ZED                 ", into); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
         f'p({d}.get("GU", 1, into, {key}, {d}.ssa("EMP", "EMPNO", "EQ", ev)) + new String(st.bytes, 0, 8));',
         f'try {{ {d}.execIsrt(1, into, 19, {key}, {d}.ssa("EMP")); }} {refused}',
         f'try {{ {d}.execIsrt(1, into, -5, {key}, {d}.ssa("EMP")); }} {refused}',
+        f'try {{ {d}.execIsrt(1, into, -1, {key}, {d}.ssa("EMP")); }} {refused}',
         f'put("E010LONG                ", into); p({d}.execIsrt(1, into, 30, {key}, {d}.ssa("EMP")));',
         f'put("D999", v); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
-        f'p({d}.execIsrt(2, into, -1, {d}.ssa("DEPT")));',
+        f'p({d}.execIsrt(2, into, {d}.ssa("DEPT")));',
         f'put("D400", v); {d}.get("GU", 1, into, {key}); p({d}.execChange("DLET", 1, into, "DEPT"));',
         f'p({d}.get("GU", 1, into, {key}));',
-        f'try {{ {d}.execIsrt(3, into, -1, {d}.ssa("DEPT")); }} {refused}',
+        f'try {{ {d}.execIsrt(3, into, {d}.ssa("DEPT")); }} {refused}',
     ]  # fmt: skip
     setup = ("static t.cobolrt.Storage st = new t.cobolrt.Storage(64); "
              "static t.cobolrt.Field into = t.cobolrt.Field.group(st, 0, 20); "
@@ -1134,7 +1139,7 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
     no_pcb = "CBLTDLI: a PCB number the scheduled PSB does not have is not modelled"
     assert out == ["[  ]", "[  ]", "[DJ]", "[  D200RENAMED         ]", "[DA]", f"[{wrong}]", "[  ]", "[DJ]",
                    f"[{short_repl}]", f"[{short_repl}]", "[  ]", "[  ]", "[II]", "[  ]",
-                   "[  E009ZED ]", f"[{short}]", f"[{short}]", "[  ]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
+                   "[  E009ZED ]", f"[{short}]", f"[{short}]", f"[{short}]", "[  ]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
 
 
 def test_every_burned_exec_dli_command_translates_cics_and_cbpaup0c_bmp(tmp_path):
@@ -1676,11 +1681,12 @@ def test_a_hold_ibm_does_not_state_is_refused_by_name_on_both_runtimes(tmp_path,
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
-def test_the_oracle_translation_passes_a_repl_seglength_and_one_no_segment_exceeds_when_absent():
-    """An absent REPL SEGLENGTH must not read as -1: a stated -1 is refused as any short length is."""
+@pytest.mark.parametrize("verb", ["ISRT", "REPL"])
+def test_the_oracle_translation_passes_a_seglength_and_one_no_segment_exceeds_when_absent(verb):
+    """An absent SEGLENGTH must not read as -1: a stated -1 is refused as any short length is."""
     import equivalence_cics as ec  # noqa: E402
 
-    repl = "REPL USING PCB(1) SEGMENT(A) FROM(X)"
+    repl = f"{verb} USING PCB(1) SEGMENT(A) FROM(X)"
     assert "    BY VALUE 999999999" in ec.translate_dli(repl)
     assert "    BY VALUE -1" in ec.translate_dli(repl + " SEGLENGTH(-1)")
     assert "    BY VALUE 30" in ec.translate_dli(repl + " SEGLENGTH(30)")
@@ -1729,8 +1735,9 @@ def test_an_exec_dli_isrt_with_a_longer_seglength_stores_the_fixed_length_on_bot
 
 
 @E2E
-def test_an_exec_dli_isrt_with_a_shorter_seglength_is_still_refused(tmp_path):
-    short = LONG_ISRT.replace("SEGLENGTH(LENGTH OF WS-LONG)", "SEGLENGTH(19)")
+@pytest.mark.parametrize("seglength", ["19", "-1"])
+def test_an_exec_dli_isrt_with_a_shorter_seglength_is_still_refused(tmp_path, seglength):
+    short = LONG_ISRT.replace("SEGLENGTH(LENGTH OF WS-LONG)", f"SEGLENGTH({seglength})")
     with pytest.raises(AssertionError, match="an ISRT whose SEGLENGTH is shorter than the segment"):
         _prove_long_isrt(tmp_path, short)
 

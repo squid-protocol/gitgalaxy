@@ -783,7 +783,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 6
+   "tests": 7
   },
   {
    "corpus": "example-health-apis",
@@ -2476,7 +2476,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 6,
+   "tests": 7,
    "non_vsam": [
     "db2"
    ]
@@ -3318,7 +3318,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1262
+   "tests_held": 1263
   },
   {
    "cause": "ims",

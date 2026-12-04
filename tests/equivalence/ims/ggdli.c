@@ -42,15 +42,18 @@ extern int cob_get_num_params(void); /* libcob: the argument count of the curren
 #include <string.h>
 
 #define MAXSEG 255 /* IBM: a database holds at most 255 segment types */
-#define MAXFLD 256
+#define MAXFLD 255 /* IBM: a segment type holds at most 255 fields */
+#define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
 #define MAXPCB 32
 #define MAXDB 16
 #define MAXSSA 15
 #define MAXSEGS (MAXSEG * MAXDB) /* the segment types of all the databases */
+#define MAXFLDS (MAXDBFLD * MAXDB) /* the fields of all the databases */
 
 typedef struct {
     char name[9];
     int db, parent, bytes, level, key; /* key: the sequence field (index into flds), or -1 */
+    int fields; /* how many FIELDs the DBD states on it */
 } Segm;
 typedef struct {
     char name[9];
@@ -93,7 +96,7 @@ typedef struct {
 } Db;
 
 static Segm segs[MAXSEGS];
-static Fld flds[MAXFLD];
+static Fld flds[MAXFLDS];
 static Db dbs[MAXDB];
 static Pcb pcbs[MAXPCB];
 static int nseg, nfld, ndb, npcb, loaded, refused;
@@ -192,10 +195,11 @@ static void load(void) {
     FILE *f = open_in("dbd.cfg");
     if (!f) refuse("a run with no dbd.cfg");
     char line[512], a[64], b[64], c[64], e[64], g[8], h[8];
-    int x, y, dbsegs = 0; /* the segment types of the DBD being read */
+    int x, y, dbsegs = 0, dbflds = 0; /* the segment types and fields of the DBD being read */
     while (fgets(line, sizeof line, f)) {
         if (sscanf(line, "DBD %63s", a) == 1) {
             dbsegs = 0;
+            dbflds = 0;
             snprintf(dbs[ndb].name, 9, "%.8s", a);
             dbs[ndb].root.seg = -1;
             ndb++;
@@ -206,12 +210,17 @@ static void load(void) {
             snprintf(s->name, 9, "%.8s", b);
             s->bytes = x;
             s->key = -1;
+            s->fields = 0;
             s->parent = strcmp(c, "0") ? find_seg(ndb - 1, c) : -1;
             s->level = s->parent < 0 ? 1 : segs[s->parent].level + 1;
             nseg++;
         } else if (sscanf(line, "FIELD %63s %63s %63s %d %d %7s %7s", a, b, e, &x, &y, g, h) == 7) {
+            int of = find_seg(ndb - 1, b);
+            if (of < 0) refuse("a FIELD on a segment the DBD does not define");
+            if (segs[of].fields++ == MAXFLD) refuse("more than 255 fields in a segment type");
+            if (dbflds++ == MAXDBFLD) refuse("more than 1000 fields in a database");
             Fld *fl = &flds[nfld];
-            fl->seg = find_seg(ndb - 1, b);
+            fl->seg = of;
             snprintf(fl->name, 9, "%.8s", e);
             fl->start = x;
             fl->bytes = y;

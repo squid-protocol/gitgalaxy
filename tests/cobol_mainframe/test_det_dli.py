@@ -595,14 +595,13 @@ def _types(db: str, parent: str, first: int, last: int) -> tuple[list[str], list
 
 
 def _widened(n: int):
-    """LVLDBD with `n` segment types. The non-key fields DLICMD never names are left out: the stub's field table
-    (MAXFLD, 256 over all databases) is a separate limit."""
+    """LVLDBD with `n` segment types."""
 
     def stated(dli: Path) -> None:
         lines = (dli / "dbd.cfg").read_text().splitlines()
         segm, field = _types("LVLDBD", "DEPT", 5, n)
-        kept = [ln for ln in lines if ln.startswith("FIELD") and ln.split()[3] not in ("DNAME", "ENAME", "SAL")]
-        out = [ln for ln in lines if not ln.startswith("FIELD")] + segm + kept + field
+        out = [ln for ln in lines if not ln.startswith("FIELD")] + segm
+        out += [ln for ln in lines if ln.startswith("FIELD")] + field
         (dli / "dbd.cfg").write_text("\n".join(out) + "\n", encoding="ascii")
 
     return stated
@@ -647,6 +646,86 @@ def test_the_segment_type_limit_is_each_databases_not_the_runs(tmp_path):
 @pytest.mark.parametrize("stated", [_widened(256), _second_database(256)], ids=["first-database", "second-database"])
 def test_a_256th_segment_type_is_refused_by_both_runtimes(tmp_path, stated):
     why = "more than 255 segment types in a database"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
+# #10081: IBM, at most 255 fields on a segment type and 1000 in a database (DBD generation, FIELD statements)
+def _padding(db: str, segment: str, count: int) -> list[str]:
+    return [f"FIELD {db} {segment} P{i:04d} 1 1 C -" for i in range(count)]
+
+
+def _fields(**totals: int):
+    """LVLDBD with each named segment type padded to that many FIELDs. The padding is stated before the real fields, so
+    the keys DLICMD qualifies on are the table's last entries, and a segment's FIELD lines are not adjacent."""
+
+    def stated(dli: Path) -> None:
+        lines = (dli / "dbd.cfg").read_text().splitlines()
+        real = [ln for ln in lines if ln.startswith("FIELD")]
+        padding = []
+        for segment, total in totals.items():
+            padding += _padding("LVLDBD", segment, total - sum(ln.split()[2] == segment for ln in real))
+        out = [ln for ln in lines if not ln.startswith("FIELD")] + padding + real
+        (dli / "dbd.cfg").write_text("\n".join(out) + "\n", encoding="ascii")
+
+    return stated
+
+
+# 1000 in the database, whatever DLICMD's own four segment types already state
+FULL = {"DEPT": 255, "EMP": 255, "SKILL": 255, "PROJ": 235}
+
+
+def _fields_in_a_second_database(*totals: int):
+    """A database BIG beside LVLDBD, no PCB on it: segment type T<i> holds totals[i] FIELDs, the sequence field one."""
+
+    def stated(dli: Path) -> None:
+        segm, field = _types("BIG", "T001", 2, len(totals))
+        root_segm, root_field = _types("BIG", "0", 1, 1)
+        padding = [ln for i, n in enumerate(totals, 1) for ln in _padding("BIG", f"T{i:03d}", n - 1)]
+        with (dli / "dbd.cfg").open("a", encoding="ascii") as f:
+            f.write("\n".join(["DBD BIG", *root_segm, *segm, *padding, *root_field, *field]) + "\n")
+
+    return stated
+
+
+def _both(*edits):
+    def stated(dli: Path) -> None:
+        for one in edits:
+            one(dli)
+
+    return stated
+
+
+@E2E
+@pytest.mark.parametrize(
+    "stated",
+    [_fields(DEPT=255), _fields(**FULL), _both(_fields(**FULL), _fields_in_a_second_database(255, 255, 255, 235))],
+    ids=["255-in-a-segment-type", "1000-in-a-database", "2000-in-the-run"],
+)
+def test_the_fields_ibm_allows_answer_the_same_on_both_runtimes(tmp_path, stated):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+@pytest.mark.parametrize(
+    "stated, why",
+    [
+        (_fields(DEPT=256), "more than 255 fields in a segment type"),
+        (_fields(PROJ=256), "more than 255 fields in a segment type"),
+        (_fields_in_a_second_database(1, 256), "more than 255 fields in a segment type"),
+        (_fields(**{**FULL, "PROJ": 236}), "more than 1000 fields in a database"),
+        (_fields_in_a_second_database(255, 255, 255, 236), "more than 1000 fields in a database"),
+        (_fields(NOSUCH=1), "a FIELD on a segment the DBD does not define"),
+    ],
+    ids=["256th-root", "256th-dependent", "256th-second-database", "1001st", "1001st-second-database", "no-segment"],
+)
+def test_fields_past_ibms_limits_are_refused_by_both_runtimes(tmp_path, stated, why):
     with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
     with pytest.raises(subprocess.CalledProcessError) as e:

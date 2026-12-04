@@ -36,6 +36,7 @@ public final class DetDli {
         int bytes;
         int level;
         int key = -1;
+        int fields; // how many FIELDs the DBD states on it
     }
 
     private static final class Fld {
@@ -175,6 +176,9 @@ public final class DetDli {
 
     // IBM: "a maximum of 255 segment types" in a database (#10081)
     private static final int MAX_SEGS = 255;
+    // IBM: at most 255 fields on a segment type and 1000 in a database (#10081)
+    private static final int MAX_FIELDS = 255;
+    private static final int MAX_DB_FIELDS = 1000;
 
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {
@@ -184,10 +188,12 @@ public final class DetDli {
         ROOTS.clear();
         PCBS.clear();
         int dbSegs = 0; // the segment types of the DBD being read
+        int dbFields = 0; // and its fields
         for (String line : Files.readAllLines(dir().resolve("dbd.cfg"), StandardCharsets.ISO_8859_1)) {
             String[] w = line.trim().split("\\s+");
             if (w[0].equals("DBD")) {
                 dbSegs = 0;
+                dbFields = 0;
                 DBS.add(w[1]);
                 Node root = new Node();
                 root.seg = -1;
@@ -206,6 +212,15 @@ public final class DetDli {
             } else if (w[0].equals("FIELD")) {
                 Fld f = new Fld();
                 f.seg = findSeg(DBS.size() - 1, w[2]);
+                if (f.seg < 0) {
+                    throw refuse("a FIELD on a segment the DBD does not define");
+                }
+                if (SEGS.get(f.seg).fields++ == MAX_FIELDS) {
+                    throw refuse("more than " + MAX_FIELDS + " fields in a segment type");
+                }
+                if (dbFields++ == MAX_DB_FIELDS) {
+                    throw refuse("more than " + MAX_DB_FIELDS + " fields in a database");
+                }
                 f.name = w[3];
                 f.start = Integer.parseInt(w[4]);
                 f.bytes = Integer.parseInt(w[5]);

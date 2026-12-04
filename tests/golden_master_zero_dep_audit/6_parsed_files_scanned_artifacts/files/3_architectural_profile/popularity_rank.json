@@ -3598,7 +3598,7 @@
       "python/fastapi/SECURITY.md": 0
     },
     "python/fastapi/fastapi": {
-      "python/fastapi/fastapi/__init__.py": 199,
+      "python/fastapi/fastapi/__init__.py": 196,
       "python/fastapi/fastapi/__main__.py": 0,
       "python/fastapi/fastapi/applications.py": 191,
       "python/fastapi/fastapi/background.py": 3,
@@ -3610,7 +3610,7 @@
       "python/fastapi/fastapi/exceptions.py": 32,
       "python/fastapi/fastapi/logger.py": 1,
       "python/fastapi/fastapi/param_functions.py": 103,
-      "python/fastapi/fastapi/params.py": 4,
+      "python/fastapi/fastapi/params.py": 5,
       "python/fastapi/fastapi/requests.py": 2,
       "python/fastapi/fastapi/responses.py": 20,
       "python/fastapi/fastapi/routing.py": 30,

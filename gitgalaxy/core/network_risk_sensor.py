@@ -1637,7 +1637,9 @@ class NetworkRiskSensor:
                         file_facts=file_facts,
                     )
 
-                    for hit in self._python_from_targets(f, target_token, target_path, resolution_map) or [target_path]:
+                    for hit in self._python_from_targets(f, target_token, target_path, resolution_map) or (
+                        [target_path] if target_path else []
+                    ):
                         if hit and hit != path:
                             target_paths.add(hit)
 

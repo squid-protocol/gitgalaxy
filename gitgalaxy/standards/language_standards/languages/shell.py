@@ -564,7 +564,11 @@ DEFINITION: dict[str, Any] = {
             # Therefore, we explicitly branch: `source` gets a word boundary `\b`,
             # and `.` gets a positive lookahead for whitespace `(?=[ \t])`.
             # =====================================================================
-            r"(?:^|[;|&(`]|\b(?:then|else|do|if|elif|until|while)[ \t])[ \t]*(?:source[ \t]+|\.[ \t]+)['\"]?(\$[^'\"\s;]*(?:['\"][^'\"\s;]+)?|[^'\"\s;]+)['\"]?",  # #2875 C5; #3798 `"$OSH"/tools/x.sh` keeps its literal tail
+            r"(?:^|[;|&(`]|\b(?:then|else|do|if|elif|until|while)[ \t])[ \t]*(?:source[ \t]+|\.[ \t]+)['\"]?"  # #2875 C5
+            # #3641: `$(dirname "$0")/x.sh` -- a substitution holding spaces and quotes, then a literal path
+            r"((?:\$\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,200}\)){0,200}\)){0,200}\)|`[^`\n]{0,200}`)"
+            r"['\"]?/[^'\"\s;`]+"
+            r"|\$[^'\"\s;]*(?:['\"][^'\"\s;]+)?|[^'\"\s;]+)['\"]?",  # #3798 `"$OSH"/tools/x.sh` keeps its literal tail
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

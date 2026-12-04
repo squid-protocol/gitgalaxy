@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 6,
+      "javascript/jquery/ajax.js": 11,
       "javascript/jquery/buildFragment.js": 10,
       "javascript/jquery/core.js": 14,
-      "javascript/jquery/css.js": 16,
-      "javascript/jquery/deferred.js": 2,
-      "javascript/jquery/event.js": 9,
+      "javascript/jquery/css.js": 18,
+      "javascript/jquery/deferred.js": 3,
+      "javascript/jquery/event.js": 11,
       "javascript/jquery/tokenize.js": 7
     },
     "javascript/node_tls_security_tests": {
@@ -4883,10 +4883,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 2,
-      "typescript/typescript_compiler/checker.ts": 9,
-      "typescript/typescript_compiler/emitter.ts": 4,
+      "typescript/typescript_compiler/checker.ts": 4,
+      "typescript/typescript_compiler/emitter.ts": 2,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 13,
+      "typescript/typescript_compiler/parser.ts": 2,
       "typescript/typescript_compiler/types.ts": 1
     },
     "typescript/vscode": {
@@ -4895,7 +4895,7 @@
       "typescript/vscode/codeEditorWidget.ts": 62,
       "typescript/vscode/eslint.config.js": 8,
       "typescript/vscode/extHost.api.impl.ts": 118,
-      "typescript/vscode/gulpfile.vscode.ts": 37,
+      "typescript/vscode/gulpfile.vscode.ts": 35,
       "typescript/vscode/instantiationService.ts": 9,
       "typescript/vscode/ipc.ts": 12,
       "typescript/vscode/lifecycle.ts": 7,

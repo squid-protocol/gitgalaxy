@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 6,
+      "javascript/jquery/ajax.js": 11,
       "javascript/jquery/buildFragment.js": 10,
       "javascript/jquery/core.js": 14,
-      "javascript/jquery/css.js": 16,
-      "javascript/jquery/deferred.js": 2,
-      "javascript/jquery/event.js": 9,
+      "javascript/jquery/css.js": 18,
+      "javascript/jquery/deferred.js": 3,
+      "javascript/jquery/event.js": 11,
       "javascript/jquery/tokenize.js": 7
     },
     "javascript/node_tls_security_tests": {
@@ -4892,7 +4892,7 @@
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 9,
-      "typescript/vscode/codeEditorWidget.ts": 60,
+      "typescript/vscode/codeEditorWidget.ts": 62,
       "typescript/vscode/eslint.config.js": 7,
       "typescript/vscode/extHost.api.impl.ts": 118,
       "typescript/vscode/gulpfile.vscode.ts": 35,

@@ -2388,11 +2388,11 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.941,
+      "javascript/jquery/ajax.js": 6.933,
       "javascript/jquery/buildFragment.js": 4.438,
       "javascript/jquery/core.js": 8.372,
-      "javascript/jquery/css.js": 7.829,
-      "javascript/jquery/deferred.js": 8.374,
+      "javascript/jquery/css.js": 7.832,
+      "javascript/jquery/deferred.js": 8.373,
       "javascript/jquery/event.js": 7.656,
       "javascript/jquery/tokenize.js": 4.364
     },

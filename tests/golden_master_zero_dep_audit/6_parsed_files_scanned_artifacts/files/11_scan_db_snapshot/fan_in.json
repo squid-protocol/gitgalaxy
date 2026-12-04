@@ -32481,7 +32481,7 @@
         "catch@66": 0,
         "mightThrow@108": 0,
         "pipe@71": 0,
-        "promise@269": 0,
+        "promise@269": 1,
         "resolve@104": 2,
         "state@59": 0,
         "then@102": 0,

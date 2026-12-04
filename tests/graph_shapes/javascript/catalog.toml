@@ -64,10 +64,8 @@ id = "IMP-JS-006"
 kind = "import"
 title = "import for side effect"
 shape = "import:static+relative+side-effect"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js -> helpers.js"]
-observed = []
 [case.files]
 "app.js" = "import './helpers';\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -242,10 +240,8 @@ id = "IMP-JS-022"
 kind = "import"
 title = "import() of a constant template"
 shape = "import:dynamic+template"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js -> helpers.js"]
-observed = []
 [case.files]
 "app.js" = "const h = import(`./helpers`);\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -1228,3 +1224,49 @@ expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
 [case.files]
 "app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
 "helpers.js" = "export class Chain {\n  go(a) {\n    // this.#if(a)\n    if (a) {\n      return 'this.#if(a)';\n    }\n    return a;\n  }\n  #if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "IMP-JS-036"
+kind = "import"
+title = "side-effect import before a named one, no semicolons"
+shape = "import:static+relative+side-effect"
+status = "supported"
+expect = ["app.js -> helpers.js", "app.js -> other.js"]
+[case.files]
+"app.js" = "import './helpers'\nimport { go } from './other'\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+"other.js" = "export function go() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-JS-037"
+kind = "import"
+title = "side-effect import after an export, no semicolons"
+shape = "import:static+relative+side-effect"
+status = "supported"
+expect = ["app.js -> helpers.js", "app.js -> other.js"]
+[case.files]
+"app.js" = "export const a = 1\nimport './helpers'\nimport { go } from './other'\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+"other.js" = "export function go() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-JS-038"
+kind = "import"
+title = "the words import and export as list strings"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const words = ['import', './helpers', 'export'];\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-039"
+kind = "import"
+title = "import() of a template with a substitution"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "export const load = (n) => import(`./helpers${n}`);\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

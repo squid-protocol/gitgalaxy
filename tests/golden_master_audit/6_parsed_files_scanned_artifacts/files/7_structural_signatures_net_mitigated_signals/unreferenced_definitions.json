@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": 1,
       "javascript/jquery/core.js": 0,
       "javascript/jquery/css.js": 1,
-      "javascript/jquery/deferred.js": 3,
+      "javascript/jquery/deferred.js": 0,
       "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 1
     },

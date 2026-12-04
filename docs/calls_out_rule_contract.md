@@ -133,6 +133,20 @@ empty list, never a heuristic.
 - Comparisons follow the same rule: `call_graph_accuracy.py` gives an anonymous function's
   calls to its enclosing named function, never drops them.
 
+## Rulings on call forms (#3799, owner decision 2026-12-04)
+
+Principle: **capture every real call and dependency, never at the cost of false edges.** These say what the
+sentence at the top means for five forms. They are the contract; "engine today" is where the rules still
+differ, observed on small fixtures and in the graph comparison.
+
+| # | ruling | engine today |
+|---|---|---|
+| R1 | A Crystal setter assignment `obj.x = v` is a call to `x=`. | Records `x`, the wrong name. |
+| R2 | Behind a shell wrapper prefix (`sudo`, `exec`, `nohup`, `time`, `env`, `xargs`, ...) the wrapped command is the call. The wrapper word is also a call only where it is a real command. | After `sudo`, `exec`, `nohup` and `time` it records the wrapped command only. For `env`, `xargs` and `command` followed by a bare command it records the wrapper only. |
+| R3 | Python `(f)(x)` is a call to `f`. | Records nothing, nor for a conditional callee `(A if c else B)(x)`. |
+| R4 | In Scheme `((f a) b)`, `f` is called; the outer application has no named callee. | Records `f`. |
+| R5 | Scheme quasiquote and `syntax-rules` template text is data where it is written, not a call. | Records some template heads. |
+
 ## Edge kinds: every edge has a kind and a confidence (#8161)
 
 Owner-approved 2026-11-09 with epic #8161. `calls_out_to` holds names; the edges the resolver makes from them

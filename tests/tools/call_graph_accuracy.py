@@ -845,7 +845,7 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
         return "fn:in-ts-parse-error" if fn.has_error else None
     text = b"\n".join(n.text for n in (fn, *bodies))
     if re.search(rb"\." + re.escape(callee.encode()) + rb"[ \t]*=(?![=~>])", text):
-        return "fp:setter-assignment"  # `a.x = v` calls `x=`; the contract does not rule on it
+        return "fp:setter-assignment"  # `a.x = v` calls `x=`, so `a.x` is the wrong name (calls_out ruling R1)
     if callee[:1].isupper() or callee == "self?":  # a constant or `self?` names a type, never a method
         return "fp:type-name"
     return None

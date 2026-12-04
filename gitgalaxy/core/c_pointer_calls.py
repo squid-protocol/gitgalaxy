@@ -30,6 +30,8 @@ VARIABLE_QUALIFIER = "<var>"
 
 _ID = "[" + ID_START + "][" + ID_CONTINUE + "]*"
 _NAME = re.compile(_ID)
+# `name(`, `name)(`: one pattern for every unit, compared by name (no per-name compile)
+_OPENS_LIST = re.compile("(" + _ID + r")\s*\)?\s*\(")
 # comments, literals and directive lines (with their `\` continuations): text that declares no variable here
 _NOT_CODE = re.compile(
     r"//[^\n]*"
@@ -99,7 +101,7 @@ def _parameters(code: str, name: str, start: int, end: int) -> set[str]:
     """The parameter names of the unit `name` spanning `code[start:end]` (prototype and K&R styles)."""
     head = code[start : min(end, start + _MAX_HEADER)]
     brace = head.find("{")
-    opening = re.search(r"(?<![" + ID_CONTINUE + r"])" + re.escape(name) + r"\s*\)?\s*\(", head)
+    opening = next((m for m in _OPENS_LIST.finditer(head) if m.group(1) == name), None)
     if opening is None:
         return set()
     depth, close = 1, -1

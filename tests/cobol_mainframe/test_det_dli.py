@@ -409,6 +409,52 @@ def test_what_a_boolean_ssa_still_leaves_out_is_refused_by_both_runtimes(tmp_pat
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+def _many_statements(first_ssa: int, in_q1: int):
+    """DLIBOOL with Q1 widened to `in_q1` statements joined by OR, only the last naming a segment (E003), and its first
+    GU led by `first_ssa` statements on the DEPT SSA (0: the unqualified SSA)."""
+    stmt = "EMPNO    ="
+
+    def edit(s: str) -> str:
+        head, rest = s.split("       01  Q1.\n", 1)
+        q1 = ["01  Q1.", "    05 FILLER PIC X(9) VALUE 'EMP     ('.",
+              f"    05 FILLER PIC X({15 * (in_q1 - 1)}) VALUE ALL '{stmt}E999|'.",
+              f"    05 FILLER PIC X(15) VALUE '{stmt}E003)'."]  # fmt: skip
+        if first_ssa:
+            q1 += ["01  QD.", "    05 FILLER PIC X(9) VALUE 'DEPT    ('.",
+                   "    05 FILLER PIC X(15) VALUE 'DEPTNO   =D100)'."]  # fmt: skip
+        out = head + "".join(f"       {ln}\n" for ln in q1) + "       01  Q2." + rest.split("       01  Q2.", 1)[1]
+        return _swap("IOA S-DEPT Q1", "IOA QD Q1")(out) if first_ssa else out
+
+    return edit
+
+
+# #4893: IBM allows "a maximum of 1024 qualification statements on a call" (Application Programming, "Multiple
+# qualification statements"). Q1 is E003 behind statements that match nothing, so the last one has to be read.
+@E2E
+@pytest.mark.parametrize("first_ssa, in_q1", [(0, 17), (0, 1024), (1, 1023)])
+def test_a_call_with_up_to_1024_qualification_statements_answers_the_same_on_both_runtimes(tmp_path, first_ssa, in_q1):
+    edit = _many_statements(first_ssa, in_q1)
+    # the GU under D100 finds nothing (E003 is D200's), the unqualified-DEPT GU and the GN after it find E003 once
+    first = ["Q1 [GE]", "Q1 [  ] E003CAROL"] if first_ssa else ["Q1 [  ] E003CAROL", "Q1 [GB]"]
+    cobol_out, _ = _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
+    java_out, _ = _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
+    assert _lines(cobol_out) == _lines(java_out)
+    assert _lines(cobol_out)[:2] == first
+    assert _lines(cobol_out)[2:] == BOOL_EXPECTED[2:]
+
+
+@E2E
+@pytest.mark.parametrize("first_ssa, in_q1", [(0, 1025), (1, 1024)])  # the limit is the call's, not one SSA's
+def test_more_than_1024_qualification_statements_are_refused_by_both_runtimes(tmp_path, first_ssa, in_q1):
+    why = "more than 1024 qualification statements on a call"
+    edit = _many_statements(first_ssa, in_q1)
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLIBOOL", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLIBOOL", edit=edit)
+    assert why in (e.value.stderr or b"").decode("utf-8")
+
+
 # #5233: command codes F, L and -, written from IBM's documentation (L takes the last twin of the type under its parent;
 # F is the default start of a GU; both are ignored on an ISRT into a unique sequence field)
 CMD_EXPECTED = [

@@ -2106,3 +2106,68 @@ def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
     for name, *_, want in PCB_RUNS:
         out, rc = (tmp_path / name / "out").read_text(), (tmp_path / name / "rc").read_text().strip()
         assert want in out and rc == ("98" if want in (PCB_2501, AREAS_17) else "0"), (name, rc, out)
+
+
+# ---- #10081: databases ---------------------------------------------------------------------------------------------
+# IBM (APAR PK40245, IMS V10): "The maximum number of databases that can be defined is 32767."
+def _databases_before(extra: list[str]):
+    """dbd.cfg with `extra` stated first, so the level fixture's database, segments and fields come after them all."""
+
+    def stated(dli: Path) -> None:
+        cfg = dli / "dbd.cfg"
+        cfg.write_text("\n".join(extra) + "\n" + cfg.read_text(encoding="ascii"), encoding="ascii")
+
+    return stated
+
+
+def _empty_databases(count: int) -> list[str]:
+    return [f"DBD X{i:05d}" for i in range(1, count + 1)]
+
+
+def _full_databases(count: int) -> list[str]:
+    """`count` databases of IBM's 255 segment types and 1000 fields each."""
+    lines = []
+    for i in range(1, count + 1):
+        db = f"BIG{i:02d}"
+        segm, field = _types(db, "T001", 2, 255)
+        root_segm, root_field = _types(db, "0", 1, 1)
+        padding = [ln for s, n in (("T001", 254), ("T002", 254), ("T003", 237)) for ln in _padding(db, s, n)]
+        lines += [f"DBD {db}", *root_segm, *segm, *root_field, *field, *padding]
+    return lines
+
+
+@E2E
+def test_databases_past_16_and_their_segment_types_and_fields_answer_the_same_on_both_runtimes(tmp_path):
+    # 18 databases, 4339 segment types and more than 17000 fields: each past what 16 databases' tables held
+    big = _segment("T001", b"R001") + _segment("T255", b"L001")
+
+    def stated(dli: Path) -> None:
+        _databases_before(_full_databases(17))(dli)
+        (dli / "seed.BIG17").write_bytes(big)
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+    assert (tmp_path / "cobol" / "dliout" / "BIG17.out").read_bytes() == big
+    assert (tmp_path / "java" / "dliout" / "BIG17.out").read_bytes() == big
+
+
+@E2E
+def test_ibms_32767_databases_answer_the_same_on_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32766))  # LVLDBD is the 32767th
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_32768th_database_is_refused_by_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32767))
+    why = "CBLTDLI: more than 32767 databases is not modelled"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")

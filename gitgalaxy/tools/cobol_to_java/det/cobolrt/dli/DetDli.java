@@ -179,6 +179,10 @@ public final class DetDli {
     // IBM: at most 255 fields on a segment type and 1000 in a database (#10081)
     private static final int MAX_FIELDS = 255;
     private static final int MAX_DB_FIELDS = 1000;
+    // IBM: at most 2500 database PCBs in a PSB (PSBGEN, #10081)
+    private static final int MAX_PCBS = 2500;
+    // the harness's, not IBM's: the PCB areas ggdli.c's GGDLINIT / GGDLIBMP take from a CALL
+    private static final int MAX_AREAS = 16;
 
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {
@@ -308,6 +312,9 @@ public final class DetDli {
             boolean gsam = w[0].equals("GSAM");
             if (!gsam && !w[0].equals("PCB")) {
                 continue;
+            }
+            if (PCBS.size() == MAX_PCBS) {
+                throw refuse("more than " + MAX_PCBS + " database PCBs in a PSB");
             }
             Pcb p = new Pcb();
             p.procopt = w[2].length() > 4 ? w[2].substring(0, 4) : w[2];
@@ -498,6 +505,9 @@ public final class DetDli {
             buildPcbs();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+        if (PCBS.size() + (bmp ? 1 : 0) > MAX_AREAS) { // a BMP's I/O PCB is one of them
+            throw refuse("an entry of more than " + MAX_AREAS + " PCB areas");
         }
         if (areas.length != PCBS.size()) {
             throw refuse("an entry whose USING does not list one area per PCB of the PSB");

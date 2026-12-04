@@ -44,7 +44,8 @@ extern int cob_get_num_params(void); /* libcob: the argument count of the curren
 #define MAXSEG 255 /* IBM: a database holds at most 255 segment types */
 #define MAXFLD 255 /* IBM: a segment type holds at most 255 fields */
 #define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
-#define MAXPCB 32
+#define MAXPCB 2500 /* IBM: at most 2500 database PCBs in a PSB (PSBGEN) */
+#define MAXAREAS 16 /* the harness's, not IBM's: the PCB areas GGDLINIT / GGDLIBMP take from a CALL */
 #define MAXDB 16
 #define MAXSSA 15
 #define MAXSEGS (MAXSEG * MAXDB) /* the segment types of all the databases */
@@ -256,7 +257,7 @@ static void read_psb(void) {
         if (n < 4) continue;
         int gsam = !strcmp(kind, "GSAM");
         if (!gsam && strcmp(kind, "PCB")) continue;
-        if (npcb == 16) refuse("a PSB of more than 16 DB PCBs");
+        if (npcb == MAXPCB) refuse("more than 2500 database PCBs in a PSB");
         Pcb *p = &pcbs[npcb];
         memset(p, 0, sizeof *p);
         p->db = -1;
@@ -307,9 +308,10 @@ static void init_mask(Pcb *p) {
 }
 
 int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
     load();
     read_psb();
+    if (npcb > MAXAREAS) refuse("an entry of more than 16 PCB areas");
     if (cob_get_num_params() != npcb) refuse("an entry whose USING does not list one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
         pcbs[i].mask = areas[i];
@@ -321,9 +323,10 @@ int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, 
 /* A BMP's driver (#5857, the twin of DetDli.enterBmp): areas[0] is the I/O PCB, the rest the DB PCBs in PSB order. */
 static int scheduled;
 int GGDLIBMP(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
     load();
     read_psb();
+    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 16 PCB areas"); /* the I/O PCB is one */
     if (cob_get_num_params() != npcb + 1) refuse("a BMP whose USING does not list the I/O PCB and one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
         pcbs[i].mask = areas[i + 1];

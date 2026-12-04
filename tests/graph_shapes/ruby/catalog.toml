@@ -589,10 +589,8 @@ id = "CALL-RB-021"
 kind = "call"
 title = "method mixed in by include"
 shape = "call:name+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:run"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
 "helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
@@ -1274,3 +1272,81 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  # run do\n  1\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-083"
+kind = "call"
+title = "include with a comma list and parentheses"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include(Comparable, Helpers)\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-084"
+kind = "call"
+title = "prepend a module"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  prepend Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-085"
+kind = "call"
+title = "include a namespaced module"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Util::Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Util\n  module Helpers\n    def run\n      1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-086"
+kind = "call"
+title = "mixin before the superclass"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nrequire_relative \"base\"\n\nclass App < Base\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+"base.rb" = "class Base\n  def run\n    2\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-087"
+kind = "call"
+title = "include spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  # include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-088"
+kind = "call"
+title = "include spelled in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  NOTE = \"include Helpers\"\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-089"
+kind = "call"
+title = "include inside a nested class is not the outer class's"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  class Inner\n    include Helpers\n  end\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"

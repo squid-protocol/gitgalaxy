@@ -1155,6 +1155,15 @@ def test_detdli_bmp_entry_numbers_pcbs_after_the_io_pcb_and_chkp_releases_positi
                    "[CBLTDLI: an EXEC DLI CHKP outside a BMP entered by USING its I/O PCB is not modelled]"]  # fmt: skip
 
 
+# #10046: a GSAM PCB that is not load mode (LS). A reading one would have GSAM put a record search argument in the mask's
+# key feedback area, which neither runtime models.
+GSAM_NOT_LOAD = ("G", "GO", "GS", "GSP", "L", "A")
+
+
+def _gsam_procopt_refusal(procopt: str) -> str:
+    return f"CBLTDLI: a GSAM PCB with PROCOPT {procopt} (only LS, load mode) is not modelled"
+
+
 GSAM_MAIN = """
 import {pkg}.cobolrt.Field;
 import {pkg}.cobolrt.Storage;
@@ -1247,6 +1256,9 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
     assert records.read_bytes() == b"AAAAAAAABBBBBBBB"
     dup, _ = run("GSAM G LS 8\nGSAM G LS 8\n", "dup")
     assert dup == ["CBLTDLI: two GSAM PCBs on one database is not modelled"]
+    for procopt in GSAM_NOT_LOAD:  # #10046: refused at entry, not answered AM
+        out, _ = run(f"GSAM G {procopt} 8\n", procopt)
+        assert out == [_gsam_procopt_refusal(procopt)], procopt
 
 
 def _gsam_name_program() -> str:
@@ -1285,6 +1297,25 @@ def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path):
         out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb)
         assert _lines(out) == expected, side
         assert (tmp_path / side / "dliout" / "G.out").read_bytes() == b"AAAAAAAA", side
+
+
+@E2E
+def test_ggdli_refuses_a_gsam_pcb_that_is_not_load_mode(tmp_path):
+    """#10046, the C twin of DetDli.buildPcbs: psb.cfg is rewritten after the harness (which refuses these itself)."""
+    psb = ("GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
+           "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
+    pcbs = _stage(tmp_path / "dli", SEED, psb)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    cbl = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLITCBL.", "DATA DIVISION.", "LINKAGE SECTION.", "01  PCB1 PIC X(36).",
+           "PROCEDURE DIVISION USING PCB1.", "    DISPLAY 'ENTERED'", "    GOBACK."]  # fmt: skip
+    (tmp_path / "P.cbl").write_text("\n".join(" " * 7 + ln for ln in cbl) + "\n")
+    (tmp_path / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
+    runs = "; ".join(f"echo 'GSAM G {p} 8' > dli/psb.cfg; ./prog 2>&1; echo rc=$?" for p in ("LS", *GSAM_NOT_LOAD))
+    script = f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    refused = [ln for p in GSAM_NOT_LOAD for ln in (_gsam_procopt_refusal(p), "rc=98")]
+    assert run.stdout.splitlines() == ["ENTERED", "rc=0", *refused], run.stdout + run.stderr
 
 
 @E2E

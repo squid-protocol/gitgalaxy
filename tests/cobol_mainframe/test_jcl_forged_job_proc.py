@@ -233,9 +233,9 @@ def test_every_resolve_answer_agrees_or_is_refused_by_name(facts, dds, sc):
     wrong: list = []
     if not refused:  # a refused job runs nothing, so none of its steps is compared
         mine = {k: s for k, s in steps.items() if k == sc["call"] or k.startswith(sc["call"] + ".")}
-        refused = [why for s in mine.values() if (why := s.call_refused or s.refused)]
+        refused = [why for s in mine.values() if (why := s.call_refused or s.symbol_refused or s.refused)]
         for s in mine.values():
-            if why := s.call_refused or s.refused:
+            if why := s.call_refused or s.symbol_refused or s.refused:
                 assert why in forge._step_todo(s), s.jcl
             elif s.jcl in sc["expect"]:
                 wrong += _differences(s, sc["call"], sc["expect"][s.jcl])
@@ -270,6 +270,52 @@ def test_a_default_the_caller_overrides_is_not_bound(tmp_path):
     _, planned = _plan(fact, ir.job_dds())
     (st,) = planned.steps
     assert "binds &HLQ..IN in S1.C from the default of procedure CAT" in st.call_refused
+
+
+# #10065: plain steps. step -> (its JCL after EXEC, the symbol and place refused, or None when it runs)
+PLAIN = {
+    "P1": (["PGM=APP,PARM=&RUN"], "&RUN unsubstituted in its PARM"),
+    "P2": (["PGM=APP,PARM='D=&DAY'"], "&DAY unsubstituted in its PARM"),
+    "P3": (["PGM=APP,PARM=(A,&OPT)"], "&OPT unsubstituted in its PARM"),
+    "P4": (["PGM=APP,PARM='&QUAL'"], "&QUAL unsubstituted in its PARM"),  # SET is not applied to PARM
+    "P5": (["PGM=IKJEFT01,PARM='&CMD'", "//SYSTSIN  DD *", " DSN SYSTEM(D)", " RUN PROGRAM(APP)", " END", "/*"],
+           "&CMD unsubstituted in its PARM"),
+    "D1": (["PGM=APP", "//IN       DD DSN=&HLQ..IN,DISP=SHR"], "&HLQ unsubstituted in DD IN"),
+    "D2": (["PGM=APP", "//OUT      DD DSN=A.B(&GEN),DISP=SHR"], "&GEN unsubstituted in DD OUT"),
+    "D3": (["PGM=IEFBR14", "//DEL      DD DSN=&HLQ..OLD,DISP=(OLD,DELETE)"], "&HLQ unsubstituted in DD DEL"),
+    "D4": (["PGM=IEBGENER", "//SYSUT1   DD DSN=&HLQ..A,DISP=SHR", "//SYSUT2   DD DSN=A.COPY,DISP=OLD",
+            "//SYSIN    DD DUMMY"], "&HLQ unsubstituted in DD SYSUT1"),
+    "D5": (["PGM=APP", "//T        DD DSN=&WORK,DISP=(NEW,PASS)"], "&WORK unsubstituted in DD T"),
+    "R1": (["PGM=APP,PARM='A&&B'", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
+    "R2": (["PGM=APP,PARM=PLAIN", "//IN       DD DSN=&QUAL..IN,DISP=SHR"], None),  # resolved by the SET
+    "R3": (["PGM=IDCAMS", "//SYSIN    DD DSN=&LIB(DECK),DISP=SHR"], None),  # the caller supplied the member
+}  # fmt: skip
+
+
+def test_a_plain_step_holding_a_symbol_is_refused_by_name(tmp_path):
+    repo = tmp_path / "repo"
+    lines = ["//J        JOB 1", "// SET QUAL=PAYR"]
+    for step, (body, _) in PLAIN.items():
+        lines += [f"//{step}       EXEC {body[0]}", *body[1:]]
+    _write(repo / "jcl/J.jcl", lines)
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = ir.job_steps()
+    sections = {"job_steps": {"facts": [fact]}, "job_dds": {"facts": ir.job_dds()},
+                "job_sysin": {"facts": ir.job_sysin()}}  # fmt: skip
+    skeletons = {"APP": {"program": {"program_ids": ["APP"], "file": "cbl/APP.cbl"}}}
+    forge = forge_mod.BatchForge(skeletons, {"sections": sections, "control_members": {"DECK": " SET MAXCC = 0"}},
+                                 "com.gitgalaxy", slice1.load_target(None))  # fmt: skip
+    (job,) = forge.jobs
+    steps = {s.jcl: s for s in job.steps}
+    assert list(steps) == list(PLAIN)
+    for name, (_, why) in PLAIN.items():
+        st = steps[name]
+        if why is None:
+            assert st.symbol_refused is None, name
+        else:
+            assert st.symbol_refused == f"leaves the symbol {why}", name
+            assert st.symbol_refused in forge._step_todo(st) and "not run" in forge._step_todo(st), name
+            assert forge._run_tasklet(job, st, "DDS").startswith("steps.utility("), name
 
 
 CALL = {"step": "R1", "proc": "PP"}

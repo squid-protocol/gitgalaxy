@@ -4024,7 +4024,7 @@
   {
    "id": "RT-DLI-ENTRY",
    "family": "DLI",
-   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set)",
+   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 16 PCB areas (the harness's limit, not IBM's) refused",
    "methods": [
     "enter"
    ],
@@ -4299,7 +4299,7 @@
   {
    "id": "RT-DLI-SCHD",
    "family": "DLI",
-   "title": "EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first",
+   "title": "EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first; at most 2500 database PCBs in a PSB, one more refused",
    "methods": [
     "schedule",
     "buildPcbs"
@@ -4308,7 +4308,7 @@
     "doc": "ims-apis",
     "section": "EXEC DLI SCHD / TERM"
    },
-   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), TC; IMS 15.4 Application Programming APIs, \"SCHD command\", NODHABEND): TC \"This status code applies to CICS online command-level programs only, and it is returned following a scheduling request. It means that you have already scheduled a PSB\"; NODHABEND: a CICS transaction does not fail with a DHxx abend and, \"Following an unsuccessful SCHD command, the control, as well as the status code in the DIB are passed back to the application program\"; the codes not returned to the program abend, which fits refusing a SCHD of a scheduled PSB without NODHABEND. Those parts MATCH. Not in the text: that the databases load at the first SCHD and that the PCBs start with no position (IBM only says to \"notify DL/I that your program will be accessing a database by scheduling a PSB\"); DIBSTAT blank for success is what the manual's sample programs test (\"CLC DIBSTAT,=C' '  IS STATUS BLANK\"). Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), TC; IMS 15.4 Application Programming APIs, \"SCHD command\", NODHABEND): TC \"This status code applies to CICS online command-level programs only, and it is returned following a scheduling request. It means that you have already scheduled a PSB\"; NODHABEND: a CICS transaction does not fail with a DHxx abend and, \"Following an unsuccessful SCHD command, the control, as well as the status code in the DIB are passed back to the application program\"; the codes not returned to the program abend, which fits refusing a SCHD of a scheduled PSB without NODHABEND. Those parts MATCH. Not in the text: that the databases load at the first SCHD and that the PCBs start with no position (IBM only says to \"notify DL/I that your program will be accessing a database by scheduling a PSB\"); DIBSTAT blank for success is what the manual's sample programs test (\"CLC DIBSTAT,=C' '  IS STATUS BLANK\"). Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies. PCBs, MATCHED (IMS 15.4 System Utilities, \"Full-function or Fast Path database PCB statement\"): \"The maximum number of database PCBs that can be defined in a PSBGEN is 2500, including alternate terminal PCBs\"; the runtime refuses the 2501st by name, a GSAM PCB counted with them (our reading) (#10081)",
    "options": [],
    "register": [
     "I5"

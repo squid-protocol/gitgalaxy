@@ -50675,7 +50675,7 @@
         "getResponsePartitionData@4219": 1,
         "getTopicMetadata@838": 2,
         "groupVersion@2596": 1,
-        "handle@153": 1,
+        "handle@153": 31,
         "handleAcknowledgements@3492": 2,
         "handleAddOffsetsToTxnRequest@1969": 1,
         "handleAddPartitionsToTxnRequest@1857": 1,

@@ -884,6 +884,8 @@ end Other;
         ("Path", "Path (I)", "Path : String := X;", None),
         ("Path", "Path (I)", "", "declared-function"),
         ("Element", "Element (I)", "", None),
+        ("Map", "This.Map (Key)", "This.Map.Include (Key, X);", "component-indexed"),
+        ("Map", "This.Map (Key)", "if This.Map.Contains (Key) then null; end if;", None),
         ("Remarked", "Remarked (I)", "", None),
     ],
 )
@@ -919,3 +921,76 @@ def test_split_labels_fortran_names_in_assignments(callee, body, expected):
     source = f"subroutine run()\n {body}\nend subroutine run\n".encode()
     fn = next(node for name, _, _, node in cga.ts_functions(source, "fortran", audit) if name == "run")
     assert cga._split_cause(label, fn, callee, fn, "fortran", audit, []) == (expected or label)
+
+
+@pytest.mark.parametrize(
+    "source, written, expected",
+    [
+        (
+            "new X() {\n  boolean can(Repo r) throws A,\n    B {\n  }\n}",
+            "can(Repo r)",
+            "method-declaration-read-as-call",
+        ),
+        ("new X() {\n  public void can(Writer out) {\n  }\n}", "can(Writer out)", "method-declaration-read-as-call"),
+        ("def a() {\n  return can(r) { it }\n}", "can(r)", None),
+        ("def a() {\n  String s = can(r)\n}", "can(r)", None),
+        ('x << """\n  files("${lib.can()}")\n"""', "can()", "call-in-gstring-interpolation"),
+        ('x = """\n  <a onclick="can()">\n"""', "can()", "string-content-read-as-call"),
+        ('x = """a"""\ncan()', "can()", None),
+        ("def s = can ?\n  new A(can) : null", "can ?\n", "ternary-condition-read-as-call"),
+        ("def s = can(x) ? 1 : 2", "can(x)", None),
+    ],
+)
+def test_split_labels_groovy_func_nodes_that_the_source_settles(source, written, expected):
+    root = _fake(text=source.encode())
+    node = _fake(type="func", parent=root, start_byte=source.index(written), text=written.encode())
+    got = _split("groovy", "fn:func/-", "can", source, calls=[node])
+    assert got == (f"fn:{expected}" if expected else "fn:func/-")
+
+
+@pytest.mark.parametrize(
+    "callee, body, expected",
+    [
+        ("~Callable", "calls[i].~Callable();", "fp:explicit-destructor-call"),
+        ("~Callable", "p->~Callable();", "fp:explicit-destructor-call"),
+        ("~Callable", "~Callable();", None),
+        ("Callable", "p->~Callable();", None),
+    ],
+)
+def test_split_labels_an_explicit_cpp_destructor_call(callee, body, expected):
+    label = "fp:ts-parse-error"
+    assert _split("cpp", label, callee, body) == (expected or label)
+
+
+@pytest.mark.parametrize(
+    "define, body, expected",
+    [
+        ("#define same(a) \\\n  (a || is_nan(a))", "return same(x);", "fp:callee-from-macro-body"),
+        ("#define same(a) (a || is_nan(a))", "return x;", None),
+        ("#define same(a) (a)", "return same(x);", None),
+        ("#define same(a) (a || is_nan(a))", "return same(x) && is_nan(x);", None),
+    ],
+)
+def test_split_labels_a_cpp_callee_that_only_a_macro_body_writes(define, body, expected):
+    root = _fake(text=f"{define}\nbool run() {{ {body} }}\n".encode())
+    fn = _fake(text=f"bool run() {{ {body} }}".encode(), parent=root)
+    got = cga._split_cause("fp:ts-parse-error", None, "is_nan", fn, "cpp", audit, [])
+    assert got == (expected or "fp:ts-parse-error")
+
+
+@pytest.mark.parametrize(
+    "uses, expected",
+    [
+        ("use fs, only: exists, join_path", "fp:use-only-imported-name"),
+        ("use fs, only: exists, &\n                    join_path", "fp:use-only-imported-name"),
+        ("use fs, only: join_path => path_join", "fp:use-only-imported-name"),
+        ("use fs, only: other => join_path", None),
+        ("use fs", None),
+        ("! use fs, only: join_path", None),
+    ],
+)
+def test_split_labels_a_fortran_name_imported_by_a_use_only_list(uses, expected):
+    label = "fp:not-a-call-in-ts:call_expression<assignment_statement"
+    source = f"subroutine run()\n {uses}\n x = join_path(a, b)\nend subroutine run\n".encode()
+    fn = next(node for name, _, _, node in cga.ts_functions(source, "fortran", audit) if name == "run")
+    assert cga._split_cause(label, fn, "join_path", fn, "fortran", audit, []) == (expected or label)

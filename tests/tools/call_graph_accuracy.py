@@ -936,6 +936,8 @@ _TEXT_SPLITS = (  # (language, shape, what the unit's text shows (NAME is the ca
         r"(?m)^[ \t]*[A-Z]\w*_[A-Z0-9_]+[ \t]*\r?\n[ \t]*NAME[ \t]*\(",
         "fp:statement-joined-to-macro-line",
     ),
+    # `p->~Type()` calls the destructor; the member call is in the text.
+    ("cpp", "fp:ts-parse-error", r"(?:\.|->)\s*(?=~)NAME\s*\(", "fp:explicit-destructor-call"),
 )
 _OBJC_AVAILABILITY = re.compile(r"[A-Z]+(?:_[A-Z]+)*_(?:AVAILABLE|UNAVAILABLE|DEPRECATED)\w*")
 
@@ -1011,6 +1013,17 @@ def _fortran_name_split(callee: str, unit: bytes, source: bytes) -> str | None:
     return None
 
 
+def _fortran_use_only(callee: str, source: bytes) -> bool:
+    """The file imports `callee` by name on a `use M, only:` list (continuation lines joined)."""
+    code = re.sub(rb"(?m)!.*$", b"", source)
+    code = re.sub(rb"&[ \t]*\r?\n[ \t]*&?", b" ", code)
+    for names in re.findall(rb"(?im)^[ \t]*use\b[^\n]*?\bonly[ \t]*:([^\n]*)", code):
+        local = [item.split(b"=>")[0].strip().lower() for item in names.split(b",")]
+        if callee.lower().encode() in local:
+            return True
+    return False
+
+
 def _split_cause(
     label: str, node: Any, callee: str, fn: Any, lang: str, audit: Any, calls: list[Any], corpus: Any = None
 ) -> str:
@@ -1046,6 +1059,8 @@ def _split_cause(
             split = _fortran_name_split(callee, fn.text, source)
             if split:
                 return split
+        if "<assignment_" in label and _fortran_use_only(callee, source):
+            return "fp:use-only-imported-name"
     other = _more_splits(label, callee, fn, lang, calls)
     if other:
         return other
@@ -1112,6 +1127,10 @@ def _more_splits(label: str, callee: str, fn: Any, lang: str, calls: list[Any]) 
         text = fn.text.decode("utf-8", "replace")
         if re.search(rf"@{word}\s*\(", text) and not re.search(rf"(?<![\w@]){word}\s*\(", text):
             return "fn:compiler-directive-read-as-call"
+    if lang == "groovy" and label == "fn:func/-" and calls and (split := _groovy_func_split(calls)):
+        return split
+    if lang == "cpp" and label == "fp:ts-parse-error" and _from_macro_body(callee, fn):
+        return "fp:callee-from-macro-body"
     for in_lang, shape, pattern, new in _TEXT_SPLITS:
         if (
             lang == in_lang
@@ -1120,6 +1139,45 @@ def _more_splits(label: str, callee: str, fn: Any, lang: str, calls: list[Any]) 
         ):
             return new
     return None
+
+
+def _groovy_func_split(calls: list[Any]) -> str | None:
+    """What tree-sitter's `func` node is when the source around every one of them says it plainly."""
+    root = calls[0]
+    while root.parent is not None:
+        root = root.parent
+    found: set[str | None] = set()
+    for n in calls:
+        at = n.start_byte - root.start_byte
+        head, rest = root.text[:at], root.text[at:]
+        line = head.rsplit(b"\n", 1)[-1]
+        modifiers = rb"\s*(?:(?:public|protected|private|static|final|synchronized)\s+)*"
+        body = rb"\w+\s*\([^()]*\)\s*(?:throws\s+[\w.]+(?:\s*,\s*[\w.]+)*\s*)?\{"
+        if head.count(b'"""') % 2:  # a `"""` GString: only `${..}` inside it is code
+            interpolated = re.search(rb"\$\{[^}]*$", line)
+            found.add("fn:call-in-gstring-interpolation" if interpolated else "fn:string-content-read-as-call")
+        elif re.fullmatch(modifiers + rb"(?:void|boolean|[A-Z][\w.<>\[\]]*)\s+", line) and re.match(body, rest):
+            found.add("fn:method-declaration-read-as-call")
+        elif re.match(rb"\w+[ \t]*\?[ \t]*\r?\n", rest):  # `flag ?` with the branches on the next line
+            found.add("fn:ternary-condition-read-as-call")
+        else:
+            found.add(None)
+    return found.pop() if len(found) == 1 else None
+
+
+def _from_macro_body(callee: str, fn: Any) -> bool:
+    """The unit never writes `callee`, but invokes a macro of this file whose body calls it."""
+    word = re.escape(callee.encode())
+    if re.search(rb"(?<![\w~])%s(?!\w)" % word, fn.text):
+        return False
+    root = fn
+    while root.parent is not None:
+        root = root.parent
+    code = re.sub(rb"\\\r?\n", b" ", root.text)
+    for name, body in re.findall(rb"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)\([^)\n]*\)(.*)$", code):
+        if re.search(rb"(?<!\w)%s\s*\(" % word, body) and re.search(rb"(?<!\w)%s\s*\(" % name, fn.text):
+            return True
+    return False
 
 
 def _crystal_parse_error_split(word: str, fn: Any, calls: list[Any]) -> str | None:
@@ -1199,6 +1257,11 @@ def _ada_corpus_split(callee: str, fn: Any, calls: list[Any], corpus: Any) -> st
     if all(re.match(rb"(?i)(?:[\w.'\s]*\.\s*)?%s\s*\(\s*(?:\"|\w+\s*=>)" % word, w) for w in written):
         return "fn:engine-attributes-argument-cannot-index"
     unit_text = _ada_code(fn.text)
+    mutated = rb"(?i)\bThis\.%s\.(?:Include|Insert|Replace|Replace_Element|Append|Delete)\b" % word
+    # only a variable takes a mutating container operation, so `This.Map (Key)` indexes it (its spec may be absent)
+    on_component = all(re.match(rb"(?i)This\.%s\b" % word, w) for w in written)
+    if on_component and re.search(mutated, code) and not _ada_declares_function(word, code):
+        return "fn:engine-attributes-component-indexed"
     if re.search(rb"(?i)\bfor\s+%s\s+of\b" % word, unit_text) and re.search(
         rb"\b%s\s*\(\s*%s\s*'" % (word, word), unit_text
     ):

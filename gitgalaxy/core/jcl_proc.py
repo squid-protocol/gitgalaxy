@@ -35,6 +35,7 @@ class JclProcRefused(ValueError):
 
 
 _SYMBOLIC = re.compile(r"&([A-Z@#$][A-Z0-9@#$]{0,7})\.?", re.I)
+_AMPERSANDS = re.compile(rf"&&|{_SYMBOLIC.pattern}", re.I)
 _COND_STEP = re.compile(r"(\(\s*\d+\s*,\s*[A-Z]{2}\s*,\s*)([A-Z@#$][A-Z0-9@#$]*)(\s*\))", re.I)
 
 
@@ -53,11 +54,14 @@ def _keyword(field: str, key: str) -> str:
 
 
 def _substitute(text: str | None, values: Mapping[str, str]) -> str | None:
-    """`&NAME.` -> value (the period ends the name and is consumed); `&NAME` followed by anything else -> value."""
+    """`&NAME.` -> value (the period ends the name and is consumed); `&NAME` followed by anything else -> value. `&&`
+    is taken first and left as written (a temporary dataset's `&&NAME`, or a PARM's literal ampersand: `_passed`)."""
     if text is None:
         return None
 
     def sub(m: re.Match[str]) -> str:
+        if m.group(1) is None:
+            return m.group(0)
         name = m.group(1).upper()
         if name not in values:
             raise JclProcRefused(
@@ -65,7 +69,14 @@ def _substitute(text: str | None, values: Mapping[str, str]) -> str | None:
             )
         return values[name]
 
-    return _SYMBOLIC.sub(sub, text)
+    return _AMPERSANDS.sub(sub, text)
+
+
+def _passed(parm: str | None, values: Mapping[str, str]) -> str | None:
+    """The text a step's PARM passes the program: symbols substituted, apostrophes and parentheses taken off, then each
+    `&&` made one `&` (JCL Reference, "Character sets": "The system treats double ampersands as a single character")."""
+    text = _parm(_substitute(parm, values))
+    return text if text is None else text.replace("&&", "&")
 
 
 def _jcllib_order(stmts: list[tuple[int, str, str, str]]) -> list[str]:
@@ -149,7 +160,7 @@ def _apply_sets(text: str | None, local: Mapping[str, str]) -> str | None:
     """Substitute only the symbols a SET inside the procedure has assigned so far; any other symbol is left for the call."""
     if text is None or not local:
         return text
-    return _SYMBOLIC.sub(lambda m: local.get(m.group(1).upper(), m.group(0)), text)
+    return _AMPERSANDS.sub(lambda m: local.get((m.group(1) or "").upper(), m.group(0)), text)
 
 
 def _splice_includes(
@@ -335,7 +346,7 @@ def _expand_call(
                 )  # an added DD lands after the procedure's own; a DSN replaces in place
         out[key] = {
             "pgm": ps["pgm"],
-            "parm": _parm(_substitute(parm, values)),
+            "parm": _passed(parm, values),
             "cond": _substitute(cond, values),
             "dd": {k: v for k, v in dds.items() if v is not None},
         }
@@ -382,7 +393,7 @@ def resolve_job(text: str, libraries: Mapping[str, Mapping[str, str]], job: str)
             values = in_force
             out[call["name"]] = {
                 "pgm": call["pgm"],
-                "parm": _parm(_substitute(call["parm"], values)),
+                "parm": _passed(call["parm"], values),
                 "cond": _substitute(call["cond"], values),
                 "dd": {k: v for k, v in ((n, _dd_dsn(d, values)) for n, d in call["dd"]) if v},
             }

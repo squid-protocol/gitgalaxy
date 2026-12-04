@@ -211,6 +211,18 @@ def test_a_symbol_assigned_nowhere_is_invalid():
     _refused("//J JOB\n//C EXEC PGM=X\n//D DD DSN=&NOPE\n", "assigned nowhere")
 
 
+def test_a_doubled_ampersand_is_not_a_symbol_and_the_parm_passes_one():
+    proc = "//J JOB\n//S SET B=NO,T=NO,V=YES\n//P PROC\n//A EXEC PGM=X,PARM='A&&B&V'\n//D DD DSN=&&T\n// PEND\n"
+    job = "//C EXEC P\n//E EXEC PGM=Y,PARM='&&&V&&&&'\n//ED DD DSN=&&T\n//F EXEC P,PARM=&&B\n"
+    got = resolve_job(proc + job, {}, "J")
+    assert (got["C.A"]["parm"], got["C.A"]["dd"]) == ("A&BYES", {"D": "&&T"})
+    assert (got["E"]["parm"], got["E"]["dd"]) == ("&YES&&", {"ED": "&&T"})
+    assert got["F.A"]["parm"] == "&B"
+    # a SET inside the procedure reads `&&B` as no symbol either
+    inner = "//J JOB\n//P PROC\n//S SET B=IN\n//A EXEC PGM=X,PARM='&&B,&B'\n// PEND\n//C EXEC P\n"
+    assert resolve_job(inner, {}, "J")["C.A"]["parm"] == "&B,IN"
+
+
 def test_nested_calls_are_flattened_under_the_outer_call_in_if_flow():
     text = "//J JOB\n//PI PROC\n//B EXEC PGM=X\n// PEND\n//PO PROC\n//S1 EXEC PI\n// PEND\n//C EXEC PO\n"
     rows = expand_flow_rows(job_flow.jcl_job_flow(text), "J", text, {})

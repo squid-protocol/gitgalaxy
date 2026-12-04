@@ -118,13 +118,14 @@ def dds(scanned) -> list[dict]:
     return scanned.job_dds()
 
 
-def _plan(fact: dict, dds: list[dict] | None = None):
+def _plan(fact: dict, dds: list[dict] | None = None, sysin: list[dict] | None = None):
     """The forge's planned steps of one job, every program given an empty skeleton so it is an application job."""
     inner = [s for c in fact["steps"] for s in [c, *(c.get("expands_to") or [])]]
     progs = sorted({s["program"].upper() for s in inner if s.get("program")})
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}
     mine = [d for d in dds or [] if d["file"] == fact["file"]]
     sections = {"job_steps": {"facts": [fact]}, "job_dds": {"facts": mine}}
+    sections["job_sysin"] = {"facts": [d for d in sysin or [] if d["file"] == fact["file"]]}
     forge = forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
     (job,) = forge.jobs
     return forge, job
@@ -353,6 +354,46 @@ def test_an_if_inside_the_procedure_tests_this_calls_steps(tmp_path):
     given = {k: {"R1.Q1": {"rc": rc}, "R1.Q2": {"rc": 0}} for k, rc in (("zero", 0), ("eight", 8))}
     rows = slice1._drive(classes, [level._line(k, forged, v) for k, v in given.items()])
     assert {row[0]: row[-1] for row in rows} == {"zero": "R1.Q2=run", "eight": "R1.Q2=bypass"}
+
+
+# #10065: `&&` in PARM. step -> (its JCL after EXEC, the text the program is passed)
+AMPERSANDS = {
+    "A1": (["PGM=APP,PARM='A&&B'"], "A&B"),
+    "A2": (["PGM=APP,PARM=&&B"], "&B"),
+    "A3": (["PGM=APP,PARM=(X,'&&Y',Z&&)"], "X,&Y,Z&"),
+    "A4": (["PGM=APP,PARM='&&&&C&&'"], "&&C&"),
+    "A5": (["PGM=APP", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
+    # in-stream PARMS: IBM does no two-to-one compression there
+    "A6": (["PGM=IKJEFT01", "//SYSTSIN  DD *", " DSN SYSTEM(D)", " RUN PROGRAM(APP) PARMS('A&&B')", " END", "/*"],
+           "A&&B"),
+}  # fmt: skip
+
+
+def test_a_doubled_ampersand_in_parm_reaches_the_program_as_one(tmp_path):
+    repo = tmp_path / "repo"
+    lines = ["//J        JOB 1"]
+    for step, (body, _) in AMPERSANDS.items():
+        lines += [f"//{step}       EXEC {body[0]}", *body[1:]]
+    lines += ["//X1       EXEC PGM=APP,PARM='&&&NAME'"]  # a literal & and then the symbol NAME
+    lines += ["//R1       EXEC CAT", "//R2       EXEC CAT,PARM='C&&D'", "//R3       EXEC CAT,PARM.Q='E&&F'"]
+    lines += ["//R4       EXEC CAT,PARM='&&&NAME'"]
+    _write(repo / "jcl/J.jcl", lines)
+    _write(repo / "proc/CAT.prc", ["//CAT      PROC", "//Q        EXEC PGM=APP,PARM='P&&Q'"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
+    forge, job = _plan(fact, ir.job_dds(), ir.job_sysin())
+    steps = {s.jcl: s for s in job.steps}
+    passed = {name: want for name, (_, want) in AMPERSANDS.items()}
+    passed |= {"R1.Q": "P&Q", "R2.Q": "C&D", "R3.Q": "E&F"}
+    for name, want in passed.items():
+        st = steps[name]
+        assert (st.parm, st.symbol_refused, st.call_refused) == (want, None, None), name
+    assert "leaves the symbol &NAME unsubstituted" in steps["X1"].symbol_refused
+    assert "leaves the symbol &NAME unsubstituted" in steps["R4.Q"].call_refused
+    (cfg,) = (t for src in forge.sources().values() for k, t in src.items() if k.endswith("JobConfig"))
+    for want in ('"A&B"', '"C&D"'):
+        assert want in cfg
+    assert '"C&&D"' not in cfg
 
 
 # #10065: a name a procedure's own default gives is not the one a caller binds, so a row says what is written

@@ -139,8 +139,21 @@ def _jstr(v: Any, text: bool = False) -> str:
 # A step name where JCL refers to one: `(4,LT,Q1)` in COND=, `Q1.RC` / `Q1.RUN` / `Q1.ABEND` in an IF relation.
 _COND_NAME = re.compile(r"(\(\s*\d+\s*,\s*[A-Z]{2}\s*,\s*)([A-Z@#$][A-Z0-9@#$]*)(?=\s*[,)])", re.I)
 _IF_NAME = re.compile(r"(?<![A-Z0-9@#$.])([A-Z@#$][A-Z0-9@#$]*)(?=\.(?:RC|RUN|ABENDCC|ABEND)\b)", re.I)
-# A JCL symbol still in a value: `&NAME`, never `&&NAME` (a temporary dataset, or a literal ampersand).
-_SYMBOL = re.compile(r"(?<!&)&[A-Z@#$][A-Z0-9@#$]*", re.I)
+# A JCL symbol still in a value: `&NAME`. `&&` is taken first, left to right (a temporary dataset's `&&NAME`, or a
+# literal ampersand), so the third of `&&&NAME` still opens a symbol.
+_SYMBOL = re.compile(r"&&|(&[A-Z@#$][A-Z0-9@#$]*)", re.I)
+
+
+def _symbol_in(value: object) -> str | None:
+    """The first JCL symbol still written in `value`, None when it holds none."""
+    return next((m[1] for m in _SYMBOL.finditer(str(value or "")) if m[1]), None)
+
+
+def _passed_parm(parm: str | None) -> str | None:
+    """The text EXEC PARM= passes the program. JCL Reference, "Character sets": a parameter's ampersand that is not a
+    symbol is coded as two, and "The system treats double ampersands as a single character". Not for a PARMS taken from
+    in-stream data, where IBM does no two-to-one compression."""
+    return parm if parm is None else parm.replace("&&", "&")
 
 
 def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
@@ -285,7 +298,7 @@ class BatchForge:
                           ps["step"] if inner is not None else None,
                           dds.get((unit, s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
-                st.parm = ps.get("parm")
+                st.parm = _passed_parm(ps.get("parm"))
                 st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
                     st.refused = self._iebgener_refusal(unit, s["ordinal"], st)
@@ -352,8 +365,8 @@ class BatchForge:
             # a defaulted `dsn` is the written `&name` (#10065): it is refused below, naming the default
             values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")
                        if not (k == "dsn" and d.get("proc_default"))]  # fmt: skip
-            if found := next((m for v in values if v and (m := _SYMBOL.search(str(v)))), None):
-                return f"leaves the symbol {found[0]} unsubstituted in {st.jcl}"
+            if found := next((name for v in values if (name := _symbol_in(v))), None):
+                return f"leaves the symbol {found} unsubstituted in {st.jcl}"
             if written := next((d["dsn"] for d in dds if d.get("proc_default")), None):
                 return (f"binds {written} in {st.jcl} from the default of procedure {call['proc']}, "
                         "which is not checked against what the call passes")  # fmt: skip
@@ -372,8 +385,8 @@ class BatchForge:
         values = [("its PARM", parm)]
         values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds for k in ("dsn", "generation")]
         for where, value in values:
-            if value and (m := _SYMBOL.search(str(value))):
-                return f"leaves the symbol {m[0]} unsubstituted in {where}"
+            if name := _symbol_in(value):
+                return f"leaves the symbol {name} unsubstituted in {where}"
         return None
 
     def _concat_refusal(self, st: Step) -> str | None:
@@ -607,7 +620,7 @@ class BatchForge:
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
         # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
-        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _SYMBOL.search(d["dsn"])}
+        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
         dsns = {k[0] for k in key}
         # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
         # holds for every generation; a row that names a generation is matched on that generation only

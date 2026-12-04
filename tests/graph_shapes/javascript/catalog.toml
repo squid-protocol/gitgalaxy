@@ -608,10 +608,8 @@ id = "CALL-JS-019"
 kind = "call"
 title = "tagged template"
 shape = "tagged:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:main -> helpers.js:run"]
-observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run`a ${x}`;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -996,4 +994,50 @@ status = "supported"
 expect = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.5:(x);\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-054"
+kind = "call"
+title = "tagged template on a namespace member"
+shape = "tagged:attribute"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run`a`;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-055"
+kind = "call"
+title = "tagged template inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return 'run`a`';\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-056"
+kind = "call"
+title = "tagged template in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  // run`a`\n  return x;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-057"
+kind = "call"
+title = "tag spaced from its template"
+shape = "tagged:name"
+status = "gap"
+issue = 3641
+expect = ["app.js:main -> helpers.js:run"]
+observed = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run `a`;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"

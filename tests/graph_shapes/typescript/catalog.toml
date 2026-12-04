@@ -736,3 +736,46 @@ expect = ["app.ts:main -> helpers.ts:make", "app.ts:main -> helpers.ts:go", "hel
 [case.files]
 "app.ts" = "import { make } from './helpers';\nexport function main(x: any) {\n  return x.map(() => make().go(\n    1,\n  ));\n}\n"
 "helpers.ts" = "export class Parser {\n  go(a?: any) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-TS-044"
+kind = "call"
+title = "tagged template"
+shape = "tagged:name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run`a ${x}`;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-045"
+kind = "call"
+title = "tagged template with a type argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run<string>`a`;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-046"
+kind = "call"
+title = "tagged template on a namespace member"
+shape = "tagged:attribute"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run`a`;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-047"
+kind = "call"
+title = "template literal type is not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  const y: `run${string}` = x;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"

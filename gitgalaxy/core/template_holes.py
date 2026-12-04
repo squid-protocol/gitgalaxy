@@ -8,6 +8,10 @@ the call pattern finds the calls. Comments, plain strings and (JS) regex literal
 shield to strip. Newlines are kept, so line numbers hold; other offsets are not preserved (the shield does not preserve
 them either). Stdlib only, one forward pass: the cost is linear in the text.
 
+#3641 (CALL-JS-019): a JS/TS *tagged* template calls its tag with the strings and then each substitution, so
+`` run`a ${x}` `` is rewritten as the call `run(0,(x))`. A tag is read only when it touches the backtick (a name, or a
+TS `!` / `>` after one): a spaced `` run `x` `` is legal but also what backticks in JSX prose look like, so it is not.
+
 #3641: `expose_string_holes` does the same for ruby / crystal `#{...}`, swift `\\(...)` and kotlin / scala / dart /
 groovy `${...}`, keeping the line count.
 """
@@ -23,6 +27,64 @@ _JS_REGEX_PRECEDERS = frozenset("(,=:[!&|?{};~")
 _JS_REGEX_KEYWORDS = frozenset(
     {"return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "yield", "await", "else", "do"}
 )
+
+
+# #3641: the text before a backtick that may tag it. Only a gate for the walk (a closing backtick matches too).
+_JS_TAG_GATE = re.compile(r"[\w$>!]`")
+# A word that may touch a template without tagging it (after a dot the same word is a property, and can be a tag).
+_JS_NOT_TAGS = frozenset(
+    {
+        "as",
+        "asserts",
+        "await",
+        "case",
+        "default",
+        "delete",
+        "do",
+        "else",
+        "export",
+        "extends",
+        "from",
+        "import",
+        "in",
+        "infer",
+        "instanceof",
+        "is",
+        "keyof",
+        "new",
+        "of",
+        "return",
+        "satisfies",
+        "throw",
+        "typeof",
+        "void",
+        "yield",
+    }
+)
+
+
+def _js_is_tag(text: str, i: int) -> bool:
+    """Whether what touches the backtick at `i` is a tag: a name, `name!`, or the `>` of `name<T>`."""
+    if i == 0:
+        return False
+    end = i
+    if text[end - 1] == ">":
+        # not an arrow's template body; whether a name opens the `<` is the call pattern's job
+        return text[end - 2 : end] != "=>"
+    if text[end - 1] == "!":
+        end -= 1
+    start = end
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] in "_$"):
+        start -= 1
+    if start == end or text[start].isdigit():
+        return False
+    property_name = text[:start].endswith(".") and not text[:start].endswith("..")
+    return property_name or text[start:end] not in _JS_NOT_TAGS
+
+
+def _tag_term(holes: list[str], newlines: int, expose) -> str:
+    # `0` stands for the strings array: the literal shield keeps it, so the argument count holds
+    return "(0" + "\n" * newlines + "".join(f",({expose(h)})" for h in holes) + ")"
 
 
 def _holes_term(holes: list[str], newlines: int, expose) -> str:
@@ -103,9 +165,9 @@ def _js_hole_end(text: str, i: int) -> int:
     return len(text)
 
 
-def _js_template(text: str, i: int, holes: list[str]) -> tuple[int, int]:
+def _js_template(text: str, i: int, holes: list[str]) -> tuple[int, int, bool]:
     """Walk the template literal whose backtick is at `i`; append each `${...}` expression to `holes`.
-    Returns `(end_index, newline_count)`."""
+    Returns `(end_index, newline_count, closed)`."""
     j, newlines = i + 1, 0
     while j < len(text):
         ch = text[j]
@@ -115,7 +177,7 @@ def _js_template(text: str, i: int, holes: list[str]) -> tuple[int, int]:
         if ch == "\n":
             newlines += 1
         elif ch == "`":
-            return j + 1, newlines
+            return j + 1, newlines, True
         elif ch == "$" and text.startswith("${", j):
             start = j + 2
             end = _js_hole_end(text, start)
@@ -124,12 +186,13 @@ def _js_template(text: str, i: int, holes: list[str]) -> tuple[int, int]:
             j = end + 1
             continue
         j += 1
-    return j, newlines
+    return j, newlines, False
 
 
 def expose_js_holes(text: str) -> str:
-    """`text` with every template literal holding a `${` hole replaced by `""` plus its hole expressions."""
-    if "${" not in text:
+    """`text` with every tagged template replaced by the call it makes, and every other template literal holding a
+    `${` hole by `""` plus its hole expressions."""
+    if "${" not in text and not _JS_TAG_GATE.search(text):
         return text
     out: list[str] = []
     i, n = 0, len(text)
@@ -147,8 +210,11 @@ def expose_js_holes(text: str) -> str:
             end = rx
         elif ch == "`":
             holes: list[str] = []
-            end, newlines = _js_template(text, i, holes)
-            out.append(_holes_term(holes, newlines, expose_js_holes) if holes else text[i:end])
+            end, newlines, closed = _js_template(text, i, holes)
+            if closed and _js_is_tag(text, i):  # an unclosed one is a lost walk, never a call
+                out.append(_tag_term(holes, newlines, expose_js_holes))
+            else:
+                out.append(_holes_term(holes, newlines, expose_js_holes) if holes else text[i:end])
             i = end
             continue
         else:

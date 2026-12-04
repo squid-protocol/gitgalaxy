@@ -4024,7 +4024,7 @@
   {
    "id": "RT-DLI-ENTRY",
    "family": "DLI",
-   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 16 PCB areas (the harness's limit, not IBM's) refused",
+   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 192 PCB areas (GnuCOBOL's limit, not IBM's) refused",
    "methods": [
     "enter"
    ],

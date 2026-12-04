@@ -530,12 +530,18 @@ def cobol_driver(program_entry: str, pcbs: list[dict[str, Any]], io: bool = Fals
     areas = [f"PCB-{i + 1}" for i in range(len(pcbs))]
     if io:
         areas.insert(0, "PCB-IO")
-    using = " ".join(areas)
+
+    def call(name: str) -> list[str]:
+        line = f"    CALL '{name}' USING {' '.join(areas)}"
+        if len(line) <= 65:  # fixed format (equivalence._cbl): a longer list goes one area a line
+            return [line]
+        return [f"    CALL '{name}' USING", *[f"        {a}" for a in areas]]
+
     return [
         "IDENTIFICATION DIVISION.", "PROGRAM-ID. EQDRIVER.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
         *[f"01  {a} PIC X({AREA}) VALUE LOW-VALUES." for a in areas],
         "01  GG-RC PIC S9(9) COMP-5.",
-        "PROCEDURE DIVISION.", f"    CALL '{'GGDLIBMP' if io else 'GGDLINIT'}' USING {using}", f"    CALL '{program_entry}' USING {using}",
+        "PROCEDURE DIVISION.", *call("GGDLIBMP" if io else "GGDLINIT"), *call(program_entry),
         "    MOVE RETURN-CODE TO GG-RC", "    CALL 'GGDLIEND'", "    MOVE GG-RC TO RETURN-CODE", "    STOP RUN.",
     ]  # fmt: skip
 

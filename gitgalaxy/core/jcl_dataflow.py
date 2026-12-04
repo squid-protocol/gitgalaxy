@@ -10,7 +10,8 @@
 # is the job's MSGCLASS, `output` the OUTPUT statements it references). A `&&name` temporary also gets its creating DD,
 # the DDs that receive it and the step after which it is deleted ("JOB": the end of the job, when no DD deleted it).
 # A step that did not run allocates nothing, so a bypassed creator creates no temporary. A temporary ends by its normal
-# disposition even when its step abends: IBM ignores the abnormal one (`_end_word`).
+# disposition even when its step abends: IBM ignores the abnormal one (`_end_word`). MOD on a temporary the job does not
+# have creates it, as NEW does (`_temporary`).
 # ASSUMED (scenarios.json): A1 an existing dataset with no normal disposition stays passed; A2 OUTPUT=*.name is the
 # OUTPUT statement of the same step, else the job-level one.
 # Refused by name (JclDataflowRefused): see the `scenarios.json` "refused" list.
@@ -107,10 +108,14 @@ def _sysout(
 
 def _temporary(temps: dict[str, dict[str, Any]], row: dict[str, Any], key: str, step: str) -> None:
     name = row["dsn"]
-    existing = row["disp"] != "NEW"
+    t = temps.get(name)
+    gone = t is None or t["deleted_after"] is not None
+    # z/OS MVS JCL Reference (SA23-1385), DISP, status subparameter: MOD for a data set the system finds no volume for
+    # (none coded, not cataloged, not passed) creates it in this step, so it takes the NEW default disposition. The rows
+    # carry no VOLUME=SER / REF, which would make IBM take it as existing (register F4, not covered).
+    existing = not (row["disp"] == "NEW" or (row["disp"] == "MOD" and gone))
     if existing:
-        t = temps.get(name)
-        if t is None or t["deleted_after"] is not None:
+        if gone:
             raise JclDataflowRefused(f"{key}: {name} is received before a step creates it, or after it was deleted")
         if key not in t["received_by"]:
             t["received_by"].append(key)

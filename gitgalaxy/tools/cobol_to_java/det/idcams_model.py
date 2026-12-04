@@ -56,6 +56,7 @@ import copy
 import itertools
 import re
 from dataclasses import dataclass, field
+from typing import cast
 
 from .dfsort import Refused
 from .idcams import _REFUSED, _commands
@@ -632,8 +633,9 @@ class _Step:
         src, dst = (self._endpoint(ends[s].split("\0")[0], ends[s].split("\0")[1], s) for s in sorted(ends))
         if src is dst:
             raise Refused("the IDCAMS REPRO of a dataset onto itself")
-        recs = list(src.records)
-        n = _reclen(src)
+        source = cast("Sequential | Cluster", src)  # _endpoint refuses a DUMMY input
+        recs = list(source.records)
+        n = _reclen(source)
         m = n if isinstance(dst, Dummy) else _reclen(dst)  # a DUMMY output has no record length
         if n != m:
             raise Refused(f"the IDCAMS REPRO between record lengths {n} and {m}")

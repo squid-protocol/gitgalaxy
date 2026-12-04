@@ -28,7 +28,7 @@
  * Modelled (IMS Messages and Codes, "DL/I status codes"): GU GHU GN GHN GNP GHNP ISRT REPL DLET through a DB PCB, with
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
  * byte comparison) or a P field whose operands both carry the same positive sign (where IMS's packed and logical
- * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C, D and P (on a GU) are
+ * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C, D and P (on a GU or GN) are
  * modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
  * whose answer depends on what this model leaves open (register I5)
  * -- writes "CBLTDLI: ... is not modelled" to stderr and ends the run (exit 98): no proof rests on a guess.
@@ -556,6 +556,7 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
  * which starts from the first twin); L only as the last, unqualified SSA. Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
+    int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
     int ps = 0;
     for (int i = 0; i < k; i++) {
         if (s[i].cat && (!gu || k != 1 || s[i].last)) refuse("the command code C other than alone on a GU, without L");
@@ -580,9 +581,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
             refuse(what);
         }
-        if (s[i].par && (!gu || ++ps > 1)) {
+        if (s[i].par && (!(gu || gn) || ++ps > 1)) {
             char what[40];
-            if (gu)
+            if (gu || gn)
                 refuse("the command code P on more than one SSA");
             snprintf(what, sizeof what, "the command code P on a %.4s", fn);
             refuse(what);
@@ -839,6 +840,8 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             status(p, "GB");
             p->pos = POS_START;
             p->prevknown = 0;
+            for (int i = 0; i < k; i++) /* #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked */
+                if (s[i].par) p->par = PAR_UNKNOWN;
         }
         return;
     }
@@ -869,7 +872,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     if (!gnp) {
         p->par = PAR_AT;
         p->parentage = n;
-        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU only) */
+        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU or GN) */
             if (s[i].par) p->parentage = ancestor_of_type(n, s[i].seg);
     }
     if (hold) {

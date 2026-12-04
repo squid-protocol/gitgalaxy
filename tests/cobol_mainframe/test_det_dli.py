@@ -533,6 +533,69 @@ def test_command_codes_answer_the_same_on_both_runtimes(tmp_path):
     assert ("EMP", "E004") in keys and keys.index(("EMP", "E004")) == keys.index(("EMP", "E003")) + 2
 
 
+# #4893: command code P on a GN / GHN, calls appended to DLICMD (so after Q82). Each step is (function, SSA names, area,
+# paragraph, IBM's answer), written from IBM IMS 15.4 Application Programming APIs, "P command code" (p. 208), before
+# either runtime ran it: "you can use the P command code in a GU, GN, or GNP call", and the parentage "remains in effect
+# for subsequent GNP calls".
+GN_P_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # DEPT*P, EMP: parentage at the DEPT, so after E001's two skills the GNP still reaches E002
+    ("GN", "C-DP S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GA] E002BOB"),
+    # beside a qualification: D200 is the parent, so an EMP is still inside it after a SKILL
+    ("GN", "C-DQP S-EMP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    ("GNP", "S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),
+    ("GNP", "S-EMP", "IOA", "SHOW1", "[  ] E004DAVE"),
+    # GHN, P between the root and the lowest level: parentage at E001, so S2 follows and E002 does not
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-EP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # IBM's example shape, GN with *PD: a path call that sets parentage at the D-coded level
+    ("GN", "C-DDP S-EMP", "IOP", "SHOWP", "[  ] D100/E002/"),
+    ("GNP", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    # no PROJ is left: GB (what parentage that leaves is refused, below)
+    ("GN", "C-DP S-PROJ", "IOA", "SHOW1", "[GB]"),
+]
+GN_P_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GN_P_STEPS, 83)]
+
+
+def _gn_p(then: tuple[str, ...] = ()):
+    lines = []
+    for q, (fn, ssas, area, para, _) in enumerate(GN_P_STEPS, 83):
+        lines += [f"MOVE {q} TO W-Q", f"MOVE SPACES TO {area}", f"CALL 'CBLTDLI' USING F-{fn} PCB1 {area} {ssas}".rstrip(),
+                  f"PERFORM {para}"]  # fmt: skip
+    calls = "".join(f"           {ln}\n" for ln in [*lines, *then])
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", "       01  F-GHN PIC X(4) VALUE 'GHN '.\n       LINKAGE SECTION.")(s)
+        return _swap("           GOBACK.\n", calls + "           GOBACK.\n")(s)
+
+    return edit
+
+
+@E2E
+def test_command_code_p_on_a_gn_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gn_p())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gn_p())
+    assert _lines(cobol_out) == CMD_EXPECTED + GN_P_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GN_P_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_gnp_after_a_gn_with_p_that_found_nothing_is_refused_by_both_runtimes(tmp_path):
+    edit = _gn_p(then=("CALL 'CBLTDLI' USING F-GNP PCB1 IOA",))
+    why = "a GNP after a call that leaves parentage open"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -584,8 +647,8 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code F on a GN"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
          "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DP"),
-         "the command code P on a GN"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DP"),
+         "the command code P on a GNP"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DP C-EP C-SKL"), "the command code P on more than one SSA"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-CE2"),

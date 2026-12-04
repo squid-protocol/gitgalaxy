@@ -435,7 +435,8 @@ class BatchForge:
     def _idcams_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: an IDCAMS step is a record copy only while its SYSIN is one `REPRO INFILE(dd) OUTFILE(dd)`
         (`idcams.parse`, proven against GnuCOBOL); every other command or parameter, a SYSIN dataset, or a REPRO whose
-        DDs are not datasets of the step is refused by name. The two DDs are kept on the step."""
+        DDs are not datasets of the step is refused by name. The two DDs are kept on the step. A DUMMY / NULLFILE
+        OUTFILE runs on the model instead (the records are discarded); a DUMMY INFILE or a SYSOUT DD is refused."""
         decks = self._deck(unit, ordinal, st, "SYSIN")
         member = self._sysin_member(st)
         if member is not None:
@@ -456,6 +457,19 @@ class BatchForge:
             st.idcams_deck = decks[0]
             return None
         have = {d.get("dd") for d in st.dds if d.get("dsn")}
+        kinds = {d.get("dd"): d.get("kind") for d in st.dds if d.get("kind") in ("DUMMY", "SYSOUT")}
+        for dd in (repro.infile, repro.outfile):
+            if kinds.get(dd) == "SYSOUT":
+                return f"names the SYSOUT DD {dd} in its REPRO (the spool is not modelled)"
+        if kinds.get(repro.infile) == "DUMMY":
+            return f"reads the DUMMY DD {repro.infile} in its REPRO: zero records, whose condition code is not modelled"
+        if kinds.get(repro.outfile) == "DUMMY" and repro.infile in have:
+            try:
+                idcams_model.parse_check(decks[0])
+            except dfsort.Refused as m:
+                return f"writes the DUMMY DD {repro.outfile}, and the IDCAMS model refuses its deck ({m})"
+            st.idcams_deck = decks[0]  # the model discards the records; the plain copy has no output path
+            return None
         for dd in (repro.infile, repro.outfile):
             if dd not in have:
                 return f"names the DD {dd} in its REPRO, which is not a dataset of the step"
@@ -2095,6 +2109,11 @@ public class JclSteps {
             Map<String, Path> files = new LinkedHashMap<>();
             try {
                 for (Dd dd : dds) {
+                    if ("DUMMY".equals(dd.kind()) || "SYSOUT".equals(dd.kind())) {  // no dataset: the model is told
+                        ddMap.put(dd.name(), "DUMMY".equals(dd.kind()) ? new Idcams.Dummy() : new Idcams.Sysout());
+                        files.remove(dd.name());
+                        continue;
+                    }
                     if (dd.dsn() == null) {
                         continue;
                     }

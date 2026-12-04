@@ -5,7 +5,12 @@ recorded, resolved as external. A direct call of the same name keeps its edge.""
 import pytest
 from _timing import assert_scales_linearly
 
-from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER, mark_variable_calls
+from gitgalaxy.core.c_pointer_calls import (
+    _FIRST_DECLARATOR,
+    _OPENS_LIST,
+    VARIABLE_QUALIFIER,
+    mark_variable_calls,
+)
 from gitgalaxy.core.call_resolver import decode_qualifiers, encode_qualifiers, resolve_calls
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -117,3 +122,16 @@ def test_the_pass_is_linear():
         mark_variable_calls(code, [sat])
 
     assert_scales_linearly(work, 500, 4000, what="c_pointer_calls")
+
+
+@pytest.mark.parametrize(
+    ("pattern", "attack"),
+    [
+        (_FIRST_DECLARATOR, lambda n: "o" * n + "r*" + "*" * n + "\t" * n),
+        (_OPENS_LIST, lambda n: "A" * n + "\t" + "\t" * n),
+        (_OPENS_LIST, lambda n: "1" * n + "A" * n),
+    ],
+    ids=["first-declarator", "opens-list-blanks", "opens-list-run"],
+)
+def test_the_patterns_are_linear(pattern, attack):
+    assert_scales_linearly(lambda n: pattern.search(attack(n)), 5000, 80000, what=pattern.pattern[:40])

@@ -30,8 +30,11 @@ VARIABLE_QUALIFIER = "<var>"
 
 _ID = "[" + ID_START + "][" + ID_CONTINUE + "]*"
 _NAME = re.compile(_ID)
-# `name(`, `name)(`: one pattern for every unit, compared by name (no per-name compile)
-_OPENS_LIST = re.compile("(" + _ID + r")\s*\)?\s*\(")
+# `name(`, `name)(`: one pattern for every unit, compared by name (no per-name compile). A search starts only at the
+# head of an identifier run (skipping its leading digits), so a long run is read once, not once per character.
+_OPENS_LIST = re.compile(
+    "(?<![" + ID_CONTINUE + "])(?:(?![" + ID_START + "])[" + ID_CONTINUE + "])*(" + _ID + r")\s*(?:\)\s*)?\("
+)
 # comments, literals and directive lines (with their `\` continuations): text that declares no variable here
 _NOT_CODE = re.compile(
     r"//[^\n]*"
@@ -45,8 +48,9 @@ _BOUNDARY = re.compile(r"[;{}]")
 _AGGREGATE_OPEN = re.compile(r"\b(?:struct|union)(?:\s+" + _ID + r")?\s*$")
 # `T x`, `static const struct s *x`: type words, then the name that follows this prefix
 _TYPE_PREFIX = re.compile(r"\s*(?:for\s*\(\s*)?(?:" + _ID + r"(?![" + ID_CONTINUE + r"])[\s*]*)+")
-# the first declarator of a comma list: type words and a declarator
-_FIRST_DECLARATOR = re.compile(r"\s*(?:for\s*\(\s*)?" + _ID + r"[\s*]+" + r"[*\s]*[(\[*]*\s*" + _ID)
+# the first declarator of a comma list: type words and a declarator. Each separator run begins with a character the
+# one before it cannot take, so there is one way to read it
+_FIRST_DECLARATOR = re.compile(r"^\s*(?:for\s*\(\s*)?" + _ID + r"[\s*]+(?:[(\[][(\[*]*\s*)?" + _ID)
 _STARS = re.compile(r"[\s*]*(?:(?:const|volatile|restrict)\b[\s*]*)*")
 # `(*x)(`, `(**x)(`, `(*const x)(`, `(*x[4])(`: what precedes the name, and what follows it
 _DECLARATOR_OPEN = re.compile(r"\(\s*\*[\s*]*(?:(?:const|volatile)\s+)?$")

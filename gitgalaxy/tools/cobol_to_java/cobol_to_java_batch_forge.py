@@ -348,10 +348,12 @@ class BatchForge:
             if self._sysin_member(st) is not None:
                 dds = [d for d in dds if d.get("dd") != "SYSIN"]
             values = [st.program, ps.get("parm"), st.cond]
-            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")]
+            # a defaulted `dsn` is the written `&name` (#10065): it is refused below, naming the default
+            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")
+                       if not (k == "dsn" and d.get("proc_default"))]  # fmt: skip
             if found := next((m for v in values if v and (m := _SYMBOL.search(str(v)))), None):
                 return f"leaves the symbol {found[0]} unsubstituted in {st.jcl}"
-            if written := next((d["proc_default"] for d in dds if d.get("proc_default")), None):
+            if written := next((d["dsn"] for d in dds if d.get("proc_default")), None):
                 return (f"binds {written} in {st.jcl} from the default of procedure {call['proc']}, "
                         "which is not checked against what the call passes")  # fmt: skip
         return None
@@ -594,7 +596,8 @@ class BatchForge:
         tier may not overrule the length it stated."""
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
-        key = {(d.get("dsn"), d.get("generation")) for d in own}
+        # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
+        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _SYMBOL.search(d["dsn"])}
         dsns = {k[0] for k in key}
         # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
         # holds for every generation; a row that names a generation is matched on that generation only

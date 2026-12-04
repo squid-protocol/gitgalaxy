@@ -42,7 +42,8 @@ re-export counts (`export { b } from './b.js'`, `pub use`, dart `export`,
 `part`/`part of`): it binds the unit in order to re-publish it. Where the
 language's load form is a call, the call is the statement: `require(`,
 `import(`, `__import__(`, `importlib.import_module(`, `Type.forName(`,
-`dofile(`, `load_extension(`, `@import(`. csharp's alias directive
+`dofile(`, `load_extension(`, `@import(`, and groovy's `loadScript(` /
+`runScript(`. csharp's alias directive
 `using Alias = Target.Namespace;` binds a unit and was already captured for
 the graph; it joins the count (crucible 95 → 96). go's single-line aliased
 form `import _ "embed"` / `import f "fmt"` joins for the same reason.

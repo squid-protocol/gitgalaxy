@@ -155,12 +155,14 @@ RESOLUTION RULES (the language's, never the engine's)
               Sources/<Name>, Tests/<Name> (testTarget), Plugins/<Name> (plugin). `#if` bodies
               are read, every branch. A module no target names (Foundation, WinSDK) is external.
 
-  groovy      by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
+  groovy      `import` by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
               and `import static a.b.C.m` the files declaring C in a.b (a nested or member name falls
               back to its owner); `import a.b.*` names a package: import contract C7, so no edge;
               `import static a.b.C.*` is C's file. Read by pattern on text with comments and strings
               blanked (the tree-sitter grammar parses `import` as a generic command and breaks on
               `a.b.*` followed by another import). A script file with no class declares its file stem.
+              A script load is by path: `new File("x.groovy")` given to loadScript / runScript /
+              evaluate, or kept in a `File x =`, from the loader's directory (`${scriptDir}/` is it).
               A Java class is found by Java's rule (a/b/C.java); java.* / groovy.* are external.
 
   fortran     by MODULE NAME, never by path: `use m`, `use m, only: x` and `use :: m` are the files
@@ -2230,6 +2232,29 @@ def _gv_index(group: Group) -> dict[str, Any]:
     return group._cache["gv"]
 
 
+# a script load: `new File(..)` given to loadScript / runScript / evaluate, or kept in a `File x =`
+_GV_LOAD = re.compile(
+    r"(?:\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?|\bFile[ \t]+\w+[ \t]*=)[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)"
+)
+
+
+def _gv_load_imports(src_text: str, rel: str, group: Group) -> list[set[str]]:
+    """The scripts loaded by path: comments blanked, strings kept (the path is one)."""
+    code = _GV_COMMENT_STRING.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0).startswith("/") else m.group(0), src_text
+    )
+    out = []
+    for m in _GV_LOAD.finditer(code):
+        args = [a.strip() for a in m.group(1).split(",")]
+        if args[:-1] not in ([], ["scriptDir"]):
+            continue
+        literal = re.fullmatch(r"([\"'])(?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$]+\.groovy)\1", args[-1])
+        if literal is None or literal.group(2).startswith("/"):
+            continue
+        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.group(2))))
+    return out
+
+
 def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     index = _gv_index(group)
     text = _gv_mask(decode_bytes(src))
@@ -2246,7 +2271,7 @@ def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             out.append(set())
             continue
         out.append(_jvm_resolve(index, parts, wildcard, ""))
-    return out
+    return out + _gv_load_imports(decode_bytes(src), rel, group)
 
 
 _FT_EXTS = (".f90", ".f95", ".f03", ".f08", ".f18", ".f", ".for", ".f77", ".ftn", ".fpp")

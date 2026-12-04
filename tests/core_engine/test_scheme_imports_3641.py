@@ -36,6 +36,7 @@ _SCHEME = LANGUAGE_DEFINITIONS["scheme"]
         ('(require \'srfi-1 (lib "x.ss" "y") (planet a/b))', set()),
         ("#!r6rs\n(import (rnrs))", {"rnrs"}),
         ("(import (a b)", {"a/b"}),
+        ("''x (import (e)) #;#;(import (f)) (import (g)) (import (h))", {"e", "h"}),
     ],
 )
 def test_load_forms(code: str, tokens: set[str]) -> None:

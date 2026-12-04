@@ -74,8 +74,11 @@ def _read(code: str) -> list[list[Any]]:
                     break
             else:
                 break
-        elif kind in ("skip", "quote"):
+        elif kind == "skip":
             waiting[-1].append(True)
+        elif kind == "quote":
+            if not waiting[-1]:  # `''x` and `,@'x` prefix one datum, `#;#;` skips two
+                waiting[-1].append(True)
         elif kind == "open":
             quoted.append(quoted[-1] or bool(waiting[-1]) or token.startswith("#"))
             stack.append([])

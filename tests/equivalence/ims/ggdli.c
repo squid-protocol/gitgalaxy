@@ -1316,6 +1316,9 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
         name8(nm, specs[0]);
         if (p->hold && strcmp(segs[p->hold->seg].name, nm))
             refuse("an EXEC DLI REPL / DLET whose SEGMENT is not the held segment's type");
+        /* IBM (APIs, REPL command): SEGLENGTH must be at least the segment's length; absent, the harness passes more */
+        if (!strcmp(fn, "REPL") && p->hold && segs[p->hold->seg].bytes > by_value(seglen))
+            refuse("an EXEC DLI REPL whose SEGLENGTH is shorter than the segment");
         k = 0;
     }
     if (!strcmp(fn, "ISRT") && by_value(seglen) != -1 && k > 0) {

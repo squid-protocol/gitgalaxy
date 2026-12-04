@@ -797,7 +797,7 @@ def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
         ("EXEC DLI REPL USING PCB(1) FROM(IOA) END-EXEC", "SEGMENT(s) expected, once"),
         ("EXEC DLI REPL USING PCB(1) SEGMENT(S1) SEGMENT(S2) FROM(IOA) END-EXEC", "SEGMENT(s) expected, once"),
         ("EXEC DLI REPL USING PCB(1) SEGMENT(S1) WHERE(F1 = IOA) FROM(IOA) END-EXEC", "REPL WHERE: only PCB"),
-        ("EXEC DLI REPL USING PCB(1) SEGMENT(S1) FROM(IOA) SEGLENGTH(20) END-EXEC", "REPL SEGLENGTH: only PCB"),
+        ("EXEC DLI DLET USING PCB(1) SEGMENT(S1) FROM(IOA) SEGLENGTH(20) END-EXEC", "DLET SEGLENGTH: only PCB"),
         ("EXEC DLI DLET USING PCB(1) SEGMENT(S1) FROM(IOA) FIELDLENGTH(4) END-EXEC", "DLET FIELDLENGTH: only PCB"),
         ("EXEC DLI ISRT USING PCB(1) SEGMENT(S1) FROM(IOA) FROM(IOA) END-EXEC", "one PCB(n) first and one FROM(area)"),
         ("EXEC DLI ISRT USING PCB(1) SEGMENT(S1) FROM(IOA) KEYS(IOA) END-EXEC", "ISRT KEYS: only PCB"),
@@ -826,6 +826,12 @@ def test_the_exec_dli_forms_not_modelled_are_holes_by_name(tmp_path, stmt, why):
         ("ISRT USING PCB({p}) SEGMENT(S1) WHERE(F1 = IOA) SEGMENT(S2) FROM(IOA) SEGLENGTH(8)",
          r'execIsrt\({p}, \w+, 8, {d}\.ssa\("S1", "F1", "EQ", \w+\), {d}\.ssa\("S2"\)\)'),
         ("REPL USING PCB({p}) SEGMENT(s1) FROM(IOA)", r'execChange\("REPL", {p}, \w+, "S1"\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(8)", r'execChange\("REPL", {p}, \w+, "S1", 8\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(LENGTH OF IOA)",
+         r'execChange\("REPL", {p}, \w+, "S1", BigDecimal\.valueOf\(20\)\.intValue\(\)\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(PSB-NUM)",
+         r'execChange\("REPL", {p}, \w+, "S1", Cobol\.num\(\w+, CS\)\.intValue\(\)\)'),
+        ("REPL USING PCB({p}) SEGMENT(S1) FROM(IOA) SEGLENGTH(-1)", r'execChange\("REPL", {p}, \w+, "S1", [^;]*-\W*1\b[^;]*\)'),
         ("DLET USING PCB({p}) SEGMENT(S1) FROM(IOA)", r'execChange\("DLET", {p}, \w+, "S1"\)'),
     ],
 )  # fmt: skip
@@ -986,7 +992,8 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
     """ISRT of a root and of a child under a qualified parent (blank), a duplicate (II), a missing parent (GE), a
     PROCOPT G PCB (AM); REPL after a get-hold (blank, the segment changed), with no hold (DJ), with the key changed
     (DA); DLET (blank, then GE); a longer SEGLENGTH inserts as the fixed length does; a shorter or negative one, or a
-    SEGMENT that is not the held type, is refused by name."""
+    SEGMENT that is not the held type, is refused by name. A REPL with a SEGLENGTH: longer or equal replaces, with no
+    hold DJ, shorter or negative is refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     _stage(tmp_path / "dli")
@@ -1007,6 +1014,12 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
         f'put("D999RENAMED        ", into); p({d}.execChange("REPL", 1, into, "DEPT"));',
         f'put("D200", v); {d}.get("GU", 1, into, {key});',
         f'try {{ {d}.execChange("REPL", 1, into, "EMP"); }} {refused}',
+        f'put("D200", v); {d}.get("GU", 1, into, {key}); p({d}.execChange("REPL", 1, into, "DEPT", 30));',
+        f'p({d}.execChange("REPL", 1, into, "DEPT", 30));',
+        f'{d}.get("GU", 1, into, {key});',
+        f'try {{ {d}.execChange("REPL", 1, into, "DEPT", 19); }} {refused}',
+        f'try {{ {d}.execChange("REPL", 1, into, "DEPT", -1); }} {refused}',
+        f'p({d}.execChange("REPL", 1, into, "DEPT", 20));',
         f'put("D400NEWDEPT         ", into); p({d}.execIsrt(1, into, -1, {d}.ssa("DEPT")));',
         f'p({d}.execIsrt(1, into, 20, {d}.ssa("DEPT")));',
         f'put("E009ZED                 ", into); p({d}.execIsrt(1, into, 20, {key}, {d}.ssa("EMP")));',
@@ -1037,10 +1050,12 @@ def test_detdli_isrt_repl_dlet_answer_the_status_ibm_gives_through_the_pcb_by_nu
                     *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
     out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}", "-cp", str(tmp_path / "classes"),  # noqa: S603
                           "Main"], capture_output=True, check=True).stdout.decode("utf-8").splitlines()  # fmt: skip
+    short_repl = "CBLTDLI: an EXEC DLI REPL whose SEGLENGTH is shorter than the segment is not modelled"
     short = "CBLTDLI: an ISRT whose SEGLENGTH is shorter than the segment is not modelled"
     wrong = "CBLTDLI: an EXEC DLI REPL whose SEGMENT is not the held segment's type is not modelled"
     no_pcb = "CBLTDLI: a PCB number the scheduled PSB does not have is not modelled"
-    assert out == ["[  ]", "[  ]", "[DJ]", "[  D200RENAMED         ]", "[DA]", f"[{wrong}]", "[  ]", "[II]", "[  ]",
+    assert out == ["[  ]", "[  ]", "[DJ]", "[  D200RENAMED         ]", "[DA]", f"[{wrong}]", "[  ]", "[DJ]",
+                   f"[{short_repl}]", f"[{short_repl}]", "[  ]", "[  ]", "[II]", "[  ]",
                    "[  E009ZED ]", f"[{short}]", f"[{short}]", "[  ]", "[GE]", "[AM]", "[  ]", "[GE]", f"[{no_pcb}]"]  # fmt: skip
 
 
@@ -1583,6 +1598,16 @@ def test_a_hold_ibm_does_not_state_is_refused_by_name_on_both_runtimes(tmp_path,
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+def test_the_oracle_translation_passes_a_repl_seglength_and_one_no_segment_exceeds_when_absent():
+    """An absent REPL SEGLENGTH must not read as -1: a stated -1 is refused as any short length is."""
+    import equivalence_cics as ec  # noqa: E402
+
+    repl = "REPL USING PCB(1) SEGMENT(A) FROM(X)"
+    assert "    BY VALUE 999999999" in ec.translate_dli(repl)
+    assert "    BY VALUE -1" in ec.translate_dli(repl + " SEGLENGTH(-1)")
+    assert "    BY VALUE 30" in ec.translate_dli(repl + " SEGLENGTH(30)")
+
+
 # an ISRT whose FROM area, and so SEGLENGTH, is 30 bytes for the 20-byte DEPT; bytes 21-30 are not the segment's
 LONG_ISRT = """\
        IDENTIFICATION DIVISION.
@@ -1629,4 +1654,43 @@ def test_an_exec_dli_isrt_with_a_longer_seglength_stores_the_fixed_length_on_bot
 def test_an_exec_dli_isrt_with_a_shorter_seglength_is_still_refused(tmp_path):
     short = LONG_ISRT.replace("SEGLENGTH(LENGTH OF WS-LONG)", "SEGLENGTH(19)")
     with pytest.raises(AssertionError, match="an ISRT whose SEGLENGTH is shorter than the segment"):
+        _prove_long_isrt(tmp_path, short)
+
+
+# the long ISRT, then a get-hold of that DEPT and a REPL from the same 30-byte area
+LONG_REPL = LONG_ISRT.replace(
+    "       01  WS-OUT ",
+    "       01  WS-KEY                 PIC X(4) VALUE 'D400'.\n       01  WS-OUT ",
+).replace(
+    "           MOVE DIBSTAT TO WS-OUT(2:2).\n",
+    """\
+           EXEC DLI GU USING PCB(1) SEGMENT(DEPT) WHERE(DEPTNO = WS-KEY)
+                INTO(WS-LONG) END-EXEC.
+           MOVE 'D400RENAMED' TO WS-LONG.
+           MOVE 'ZZZZZZZZZZ' TO WS-LONG(21:10).
+           EXEC DLI REPL USING PCB(1) SEGMENT(DEPT) FROM(WS-LONG)
+                SEGLENGTH(LENGTH OF WS-LONG) END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+""",
+)
+
+
+@E2E
+def test_an_exec_dli_repl_with_a_longer_seglength_stores_the_fixed_length_on_both_runtimes(tmp_path):
+    """IBM (APIs, REPL command): SEGLENGTH "must be greater than or equal to the length of the longest segment that
+    can be processed by this call"."""
+    report = _prove_long_isrt(tmp_path, LONG_REPL)
+    events = report["outputs"]["run"]["cobol"]
+    assert [e["text"] for e in events if e.get("event") == "SEND-TEXT"] == ["[  ]"]
+    (dbs,) = [e["dbs"] for e in events if e.get("event") == "DLI-DBS"]
+    data = bytes.fromhex(dbs["LVLDBD"])
+    assert b"DEPT    " + b"D400RENAMED".ljust(20) in data and b"Z" not in data, data
+
+
+@E2E
+def test_an_exec_dli_repl_with_a_shorter_seglength_is_refused(tmp_path):
+    repl = "FROM(WS-LONG)\n                SEGLENGTH(LENGTH OF WS-LONG) END-EXEC.\n           MOVE DIBSTAT"
+    assert LONG_REPL.count(repl) == 1
+    short = LONG_REPL.replace(repl, repl.replace("LENGTH OF WS-LONG", "19"))
+    with pytest.raises(AssertionError, match="an EXEC DLI REPL whose SEGLENGTH is shorter than the segment"):
         _prove_long_isrt(tmp_path, short)

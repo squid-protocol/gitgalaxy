@@ -16,6 +16,7 @@ and, under CICS (#5278, register I5), the EXEC DLI commands SCHD PSB, TERM, the 
     DIBSTAT = DetDli.execIsrt(pcb, from, seglength | -1, ssa ...)    EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ...
                                                         SEGMENT(t) FROM(area) [SEGLENGTH(n)]
     DIBSTAT = DetDli.execChange("REPL" | "DLET", pcb, from, seg)   EXEC DLI REPL | DLET USING PCB(n) SEGMENT(s) FROM(area)
+    DIBSTAT = DetDli.execChange("REPL", pcb, from, seg, seglength)  EXEC DLI REPL ... FROM(area) SEGLENGTH(n)
 """
 
 from __future__ import annotations
@@ -330,13 +331,13 @@ def _ssas(gen: Any, verb: str, cl: list[tuple[str, str]]) -> list[str]:
 
 
 def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
-    """ISRT / REPL / DLET USING PCB(n) SEGMENT(s) [WHERE ...] ... FROM(area) [SEGLENGTH(n), ISRT only]: DetDli.execIsrt /
-    DetDli.execChange, DIBSTAT answered. REPL and DLET name the one segment they act on (the one the last get held)."""
+    """ISRT / REPL / DLET USING PCB(n) SEGMENT(s) [WHERE ...] ... FROM(area) [SEGLENGTH(n), not DLET]: DetDli.execIsrt /
+    execChange, DIBSTAT answered. REPL and DLET name the one segment they act on (the one the last get held)."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import CicsError, Untranslatable, jstr
 
     cl = _clauses(re.sub(r"(?is)^\s*USING\b", "", rest))
     names = [k for k, _ in cl]
-    allowed = ("PCB", "SEGMENT", "WHERE", "FROM", "SEGLENGTH") if verb == "ISRT" else ("PCB", "SEGMENT", "FROM")
+    allowed = ("PCB", "SEGMENT", "FROM", *{"ISRT": ("WHERE", "SEGLENGTH"), "REPL": ("SEGLENGTH",)}.get(verb, ()))
     for k in names:
         if k not in allowed:
             raise Untranslatable(f"EXEC DLI {verb} {k}: only {', '.join(allowed)} are modelled (register I5)")
@@ -353,7 +354,11 @@ def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
             seglen = cics.int_(clause) if (clause := _clause(cl, "SEGLENGTH")) else "-1"
             call = f"{runtime}.execIsrt({', '.join([pcb, src, seglen, *_ssas(gen, verb, cl)])})"
         else:
-            call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {jstr(_clause(cl, 'SEGMENT').upper())})"
+            seg = jstr(_clause(cl, "SEGMENT").upper())
+            if "SEGLENGTH" in names:  # the overload with a length: no value (-1 included) means absent
+                call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {seg}, {cics.int_(_clause(cl, 'SEGLENGTH'))})"
+            else:
+                call = f"{runtime}.execChange({jstr(verb)}, {pcb}, {src}, {seg})"
             _ssas(gen, verb, cl)  # the SEGMENT is a segment name
     except CicsError as e:
         raise Untranslatable(f"EXEC DLI {verb}: {e}") from e

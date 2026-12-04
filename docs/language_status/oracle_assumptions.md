@@ -7533,6 +7533,11 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     and XDFLD statements together against the 1000, and every field stated to the harness is a named FIELD (XDFLD is
     refused). IMS 15.5 Database Administration states the same 255 and 1000. The limits are each segment type's and
     each database's, not the run's.
+  - More than 32767 databases in the run (the DBD lines of the stated dbd.cfg; #10081). IBM: "The maximum number of
+    databases that can be defined is 32767" (APAR PK40245, IMS V10: the DMB number is a halfword). The source is that
+    release's APAR; we have not found the sentence in the IMS 15 manuals. The APAR's limit is a system's, and we read a
+    run's databases as defined in one system. A GSAM database is named only in psb.cfg and is not counted here: its PCBs
+    are bounded by the limit below.
   - More than 2500 database PCBs in one PSB (the stated psb.cfg; #10081). IBM: "The maximum number of database PCBs that
     can be defined in a PSBGEN is 2500, including alternate terminal PCBs" (IMS 15.4 System Utilities, "Full-function or
     Fast Path database PCB statement"). A GSAM PCB is counted with them (our reading: the sentence is on the

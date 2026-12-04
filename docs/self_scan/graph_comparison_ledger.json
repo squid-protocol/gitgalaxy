@@ -6447,8 +6447,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T20:52:06Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
       "last_reconciled_at": "2026-12-03T22:02:33Z",
       "last_seen_count": 32,
@@ -6495,10 +6495,10 @@
         }
       ],
       "metric": "setter-assignment",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R1 (#3799, 2026-12-04): `obj.x = v` calls `x=`. All 32 occurrences read: each unit's only member call of `x` is that setter form (`self.read_timeout = read_timeout.seconds`, `context.response.status_code = status_code`); a bare `x` beside it is a parameter, local or ivar. GitGalaxy records `x`, the wrong name, so these stay its false positives. Engine defect."
     },
     "crystal/call/ts-unit-runs-past-end/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -15364,13 +15364,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "hcl",
       "last_reconciled_at": "2026-12-04T14:14:33Z",
       "last_seen_count": 30,
@@ -15417,10 +15419,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "import contract C7 exception for R and HCL only (#3799, 2026-12-04): a module is its folder. All 30 are real `source = \"./...\"` or `\"../..\"` module blocks in terraform-aws-eks, so every .tf of that folder is a right target. GitGalaxy draws no edge: a recall miss."
     },
     "html/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -25570,13 +25572,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -25599,10 +25603,10 @@
         }
       ],
       "metric": "call/parenthesized_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R3 (#3799, 2026-12-04): `(f)(x)` is a call to f. Both are NVDA braille.py (2304, 2308), the conditional form `(ReviewX if review else X)(obj)`: the ruling is applied to it, since X is one of the two callables invoked. GitGalaxy records no callee. Engine defect."
     },
     "python/call/call/subscript/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -26004,13 +26008,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
       "last_reconciled_at": "2026-12-04T14:14:33Z",
       "last_seen_count": 13,
@@ -26057,10 +26063,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "import contract C7 exception for R and HCL only (#3799, 2026-12-04): a package is its folder. All 13 are `library()` / `testthat::` uses of the repository's own testthat package, so every file of R/ is a right target. GitGalaxy draws no edge: a recall miss."
     },
     "ruby/call/call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -29199,8 +29205,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-12-03T22:02:33Z",
       "last_seen_count": 1,
@@ -29215,10 +29221,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:list<list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R5 (#3799, 2026-12-04): the one occurrence, build-nontail-call -> label (cpnanopass.ss 4276), is `(label ,rpl)` written as an argument of a `%seq` output template, so it is data, not a call. It is not the `((f a) b)` form of ruling R4. GitGalaxy's edge stays a false positive."
     },
     "scheme/call/not-a-call-in-ts:list<unquote/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29365,8 +29371,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-03T15:40:10Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
       "last_reconciled_at": "2026-12-03T22:02:33Z",
       "last_seen_count": 10,
@@ -29413,10 +29419,10 @@
         }
       ],
       "metric": "output-template-form",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R5 (#3799, 2026-12-04): template text is data. All 10 read: the cpnanopass.ss heads sit inside nanopass `%seq` / quasiquote output templates and the meta-parser.ss ones inside `#`(lambda ...)` (parse-name also heads a with-syntax pattern). Not calls; GitGalaxy is right not to record them."
     },
     "scheme/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -30692,13 +30698,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-03T13:50:44Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -30729,10 +30737,10 @@
         }
       ],
       "metric": "wrapper-prefix-word",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R2 (#3799, 2026-12-04): the wrapper word is also a call where it is a real command. All 3 are `sudo` in kubernetes/configure-helper.sh (lines 1542, 1789, 3159), a real command. GitGalaxy records only the wrapped command and misses `sudo`. Engine defect."
     },
     "solidity/call/call_expression/expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [

@@ -36,7 +36,8 @@
  * Each call returns 0 (RETURN-CODE 0, register I1).
  * A case's fault run may plan a DL/I status on a call (GGDLI_FAULTS, see planned_dli, #5857).
  */
-extern int cob_get_num_params(void); /* libcob: the argument count of the current CALL */
+extern int cob_get_num_params(void);      /* libcob: the argument count of the current CALL */
+extern void *cob_get_param_data(int num); /* libcob: its argument `num`, from 1 */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,7 +47,7 @@ extern int cob_get_num_params(void); /* libcob: the argument count of the curren
 #define MAXFLD 255 /* IBM: a segment type holds at most 255 fields */
 #define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
 #define MAXPCB 2500 /* IBM: at most 2500 database PCBs in a PSB (PSBGEN) */
-#define MAXAREAS 16 /* the harness's, not IBM's: the PCB areas GGDLINIT / GGDLIBMP take from a CALL */
+#define MAXAREAS 192 /* GnuCOBOL's, not IBM's: cobc takes at most 192 arguments on a CALL */
 #define MAXDB 32767 /* IBM: at most 32767 databases defined in a system (the DMB number is a halfword; APAR PK40245) */
 #define MAXSSA 15
 
@@ -324,29 +325,27 @@ static void init_mask(Pcb *p) {
     p->par = PAR_NONE;
 }
 
-int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+int GGDLINIT(void) { /* its arguments are read from libcob: a PSB's PCB count is not fixed */
     load();
     read_psb();
-    if (npcb > MAXAREAS) refuse("an entry of more than 16 PCB areas");
+    if (npcb > MAXAREAS) refuse("an entry of more than 192 PCB areas");
     if (cob_get_num_params() != npcb) refuse("an entry whose USING does not list one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
-        pcbs[i].mask = areas[i];
+        pcbs[i].mask = cob_get_param_data(i + 1);
         init_mask(&pcbs[i]);
     }
     return 0;
 }
 
-/* A BMP's driver (#5857, the twin of DetDli.enterBmp): areas[0] is the I/O PCB, the rest the DB PCBs in PSB order. */
+/* A BMP's driver (#5857, the twin of DetDli.enterBmp): argument 1 is the I/O PCB, the rest the DB PCBs in PSB order. */
 static int scheduled;
-int GGDLIBMP(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+int GGDLIBMP(void) {
     load();
     read_psb();
-    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 16 PCB areas"); /* the I/O PCB is one */
+    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 192 PCB areas"); /* the I/O PCB is one */
     if (cob_get_num_params() != npcb + 1) refuse("a BMP whose USING does not list the I/O PCB and one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
-        pcbs[i].mask = areas[i + 1];
+        pcbs[i].mask = cob_get_param_data(i + 2);
         init_mask(&pcbs[i]);
     }
     bmp = 1;
@@ -710,17 +709,19 @@ static void status(Pcb *p, const char *st) { memcpy(p->mask + 10, st, 2); }
  * not it faults. The planned call is NOT performed: the PCB (DIBSTAT for CHKP) answers the status. Each fault that
  * fires is appended to GGDLI_FAULTS_LOG as `DLI <FUNCTION> <NTH> <STATUS>`. */
 static const char *planned_dli(const char *fn) {
-    static struct { char fn[5]; int nth; char st[3]; int seen; } plan[32];
-    static int np = -1;
+    typedef struct { char fn[5]; int nth; char st[3]; int seen; } Fault;
+    static Fault *plan; /* grown: every line of the plan is read, as DetDli.loadFaults reads it */
+    static int np = -1, capplan;
     if (np < 0) {
         np = 0;
         const char *path = getenv("GGDLI_FAULTS");
         FILE *f = path ? fopen(path, "r") : NULL;
+        Fault one = {{0}, 0, {0}, 0};
         char nth[16];
-        while (f && np < 32 && fscanf(f, "%4s %15s %2s", plan[np].fn, nth, plan[np].st) == 3) {
-            plan[np].nth = nth[0] == '*' ? 0 : atoi(nth);
-            plan[np].seen = 0;
-            np++;
+        while (f && fscanf(f, "%4s %15s %2s", one.fn, nth, one.st) == 3) {
+            one.nth = nth[0] == '*' ? 0 : atoi(nth);
+            plan = grow(plan, np, &capplan, sizeof *plan);
+            plan[np++] = one;
         }
         if (f) fclose(f);
     }

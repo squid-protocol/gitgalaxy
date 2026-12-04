@@ -183,8 +183,8 @@ public final class DetDli {
     private static final int MAX_DBS = 32767;
     // IBM: at most 2500 database PCBs in a PSB (PSBGEN, #10081)
     private static final int MAX_PCBS = 2500;
-    // the harness's, not IBM's: the PCB areas ggdli.c's GGDLINIT / GGDLIBMP take from a CALL
-    private static final int MAX_AREAS = 16;
+    // GnuCOBOL's, not IBM's: cobc takes at most 192 arguments on a CALL, so the COBOL side of a proof can bind no more
+    private static final int MAX_AREAS = 192;
 
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {

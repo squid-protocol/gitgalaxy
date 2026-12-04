@@ -914,6 +914,8 @@ _OBJC_PLATFORMS = frozenset({"ios", "macos", "macosx", "tvos", "watchos"})
 _SHELL_PREFIXES = frozenset({"sudo", "nohup", "nice", "time"})  # #5640: they name the command after them
 _POWERSHELL_KEYWORDS = frozenset({"else", "elseif"})
 _FORTRAN_INTRINSICS = frozenset({"loc", "alog", "alog10"})
+# #3799: read in `x = name(..)` and relations too; math_ and logical_ keep the set their verdicts were read on.
+_FORTRAN_MORE_INTRINSICS = _FORTRAN_INTRINSICS | {"c_associated", "sngl"}
 _OBJC_DIRECTIVES = frozenset({"protocol", "selector", "encode"})
 _TEXT_SPLITS = (  # (language, shape, what the unit's text shows (NAME is the callee), the narrower label)
     ("groovy", "fp:not-a-call-in-ts:unit<command", r"(?<![\w.])(?=null\b)NAME\b", "fp:literal-read-as-call"),
@@ -980,7 +982,38 @@ def _in_attribute(node: Any) -> bool:
     return False
 
 
-def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: Any, calls: list[Any]) -> str:
+def _fortran_name_split(callee: str, unit: bytes, source: bytes) -> str | None:
+    """What settles `name(..)` in an expression: a form only a call takes, or the file showing an array."""
+    if callee.lower() in _FORTRAN_MORE_INTRINSICS:
+        return "fp:intrinsic-function"
+    word = re.escape(callee.encode())
+    code = re.sub(rb"(?m)![^\n'\"]*$", b"", unit)
+    arguments = []
+    for m in re.finditer(rb"(?i)(?<![\w%%])%s\s*\(" % word, code):
+        depth, end = 1, m.end()
+        while depth and end < len(code):
+            depth += {b"(": 1, b")": -1}.get(code[end : end + 1], 0)
+            end += 1
+        arguments.append(code[m.end() : end - 1])
+    for argument in arguments:
+        top = re.sub(rb"'[^'\n]*'|\"[^\"\n]*\"", b"", argument)
+        while (flat := re.sub(rb"\([^()]*\)", b"", top)) != top:
+            top = flat
+        if re.search(rb"(?:^|,)[\s&]*[A-Za-z]\w*\s*=(?!=)", top):
+            return "fp:keyword-argument-call"  # `f(rc=rc)`: a subscript takes no name
+    typed = rb"(?im)^\s*(?:character|logical|real|type\s*\()[^!\n]*::[^!\n]*(?<![\w%%])%s(?![\w(])"
+    for argument in arguments:
+        name = argument.strip()
+        if re.fullmatch(rb"[A-Za-z]\w*", name) and re.search(typed % name, code):
+            return "fp:non-integer-argument-call"  # a subscript is an integer
+    if re.search(rb"(?i)\bsize\s*\(\s*%s\s*[,)]" % word, re.sub(rb"(?m)![^\n'\"]*$", b"", source)):
+        return "fp:array-the-file-sizes"  # `SIZE(name)` asks for an array's extent
+    return None
+
+
+def _split_cause(
+    label: str, node: Any, callee: str, fn: Any, lang: str, audit: Any, calls: list[Any], corpus: Any = None
+) -> str:
     """A narrower label for one occurrence of a mixed shape, or `label` unchanged."""
     elsewhere = label == "fn:engine-attributes-to-another-function"
     if lang == "fortran" and elsewhere and calls:
@@ -1009,6 +1042,10 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
                 return "fp:intrinsic-function"
             if re.search(rb"(?<![\w%%])%s\s*\(\s*\)" % re.escape(callee).encode(), fn.text):
                 return "fp:empty-argument-call"  # `OS_TYPE()`: an array reference needs a subscript
+        if "<assignment_" in label or "<relational_" in label:
+            split = _fortran_name_split(callee, fn.text, source)
+            if split:
+                return split
     other = _more_splits(label, callee, fn, lang, calls)
     if other:
         return other
@@ -1016,7 +1053,9 @@ def _split_cause(label: str, node: Any, callee: str, fn: Any, lang: str, audit: 
         # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
         return "fn:engine-attributes-statement-call"
     if lang == "ada" and label.startswith("fn:") and calls:
-        ada = _ada_split(elsewhere, callee, calls)
+        ada = _ada_split(elsewhere, callee, calls) or (
+            _ada_corpus_split(callee, fn, calls, corpus) if elsewhere else None
+        )
         if ada:
             return ada
     if lang == "powershell" and label == "fp:outside-ts-function":
@@ -1124,6 +1163,65 @@ def _ada_split(elsewhere: bool, callee: str, calls: list[Any]) -> str | None:
     shadowed = rb"(?im)(?:^|[(;])\s*(?:\w+\s*,\s*)*%s\s*(?:,\s*\w+\s*)*:(?!=)|\bfor\s+%s\s+(?:of|in)\b" % (word, word)
     if re.search(declared, code) and not re.search(shadowed, code):
         return "fn:engine-attributes-function-of-this-file"
+    return None
+
+
+def _ada_code(source: bytes) -> bytes:
+    return re.sub(rb"(?m)--.*$", b"", source)
+
+
+def _ada_declares_function(word: bytes, code: bytes) -> bool:
+    return re.search(rb"(?im)^\s*(?:(?:not\s+)?overriding\s+)?function\s+%s\b" % word, code) is not None
+
+
+def ada_declarations(sources: list[bytes]) -> dict[str, Any]:
+    """What the Ada corpus declares: every function name, and each package spec's code by unit name."""
+    functions: set[bytes] = set()
+    specs: dict[bytes, bytes] = {}
+    for source in sources:
+        code = _ada_code(source)
+        functions |= {n.lower() for n in re.findall(rb"(?im)^\s*(?:(?:not\s+)?overriding\s+)?function\s+(\w+)", code)}
+        unit = re.search(rb"(?im)^(?:private\s+)?package\s+(?!body\b)([\w.]+)", code)
+        if unit and not re.search(rb"(?im)^package\s+body\b", code):
+            specs[unit.group(1).lower()] = code
+    return {"functions": frozenset(functions), "specs": specs}
+
+
+def _ada_corpus_split(callee: str, fn: Any, calls: list[Any], corpus: Any) -> str | None:
+    """The `X (..)` shapes this file cannot settle alone: its spec, the corpus's functions, or the form decide."""
+    root = calls[0]
+    while root.parent is not None:
+        root = root.parent
+    code = _ada_code(root.text)
+    word = re.escape(callee.encode())
+    written = [root.text[n.start_byte - root.start_byte : n.end_byte - root.start_byte] for n in calls]
+    # a literal or a `=>` name opening the list: an index is an expression of a discrete type
+    if all(re.match(rb"(?i)(?:[\w.'\s]*\.\s*)?%s\s*\(\s*(?:\"|\w+\s*=>)" % word, w) for w in written):
+        return "fn:engine-attributes-argument-cannot-index"
+    unit_text = _ada_code(fn.text)
+    if re.search(rb"(?i)\bfor\s+%s\s+of\b" % word, unit_text) and re.search(
+        rb"\b%s\s*\(\s*%s\s*'" % (word, word), unit_text
+    ):
+        return "fn:engine-attributes-loop-element-indexed"
+    if not corpus:
+        return None
+    body = re.search(rb"(?im)^package\s+body\s+([\w.]+)", code)
+    spec = corpus["specs"].get(body.group(1).lower(), b"") if body else b""
+    records = b"".join(re.findall(rb"(?is)(?<!end )\brecord\b(.*?)\bend\s+record\b", spec + b"\n" + code))
+    component = re.search(rb"(?im)^\s*%s\s*:\s*[\w.]+\s*(?::=[^;]*)?;" % word, records)
+    if component and not _ada_declares_function(word, spec + b"\n" + code):
+        if all(re.match(rb"(?i)This\.%s\b" % word, w) for w in written):
+            return "fn:engine-attributes-component-indexed"  # `This.Map (Key)` indexes the record's component
+    # `This.Name (..)` and `Name (This)` hand over the object itself: a local `Name` elsewhere hides neither
+    on_this = all(re.match(rb"(?i)This\.%s\b" % word, w) for w in written)
+    if on_this and not component and _ada_declares_function(word, spec + b"\n" + code):
+        return "fn:engine-attributes-declared-function"
+    if callee.lower().encode() not in corpus["functions"]:
+        return None
+    of_this = all(re.match(rb"(?i)%s\s*\(\s*This\s*\)" % word, w) for w in written)
+    shadowed = rb"(?im)(?:^|[(;])\s*(?:\w+\s*,\s*)*%s\s*(?:,\s*\w+\s*)*:(?!=)|\bfor\s+%s\s+(?:of|in)\b" % (word, word)
+    if of_this or not re.search(shadowed, code):
+        return "fn:engine-attributes-declared-function"
     return None
 
 
@@ -1316,7 +1414,9 @@ def _scheme_split(kind: str, callee: str, fn: Any, label: str) -> str:
     return "fp:reference-not-applied"
 
 
-def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool) -> tuple[str, Any]:
+def _cause(
+    kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewhere: bool, corpus: Any = None
+) -> tuple[str, Any]:
     """`_base_cause`, narrowed where one syntactic shape holds two different answers."""
     label, node = _base_cause(kind, callee, fn, lang, audit, engine_elsewhere)
     if lang == "scheme":  # its calls are plain `list` nodes, which `_is_call_node` cannot see
@@ -1326,7 +1426,7 @@ def _cause(kind: str, callee: str, fn: Any, lang: str, audit: Any, engine_elsewh
         for n in [*_walk(fn), *(n for b in _bodies_of(fn) for n in _walk(b))]
         if _is_call_node(n, lang) and _callee(n) == callee
     ]
-    return _split_cause(label, node, callee, fn, lang, audit, calls), node
+    return _split_cause(label, node, callee, fn, lang, audit, calls, corpus), node
 
 
 # A function node type that is no named unit: a call inside one is a callback's, and C8 gives it to the
@@ -1403,6 +1503,10 @@ def measure(crucible: Path, samples: int = 0, buckets: int = 0) -> dict[str, dic
         fns: collections.Counter[str] = collections.Counter()
         causes: collections.Counter[str] = collections.Counter()
         examples: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+        corpus = None
+        if buckets and lang == "ada":
+            paths = [crucible / "data" / p for elang, p in sorted(engine) if elang == lang]
+            corpus = ada_declarations([p.read_bytes() for p in paths if p.is_file()])
         for (elang, path), gg in sorted(engine.items()):
             if elang != lang:
                 continue
@@ -1427,7 +1531,7 @@ def measure(crucible: Path, samples: int = 0, buckets: int = 0) -> dict[str, dic
                     continue
                 for kind, names in (("fp", mine - theirs), ("fn", theirs - mine)):
                     for callee in names:
-                        label, ex = _cause(kind, callee, node, lang, audit, callee in engine_names)
+                        label, ex = _cause(kind, callee, node, lang, audit, callee in engine_names, corpus)
                         causes[label] += 1
                         if len(examples[label]) < buckets:
                             examples[label].append(

@@ -447,8 +447,7 @@ static int expand_cat(Ssa *s, int k) {
     for (int i = 0; i < depth; i++) {
         Ssa *x = &s[i];
         int t = path[depth - 1 - i];
-        x->first = x->last = x->par = x->path = x->enq = x->up = x->vee = x->norepl = 0; /* every flag: s[1..] is stale stack from the call before */
-        x->cat = NULL;
+        memset(x, 0, sizeof *x); /* s[1..] is stale stack from the call before */
         x->seg = t;
         x->fld = segs[t].key;
         x->op = 0;
@@ -472,10 +471,9 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
     for (int i = 0; i < n; i++) {
         char nm[9];
         name8(nm, raw[i]);
+        memset(&out[i], 0, sizeof out[i]); /* the caller's stack: no field (anchor too) may be read as left there */
         out[i].seg = find_seg(db, nm);
         out[i].fld = -1;
-        out[i].first = out[i].last = out[i].par = out[i].path = out[i].enq = out[i].up = out[i].vee = out[i].norepl = 0;
-        out[i].cat = NULL;
         if (out[i].seg < 0) return "AC";
         unsigned char q = raw[i][8];
         if (q == ' ') continue;
@@ -521,7 +519,6 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
             }
         } else if (q != '(')
             return "AJ";
-        out[i].nterms = 0;
         out[i].terms = &quals[used];
         for (;;) {
             if (used == MAX_QUALS) refuse("more than 1024 qualification statements on a call");

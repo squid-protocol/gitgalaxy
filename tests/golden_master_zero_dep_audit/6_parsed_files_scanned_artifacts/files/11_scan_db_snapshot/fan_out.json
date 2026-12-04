@@ -5048,7 +5048,7 @@
         "_PyDictKeys_StringLookup@1239": 3,
         "_PyDictKeys_StringLookupAndVersion@1249": 4,
         "_PyDictKeys_StringLookupSplit@1267": 2,
-        "_PyDictView_Intersect@6500": 2,
+        "_PyDictView_Intersect@6500": 1,
         "_PyDictView_New@6273": 2,
         "_PyDict_CheckConsistency@682": 3,
         "_PyDict_ClearKeysVersionLockHeld@4982": 1,

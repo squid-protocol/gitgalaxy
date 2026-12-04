@@ -60,6 +60,7 @@ from collections.abc import Callable
 from typing import Any
 
 from gitgalaxy.core import overload_types
+from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
@@ -2206,6 +2207,9 @@ def _resolve_one(
 
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
+
+    if qualifier == VARIABLE_QUALIFIER:
+        return "none", None  # #9042: a C call through a pointer variable, never the function of that name
 
     if (
         qualifier == ""

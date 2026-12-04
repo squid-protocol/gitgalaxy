@@ -72,6 +72,27 @@ Hand-judged samples (read in source):
   a function's name: `&timer` in `test/test-fs-event.c`, the parameter `read_cb` in `src/win/stream.c`, and the
   parameter `write_cb` in curl `lib/ws.c`.
 
+### Compiler-labelled check (Q1, Q3)
+
+`python tests/tools/c_fptr_measure.py <repo>` repeats this on the same three repos. libclang says what each name is on
+its line; a text prototype of the rule proposes the references, resolved with the resolver's own C visibility
+(`_c_visibility`). `file` and `import` are the scoped steps; "unjudged" is a line no libclang parse compiled.
+
+| shape, step | correct | wrong (the name is a variable) | unjudged |
+|---|---|---|---|
+| initializer entry, `file` / `import` | 497 | 0 | 268 (all under `#if`: backends not configured) |
+| field assignment, `file` / `import` | 74 | 2 (parameter) | 39 |
+| callback argument, `file` / `import` | 1,475 | 35 (32 local, 3 global) | 339 |
+| callback argument, `unique` | 13 | **153** (78 global, 75 local or parameter) | 25 |
+
+- No initializer entry needed `unique`, and none was ambiguous. Recall of the entries libclang reads: hiredis 23 of 23,
+  curl 474 of 474, libuv 0 of 71 (every one is a name built by a macro with `##`, which no text rule sees).
+- Calls through a pointer variable or parameter by name: hiredis 0, libuv 32, curl 39 (more than the text prototype
+  found above). In 7 the name is also a repo
+  function; none is linked today (all 7 namesakes are `static` elsewhere).
+- Planted fixture, **non-static** namesake: 6 of 6 `cb(x)` calls through a parameter or local (plain and typedef'd
+  pointer types) get a confident `unique` link today. All 6 are wrong. `(*cb)(x)` records nothing.
+
 What the numbers say:
 
 1. The **initializer half is cheap and precise**. Almost all of it resolves by `file` or `unique`, positional binding
@@ -79,9 +100,9 @@ What the numbers say:
 2. The **call-site half needs types**. Keyed by field name, candidate sets pick up same-named fields from other structs:
    6 curl field names are bound in 2 or more struct types. libuv's 112 "bound" sites come almost entirely from the 59
    parameter-to-field copies (`stream->read_cb = read_cb`) and are spurious.
-3. The **wrong-link risk (Q3) is already contained** on these repos. All 5 name collisions were external, not wrong
-   edges, because the colliding definitions are `static` functions in other files, which the resolver already refuses
-   (`_visible_statics`, #8161).
+3. The **wrong-link risk (Q3) is real but did not fire** on these repos. Every name collision was external, because
+   the colliding definitions are `static` functions in other files, which the resolver already refuses
+   (`_visible_statics`, #8161). With a non-static namesake the engine links wrongly (planted fixture above).
 
 ## Q1. Table initializers: what edge, and from where?
 
@@ -93,8 +114,9 @@ What the numbers say:
 - Set `reference_edges` for C. Only initializer entries, field-assignment right sides and (in S4) callback arguments
   emit reference names. Plain identifiers elsewhere stay unread.
 - Keep the existing rule: a `reference` survives only on `class`, `qualified`, `typed`, `file` or `import`
-  (`_REFERENCE_STEPS` in `gitgalaxy/core/call_resolver.py`). Add `unique` for C initializer entries only, because a name
-  in an initializer slot of a function-pointer field is a function, not a variable (159 of curl's 738 need it). A field
+  (`_REFERENCE_STEPS` in `gitgalaxy/core/call_resolver.py`), with no `unique` exception: the compiler-labelled check
+  found no initializer entry that needs it (the first prototype's `unique` rows are visible through includes), and
+  `unique` was wrong for 153 of 166 judged callback arguments. A field
   assignment or argument whose right side names a parameter or local of the enclosing function (the shadow filter)
   emits nothing.
 - Each row also records the binding **(struct type, field)**:
@@ -126,9 +148,10 @@ reachable".
 **Recommendation: never resolve a call through a name the caller declares as a function-pointer parameter or local.**
 
 - Today such a call (`cb(x)` with `void (*cb)(int)`, or a typedef'd pointer type such as `uv_close_cb cb`) resolves
-  down the ladder by name. The 5 collisions measured all fell out as external, because the namesake was a `static` in
-  another file. A non-static namesake would be a wrong confident edge. The guard turns "safe by accident" into a
-  rule; its first test cases are libuv `uv_walk` -> `walk_cb` and `uv__stream_eof` -> `read_cb`.
+  down the ladder by name. The collisions in the three repos all fell out as external, because the namesake was a
+  `static` in another file. A non-static namesake is a wrong confident edge (planted fixture: 6 of 6). The guard turns
+  "safe by accident" into a rule; its test cases are that fixture shape plus libuv `uv_walk` -> `walk_cb` and
+  `uv__stream_eof` -> `read_cb`. This is the one slice that fixes a wrong answer, so it goes first.
 - The same declaration list drives the shadow filter in Q1 and S4.
 
 ## Q4. Gate and golden impact
@@ -140,7 +163,8 @@ reachable".
   (baseline `tests/call_graph_resolution_c_baseline.json` stays put). Report the new rows as their own lines, as the
   Python decorator and reference lines are.
 - **Precision gate:** a hand-judged sample per slice (at least 30 rows, read in source, curl plus a gate repo),
-  recorded in the PR. No tool here can score it.
+  recorded in the PR. `tests/tools/c_fptr_measure.py` scores the Q1 and Q3 shapes against libclang as a report; it
+  is not a gate.
 
 ## Implementation slices
 
@@ -148,7 +172,7 @@ Each slice is its own PR, and none needs the next.
 
 | slice | change | files (expected) | evidence |
 |---|---|---|---|
-| S1 | Q3 guard: function-pointer parameters and locals are never resolved by name | `gitgalaxy/core/call_resolver.py` (or the C extractor), a C test | the 5 measured collisions stay external; a non-static namesake fixture gets no edge |
+| S1 | Q3 guard: function-pointer parameters and locals are never resolved by name | `gitgalaxy/core/call_resolver.py` (or the C extractor), a C test | the measured collisions stay external; a non-static namesake fixture gets no edge |
 | S2 | C file-scope unit, `reference_edges` for C initializer entries and field-assignment right sides, the shadow filter, `fptr_binding_data` | detector, `gitgalaxy/standards/language_standards/languages/c.py`, `call_resolver.py`, record schema, tests | curl initializer rows; re-bless C goldens |
 | S3 | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `gitgalaxy/core/receiver_types.py`, `call_resolver.py`, candidate recorder, tests | the 15-site curl sample re-judged; candidate-size histogram |
 | S4 | callback-argument `reference` rows (scoped steps, shadow filter) | detector C reference extraction, tests | the 30-row sample re-judged; re-bless |

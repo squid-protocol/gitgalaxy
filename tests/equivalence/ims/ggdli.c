@@ -408,7 +408,7 @@ static Node *ancestor_of_type(Node *n, int seg) {
 }
 
 /* ---- SSAs ------------------------------------------------------------------------------------------------------ */
-#define MAX_TERMS 16
+#define MAX_QUALS 1024 /* IBM: "a maximum of 1024 qualification statements on a call" (#4893) */
 typedef struct {
     int fld, op; /* op 0 EQ 1 GT 2 LT 3 GE 4 LE 5 NE */
     const unsigned char *value;
@@ -421,8 +421,10 @@ typedef struct {
     int seg, fld, op; /* fld -1: unqualified; the first statement (terms[0]) is mirrored here */
     const unsigned char *value;
     int nterms;
-    Term terms[MAX_TERMS];
+    Term *terms; /* into quals: the call's statements, this SSA's in a row */
 } Ssa;
+
+static Term quals[MAX_QUALS]; /* refilled by each parse_ssas; static, so an Ssa stays small on the stack */
 
 static const char *OPS[][3] = {{"EQ", " =", "= "}, {"GT", " >", "> "}, {"LT", " <", "< "},
                                {"GE", ">=", "=>"}, {"LE", "<=", "=<"}, {"NE", "\xac=", "=\xac"}};
@@ -450,13 +452,13 @@ static int expand_cat(Ssa *s, int k) {
     for (int i = 0; i < depth; i++) {
         Ssa *x = &s[i];
         int t = path[depth - 1 - i];
-        x->first = x->last = x->par = x->path = x->enq = x->up = x->vee = x->norepl = 0; /* every flag: s[1..] is stale stack from the call before */
-        x->cat = NULL;
+        memset(x, 0, sizeof *x); /* s[1..] is stale stack from the call before */
         x->seg = t;
         x->fld = segs[t].key;
         x->op = 0;
         x->value = at;
         x->nterms = 1;
+        x->terms = &quals[i]; /* a C SSA parsed no statement */
         x->terms[0].fld = x->fld;
         x->terms[0].op = 0;
         x->terms[0].value = at;
@@ -470,13 +472,13 @@ static int expand_cat(Ssa *s, int k) {
 
 /* The SSAs of a call: 0, or the status code that rejects them. */
 static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
+    int used = 0; /* qualification statements on this call */
     for (int i = 0; i < n; i++) {
         char nm[9];
         name8(nm, raw[i]);
+        memset(&out[i], 0, sizeof out[i]); /* the caller's stack: no field (anchor too) may be read as left there */
         out[i].seg = find_seg(db, nm);
         out[i].fld = -1;
-        out[i].first = out[i].last = out[i].par = out[i].path = out[i].enq = out[i].up = out[i].vee = out[i].norepl = 0;
-        out[i].cat = NULL;
         if (out[i].seg < 0) return "AC";
         unsigned char q = raw[i][8];
         if (q == ' ') continue;
@@ -522,8 +524,9 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
             }
         } else if (q != '(')
             return "AJ";
-        out[i].nterms = 0;
+        out[i].terms = &quals[used];
         for (;;) {
+            if (used == MAX_QUALS) refuse("more than 1024 qualification statements on a call");
             Term *m = &out[i].terms[out[i].nterms];
             name8(nm, at);
             m->fld = find_fld(out[i].seg, nm);
@@ -540,10 +543,10 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
             if (t != 'C' && t != 'X' && t != 'P' && (end == ')' || bool_op))
                 refuse("a qualification on a field of a type other than C, X or P");
             out[i].nterms++;
+            used++;
             if (end == ')') break;
             if (end == '#') refuse("a boolean SSA with the independent AND operator (#)");
             if (!bool_op) return "AJ";
-            if (out[i].nterms == MAX_TERMS) refuse("a boolean SSA of more than 16 qualification statements");
             out[i].terms[out[i].nterms].or_ = end == '+' || end == '|';
             at += 11 + flds[m->fld].bytes;
         }

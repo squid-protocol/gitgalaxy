@@ -498,7 +498,11 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(
             # #2875: the lazy scan to `from` is bounded -- unbounded it is quadratic on a
             # `from`-less payload (the contract module's detonation); no crucible change.
-            r"\b(?:import|export)\b[^;]{0,2000}?\bfrom\b|\brequire\s*\(|\bimport\s*\(",
+            # #3641: a side-effect `import "x";` is a statement of its own. Its alternative
+            # is first, and the scan to `from` stops before one, so neither swallows the other.
+            r"(?:^|(?<=[;{}]))[ \t]*import\b[ \t\n]{0,200}['\"][^'\"\s]+['\"]"
+            r"|\b(?:import|export)\b(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;]){0,2000}?\bfrom\b"
+            r"|\brequire\s*\(|\bimport\s*\(",
             re.M,
         ),
         "_dependency_capture": re.compile(
@@ -520,8 +524,16 @@ DEFINITION: dict[str, Any] = {
             # [ THE VERTICAL DESTRUCTURING SHIELD ]
             # We enforce `[ \t\n]*` near the `from` and inside the `require()` parentheses to safely
             # leap across vertical multi-line destructured imports (e.g., `import \n { \n Component \n } \n from`).
+            #
+            # #3641: STATIC SPELLINGS. (1) side-effect `import "x"`: read only at a statement
+            # position (line start, or after `;` `{` `}`). The scan to `from` neither starts on
+            # one nor crosses a line that opens one (semicolon-free code lost it). (2) a constant
+            # template, `import(`x`)` / `require(`x`)`: no `${`, closed by `)` or `,`.
             # =====================================================================
-            r"(?:import|export)\b[^;]*?\bfrom\s*['\"]([^'\"]+)['\"]|\b(?:require|import)\s*\(\s*['\"]([^'\"]+)['\"]",
+            r"(?:import(?!\s{0,200}['\"])|export)\b(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;])*?\bfrom\s*['\"]([^'\"]+)['\"]"
+            r"|\b(?:require|import)\s*\(\s*['\"]([^'\"]+)['\"]"
+            r"|(?:^|(?<=[;{}]))[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
+            r"|\b(?:require|import)\s{0,200}\(\s{0,200}`([^`$\s]+)`\s{0,200}[,)]",
             re.M,
         ),
         "_named_token_capture": re.compile(r"(?:import|export)\s+\{([^}]+)\}", re.M),

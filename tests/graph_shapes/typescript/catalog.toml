@@ -967,3 +967,60 @@ expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:go"]
 [case.files]
 "app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
 "helpers.ts" = "export class Chain {\n  go(a: any) {\n    // this.#if(a)\n    if (a) {\n      return 'this.#if(a)';\n    }\n    return a;\n  }\n  #if(a: any) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "IMP-TS-023"
+kind = "import"
+title = "side-effect import before a named one, no semicolons"
+shape = "import:static+relative+side-effect"
+status = "supported"
+expect = ["app.ts -> helpers.ts", "app.ts -> other.ts"]
+[case.files]
+"app.ts" = "import './helpers'\nimport { go } from './other'\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+"other.ts" = "export function go() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-TS-024"
+kind = "import"
+title = "side-effect import after an export, no semicolons"
+shape = "import:static+relative+side-effect"
+status = "supported"
+expect = ["app.ts -> helpers.ts", "app.ts -> other.ts"]
+[case.files]
+"app.ts" = "export const a = 1\nimport './helpers'\nimport { go } from './other'\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+"other.ts" = "export function go() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-TS-025"
+kind = "import"
+title = "import() of a constant template"
+shape = "import:dynamic+template"
+status = "supported"
+expect = ["app.ts -> helpers.ts"]
+[case.files]
+"app.ts" = "const h = import(`./helpers`);\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-026"
+kind = "import"
+title = "the words import and export as list strings"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const words = ['import', './helpers', 'export'];\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-027"
+kind = "import"
+title = "import() of a template with a substitution"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export const load = (n) => import(`./helpers${n}`);\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"

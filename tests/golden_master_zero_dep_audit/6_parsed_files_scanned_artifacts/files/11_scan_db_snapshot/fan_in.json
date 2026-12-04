@@ -40655,7 +40655,7 @@
         "duplicateComparator@388": 1,
         "duplicates@348": 1,
         "duplicatesStrict@377": 0,
-        "except@403": 0,
+        "except@403": 1,
         "filter@424": 3,
         "first@442": 11,
         "firstOrFail@1492": 1,
@@ -67001,7 +67001,7 @@
       },
       "zig/zls/DocumentStore.zig": {
         "Lazy@595": 0,
-        "await@589": 0,
+        "await@589": 9,
         "buildDotZigExists@1455": 1,
         "closeLspSyncedDocument@867": 0,
         "collectCMacros@1757": 0,

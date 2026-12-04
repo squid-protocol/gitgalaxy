@@ -1041,3 +1041,58 @@ observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run `a`;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-058"
+kind = "call"
+title = "member call named like a keyword"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-059"
+kind = "call"
+title = "optional member call named catch, on its own line"
+shape = "call:attribute+name-argument+optional"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:catch"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c\n    ?.catch(x);\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-060"
+kind = "call"
+title = "keyword statements are not member calls"
+decoy = "name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  try {\n    if (x) {\n      return x;\n    }\n  } catch (e) {\n    return e;\n  }\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-061"
+kind = "call"
+title = "keyword member call inside a string"
+decoy = "string"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return 'c.catch(x)';\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-062"
+kind = "call"
+title = "keyword member call in a comment"
+decoy = "comment"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  // c.if(x)\n  return x;\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"

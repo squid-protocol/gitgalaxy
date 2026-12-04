@@ -15804,7 +15804,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -15834,7 +15834,7 @@
       ],
       "metric": "call_expression/member_expression",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed them. All 3 are real `.catch(...)` calls closing a promise chain (`} ).catch( function () {`, three.js GLTFLoader.js loadTextureImage, loadImageSource, parse)."
     },
@@ -16492,12 +16492,12 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 42,
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
+      "last_seen_count": 43,
       "last_seen_examples": [
         {
           "file_path": "javascript/react/ReactFlightServer.js",
-          "name": "renderModelDestructive -> serializeBigInt",
+          "name": "renderModelDestructive -> renderFragment",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -16505,7 +16505,7 @@
         },
         {
           "file_path": "javascript/react/ReactFlightServer.js",
-          "name": "renderModelDestructive -> serializeSet",
+          "name": "renderModelDestructive -> getPrototypeOf",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -16513,7 +16513,7 @@
         },
         {
           "file_path": "javascript/react/ReactFlightServer.js",
-          "name": "renderModelDestructive -> serializeByValueID",
+          "name": "renderModelDestructive -> serializeUndefined",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -16521,7 +16521,7 @@
         },
         {
           "file_path": "javascript/react/ReactFlightServer.js",
-          "name": "renderModelDestructive -> Error",
+          "name": "renderModelDestructive -> emitSymbolChunk",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -16529,7 +16529,7 @@
         },
         {
           "file_path": "javascript/react/ReactFlightServer.js",
-          "name": "renderModelDestructive -> getOwnPropertySymbols",
+          "name": "renderModelDestructive -> throwTaintViolation",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -20902,25 +20902,9 @@
       "investigated_at": "2026-10-24T09:30:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 19,
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
+      "last_seen_count": 16,
       "last_seen_examples": [
-        {
-          "file_path": "perl/exiftool/exiftool",
-          "name": "GetImageInfo -> GetTableName",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 2899
-          }
-        },
-        {
-          "file_path": "perl/exiftool/exiftool",
-          "name": "GetImageInfo -> ImageInfo",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 2208
-          }
-        },
         {
           "file_path": "perl/exiftool/exiftool",
           "name": "GetImageInfo -> GetGroup",
@@ -20931,18 +20915,34 @@
         },
         {
           "file_path": "perl/exiftool/exiftool",
-          "name": "GetImageInfo -> AddPoints",
+          "name": "GetImageInfo -> InsertTagValues",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 2630
+            "tree_sitter": 2210
           }
         },
         {
           "file_path": "perl/exiftool/exiftool",
-          "name": "GetImageInfo -> GetDescription",
+          "name": "GetImageInfo -> GetTableName",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 2452
+            "tree_sitter": 2899
+          }
+        },
+        {
+          "file_path": "perl/exiftool/exiftool",
+          "name": "GetImageInfo -> GetInfo",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 2292
+          }
+        },
+        {
+          "file_path": "perl/exiftool/exiftool",
+          "name": "GetImageInfo -> GetTagIndex",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 2900
           }
         }
       ],
@@ -24022,7 +24022,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -24036,7 +24036,7 @@
       ],
       "metric": "scoped_call_expression/name",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read in Model.php:2120: `Arr::except(` is a static method call. `except` is in the engine's global ignore set though it is not a PHP keyword (C2)."
     },
@@ -33438,7 +33438,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33452,7 +33452,7 @@
       ],
       "metric": "call_expression/member_expression+generic",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. The recorded call is the `.finally(...)` chained on a `this.raceNavigationAction(progress, async () => { ... })` call in playwright frames.ts setContent: a method named by a reserved word after `.` is a property name, not a keyword, so C2 does not apply. Same cause as the validated `member_expression` shape (`module.if(..)`): the engine drops it via its keyword set. Engine gap."
     },
@@ -33470,47 +33470,47 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 60,
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
+      "last_seen_count": 13,
       "last_seen_examples": [
         {
-          "file_path": "typescript/assemblyscript/builtins.ts",
-          "name": "builtin_assert -> if",
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "traverse -> of",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 3627
+            "tree_sitter": 691
           }
         },
         {
-          "file_path": "typescript/assemblyscript/builtins.ts",
-          "name": "compileVisitGlobals -> if",
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "sequence -> of",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 10867
+            "tree_sitter": 717
           }
         },
         {
-          "file_path": "typescript/assemblyscript/builtins.ts",
-          "name": "compileVisitMembers -> switch",
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndex -> head",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 11030
+            "tree_sitter": 1584
           }
         },
         {
-          "file_path": "typescript/assemblyscript/builtins.ts",
-          "name": "compileVisitMembers -> return",
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndex -> push",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 11015
+            "tree_sitter": 1594
           }
         },
         {
-          "file_path": "typescript/assemblyscript/compiler.ts",
-          "name": "compileBinaryExpression -> if",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "tryCatch -> then",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 4598
+            "tree_sitter": 253
           }
         }
       ],
@@ -33728,17 +33728,9 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 41,
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
+      "last_seen_count": 42,
       "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> isLeft",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 691
-          }
-        },
         {
           "file_path": "typescript/fp-ts/Either.ts",
           "name": "traverse -> map",
@@ -33749,7 +33741,7 @@
         },
         {
           "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> f",
+          "name": "traverse -> left",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 691
@@ -33757,7 +33749,15 @@
         },
         {
           "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> left",
+          "name": "traverse -> isLeft",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 691
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "traverse -> f",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 691
@@ -34014,7 +34014,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34028,7 +34028,7 @@
       ],
       "metric": "new_expression/class+generic",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "tree-sitter wrong. Read in async.ts:66: the construction is an anonymous `new class {...}`; `finally` is a method name inside it, not the class constructed."
     },
@@ -34480,8 +34480,8 @@
       "investigated_at": "2026-10-24T09:30:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "zig",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 10,
+      "last_reconciled_at": "2026-12-04T08:47:04Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
           "file_path": "zig/zig/Zcu.zig",
@@ -34489,38 +34489,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 4780
-          }
-        },
-        {
-          "file_path": "zig/zls/DocumentStore.zig",
-          "name": "createAndStoreDocument -> await",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1610
-          }
-        },
-        {
-          "file_path": "zig/zls/DocumentStore.zig",
-          "name": "loadTrigramStores -> await",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1087
-          }
-        },
-        {
-          "file_path": "zig/zls/DocumentStore.zig",
-          "name": "refreshDocumentFromFileSystem -> await",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 929
-          }
-        },
-        {
-          "file_path": "zig/zls/DocumentStore.zig",
-          "name": "loadDirectoryRecursive -> await",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1028
           }
         }
       ],
@@ -35162,9 +35130,8 @@
         "fn:keyword-read-as-call": 3,
         "fn:load-form-read-as-call": 1,
         "fn:other-call-shape": 10,
-        "fn:receiver-qualified-call": 3,
         "fp:not-a-call-in-ts": 3,
-        "fp:ts-parse-error": 42
+        "fp:ts-parse-error": 43
       },
       "kotlin": {
         "fn:no-callee-field": 45,
@@ -35194,12 +35161,12 @@
       },
       "perl": {
         "fn:engine-attributes-to-another-function": 61,
-        "fn:other-call-shape": 41,
+        "fn:other-call-shape": 38,
         "fp:not-a-call-in-ts": 210,
         "fp:outside-ts-function": 63
       },
       "php": {
-        "fn:bare-name-call": 8,
+        "fn:bare-name-call": 7,
         "fn:engine-attributes-to-another-function": 5,
         "fn:other-call-shape": 2,
         "fp:not-a-call-in-ts": 7,
@@ -35288,11 +35255,10 @@
       },
       "typescript": {
         "fn:bare-name-call": 4,
-        "fn:engine-attributes-to-another-function": 41,
+        "fn:engine-attributes-to-another-function": 42,
         "fn:other-call-shape": 5,
-        "fn:other-call-shape+generic": 2,
-        "fn:receiver-qualified-call": 60,
-        "fn:receiver-qualified-call+generic": 1,
+        "fn:other-call-shape+generic": 1,
+        "fn:receiver-qualified-call": 13,
         "fp:callback-attribution": 10,
         "fp:nested-named-function": 5,
         "fp:not-a-call-in-ts": 31,
@@ -35300,7 +35266,7 @@
       },
       "zig": {
         "fn:engine-attributes-to-another-function": 19,
-        "fn:no-callee-field": 10,
+        "fn:no-callee-field": 1,
         "fp:nested-named-function": 1,
         "fp:not-a-call-in-ts": 15,
         "fp:outside-ts-function": 2,

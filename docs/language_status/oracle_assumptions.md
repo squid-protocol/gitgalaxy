@@ -7033,12 +7033,13 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     OR ... (coded + or |)", "A set is a number of qualification statements that are joined by an AND ... Each OR starts a
     new set", so AND binds tighter; the independent AND is "Use it only with secondary indexes" (refused here, I5). The
     command-code table lists the null code: "Null. Use an SSA in command code format without specifying the command
-    code". **Not traced / differs by refusal:** (1) the runtime's limit of 16 qualification statements (`MAX_TERMS`) has no
-    IBM source: IBM says "You can use a maximum of 1024 qualification statements on a call" and "up to 15 SSAs" per call.
-    A statement count between 17 and 1024 is refused here where IBM answers. (2) The runtime refuses `L` except on the
-    last unqualified SSA of a GU, `P` except on a GU, and `C` except as the one SSA of a GU; IBM's Table 57 allows each
-    on every get, and `C` also on ISRT ("You can use the C command code for all Get calls and for the ISRT call"). These
-    are refusals, not wrong answers, so the rule stays ASSUMED with the choice named, not DIFFERS.
+    code". **Limit, MATCHED (#4893):** "You can use a maximum of 1024 qualification statements on a call"; both runtimes
+    count them over all the call's SSAs (`MAX_QUALS`) and refuse the 1025th by name. What status IBM answers past the
+    limit was not found in the text read, so it is a refusal, not a status. **Not traced / differs by refusal:** the
+    runtime refuses `L` except on the last unqualified SSA of a GU, `P` except on a GU, and `C` except as the one SSA of
+    a GU; IBM's Table 57 allows each on every get, and `C` also on ISRT ("You can use the C command code for all Get
+    calls and for the ISRT call"). These are refusals, not wrong answers, so the rule stays ASSUMED with the choice
+    named, not DIFFERS.
   - **RT-DLI-STATE, stays ASSUMED.** IBM documents the stored order, not how a harness loads it: "When you use a
     sequential access method, the segments in the database are stored in hierarchic sequence, one after another"
     (Application Programming, "Sequential access"); a unique sequence field fixes the twin order (ISRT quote above, and
@@ -7460,7 +7461,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   - Any DL/I call but the nine modelled ones (CHKP, XRST, ROLB, SYNC, LOG, STAT, GSCD, FLD, POS, INQY, PCB, TERM and
     the message calls).
   - An SSA with command codes, and the `#` (independent AND) operator, which belongs to secondary indexes.
-  - More than 16 qualification statements in one SSA.
+  - More than 1024 qualification statements on a call (IBM's limit, over all its SSAs; #4893).
   - SSAs that leave out a level (a GU or path ISRT not starting at the root, or a gap between two SSAs).
   - REPL / DLET with SSAs, an ISRT with no SSA or a qualified last SSA, and get-hold under PROCOPT O.
   - The open-position cases of I3 and the comparisons of I2.

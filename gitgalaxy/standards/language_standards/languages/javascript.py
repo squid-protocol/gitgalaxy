@@ -500,7 +500,7 @@ DEFINITION: dict[str, Any] = {
             # `from`-less payload (the contract module's detonation); no crucible change.
             # #3641: a side-effect `import "x";` is a statement of its own. Its alternative
             # is first, and the scan to `from` stops before one, so neither swallows the other.
-            r"(?:^|(?<=[;{}]))[ \t]*import\b[ \t\n]{0,200}['\"][^'\"\s]+['\"]"
+            r"(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"][^'\"\s]+['\"]"
             r"|\b(?:import|export)\b(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;]){0,2000}?\bfrom\b"
             r"|\brequire\s*\(|\bimport\s*\(",
             re.M,
@@ -532,7 +532,7 @@ DEFINITION: dict[str, Any] = {
             # =====================================================================
             r"(?:import(?!\s{0,200}['\"])|export)\b(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;])*?\bfrom\s*['\"]([^'\"]+)['\"]"
             r"|\b(?:require|import)\s*\(\s*['\"]([^'\"]+)['\"]"
-            r"|(?:^|(?<=[;{}]))[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
+            r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
             r"|\b(?:require|import)\s{0,200}\(\s{0,200}`([^`$\s]+)`\s{0,200}[,)]",
             re.M,
         ),

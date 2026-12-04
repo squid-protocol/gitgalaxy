@@ -819,7 +819,7 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(
             # #2875: bounded lazy scan (see javascript); no crucible change.
             # #3641: side-effect `import "x";` is its own statement (see javascript).
-            r"(?:^|(?<=[;{}]))[ \t]*import\b[ \t\n]{0,200}['\"][^'\"\s]+['\"]"
+            r"(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"][^'\"\s]+['\"]"
             r"|\b(?:import(?:\s+type)?|export(?:\s+type)?)\b"
             r"(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;]){0,2000}?\bfrom\b"
             r"|\brequire\s*\(|\bimport\s*\(",
@@ -861,7 +861,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:import(?![ \t\n]{0,200}['\"])(?:[ \t\n]+type)?|export(?:[ \t\n]+type)?)\b"
             r"(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;])*?\bfrom[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|\b(?:require|import)[ \t\n]*\([ \t\n]*['\"]([^'\"]+)['\"]"
-            r"|(?:^|(?<=[;{}]))[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
+            r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
             r"|\b(?:require|import)[ \t\n]{0,200}\([ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]",
             re.M,
         ),

@@ -36,6 +36,7 @@ LOADS = [
     ("import\n  './a';", {"./a"}, 1),
     ("run(); import './a';", {"./a"}, 1),
     ("if (x) {}import './a';", {"./a"}, 1),
+    ("if (x) {import './a';", {"./a"}, 1),
     ("import './a'\nimport './b'", {"./a", "./b"}, 2),
     ("import './a'\nimport x from './b'", {"./a", "./b"}, 2),
     ("  import './a'\n  import { x } from './b'", {"./a", "./b"}, 2),

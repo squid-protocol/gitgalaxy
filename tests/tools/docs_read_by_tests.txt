@@ -162,7 +162,7 @@
 /hidden_exe.jpg	tests/security_auditing
 /icon.gif	tests/core_engine
 /inc	tests/cobol_mainframe
-/include	tests/cobol_mainframe
+/include	tests/cobol_mainframe,tests/tools/c_fptr_measure.py
 /java-21-openjdk-amd64	tests/tools/test_equivalence_env.py
 /jcl	tests/cobol_mainframe,tests/tools/test_estate_size.py
 /lib	tests/cobol_mainframe,tests/core_engine

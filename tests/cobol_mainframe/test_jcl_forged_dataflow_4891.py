@@ -121,9 +121,18 @@ def test_a_dummy_creates_nothing(configs):
 
 @pytest.mark.parametrize("case", DOC["scenarios"], ids=lambda s: s["id"])
 def test_a_temporary_is_deleted_after_the_answers_step(case, configs):
-    wrapped = set(re.findall(r'steps\.dropping\(steps\.\w+\("(\w+)"', configs[case["job"]]))
+    config = configs[case["job"]]
+    wrapped = set(re.findall(r'steps\.dropping\(steps\.\w+\("(\w+)"', config))
+    named, deleting = set(), set()
+    for step, body in re.findall(r"List<Dd> DDS_(\w+) = List\.of\((.*)\);", config):
+        # a system-named temporary aside: job_dds records no disposition for it
+        for status, end in re.findall(r'new Dd\("[^"]+", "&&(?!SYS)[^"]+", ([^,]+), ([^,]+), [^)]+\)', body):
+            named.add(step)
+            if end == '"DELETE"' or (end == "null" and status == '"NEW"'):
+                deleting.add(step)
+    assert wrapped == named  # every step naming a temporary is held to its lifetime
     want = {t["deleted_after"] for t in case.get("temporaries", {}).values()} - {"JOB"}
-    assert wrapped == want
+    assert deleting == want
 
 
 def test_a_program_that_opens_a_concatenation_is_refused_by_name(forge):
@@ -182,6 +191,36 @@ public class ProbeJobConfig {
         }
     }
 
+    /** The step, its refusal printed instead of failing the probe job. */
+    private static Tasklet refused(String label, Tasklet t) {
+        return (contribution, chunk) -> {
+            try {
+                return t.execute(contribution, chunk);
+            } catch (UnsupportedOperationException e) {
+                System.out.println("REFUSED\\t" + label + "\\t" + e.getMessage());
+                return RepeatStatus.FINISHED;
+            }
+        };
+    }
+
+    private static void allocate(DatasetResolver resolver, String label, Dd one) {
+        try {
+            resolver.allocate(List.of(one));
+        } catch (UnsupportedOperationException e) {
+            System.out.println("REFUSED\\t" + label + "\\t" + e.getMessage());
+        }
+    }
+
+    /** The generated DD lists of the seven answer jobs, allocated and ended step by step. */
+    private static Tasklet answers() {
+        return (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+//ANSWERS
+            System.out.println("ANSWERS\\tallocated");
+            return RepeatStatus.FINISHED;
+        };
+    }
+
     public Job probe(JobRepository repo, PlatformTransactionManager tx, JclSteps steps) {
         List<Dd> make = List.of(dd("K", "&&KEPT", "NEW", "PASS"), dd("G", "&&GONE", "NEW", null));
         List<Dd> join = List.of(dd("SYSUT1", "A.FIRST", "SHR", null), dd("SYSUT1", "A.SECOND", "SHR", null),
@@ -212,11 +251,34 @@ public class ProbeJobConfig {
             resolver.endJob(0);
             return RepeatStatus.FINISHED;
         };
+        List<Dd> skipped = List.of(dd("S", "&&SKIPPED", "NEW", "PASS"));
+        List<Dd> wants = List.of(dd("S", "&&SKIPPED", "OLD", null));
+        List<Dd> modded = List.of(dd("M", "&&MODDED", "MOD", null));
+        Tasklet life = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            resolver.enter(7001);
+            allocate(resolver, "never", dd("A", "&&NEVER", "OLD", null));
+            allocate(resolver, "made", dd("B", "&&B", "NEW", "PASS"));
+            allocate(resolver, "member", dd("B", "&&B(ONE)", "SHR", null));
+            allocate(resolver, "twice", dd("C", "&&B", "NEW", "PASS"));
+            resolver.endStep(List.of(dd("B", "&&B", "OLD", "DELETE")));
+            allocate(resolver, "deleted", dd("D", "&&B", "SHR", null));
+            allocate(resolver, "again", dd("D", "&&B", "NEW", "PASS"));
+            for (String end : List.of("KEEP", "CATLG", "UNCATLG")) {
+                allocate(resolver, end, dd("E", "&&E", "NEW", end));
+            }
+            resolver.enter(7002);
+            allocate(resolver, "other job", dd("F", "&&B", "OLD", null));
+            resolver.endJob(7001);
+            resolver.endJob(7002);
+            return RepeatStatus.FINISHED;
+        };
         return new JobBuilder("probe", repo).listener(steps.abends())
                 .start(step(repo, tx, "make", steps.dropping(
                         steps.iefbr14("MAKE", "MAKE", null, null, null, make), make)))
                 .next(step(repo, tx, "after make", look("after make")))
-                .next(step(repo, tx, "join", steps.copy("JOIN", "JOIN", null, null, null, join)))
+                .next(step(repo, tx, "join", steps.dropping(
+                        steps.copy("JOIN", "JOIN", null, null, null, join), join)))
                 .next(step(repo, tx, "after join", look("after join")))
                 .next(step(repo, tx, "take", steps.dropping(
                         steps.copy("TAKE", "TAKE", null, null, null, take), take)))
@@ -225,6 +287,15 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "nulcopy", steps.copy("NULCOPY", "NULCOPY", null, null, null, nul)))
                 .next(step(repo, tx, "unbound", unbound))
                 .next(step(repo, tx, "unnamed", unnamed))
+                .next(step(repo, tx, "skipped", steps.dropping(
+                        steps.iefbr14("SKIP", "SKIP", null, "(0,LE)", null, skipped), skipped)))
+                .next(step(repo, tx, "wants", refused("bypassed", steps.dropping(
+                        steps.iefbr14("WANTS", "WANTS", null, null, null, wants), wants))))
+                .next(step(repo, tx, "modded", steps.dropping(
+                        steps.iefbr14("MODDED", "MODDED", null, null, null, modded), modded)))
+                .next(step(repo, tx, "after mod", look("after mod")))
+                .next(step(repo, tx, "life", life))
+                .next(step(repo, tx, "answers", answers()))
                 .build();
     }
 
@@ -233,6 +304,19 @@ public class ProbeJobConfig {
     }
 }
 """
+
+
+def _replay(forge) -> str:
+    """Java that allocates and ends each answer job's steps in order, from the generated `List<Dd>` constants."""
+    (batch,) = [group for key, group in forge.sources().items() if key[1] == "batch"]
+    lines = []
+    for number, job in enumerate(forge.applications, 1):
+        lines.append(f"resolver.enter({number});")
+        for body in re.findall(r"List<Dd> DDS_\w+ = (List\.of\(.*\));", batch[job.cls]):
+            lines.append(f"resolver.allocate({body});")
+            lines.append(f"resolver.endStep({body});")
+        lines.append(f"resolver.endJob({number});")
+    return "\n".join(lines)
 
 
 @pytest.fixture(scope="module")
@@ -252,7 +336,7 @@ def ran(forge, tmp_path_factory):
     for name in PROGRAMS:
         cls = efs._service_class(name)
         (src / "service" / f"{cls}.java").write_text(efs.STUB.replace("{cls}", cls), encoding="utf-8")
-    (src / "batch" / "ProbeJobConfig.java").write_text(PROBE, encoding="utf-8")
+    (src / "batch" / "ProbeJobConfig.java").write_text(PROBE.replace("//ANSWERS", _replay(forge)), encoding="utf-8")
     (src / "batch" / "SpringDrive.java").write_text(efs.DRIVE.replace("{pkg}", efs.PKG), encoding="utf-8")
     cp = ":".join(map(str, jars))
     classes = work / "classes"
@@ -316,3 +400,23 @@ def test_a_dummy_reads_empty_and_a_sysout_is_refused_by_name(ran):
     assert ["DUMMY", "0"] in rows  # what was written to it is gone at the next open
     (message,) = [r[1] for r in rows if r[0] == "SPOOL"]
     assert message.startswith("OUT is a SYSOUT DD")
+
+
+def test_a_temporary_outside_its_life_is_refused_by_name(ran):
+    rows, _, _ = ran
+    refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
+    assert set(refused) == {"never", "twice", "deleted", "KEEP", "CATLG", "UNCATLG", "other job", "bypassed"}
+    assert refused["never"].startswith("A (DSN=&&NEVER) is received while the job does not have it")
+    assert "is NEW while the job still has the temporary" in refused["twice"]
+    assert "IBM names only PASS or DELETE" in refused["KEEP"]
+    assert refused["bypassed"].startswith("S (DSN=&&SKIPPED) is received")
+
+
+def test_mod_on_a_temporary_the_job_does_not_have_creates_it_for_the_step(ran):
+    _, seen, _ = ran
+    assert "_TEMP/J/&&MODDED" not in seen["after mod"] and "_TEMP/J/&&KEPT" in seen["after mod"]
+
+
+def test_no_answer_job_is_refused_a_temporary(ran):
+    rows, _, _ = ran
+    assert ["ANSWERS", "allocated"] in rows

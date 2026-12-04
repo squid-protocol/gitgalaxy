@@ -901,12 +901,8 @@ class BatchForge:
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
-        # #4891: a `&&` temporary its DD ends with DELETE (coded, or NEW with no disposition) goes when the step ends
-        if any(
-            (d.get("dsn") or "").startswith("&&")
-            and (d.get("disp_normal") == "DELETE" or (not d.get("disp_normal") and d.get("disp") == "NEW"))
-            for d in st.dds
-        ):
+        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends
+        if any((d.get("dsn") or "").startswith("&&") for d in st.dds):
             return f"steps.dropping({run}, {consts})"
         return run
 
@@ -1414,9 +1410,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -1428,8 +1427,9 @@ import org.springframework.stereotype.Component;
  * (+1) is the same generation for the step that writes it and the steps after it, and (0) stays the generation the
  * job started with. `enter(jobId)` (each step does it) starts a new job's snapshot; a caller that never enters one
  * (a service run alone) counts the generations live.
- * A `&&name` temporary is the job's own (#4891): `_TEMP/J<job execution>/&&name`, so no job reads another's. A step
- * that ends it deletes it (endStep); what is left goes when the job ends (endJob).
+ * A `&&name` temporary is the job's own (#4891): `_TEMP/J<job execution>/&&name`, so no job reads another's. It lives
+ * from the step that creates it (allocate) to the step that ends it (endStep), or to the end of the job (endJob); a DD
+ * naming it outside that life is refused by name, as are the uses IBM's JCL Reference gives no result for.
  */
 @Component
 public class DatasetResolver {
@@ -1437,6 +1437,8 @@ public class DatasetResolver {
     private final Path root;
     private final ThreadLocal<Long> job = new ThreadLocal<>();
     private final ThreadLocal<Map<Path, Integer>> newest = ThreadLocal.withInitial(HashMap::new);
+    private final Map<Long, Set<String>> held = new ConcurrentHashMap<>();  // job execution -> temporaries it has
+    private final ThreadLocal<Set<String>> modCreated = ThreadLocal.withInitial(HashSet::new);  // by this step
 
     public DatasetResolver(@Value("${gitgalaxy.datasets.directory:datasets}") String root) {
         this.root = Path.of(root);
@@ -1485,18 +1487,55 @@ public class DatasetResolver {
         }
     }
 
-    /** The step is over: delete each temporary its DD ends with DELETE (coded, or NEW with no disposition). */
+    /** A step that runs is allocating its DDs, in the order coded: a temporary is created (NEW, or MOD when the job
+     *  does not have it, which IBM treats as NEW) or received from an earlier step. Anything else is refused. */
+    public void allocate(List<Dd> dds) {
+        modCreated.get().clear();
+        if (job.get() == null) {
+            return;
+        }
+        Set<String> has = held.computeIfAbsent(job.get(), k -> new HashSet<>());
+        for (Dd dd : dds) {
+            if (!temporary(dd)) {
+                continue;
+            }
+            String name = base(dd);
+            String end = dd.normalEnd();
+            if (end != null && !"PASS".equals(end) && !"DELETE".equals(end)) {
+                throw refused(dd, "has the disposition " + end + ": IBM names only PASS or DELETE for a temporary");
+            }
+            if ("NEW".equals(dd.status())) {
+                if (!has.add(name)) {
+                    throw refused(dd, "is NEW while the job still has the temporary: IBM gives no result for it");
+                }
+            } else if (!has.contains(name)) {
+                if (!"MOD".equals(dd.status())) {
+                    throw refused(dd, "is received while the job does not have it: no step that ran created it, "
+                            + "or a step has deleted it");
+                }
+                has.add(name);
+                modCreated.get().add(name);
+            }
+        }
+    }
+
+    /** The step is over: delete each temporary its DD ends with DELETE (coded, or no disposition on one the step
+     *  created). */
     public void endStep(List<Dd> dds) {
         for (Dd dd : dds) {
-            if (temporary(dd) && ("DELETE".equals(dd.normalEnd())
-                    || dd.normalEnd() == null && "NEW".equals(dd.status()))) {
+            if (temporary(dd) && ("DELETE".equals(dd.normalEnd()) || dd.normalEnd() == null
+                    && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
                 delete(path(dd));
+                if (job.get() != null) {
+                    held.getOrDefault(job.get(), new HashSet<>()).remove(base(dd));
+                }
             }
         }
     }
 
     /** The job execution is over: every temporary it still holds is deleted. */
     public void endJob(long jobId) {
+        held.remove(jobId);
         Path dir = temporaries(jobId);
         if (!Files.isDirectory(dir)) {
             return;
@@ -1510,6 +1549,16 @@ public class DatasetResolver {
 
     private static boolean temporary(Dd dd) {
         return dd.dsn() != null && dd.dsn().startsWith("&&");
+    }
+
+    /** The temporary a DD names: a member lives as long as its data set. */
+    private static String base(Dd dd) {
+        int member = dd.dsn().indexOf('(');
+        return member < 0 ? dd.dsn() : dd.dsn().substring(0, member);
+    }
+
+    private static UnsupportedOperationException refused(Dd dd, String why) {
+        return new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") " + why + " (#4891)");
     }
 
     /** This job's file for a temporary, its directory there: a step opens it as it would any dataset. */
@@ -1867,6 +1916,7 @@ public class JclSteps {
     private final DatasetResolver datasets;
     private final boolean skipUnimplemented;
     private final Map<String, String[][]> ifChains = new ConcurrentHashMap<>();
+    private final ThreadLocal<List<Dd>> allocating = new ThreadLocal<>();
 //{IDCAMS_IMPORT}
     private final Map<Long, Map<String, Idcams.Entry>> catalogs = new ConcurrentHashMap<>();
 //{/IDCAMS_IMPORT}
@@ -2122,6 +2172,9 @@ public class JclSteps {
                 return RepeatStatus.FINISHED;
             }
             datasets.enter(chunk.getStepContext().getStepExecution().getJobExecutionId());
+            if (allocating.get() != null) {
+                datasets.allocate(allocating.get());
+            }
             int rc;
             try {
                 rc = run.getAsInt();
@@ -2139,10 +2192,17 @@ public class JclSteps {
         };
     }
 
-    /** `step`, then the temporaries it ends are deleted (#4891). A bypassed step allocates none of its DDs. */
+    /** `step` with the lifetime of its temporaries (#4891): allocated before it runs (refused outside their life), and
+     *  those it ends deleted after it. A bypassed step allocates none of its DDs. */
     public Tasklet dropping(Tasklet step, List<Dd> dds) {
         return (contribution, chunk) -> {
-            RepeatStatus status = step.execute(contribution, chunk);
+            allocating.set(dds);
+            RepeatStatus status;
+            try {
+                status = step.execute(contribution, chunk);
+            } finally {
+                allocating.remove();
+            }
             if (!"BYPASSED".equals(contribution.getExitStatus().getExitCode())) {
                 datasets.endStep(dds);
             }

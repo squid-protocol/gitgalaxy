@@ -67,6 +67,18 @@ def _has_column(cursor, table: str, column: str) -> bool:
     return any(row[1] == column for row in cursor.execute(f"PRAGMA table_info({table})"))
 
 
+def _unit_references(row) -> dict[str, Any]:
+    """A synthetic unit's initializer-table uses (#9042); empty when it has none or the baseline predates them."""
+    columns = row.keys()  # a sqlite3.Row: `in row` would test its values
+    if "references_to" not in columns or not row["references_to"]:
+        return {}
+    names = _json_list(row["references_to"])
+    return {
+        "references_to": names,
+        "references_qualifiers": decode_qualifiers(names, _json_list(row["references_qualifiers"])),
+    }
+
+
 def _raw_pre_adjustment(row, row_keys) -> dict[str, Any]:
     """The persisted raw (pre-adjustment) api / unreferenced counts as the `raw_pre_adjustment` payload
     galaxyscope snapshots on a fresh file; empty when the baseline predates the columns."""
@@ -540,8 +552,8 @@ class StateRehydrator:
                     repo_name,
                     baseline_hash,
                     "synthetic_unit_data",
-                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.start_line, su.calls_out_to, "
-                    "su.calls_out_qualifiers, su.calls_out_receiver_types, su.calls_out_arities, su.transfers_to, su.calls_only "
+                    # su.*: a baseline written before a column was added still restores its other columns
+                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.* "
                     "FROM synthetic_unit_data su JOIN file_data fd ON su.file_id = fd.id "
                     "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY su.id",
                     lambda r: {
@@ -556,6 +568,7 @@ class StateRehydrator:
                         "calls_out_receiver_types": _json_dict(r["calls_out_receiver_types"]),
                         "calls_out_arities": _json_dict(r["calls_out_arities"]),
                         "transfers_to": _json_list(r["transfers_to"]),
+                        **_unit_references(r),
                     },
                 )
 

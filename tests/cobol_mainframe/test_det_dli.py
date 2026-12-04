@@ -932,6 +932,26 @@ def test_exec_dli_gets_are_detdli_get_with_their_ssas_and_answer_dibstat(tmp_pat
     assert re.search(rx, r.java), r.java
 
 
+@pytest.mark.parametrize("verb", ["GU", "GN", "GNP"])
+@pytest.mark.parametrize(
+    "ssas, ssas_java",
+    [("", ""), (" SEGMENT(S1)", r', {d}\.ssa\("S1"\)'),
+     (" SEGMENT(S1) WHERE(F1 = IOA)", r', {d}\.ssa\("S1", "F1", "EQ", \w+\)')],
+)  # fmt: skip
+@pytest.mark.parametrize(
+    "length, length_java",
+    [("LENGTH OF IOA", r"BigDecimal\.valueOf\(20\)\.intValue\(\)"), ("8", "8"),
+     ("PSB-NUM", r"Cobol\.num\(\w+, CS\)\.intValue\(\)"), ("-1", r"[^;]*-\W*1\b[^;]*")],
+)  # fmt: skip
+def test_exec_dli_gets_pass_a_stated_seglength_to_detdli(tmp_path, verb, ssas, ssas_java, length, length_java):
+    stmt = f"EXEC DLI {verb} USING PCB(1){ssas} INTO(IOA) SEGLENGTH({length}) END-EXEC"
+    r = _translate_cics(tmp_path, _cics_program(_wrap(stmt)))
+    assert not r.stats["holes"], r.stats["holes"]
+    d = r"\w+\.cobolrt\.dli\.DetDli"
+    rx = rf'{d}\.get\("{verb}", 1, \w+, {length_java}{ssas_java.format(d=d)}\), \w+_DIBSTAT'
+    assert re.search(rx, r.java), r.java
+
+
 def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
     r = _translate_cics(tmp_path, _cics_program(["    EXEC DLI GU PCB(1) SEGMENT(S1) INTO(IOA) END-EXEC"]))
     assert not r.stats["holes"], r.stats["holes"]
@@ -946,6 +966,8 @@ def test_exec_dli_get_without_using_is_the_same_command(tmp_path):
         ("EXEC DLI GU SEGMENT(S1) PCB(1) INTO(IOA) END-EXEC", "one PCB(n) first and one INTO(area)"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) FIELDLENGTH(4) END-EXEC", "FIELDLENGTH: only PCB"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) KEYS(IOA) END-EXEC", "KEYS: only PCB"),
+        ("EXEC DLI GN USING PCB(1) SEGMENT(S1) INTO(IOA) KEYLENGTH(4) END-EXEC", "KEYLENGTH: only PCB"),
+        ("EXEC DLI GNP USING PCB(1) INTO(IOA) SEGLENGTH(20) SEGLENGTH(8) END-EXEC", "one PCB(n) first and one INTO"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) WHERE(F1 = IOA AND F2 = IOA) INTO(IOA) END-EXEC", "only field op value"),
         ("EXEC DLI GU USING PCB(1) WHERE(F1 = IOA) INTO(IOA) END-EXEC", "WHERE must follow its SEGMENT"),
         ("EXEC DLI GU USING PCB(1) SEGMENT(S1) WHERE(F1 = 5) INTO(IOA) END-EXEC", "not a data area"),
@@ -1817,6 +1839,18 @@ def test_the_oracle_translation_passes_a_seglength_and_one_no_segment_exceeds_wh
     assert "    BY VALUE 30" in ec.translate_dli(repl + " SEGLENGTH(30)")
 
 
+@pytest.mark.parametrize("verb", ["GU", "GN", "GNP"])
+def test_the_oracle_translation_passes_a_gets_seglength(verb):
+    import equivalence_cics as ec  # noqa: E402
+
+    get = f"{verb} USING PCB(1) SEGMENT(A) INTO(X)"
+    assert "    BY VALUE 999999999" in ec.translate_dli(get)
+    assert "    BY VALUE -1" in ec.translate_dli(get + " SEGLENGTH(-1)")
+    assert "    BY VALUE 30" in ec.translate_dli(get + " SEGLENGTH(30)")
+    with pytest.raises(ec.Unsupported, match="SEGLENGTH twice"):
+        ec.translate_dli(get + " SEGLENGTH(30) SEGLENGTH(8)")
+
+
 # an ISRT whose FROM area, and so SEGLENGTH, is 30 bytes for the 20-byte DEPT; bytes 21-30 are not the segment's
 LONG_ISRT = """\
        IDENTIFICATION DIVISION.
@@ -1837,12 +1871,13 @@ LONG_ISRT = """\
 """
 
 
-def _prove_long_isrt(tmp_path: Path, program: str) -> dict:
+def _prove_long_isrt(tmp_path: Path, program: str, more_seed: tuple = ()) -> dict:
     sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
     import test_equivalence_cics_dli as cics
 
     case = {**cics._case(), "program": "DLICLNG", "program_source": "cbl/DLICLNG.cbl"}
     csd = cics.CSD.replace("DLICDEM", "DLICLNG")
+    case["ims"]["seed"]["LVLDBD"]["segments"][2:2] = [cics._seg(*s) for s in more_seed]  # under EMP E001
     return cics._prove(tmp_path, "DLICLNG", program, csd, case)
 
 
@@ -1904,6 +1939,64 @@ def test_an_exec_dli_repl_with_a_shorter_seglength_is_refused(tmp_path):
     short = LONG_REPL.replace(repl, repl.replace("LENGTH OF WS-LONG", "19"))
     with pytest.raises(AssertionError, match="an EXEC DLI REPL whose SEGLENGTH is shorter than the segment"):
         _prove_long_isrt(tmp_path, short)
+
+
+# a SKILL (8 bytes) under EMP E001; the get under test is the line {get}
+SKILL_SEED = (("SKILL", "JACOBOL"),)
+SEG_GET = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DLICLNG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-LONG                PIC X(30) VALUE ALL 'Z'.
+       01  WS-OUT                 PIC X(4) VALUE '[  ]'.
+       PROCEDURE DIVISION.
+           EXEC DLI SCHD PSB(LVLPSB) END-EXEC.
+           EXEC DLI GU USING PCB(1) SEGMENT(DEPT) SEGMENT(EMP)
+                INTO(WS-LONG) SEGLENGTH(20) END-EXEC.
+           EXEC DLI {get} END-EXEC.
+           MOVE DIBSTAT TO WS-OUT(2:2).
+           EXEC CICS SEND TEXT FROM(WS-OUT) LENGTH(4) END-EXEC.
+           EXEC CICS SEND TEXT FROM(WS-LONG) LENGTH(30) END-EXEC.
+           EXEC CICS RETURN END-EXEC.
+"""
+SHORT_GET = "an EXEC DLI get whose SEGLENGTH is shorter than the longest segment"
+
+
+@E2E
+@pytest.mark.parametrize(
+    "get, area",
+    [
+        # longer than the segment: the segment's 20 bytes, the rest of the area untouched
+        ("GU USING PCB(1) SEGMENT(DEPT) INTO(WS-LONG)\n                SEGLENGTH(30)", "D100SALES".ljust(20)),
+        # the last SEGMENT's length is enough, though the database has longer segments
+        ("GNP USING PCB(1) SEGMENT(SKILL) INTO(WS-LONG)\n                SEGLENGTH(8)", "JACOBOL".ljust(8)),
+        # unqualified: the longest segment of the database
+        ("GN USING PCB(1) INTO(WS-LONG) SEGLENGTH(20)", "JACOBOL".ljust(8)),
+    ],
+    ids=["longer", "last-segment", "unqualified-longest"],
+)  # fmt: skip
+def test_an_exec_dli_get_with_a_long_enough_seglength_reads_the_segment_on_both_runtimes(tmp_path, get, area):
+    report = _prove_long_isrt(tmp_path, SEG_GET.format(get=get), SKILL_SEED)
+    events = report["outputs"]["run"]["cobol"]
+    status, text = [e["text"] for e in events if e.get("event") == "SEND-TEXT"]
+    assert status == "[  ]" and text.startswith(area) and text.endswith("Z" * 10), (status, text)
+
+
+@E2E
+@pytest.mark.parametrize(
+    "get",
+    [
+        "GU USING PCB(1) SEGMENT(DEPT) INTO(WS-LONG)\n                SEGLENGTH(19)",
+        "GNP USING PCB(1) SEGMENT(SKILL) INTO(WS-LONG)\n                SEGLENGTH(-1)",
+        # the SKILL it would retrieve fits in 8 bytes, the database's longest segment does not
+        "GN USING PCB(1) INTO(WS-LONG) SEGLENGTH(8)",
+    ],
+    ids=["shorter", "negative", "unqualified"],
+)
+def test_an_exec_dli_get_with_a_shorter_seglength_is_refused(tmp_path, get):
+    with pytest.raises(AssertionError, match=SHORT_GET):
+        _prove_long_isrt(tmp_path, SEG_GET.format(get=get), SKILL_SEED)
 
 
 # ---- #10081: PCBs in a PSB ----------------------------------------------------------------------------------------

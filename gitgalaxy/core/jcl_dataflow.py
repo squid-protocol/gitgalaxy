@@ -115,7 +115,7 @@ def _temporary(temps: dict[str, dict[str, Any]], row: dict[str, Any], key: str, 
     # carry no VOLUME=SER / REF, which would make IBM take it as existing (register F4, not covered).
     existing = not (row["disp"] == "NEW" or (row["disp"] == "MOD" and gone))
     if existing:
-        if gone:
+        if t is None or gone:
             raise JclDataflowRefused(f"{key}: {name} is received before a step creates it, or after it was deleted")
         if key not in t["received_by"]:
             t["received_by"].append(key)

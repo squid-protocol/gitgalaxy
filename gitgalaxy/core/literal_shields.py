@@ -1128,7 +1128,13 @@ class _Scanner:
                 if s[j] == "\\":
                     j += 1
                 j += 1
-            return j + 1 if j < self.n and s[j] == "|" else i + 1
+            if j >= self.n or s[j] != "|":
+                return i + 1
+            # #10128: `|odd (name|` stays a name, but its parentheses must not count in a paren balance.
+            for k in range(i + 1, j):
+                if s[k] in "()":
+                    self.mark(k, k + 1, MASK_STRING)
+            return j + 1
         return None
 
     # ---- matlab ----

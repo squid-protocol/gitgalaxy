@@ -297,7 +297,11 @@ def test_what_the_translator_does_not_model_is_a_hole_by_name(tmp_path, proc, en
 
 # ---- the level fixture on both runtimes (the first-time number: PR body) ----------------------------------------------
 def _cobol_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None,
+    work: Path,
+    seed: bytes = SEED,
+    prog: str = "DLILVL",
+    edit=None,
+    psb: str | None = None,
     cobc_flags: str = "",
 ) -> tuple[str, bytes]:
     pcbs = _stage(work / "dli", seed, psb)
@@ -1316,7 +1320,9 @@ def test_ggdli_refuses_a_gsam_pcb_that_is_not_load_mode(tmp_path):
     (tmp_path / "P.cbl").write_text("\n".join(" " * 7 + ln for ln in cbl) + "\n")
     (tmp_path / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
     runs = "; ".join(f"echo 'GSAM G {p} 8' > dli/psb.cfg; ./prog 2>&1; echo rc=$?" for p in ("LS", *GSAM_NOT_LOAD))
-    script = f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    script = (
+        f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    )
     run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
                          capture_output=True, text=True, check=False)  # fmt: skip
     refused = [ln for p in GSAM_NOT_LOAD for ln in (_gsam_procopt_refusal(p), "rc=98")]

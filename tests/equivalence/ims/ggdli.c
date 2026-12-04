@@ -41,11 +41,12 @@ extern int cob_get_num_params(void); /* libcob: the argument count of the curren
 #include <stdlib.h>
 #include <string.h>
 
-#define MAXSEG 64
+#define MAXSEG 255 /* IBM: a database holds at most 255 segment types */
 #define MAXFLD 256
 #define MAXPCB 32
 #define MAXDB 16
 #define MAXSSA 15
+#define MAXSEGS (MAXSEG * MAXDB) /* the segment types of all the databases */
 
 typedef struct {
     char name[9];
@@ -91,7 +92,7 @@ typedef struct {
     Node root; /* a virtual node: its children are the root segments */
 } Db;
 
-static Segm segs[MAXSEG];
+static Segm segs[MAXSEGS];
 static Fld flds[MAXFLD];
 static Db dbs[MAXDB];
 static Pcb pcbs[MAXPCB];
@@ -152,7 +153,7 @@ static void load_db(int d) {
     snprintf(file, sizeof file, "seed.%s", dbs[d].name);
     FILE *f = open_in(file);
     if (!f) return; /* no seed: an empty database */
-    Node *last[MAXSEG] = {0};
+    Node *last[MAXSEGS] = {0};
     unsigned char nm[8];
     while (fread(nm, 1, 8, f) == 8) {
         char name[9];
@@ -191,13 +192,15 @@ static void load(void) {
     FILE *f = open_in("dbd.cfg");
     if (!f) refuse("a run with no dbd.cfg");
     char line[512], a[64], b[64], c[64], e[64], g[8], h[8];
-    int x, y;
+    int x, y, dbsegs = 0; /* the segment types of the DBD being read */
     while (fgets(line, sizeof line, f)) {
         if (sscanf(line, "DBD %63s", a) == 1) {
+            dbsegs = 0;
             snprintf(dbs[ndb].name, 9, "%.8s", a);
             dbs[ndb].root.seg = -1;
             ndb++;
         } else if (sscanf(line, "SEGM %63s %63s %63s %d", a, b, c, &x) == 4) {
+            if (dbsegs++ == MAXSEG) refuse("more than 255 segment types in a database");
             Segm *s = &segs[nseg];
             s->db = ndb - 1;
             snprintf(s->name, 9, "%.8s", b);

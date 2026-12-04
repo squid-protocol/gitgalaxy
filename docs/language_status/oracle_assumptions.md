@@ -2501,6 +2501,9 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   Source: IBM z/OS MVS JCL Reference, DISP for temporary data sets (`PASS` or `DELETE`; `MOD` on a data set that does not
   exist is treated as `NEW`). **REFUSED by name** when the step allocates: a temporary received that the job does not have,
   `NEW` for one it still has, and a `KEEP` / `CATLG` / `UNCATLG` disposition (the pages read give no result for these).
+  The third `DISP` subparameter of a temporary is ignored, abended step or not: "For a temporary data set, the system
+  ignores any abnormal termination disposition specified in the third subparameter" and processes it by the normal one
+  (JCL Reference, "Disposition of temporary data sets"); `jcl_dataflow` and the forged job both do so.
   Not covered: the disposition of a system-named temporary.
 - **Job step flow, CardDemo case (#7065, #4891).** `tests/equivalence/jcl/carddemo/scenarios.json` holds 34 scenarios over the 8 CardDemo jobs
   with an EXEC COND (DEFGDGD, CREASTMT, TRANBKP, TRANEXTR, CREADB2, TXT2PDF1, IMSMQCMP, LISTFILS): each step's RC or abend in, run / bypass

@@ -374,20 +374,32 @@ class BatchForge:
         return None
 
     def _concat_refusal(self, st: Step) -> str | None:
-        """#4891: a concatenation is one dataset read in the order coded. The generated runtime's copy reads it so;
-        a det-ported program (its `dd(dds, name)`) and the IDCAMS model take ONE Dd per name, so a step whose program
-        or deck reads a concatenated DD is refused by name rather than run on part of its input. Only the DDs of the
-        program's own `dataset_lineage` are seen: a file a CALLed program opens is not."""
-        seen = Counter(d["dd"] for d in st.dds if d.get("dd"))
-        many = sorted(n for n, count in seen.items() if count > 1)
+        """#4891: a concatenation is one dataset read in the order coded. The generated runtime's copy and a program's
+        own files (`Dd.concatenated`, and what it CALLs) read it so; the IDCAMS model takes ONE Dd per name, so a deck
+        that reads a concatenated DD is refused by name rather than run on part of its input."""
         if st.key:
-            used = {x.get("dd_name") for x in self.lineage.get(st.key, [])}
-            read = [n for n in many if n in used]
-        else:
-            read = [n for n in many if n in re.split("[^A-Z0-9@#$]+", (st.idcams_deck or "").upper())]
+            return None
+        seen = Counter(d["dd"] for d in st.dds if d.get("dd"))
+        deck = re.split("[^A-Z0-9@#$]+", (st.idcams_deck or "").upper())
+        read = sorted(n for n, count in seen.items() if count > 1 and n in deck)
         if not read:
             return None
         return f"reads the concatenation {', '.join(read)}, of which the generated runtime would bind one dataset"
+
+    @staticmethod
+    def _overridden(dds: list[dict]) -> list[str]:
+        """#4891: the concatenated DD names of a procedure step that its call overrides or adds to. IBM matches the
+        override DDs to the procedure's by position, which job_dds does not do, so the order is not known."""
+        named: dict[str, list[dict]] = {}
+        for d in dds:
+            if d.get("dd") and d.get("proc_step"):
+                named.setdefault(d["dd"], []).append(d)
+        return sorted(
+            name
+            for name, rows in named.items()
+            if len({r.get("source") for r in rows}) > 1
+            or [r.get("line") for r in rows] != sorted({r.get("line") for r in rows})
+        )
 
     def _iebgener_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: an IEBGENER / ICEGENER step is a SYSUT1 -> SYSUT2 copy only while its SYSIN is DUMMY or empty
@@ -515,6 +527,8 @@ class BatchForge:
         )
         if not names or not all(self._input_dsn(st, n) for n in names):
             return f"is a DFSORT {ctl.verb} the model lowers, but {'/'.join(names) or 'SORTINnn'} is not a dataset"
+        if merge and (again := [n for n in names if sum(d.get("dd") == n for d in st.dds) > 1]):
+            return f"is a DFSORT MERGE the model lowers, but {'/'.join(again)} is a concatenation (not modelled)"
         if not any(d.get("dd") == "SORTOUT" and d.get("dsn") for d in st.dds):
             return f"is a DFSORT {ctl.verb} the model lowers, but SORTOUT is not a dataset"
         reclen = self._sort_reclen(
@@ -844,6 +858,10 @@ class BatchForge:
                 f"new Dd({_jstr(name)}, {_jstr(dsn)}, {_jstr(status)}, "
                 f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))})"
             )
+        if st.key:  # the program is handed no part of a concatenation whose order is not known
+            for name in BatchForge._overridden(st.dds):
+                why = "a concatenation written in more than one place (a call override): IBM matches those DDs by position"
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
         return ", ".join(out)
 
     def _step_todo(self, st: Step) -> str | None:
@@ -916,12 +934,17 @@ class BatchForge:
         if (st.runner and st.refused) or st.concat_refused or st.call_refused or st.symbol_refused:
             todo = self._step_todo(st) or ""
             return f"steps.utility({head}, {_jstr(st.program)}, {_jstr(todo.split(': ', 1)[-1])})"
+        # #4891: only a step with a concatenation is bound (one entry per DD name, seen by the programs it CALLs)
+        names = [d["dd"] for d in st.dds if d.get("dd")]
+        if st.concat and st.lowered:  # the lowered SORT names the k-th dataset of SORTIN `SORTIN<k>`
+            names = [n for n in names if n != "SORTIN"]
+        dds = f"steps.bind({consts})" if len(set(names)) < len(names) else consts
         if st.key:
-            return f"steps.program({head}, () -> {self._var(st.key)}.runBatch({consts}, {_jstr(st.parm)}))"
+            return f"steps.program({head}, () -> {self._var(st.key)}.runBatch({dds}, {_jstr(st.parm)}))"
         if st.ice043a:  # #8886: IBM's ICE043A termination, not a run of the sort
             return f"steps.ended({head}, 16, {_jstr(f'{st.program}: {st.ice043a}')})"
         if st.sort_service:  # #4268: the lowered SORT / MERGE, det-translated, on the step's DDs
-            return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({consts}, null))"
+            return f"steps.program({head}, () -> {self._sort_var(st)}.runBatch({dds}, null))"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.program in COPY and not st.refused:
@@ -1379,6 +1402,11 @@ public class MainframeClock {
 """,
     "Dd": """package {pkg};
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /** One DD statement of a job step (#3622): its DD name, dataset (DSN, null for SYSOUT / DUMMY),
  *  DISP status (NEW / OLD / SHR / MOD), DISP's normal-end disposition (KEEP / CATLG / DELETE / PASS /
  *  UNCATLG, null when not written) and GDG generation ((+1) a new one, (0) the current, (-1) before it).
@@ -1386,19 +1414,36 @@ public class MainframeClock {
  *  (* is the job's MSGCLASS) and its OUTPUT= references, comma separated. A system-named temporary is a
  *  &amp;&amp; dataset of its own step and DD. */
 public record Dd(String name, String dsn, String status, String normalEnd, String generation, String kind,
-        String sysoutClass, String output) {
+        String sysoutClass, String output, List<Dd> parts) {
 
     /** A DD that names a dataset. */
     public Dd(String name, String dsn, String status, String normalEnd, String generation) {
-        this(name, dsn, status, normalEnd, generation, null, null, null);
+        this(name, dsn, status, normalEnd, generation, null, null, null, null);
     }
 
     public static Dd dummy(String name) {
-        return new Dd(name, null, null, null, null, "DUMMY", null, null);
+        return new Dd(name, null, null, null, null, "DUMMY", null, null, null);
     }
 
     public static Dd spool(String name, String sysoutClass, String output) {
-        return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output);
+        return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output, null);
+    }
+
+    /** A concatenation the generated job cannot bind as IBM does: refused by name when the program opens it. */
+    public static Dd unbindable(String name, String why) {
+        return new Dd(name, null, null, null, null, "UNBINDABLE", null, why, null);
+    }
+
+    /** #4891: one entry per DD name, in order: a name coded on several entries is their concatenation. */
+    public static List<Dd> concatenated(List<Dd> dds) {
+        Map<String, List<Dd>> named = new LinkedHashMap<>();
+        for (Dd dd : dds) {
+            named.computeIfAbsent(dd.name(), k -> new ArrayList<>()).add(dd);
+        }
+        return named.values().stream()
+                .map(l -> l.size() == 1 ? l.get(0) : new Dd(l.get(0).name(), null, null, null, null,
+                        "CONCATENATION", null, null, List.copyOf(l)))
+                .toList();
     }
 }
 """,
@@ -1440,6 +1485,8 @@ public class DatasetResolver {
     private final Map<Long, Set<String>> held = new ConcurrentHashMap<>();  // job execution -> temporaries it has
     private final ThreadLocal<Set<String>> modCreated = ThreadLocal.withInitial(HashSet::new);  // by this step
 
+    private final ThreadLocal<List<Dd>> running = new ThreadLocal<>();  // the DDs of the step running a program
+
     public DatasetResolver(@Value("${gitgalaxy.datasets.directory:datasets}") String root) {
         this.root = Path.of(root);
     }
@@ -1452,10 +1499,59 @@ public class DatasetResolver {
         }
     }
 
+    /** A step is about to run a program: its DDs, concatenations as one entry each, also seen by what it CALLs. */
+    public List<Dd> bind(List<Dd> dds) {
+        List<Dd> step = Dd.concatenated(dds);
+        running.set(step);
+        return step;
+    }
+
+    /** The DDs of the step that is running, else `own` (a program run outside a job). */
+    public List<Dd> bound(List<Dd> own) {
+        List<Dd> step = running.get();
+        return step == null ? own : step;
+    }
+
+    public void unbind() {
+        running.remove();
+    }
+
+    /** A concatenation as a directory of its own holding `.concatenation`, the datasets' paths in the order coded:
+     *  DetFiles reads them one after the other, anything else fails to read a directory. */
+    private Path concatenation(Dd dd) {
+        StringBuilder list = new StringBuilder();
+        for (Dd part : dd.parts()) {
+            if (part.kind() != null) {
+                throw new UnsupportedOperationException(dd.name() + " concatenates "
+                        + ("UNBINDABLE".equals(part.kind()) ? part.output() : "a " + part.kind()
+                                + " DD: what IBM reads then is not modelled") + " (#4891)");
+            }
+            Path p = path(part);
+            if (!Files.isRegularFile(p)) {
+                throw refused(part, "is concatenated and is no dataset that exists: z/OS would not run the step");
+            }
+            list.append(p).append('\\n');
+        }
+        try {
+            Path dir = temporaries(job.get() == null ? 0L : job.get()).resolve("CONCAT." + dd.name());
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve(".concatenation"), list);
+            return dir;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     public Path path(Dd dd) {
         if (dd == null) {
             throw new UnsupportedOperationException("the step binds no dataset to this DD name: it has no such DD, "
                     + "or an in-stream one, which is not carried into the generated job (#4891)");
+        }
+        if ("CONCATENATION".equals(dd.kind())) {
+            return concatenation(dd);
+        }
+        if ("UNBINDABLE".equals(dd.kind())) {
+            throw new UnsupportedOperationException(dd.name() + " is " + dd.output() + " (#4891)");
         }
         if ("DUMMY".equals(dd.kind())) {
             return empty(dd);
@@ -1934,7 +2030,18 @@ public class JclSteps {
 
     /** A step running a program of the estate: its service's runBatch, whose result is RETURN-CODE. */
     public Tasklet program(String name, String jcl, String jobCond, String cond, String ifCond, IntSupplier run) {
-        return guarded(jcl, jobCond, cond, ifCond, run);
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            try {
+                return run.getAsInt();
+            } finally {
+                datasets.unbind();
+            }
+        });
+    }
+
+    /** The running step's DDs for the program it runs (and those it CALLs): concatenations as one entry each. */
+    public List<Dd> bind(List<Dd> dds) {
+        return datasets.bind(dds);
     }
 
     /** IEFBR14: does nothing; its DDs' DISP creates (NEW, or MOD when missing) or deletes (normal-end DELETE)

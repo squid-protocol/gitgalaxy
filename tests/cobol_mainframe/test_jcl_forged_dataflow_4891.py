@@ -9,11 +9,15 @@ forged, and each answer is set against the generated `List<Dd>` constants and th
 A DD that names no dataset is carried too: `Dd.dummy`, `Dd.spool` (class and OUTPUT references as written: `*` and
 `*.NAME` are not resolved here) and a system-named temporary as a `&&SYS..` dataset of its own step and DD. A DUMMY
 reads empty and drops what is written; a SYSOUT DD is refused by name when opened (there is no spool).
+
+A program step is run on `steps.bind(DDS_..)`: the entries of one DD name are their concatenation, read in the order
+coded by the program's files and by those of a program it CALLs; opened any other way it is refused by name.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -26,6 +30,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[0] / "tools"))
 import equivalence_forged_spring as efs  # noqa: E402
+import test_batch_sort_lowering_4268 as srt  # noqa: E402
+import test_det_programs as det  # noqa: E402
 import test_jcl_forged_job_carddemo as slice1  # noqa: E402
 import test_jcl_forged_job_proc as proc  # noqa: E402
 from scan_server import scan_to_db  # noqa: E402
@@ -38,8 +44,6 @@ PROGRAMS = {
     "RPT": ["IN"], "RPT2": ["IN"], "MAKE": ["OUT"], "USE": ["IN"], "USE2": ["IN"], "CHK": [], "COPY": ["SYSUT1"],
     "MERGE": ["IN", "IN2", "OUT"], "MERGE2": ["IN"],
 }  # fmt: skip
-# (job, step) refused by name because the program opens a concatenation
-CONCAT_REFUSED = {("CATJOB", "M1"): "IN, IN2", ("CATJOB", "M2"): "IN", ("CATTMP", "K3"): "IN"}
 
 
 @pytest.fixture(scope="module")
@@ -135,13 +139,156 @@ def test_a_temporary_is_deleted_after_the_answers_step(case, configs):
     assert deleting == want
 
 
-def test_a_program_that_opens_a_concatenation_is_refused_by_name(forge):
-    refused = {(j.job, st.jcl): st.concat_refused for j in forge.applications for st in j.steps if st.concat_refused}
-    assert set(refused) == set(CONCAT_REFUSED)
-    for where, names in CONCAT_REFUSED.items():
-        assert refused[where].startswith(f"reads the concatenation {names},"), where
-    todo = {forge._step_todo(st) for j in forge.applications for st in j.steps if st.concat_refused}
-    assert all("not run: a utility step to port" in t for t in todo)
+def test_a_program_that_reads_a_concatenation_runs_on_its_bound_dds(forge, configs):
+    assert not [st.jcl for j in forge.applications for st in j.steps if st.concat_refused]
+    for job, step in (("CATJOB", "M1"), ("CATJOB", "M2"), ("CATTMP", "K3")):
+        assert f".runBatch(steps.bind(DDS_{step}), " in configs[job], (job, step)
+    assert "Dd.unbindable" not in "".join(configs.values())
+
+
+def test_a_concatenation_the_call_overrides_is_not_bound_and_idcams_still_refuses_one():
+    def row(name, source, line, proc_step="S1"):
+        return {"dd": name, "source": source, "line": line, "proc_step": proc_step}
+
+    forge_cls = slice1.forge_mod.BatchForge
+    own = [row("IN", "p.prc", 3), row("IN", "p.prc", 4)]
+    assert forge_cls._overridden(own) == []
+    assert forge_cls._overridden([row("IN", "j.jcl", 9), row("IN", "p.prc", 4)]) == ["IN"]
+    assert forge_cls._overridden([row("IN", "j.jcl", 9), row("IN", "j.jcl", 4)]) == ["IN"]  # an in-stream procedure
+    assert forge_cls._overridden([row("IN", "j.jcl", 9, None), row("IN", "j.jcl", 4, None)]) == []  # no procedure
+
+
+def test_a_merge_input_that_is_a_concatenation_is_not_lowered():
+    dds = [{"dd": "SORTIN01", "dsn": d, "lrecl": 80, "recfm": "FB"} for d in ("A.ONE", "A.TWO")]
+    step = srt._step(srt._forge([*dds, {"dd": "SORTOUT", "dsn": "C"}], " MERGE FIELDS=(1,4,CH,A),EQUALS\n"))
+    assert step.lowered is None and "SORTIN01 is a concatenation (not modelled)" in step.refused
+
+
+# ---- a det port's own files on a concatenation, run --------------------------------------------------------------
+
+CALLED = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INF ASSIGN TO INDD.
+           SELECT VARF ASSIGN TO VARDD.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  INF.
+       01  IN-REC PIC X(4).
+       FD  VARF RECORD IS VARYING FROM 2 TO 8
+           DEPENDING ON WS-LEN.
+       01  VAR-REC PIC X(8).
+       WORKING-STORAGE SECTION.
+       01  WS-LEN PIC 9(4).
+       LINKAGE SECTION.
+       01  LS-A PIC X(4).
+       PROCEDURE DIVISION USING LS-A.
+           OPEN INPUT INF
+           READ INF INTO LS-A
+           CLOSE INF
+           OPEN OUTPUT VARF
+           CLOSE VARF
+           GOBACK.
+"""
+
+
+@pytest.mark.parametrize("called", [True, False], ids=["called", "main"])
+def test_only_a_called_programs_files_look_up_the_running_steps_dds(called, tmp_path):
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    (tmp_path / "SUBR.cbl").write_text(CALLED if called else CALLED.replace(" USING LS-A", ""), encoding="utf-8")
+    det._batch_package(tmp_path / "project/src/main/java")
+    entry = "    public int handleCall(CobolRef<String> a) {\n    }\n" if called else ""
+    r = P.translate(tmp_path / "SUBR.cbl", [], f"public class SubrService {{\n{entry}}}\n", det.PKG, None,
+                    tmp_path / "project", zos_comp5=False)  # fmt: skip
+    bound = 'dd(datasets.bound(dds), "%s")' if called else 'dd(dds, "%s")'
+    assert bound % "INDD" in r.java and bound % "VARDD" in r.java
+
+
+DRIVE = """import p.batch.*;
+import p.cobolrt.Storage;
+import p.cobolrt.batch.DetFiles;
+import java.util.List;
+
+public class Main {
+    static Dd dd(String dsn) {
+        return new Dd("IN", dsn, "SHR", null, null);
+    }
+
+    /** What a program reads from IN when the running step binds `step` (a CALLed program: it was built with none). */
+    static void run(String label, String mode, Dd... step) {
+        DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+        resolver.bind(List.of(step));
+        Storage rec = new Storage(4);
+        DetFiles.Sequential file = new DetFiles.Sequential(new CobolFiles("", ""), "IN",
+                () -> resolver.path(resolver.bound(List.of()).stream().filter(d -> d.name().equals("IN")).findFirst()
+                        .orElse(null)), rec, 0, 4);
+        try {
+            StringBuilder read = new StringBuilder(file.open(mode));
+            while (mode.equals("INPUT") && file.readNext().equals("00")) {
+                read.append(new String(rec.bytes, java.nio.charset.StandardCharsets.ISO_8859_1));
+            }
+            file.close();
+            System.out.println(label + "\\t" + read);
+        } catch (UnsupportedOperationException e) {
+            System.out.println(label + "\\t" + e.getMessage());
+        }
+        resolver.unbind();
+        System.out.println(label + " after\\t" + resolver.bound(List.of()).size());
+    }
+
+    public static void main(String[] args) {
+        run("coded", "INPUT", dd("TWO"), dd("ONE"));
+        run("output", "OUTPUT", dd("ONE"), dd("TWO"));
+        run("extend", "EXTEND", dd("ONE"), dd("TWO"));
+        run("io", "I-O", dd("ONE"), dd("TWO"));
+        run("dummy", "INPUT", dd("ONE"), Dd.dummy("IN"));
+        run("missing", "INPUT", dd("ONE"), dd("NONE"));
+        run("short", "INPUT", dd("ONE"), dd("SHORT"));
+        run("override", "INPUT", dd("ONE"), Dd.unbindable("IN", "written in two places"));
+    }
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def concatenated(tmp_path_factory) -> dict[str, str]:
+    jdk = det._java()
+    if jdk is None:
+        pytest.skip("needs a JDK 17")
+    work = tmp_path_factory.mktemp("concat")
+    data = work / "datasets"
+    data.mkdir()
+    for name, content in (("ONE", b"one;"), ("TWO", b"two;2nd;"), ("SHORT", b"ab")):
+        (data / name).write_bytes(content)
+    (work / "Main.java").write_text(DRIVE, encoding="utf-8")
+    rt = det._runtime_classes(True)
+    det.javac_run(
+        [str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-cp", str(rt), "-d", str(work), str(work / "Main.java")],
+        check=True,
+    )
+    out = subprocess.run(
+        [str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dprobe.dir={data}", "-cp",
+         os.pathsep.join([str(work), str(rt)]), "Main"],
+        capture_output=True, encoding="utf-8", check=True, timeout=60,
+    )  # fmt: skip
+    return dict(line.split("\t", 1) for line in out.stdout.splitlines())
+
+
+def test_a_concatenation_is_read_in_the_order_coded_by_the_steps_binding(concatenated):
+    assert concatenated["coded"] == "00two;2nd;one;"
+    assert concatenated["coded after"] == "0"  # the binding ends with the step
+
+
+def test_what_a_concatenation_cannot_bind_is_refused_by_name(concatenated):
+    for label, mode in (("output", "OUTPUT"), ("extend", "EXTEND"), ("io", "I-O")):
+        assert concatenated[label].startswith(f"OPEN {mode} of IN, a concatenation"), label
+    assert concatenated["dummy"].startswith("IN concatenates a DUMMY DD")
+    assert "is concatenated and is no dataset that exists" in concatenated["missing"]
+    assert concatenated["short"].startswith("IN concatenates SHORT, whose length is no multiple")
+    assert concatenated["override"].startswith("IN concatenates written in two places")
 
 
 # ---- the generated runtime, run ----------------------------------------------------------------------------------

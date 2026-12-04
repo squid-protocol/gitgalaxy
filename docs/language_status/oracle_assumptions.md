@@ -2510,6 +2510,10 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   name, so `NEW` or `MOD` after the temporary was deleted is **REFUSED** there. Not covered: `VOLUME=SER` / `REF` on such a
   DD (IBM takes the data set as existing; the flow rows carry no volume, so `jcl_dataflow` answers it as `NEW`).
   Not covered: the disposition of a system-named temporary.
+  The forged job creates a new temporary empty when it allocates it (#10086), so one no program opens is received as an
+  empty data set, not a missing file (status 35). This is the generated runtime's choice (what z/OS leaves in a data set
+  never opened, SMS-managed or not, is not cited here). Not covered: a member of a new partitioned temporary, and a
+  permanent `DISP=NEW` data set or generation no program opens (no file is made).
 - **Job step flow, CardDemo case (#7065, #4891).** `tests/equivalence/jcl/carddemo/scenarios.json` holds 34 scenarios over the 8 CardDemo jobs
   with an EXEC COND (DEFGDGD, CREASTMT, TRANBKP, TRANEXTR, CREADB2, TXT2PDF1, IMSMQCMP, LISTFILS): each step's RC or abend in, run / bypass
   out, answers written from SA23-1385 (EXEC COND) and the job text before `jcl_flow` ran on them; the first run reproduced all of them

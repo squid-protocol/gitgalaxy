@@ -492,15 +492,15 @@
   "r": {
     "engine_edges": 0,
     "families": {
-      "fn:capture-missed/no-token": 7,
+      "fn:capture-missed/no-token": 2,
       "fn:truth-names-several-files/no-token": 13
     },
     "files": 265,
-    "fn": 20,
+    "fn": 15,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "imports": 20,
+    "imports": 15,
     "precision_pct": null,
     "recall_pct": 0.0,
     "repos": "r-lib/testthat"

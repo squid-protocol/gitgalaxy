@@ -15,10 +15,10 @@
 > XGBoost Structural Signatures model found no malicious artifacts.
 
 ## 1. EXECUTIVE SUMMARY
-- **Scope:** 3500 analyzed artifact(s), 615699 LOC.
-- **Load-bearing artifact:** `gitgalaxy/core/detector.py` -- 293 in-repo importer(s) depend on it. Changes here propagate furthest.
+- **Scope:** 3518 analyzed artifact(s), 621741 LOC.
+- **Load-bearing artifact:** `gitgalaxy/core/detector.py` -- 297 in-repo importer(s) depend on it. Changes here propagate furthest.
 - **Top orchestrator:** `gitgalaxy/tools/cobol_to_java/README.md` -- pulls in 101 dependencies, the widest assembly point in the scan.
-- **Heaviest artifact:** `gitgalaxy/core/detector.py` at magnitude 19008.76 (structural weight, not risk).
+- **Heaviest artifact:** `gitgalaxy/core/detector.py` at magnitude 19098.64 (structural weight, not risk).
 - **How to read this brief:** section 11 ranks artifacts by structural magnitude with a blast-radius line each; section 7 has the full dependency graph. The surface vectors in section 6 describe what is present in a file, not the probability of a defect -- Appendix A has the equations and the validation record behind that distinction.
 
 ## 1.5 SYSTEM ROLE & PHILOSOPHY
@@ -39,35 +39,35 @@
 ## 3. MACRO STATE
 | Metric | Value |
 |---|---|
-| Total Artifacts | 8478 |
-| Analyzed Artifacts (Scanned) | 3500 |
-| Excluded Artifacts (Unparsable data, binaries, unsupported formats) | 4978 |
-| Total LOC | 615699 |
+| Total Artifacts | 8499 |
+| Analyzed Artifacts (Scanned) | 3518 |
+| Excluded Artifacts (Unparsable data, binaries, unsupported formats) | 4981 |
+| Total LOC | 621741 |
 | Volatility Index | 0.001 |
-| % Scanned of codebase = | 41.3% |
+| % Scanned of codebase = | 41.4% |
 | Dominant Lang | PYTHON |
 
 ## 3.5 MACRO-NETWORK TOPOLOGY (Resilience & Coupling)
 | Metric | Value | Interpretation |
 |---|---|---|
-| Modularity | 0.7108 | High = Clean micro-boundaries. Low = Spaghetti coupling. |
-| Assortativity | -0.1527 | Positive = Resilient core. Negative = Fragile single-points-of-failure. |
+| Modularity | 0.7148 | High = Clean micro-boundaries. Low = Spaghetti coupling. |
+| Assortativity | -0.1522 | Positive = Resilient core. Negative = Fragile single-points-of-failure. |
 | Cyclic Density | 3.1% | % of files trapped in dependency loops (Static Friction). |
-| Avg Path Length | 3.5809 | Mean import hops from a file to each file it transitively depends on. Higher = Longer dependency chains. |
-| Articulation Pts | 257 | Number of single files that, if removed, shatter the network. |
+| Avg Path Length | 3.5832 | Mean import hops from a file to each file it transitively depends on. Higher = Longer dependency chains. |
+| Articulation Pts | 258 | Number of single files that, if removed, shatter the network. |
 
 ## 4. COMPOSITION
 | Lang | Files | LOC | Share |
 |---|---|---|---|
-| PYTHON | 2376 | 504031 | 67.9% |
-| PLAINTEXT | 371 | 0 | 10.6% |
-| JAVA | 229 | 68725 | 6.5% |
-| COBOL | 126 | 16782 | 3.6% |
-| YAML | 68 | 7465 | 1.9% |
+| PYTHON | 2394 | 509967 | 68.1% |
+| PLAINTEXT | 371 | 0 | 10.5% |
+| JAVA | 229 | 68762 | 6.5% |
+| COBOL | 126 | 16783 | 3.6% |
+| YAML | 68 | 7499 | 1.9% |
 | MARKDOWN | 59 | 0 | 1.7% |
 | BINARY_THREAT | 57 | 57 | 1.6% |
 | SQLITE | 53 | 1972 | 1.5% |
-| C | 42 | 10245 | 1.2% |
+| C | 42 | 10279 | 1.2% |
 | HLASM | 32 | 675 | 0.9% |
 | JCL | 17 | 636 | 0.5% |
 | M4 | 15 | 36 | 0.4% |
@@ -85,33 +85,33 @@
 ## 4.1 SOURCE ENCODINGS
 | Encoding | Decode | Files |
 |---|---|---|
-| utf-8 | utf-8 | 3443 |
+| utf-8 | utf-8 | 3461 |
 | unknown | unknown | 57 |
 
 ## 4.5 REPOSITORY ECOSYSTEM BASELINE (GLOBAL ARCHITECTURE)
 > **Assigned Ecosystem Baseline:** `Hub-Coupled Monorepo`
-> **Architectural Drift Z-Score:** `3.131`
-> **Composition Archetype:** `Hub-Coupled Monorepo` (z +3.13; from the repo's file-archetype mix)
-> **File Composition:** Large Core Modules (2) 42%, Data / Markup / Trivial 20%, Large Core Modules (3) 11%, Generic / Templated Code Files 6%, Encapsulated Accessors Files 6%
+> **Architectural Drift Z-Score:** `3.125`
+> **Composition Archetype:** `Hub-Coupled Monorepo` (z +3.12; from the repo's file-archetype mix)
+> **File Composition:** Large Core Modules (2) 43%, Data / Markup / Trivial 20%, Large Core Modules (3) 11%, Generic / Templated Code Files 6%, Encapsulated Accessors Files 6%
 > **⚠️ UNIQUE INTERPRETATION:** This repository has a high Z-Score. While it maps closest to this archetype, its internal structure is a highly unique or hybrid interpretation of the pattern.
 
 ## 4.6 FILE ARCHETYPES & STATIC ASSETS
 ### Active Execution Logic (ML Clusters)
 | Archetype | Count | Repo % |
 |---|---|---|
-| Unclassified | 3013 | 86.1% |
+| Unclassified | 3031 | 86.2% |
 | Unknown | 57 | 1.6% |
 
 ### Inert Structural Mass (Static Categories)
 | Category | Count | Repo % |
 |---|---|---|
-| Static: Literature & Documentation | 430 | 12.3% |
+| Static: Literature & Documentation | 430 | 12.2% |
 
 ## 5. EXCLUDED ARTIFACTS (Unparsable or Shielded Files)
-*Total Excluded Artifacts: 4978*
+*Total Excluded Artifacts: 4981*
 
 **Composition by Extension & Reason:**
-- `.json`: 1940x Excluded (System Exclusion, Hidden Directory, or Dynamic Ignored Dir)
+- `.json`: 1943x Excluded (System Exclusion, Hidden Directory, or Dynamic Ignored Dir)
 - `.snap`: 1066x Excluded (Unsupported Extension: '.snap'), 563x Unsupported Format (.snap)
 - `.md`: 784x Excluded (System Exclusion, Hidden Directory, or Dynamic Ignored Dir), 1x Excluded (Machine-Generated Source Code Signature: 62 LOC), 1x Excluded (Machine-Generated Source Code Signature: 75 LOC)
 - `no_extension`: 281x Excluded (System Exclusion, Hidden Directory, or Dynamic Ignored Dir), 3x Unsupported Format (.undeterminable)
@@ -131,15 +131,15 @@
 | Structural Surface Vector | Min | Max | Mean | Med | Mode |
 |---|---|---|---|---|---|
 | Complexity Load (formerly Cognitive Load Exposure) | 0.0 | 89.3 | 2.1 | 0.0 | 0.0 |
-| Guard Balance (formerly Error & Exception Exposure) | 0.0 | 100.0 | 3.7 | 0.0 | 0.0 |
+| Guard Balance (formerly Error & Exception Exposure) | 0.0 | 100.0 | 3.6 | 0.0 | 0.0 |
 | Debt Markers (formerly Tech Debt Exposure) | 0.0 | 97.1 | 0.2 | 0.0 | 0.0 |
 | Test Surface (formerly Testing Exposure) | 0.0 | 80.0 | 2.1 | 0.0 | 0.0 |
 | Connectivity (formerly API Exposure) | 0.0 | 61.6 | 0.5 | 0.0 | 0.0 |
 | Concurrency Surface (formerly Concurrency Exposure) | 0.0 | 100.0 | 0.1 | 0.0 | 0.0 |
 | Mutation Surface (formerly State Flux Exposure) | 0.0 | 100.0 | 3.7 | 0.0 | 0.0 |
 | Dead Code Surface (formerly Commented Logic Exposure) | 0.0 | 86.9 | 0.1 | 0.0 | 0.0 |
-| Historical Stability (predictive layer, promotion pending #2987) (formerly Instability Exposure) | 0.0 | 12.5 | 0.1 | 0.0 | 0.0 |
-| Historical Churn (predictive layer, promotion pending #2987) (formerly Volatility Exposure) | 0.0 | 91.2 | 0.7 | 0.0 | 0.0 |
+| Historical Stability (predictive layer, promotion pending #2987) (formerly Instability Exposure) | 0.0 | 12.9 | 0.1 | 0.0 | 0.0 |
+| Historical Churn (predictive layer, promotion pending #2987) (formerly Volatility Exposure) | 0.0 | 91.8 | 0.7 | 0.0 | 0.0 |
 | Doc Surface (formerly Documentation Exposure) _(coverage)_ | 0.0 | 100.0 | 1.0 | 0.0 | 0.0 |
 | Credential Material (formerly Hardcoded Payload Artifacts) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 
@@ -150,24 +150,24 @@
 > Percentile columns elsewhere in this brief that come from the Tier-2 snapshot percentiles are SNAPSHOT-RELATIVE: "87" means this file's value sits at the 87th percentile of THIS repo's files for that surface -- true by construction (Hazen average-rank), not a calibrated 0-100 risk threshold like the section 6 sigmoid scores above. An all-zero surface across the whole repo reads as 0.0 for every file, never a false-median 50.
 | Family | Repo Total | Files w/ Signal | P90 File Value | Top File |
 |---|---|---|---|---|
-| memory | 1503 | 90 | 0 | `gitgalaxy/core/detector.py` |
+| memory | 1519 | 91 | 0 | `gitgalaxy/core/detector.py` |
 | cleanup | 32 | 15 | 0 | `gitgalaxy/galaxyscope.py` |
-| guards | 3352 | 108 | 0 | `gitgalaxy/core/detector.py` |
-| danger | 2317 | 109 | 0 | `gitgalaxy/core/detector.py` |
-| concurrency | 92 | 26 | 0 | `gitgalaxy/core/detector.py` |
-| connectivity | 843 | 112 | 0 | `gitgalaxy/core/literal_shields.py` |
+| guards | 3410 | 108 | 0 | `gitgalaxy/core/detector.py` |
+| danger | 2336 | 109 | 0 | `gitgalaxy/core/detector.py` |
+| concurrency | 94 | 26 | 0 | `gitgalaxy/core/detector.py` |
+| connectivity | 845 | 112 | 0 | `gitgalaxy/core/literal_shields.py` |
 | io | 420 | 63 | 0 | `.claude/hooks/session-start.sh` |
 | crypto | 5 | 5 | 0 | `gitgalaxy/core/detector.py` |
 | ipc | 85 | 17 | 0 | `gitgalaxy/galaxyscope.py` |
 | time | 57 | 6 | 0 | `gitgalaxy/galaxyscope.py` |
 | serialization | 0 | 0 | 0 | - |
-| regex | 972 | 74 | 0 | `gitgalaxy/core/detector.py` |
+| regex | 980 | 75 | 0 | `gitgalaxy/core/detector.py` |
 | events | 311 | 23 | 0 | `gitgalaxy/galaxyscope.py` |
 | tests | 9 | 5 | 0 | `gitgalaxy/galaxyscope.py` |
-| docs | 1471 | 117 | 0 | `gitgalaxy/core/detector.py` |
+| docs | 1498 | 117 | 0 | `gitgalaxy/core/detector.py` |
 | debt | 242 | 38 | 0 | `gitgalaxy/cobol_to_java_controller.py` |
-| mutation | 29242 | 115 | 0 | `gitgalaxy/core/detector.py` |
-| dead_code | 182 | 22 | 0 | `gitgalaxy/core/literal_shields.py` |
+| mutation | 29534 | 115 | 0 | `gitgalaxy/core/detector.py` |
+| dead_code | 183 | 22 | 0 | `gitgalaxy/core/literal_shields.py` |
 | credential | 12 | 5 | 0 | `gitgalaxy/core/detector.py` |
 | threat | 140 | 22 | 0 | `gitgalaxy/metrics/signal_processor.py` |
 | ml_ai | 11 | 8 | 0 | `scripts/media/agents_explainer.py` |
@@ -186,10 +186,10 @@
 ### Top 5 Structural Pillars (Highest 'Imported By' / Blast Radius)
 These are the most interconnected files relative to the rest of this repository. On a repo with dense internal coupling, that means core load-bearing infrastructure -- changes carry real cascading-break risk. On a repo with a flatter internal architecture, the gap between #1 and #5 may be small, and this list is a weaker signal accordingly; compare the connection counts below before treating it as a verdict.
 
-1. **detector.py** (`gitgalaxy/core/detector.py`) — 293 inbound connections
+1. **detector.py** (`gitgalaxy/core/detector.py`) — 297 inbound connections
 2. **__init__.py** (`gitgalaxy/tools/cobol_to_java/det/__init__.py`) — 231 inbound connections
-3. **source_text.py** (`gitgalaxy/core/source_text.py`) — 178 inbound connections
-4. **gitgalaxy_config.py** (`gitgalaxy/standards/gitgalaxy_config.py`) — 145 inbound connections
+3. **source_text.py** (`gitgalaxy/core/source_text.py`) — 180 inbound connections
+4. **gitgalaxy_config.py** (`gitgalaxy/standards/gitgalaxy_config.py`) — 146 inbound connections
 5. **equivalence_cics.py** (`tests/tools/equivalence_cics.py`) — 142 inbound connections
 
 ### Top 5 Orchestrators (Highest 'Imports' / Fragility Index)
@@ -207,14 +207,14 @@ These files pull in the most external dependencies. They are highly coupled and 
 - `_calculate_block_metrics` **(Many-Argument Workhorses)** (@ `gitgalaxy/core/detector.py`) -> Impact: **1829.6** | LOC: 1039
 - `_translate` **(Many-Argument Workhorses)** (@ `gitgalaxy/tools/cobol_to_java/det/program.py`) -> Impact: **1731.1** | LOC: 928
 - `_slice_by_braces` **(Many-Argument Workhorses)** (@ `gitgalaxy/core/detector.py`) -> Impact: **1655.5** | LOC: 1572
-- `resolve_calls` **(Many-Argument Workhorses)** (@ `gitgalaxy/core/call_resolver.py`) -> Impact: **1473.6** | LOC: 792
+- `resolve_calls` **(Many-Argument Workhorses)** (@ `gitgalaxy/core/call_resolver.py`) -> Impact: **1476.6** | LOC: 795
 - `_build_markdown` **(Many-Argument Workhorses)** (@ `gitgalaxy/recorders/llm_recorder.py`) -> Impact: **935.1** | LOC: 1056
 - `run_cobol_cics` **(Many-Argument Workhorses)** (@ `tests/tools/equivalence_cics.py`) -> Impact: **863.6** | LOC: 420
-- `splice` **(Many-Argument Workhorses)** (@ `gitgalaxy/core/detector.py`) -> Impact: **811.4** | LOC: 1068
+- `splice` **(Many-Argument Workhorses)** (@ `gitgalaxy/core/detector.py`) -> Impact: **817.2** | LOC: 1071
 - `score` **(Many-Argument Workhorses)** (@ `tests/tools/cobol_answer_key.py`) -> Impact: **745.4** | LOC: 748
-- `Name the Db2 image cache entry (` **(Many-Argument Workhorses)** (@ `.github/workflows/equivalence-e2e.yml`) -> Impact: **635.7** | LOC: 460
+- `Name the Db2 image cache entry (` **(Many-Argument Workhorses)** (@ `.github/workflows/equivalence-e2e.yml`) -> Impact: **652.4** | LOC: 471
   * *Intent:* # #7002: a shard's Db2-backed proof (cbsa-updacc) starts the Db2 container; its cold icr.io pull timed out on main. # Same cache entry and background ...
-- `load_galaxy_ir` **(Many-Argument Workhorses)** (@ `gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py`) -> Impact: **541.0** | LOC: 809
+- `load_galaxy_ir` **(Many-Argument Workhorses)** (@ `gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py`) -> Impact: **562.5** | LOC: 823
   * *Intent:* """Loads the latest snapshot of one repo from a master DB, opened read-only."""
 
 *Function archetypes referenced above:*
@@ -223,16 +223,16 @@ These files pull in the most external dependencies. They are highly coupled and 
 ## 9. DIRECTORY GROUPS (Top 10 Heaviest Modules)
 | Folder Path | Files | Total Impact | Avg Complexity Load | Avg Debt Markers |
 |---|---|---|---|---|
-| `gitgalaxy/core` | 85 | 66020.6 | 51.11% | 3.85% |
-| `tests/cobol_mainframe` | 539 | 65110.3 | 19.68% | 0.0% |
-| `tests/core_engine` | 272 | 24532.7 | 15.51% | 0.0% |
-| `tests/extraction/languages` | 309 | 24531.38 | 13.34% | 0.0% |
+| `gitgalaxy/core` | 85 | 67084.64 | 51.12% | 3.85% |
+| `tests/cobol_mainframe` | 544 | 66837.62 | 19.71% | 0.0% |
+| `tests/core_engine` | 278 | 24956.28 | 15.54% | 0.0% |
+| `tests/extraction/languages` | 310 | 24639.56 | 13.31% | 0.0% |
 | `tests/equivalence/cics` | 21 | 13088.47 | 35.0% | 0.0% |
 | `tests/cics_crucible` | 61 | 8996.52 | 22.26% | 0.0% |
 | `scripts/media` | 11 | 6587.84 | 65.86% | 3.94% |
 | `gitgalaxy/recorders` | 8 | 6512.28 | 46.07% | 5.14% |
 | `tests` | 54 | 5252.44 | 17.78% | 0.0% |
-| `gitgalaxy` | 6 | 4913.06 | 44.06% | 3.09% |
+| `gitgalaxy` | 6 | 4990.88 | 43.81% | 3.08% |
 
 ## 10. TARGETED STRUCTURAL SURFACE VECTORS (formerly Risk Vectors, Top 5 by Surface)
 ### Highest Debt Markers (formerly Tech Debt; Fragile/Planned)
@@ -268,74 +268,74 @@ These files pull in the most external dependencies. They are highly coupled and 
 ### ☢️ X-Ray & 🧱 Supply Chain Firewall
 - **Binary Anomalies (X-Ray):** `1` (High entropy, packed payloads, or magic byte mismatches).
 - **Blacklisted Dependencies:** `0` explicitly banned packages imported.
-- **Unknown Dependencies:** `20132` packages imported that bypass the Zero-Trust whitelist.
+- **Unknown Dependencies:** `20337` packages imported that bypass the Zero-Trust whitelist.
 
 ## 11. RANKED ARTIFACTS (Top 25 by Structural Magnitude)
 > Ranked by Structural Magnitude: the file's structural weight and centralization within the system. Magnitude is **not** a risk score and is independent of the surface vectors in section 6. Each entry carries a **Blast Radius** line stating what a change to it would reach -- that, not the vector percentages, is the actionable part.
 
 ### `gitgalaxy/core/detector.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_8` (Drift: 0.0 IQR)
-- **Magnitude:** 19008.76 | **LOC:** 15186 | **CtrlFlow:** 48.6% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **293** in-repo importer(s); it depends on **34**; blast radius 16.828; role: Pure Producer (Foundation)
-- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.7%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (91.2%), Test Surface (formerly Verification) (80.0%)
-- **Documentation Coverage:** 15.4851% of unit weight undocumented
+- **Magnitude:** 19098.64 | **LOC:** 15233 | **CtrlFlow:** 48.6% | **Authorship Centralization:** 100.0%
+- **Blast Radius:** changing it is visible to **297** in-repo importer(s); it depends on **34**; blast radius 16.878; role: Pure Producer (Foundation)
+- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.7%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (91.8%), Test Surface (formerly Verification) (80.0%)
+- **Documentation Coverage:** 15.4275% of unit weight undocumented
 **Top Internal Functions/Classes:**
   * `_calculate_block_metrics` **(Many-Argument Workhorses)** (Impact: 1829.6)
   * `_slice_by_braces` **(Many-Argument Workhorses)** (Impact: 1655.5)
-  * `splice` **(Many-Argument Workhorses)** (Impact: 811.4)
+  * `splice` **(Many-Argument Workhorses)** (Impact: 817.2)
   * `_slice_by_keywords` **(Many-Argument Workhorses)** (Impact: 359.7)
   * `_apply_scope_filter` **(Many-Argument Workhorses)** (Impact: 300.8)
 **Contextual Mitigations & Amplifications:**
 * *Sec High Risk Execution:* 1 instances
 * *Amplified Race Conditions:* 7 instances
-* *Amplified Cascading Flux:* 2492 instances
+* *Amplified Cascading Flux:* 2509 instances
 * *Concurrency (weighted view):* 46
-* *State Mutation (weighted view):* 7800
+* *State Mutation (weighted view):* 7852
 **Structural Signatures (Net Mitigated Signals):**
-* *Structure:* `branch: 4238`, `structural_boundaries: 1242`, `args: 238`, `func_start: 223`, `class_start: 6`
-* *Risk/State:* `safety_bypasses: 272`, `state_mutation: 2816`, `dead_code: 66`, `planned_debt: 3`, `fragile_debt: 28`
+* *Structure:* `branch: 4254`, `structural_boundaries: 1245`, `args: 239`, `func_start: 224`, `class_start: 6`
+* *Risk/State:* `safety_bypasses: 273`, `state_mutation: 2834`, `dead_code: 66`, `planned_debt: 3`, `fragile_debt: 28`
 * *Architecture:* `api: 43`, `concurrency: 11`, `import: 45`
-* *Defense:* `safety: 71`, `doc: 215`, `immutability_locks: 129`
+* *Defense:* `safety: 71`, `doc: 216`, `immutability_locks: 129`
 * *Network Topology:*
-  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 16.828
-  * `Choke Point (Betweenness):` 0.001944 | `Ripple Effect (Closeness):` 0.079256
+  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 16.878
+  * `Choke Point (Betweenness):` 0.001951 | `Ripple Effect (Closeness):` 0.080009
   * `Imports (Out-Degree: 23):` bisect, collections, functools, gitgalaxy.core, gitgalaxy.core.call_resolver, gitgalaxy.core.cobol_source_format, gitgalaxy.core.cpp_ctor_forms, gitgalaxy.core.dense_source...
-  * `Imported By (In-Degree: 293):` (Excluded from Brief to save tokens)
+  * `Imported By (In-Degree: 297):` (Excluded from Brief to save tokens)
 
 ### `gitgalaxy/core/call_resolver.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: 0.0 IQR)
-- **Magnitude:** 5821.54 | **LOC:** 3721 | **CtrlFlow:** 50.5% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **72** in-repo importer(s); it depends on **8**; blast radius 5.208; role: Pure Producer (Foundation)
-- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (97.9%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (72.4%)
-- **Documentation Coverage:** 21.7391% of unit weight undocumented
+- **Magnitude:** 5974.58 | **LOC:** 3834 | **CtrlFlow:** 50.2% | **Authorship Centralization:** 100.0%
+- **Blast Radius:** changing it is visible to **75** in-repo importer(s); it depends on **8**; blast radius 5.333; role: Pure Producer (Foundation)
+- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (97.9%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (72.5%)
+- **Documentation Coverage:** 21.7949% of unit weight undocumented
 **Top Internal Functions/Classes:**
-  * `resolve_calls` **(Many-Argument Workhorses)** (Impact: 1473.6)
+  * `resolve_calls` **(Many-Argument Workhorses)** (Impact: 1476.6)
   * `_resolve_one` **(Many-Argument Workhorses)** (Impact: 458.5)
   * `_resolve_call_return_type` **(Many-Argument Workhorses)** (Impact: 210.6)
   * `_resolve_call_return_name` **(Many-Argument Workhorses)** (Impact: 203.1)
   * `_choose_overloads` **(Many-Argument Workhorses)** (Impact: 146.1)
 **Contextual Mitigations & Amplifications:**
 * *Mitigated Danger:* 1 instances
-* *Amplified Cascading Flux:* 519 instances
+* *Amplified Cascading Flux:* 538 instances
 * *High Risk Execution (weighted view):* 2
-* *State Mutation (weighted view):* 1625
+* *State Mutation (weighted view):* 1682
 **Structural Signatures (Net Mitigated Signals):**
-* *Structure:* `branch: 1432`, `structural_boundaries: 416`, `args: 102`, `func_start: 91`, `class_start: 5`
-* *Risk/State:* `safety_bypasses: 71`, `high_risk_execution: 3`, `state_mutation: 587`, `dead_code: 8`, `planned_debt: 4`
+* *Structure:* `branch: 1469`, `structural_boundaries: 428`, `args: 104`, `func_start: 93`, `class_start: 5`
+* *Risk/State:* `safety_bypasses: 71`, `high_risk_execution: 3`, `state_mutation: 606`, `dead_code: 9`, `planned_debt: 4`
 * *Architecture:* `io: 2`, `api: 24`, `import: 8`
-* *Defense:* `safety: 6`, `doc: 74`, `sync_locks: 2`, `immutability_locks: 62`
+* *Defense:* `safety: 6`, `doc: 76`, `sync_locks: 2`, `immutability_locks: 64`
 * *Network Topology:*
-  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 5.208
-  * `Choke Point (Betweenness):` 2.8e-05 | `Ripple Effect (Closeness):` 0.065749
+  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 5.333
+  * `Choke Point (Betweenness):` 2.8e-05 | `Ripple Effect (Closeness):` 0.066658
   * `Imports (Out-Degree: 3):` collections, collections.abc, gitgalaxy.core, gitgalaxy.core.java_arg_types, gitgalaxy.standards.language_standards.identifiers, posixpath, re, typing
-  * `Imported By (In-Degree: 72):` (Excluded from Brief to save tokens)
+  * `Imported By (In-Degree: 75):` (Excluded from Brief to save tokens)
 
 ### `gitgalaxy/galaxyscope.py` (PYTHON | Tier 2 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: 0.0 IQR)
-- **Magnitude:** 3846.02 | **LOC:** 4889 | **CtrlFlow:** 28.3% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **53** in-repo importer(s); it depends on **83**; blast radius 3.016; role: Transceiver (Middle-Tier)
-- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.0%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (77.0%)
-- **Documentation Coverage:** 20.098% of unit weight undocumented
+- **Magnitude:** 3923.84 | **LOC:** 4963 | **CtrlFlow:** 28.7% | **Authorship Centralization:** 100.0%
+- **Blast Radius:** changing it is visible to **55** in-repo importer(s); it depends on **83**; blast radius 3.078; role: Transceiver (Middle-Tier)
+- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.0%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (75.5%)
+- **Documentation Coverage:** 19.7115% of unit weight undocumented
 **Top Internal Functions/Classes:**
   * `_resolve_dependency_graph` **(Many-Argument Workhorses)** (Impact: 183.4)
     * *Intent:* """ Pass 1.5: Optimized relational token aggregation & Fuzzy Suffix Matching. Defused O(N^2) Bomb us...
@@ -351,25 +351,25 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Sec High Risk Execution:* 1 instances
 * *Mitigated Danger:* 2 instances
 * *Amplified Race Conditions:* 2 instances
-* *Amplified Cascading Flux:* 593 instances
+* *Amplified Cascading Flux:* 603 instances
 * *High Risk Execution (weighted view):* 2
 * *Concurrency (weighted view):* 17
-* *State Mutation (weighted view):* 2018
+* *State Mutation (weighted view):* 2048
 **Structural Signatures (Net Mitigated Signals):**
-* *Structure:* `branch: 861`, `structural_boundaries: 445`, `args: 82`, `func_start: 69`, `class_start: 3`
-* *Risk/State:* `safety_bypasses: 168`, `high_risk_execution: 4`, `state_mutation: 832`, `dead_code: 2`, `duplicate_logic: 2`
+* *Structure:* `branch: 888`, `structural_boundaries: 456`, `args: 84`, `func_start: 71`, `class_start: 3`
+* *Risk/State:* `safety_bypasses: 169`, `high_risk_execution: 4`, `state_mutation: 842`, `dead_code: 2`, `duplicate_logic: 2`
 * *Architecture:* `io: 16`, `api: 22`, `concurrency: 7`, `import: 99`
-* *Defense:* `safety: 79`, `doc: 56`, `test: 4`, `immutability_locks: 26`, `cleanup: 5`
+* *Defense:* `safety: 79`, `doc: 62`, `test: 4`, `immutability_locks: 26`, `cleanup: 5`
 * *Network Topology:*
-  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 3.016
-  * `Choke Point (Betweenness):` 0.000863 | `Ripple Effect (Closeness):` 0.014957
+  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 3.078
+  * `Choke Point (Betweenness):` 0.000891 | `Ripple Effect (Closeness):` 0.015525
   * `Imports (Out-Degree: 55):` argparse, collections, concurrent.futures, copy, datetime, extraction, functools, gitgalaxy.core.aperture...
-  * `Imported By (In-Degree: 53):` (Excluded from Brief to save tokens)
+  * `Imported By (In-Degree: 55):` (Excluded from Brief to save tokens)
 
 ### `gitgalaxy/recorders/llm_recorder.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: 0.0 IQR)
 - **Magnitude:** 3722.52 | **LOC:** 2620 | **CtrlFlow:** 38.7% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **17** in-repo importer(s); it depends on **19**; blast radius 0.894; role: Transceiver (Middle-Tier)
+- **Blast Radius:** changing it is visible to **17** in-repo importer(s); it depends on **19**; blast radius 0.89; role: Transceiver (Middle-Tier)
 - **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.9%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (71.6%)
 - **Documentation Coverage:** 38.9706% of unit weight undocumented
 **Top Internal Functions/Classes:**
@@ -393,8 +393,8 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Architecture:* `io: 2`, `api: 7`, `concurrency: 2`, `import: 18`
 * *Defense:* `safety: 17`, `doc: 28`, `immutability_locks: 1`, `cleanup: 1`
 * *Network Topology:*
-  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 0.894
-  * `Choke Point (Betweenness):` 2.6e-05 | `Ripple Effect (Closeness):` 0.012734
+  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 0.89
+  * `Choke Point (Betweenness):` 2.6e-05 | `Ripple Effect (Closeness):` 0.013106
   * `Imports (Out-Degree: 6):` collections, collections.abc, gitgalaxy.core.call_resolver, gitgalaxy.core.compiler_options, gitgalaxy.core.function_population, gitgalaxy.metrics, gitgalaxy.standards, gitgalaxy.tools.sensors...
   * `Imported By (In-Degree: 17):` (Excluded from Brief to save tokens)
 
@@ -456,7 +456,7 @@ These files pull in the most external dependencies. They are highly coupled and 
 ### `gitgalaxy/core/mainframe_boundary.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_4` (Drift: 0.0 IQR)
 - **Magnitude:** 3019.7 | **LOC:** 2770 | **CtrlFlow:** 41.7% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **61** in-repo importer(s); it depends on **32**; blast radius 4.113; role: Transceiver (Middle-Tier)
+- **Blast Radius:** changing it is visible to **61** in-repo importer(s); it depends on **32**; blast radius 4.109; role: Transceiver (Middle-Tier)
 - **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.7%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (55.7%)
 - **Documentation Coverage:** 13.4615% of unit weight undocumented
 **Top Internal Functions/Classes:**
@@ -477,8 +477,8 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Architecture:* `api: 3`, `import: 33`
 * *Defense:* `safety: 3`, `doc: 59`, `immutability_locks: 5`
 * *Network Topology:*
-  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 4.113
-  * `Choke Point (Betweenness):` 0.002012 | `Ripple Effect (Closeness):` 0.091459
+  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 4.109
+  * `Choke Point (Betweenness):` 0.002019 | `Ripple Effect (Closeness):` 0.092341
   * `Imports (Out-Degree: 26):` bisect, collections.abc, gitgalaxy.core.bms_screen_fields, gitgalaxy.core.call_using, gitgalaxy.core.cics_macro_tables, gitgalaxy.core.cics_resources, gitgalaxy.core.cics_tasks, gitgalaxy.core.cobol_conditional...
   * `Imported By (In-Degree: 61):` (Excluded from Brief to save tokens)
 
@@ -512,31 +512,31 @@ These files pull in the most external dependencies. They are highly coupled and 
 
 ### `gitgalaxy/core/network_risk_sensor.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: 0.0 IQR)
-- **Magnitude:** 2826.68 | **LOC:** 2164 | **CtrlFlow:** 48.9% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **28** in-repo importer(s); it depends on **24**; blast radius 2.234; role: Transceiver (Middle-Tier)
-- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.4%), Test Surface (formerly Verification) (80.0%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (57.2%)
+- **Magnitude:** 2925.76 | **LOC:** 2208 | **CtrlFlow:** 49.9% | **Authorship Centralization:** 100.0%
+- **Blast Radius:** changing it is visible to **30** in-repo importer(s); it depends on **24**; blast radius 2.301; role: Transceiver (Middle-Tier)
+- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.3%), Test Surface (formerly Verification) (80.0%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (59.7%)
 - **Documentation Coverage:** 24.2424% of unit weight undocumented
 **Top Internal Functions/Classes:**
-  * `_resolve_target_unguarded` **(Many-Argument Workhorses)** (Impact: 303.6)
+  * `_resolve_target_unguarded` **(Many-Argument Workhorses)** (Impact: 306.8)
   * `_resolve_by_name` **(Many-Argument Workhorses)** (Impact: 242.3)
-  * `_resolve_edges` **(Many-Argument Workhorses)** (Impact: 139.2)
+  * `_resolve_edges` **(Many-Argument Workhorses)** (Impact: 148.3)
     * *Intent:* """ #2992: resolves every file's raw_imports into directed file-to-file edges, keyed (importer, impo...
   * `_build_resolution_map` **(Stateful Encapsulated Methods)** (Impact: 80.5)
     * *Intent:* """ Maps each lookup key (full path, filename, stem) to ALL candidate file paths sharing that key — ...
   * `build_dependency_graph` **(Many-Argument Workhorses)** (Impact: 68.8)
 **Contextual Mitigations & Amplifications:**
-* *Amplified Cascading Flux:* 327 instances
-* *State Mutation (weighted view):* 1020
+* *Amplified Cascading Flux:* 334 instances
+* *State Mutation (weighted view):* 1041
 **Structural Signatures (Net Mitigated Signals):**
-* *Structure:* `branch: 667`, `structural_boundaries: 274`, `args: 58`, `func_start: 57`, `class_start: 1`
-* *Risk/State:* `safety_bypasses: 61`, `high_risk_execution: 1`, `state_mutation: 366`, `dead_code: 6`
-* *Architecture:* `io: 7`, `api: 10`, `import: 22`
-* *Defense:* `safety: 19`, `doc: 50`, `immutability_locks: 18`
+* *Structure:* `branch: 697`, `structural_boundaries: 280`, `args: 59`, `func_start: 58`, `class_start: 1`
+* *Risk/State:* `safety_bypasses: 61`, `high_risk_execution: 1`, `state_mutation: 373`, `dead_code: 6`
+* *Architecture:* `io: 7`, `api: 9`, `import: 22`
+* *Defense:* `safety: 19`, `doc: 51`, `immutability_locks: 18`
 * *Network Topology:*
-  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 2.234
-  * `Choke Point (Betweenness):` 0.001164 | `Ripple Effect (Closeness):` 0.056659
+  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 2.301
+  * `Choke Point (Betweenness):` 0.001168 | `Ripple Effect (Closeness):` 0.057414
   * `Imports (Out-Degree: 12):` collections, collections.abc, gitgalaxy.core.copy_libraries, gitgalaxy.core.csharp_namespaces, gitgalaxy.core.go_modules, gitgalaxy.core.graph_engine, gitgalaxy.core.invocation_resolver, gitgalaxy.core.matlab_packages...
-  * `Imported By (In-Degree: 28):` (Excluded from Brief to save tokens)
+  * `Imported By (In-Degree: 30):` (Excluded from Brief to save tokens)
 
 ### `gitgalaxy/standards/language_lens.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_8` (Drift: N/A IQR)
@@ -622,7 +622,7 @@ These files pull in the most external dependencies. They are highly coupled and 
 ### `gitgalaxy/core/overload_types.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_8` (Drift: 0.0 IQR)
 - **Magnitude:** 2211.8 | **LOC:** 1350 | **CtrlFlow:** 55.5% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **1** in-repo importer(s); it depends on **4**; blast radius 0.153; role: Transceiver (Middle-Tier)
+- **Blast Radius:** changing it is visible to **1** in-repo importer(s); it depends on **4**; blast radius 0.152; role: Transceiver (Middle-Tier)
 - **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (98.8%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (69.0%)
 - **Documentation Coverage:** 21.4286% of unit weight undocumented
 **Top Internal Functions/Classes:**
@@ -643,15 +643,15 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Architecture:* `io: 7`, `api: 15`, `concurrency: 1`, `import: 4`
 * *Defense:* `safety: 4`, `doc: 25`, `immutability_locks: 29`
 * *Network Topology:*
-  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 0.153
-  * `Choke Point (Betweenness):` 0.0 | `Ripple Effect (Closeness):` 0.000286
+  * `Ecosystem Role:` Transceiver (Middle-Tier) | `Dependency Blast Radius (PageRank):` 0.152
+  * `Choke Point (Betweenness):` 0.0 | `Ripple Effect (Closeness):` 0.000284
   * `Imports (Out-Degree: 2):` collections.abc, gitgalaxy.core.java_arg_types, gitgalaxy.core.return_types, re
   * `Imported By (In-Degree: 1):` (Excluded from Brief to save tokens)
 
 ### `gitgalaxy/metrics/signal_processor.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_4` (Drift: 0.0 IQR)
 - **Magnitude:** 2153.52 | **LOC:** 2300 | **CtrlFlow:** 27.4% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **17** in-repo importer(s); it depends on **12**; blast radius 0.797; role: Pure Producer (Foundation)
+- **Blast Radius:** changing it is visible to **17** in-repo importer(s); it depends on **12**; blast radius 0.794; role: Pure Producer (Foundation)
 - **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.5%), Test Surface (formerly Verification) (80.0%), Complexity Load (formerly Cognitive Load) (63.2%)
 - **Documentation Coverage:** 28.8136% of unit weight undocumented
 **Top Internal Functions/Classes:**
@@ -674,24 +674,24 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Architecture:* `io: 1`, `api: 10`, `concurrency: 2`, `import: 13`
 * *Defense:* `safety: 29`, `doc: 29`, `immutability_locks: 1`
 * *Network Topology:*
-  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 0.797
-  * `Choke Point (Betweenness):` 9e-06 | `Ripple Effect (Closeness):` 0.012473
+  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 0.794
+  * `Choke Point (Betweenness):` 1e-05 | `Ripple Effect (Closeness):` 0.012847
   * `Imports (Out-Degree: 4):` collections.abc, gitgalaxy.core.function_population, gitgalaxy.core.spatial_correlation, gitgalaxy.metrics, gitgalaxy.standards, gitgalaxy.standards.fidelity_table, logging, math...
   * `Imported By (In-Degree: 17):` (Excluded from Brief to save tokens)
 
 ### `tests/equivalence/ims/ggdli.c` (C | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: N/A IQR)
-- **Magnitude:** 2021.68 | **LOC:** 1321 | **CtrlFlow:** 0.0% | **Authorship Centralization:** 0.0%
+- **Magnitude:** 2097.66 | **LOC:** 1360 | **CtrlFlow:** 0.0% | **Authorship Centralization:** 0.0%
 - **Blast Radius:** nothing in-repo imports it (entrypoint or orphan); it depends on **3**
 - **Top Surface Vectors:** None above 0%
 - **Documentation Coverage:** 0.0% of unit weight undocumented
 **Top Internal Functions/Classes:**
   * `get` **(Many-Argument Workhorses)** (Impact: 197.6)
     * *Intent:* /* GU / GN / GNP and their holds */
-  * `GGDLIX` **(Many-Argument Workhorses)** (Impact: 134.2)
+  * `GGDLIX` **(Many-Argument Workhorses)** (Impact: 138.3)
   * `parse_ssas` **(Many-Argument Workhorses)** (Impact: 131.7)
     * *Intent:* /* The SSAs of a call: 0, or the status code that rejects them. */
-  * `change` **(Many-Argument Workhorses)** (Impact: 86.8)
+  * `change` **(Many-Argument Workhorses)** (Impact: 102.0)
     * *Intent:* /* REPL / DLET: on the segment the previous call on this PCB held */
   * `check_codes` **(Many-Argument Workhorses)** (Impact: 76.1)
     * *Intent:* /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F an...
@@ -709,8 +709,8 @@ These files pull in the most external dependencies. They are highly coupled and 
 ### `gitgalaxy/core/prism.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_8` (Drift: 0.0 IQR)
 - **Magnitude:** 1837.98 | **LOC:** 1649 | **CtrlFlow:** 38.3% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **125** in-repo importer(s); it depends on **8**; blast radius 5.216; role: Pure Producer (Foundation)
-- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.8%), Test Surface (formerly Verification) (80.0%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (64.3%)
+- **Blast Radius:** changing it is visible to **126** in-repo importer(s); it depends on **8**; blast radius 5.219; role: Pure Producer (Foundation)
+- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (99.8%), Test Surface (formerly Verification) (80.0%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (63.1%)
 - **Documentation Coverage:** 11.9048% of unit weight undocumented
 **Top Internal Functions/Classes:**
   * `_strip_single_line_comments` **(Many-Argument Workhorses)** (Impact: 124.2)
@@ -729,21 +729,21 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Architecture:* `api: 9`, `import: 12`
 * *Defense:* `safety: 4`, `doc: 28`, `immutability_locks: 2`
 * *Network Topology:*
-  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 5.216
-  * `Choke Point (Betweenness):` 0.00015 | `Ripple Effect (Closeness):` 0.068979
+  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 5.219
+  * `Choke Point (Betweenness):` 0.000151 | `Ripple Effect (Closeness):` 0.069656
   * `Imports (Out-Degree: 4):` gitgalaxy.core.cobol_source_format, gitgalaxy.standards.language_standards, gitgalaxy.standards.language_standards._prism_c_family, gitgalaxy.standards.language_standards._prism_nested, gitgalaxy.standards.language_standards._prism_scripting, logging, re, typing
-  * `Imported By (In-Degree: 125):` (Excluded from Brief to save tokens)
+  * `Imported By (In-Degree: 126):` (Excluded from Brief to save tokens)
 
 ### `.github/workflows/equivalence-e2e.yml` (YAML | Tier 2 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: N/A IQR)
-- **Magnitude:** 1714.8 | **LOC:** 635 | **CtrlFlow:** 0.0% | **Authorship Centralization:** 0.0%
+- **Magnitude:** 1743.7 | **LOC:** 646 | **CtrlFlow:** 0.0% | **Authorship Centralization:** 0.0%
 - **Blast Radius:** nothing in-repo imports it (entrypoint or orphan); it depends on **6**
 - **Top Surface Vectors:** None above 0%
 - **Documentation Coverage:** 0.0% of unit weight undocumented
 **Top Internal Functions/Classes:**
-  * `Name the Db2 image cache entry (` **(Many-Argument Workhorses)** (Impact: 635.7)
+  * `Name the Db2 image cache entry (` **(Many-Argument Workhorses)** (Impact: 652.4)
     * *Intent:* # #7002: a shard's Db2-backed proof (cbsa-updacc) starts the Db2 container; its cold icr.io pull tim...
-  * `Fetch the Spring Boot parent POM, retried (` **(Many-Argument Workhorses)** (Impact: 510.5)
+  * `Fetch the Spring Boot parent POM and the Db2 JDBC driver, retried (` **(Many-Argument Workhorses)** (Impact: 524.6)
     * *Intent:* # #8723: Central throttled the runner past the in-test -U retry (#8375) and a shard failed on the Sp...
   * `Load or build the oracle image, and check it against its pin (` **(Many-Argument Workhorses)** (Impact: 478.8)
   * `Every shard passed, or the plan proved none was needed` **(I/O & Config Routines)** (Impact: 14.5)
@@ -844,9 +844,9 @@ These files pull in the most external dependencies. They are highly coupled and 
 
 ### `gitgalaxy/core/aperture.py` (PYTHON | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_6` (Drift: 0.0 IQR)
-- **Magnitude:** 1403.5 | **LOC:** 1501 | **CtrlFlow:** 33.3% | **Authorship Centralization:** 100.0%
-- **Blast Radius:** changing it is visible to **29** in-repo importer(s); it depends on **11**; blast radius 1.934; role: Pure Producer (Foundation)
-- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (98.1%), Test Surface (formerly Verification) (80.0%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (48.6%)
+- **Magnitude:** 1403.54 | **LOC:** 1503 | **CtrlFlow:** 33.2% | **Authorship Centralization:** 100.0%
+- **Blast Radius:** changing it is visible to **30** in-repo importer(s); it depends on **11**; blast radius 1.986; role: Pure Producer (Foundation)
+- **Top Surface Vectors:** Mutation Surface (formerly State Flux) (100.0%), Guard Balance (formerly Safety Score) (98.1%), Test Surface (formerly Verification) (80.0%), Historical Churn (predictive layer, promotion pending #2987) (formerly Churn) (50.5%)
 - **Documentation Coverage:** 14.6552% of unit weight undocumented
 **Top Internal Functions/Classes:**
   * `_check_artifact_integrity` **(Many-Argument Workhorses)** (Impact: 145.2)
@@ -866,10 +866,10 @@ These files pull in the most external dependencies. They are highly coupled and 
 * *Architecture:* `io: 13`, `api: 18`, `import: 11`
 * *Defense:* `safety: 30`, `doc: 43`, `sync_locks: 2`, `immutability_locks: 31`
 * *Network Topology:*
-  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 1.934
-  * `Choke Point (Betweenness):` 0.000115 | `Ripple Effect (Closeness):` 0.0576
+  * `Ecosystem Role:` Pure Producer (Foundation) | `Dependency Blast Radius (PageRank):` 1.986
+  * `Choke Point (Betweenness):` 0.000115 | `Ripple Effect (Closeness):` 0.057933
   * `Imports (Out-Degree: 4):` fnmatch, gitgalaxy.core.dense_source, gitgalaxy.core.model_magic, gitgalaxy.core.source_text, gitgalaxy.standards.gitgalaxy_config, gitgalaxy.standards.language_standards, logging, os...
-  * `Imported By (In-Degree: 29):` (Excluded from Brief to save tokens)
+  * `Imported By (In-Degree: 30):` (Excluded from Brief to save tokens)
 
 ### `tests/equivalence/cics/ggcics_taskcontrol.c` (C | Tier 1.5 | AI Safe: 0.0%)
 - **Global Archetype:** `file_cluster_8` (Drift: N/A IQR)
@@ -985,18 +985,18 @@ These files pull in the most external dependencies. They are highly coupled and 
 ### 🔥 The Hotspot Matrix (High Volatility + High Risk)
 These files are messy, complex, and modified frequently. They are the primary source of developer friction.
 
-- `gitgalaxy/core/detector.py` -> Churn: **91.16%** | Cog Load: 66.739% | Debt: 11.9698%
-- `gitgalaxy/core/call_resolver.py` -> Churn: **68.79%** | Cog Load: 72.3999% | Debt: 8.2271%
-- `gitgalaxy/galaxyscope.py` -> Churn: **67.96%** | Cog Load: 77.0468% | Debt: 8.955%
-- `gitgalaxy/core/prism.py` -> Churn: **64.28%** | Cog Load: 57.5065% | Debt: 14.8339%
-- `gitgalaxy/core/network_risk_sensor.py` -> Churn: **57.18%** | Cog Load: 56.2666% | Debt: 0.0%
+- `gitgalaxy/core/detector.py` -> Churn: **91.82%** | Cog Load: 66.7177% | Debt: 11.9491%
+- `gitgalaxy/core/call_resolver.py` -> Churn: **70.23%** | Cog Load: 72.4574% | Debt: 8.2074%
+- `gitgalaxy/galaxyscope.py` -> Churn: **68.66%** | Cog Load: 75.5264% | Debt: 8.9284%
+- `gitgalaxy/core/prism.py` -> Churn: **63.14%** | Cog Load: 57.5065% | Debt: 14.8339%
+- `gitgalaxy/core/network_risk_sensor.py` -> Churn: **59.71%** | Cog Load: 56.6433% | Debt: 0.0%
 
 ### 👤 Key Person Dependencies (High Impact + Siloed Knowledge)
 These are massive, load-bearing files written almost entirely by a single developer. They represent severe 'Bus Factor' risk.
 
-- `gitgalaxy/core/detector.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 19008.76
-- `gitgalaxy/core/call_resolver.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 5821.54
-- `gitgalaxy/galaxyscope.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 3846.02
+- `gitgalaxy/core/detector.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 19098.64
+- `gitgalaxy/core/call_resolver.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 5974.58
+- `gitgalaxy/galaxyscope.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 3923.84
 - `gitgalaxy/recorders/llm_recorder.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 3722.52
 - `gitgalaxy/core/literal_shields.py` -> **Joe Esquibel** (100.0% isolated ownership) | Magnitude: 3624.12
 
@@ -1006,34 +1006,34 @@ These are massive, load-bearing files written almost entirely by a single develo
 ### ☣️ Cascading State Flux (Betweenness * State Flux)
 These files act as structural bridges between components, but possess highly volatile, mutating state. They cause unpredictable side-effects for all downstream consumers.
 
-- `gitgalaxy/core/mainframe_boundary.py` -> **Severity: 0.201** (Bridge: 0.002 * Flux: 100.0%)
-- `gitgalaxy/core/detector.py` -> **Severity: 0.194** (Bridge: 0.0019 * Flux: 100.0%)
-- `gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py` -> **Severity: 0.153** (Bridge: 0.0015 * Flux: 100.0%)
-- `gitgalaxy/core/network_risk_sensor.py` -> **Severity: 0.116** (Bridge: 0.0012 * Flux: 100.0%)
-- `gitgalaxy/galaxyscope.py` -> **Severity: 0.086** (Bridge: 0.0009 * Flux: 100.0%)
+- `gitgalaxy/core/mainframe_boundary.py` -> **Severity: 0.202** (Bridge: 0.002 * Flux: 100.0%)
+- `gitgalaxy/core/detector.py` -> **Severity: 0.195** (Bridge: 0.002 * Flux: 100.0%)
+- `gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py` -> **Severity: 0.154** (Bridge: 0.0015 * Flux: 100.0%)
+- `gitgalaxy/core/network_risk_sensor.py` -> **Severity: 0.117** (Bridge: 0.0012 * Flux: 100.0%)
+- `gitgalaxy/galaxyscope.py` -> **Severity: 0.089** (Bridge: 0.0009 * Flux: 100.0%)
 
 ### 🃏 House of Cards (Closeness * Error Risk)
 These files are deeply embedded (1 or 2 hops from the entire codebase) but possess high error exposure. A runtime exception here will cascade instantly across the application.
 
-- `gitgalaxy/core/source_text.py` -> **Severity: 16.202** (Embedded: 0.167 * Error Risk: 97.0416%)
-- `gitgalaxy/standards/language_standards/identifiers.py` -> **Severity: 12.3** (Embedded: 0.1239 * Error Risk: 99.3102%)
-- `gitgalaxy/core/ebcdic_dbcs.py` -> **Severity: 11.639** (Embedded: 0.1179 * Error Risk: 98.6853%)
-- `gitgalaxy/core/cobol_source_format.py` -> **Severity: 11.341** (Embedded: 0.114 * Error Risk: 99.4527%)
-- `gitgalaxy/core/copy_libraries.py` -> **Severity: 9.575** (Embedded: 0.096 * Error Risk: 99.7267%)
+- `gitgalaxy/core/source_text.py` -> **Severity: 16.31** (Embedded: 0.1681 * Error Risk: 97.0416%)
+- `gitgalaxy/standards/language_standards/identifiers.py` -> **Severity: 12.393** (Embedded: 0.1248 * Error Risk: 99.3102%)
+- `gitgalaxy/core/ebcdic_dbcs.py` -> **Severity: 11.715** (Embedded: 0.1187 * Error Risk: 98.6853%)
+- `gitgalaxy/core/cobol_source_format.py` -> **Severity: 11.393** (Embedded: 0.1146 * Error Risk: 99.4527%)
+- `gitgalaxy/core/copy_libraries.py` -> **Severity: 9.671** (Embedded: 0.097 * Error Risk: 99.6878%)
 
 ### 🙈 Opaque Critical Nodes (Dependency Blast Radius * Doc Risk)
 These are 'Core Architecture Nodes' that the entire ecosystem relies upon, but they lack human intent, documentation, or ownership metadata. Modifying them is flying blind.
 
-- `gitgalaxy/core/ebcdic_dbcs.py` -> **Severity: 895.827** (Blast Radius: 21.898 * Doc Risk: 40.9091%)
-- `gitgalaxy/standards/language_standards/_shared_patterns.py` -> **Severity: 820.6** (Blast Radius: 8.206 * Doc Risk: 100.0%)
-- `gitgalaxy/standards/language_standards/identifiers.py` -> **Severity: 682.68** (Blast Radius: 17.067 * Doc Risk: 40.0%)
-- `gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java` -> **Severity: 440.379** (Blast Radius: 5.805 * Doc Risk: 75.8621%)
-- `tests/_timing.py` -> **Severity: 345.0** (Blast Radius: 13.8 * Doc Risk: 25.0%)
+- `gitgalaxy/core/ebcdic_dbcs.py` -> **Severity: 899.264** (Blast Radius: 21.982 * Doc Risk: 40.9091%)
+- `gitgalaxy/standards/language_standards/_shared_patterns.py` -> **Severity: 816.2** (Blast Radius: 8.162 * Doc Risk: 100.0%)
+- `gitgalaxy/standards/language_standards/identifiers.py` -> **Severity: 683.32** (Blast Radius: 17.083 * Doc Risk: 40.0%)
+- `gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java` -> **Severity: 437.724** (Blast Radius: 5.77 * Doc Risk: 75.8621%)
+- `tests/_timing.py` -> **Severity: 348.425** (Blast Radius: 13.937 * Doc Risk: 25.0%)
 
 ## 13. MAINFRAME SYSTEM FACTS (Named Relations & Record Layouts)
 > **AI CONTEXT:** Named mainframe relations the structural signal counts flatten -- the call graph (`CALL`/CICS `LINK`·`XCTL`/JCL `EXEC PGM=`), the dataset boundary (`SELECT…ASSIGN` + `OPEN` modes, JCL `DD`→dataset), and record layouts (COBOL DATA DIVISION items, PL/I `DECLARE`d structures). BMS screen maps (every field's position, length and attributes, `screen_field_data`) are the 3270 UI surface. These are the schema of the system: use them to trace which program runs which, which dataset a job binds, and the shape of the records that flow between them. Extracted by the engine (`core/mainframe_boundary.py`) and carried in the master DB (`call_site_data`/`dataset_data`/`record_data`); resolution to files is redone per scan.
 
-- **Coverage:** `170` files carry mainframe facts -- `388` call sites, `110` dataset bindings, `4571` record items.
+- **Coverage:** `170` files carry mainframe facts -- `389` call sites, `110` dataset bindings, `4571` record items.
 
 - **DB2 schemas:** `24` columns of `EXEC SQL DECLARE ... TABLE` (inline or DCLGEN members), full shape in `sql_table_data`.
 
@@ -1188,12 +1188,12 @@ These are 'Core Architecture Nodes' that the entire ecosystem relies upon, but t
 ## 14. PROJECT IDIOM WRAPPERS (Hidden Literal Vocabulary)
 > **AI CONTEXT:** Project-local helpers that wrap a literal primitive (print, abort, allocation). Their call sites are NOT in the literal signal counts above -- read a low `debug_prints`/`panics_and_aborts`/`memory_alloc` count together with this list. Full detail in `wrapper_data`.
 
-- **`debug_prints`:** 148 literal sites + 183 sites through wrappers = 331
+- **`debug_prints`:** 148 literal sites + 186 sites through wrappers = 334
 - **`memory_alloc`:** 0 literal sites + 6 sites through wrappers = 6
-- **`panics_and_aborts`:** 205 literal sites + 191 sites through wrappers = 396
+- **`panics_and_aborts`:** 212 literal sites + 194 sites through wrappers = 406
 
-- `refuse` (function, debug_prints, primitive): 74 call sites in 1 files -- `tests/equivalence/ims/ggdli.c`
-- `refuse` (function, panics_and_aborts, primitive): 74 call sites in 1 files -- `tests/equivalence/ims/ggdli.c`
+- `refuse` (function, debug_prints, primitive): 77 call sites in 1 files -- `tests/equivalence/ims/ggdli.c`
+- `refuse` (function, panics_and_aborts, primitive): 77 call sites in 1 files -- `tests/equivalence/ims/ggdli.c`
 - `refuse` (function, debug_prints, primitive): 26 call sites in 1 files -- `tests/equivalence/mq/ggmq.c`
 - `refuse` (function, panics_and_aborts, primitive): 26 call sites in 1 files -- `tests/equivalence/mq/ggmq.c`
 - `refuse` (function, debug_prints, primitive): 12 call sites in 1 files -- `tests/equivalence/le_conditions/ceecond.c`
@@ -1209,13 +1209,13 @@ These are 'Core Architecture Nodes' that the entire ecosystem relies upon, but t
 ## 15. FUNCTION CALL RESOLUTION (Call Graph Confidence)
 > **AI CONTEXT:** Each function's callee names, linked to the definition they most plausibly mean. *scoped* = same class/file, an imported file, or a class-qualified call; *unique* = the only definition in the repository; *ambiguous* = several candidates or an untyped receiver (never a graph edge); *external* = defined nowhere here (built-ins, packages). A high scoped/unique share means the resolver made a confident choice, not that the choice was correct; resolution accuracy is measured separately (gitgalaxy#3332). Detail in `fcall_data` / `fcall_rate_data`.
 
-- **Repository:** 165462 call pairs -- scoped 29.1%, unique 0.2%, ambiguous 17.9%, external 52.9%
+- **Repository:** 167395 call pairs -- scoped 29.1%, unique 0.2%, ambiguous 17.8%, external 52.9%
 
 | Language | Pairs | Scoped | Unique | Ambiguous | External |
 |---|---|---|---|---|---|
-| python | 139965 | 27.7% | 0.0% | 17.6% | 54.7% |
+| python | 141895 | 27.7% | 0.0% | 17.6% | 54.7% |
 | java | 22365 | 36.5% | 0.0% | 21.4% | 42.0% |
-| c | 2490 | 31.0% | 11.9% | 5.1% | 52.0% |
+| c | 2493 | 30.9% | 11.9% | 5.1% | 52.0% |
 | cobol | 391 | 93.1% | 0.8% | 1.3% | 4.9% |
 | jcl | 117 | 0.0% | 0.0% | 0.0% | 100.0% |
 | javascript | 88 | 11.4% | 0.0% | 0.0% | 88.6% |

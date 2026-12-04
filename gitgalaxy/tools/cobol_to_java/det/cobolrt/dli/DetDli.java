@@ -762,6 +762,7 @@ public final class DetDli {
     // [rule RT-DLI-SSA]
     private static Ssa[] parseSsas(int db, Field[] raw, String[] st) {
         Ssa[] out = new Ssa[raw.length];
+        int quals = 0; // qualification statements on this call
         for (int i = 0; i < raw.length; i++) {
             byte[] b = raw[i].storage().bytes;
             int o = raw[i].offset();
@@ -831,6 +832,9 @@ public final class DetDli {
                 return out;
             }
             for (int k = 0; ; k++) {
+                if (quals++ == MAX_QUALS) {
+                    throw refuse("more than " + MAX_QUALS + " qualification statements on a call");
+                }
                 int fld = findFld(s.seg, name8(b, at));
                 if (fld < 0) {
                     st[0] = "AK";
@@ -875,9 +879,6 @@ public final class DetDli {
                     st[0] = "AJ";
                     return out;
                 }
-                if (k == MAX_TERMS - 1) {
-                    throw refuse("a boolean SSA of more than " + MAX_TERMS + " qualification statements");
-                }
                 Term m = new Term();
                 m.or = end == '+' || end == '|';
                 s.more.add(m);
@@ -887,7 +888,8 @@ public final class DetDli {
         return out;
     }
 
-    private static final int MAX_TERMS = 16;
+    // IBM: "a maximum of 1024 qualification statements on a call" (#4893)
+    private static final int MAX_QUALS = 1024;
 
     /** The bytes of a concatenated key down to a segment type (#5233, command code C). */
     private static int catLength(int seg) {

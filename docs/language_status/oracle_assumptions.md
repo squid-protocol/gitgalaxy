@@ -2246,19 +2246,24 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
 
 - **GDG generations across a job case (#8883, `tests/tools/equivalence_gdg.py`).** A job case declares `gdgs` (base, LIMIT,
   record length, existing generations beside the case); a step's `gdg_out` {DD: base} writes `(+1)`, catalogued when the step
-  ends (never for a step that abends), and `gdg_in` {DD: {base, gen}} reads `(0)` / `(-n)` / `(+1)` / `all`. Relative numbers
-  are resolved once per job, against the catalog as the job started (**ASSUMED**: IBM behaviour recalled from the z/OS MVS JCL
-  Reference, "Generation data groups" / DSNAME, not checked against the manual text; the same holds for `(+1)` catalogued at step
-  end and a base read as all generations newest first); a step's `job` key starts a new job, and a whole base reads as the concatenation of
-  its generations, newest first. Both sides read the COBOL side's generation bytes, as any feed. Refused by name: an
-  undeclared base (a GDG defined by the job itself), a LIMIT roll-off (SCRATCH / NOSCRATCH / EMPTY), `(+2)` and further, a
+  ends (never for a step that abends), and `gdg_in` {DD: {base, gen}} reads `(0)` / `(-n)` / `(+1)` / `all`. The rules are
+  checked against IBM's z/OS 3.1 text (#4890; page numbers in the `equivalence_gdg` docstring). **Cited:** relative numbers
+  are fixed once per job under GDGBIAS=JOB (JCL User's Guide pp. 235-236; JCL Reference p. 287); a `(+1)` is read back by a
+  later step, never its own; `(0)` / `(-n)` count back from the most recent (User's Guide p. 239); a base read is all
+  generations, newest first, LIFO being the catalog default (p. 240; JCL Reference p. 167); an SMS-managed (NEW,CATLG)
+  generation is rolled in at step end (p. 237), though DFSMS Using Data Sets pp. 483-484 says "end-of-job step": no answer
+  here depends on which. **ASSUMED:** a job with no GDGBIAS= is on JOB (a job class default; STEP is not modelled and the
+  JCL is not read for it), and the group is SMS-managed. IBM would catalog an abended step's (NEW,CATLG) generation (JCL
+  Reference p. 153); the harness stops the chain there, so nothing reads it. A whole-base read in a job that creates a
+  generation of that base is refused (IBM does not say whether it is among them). A step's `job` key starts a new job. Both
+  sides read the COBOL side's generation bytes, as any feed. Also refused by name: an undeclared base (a GDG defined by the job itself), a LIMIT roll-off (SCRATCH / NOSCRATCH / EMPTY), `(+2)` and further, a
   second `(+1)` in a job, `(+1)` read before written, an empty base or `(-n)` past the oldest, a non-sequential dataset or a
   record length differing from the base's. Pinned stubbed in `test_equivalence_gdg_8883.py`. **Committed job case (#8965):**
   `tests/equivalence/jobs/carddemo-job-intcalc-combtran-gdg.json`: job INTCALC (CBACT04C) writes SYSTRAN`(+1)`, then job
   COMBTRAN's STEP05R sort reads TRANSACT.BKUP`(0)` and SYSTRAN`(0)` and writes TRANSACT.COMBINED`(+1)`. BKUP's one generation is
   authored data (28 records), not produced by a step. Re-run 2026-12-03: proven over 2 of 2 steps (ACCTFILE 52/52, TRANSACT 53/53, SORTOUT 81/81).
   Wiring pinned without Docker by
-  `test_job_case_gdg_8883.py`; `carddemo-nightly` (above) also chains generations. The catalog rules above stay ASSUMED.
+  `test_job_case_gdg_8883.py`; `carddemo-nightly` (above) also chains generations.
 - A SORT, IDCAMS, IEBGENER or DFSORT step the forge cannot lower, translate or hand to the IDCAMS model is not run. The generated batch job refuses a utility step by name
   (`JclSteps.utility`: the job fails on its TODO, or with `gitgalaxy.batch.skip-unimplemented` the step is logged as
   skipped; never a silent success).

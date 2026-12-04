@@ -88,7 +88,8 @@ def test_the_written_forms_still_read():
 
 
 def test_a_dir_path_is_never_an_external_package():
-    assert tokens('require File.join(__dir__, "x")').pop().startswith(RUBY["local_import_prefixes"])
+    (token,) = tokens('require File.join(__dir__, "x")')
+    assert token.startswith(RUBY["local_import_prefixes"])
 
 
 @pytest.mark.parametrize("source", ['Kernel.require "x"', '::Kernel.load "x.rb"', 'autoload :T, "x"'])

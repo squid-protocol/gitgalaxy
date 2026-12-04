@@ -346,8 +346,11 @@ def _cobol_side(
     psb: str | None = None,
     cobc_flags: str = "",
     large: bool = False,
+    stated=None,
 ) -> tuple[str, bytes]:
     pcbs = _stage(work / "dli", seed, psb, large)
+    if stated:
+        stated(work / "dli")
     (work / "dliout").mkdir()
     src = work / "src"
     src.mkdir()
@@ -364,7 +367,13 @@ def _cobol_side(
 
 
 def _java_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None, large: bool = False
+    work: Path,
+    seed: bytes = SEED,
+    prog: str = "DLILVL",
+    edit=None,
+    psb: str | None = None,
+    large: bool = False,
+    stated=None,
 ) -> tuple[str, bytes]:
     pytest.importorskip("tree_sitter_language_pack")
     sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
@@ -372,6 +381,8 @@ def _java_side(
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     _stage(work / "dli", seed, psb, large)
+    if stated:
+        stated(work / "dli")
     (work / "dliout").mkdir()
     project = work / "project"
     tdp._batch_package(project / "src/main/java")
@@ -574,6 +585,73 @@ def test_command_codes_answer_the_same_on_both_runtimes(tmp_path):
         for n, d in ei.split(cobol_db, {"DEPT": 20, "EMP": 20, "SKILL": 8, "PROJ": 12})
     ]
     assert ("EMP", "E004") in keys and keys.index(("EMP", "E004")) == keys.index(("EMP", "E003")) + 2
+
+
+# #10081: IBM, "A database record can contain a maximum of 255 segment types" (Database Administration)
+def _types(db: str, parent: str, first: int, last: int) -> tuple[list[str], list[str]]:
+    """dbd.cfg SEGM and FIELD lines: segment types T<first>..T<last> under `parent`, each 4 bytes, all sequence field."""
+    names = [f"T{i:03d}" for i in range(first, last + 1)]
+    return ([f"SEGM {db} {n} {parent} 4" for n in names], [f"FIELD {db} {n} K 1 4 C S" for n in names])
+
+
+def _widened(n: int):
+    """LVLDBD with `n` segment types. The non-key fields DLICMD never names are left out: the stub's field table
+    (MAXFLD, 256 over all databases) is a separate limit."""
+
+    def stated(dli: Path) -> None:
+        lines = (dli / "dbd.cfg").read_text().splitlines()
+        segm, field = _types("LVLDBD", "DEPT", 5, n)
+        kept = [ln for ln in lines if ln.startswith("FIELD") and ln.split()[3] not in ("DNAME", "ENAME", "SAL")]
+        out = [ln for ln in lines if not ln.startswith("FIELD")] + segm + kept + field
+        (dli / "dbd.cfg").write_text("\n".join(out) + "\n", encoding="ascii")
+
+    return stated
+
+
+def _second_database(n: int):
+    """A database BIG of `n` segment types beside LVLDBD, no PCB on it, its first and last type seeded."""
+
+    def stated(dli: Path) -> None:
+        segm, field = _types("BIG", "T001", 2, n)
+        root_segm, root_field = _types("BIG", "0", 1, 1)
+        with (dli / "dbd.cfg").open("a", encoding="ascii") as f:
+            f.write("\n".join(["DBD BIG", *root_segm, *segm, *root_field, *field]) + "\n")
+        (dli / "seed.BIG").write_bytes(_segment("T001", b"R001") + _segment(f"T{n:03d}", b"L001"))
+
+    return stated
+
+
+@E2E
+@pytest.mark.parametrize("types", [65, 255])
+def test_a_database_of_up_to_255_segment_types_answers_the_same_on_both_runtimes(tmp_path, types):
+    last = _segment(f"T{types:03d}", b"LAST")
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", SEED + last, prog="DLICMD", stated=_widened(types))
+    java_out, java_db = _java_side(tmp_path / "java", SEED + last, prog="DLICMD", stated=_widened(types))
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+    assert cobol_db.count(last) == 1  # the type past the old cap was stored and written back
+
+
+@E2E
+def test_the_segment_type_limit_is_each_databases_not_the_runs(tmp_path):
+    stated = _second_database(200)  # 204 types in the run
+    cobol_out, _ = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, _ = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    seed = (tmp_path / "cobol" / "dli" / "seed.BIG").read_bytes()
+    assert (tmp_path / "cobol" / "dliout" / "BIG.out").read_bytes() == seed
+    assert (tmp_path / "java" / "dliout" / "BIG.out").read_bytes() == seed
+
+
+@E2E
+@pytest.mark.parametrize("stated", [_widened(256), _second_database(256)], ids=["first-database", "second-database"])
+def test_a_256th_segment_type_is_refused_by_both_runtimes(tmp_path, stated):
+    why = "more than 255 segment types in a database"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")
 
 
 def _swap(old: str, new: str):

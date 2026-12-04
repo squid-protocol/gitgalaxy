@@ -37,6 +37,7 @@
  * A case's fault run may plan a DL/I status on a call (GGDLI_FAULTS, see planned_dli, #5857).
  */
 extern int cob_get_num_params(void); /* libcob: the argument count of the current CALL */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1344,6 +1345,20 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
         Ssa parsed[3];
         if (!parse_ssas(p->db, ssa, k, parsed) && segs[parsed[k - 1].seg].bytes > by_value(seglen))
             refuse("an ISRT whose SEGLENGTH is shorter than the segment");
+    }
+    /* IBM (APIs, GU / GN / GNP commands): SEGLENGTH must hold the longest segment the call can process: the last
+     * SEGMENT's, else the longest of the PCB's database */
+    if (fn[0] == 'G') {
+        Ssa parsed[3];
+        int longest = 0;
+        if (k > 0) {
+            longest = parse_ssas(p->db, ssa, k, parsed) ? INT_MIN : segs[parsed[k - 1].seg].bytes;
+        } else {
+            for (int s = 0; s < nseg; s++)
+                if (segs[s].db == p->db && segs[s].bytes > longest) longest = segs[s].bytes;
+        }
+        if (longest > by_value(seglen))
+            refuse("an EXEC DLI get whose SEGLENGTH is shorter than the longest segment it can process");
     }
     P args[6] = {(P)fn, p->mask, io, k > 0 ? ssa[0] : NULL, k > 1 ? ssa[1] : NULL, k > 2 ? ssa[2] : NULL};
     do_call(args, 3 + k);

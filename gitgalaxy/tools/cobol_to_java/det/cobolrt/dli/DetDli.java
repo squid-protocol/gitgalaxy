@@ -644,6 +644,34 @@ public final class DetDli {
         return new String(p.mask.storage().bytes, p.mask.offset() + 10, 2, StandardCharsets.ISO_8859_1);
     }
 
+    /**
+     * EXEC DLI GU / GN / GNP ... INTO(area) SEGLENGTH(n) (register I5): the get above, with the stated length. IBM (APIs,
+     * GU / GN / GNP commands): SEGLENGTH "must be greater than or equal to the length of the longest segment that can be
+     * processed by this call": the last SEGMENT's, else the longest of the PCB's database. A longer one changes nothing
+     * (fixed length); a shorter one, any negative value included, stops the run by name before the get.
+     */
+    // [rule RT-DLI-EXEC-GET]
+    public static String get(String verb, int pcbNum, Field into, int seglen, Field... ssas) {
+        Pcb p = execPcb(pcbNum);
+        int longest = 0; // a GSAM PCB has no segment (db -1): only a negative length is short, the call answers AM
+        if (ssas.length > 0) {
+            String[] st = new String[1];
+            Ssa[] s = parseSsas(p.db, ssas, st);
+            // SSAs that name no segment: nothing is retrieved, the call answers their status
+            longest = st[0] == null ? SEGS.get(s[s.length - 1].seg).bytes : Integer.MIN_VALUE;
+        } else {
+            for (Segm segm : SEGS) {
+                if (segm.db == p.db) {
+                    longest = Math.max(longest, segm.bytes);
+                }
+            }
+        }
+        if (longest > seglen) {
+            throw refuse("an EXEC DLI get whose SEGLENGTH is shorter than the longest segment it can process");
+        }
+        return get(verb, pcbNum, into, ssas);
+    }
+
     private static Pcb execPcb(int pcbNum) {
         if (!scheduled) {
             throw refuse("an EXEC DLI command with no PSB scheduled");
@@ -1351,7 +1379,7 @@ public final class DetDli {
         }
         if (hold) {
             p.hold = n;
-            if (out.size() > 1 || s[k - 1].noRepl) {
+            if (out.size() > 1 || k > 0 && s[k - 1].noRepl) { // k 0: an unqualified GHN
                 // #5233: a path get-hold: REPL replaces each segment returned, but those coded N
                 p.holdPath = out;
                 p.holdSkip = new boolean[out.size()];

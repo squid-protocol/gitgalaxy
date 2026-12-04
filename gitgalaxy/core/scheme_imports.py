@@ -53,13 +53,13 @@ def _read(code: str) -> list[list[Any]]:
     """Every list of code in the file, as nested lists. Quoted and `#;` data are left out."""
     forms: list[list[Any]] = []
     stack: list[list[Any]] = [[]]
-    waiting: list[list[bool]] = [[]]  # per open list: the quote / `#;` prefixes waiting for a datum
+    waiting = [0]  # per open list: the quote / `#;` prefixes waiting for a datum
     quoted: list[bool] = [False]  # per open list: whether it is itself data
     pos = 0
 
     def add(item: Any) -> None:
         if waiting[-1]:
-            waiting[-1].pop()
+            waiting[-1] -= 1
         else:
             stack[-1].append(item)
 
@@ -75,14 +75,14 @@ def _read(code: str) -> list[list[Any]]:
             else:
                 break
         elif kind == "skip":
-            waiting[-1].append(True)
+            waiting[-1] += 1
         elif kind == "quote":
             if not waiting[-1]:  # `''x` and `,@'x` prefix one datum, `#;#;` skips two
-                waiting[-1].append(True)
+                waiting[-1] = 1
         elif kind == "open":
             quoted.append(quoted[-1] or bool(waiting[-1]) or token.startswith("#"))
             stack.append([])
-            waiting.append([])
+            waiting.append(0)
         elif kind == "close":
             if len(stack) > 1:
                 done = stack.pop()

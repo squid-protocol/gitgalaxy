@@ -1,5 +1,6 @@
 """#3641: a Scheme load form's targets are all read, with their full names, and resolve to the right file."""
 
+import gc
 import sys
 from pathlib import Path
 
@@ -74,7 +75,15 @@ def test_extract_raw_imports_reads_the_forms() -> None:
 
 @pytest.mark.parametrize("unit", ["(", '"', "#|", "(import (a ", "' ", '\\"'])
 def test_reading_is_linear(unit: str) -> None:
-    assert_scales_linearly(lambda count: scheme_import_tokens(unit * count), 30_000, 120_000)
+    # The reader builds a list per open paren, so a collection of the whole worker's heap can start inside the
+    # large run only (15.6x on CI for a 4x input). Pause the collector: the claim is about the reader's growth.
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        assert_scales_linearly(lambda count: scheme_import_tokens(unit * count), 30_000, 120_000)
+    finally:
+        if collecting:
+            gc.enable()
 
 
 def test_tokens_resolve_to_the_declaring_file() -> None:

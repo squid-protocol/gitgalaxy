@@ -586,10 +586,8 @@ id = "CALL-JS-017"
 kind = "call"
 title = "optional call"
 shape = "call:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:main -> helpers.js:run"]
-observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.();\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -955,3 +953,47 @@ expect = ["app.js:main -> helpers.js:run"]
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x, y) {\n  return x.map(async () => await run(y));\n}\n"
 "helpers.js" = "export async function run(a) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-050"
+kind = "call"
+title = "optional call of a namespace member"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run?.();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-051"
+kind = "call"
+title = "optional call inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return 'run?.()';\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-052"
+kind = "call"
+title = "optional call inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  // run?.()\n  return x;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-053"
+kind = "call"
+title = "ternary on a decimal is not an optional call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.5:(x);\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

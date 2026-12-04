@@ -23,6 +23,10 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._shared_patterns import (
     CALLS_OUT_C_STYLE,
     CALLS_OUT_C_STYLE_GENERIC,
+    CALLS_OUT_DART,
+    CALLS_OUT_JAVASCRIPT,
+    CALLS_OUT_KOTLIN,
+    CALLS_OUT_SWIFT,
     CALLS_OUT_TYPESCRIPT,
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
@@ -56,8 +60,7 @@ def test_generic_pattern_is_registered_and_used():
     assert LANGUAGE_DEFINITIONS["typescript"]["rules"]["calls_out"] is CALLS_OUT_TYPESCRIPT
     for lang in ("cpp", "csharp"):  # typescript adds postfix operators (#3641)
         assert LANGUAGE_DEFINITIONS[lang]["rules"]["calls_out"] is CALLS_OUT_C_STYLE_GENERIC
-    for lang in ("c", "javascript"):  # go (#3645) and python have their own
-        assert LANGUAGE_DEFINITIONS[lang]["rules"]["calls_out"] is CALLS_OUT_C_STYLE
+    assert LANGUAGE_DEFINITIONS["c"]["rules"]["calls_out"] is CALLS_OUT_C_STYLE  # go (#3645) and python have their own
 
 
 @pytest.mark.parametrize(
@@ -240,3 +243,49 @@ def test_declarator_rewrite_is_cpp_only():
     assert not LANGUAGE_DEFINITIONS["csharp"].get("calls_out_declarator_constructs")
     assert not LANGUAGE_DEFINITIONS["typescript"].get("calls_out_declarator_constructs")
     assert "calls_out_declarator_constructs" not in LANGUAGE_DEFINITIONS["cpp"]["rules"]
+
+
+# ----------------------------------------------------------------------------- postfix operators (#3641)
+
+# (language, source, callees of `run` in source order). TypeScript's `run!()` / `run?.()` are pinned in #9998's tests.
+_POSTFIX_CASES = [
+    ("javascript", "function run(h) {\n  one?.();\n  h.two?.(1);\n  three ?. (2);\n}\n", ["one", "two", "three"]),
+    ("javascript", "function run(a) {\n  return one?.5:(a) || a?.[0] || a!=(2);\n}\n", []),
+    ("dart", "void run(h) {\n  one!(1);\n  h.two!(2);\n  three!<int>(3);\n}\n", ["one", "two", "three"]),
+    ("dart", "bool run(a) {\n  if (a is!(int,)) return!(a);\n  return a!=(2);\n}\n", []),
+    ("swift", "func run(h: H) {\n  one?(1)\n  h.two!(2)\n  three?(3)\n}\n", ["one", "two", "three"]),
+    ("swift", "func run(a: Bool) {\n  let x = a ? (1) : (2)\n  let y = try?(load)\n  let z = x as!(Int)\n}\n", []),
+    ("kotlin", "fun run(h: H) {\n  one!!(1)\n  h.two!!(2)\n}\n", ["one", "two"]),
+    ("kotlin", "fun run(a: Boolean, b: Int?) {\n  if (b != (1)) return!!(a)\n  val c = b!!.inc\n}\n", []),
+]
+
+
+@pytest.mark.parametrize("lang, code, callees", _POSTFIX_CASES)
+def test_postfix_operator_call(lang, code, callees):
+    assert _calls(lang, code)["run"] == callees
+
+
+def test_postfix_call_keeps_its_receiver():
+    for lang, code in (
+        ("javascript", "function run(h) {\n  h.two?.();\n}\n"),
+        ("dart", "void run(h) {\n  h.two!();\n}\n"),
+        ("swift", "func run(h: H) {\n  h.two?()\n}\n"),
+        ("kotlin", "fun run(h: H) {\n  h.two!!()\n}\n"),
+    ):
+        assert _functions(lang, code)["run"]["calls_out_qualifiers"]["two"] == ["h"], lang
+
+
+def test_failable_initializer_header_is_not_a_call():
+    code = "struct S {\n  init?(raw: Int) {\n    check(raw)\n  }\n}\n"
+    assert [c for calls in _calls("swift", code).values() for c in calls] == ["check"]
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [CALLS_OUT_JAVASCRIPT, CALLS_OUT_DART, CALLS_OUT_SWIFT, CALLS_OUT_KOTLIN],
+    ids=["js", "dart", "swift", "kotlin"],
+)
+def test_postfix_patterns_are_redos_immune(pattern):
+    assert pattern in QUALIFIED_CALLS_OUT_PATTERNS
+    for payload in ("a" + " " * 100_000, "a?." + " " * 100_000, "a" + "!" * 100_000, "a?" * 50_000):
+        assert_redos_immune(pattern, payload, timeout_sec=3.0)

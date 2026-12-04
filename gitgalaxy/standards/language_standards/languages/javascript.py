@@ -14,7 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
-    CALLS_OUT_C_STYLE,
+    CALLS_OUT_JAVASCRIPT,
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
@@ -121,7 +121,7 @@ DEFINITION: dict[str, Any] = {
             "doc": "outside_literals_anchor",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_C_STYLE,
+        "calls_out": CALLS_OUT_JAVASCRIPT,  # #3641 `run?.()`
         # #3361: `super` is a keyword here (a constructor's `super(x)` is not a
         # call, #3327 C2). It left the global ignore set because Python's
         # `super()` IS a call (a built-in function).

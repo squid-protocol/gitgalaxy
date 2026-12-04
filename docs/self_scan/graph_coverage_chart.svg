@@ -33,14 +33,15 @@
 <text class="panel-sub" x="1038" y="97">top-10 PageRank files, vs parser truth</text>
 <rect class="stripe" x="16" y="106" width="1212" height="34"/>
 <text class="lang" x="22" y="127.0">ada</text>
-<g><title>ada imports: precision - of 0, recall 0.0% of 1,903; corpus AdaCore/Ada_Drivers_Library</title>
+<g><title>ada imports: precision 100.0% of 1,498, recall 100.0% of 1,903; corpus AdaCore/Ada_Drivers_Library</title>
 <text class="pr" x="120" y="120.5">Precision</text>
 <rect class="track" x="166" y="113" width="110" height="8" rx="2"/>
-<text class="val" x="281" y="121">-</text>
+<rect x="166" y="113" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="121">100.0%</text>
 <text class="pr" x="120" y="132.5">Recall</text>
 <rect class="track" x="166" y="125" width="110" height="8" rx="2"/>
-<rect x="166" y="125" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="133">0.0%</text>
+<rect x="166" y="125" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="133">100.0%</text>
 <text class="n" x="324" y="121">n=1,903 imports</text>
 <text class="n" x="324" y="133">repos 1 · files 1,027</text>
 </g>
@@ -57,14 +58,15 @@
 <text class="n" x="630" y="133">functions 928</text>
 </g>
 <text class="none" x="732" y="126.0">not measured</text>
-<g><title>ada hubs: 0% / - (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>ada hubs: 70% / 0.09 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="120.5">overlap@10</text>
 <rect class="track" x="1090" y="113" width="110" height="8" rx="2"/>
-<rect x="1090" y="113" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="121">0%</text>
+<rect x="1090" y="113" width="77.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="121">70%</text>
 <text class="pr" x="1038" y="132.5">Spearman</text>
 <rect class="track" x="1090" y="125" width="110" height="8" rx="2"/>
-<text class="val" x="1205" y="133">-</text>
+<rect x="1090" y="125" width="9.9" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="133">0.09</text>
 <text class="n" x="1240" y="121">repos=1</text>
 </g>
 <text class="lang" x="22" y="161.0">apex</text>
@@ -304,11 +306,11 @@
 <text class="n" x="324" y="359">n=748 imports</text>
 <text class="n" x="324" y="371">repos 1 · files 333</text>
 </g>
-<g><title>dart callee names: precision 99.2% of 2,952, recall 99.9% of 2,913</title>
+<g><title>dart callee names: precision 98.6% of 2,969, recall 99.9% of 2,913 (raw 98.0% / 99.9%; 3 shapes without a verdict)</title>
 <text class="pr" x="426" y="358.5">Precision</text>
 <rect class="track" x="472" y="351" width="110" height="8" rx="2"/>
-<rect x="472" y="351" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="359">99.2%</text>
+<rect x="472" y="351" width="108.5" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="359">98.6%*</text>
 <text class="pr" x="426" y="370.5">Recall</text>
 <rect class="track" x="472" y="363" width="110" height="8" rx="2"/>
 <rect x="472" y="363" width="109.9" height="8" rx="2" fill="#eda100"/>
@@ -1495,15 +1497,15 @@
 <text class="n" x="324" y="1481">n=510 imports</text>
 <text class="n" x="324" y="1493">repos 2 · files 2,019</text>
 </g>
-<g><title>swift callee names: precision 99.3% of 904, recall 97.8% of 918</title>
+<g><title>swift callee names: precision 99.3% of 909, recall 98.4% of 918</title>
 <text class="pr" x="426" y="1480.5">Precision</text>
 <rect class="track" x="472" y="1473" width="110" height="8" rx="2"/>
 <rect x="472" y="1473" width="109.2" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1481">99.3%</text>
 <text class="pr" x="426" y="1492.5">Recall</text>
 <rect class="track" x="472" y="1485" width="110" height="8" rx="2"/>
-<rect x="472" y="1485" width="107.6" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1493">97.8%</text>
+<rect x="472" y="1485" width="108.2" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1493">98.4%</text>
 <text class="n" x="630" y="1481">n=918 calls</text>
 <text class="n" x="630" y="1493">functions 340</text>
 </g>

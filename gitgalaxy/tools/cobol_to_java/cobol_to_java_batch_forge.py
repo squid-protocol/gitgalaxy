@@ -398,7 +398,7 @@ class BatchForge:
             name
             for name, rows in named.items()
             if len({r.get("source") for r in rows}) > 1
-            or [r.get("line") for r in rows] != sorted({r.get("line") for r in rows})
+            or [int(r.get("line") or 0) for r in rows] != sorted({int(r.get("line") or 0) for r in rows})
         )
 
     def _iebgener_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:

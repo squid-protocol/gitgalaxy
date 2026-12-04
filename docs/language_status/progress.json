@@ -1,5 +1,5 @@
 {
- "commit": "d029efa3e",
+ "commit": "e99eb3612",
  "components": {
   "capabilities": {
    "groups": [
@@ -618,24 +618,24 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 6080,
-     "closed": 2,
-     "closed_caught": 205,
-     "closed_survived": 78,
+     "caught": 6111,
+     "closed": 3,
+     "closed_caught": 302,
+     "closed_survived": 129,
      "equivalent": 2249,
-     "l5": 2,
+     "l5": 3,
      "measured": 25,
      "mutants": 30382,
      "programs": 44,
-     "raw_pct": 51.1,
+     "raw_pct": 51.0,
      "ready": 0,
      "sampled": 12559,
      "sampled_pct": 41.3,
-     "survived": 5808,
+     "survived": 5864,
      "unreachable": 209
     },
     "cics-async-api-credit-card-application-example": {
-     "caught": 4805,
+     "caught": 5175,
      "closed": 1,
      "closed_caught": 168,
      "closed_survived": 21,
@@ -644,20 +644,20 @@
      "measured": 10,
      "mutants": 6212,
      "programs": 10,
-     "raw_pct": 86.1,
+     "raw_pct": 89.4,
      "ready": 0,
      "sampled": 6212,
      "sampled_pct": 100.0,
-     "survived": 773,
+     "survived": 613,
      "unreachable": 68
     },
     "cics-banking-sample-application-cbsa": {
-     "caught": 3775,
-     "closed": 5,
-     "closed_caught": 1295,
-     "closed_survived": 1072,
+     "caught": 3792,
+     "closed": 6,
+     "closed_caught": 1375,
+     "closed_survived": 1200,
      "equivalent": 2815,
-     "l5": 5,
+     "l5": 6,
      "measured": 23,
      "mutants": 48058,
      "programs": 31,
@@ -665,11 +665,11 @@
      "ready": 0,
      "sampled": 9138,
      "sampled_pct": 19.0,
-     "survived": 4995,
+     "survived": 5017,
      "unreachable": 826
     },
     "cics-genapp": {
-     "caught": 2706,
+     "caught": 2718,
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
@@ -678,11 +678,11 @@
      "measured": 11,
      "mutants": 10993,
      "programs": 31,
-     "raw_pct": 26.6,
+     "raw_pct": 26.5,
      "ready": 0,
      "sampled": 10993,
      "sampled_pct": 100.0,
-     "survived": 7466,
+     "survived": 7527,
      "unreachable": 0
     },
     "dbb-mortgage-application": {
@@ -720,7 +720,7 @@
      "unreachable": 0
     },
     "zecs": {
-     "caught": 1178,
+     "caught": 1179,
      "closed": 1,
      "closed_caught": 240,
      "closed_survived": 242,
@@ -729,17 +729,17 @@
      "measured": 4,
      "mutants": 2451,
      "programs": 7,
-     "raw_pct": 50.1,
+     "raw_pct": 50.0,
      "ready": 0,
      "sampled": 2450,
      "sampled_pct": 100.0,
-     "survived": 1172,
+     "survived": 1177,
      "unreachable": 354
     }
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6594,
+     "caught": 6620,
      "closed": 2,
      "closed_caught": 296,
      "closed_survived": 465,
@@ -748,29 +748,29 @@
      "measured": 69,
      "mutants": 37962,
      "programs": 139,
-     "raw_pct": 29.9,
+     "raw_pct": 29.6,
      "ready": 0,
      "sampled": 23462,
      "sampled_pct": 61.8,
-     "survived": 15435,
+     "survived": 15762,
      "unreachable": 324
     }
    },
    "total": {
-    "caught": 18866,
-    "closed": 9,
-    "closed_caught": 1908,
-    "closed_survived": 1413,
+    "caught": 19297,
+    "closed": 11,
+    "closed_caught": 2085,
+    "closed_survived": 1592,
     "equivalent": 7272,
-    "l5": 9,
+    "l5": 11,
     "measured": 75,
     "mutants": 98740,
     "programs": 158,
-    "raw_pct": 47.9,
+    "raw_pct": 48.5,
     "ready": 0,
     "sampled": 41996,
     "sampled_pct": 42.5,
-    "survived": 20528,
+    "survived": 20512,
     "unreachable": 1457
    }
   },
@@ -800,7 +800,7 @@
   },
   "2": {
    "l2_plus": 93,
-   "l4_plus": 90,
+   "l4_plus": 92,
    "programs": 94
   },
   "3": {
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-04T06:04:43Z",
+  "as_of": "2026-12-04T06:19:05Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1467,24 +1467,8 @@
     "issue": null,
     "kind": "open",
     "level": "L3",
-    "program": "HCATDB01",
-    "why": "5 of 6 branch outcomes run (83.3%); L4 needs all"
-   },
-   {
-    "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
-    "level": "L3",
     "program": "HCAZERRS",
     "why": "2 of 4 branch outcomes run (50.0%); L4 needs all"
-   },
-   {
-    "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
-    "level": "L3",
-    "program": "HCIMDB01",
-    "why": "12 of 13 branch outcomes run (92.3%); L4 needs all"
    },
    {
     "estate": "example-health-apis",
@@ -1533,14 +1517,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 2,
+    "l5": 3,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 40,
-     "L5": 2
+     "L4": 39,
+     "L5": 3
     },
     "netted": {
      "infeasible_netted": 157,
@@ -1643,14 +1627,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 31,
     "l4_plus_pct": 100.0,
-    "l5": 5,
+    "l5": 6,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 26,
-     "L5": 5
+     "L4": 25,
+     "L5": 6
     },
     "netted": {
      "infeasible_netted": 123,
@@ -1791,21 +1775,21 @@
    "example-health-apis": {
     "l2_plus": 28,
     "l2_plus_pct": 96.6,
-    "l4_plus": 21,
-    "l4_plus_pct": 72.4,
+    "l4_plus": 23,
+    "l4_plus_pct": 79.3,
     "l5": 0,
     "levels": {
      "L0": 1,
      "L1": 0,
      "L2": 4,
-     "L3": 3,
-     "L4": 21,
+     "L3": 1,
+     "L4": 23,
      "L5": 0
     },
     "netted": {
-     "infeasible_netted": 2,
+     "infeasible_netted": 3,
      "practically_unreachable": 0,
-     "undefined_by_ibm": 0
+     "undefined_by_ibm": 1
     },
     "programs": 29,
     "size": {
@@ -1917,21 +1901,21 @@
   "total": {
    "l2_plus": 154,
    "l2_plus_pct": 97.5,
-   "l4_plus": 147,
-   "l4_plus_pct": 93.0,
-   "l5": 9,
+   "l4_plus": 149,
+   "l4_plus_pct": 94.3,
+   "l5": 11,
    "levels": {
     "L0": 4,
     "L1": 0,
     "L2": 4,
-    "L3": 3,
+    "L3": 1,
     "L4": 138,
-    "L5": 9
+    "L5": 11
    },
    "netted": {
-    "infeasible_netted": 494,
+    "infeasible_netted": 495,
     "practically_unreachable": 1,
-    "undefined_by_ibm": 5
+    "undefined_by_ibm": 6
    },
    "programs": 158,
    "reachable": 154,

@@ -13,8 +13,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 40 |
-| L5 mutants accounted for | 2 |
+| L4 branch coverage | 39 |
+| L5 mutants accounted for | 3 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -126,8 +126,8 @@ era 0: 0, era 1: 0, era 2: 0, era 3: 0, era 4: 7, era none: 3
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 26 |
-| L5 mutants accounted for | 5 |
+| L4 branch coverage | 25 |
+| L5 mutants accounted for | 6 |
 
 - translated whole: 31 / 31 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -306,8 +306,8 @@ era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 | L0 inventoried | 1 |
 | L1 translated whole | 0 |
 | L2 executed equivalent | 4 |
-| L3 paragraph coverage | 3 |
-| L4 branch coverage | 21 |
+| L3 paragraph coverage | 1 |
+| L4 branch coverage | 23 |
 | L5 mutants accounted for | 0 |
 
 - translated whole: 28 / 29 (97%); with holes: 0; refused: 1
@@ -329,12 +329,12 @@ era 0: 0, era 1: 2, era 2: 24, era 3: 0, era 4: 3, era none: 0
 |---|---|---|---|---|---|
 | 1 | missing copybook LGCMAREA (refuses the whole program: upper bound) | 1 | 0 | 1 | era 2: 1 |
 
-### Proof blockers (28 programs translated whole, 21 with no proof gap; top 2 of 2 classes, `proof_blockers.py` statistics)
+### Proof blockers (28 programs translated whole, 23 with no proof gap; top 2 of 2 classes, `proof_blockers.py` statistics)
 
 | rank | what stops the proof | alone | one gap away | touched |
 |---|---|---|---|---|
 | 1 | coverage: paragraphs below the bar | 4 | 0 | 4 |
-| 2 | coverage: branch outcomes below the bar | 3 | 0 | 3 |
+| 2 | coverage: branch outcomes below the bar | 1 | 0 | 1 |
 
 ### Missing inputs
 

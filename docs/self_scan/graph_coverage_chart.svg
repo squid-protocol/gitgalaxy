@@ -184,7 +184,7 @@
 </g>
 <rect class="stripe" x="16" y="242" width="1212" height="34"/>
 <text class="lang" x="22" y="263.0">crystal</text>
-<g><title>crystal imports: precision 100.0% of 215, recall 94.7% of 227 (raw 100.0% / 94.7%; 1 shapes without a verdict); corpus crystal-ameba/ameba</title>
+<g><title>crystal imports: precision 100.0% of 215, recall 94.7% of 227; corpus crystal-ameba/ameba</title>
 <text class="pr" x="120" y="256.5">Precision</text>
 <rect class="track" x="166" y="249" width="110" height="8" rx="2"/>
 <rect x="166" y="249" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -192,7 +192,7 @@
 <text class="pr" x="120" y="268.5">Recall</text>
 <rect class="track" x="166" y="261" width="110" height="8" rx="2"/>
 <rect x="166" y="261" width="104.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="269">94.7%*</text>
+<text class="val" x="281" y="269">94.7%</text>
 <text class="n" x="324" y="257">n=227 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
@@ -1198,7 +1198,7 @@
 </g>
 <rect class="stripe" x="16" y="1194" width="1212" height="34"/>
 <text class="lang" x="22" y="1215.0">r</text>
-<g><title>r imports: precision - of 0, recall 0.0% of 20 (raw - / 0.0%; 2 shapes without a verdict); corpus r-lib/testthat; small n</title>
+<g><title>r imports: precision - of 0, recall 0.0% of 15 (raw - / 0.0%; 2 shapes without a verdict); corpus r-lib/testthat; small n</title>
 <text class="pr" x="120" y="1208.5">Precision</text>
 <rect class="track" x="166" y="1201" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="1209">-</text>
@@ -1206,7 +1206,7 @@
 <rect class="track" x="166" y="1213" width="110" height="8" rx="2"/>
 <rect x="166" y="1213" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
 <text class="val" x="281" y="1221">0.0%*</text>
-<text class="n" x="324" y="1209">n=20 imports</text>
+<text class="n" x="324" y="1209">n=15 imports</text>
 <text class="n" x="324" y="1221">repos 1 · files 265</text>
 </g>
 <text class="none" x="426" y="1214.0">not measured</text>

@@ -17,7 +17,8 @@
  *   dbd.cfg    DBD <name> / SEGM <dbd> <name> <parent name or 0> <bytes> /
  *              FIELD <dbd> <segment> <field> <start> <bytes> <type C|X|P> <S sequence field | - search field>
  *   psb.cfg    PCB <dbd> <procopt> <keylen>, one line per DB PCB in PSB order; GSAM <dbd> <procopt> <record length>
- *              for a GSAM PCB (#5233), in the same order (the program's USING lists them as the PSB does)
+ *              [LARGE: a large format data set, #10046] for a GSAM PCB (#5233), in the same order (the program's USING
+ *              lists them as the PSB does)
  *   seed.<dbd> the database in hierarchic sequence: per segment, its 8-byte name and its BYTES of data
  * Output ($GGDLI_OUT/<dbd>.out): each database at the end, in the seed's format; each GSAM database (#5233) the records
  * inserted through its PCB, one record length each, in order.
@@ -79,6 +80,7 @@ typedef struct {
     Node *loadlast;   /* the segment the last successful load ISRT inserted */
     int gsam;         /* #5233: a GSAM PCB (load mode): db is -1, `out` collects the records ISRT appended */
     int reclen;
+    int large;        /* #10046: a GSAM PCB on a large format data set */
     char dbname[9];
     unsigned char *out;
     size_t outlen;
@@ -234,11 +236,12 @@ typedef unsigned char *P;
 static void read_psb(void) {
     FILE *f = open_in("psb.cfg");
     if (!f) refuse("a run with no psb.cfg");
-    char line[256], a[64], b[64], kind[8];
+    char line[256], a[64], b[64], kind[8], fmt[64], more[2];
     int k;
     npcb = 0;
     while (fgets(line, sizeof line, f)) {
-        if (sscanf(line, "%7s %63s %63s %d", kind, a, b, &k) != 4) continue;
+        int n = sscanf(line, "%7s %63s %63s %d %63s %1s", kind, a, b, &k, fmt, more);
+        if (n < 4) continue;
         int gsam = !strcmp(kind, "GSAM");
         if (!gsam && strcmp(kind, "PCB")) continue;
         if (npcb == 16) refuse("a PSB of more than 16 DB PCBs");
@@ -254,6 +257,8 @@ static void read_psb(void) {
             }
             for (int i = 0; i < npcb; i++)
                 if (!strcmp(pcbs[i].dbname, a)) refuse("two GSAM PCBs on one database");
+            if (n > 4 && !(n == 5 && !strcmp(fmt, "LARGE"))) refuse("a GSAM data set format other than LARGE");
+            p->large = n == 5;
             p->gsam = 1;
             p->reclen = k;
             snprintf(p->dbname, 9, "%.8s", a);
@@ -272,7 +277,7 @@ static void read_psb(void) {
 }
 
 /* The mask of a PCB with no position: DBD name, level 00, status blank, PROCOPT, sensitive segments, empty key feedback
- * (a GSAM PCB's key feedback length is 12, register I4) */
+ * (a GSAM PCB's key feedback length is 12, large format 16, register I4) */
 static void init_mask(Pcb *p) {
     memset(p->mask, ' ', 36);
     const char *nm = p->gsam ? p->dbname : dbs[p->db].name;
@@ -282,7 +287,7 @@ static void init_mask(Pcb *p) {
     else memcpy(p->mask + 8, "00", 2);
     memcpy(p->mask + 12, p->procopt, strlen(p->procopt));
     put_fullword(p->mask + 16, 0);
-    put_fullword(p->mask + 28, p->gsam ? 12 : 0); /* GSAM: 12, not a large format data set (16 is not modelled) */
+    put_fullword(p->mask + 28, p->gsam ? (p->large ? 16 : 12) : 0); /* GSAM: 12, a large format data set 16 */
     put_fullword(p->mask + 32, p->sensegs);
     memset(p->mask + 36, 0, p->keylen);
     p->pos = POS_START;

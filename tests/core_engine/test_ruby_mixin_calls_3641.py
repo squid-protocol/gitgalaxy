@@ -27,7 +27,9 @@ def _edges(files: dict[str, str]) -> set[tuple[str, str]]:
             {"path": path, "lang_id": "ruby", "functions": out["functions"], "classes": out.get("classes", [])}
         )
     sites, _ = resolve_calls(parsed)
-    return {(s["src_name"], f"{s['dst_path']}:{s['dst_name']}") for s in sites if s["src_name"] == "main" and s["dst_name"]}
+    return {
+        (s["src_name"], f"{s['dst_path']}:{s['dst_name']}") for s in sites if s["src_name"] == "main" and s["dst_name"]
+    }
 
 
 def _app(header: str, **modules: str) -> set[tuple[str, str]]:
@@ -67,7 +69,7 @@ def test_namespaced_module():
 
 
 def test_module_including_a_module():
-    other = _module("Outer", "noop", '  include Helpers\n')
+    other = _module("Outer", "noop", "  include Helpers\n")
     assert _app("  include Outer\n", other=other, helpers=_module("Helpers")) == HIT
 
 

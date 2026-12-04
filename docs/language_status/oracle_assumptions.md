@@ -7203,8 +7203,14 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     address of the record that is returned to your program in this field. This is called a record search argument (RSA)",
     "8 bytes for basic format data sets or 12 bytes for large format data sets". The page states no byte layout. GSAM
     retrieval is not modelled and no burned program needs it, so no RSA bytes are made up: both runtimes refuse by name a
-    GSAM PCB that is not PROCOPT LS (register I5). **Assumed:** in load mode the area stays X'00'. Note 9 speaks of
-    retrieval only; whether z/OS also returns an RSA after a load-mode ISRT is not settled from the manual.
+    GSAM PCB that is not PROCOPT LS (register I5).
+  - **GSAM ISRT's RSA, NOT MODELLED (#10046).** Note 9 speaks of retrieval only, but IBM APAR PK94661 ("INVALID RSA
+    RETURNED ON GSAM ISRT DLI CALL", IMS V11, ibm.com/support/pages/apar/PK94661, read 2026-12-04) says an ISRT fills the
+    area too: "Insert calls to a GSAM Data Base contain invalid RSA values in the DBPCB Key Feedback Area", and its
+    documentation change says the RSA "can be returned on GN and ISRT calls". So z/OS does not leave the area X'00' after a
+    load-mode ISRT. Both runtimes do: the RSA is the record's disk address, which no oracle here has, so no bytes are made
+    up. **Assumed:** no program reads the area after an ISRT (DBUNLDGS only displays it when an ISRT fails). A program that
+    reads it would differ from z/OS without a refusal. The optional RSA argument of an ISRT is refused by name (register I5).
   - **Still ASSUMED (RT-DLI-FEEDBACK).** IBM is silent on the mask after GB, REPL, DLET and II (the "as they were" and
     "parent of the segment ISRT tried to insert" choices), and on GNP's GE feedback. Application Programming "Position
     after an unsuccessful retrieval or ISRT call": the key feedback area "reflects the positions that IMS has at the
@@ -7441,11 +7447,12 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     parentage kept; position is open (I3), so the next GN / GNP is refused by name, as after a GU's GE. Whether a
     qualified GN answers GE or GB stays unsettled (I3), and is still refused.
   - GSAM PCB in load mode (#5233, rule RT-DLI-GSAM; case `carddemo-dbunldgs`): a database with ACCESS=(GSAM,..) and a fixed
-    RECORD=(n) is a sequential output file, and a TYPE=GSAM PCB with PROCOPT LS ISRTs into it with no SSA, each ISRT
+    RECORD=(n) is a sequential output file, and a TYPE=GSAM PCB with PROCOPT LS ISRTs into it with an I/O area alone, each ISRT
     appending one record of n bytes from the I/O area; the harness compares the records in order, by field when the case
     names a copybook (`ims.gsam`). ASSUMPTION (no IBM text cited): any function but ISRT on a GSAM PCB answers AM, and the
-    PCB mask's segment level is blank (a GSAM PCB has no segment). Refused by name on both runtimes: an ISRT with an SSA,
-    an I/O area shorter than the record, two GSAM PCBs on one database, and (#10046) a GSAM PCB with a PROCOPT but LS,
+    PCB mask's segment level is blank (a GSAM PCB has no segment). Refused by name on both runtimes: an ISRT with a record
+    search argument (RSA, #10046) or with more arguments than an I/O area and an RSA, an ISRT with no I/O area (the C side;
+    the Java call always has one), an I/O area shorter than the record, two GSAM PCBs on one database, and (#10046) a GSAM PCB with a PROCOPT but LS,
     which would otherwise answer AM to a read (a read fills the mask's key feedback area, register I4). Burned estate (pinned by
     `test_gsam_burned_5233.py`): only DBUNLDGS / DLIGSAMP.PSB use GSAM, both PCBs PROCOPT=LS and ISRT-only; reading a
     GSAM file (PROCOPT G) is needed by no burned program and stays refused by name, in the harness (`equivalence_ims.psb`)
@@ -7527,8 +7534,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     the area named by the i/o area parameter contains the record you want to add. The area must be long enough to hold
     these records" (APIs, ISRT), so a shorter area refused is the caller's error. **Open in IBM:** the PCB mask's
     segment level: "Segment Level Number. Not used by GSAM, but you must code it. It is 2 bytes", with no value stated,
-    so blank is the model's choice. Also not in the text: the SSA refusal (IBM's GSAM ISRT parameters are the I/O area
-    and an optional RSA).
+    so blank is the model's choice. **The RSA argument (#10046):** IBM's GSAM ISRT parameters are the I/O area and an
+    optional RSA, and no SSA, so a fourth argument is refused as the RSA it is: IMS would put the record's disk address
+    there (register I4).
 
 ### I6. The corpus's HD unload read as a seed — its record layout observed, checked against its trailer
 - **What.** CardDemo ships its pending-authorization database as an HD reorganization unload

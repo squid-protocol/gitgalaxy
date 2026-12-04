@@ -3786,6 +3786,61 @@ def _is_member_name(text: str, pos: int, lang: str) -> bool:
     return False
 
 
+# #3641: JS/TS words that are an operator between two operands, so the `(` after them calls nothing,
+# and the `#` of a private name, which sits between the member separator and the name.
+_OPERATOR_WORD_LANGS = frozenset({"javascript", "typescript"})
+_JS_WORD_CHARS = ID_CONTINUE + "$"
+_JS_NAME = f"#?[{ID_START}$][{_JS_WORD_CHARS}]*"
+_FOR_HEAD_OPEN_RE = re.compile(rf"(?<![{_JS_WORD_CHARS}.])for(?:\s+await)?\s*\Z")
+# Exactly one binding or assignment target before `of`; `\0` stands for a bracketed group.
+_FOR_OF_LEFT_RE = re.compile(
+    rf"\s*(?:(?:await\s+)?using\s+|(?:var|let|const)(?![{_JS_WORD_CHARS}])\s*)?"
+    rf"(?:(?!(?:new|void|typeof|delete|await|yield)(?![{_JS_WORD_CHARS}])){_JS_NAME}|\0)"
+    rf"(?:\s*(?:\.\s*{_JS_NAME}|\0))*\s*(?:!\s*)?"
+)
+
+
+def _is_for_of_operator(text: str, pos: int) -> bool:
+    """Whether the `of` at `pos` is the operator of a `for (x of ...)` head. Looks back 500 characters."""
+    depth = 0
+    left: list[str] = []
+    for i in range(pos - 1, max(-1, pos - 501), -1):
+        char = text[i]
+        if char in ")]}":
+            if not depth:
+                left.append("\0")
+            depth += 1
+        elif char in "([{":
+            if depth:
+                depth -= 1
+                continue
+            if char != "(" or not _FOR_HEAD_OPEN_RE.search(text, max(0, i - 40), i):
+                return False
+            return bool(_FOR_OF_LEFT_RE.fullmatch("".join(reversed(left))))
+        elif not depth:
+            left.append(char)
+    return False
+
+
+def _member_start(text: str, pos: int, lang: str) -> int:
+    """Where the member access to the name at `pos` starts: before the `#` of a private name."""
+    if lang in _OPERATOR_WORD_LANGS and pos > 0 and text[pos - 1] == "#" and _is_member_name(text, pos - 1, lang):
+        return pos - 1
+    return pos
+
+
+def _is_operator_word(text: str, pos: int, callee: str, lang: str) -> bool:
+    """Whether a JS/TS `in`, `instanceof` or for-head `of` at `pos` was read as a callee.
+
+    `of` is also an ordinary function name, so only the for-head operator is one.
+    """
+    if lang not in _OPERATOR_WORD_LANGS or callee not in ("in", "instanceof", "of"):
+        return False
+    if _is_member_name(text, _member_start(text, pos, lang), lang):
+        return False
+    return callee != "of" or _is_for_of_operator(text, pos)
+
+
 _CALLS_OUT_GLOBAL_IGNORE = frozenset(
     {
         "if",
@@ -13786,11 +13841,12 @@ class StructuralExtractor:
             kept: dict[str, list[str]] = {}
             for m in pattern.finditer(safe):
                 callee = m.group(1) if pattern.groups == 1 else next((g for g in m.groups() if g), "")
-                if not callee:
+                if not callee or _is_operator_word(safe, m.start(1), callee, self.primary_lang_id):
                     continue
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
-                    qualifier = _call_qualifier(safe, m.start(1), _qualifier_separators(self.primary_lang_id))
+                    name_start = _member_start(safe, m.start(1), self.primary_lang_id)
+                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self.primary_lang_id))
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -14330,15 +14386,18 @@ class StructuralExtractor:
                     ):
                         tilde = safe_block.rindex("~", 0, callee_pos)
                         callee, callee_pos = "~" + callee, tilde
+                    if _is_operator_word(safe_block, callee_pos, callee, self.primary_lang_id):
+                        continue
+                    name_start = _member_start(safe_block, callee_pos, self.primary_lang_id)
                     if callee in member_ignored:
-                        if _is_member_name(safe_block, callee_pos, self.primary_lang_id):
+                        if _is_member_name(safe_block, name_start, self.primary_lang_id):
                             member_kept.add(callee)
                         elif callee != "super":  # a bare `super(` is kept below (#3772)
                             continue  # the bare keyword adds no qualifier or arity
                     if is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
-                        qualifier = _call_qualifier(safe_block, callee_pos, _qualifier_separators(self.primary_lang_id))
+                        qualifier = _call_qualifier(safe_block, name_start, _qualifier_separators(self.primary_lang_id))
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
@@ -14392,7 +14451,7 @@ class StructuralExtractor:
                     if marked == "<expr>" and not is_send:
                         chain = extract_expr_chain(
                             safe_block,
-                            callee_pos,
+                            name_start,
                             _qualifier_separators(self.primary_lang_id),
                             cpp=self.primary_lang_id == "cpp",
                         )

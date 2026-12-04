@@ -87,7 +87,11 @@ RESOLUTION RULES (the language's, never the engine's)
               (by file name: build.zig is code, so the name->root binding is read
               by name, not evaluated). std/builtin/root and dependencies are external.
   ruby        require_relative exact; require under a load-path root (a lib/, test/
-              or spec/ directory, or the repo root).
+              or spec/ directory, or the repo root). `Kernel.require` / `Kernel.load`
+              and `autoload`'s second argument count the same way (`load` only for a
+              path with its `.rb`). A path built from the file's own directory
+              (`__dir__`, `__FILE__`: File.join, File.expand_path, `+`, `#{}`) with
+              one literal is exact.
   rust        `mod a;` -> a.rs or a/mod.rs beside a mod.rs or crate root (lib/main/
               build.rs, a file in tests/, examples/, benches/ or src/bin/), else in
               the file's own stem directory; `#[path = "p"] mod a;` -> p beside the
@@ -997,22 +1001,86 @@ def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+_RUBY_OWN_DIR = frozenset({"__dir__", "File.dirname(__FILE__)"})
+
+
+def _ruby_literal(node: Any, src: bytes) -> str | None:
+    """A string node's text when it has no interpolation, else None."""
+    if node is None or node.type != "string" or any(c.type == "interpolation" for c in node.children):
+        return None
+    return _string_value(node, src)
+
+
+def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
+    """The path, relative to the file's own directory, an expression builds from it and ONE literal."""
+
+    def own_dir(part: Any) -> bool:
+        return part is not None and "".join(_text(part, src).split()) in _RUBY_OWN_DIR
+
+    if node.type == "string":  # "#{__dir__}/x"
+        parts = [c for c in node.children if c.type not in ('"', "'")]
+        if len(parts) != 2 or parts[0].type != "interpolation" or parts[1].type != "string_content":
+            return None
+        inner, tail = parts[0].named_children, _text(parts[1], src)
+        return tail[1:] if len(inner) == 1 and own_dir(inner[0]) and tail.startswith("/") else None
+    if node.type == "binary":  # __dir__ + "/x"
+        operator = node.child_by_field_name("operator")
+        tail = _ruby_literal(node.child_by_field_name("right"), src)
+        if operator is None or _text(operator, src) != "+" or not own_dir(node.child_by_field_name("left")):
+            return None
+        return tail[1:] if tail and tail.startswith("/") else None
+    if node.type != "call":
+        return None
+    receiver, method = node.child_by_field_name("receiver"), node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    if receiver is None or method is None or arguments is None or _text(receiver, src) not in ("File", "::File"):
+        return None
+    given = arguments.named_children
+    if len(given) != 2:
+        return None
+    if _text(method, src) == "join" and own_dir(given[0]):
+        part = _ruby_literal(given[1], src)
+        return part.removeprefix("/") if part else None
+    if _text(method, src) == "expand_path":
+        part = _ruby_literal(given[0], src)
+        if part and own_dir(given[1]):
+            return part
+        if part and part.startswith("../") and _text(given[1], src) == "__FILE__":
+            return part[3:]  # the first `../` steps from the file to its directory
+    return None
+
+
 def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("ruby", src)):
-        if n.type != "call" or not n.children or n.children[0].type != "identifier":
+        if n.type != "call":
             continue
-        fn = _text(n.children[0], src)
-        if fn not in ("require", "require_relative"):
+        method, arguments = n.child_by_field_name("method"), n.child_by_field_name("arguments")
+        if method is None or arguments is None:
             continue
-        args = next((c for c in n.children if c.type == "argument_list"), None)
-        s = next((c for c in args.children if c.type == "string"), None) if args else None
-        spec = _string_value(s, src) if s is not None else None
-        if not spec or "#{" in spec:
+        fn = _text(method, src)
+        receiver = n.child_by_field_name("receiver")
+        if fn == "autoload":  # Module#autoload(const, path): any receiver
+            index = 1
+        elif fn in ("require", "require_relative", "load"):
+            if receiver is not None and _text(receiver, src) not in ("Kernel", "::Kernel"):
+                continue
+            index = 0
+        else:
             continue
-        spec = spec if spec.endswith(".rb") else spec + ".rb"
-        if fn == "require_relative":
-            out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))
+        given = arguments.named_children
+        if len(given) <= index:
+            continue
+        own = _ruby_own_dir_path(given[index], src)
+        spec = own if own is not None else _ruby_literal(given[index], src)
+        if not spec or spec.startswith("/"):
+            continue
+        if not spec.endswith(".rb"):
+            if fn == "load":  # `load` appends no extension
+                continue
+            spec += ".rb"
+        if own is not None or fn == "require_relative":
+            out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))))
         else:  # the load path: a lib/ (or test/, spec/) directory, or the repo root
             out.append({f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))})
     return out

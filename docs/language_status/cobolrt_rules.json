@@ -4024,7 +4024,7 @@
   {
    "id": "RT-DLI-ENTRY",
    "family": "DLI",
-   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 16 PCB areas (the harness's limit, not IBM's) refused",
+   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 192 PCB areas (GnuCOBOL's limit, not IBM's) refused",
    "methods": [
     "enter"
    ],
@@ -4043,7 +4043,7 @@
   {
    "id": "RT-DLI-STATE",
    "family": "DLI",
-   "title": "The stated database: DBD / PSB configuration and seed loaded in hierarchic sequence (refused when out of order), new twins placed by segment type and sequence field, each database written at the step's end; at most 255 segment types in a database, 255 fields on a segment type and 1000 in a database, one more refused",
+   "title": "The stated database: DBD / PSB configuration and seed loaded in hierarchic sequence (refused when out of order), new twins placed by segment type and sequence field, each database written at the step's end; at most 255 segment types in a database, 255 fields on a segment type and 1000 in a database, at most 32767 databases, one more refused",
    "methods": [
     "load",
     "loadDb",
@@ -4055,7 +4055,7 @@
     "doc": "ims-ap",
     "section": "Hierarchic sequence"
    },
-   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Sequential access\"; IMS 15.4 Application Programming APIs, DBD AMBIGUOUS INSERT): \"When you use a sequential access method, the segments in the database are stored in hierarchic sequence, one after another\"; a unique sequence field fixes the twin order; for FIRST / LAST / HERE the DBD's insert rule applies only to a segment \"with no sequence field or with a nonunique sequence field\" and \"The value is ignored when specified for a segment type with a unique sequence field\". The runtime stores twins by segment type and sequence field, which is IBM's order. IBM says nothing about how a harness loads a database: refusing an out-of-order seed and the DBD / PSB configuration reader are the harness's own (registers I1, I6), so the rule stays ASSUMED. Segment types, MATCHED (IMS 15.3 Database Administration; System Utilities, DBD Generation utility): \"A database record can contain a maximum of 255 segment types\"; the runtime refuses a database's 256th by name (#10081). Fields, MATCHED (IMS 15.3 System Utilities, DBD Generation utility): \"From 0 to 255 fields for each segment type, and a maximum of 1000 for the database\"; the runtime refuses a segment type's 256th and a database's 1001st by name (#10081). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Sequential access\"; IMS 15.4 Application Programming APIs, DBD AMBIGUOUS INSERT): \"When you use a sequential access method, the segments in the database are stored in hierarchic sequence, one after another\"; a unique sequence field fixes the twin order; for FIRST / LAST / HERE the DBD's insert rule applies only to a segment \"with no sequence field or with a nonunique sequence field\" and \"The value is ignored when specified for a segment type with a unique sequence field\". The runtime stores twins by segment type and sequence field, which is IBM's order. IBM says nothing about how a harness loads a database: refusing an out-of-order seed and the DBD / PSB configuration reader are the harness's own (registers I1, I6), so the rule stays ASSUMED. Segment types, MATCHED (IMS 15.3 Database Administration; System Utilities, DBD Generation utility): \"A database record can contain a maximum of 255 segment types\"; the runtime refuses a database's 256th by name (#10081). Fields, MATCHED (IMS 15.3 System Utilities, DBD Generation utility): \"From 0 to 255 fields for each segment type, and a maximum of 1000 for the database\"; the runtime refuses a segment type's 256th and a database's 1001st by name (#10081). Databases, from an IMS V10 APAR only (APAR PK40245): \"The maximum number of databases that can be defined is 32767\"; the runtime refuses a 32768th by name (#10081). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",
@@ -4069,7 +4069,7 @@
   {
    "id": "RT-DLI-SSA",
    "family": "DLI",
-   "title": "SSAs: segment name, unqualified (blank) or qualified (field, relational operator, value, ')'); qualification statements joined by AND (& or *) and OR (+ or |), AND binding tighter, at most 1024 on a call; AC / AJ / AK as IBM answers them; command codes F, L, P, C, D and - (L only on the last unqualified SSA of a GU, P only on a GU, C only as the one SSA of a GU, D on a get call), the other codes, the independent AND (#) and missing levels refused",
+   "title": "SSAs: segment name, unqualified (blank) or qualified (field, relational operator, value, ')'); qualification statements joined by AND (& or *) and OR (+ or |), AND binding tighter, at most 1024 on a call; AC / AJ / AK as IBM answers them; command codes F, L, P, C, D and - (L only on the last unqualified SSA of a GU, P only on a GU or GN and on one SSA, C only as the one SSA of a GU, D on a get call), the other codes, the independent AND (#) and missing levels refused",
    "methods": [
     "parseSsas",
     "catLength",
@@ -4083,7 +4083,7 @@
     "doc": "ims-apis",
     "section": "Segment search arguments (SSAs)"
    },
-   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Multiple qualification statements\"; IMS 15.4 Application Programming APIs, \"Command codes\"; IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AC, AJ, AK): AC \"The call specifies two SSAs for the same hierarchic level\" and \"the SSA specifying that segment name is not in its correct hierarchic sequence\"; AK \"An SSA contains an invalid field name\"; AJ \"the format of one of the SSAs is invalid\"; \"Logical AND ... (coded * or &)\", \"Logical OR ... (coded + or |)\", \"A set is a number of qualification statements that are joined by an AND ... Each OR starts a new set\" (AND binds tighter); the independent AND is \"Use it only with secondary indexes\" (refused here); the null command code is \"Use an SSA in command code format without specifying the command code\". Those parts MATCH, as does the limit (MAX_QUALS, #4893): \"You can use a maximum of 1024 qualification statements on a call\", counted over all the call's SSAs; a 1025th is refused by name. One choice goes past IBM and is a refusal, not a wrong answer: L / P / C refused outside one call shape where IBM's command-code table allows each on every get (C also on ISRT: \"You can use the C command code for all Get calls and for the ISRT call\"). Stays ASSUMED, the choice named. Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Multiple qualification statements\"; IMS 15.4 Application Programming APIs, \"Command codes\"; IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AC, AJ, AK): AC \"The call specifies two SSAs for the same hierarchic level\" and \"the SSA specifying that segment name is not in its correct hierarchic sequence\"; AK \"An SSA contains an invalid field name\"; AJ \"the format of one of the SSAs is invalid\"; \"Logical AND ... (coded * or &)\", \"Logical OR ... (coded + or |)\", \"A set is a number of qualification statements that are joined by an AND ... Each OR starts a new set\" (AND binds tighter); the independent AND is \"Use it only with secondary indexes\" (refused here); the null command code is \"Use an SSA in command code format without specifying the command code\". Those parts MATCH, as does the limit (MAX_QUALS, #4893): \"You can use a maximum of 1024 qualification statements on a call\", counted over all the call's SSAs; a 1025th is refused by name. One choice goes past IBM and is a refusal, not a wrong answer: L and C refused outside one call shape and P outside GU / GHU / GN / GHN, where IBM's command-code table allows each on every get (C also on ISRT: \"You can use the C command code for all Get calls and for the ISRT call\"). Stays ASSUMED, the choice named. Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",

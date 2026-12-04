@@ -587,6 +587,69 @@ def test_command_codes_answer_the_same_on_both_runtimes(tmp_path):
     assert ("EMP", "E004") in keys and keys.index(("EMP", "E004")) == keys.index(("EMP", "E003")) + 2
 
 
+# #4893: command code P on a GN / GHN, calls appended to DLICMD (so after Q82). Each step is (function, SSA names, area,
+# paragraph, IBM's answer), written from IBM IMS 15.4 Application Programming APIs, "P command code" (p. 208), before
+# either runtime ran it: "you can use the P command code in a GU, GN, or GNP call", and the parentage "remains in effect
+# for subsequent GNP calls".
+GN_P_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # DEPT*P, EMP: parentage at the DEPT, so after E001's two skills the GNP still reaches E002
+    ("GN", "C-DP S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GA] E002BOB"),
+    # beside a qualification: D200 is the parent, so an EMP is still inside it after a SKILL
+    ("GN", "C-DQP S-EMP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    ("GNP", "S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),
+    ("GNP", "S-EMP", "IOA", "SHOW1", "[  ] E004DAVE"),
+    # GHN, P between the root and the lowest level: parentage at E001, so S2 follows and E002 does not
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-EP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # IBM's example shape, GN with *PD: a path call that sets parentage at the D-coded level
+    ("GN", "C-DDP S-EMP", "IOP", "SHOWP", "[  ] D100/E002/"),
+    ("GNP", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    # no PROJ is left: GB (what parentage that leaves is refused, below)
+    ("GN", "C-DP S-PROJ", "IOA", "SHOW1", "[GB]"),
+]
+GN_P_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GN_P_STEPS, 83)]
+
+
+def _gn_p(then: tuple[str, ...] = ()):
+    lines = []
+    for q, (fn, ssas, area, para, _) in enumerate(GN_P_STEPS, 83):
+        lines += [f"MOVE {q} TO W-Q", f"MOVE SPACES TO {area}", f"CALL 'CBLTDLI' USING F-{fn} PCB1 {area} {ssas}".rstrip(),
+                  f"PERFORM {para}"]  # fmt: skip
+    calls = "".join(f"           {ln}\n" for ln in [*lines, *then])
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", "       01  F-GHN PIC X(4) VALUE 'GHN '.\n       LINKAGE SECTION.")(s)
+        return _swap("           GOBACK.\n", calls + "           GOBACK.\n")(s)
+
+    return edit
+
+
+@E2E
+def test_command_code_p_on_a_gn_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gn_p())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gn_p())
+    assert _lines(cobol_out) == CMD_EXPECTED + GN_P_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GN_P_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_gnp_after_a_gn_with_p_that_found_nothing_is_refused_by_both_runtimes(tmp_path):
+    edit = _gn_p(then=("CALL 'CBLTDLI' USING F-GNP PCB1 IOA",))
+    why = "a GNP after a call that leaves parentage open"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #10081: IBM, "A database record can contain a maximum of 255 segment types" (Database Administration)
 def _types(db: str, parent: str, first: int, last: int) -> tuple[list[str], list[str]]:
     """dbd.cfg SEGM and FIELD lines: segment types T<first>..T<last> under `parent`, each 4 bytes, all sequence field."""
@@ -784,8 +847,8 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code F on a GN"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
          "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DP"),
-         "the command code P on a GN"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DP"),
+         "the command code P on a GNP"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DP C-EP C-SKL"), "the command code P on more than one SSA"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-CE2"),
@@ -2000,9 +2063,10 @@ def test_an_exec_dli_get_with_a_shorter_seglength_is_refused(tmp_path, get):
 
 
 # ---- #10081: PCBs in a PSB ----------------------------------------------------------------------------------------
-# IBM (PSBGEN): at most 2500 database PCBs in a PSB. The 16 areas of a batch / BMP entry are the harness's own limit.
+# IBM (PSBGEN): at most 2500 database PCBs in a PSB. The 192 areas of a batch / BMP entry are GnuCOBOL's limit, not
+# IBM's: cobc takes at most 192 arguments on a CALL.
 PCB_2501 = "CBLTDLI: more than 2500 database PCBs in a PSB is not modelled"
-AREAS_17 = "CBLTDLI: an entry of more than 16 PCB areas is not modelled"
+AREAS_193 = "CBLTDLI: an entry of more than 192 PCB areas is not modelled"
 
 
 def _psb_of(dest: Path, count: int, last: str | None = None) -> None:
@@ -2019,15 +2083,18 @@ PCB_RUNS = [
     ("schd2500", "schd", 2500, None, "[  D100SALE]"),
     ("schd2501", "schd", 2501, None, PCB_2501),
     ("gsam2501", "schd", 2500, "GSAM G LS 8", PCB_2501),
-    ("batch16", "batch", 16, None, "[entered]"),
-    ("batch17", "batch", 17, None, AREAS_17),
-    ("bmp15", "bmp", 15, None, "[entered]"),  # the I/O PCB is the 16th area
-    ("bmp16", "bmp", 16, None, AREAS_17),
+    ("batch16", "batch", 16, None, "[entered LVLDBD]"),  # each entered run reads the last bound mask's DBD name
+    ("batch17", "batch", 17, None, "[entered LVLDBD]"),
+    ("batch192", "batch", 192, None, "[entered LVLDBD]"),
+    ("batch193", "batch", 193, None, AREAS_193),
+    ("bmp16", "bmp", 16, None, "[entered LVLDBD]"),
+    ("bmp191", "bmp", 191, None, "[entered LVLDBD]"),  # the I/O PCB is the 192nd area
+    ("bmp192", "bmp", 192, None, AREAS_193),
 ]
 
 
 @pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
-def test_detdli_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+def test_detdli_takes_ibms_2500_pcbs_and_the_entrys_192_areas(tmp_path):
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     src = tmp_path / "src"
@@ -2055,7 +2122,7 @@ public class Main {
             for (int i = 0; i < n; i++) areas[i] = area();
             if (a[0].equals("bmp")) DetDli.enterBmp(area(), areas);
             else DetDli.enter(areas);
-            System.out.print("[entered]");
+            System.out.print("[entered " + new String(areas[n - 1].storage().bytes, 0, 6) + "]");
         } catch (UnsupportedOperationException e) {
             System.out.print(e.getMessage());
         }
@@ -2075,10 +2142,12 @@ public class Main {
 
 
 def _pcb_program(how: str, count: int) -> str:
-    """The twin of Main above: SCHD and a GU through PCB `count`, or an entry passing 16 areas (all it can take)."""
+    """The twin of Main above: SCHD and a GU through PCB `count`, or an entry of one area per PCB (192 at most, all a
+    CALL can pass)."""
+    areas = min(count + (how == "bmp"), 192)
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PCBS.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
              "01 ST PIC XX.", "01 IOA PIC X(20)."]  # fmt: skip
-    lines += [f"01 A{i} PIC X(46)." for i in range(1, 17)] + ["PROCEDURE DIVISION."]
+    lines += [f"01 A{i} PIC X(46)." for i in range(1, areas + 1)] + ["PROCEDURE DIVISION."]
     if how == "schd":
         lines += ["    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1",
                   "    CALL 'GGDLIX' USING BY REFERENCE ST BY CONTENT 'GU  '",
@@ -2086,13 +2155,13 @@ def _pcb_program(how: str, count: int) -> str:
                   "    DISPLAY '[' ST IOA(1:8) ']' WITH NO ADVANCING"]  # fmt: skip
     else:
         lines += [f"    CALL '{'GGDLIBMP' if how == 'bmp' else 'GGDLINIT'}' USING"]
-        lines += [f"        A{i}" for i in range(1, 17)]
-        lines += ["    DISPLAY '[entered]' WITH NO ADVANCING"]
+        lines += [f"        A{i}" for i in range(1, areas + 1)]
+        lines += [f"    DISPLAY '[entered ' A{areas}(1:6) ']'", "        WITH NO ADVANCING"]
     return "".join(f"       {ln}\n" for ln in [*lines, "    STOP RUN."])
 
 
 @E2E
-def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_192_areas(tmp_path):
     shutil.copy(ei.STUB, tmp_path / "ggdli.c")
     script = []
     for name, how, count, last, _ in PCB_RUNS:
@@ -2105,4 +2174,144 @@ def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
     assert run.returncode == 0, run.stdout + run.stderr
     for name, *_, want in PCB_RUNS:
         out, rc = (tmp_path / name / "out").read_text(), (tmp_path / name / "rc").read_text().strip()
-        assert want in out and rc == ("98" if want in (PCB_2501, AREAS_17) else "0"), (name, rc, out)
+        assert want in out and rc == ("98" if want in (PCB_2501, AREAS_193) else "0"), (name, rc, out)
+
+
+# The harness's own driver: a USING list past one fixed-format line (6 PCBs and up) is written one area a line.
+@pytest.mark.parametrize(("count", "io"), [(1, False), (5, True), (6, False), (17, True), (192, False), (191, True)])
+def test_the_driver_passes_every_pcb_area_within_fixed_format(count, io):
+    import equivalence
+
+    areas = (["PCB-IO"] if io else []) + [f"PCB-{i}" for i in range(1, count + 1)]
+    text = equivalence._cbl(ei.cobol_driver("DLITCBL", [{}] * count, io=io))  # _cbl asserts the line length
+    words = text.split()
+    for name in ("GGDLIBMP" if io else "GGDLINIT", "DLITCBL"):
+        at = words.index(f"'{name}'") + 2  # past USING
+        assert words[at - 1 : at + len(areas)] == ["USING", *areas]
+
+
+@E2E
+@pytest.mark.parametrize(("count", "io"), [(192, False), (191, True)])
+def test_the_harness_driver_enters_a_program_with_192_pcb_areas(tmp_path, count, io):
+    import equivalence
+
+    _psb_of(tmp_path, count)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    (tmp_path / "drv.cbl").write_text(equivalence._cbl(ei.cobol_driver("PCBS", [{}] * count, io=io)), encoding="ascii")
+    names = [f"B{i}" for i in range(1, 193)]
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PCBS.", "DATA DIVISION.", "LINKAGE SECTION.",
+             *[f"01 {n} PIC X(46)." for n in names], "PROCEDURE DIVISION USING", *[f"    {n}" for n in names],
+             "    .", "    DISPLAY '[' B192(1:6) ']'", "    GOBACK."]  # fmt: skip
+    (tmp_path / "pcbs.cbl").write_text(equivalence._cbl(lines), encoding="ascii")
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", "-e", "GGDLI_DIR=/w", IMAGE,  # noqa: S607
+                          "sh", "-c", "cobc -x -std=ibm -fsign=EBCDIC -o prog drv.cbl pcbs.cbl ggdli.c && ./prog"],
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0 and "[LVLDBD]" in run.stdout, run.stdout + run.stderr
+
+
+# ---- #10081: the DL/I fault plan -------------------------------------------------------------------------------------
+# Neither runtime bounds it (the stub read 32 lines and dropped the rest): the 33rd line fires.
+FAULT_33 = ["REPL 99 AI"] * 32 + ["SCHD 1 TC"]
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_detdli_reads_the_33rd_line_of_a_fault_plan(tmp_path):
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    _stage(tmp_path / "dli")
+    (tmp_path / "plan.txt").write_text("".join(f"# DLI {f}\n" for f in FAULT_33), encoding="ascii")
+    src = tmp_path / "src"
+    for rel, text in P.runtime_files("t", batch=False).items():
+        if not rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
+            (src / "t" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (src / "t" / rel).write_text(text)
+    (src / "Main.java").write_text("public class Main { public static void main(String[] a) { "
+                                   'System.out.print("[" + t.cobolrt.dli.DetDli.schedule("LVLPSB", true) + "]"); } }\n')  # fmt: skip
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                    *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",  # noqa: S603
+                          f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}", f"-Dgitgalaxy.faults.plan={tmp_path / 'plan.txt'}",
+                          "-cp", str(tmp_path / "classes"), "Main"], capture_output=True, check=True)  # fmt: skip
+    assert out.stdout.decode("utf-8") == "[TC]"
+
+
+@E2E
+def test_the_stub_reads_the_33rd_line_of_a_fault_plan(tmp_path):
+    _stage(tmp_path)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    (tmp_path / "plan.txt").write_text("".join(f"{f}\n" for f in FAULT_33), encoding="ascii")
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PLAN33.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+             "01 ST PIC XX.", "PROCEDURE DIVISION.", "    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1",
+             "    DISPLAY '[' ST ']'", "    STOP RUN."]  # fmt: skip
+    (tmp_path / "p.cbl").write_text("".join(f"       {ln}\n" for ln in lines), encoding="ascii")
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", "-e", "GGDLI_DIR=/w",  # noqa: S607
+                          "-e", "GGDLI_FAULTS=/w/plan.txt", IMAGE, "sh", "-c",
+                          "cobc -x -std=ibm -fsign=EBCDIC -o prog p.cbl ggdli.c && ./prog"],
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0 and "[TC]" in run.stdout, run.stdout + run.stderr
+
+
+# ---- #10081: databases ---------------------------------------------------------------------------------------------
+# IBM (APAR PK40245, IMS V10): "The maximum number of databases that can be defined is 32767."
+def _databases_before(extra: list[str]):
+    """dbd.cfg with `extra` stated first, so the level fixture's database, segments and fields come after them all."""
+
+    def stated(dli: Path) -> None:
+        cfg = dli / "dbd.cfg"
+        cfg.write_text("\n".join(extra) + "\n" + cfg.read_text(encoding="ascii"), encoding="ascii")
+
+    return stated
+
+
+def _empty_databases(count: int) -> list[str]:
+    return [f"DBD X{i:05d}" for i in range(1, count + 1)]
+
+
+def _full_databases(count: int) -> list[str]:
+    """`count` databases of IBM's 255 segment types and 1000 fields each."""
+    lines = []
+    for i in range(1, count + 1):
+        db = f"BIG{i:02d}"
+        segm, field = _types(db, "T001", 2, 255)
+        root_segm, root_field = _types(db, "0", 1, 1)
+        padding = [ln for s, n in (("T001", 254), ("T002", 254), ("T003", 237)) for ln in _padding(db, s, n)]
+        lines += [f"DBD {db}", *root_segm, *segm, *root_field, *field, *padding]
+    return lines
+
+
+@E2E
+def test_databases_past_16_and_their_segment_types_and_fields_answer_the_same_on_both_runtimes(tmp_path):
+    # 18 databases, 4339 segment types and more than 17000 fields: each past what 16 databases' tables held
+    big = _segment("T001", b"R001") + _segment("T255", b"L001")
+
+    def stated(dli: Path) -> None:
+        _databases_before(_full_databases(17))(dli)
+        (dli / "seed.BIG17").write_bytes(big)
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+    assert (tmp_path / "cobol" / "dliout" / "BIG17.out").read_bytes() == big
+    assert (tmp_path / "java" / "dliout" / "BIG17.out").read_bytes() == big
+
+
+@E2E
+def test_ibms_32767_databases_answer_the_same_on_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32766))  # LVLDBD is the 32767th
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert _lines(cobol_out) == _lines(java_out) == CMD_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_32768th_database_is_refused_by_both_runtimes(tmp_path):
+    stated = _databases_before(_empty_databases(32767))
+    why = "CBLTDLI: more than 32767 databases is not modelled"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", stated=stated)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", stated=stated)
+    assert why in (e.value.stderr or b"").decode("utf-8")

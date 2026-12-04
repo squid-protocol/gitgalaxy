@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 0.152,
+      "javascript/jquery/ajax.js": 0.184,
       "javascript/jquery/buildFragment.js": -0.97,
       "javascript/jquery/core.js": -0.351,
-      "javascript/jquery/css.js": 0.281,
-      "javascript/jquery/deferred.js": -0.541,
-      "javascript/jquery/event.js": -0.559,
+      "javascript/jquery/css.js": 0.292,
+      "javascript/jquery/deferred.js": -0.689,
+      "javascript/jquery/event.js": -0.541,
       "javascript/jquery/tokenize.js": -1.06
     },
     "javascript/node_tls_security_tests": {
@@ -4883,10 +4883,10 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -0.386,
-      "typescript/typescript_compiler/checker.ts": -0.73,
-      "typescript/typescript_compiler/emitter.ts": 0.527,
+      "typescript/typescript_compiler/checker.ts": -0.733,
+      "typescript/typescript_compiler/emitter.ts": 0.691,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -0.585,
+      "typescript/typescript_compiler/parser.ts": -0.365,
       "typescript/typescript_compiler/types.ts": -0.098
     },
     "typescript/vscode": {

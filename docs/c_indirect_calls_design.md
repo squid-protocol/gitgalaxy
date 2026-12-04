@@ -1,7 +1,8 @@
 # C indirect calls: function pointers and dispatch tables (design, #9042)
 
-Status: **design proposal, awaiting owner acceptance** (Part of #9042, follow-on to #8956). Nothing here is
-implemented. It answers the issue's four questions with measurements, and splits the work into slices (last section).
+Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1 has landed**
+(`gitgalaxy/core/c_pointer_calls.py`, "S1 as landed" below); S2 to S5 are not implemented. The measurements and
+the "today" column describe the engine before S1. It answers the issue's four questions with measurements, and splits the work into slices (last section).
 
 ## The gap
 
@@ -153,6 +154,20 @@ reachable".
   "safe by accident" into a rule; its test cases are that fixture shape plus libuv `uv_walk` -> `walk_cb` and
   `uv__stream_eof` -> `read_cb`. This is the one slice that fixes a wrong answer, so it goes first.
 - The same declaration list drives the shadow filter in Q1 and S4.
+
+### S1 as landed
+
+A bare call `x(...)` in C is marked, and resolved as external, when its unit sees a variable named `x`: a parameter
+(prototype or K&R), a local anywhere in the unit, or a file-scope variable of that file. The call stays recorded. Any
+variable of the name counts, so no typedef or type knowledge is needed. A block-scope prototype, a struct member and a
+typedef are not variables. `(*x)(...)` records nothing, as before.
+
+- Planted fixture: the 6 false `unique` links are gone; the one direct call keeps its edge.
+- Scans before and after: libuv loses 2 edges and the pinned corpus's cpython 1, all three false (two calls through a
+  variable, one `struct cpu (*cpus)[N]` declaration read as a call); hiredis and the rest of the pinned C corpus are
+  unchanged. No edge is added.
+- Not seen (left as before): a global declared in another file or a header, and a local that hides a function the same
+  unit also calls directly in another block (both calls are then external).
 
 ## Q4. Gate and golden impact
 

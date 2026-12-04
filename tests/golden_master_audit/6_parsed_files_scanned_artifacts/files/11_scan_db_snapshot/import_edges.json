@@ -2193,7 +2193,8 @@
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": [
-        "import:javascript/jquery/core.js"
+        "import:javascript/jquery/core.js",
+        "import:javascript/jquery/deferred.js"
       ],
       "javascript/jquery/buildFragment.js": [
         "import:javascript/jquery/core.js"

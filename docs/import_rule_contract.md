@@ -42,7 +42,8 @@ re-export counts (`export { b } from './b.js'`, `pub use`, dart `export`,
 `part`/`part of`): it binds the unit in order to re-publish it. Where the
 language's load form is a call, the call is the statement: `require(`,
 `import(`, `__import__(`, `importlib.import_module(`, `Type.forName(`,
-`dofile(`, `load_extension(`, `@import(`. csharp's alias directive
+`dofile(`, `load_extension(`, `@import(`, and groovy's `loadScript(` /
+`runScript(`. csharp's alias directive
 `using Alias = Target.Namespace;` binds a unit and was already captured for
 the graph; it joins the count (crucible 95 → 96). go's single-line aliased
 form `import _ "embed"` / `import f "fmt"` joins for the same reason.
@@ -127,6 +128,15 @@ Mod.Name` is scored, against the files of Mod declaring Name; the engine no long
 (`_declaration_capture`) under a directory named `Mod`, else the file named `Name.swift` there, and a name declared in several files of the target draws an edge to each); Java and Go, where the
 engine's edge already lands inside the package and nothing disagrees, keep the "any file of the
 package" scoring.
+
+**Exception, R and HCL only** (#3799, owner decision 2026-12-04; principle: capture every real call and
+dependency, never at the cost of false edges). In R and HCL a package or module *is* its folder, so every
+file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
+package held in the repository depend on those files, and there is no one package file to point at. No other
+language gets this exception. The graph comparison scores both that way. The engine today draws no edge
+where such an import names several files, which is a recall miss. The separate R capture miss (a package's
+own test runner whose `library()` reaches no file of that package) stays with the #3799 ledger's
+`r/import/capture-missed` shape (see #10077).
 
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds

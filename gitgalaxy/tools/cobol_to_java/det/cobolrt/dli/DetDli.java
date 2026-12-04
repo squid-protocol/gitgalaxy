@@ -179,10 +179,12 @@ public final class DetDli {
     // IBM: at most 255 fields on a segment type and 1000 in a database (#10081)
     private static final int MAX_FIELDS = 255;
     private static final int MAX_DB_FIELDS = 1000;
+    // IBM: at most 32767 databases defined in a system, the DMB number being a halfword (APAR PK40245, #10081)
+    private static final int MAX_DBS = 32767;
     // IBM: at most 2500 database PCBs in a PSB (PSBGEN, #10081)
     private static final int MAX_PCBS = 2500;
-    // the harness's, not IBM's: the PCB areas ggdli.c's GGDLINIT / GGDLIBMP take from a CALL
-    private static final int MAX_AREAS = 16;
+    // GnuCOBOL's, not IBM's: cobc takes at most 192 arguments on a CALL, so the COBOL side of a proof can bind no more
+    private static final int MAX_AREAS = 192;
 
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {
@@ -198,6 +200,9 @@ public final class DetDli {
             if (w[0].equals("DBD")) {
                 dbSegs = 0;
                 dbFields = 0;
+                if (DBS.size() == MAX_DBS) {
+                    throw refuse("more than " + MAX_DBS + " databases");
+                }
                 DBS.add(w[1]);
                 Node root = new Node();
                 root.seg = -1;
@@ -1024,11 +1029,12 @@ public final class DetDli {
         return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
     }
 
-    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, P on a GU / GHU (a unique sequence field: no effect on ISRT, and F none on
+    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, P on a GU / GHU / GN / GHN (a unique sequence field: no effect on ISRT, and F none on
      *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
+        boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
         int ps = 0;
         for (int i = 0; i < s.length; i++) {
             if (s[i].cat != null && (!gu || s.length != 1 || s[i].last)) {
@@ -1049,8 +1055,8 @@ public final class DetDli {
             if ((s[i].up || s[i].vee) && (fn.charAt(0) != 'G' || s[i].cat != null)) {
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + (s[i].cat != null ? " beside C" : " on a " + fn.trim()));
             }
-            if (s[i].par && (!gu || ++ps > 1)) {
-                throw refuse(gu ? "the command code P on more than one SSA" : "the command code P on a " + fn.trim());
+            if (s[i].par && (!(gu || gn) || ++ps > 1)) {
+                throw refuse(gu || gn ? "the command code P on more than one SSA" : "the command code P on a " + fn.trim());
             }
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
@@ -1328,6 +1334,12 @@ public final class DetDli {
                 status(p, "GB");
                 p.pos = POS_START;
                 p.prevknown = false;
+                for (Ssa x : s) {
+                    if (x.par) {
+                        // #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked
+                        p.par = PAR_UNKNOWN;
+                    }
+                }
             }
             return;
         }
@@ -1372,7 +1384,7 @@ public final class DetDli {
             p.parentage = n;
             for (Ssa x : s) {
                 if (x.par) {
-                    // #5233: command code P sets parentage at the level of its SSA (a GU only, checkCodes)
+                    // #5233: command code P sets parentage at the level of its SSA (a GU or GN, checkCodes)
                     p.parentage = ancestorOfType(n, x.seg);
                 }
             }

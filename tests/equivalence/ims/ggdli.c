@@ -29,14 +29,15 @@
  * Modelled (IMS Messages and Codes, "DL/I status codes"): GU GHU GN GHN GNP GHNP ISRT REPL DLET through a DB PCB, with
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
  * byte comparison) or a P field whose operands both carry the same positive sign (where IMS's packed and logical
- * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C, D and P (on a GU) are
+ * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C, D and P (on a GU or GN) are
  * modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
  * whose answer depends on what this model leaves open (register I5)
  * -- writes "CBLTDLI: ... is not modelled" to stderr and ends the run (exit 98): no proof rests on a guess.
  * Each call returns 0 (RETURN-CODE 0, register I1).
  * A case's fault run may plan a DL/I status on a call (GGDLI_FAULTS, see planned_dli, #5857).
  */
-extern int cob_get_num_params(void); /* libcob: the argument count of the current CALL */
+extern int cob_get_num_params(void);      /* libcob: the argument count of the current CALL */
+extern void *cob_get_param_data(int num); /* libcob: its argument `num`, from 1 */
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,11 +47,9 @@ extern int cob_get_num_params(void); /* libcob: the argument count of the curren
 #define MAXFLD 255 /* IBM: a segment type holds at most 255 fields */
 #define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
 #define MAXPCB 2500 /* IBM: at most 2500 database PCBs in a PSB (PSBGEN) */
-#define MAXAREAS 16 /* the harness's, not IBM's: the PCB areas GGDLINIT / GGDLIBMP take from a CALL */
-#define MAXDB 16
+#define MAXAREAS 192 /* GnuCOBOL's, not IBM's: cobc takes at most 192 arguments on a CALL */
+#define MAXDB 32767 /* IBM: at most 32767 databases defined in a system (the DMB number is a halfword; APAR PK40245) */
 #define MAXSSA 15
-#define MAXSEGS (MAXSEG * MAXDB) /* the segment types of all the databases */
-#define MAXFLDS (MAXDBFLD * MAXDB) /* the fields of all the databases */
 
 typedef struct {
     char name[9];
@@ -97,9 +96,10 @@ typedef struct {
     Node root; /* a virtual node: its children are the root segments */
 } Db;
 
-static Segm segs[MAXSEGS];
-static Fld flds[MAXFLDS];
-static Db dbs[MAXDB];
+static Segm *segs; /* the segment types, fields and databases of the run: grown as dbd.cfg states them (#10081) */
+static Fld *flds;
+static Db *dbs;
+static int capseg, capfld, capdb;
 static Pcb pcbs[MAXPCB];
 static int nseg, nfld, ndb, npcb, loaded, refused;
 static int bmp; /* 1 in a BMP entered by GGDLIBMP: PCB numbers of an EXEC DLI count the I/O PCB (#5857) */
@@ -108,6 +108,17 @@ static void refuse(const char *what) {
     fprintf(stderr, "CBLTDLI: %s is not modelled\n", what);
     refused = 1; /* a refused run writes no database (the atexit dump of an EXEC DLI task) */
     exit(98);
+}
+
+/* Room for one more entry after the `used` of a table, the new ones zeroed. No pointer into a table outlives load(). */
+static void *grow(void *table, int used, int *cap, size_t size) {
+    if (used < *cap) return table;
+    int more = *cap ? *cap * 2 : 64;
+    char *t = realloc(table, more * size);
+    if (!t) refuse("a database configuration there is no storage for");
+    memset(t + *cap * size, 0, (more - *cap) * size);
+    *cap = more;
+    return t;
 }
 
 static void name8(char *out, const unsigned char *in) {
@@ -158,7 +169,8 @@ static void load_db(int d) {
     snprintf(file, sizeof file, "seed.%s", dbs[d].name);
     FILE *f = open_in(file);
     if (!f) return; /* no seed: an empty database */
-    Node *last[MAXSEGS] = {0};
+    Node **last = calloc(nseg + 1, sizeof *last); /* per segment type, the last one read */
+    if (!last) refuse("a database configuration there is no storage for");
     unsigned char nm[8];
     while (fread(nm, 1, 8, f) == 8) {
         char name[9];
@@ -188,6 +200,7 @@ static void load_db(int d) {
         for (int c = 0; c < nseg; c++)
             if (segs[c].db == d && segs[c].level > segs[s].level) last[c] = NULL;
     }
+    free(last);
     fclose(f);
 }
 
@@ -202,11 +215,14 @@ static void load(void) {
         if (sscanf(line, "DBD %63s", a) == 1) {
             dbsegs = 0;
             dbflds = 0;
+            if (ndb == MAXDB) refuse("more than 32767 databases");
+            dbs = grow(dbs, ndb, &capdb, sizeof *dbs);
             snprintf(dbs[ndb].name, 9, "%.8s", a);
             dbs[ndb].root.seg = -1;
             ndb++;
         } else if (sscanf(line, "SEGM %63s %63s %63s %d", a, b, c, &x) == 4) {
             if (dbsegs++ == MAXSEG) refuse("more than 255 segment types in a database");
+            segs = grow(segs, nseg, &capseg, sizeof *segs);
             Segm *s = &segs[nseg];
             s->db = ndb - 1;
             snprintf(s->name, 9, "%.8s", b);
@@ -221,6 +237,7 @@ static void load(void) {
             if (of < 0) refuse("a FIELD on a segment the DBD does not define");
             if (segs[of].fields++ == MAXFLD) refuse("more than 255 fields in a segment type");
             if (dbflds++ == MAXDBFLD) refuse("more than 1000 fields in a database");
+            flds = grow(flds, nfld, &capfld, sizeof *flds);
             Fld *fl = &flds[nfld];
             fl->seg = of;
             snprintf(fl->name, 9, "%.8s", e);
@@ -308,29 +325,27 @@ static void init_mask(Pcb *p) {
     p->par = PAR_NONE;
 }
 
-int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+int GGDLINIT(void) { /* its arguments are read from libcob: a PSB's PCB count is not fixed */
     load();
     read_psb();
-    if (npcb > MAXAREAS) refuse("an entry of more than 16 PCB areas");
+    if (npcb > MAXAREAS) refuse("an entry of more than 192 PCB areas");
     if (cob_get_num_params() != npcb) refuse("an entry whose USING does not list one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
-        pcbs[i].mask = areas[i];
+        pcbs[i].mask = cob_get_param_data(i + 1);
         init_mask(&pcbs[i]);
     }
     return 0;
 }
 
-/* A BMP's driver (#5857, the twin of DetDli.enterBmp): areas[0] is the I/O PCB, the rest the DB PCBs in PSB order. */
+/* A BMP's driver (#5857, the twin of DetDli.enterBmp): argument 1 is the I/O PCB, the rest the DB PCBs in PSB order. */
 static int scheduled;
-int GGDLIBMP(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+int GGDLIBMP(void) {
     load();
     read_psb();
-    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 16 PCB areas"); /* the I/O PCB is one */
+    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 192 PCB areas"); /* the I/O PCB is one */
     if (cob_get_num_params() != npcb + 1) refuse("a BMP whose USING does not list the I/O PCB and one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
-        pcbs[i].mask = areas[i + 1];
+        pcbs[i].mask = cob_get_param_data(i + 2);
         init_mask(&pcbs[i]);
     }
     bmp = 1;
@@ -577,6 +592,7 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
  * which starts from the first twin); L only as the last, unqualified SSA. Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
+    int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
     int ps = 0;
     for (int i = 0; i < k; i++) {
         if (s[i].cat && (!gu || k != 1 || s[i].last)) refuse("the command code C other than alone on a GU, without L");
@@ -601,9 +617,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
             refuse(what);
         }
-        if (s[i].par && (!gu || ++ps > 1)) {
+        if (s[i].par && (!(gu || gn) || ++ps > 1)) {
             char what[40];
-            if (gu)
+            if (gu || gn)
                 refuse("the command code P on more than one SSA");
             snprintf(what, sizeof what, "the command code P on a %.4s", fn);
             refuse(what);
@@ -693,17 +709,19 @@ static void status(Pcb *p, const char *st) { memcpy(p->mask + 10, st, 2); }
  * not it faults. The planned call is NOT performed: the PCB (DIBSTAT for CHKP) answers the status. Each fault that
  * fires is appended to GGDLI_FAULTS_LOG as `DLI <FUNCTION> <NTH> <STATUS>`. */
 static const char *planned_dli(const char *fn) {
-    static struct { char fn[5]; int nth; char st[3]; int seen; } plan[32];
-    static int np = -1;
+    typedef struct { char fn[5]; int nth; char st[3]; int seen; } Fault;
+    static Fault *plan; /* grown: every line of the plan is read, as DetDli.loadFaults reads it */
+    static int np = -1, capplan;
     if (np < 0) {
         np = 0;
         const char *path = getenv("GGDLI_FAULTS");
         FILE *f = path ? fopen(path, "r") : NULL;
+        Fault one = {{0}, 0, {0}, 0};
         char nth[16];
-        while (f && np < 32 && fscanf(f, "%4s %15s %2s", plan[np].fn, nth, plan[np].st) == 3) {
-            plan[np].nth = nth[0] == '*' ? 0 : atoi(nth);
-            plan[np].seen = 0;
-            np++;
+        while (f && fscanf(f, "%4s %15s %2s", one.fn, nth, one.st) == 3) {
+            one.nth = nth[0] == '*' ? 0 : atoi(nth);
+            plan = grow(plan, np, &capplan, sizeof *plan);
+            plan[np++] = one;
         }
         if (f) fclose(f);
     }
@@ -860,6 +878,8 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             status(p, "GB");
             p->pos = POS_START;
             p->prevknown = 0;
+            for (int i = 0; i < k; i++) /* #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked */
+                if (s[i].par) p->par = PAR_UNKNOWN;
         }
         return;
     }
@@ -890,7 +910,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     if (!gnp) {
         p->par = PAR_AT;
         p->parentage = n;
-        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU only) */
+        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU or GN) */
             if (s[i].par) p->parentage = ancestor_of_type(n, s[i].seg);
     }
     if (hold) {

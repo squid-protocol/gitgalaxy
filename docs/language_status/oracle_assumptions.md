@@ -2372,9 +2372,19 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   - **Batch forge, IEBGENER with a DUMMY SYSUT1 (#10086).** A DUMMY / NULLFILE SYSUT1 stays `steps.copy` and leaves
     SYSUT2 empty. **IBM.** IBM Support node 668887 (https://www.ibm.com/support/pages/node/668887): "the first read will
     go to end of data immediately ... On SYSUT2, an open for output will occur with a close following immediately."
-    Refused by name: SYSUT2 DISP=MOD (nothing is appended, and the tasklet would replace). Not modelled: DCB (that
+    With SYSUT2 DISP=MOD nothing is appended (next entry). Not modelled: DCB (that
     page's job codes LRECL / BLKSIZE / RECFM on SYSUT1; MVS 3.8J ends RC 12 IEB317I with none there,
     `docs/jcl_oracle_mvs38j.md`, not resolved), and a multi-volume SYSUT2.
+  - **Batch forge, a copy onto a DISP=MOD output (#10086).** IEBGENER / ICEGENER SYSUT2 and a plain REPRO OUTFILE with
+    DISP=MOD keep their records and get the input's after them; a missing data set is created. **IBM.** z/OS MVS JCL
+    Reference 3.1, DISP "Status subparameter": "records are to be added to the end of it. The data set must be
+    sequential." (https://www.ibm.com/docs/en/SSLTBW_3.1.0/com.ibm.zos.v3r1.ieab600/iea3b6_Status_subparameter.htm);
+    "Disposition of partitioned data sets": with MOD and a member name, "If the member name already exists, the system
+    terminates the job." Refused by name at run time: that existing member, and an output that is also an input.
+    Assumed: records are appended as bytes (an LRECL / RECFM difference from the existing records is not seen). Open: a
+    REPRO onto a VSAM cluster is not told apart from a sequential one, so with MOD it appends bytes (a KSDS is not merged
+    by key), and without MOD it still replaces the file. Not this entry: a program step's OPEN OUTPUT, a SORT SORTOUT and
+    the IDCAMS model (which refuses REPRO onto MOD).
   - **Batch forge, SORT / ICEMAN / DFSORT (#4268).** The forge reads the step's SYSIN and SYMNAMES (`job_sysin`) through
     `dfsort.parse` and takes the record length from the job's DCB facts (`job_dds` `lrecl` / `recfm`): the step's input
     DDs (SORTIN, or SORTINnn for a MERGE; concatenated DDs must agree), else the same dataset (dsn and generation)

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 146, "types_public": 113, "members": 1336, "members_public": 867, "members_internal": 469},
+  "summary": {"types": 146, "types_public": 113, "members": 1337, "members_public": 867, "members_internal": 470},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -44,8 +44,9 @@
     ]},
     {"id": "batch.DatasetResolver", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"], "members": [
       {"id": "batch.DatasetResolver.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "batch.DatasetResolver.allocate(List)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.DatasetResolver.endJob(long)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
-      {"id": "batch.DatasetResolver.endStep(List)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.DatasetResolver.endStep(List)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.DatasetResolver.enter(long)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.DatasetResolver.path(Dd)", "kind": "method", "returns": "Path", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]}
     ]},

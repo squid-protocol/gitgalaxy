@@ -31,7 +31,9 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
 * REPRO INFILE(dd) | INDATASET(cluster)  OUTFILE(dd) | OUTDATASET(cluster): copies every record, fixed length. A KSDS
   is read, and a sequential or ESDS source is loaded into an EMPTY KSDS, in ascending key order (a source out of order
   or holding a duplicate key is refused: IBM reports an error the model does not state); an ESDS is read in arrival
-  order and appended to; a sequential output dataset is rewritten from its start.
+  order and appended to; a sequential output dataset is rewritten from its start. An output DD that is DUMMY (or
+  DSN=NULLFILE) takes every record with no I/O (JCL Reference, "Parameters on DD DUMMY statements") and the
+  command ends with code 0; the source is checked as usual and no record length is compared.
 
 Everything else is refused by name (Refused): NOUPGRADE, an alternate index whose RELATE or PATHENTRY is not in the
 catalog, a path over anything but an alternate index, BLDINDEX by DD / of an empty base / of a built index / of UNIQUEKEY
@@ -42,8 +44,8 @@ a CLUSTER, ALTERNATEINDEX or PATH, a component other than DATA / INDEX with NAME
 LINEAR / REUSE / SPANNED cluster, INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
-records, of zero records, onto a non-empty KSDS, or between two datasets of different record length, a DD that is not
-a dataset of the step or whose cluster was deleted in the step, and DISP=MOD on an output.
+records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (no spool),
+a DD that is not a dataset of the step or whose cluster was deleted in the step, and DISP=MOD on an output.
 
 The oracle is this model, not z/OS: the register entry (docs/language_status/register/) lists what it assumes.
 """
@@ -151,6 +153,16 @@ class Vsam:
     """A DD of the step that names a cluster already in the catalog when the step starts."""
 
     name: str
+
+
+@dataclass(frozen=True)
+class Dummy:
+    """A DD of the step coded DUMMY or DSN=NULLFILE: no dataset, no I/O."""
+
+
+@dataclass(frozen=True)
+class Sysout:
+    """A DD of the step coded SYSOUT=: no dataset (the spool is not modelled)."""
 
 
 @dataclass
@@ -301,10 +313,11 @@ def _parse(sysin: str) -> list[object]:
 
 
 class _Step:
-    def __init__(self, catalog: dict[str, Cluster | Aix | Path], dds: dict[str, Sequential | Vsam]):
+    def __init__(self, catalog: dict[str, Cluster | Aix | Path], dds: dict[str, Sequential | Vsam | Dummy | Sysout]):
         self.catalog = copy.deepcopy(catalog)
         self.seqs: dict[str, Sequential] = {}
         self.vsam: dict[str, Cluster | Aix | Path] = {}
+        self.no_dataset: dict[str, Dummy | Sysout] = {}
         for dd, d in dds.items():
             if isinstance(d, Vsam):
                 if d.name not in self.catalog:
@@ -312,6 +325,8 @@ class _Step:
                         f"DD {dd} names cluster {d.name}, which is not in the catalog (a JCL allocation error)"
                     )
                 self.vsam[dd] = self.catalog[d.name]
+            elif isinstance(d, (Dummy, Sysout)):
+                self.no_dataset[dd] = d
             else:
                 if any(len(r) != d.lrecl for r in d.records):
                     raise ValueError(f"DD {dd}: a record is not {d.lrecl} bytes")
@@ -554,8 +569,18 @@ class _Step:
         self.end(0, f"BLDINDEX {aix.name}: {len(base.records)} records, {len(groups)} keys")
 
     # -- REPRO -------------------------------------------------------------------------------------------------
-    def _endpoint(self, kind: str, name: str, side: str) -> Sequential | Cluster:
+    def _endpoint(self, kind: str, name: str, side: str) -> Sequential | Cluster | Dummy:
         if kind.endswith("FILE"):
+            if name in self.no_dataset:
+                dd = self.no_dataset[name]
+                if isinstance(dd, Sysout):
+                    raise Refused(f"REPRO {kind}({name}) is a SYSOUT DD (the spool is not modelled)")
+                if side == "IN":
+                    raise Refused(
+                        f"REPRO {kind}({name}) is a DUMMY DD: the IDCAMS REPRO of zero records "
+                        "(its condition code is not modelled)"
+                    )
+                return dd
             if name in self.seqs:
                 return self.seqs[name]
             if name not in self.vsam:
@@ -608,12 +633,15 @@ class _Step:
         if src is dst:
             raise Refused("the IDCAMS REPRO of a dataset onto itself")
         recs = list(src.records)
-        n, m = _reclen(src), _reclen(dst)
+        n = _reclen(src)
+        m = n if isinstance(dst, Dummy) else _reclen(dst)  # a DUMMY output has no record length
         if n != m:
             raise Refused(f"the IDCAMS REPRO between record lengths {n} and {m}")
         if not recs:
             raise Refused("the IDCAMS REPRO of zero records (its condition code is not modelled)")
-        if isinstance(dst, Sequential):
+        if isinstance(dst, Dummy):
+            pass  # no I/O is performed: the records go nowhere
+        elif isinstance(dst, Sequential):
             if dst.disp not in ("OLD", "NEW"):
                 raise Refused(f"the IDCAMS REPRO onto a DD with DISP={dst.disp}")
             dst.records = recs
@@ -683,10 +711,12 @@ def parse_check(sysin: str) -> None:
 
 
 def run(
-    sysin: str, catalog: dict[str, Cluster | Aix | Path], dds: dict[str, Sequential | Vsam] | None = None
+    sysin: str,
+    catalog: dict[str, Cluster | Aix | Path],
+    dds: dict[str, Sequential | Vsam | Dummy | Sysout] | None = None,
 ) -> Result:
     """Run the commands of `sysin`. `catalog` is the clusters that exist when the step starts and `dds` the step's DDs
-    (a `Sequential` dataset, or a `Vsam` naming a catalog cluster). Neither argument is changed: the step's effect is
+    (a `Sequential` dataset, a `Vsam` naming a catalog cluster, or `Dummy` / `Sysout`). Neither argument is changed: the step's effect is
     in the `Result`, whose `rc` is the step's return code."""
     stmts = _parse(sysin)
     st = _Step(catalog, dds or {})

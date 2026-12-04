@@ -94,28 +94,37 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class Holds {
-    public static void main(String[] a) throws Exception {
+    public static void main(String[] a) throws Exception {  // any argument: no step has abended
         Map<String, Integer> rcs = new LinkedHashMap<>(Map.of("S1", 4));
         Map<String, String> abends = new LinkedHashMap<>(Map.of("S2", "S0C7"));
+        if (a.length > 0) {
+            abends.clear();
+        }
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         String line;
         while ((line = in.readLine()) != null) {
-            System.out.println(JclConditions.holds(line, rcs, abends));
+            try {
+                System.out.println(JclConditions.holds(line, rcs, abends));
+            } catch (IllegalArgumentException refused) {
+                System.out.println("refused");
+            }
         }
     }
 }
 """
 
 
-@fixture.needs_javac
-def test_the_forged_conditions_hold_as_the_engine_does_for_every_operator(tmp_path):
+def _engine_state(abended: bool = True) -> _Run:
     state = _Run()
     for name, rc, abend in STATE:
+        abend = abend if abended else None
         state.names.add(name)
         state.out[name] = StepResult(name, "run" if rc is not None or abend else "bypass", rc=rc, abend=abend)
-    exprs = _accepted()
-    engine = {e: evaluate_if(e, state) for e in exprs}
+    return state
 
+
+def _forged_holds(tmp_path: Path, exprs: list[str], *args: str) -> dict[str, str]:
+    """What the forged `JclConditions.holds` prints for each expression: true, false or refused."""
     slice1 = fixture.slice1
     (tmp_path / "JclConditions.java").write_text(
         slice1.forge_mod._RUNTIME["JclConditions"].replace("{pkg}", slice1.PKG), "utf-8"
@@ -129,12 +138,42 @@ def test_the_forged_conditions_hold_as_the_engine_does_for_every_operator(tmp_pa
     )
     assert built.returncode == 0, built.stderr
     ran = subprocess.run(
-        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(classes), f"{slice1.PKG}.Holds"],
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(classes), f"{slice1.PKG}.Holds", *args],
         input="\n".join(exprs) + "\n",
         capture_output=True,
         text=True,
         encoding="utf-8",
     )
     assert ran.returncode == 0, ran.stderr
-    forged = {e: v == "true" for e, v in zip(exprs, ran.stdout.split(), strict=True)}
+    return dict(zip(exprs, ran.stdout.split(), strict=True))
+
+
+@fixture.needs_javac
+def test_the_forged_conditions_hold_as_the_engine_does_for_every_operator(tmp_path):
+    state = _engine_state()
+    exprs = _accepted()
+    engine = {e: str(evaluate_if(e, state)).lower() for e in exprs}
+    forged = _forged_holds(tmp_path, exprs)
     assert {e: forged[e] for e in exprs if forged[e] != engine[e]} == {}
+
+
+def _refused_abendcc() -> list[str]:
+    """Every ABENDCC relation the engine refuses by its text: operator (ordering, unknown, none) or value."""
+    out = []
+    for lhs in ("ABENDCC", "S1.ABENDCC", "S2.ABENDCC", "S3.ABENDCC"):
+        out += [f"{lhs} {op} S0C7" for op in ORDERING if op not in EQUALITY]
+        values = ("4", "X0C7", "S0C", "S0C77", "SXYZ", "U001", "U00001", "UABCD", "TRUE")
+        out += [f"{lhs} {op} {v}" for op in EQUALITY for v in values]
+        out += [lhs, f"{lhs} =", f"{lhs} XX S0C7"]
+    return out
+
+
+@fixture.needs_javac
+@pytest.mark.parametrize("abended", [True, False], ids=["after-an-abend", "no-abend"])
+def test_the_forged_conditions_refuse_the_abendcc_relations_the_engine_refuses(tmp_path, abended):
+    exprs = _refused_abendcc()
+    for expr in exprs:
+        with pytest.raises(JclFlowRefused):
+            evaluate_if(expr, _engine_state(abended))
+    forged = _forged_holds(tmp_path, exprs, *([] if abended else ["no-abend"]))
+    assert {e: v for e, v in forged.items() if v != "refused"} == {}

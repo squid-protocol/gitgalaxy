@@ -1521,7 +1521,8 @@ import java.util.regex.Pattern;
  *   once any step abended, step.ABEND once that step did, step.ABENDCC = code when its completion code is
  *   `code` (false for a step that did not abend). Each reads and drops its own `= value`. A step.RC, step.ABEND
  *   or step.ABENDCC relation on a step that did not execute is false. Text the engine refuses (jcl_flow's
- *   flow_refusal) never reaches this class: such a job's steps fail by name.
+ *   flow_refusal) never reaches this class: such a job's steps fail by name. Called directly, ABENDCC refuses
+ *   (IllegalArgumentException) any operator but = / NE and any value but Sxxx (3 hex) or Uxxxx (4 digits).
  */
 public final class JclConditions {
 
@@ -1744,6 +1745,9 @@ public final class JclConditions {
             i++;
             String want = peek();
             i++;
+            if (!(isEqual(op) || isNotEqual(op)) || !want.matches("S[0-9A-F]{3}|U[0-9]{4}")) {
+                throw new IllegalArgumentException("ABENDCC takes = / NE and Sxxx or Uxxxx, not " + op + " " + want);
+            }
             String have = step.isEmpty() ? abends.values().stream().reduce((a, b) -> b).orElse(null) : abends.get(step);
             if (have == null) {
                 return false;

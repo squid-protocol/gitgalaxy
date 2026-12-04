@@ -78,7 +78,7 @@ def _js_is_tag(text: str, i: int) -> bool:
         start -= 1
     if start == end or text[start].isdigit():
         return False
-    property_name = text[:start].endswith(".") and not text[:start].endswith("..")
+    property_name = text[start - 1 : start] == "." and text[start - 2 : start] != ".."
     return property_name or text[start:end] not in _JS_NOT_TAGS
 
 

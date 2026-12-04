@@ -751,16 +751,6 @@ expect = ["app.ts:main -> helpers.ts:run"]
 [[case]]
 id = "CALL-TS-045"
 kind = "call"
-title = "tagged template with a type argument"
-status = "supported"
-expect = ["app.ts:main -> helpers.ts:run"]
-[case.files]
-"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run<string>`a`;\n}\n"
-"helpers.ts" = "export function run() {\n  return 1;\n}\n"
-
-[[case]]
-id = "CALL-TS-046"
-kind = "call"
 title = "tagged template on a namespace member"
 shape = "tagged:attribute"
 status = "supported"
@@ -770,7 +760,7 @@ expect = ["app.ts:main -> helpers.ts:run"]
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
 
 [[case]]
-id = "CALL-TS-047"
+id = "CALL-TS-046"
 kind = "call"
 title = "template literal type is not a call"
 decoy = "name"

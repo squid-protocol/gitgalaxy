@@ -375,7 +375,7 @@
   ],
   "refused": [
     {
-      "construct": "a temporary dataset received before any step creates it, or after it was deleted, or whose creator was bypassed",
+      "construct": "a temporary dataset received (OLD / SHR) before any step creates it, or after it was deleted, or whose creator was bypassed (MOD there is NEW; a name the job already created and deleted is not created again)",
       "why": "a JCL error at allocation, not a data-flow answer"
     },
     {

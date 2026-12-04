@@ -559,6 +559,30 @@ def test_tcl_source_literal_tail_and_package_provide(tmp_path):
     ]
 
 
+def test_groovy_script_loads_resolve_by_path_from_the_loaders_directory(tmp_path):
+    g = _group(
+        tmp_path,
+        {"p/run.groovy": "", "p/u/a.groovy": "", "p/b.groovy": "", "c.groovy": "", "p/d.groovy": ""},
+    )
+    src = (
+        b'def a = loadScript(new File("${scriptDir}/u/a.groovy"))\n'
+        b"File f = new File(scriptDir, 'b.groovy')\n"
+        b'runScript new File("$scriptDir/../c.groovy")\n'
+        b'evaluate(new File("d.groovy"))\n'
+        b'// loadScript(new File("b.groovy"))\n'
+        b'/* loadScript(new File("b.groovy")) */\n'
+        b'loadScript(new File("${props.dir}/b.groovy"))\n'
+        b'loadScript(new File(otherDir, "b.groovy"))\n'
+        b'def x = new File("b.groovy")\n'
+    )
+    assert iga.groovy_imports(src, "p/run.groovy", g) == [
+        {"p/u/a.groovy"},
+        {"p/b.groovy"},
+        {"c.groovy"},
+        {"p/d.groovy"},
+    ]
+
+
 def test_groovy_resolves_by_package_and_declared_type_never_by_path(tmp_path):
     g = _group(
         tmp_path,

@@ -223,7 +223,8 @@ RESOLUTION RULES (the language's, never the engine's)
               statement) and a call whose argument is not a literal (`source(file.path(...))`, `library(p,
               character.only = TRUE)`). `#` comments and multi-line strings are blanked first, and a call spelled
               inside a string is not one. When several DESCRIPTIONs declare one `Package:` name, the package
-              whose directory holds the importing file is the one named.
+              whose directory holds the importing file is the one named; when none holds it, none is (even if only
+              one of them has `R/*.R` files).
 
   hcl         by DIRECTORY: a Terraform `module "x" { source = "./m" }` (or `../m`) names a directory, so every
               `.tf` file in it is a right target (the importing file excluded). A registry address, a `git::` or
@@ -2753,9 +2754,13 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             if bare is not None and re.search(r"\bcharacter\.only[ \t]*=[ \t]*(?:TRUE|T)\b", rest):
                 continue
             dirs = _r_packages(group).get(lit if lit is not None else bare or "", {})
-            # several packages may declare one name (test fixtures): the one holding the importer wins
+            # several packages may declare one name (test fixtures): the one holding the importer wins,
+            # and with none holding it the statement picks none, so there is no target
             own = [d for d in dirs if not d or rel.startswith(d + "/")]
-            found = dirs[max(own, key=len)] if own else set().union(*dirs.values())
+            if own:
+                found = dirs[max(own, key=len)]
+            else:
+                found = next(iter(dirs.values())) if len(dirs) == 1 else set()
         out.append(found - {rel})
     return out
 

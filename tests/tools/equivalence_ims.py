@@ -17,7 +17,8 @@ secondary index), a PROCOPT with L beside other options, segment-level PROCOPT a
 (#5233) is modelled as a load-mode output only: ACCESS=(GSAM,..) with fixed RECORD=(n), a TYPE=GSAM PCB with PROCOPT
 LS, and ISRT; it takes `"gsam": {"<DBD>": {"copybook": ..., "record": ...}}` to compare its records by field. Its entry
 may state `"dsntype": "LARGE"` or `"BASIC"` (#10046; unstated: basic, register I4): the PCB mask's key feedback length
-is 16 for a large format data set, 12 otherwise.
+is 16 for a large format data set, 12 otherwise. The case's `job` / `step` may settle it too: DSNTYPE on the DD that
+allocates the data set the load writes (`job_dsntype`); a case that says otherwise is refused.
 `{"unload": ...}` reads an HD reorganization unload (DFSURGU0) of the corpus: its segments, EBCDIC, each laid out by
 its copybook (`segments`) into the case's data page (text through CCSID 037, COMP / COMP-3 bytes as they are), its
 trailer's segment counts checked.
@@ -47,6 +48,8 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from gitgalaxy.core.ims_gen import ims_gen_macros  # noqa: E402
+from gitgalaxy.core.jcl_proc import JclProcRefused, _job_statements, _step_dds, _substitute  # noqa: E402
+from gitgalaxy.core.job_flow import _parm, _split  # noqa: E402
 
 import equivalence_common as common  # noqa: E402
 import equivalence_inputs  # noqa: E402
@@ -182,13 +185,78 @@ def psb(
     return pcbs
 
 
+def gsam_out_dd(text: str) -> str | None:
+    """The ddname a load of this GSAM DBD writes: DATASET DD2, else DD1 (IBM IMS 15.3, "DSET segment type format").
+    None for ACCESS=(GSAM,VSAM): DSNTYPE's LARGE and BASIC are for a data set that is not VSAM."""
+    rows = ims_gen_macros(text)
+    db = next(r for r in rows if r["kind"] == "DBD")
+    if "VSAM" in (_keyed(db["attributes"], "ACCESS") or ""):
+        return None
+    attrs = next(r["attributes"] for r in rows if r["kind"] == "DATASET")
+    return _keyed(attrs, "DD2") or _keyed(attrs, "DD1")
+
+
+def _dd_dsntype(text: str, job: str, step: str, dd: str) -> str | None:
+    """DSNTYPE as one member's `job` codes it on `step`'s DD `dd`, for a data set that DD allocates (DISP status NEW,
+    coded or omitted); None where the DD settles nothing. A procedure's DDs and INCLUDE groups are not read."""
+    statements, in_proc = [], False
+    for st in _job_statements(text, job):  # an in-stream procedure's steps are not the job's own
+        in_proc = in_proc or st[2] == "PROC"
+        if not in_proc:
+            statements.append(st)
+        in_proc = in_proc and st[2] != "PEND"
+    values: dict[str, str] = {}
+    for _line, name, op, field in statements:  # the SET values in force at the step
+        if op == "SET":
+            values.update({k: _parm(v, sublist=False) or "" for k, v in _split(field) if k})
+        elif op == "EXEC" and name == step:
+            break
+    steps = _step_dds([st for st in statements if st[2] != "SET"])
+    dds = next((s["dd"] for s in steps if s["name"] == step), [])
+    keyed = next((k for n, k in dds if n == dd), {})
+    if "DSNTYPE" not in keyed or "DUMMY" in keyed:
+        return None
+
+    def first(key: str) -> str:
+        value = _substitute(keyed.get(key, ""), values) or ""
+        return value.strip().strip("()").split(",")[0].strip().upper()
+
+    if (first("DISP") or "NEW") != "NEW":  # ASSUMED (I4): an existing data set keeps the format it has
+        return None
+    return first("DSNTYPE") or None
+
+
+def job_dsntype(corpus: Path, job: str, step: str, dd: str) -> str | None:
+    """The format (`LARGE` / `BASIC`) the case's job allocates `step`'s DD `dd` with (#10046), read from every `*.jcl`
+    member of the corpus that holds that job; None where none of them settles it."""
+    found: set[str | None] = set()
+    where = f"job {job} step {step} DD {dd}"
+    for path in sorted(p for p in corpus.rglob("*") if p.suffix.lower() == ".jcl" and p.is_file()):
+        text = path.read_text(encoding="latin-1")
+        try:
+            if _job_statements(text, job):
+                found.add(_dd_dsntype(text, job.upper(), step.upper(), dd))
+        except JclProcRefused as e:
+            raise Unsupported(f"{where} ({path.name}): {e}") from e
+    if len(found) > 1:
+        raise Unsupported(f"{where}: the corpus's members of that job disagree on DSNTYPE")
+    value = next(iter(found), None)
+    if value not in (None, "BASIC", "LARGE"):
+        raise Unsupported(f"{where}: DSNTYPE={value} (only BASIC and LARGE are modelled)")
+    return value
+
+
 def dbd_definitions(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, Any]]:
     """The case's DBDs by name (the PSB, which depends on how the program is entered, not read)."""
     dbds: dict[str, dict[str, Any]] = {}
+    out_dds: dict[str, str] = {}  # each GSAM DBD's output ddname
     for rel in case["ims"]["dbd"]:
-        d = dbd((corpus / rel).read_text(encoding="latin-1"), rel)
+        text = (corpus / rel).read_text(encoding="latin-1")
+        d = dbd(text, rel)
         dbds[d["name"]] = d
-    # #10046: neither the DBD nor the PSB states a GSAM data set's format, so the case does
+        if d.get("gsam") and (dd := gsam_out_dd(text)):
+            out_dds[d["name"]] = dd
+    # #10046: neither the DBD nor the PSB states a GSAM data set's format, so the case or its job does
     for name, spec in case["ims"].get("gsam", {}).items():
         if "dsntype" not in spec:
             continue
@@ -198,6 +266,14 @@ def dbd_definitions(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, A
             raise Unsupported(f"ims.gsam.{name}: dsntype {spec['dsntype']} (only BASIC and LARGE are modelled)")
         if spec["dsntype"] == "LARGE":
             dbds[name]["large"] = True
+    if case.get("job") and case.get("step"):
+        for name, dd in out_dds.items():
+            coded = job_dsntype(corpus, case["job"], case["step"], dd)
+            stated = case["ims"].get("gsam", {}).get(name, {}).get("dsntype")
+            if coded and stated and coded != stated:
+                raise Unsupported(f"ims.gsam.{name}: dsntype {stated}, but the job's DD {dd} codes DSNTYPE={coded}")
+            if coded == "LARGE":
+                dbds[name]["large"] = True
     return dbds
 
 

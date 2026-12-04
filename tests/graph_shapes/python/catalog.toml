@@ -66,10 +66,8 @@ id = "IMP-PY-006"
 kind = "import"
 title = "from pkg import submodule"
 shape = "import:from"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.py -> pkg/mod.py"]
-observed = ["app.py -> pkg/__init__.py"]
 [case.files]
 "app.py" = "from pkg import mod\n"
 "pkg/__init__.py" = ""
@@ -154,10 +152,8 @@ id = "IMP-PY-013"
 kind = "import"
 title = "from pkg import (a, b) over several lines"
 shape = "import:from+list+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.py -> pkg/alpha.py", "app.py -> pkg/beta.py"]
-observed = ["app.py -> pkg/__init__.py"]
 [case.files]
 "app.py" = "from pkg import (\n    alpha,\n    beta,\n)\n"
 "pkg/__init__.py" = ""
@@ -169,10 +165,8 @@ id = "IMP-PY-014"
 kind = "import"
 title = "from pkg import a, backslash continuation"
 shape = "import:from+backslash+list"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.py -> pkg/alpha.py", "app.py -> pkg/beta.py"]
-observed = ["app.py -> pkg/__init__.py"]
 [case.files]
 "app.py" = "from pkg import alpha, \\\n    beta\n"
 "pkg/__init__.py" = ""
@@ -315,6 +309,66 @@ expect = []
 "helpers.py" = "def run():\n    return 1\n"
 
 # ------------------------------------------------------------------------------------------------ calls
+
+[[case]]
+id = "IMP-PY-032"
+kind = "import"
+title = "from pkg import submodule as alias"
+shape = "import:from+alias"
+status = "supported"
+expect = ["app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "from pkg import mod as m\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-033"
+kind = "import"
+title = "from pkg import subpackage"
+shape = "import:from"
+status = "supported"
+expect = ["app.py -> pkg/sub/__init__.py"]
+[case.files]
+"app.py" = "from pkg import sub\n"
+"pkg/__init__.py" = ""
+"pkg/sub/__init__.py" = ""
+
+[[case]]
+id = "IMP-PY-034"
+kind = "import"
+title = "from pkg import a submodule and a name defined in __init__"
+shape = "import:from+list"
+status = "supported"
+expect = ["app.py -> pkg/__init__.py", "app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "from pkg import mod, VERSION\n"
+"pkg/__init__.py" = "VERSION = '1'\n"
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-035"
+kind = "import"
+title = "import pkg beside from pkg import submodule"
+shape = "import:from"
+status = "supported"
+expect = ["app.py -> pkg/__init__.py", "app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "import pkg\nfrom pkg import mod\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def run():\n    return 1\n"
+
+[[case]]
+id = "IMP-PY-036"
+kind = "import"
+title = "from pkg import a class, with a same-named file outside the package"
+decoy = "name"
+status = "supported"
+expect = ["app.py -> pkg/__init__.py"]
+[case.files]
+"app.py" = "from pkg import Client\n"
+"pkg/__init__.py" = "class Client:\n    pass\n"
+"other/Client.py" = "X = 1\n"
 
 [[case]]
 id = "CALL-PY-001"

@@ -17,13 +17,14 @@
  *   dbd.cfg    DBD <name> / SEGM <dbd> <name> <parent name or 0> <bytes> /
  *              FIELD <dbd> <segment> <field> <start> <bytes> <type C|X|P> <S sequence field | - search field>
  *   psb.cfg    PCB <dbd> <procopt> <keylen>, one line per DB PCB in PSB order; GSAM <dbd> <procopt> <record length>
- *              for a GSAM PCB (#5233), in the same order (the program's USING lists them as the PSB does)
+ *              [LARGE: a large format data set, #10046] for a GSAM PCB (#5233), in the same order (the program's USING
+ *              lists them as the PSB does)
  *   seed.<dbd> the database in hierarchic sequence: per segment, its 8-byte name and its BYTES of data
  * Output ($GGDLI_OUT/<dbd>.out): each database at the end, in the seed's format; each GSAM database (#5233) the records
  * inserted through its PCB, one record length each, in order.
- * A GSAM PCB (register I5, #5233) is a load-mode output file: ISRT with no SSA appends one fixed-length record (the
+ * A GSAM PCB (register I5, #5233) is a load-mode output file: ISRT with an I/O area alone appends one fixed-length record (the
  * DBD's RECORD length, taken from the I/O area), status blank. Any other function answers AM (IBM: the call is not
- * compatible with the PCB's processing option, here load); an ISRT with an SSA stops the run by name.
+ * compatible with the PCB's processing option, here load); an ISRT with a record search argument (RSA) stops the run by name.
  *
  * Modelled (IMS Messages and Codes, "DL/I status codes"): GU GHU GN GHN GNP GHNP ISRT REPL DLET through a DB PCB, with
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
@@ -36,19 +37,23 @@
  * A case's fault run may plan a DL/I status on a call (GGDLI_FAULTS, see planned_dli, #5857).
  */
 extern int cob_get_num_params(void); /* libcob: the argument count of the current CALL */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define MAXSEG 64
-#define MAXFLD 256
-#define MAXPCB 32
-#define MAXDB 16
+#define MAXSEG 255 /* IBM: a database holds at most 255 segment types */
+#define MAXFLD 255 /* IBM: a segment type holds at most 255 fields */
+#define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
+#define MAXPCB 2500 /* IBM: at most 2500 database PCBs in a PSB (PSBGEN) */
+#define MAXAREAS 16 /* the harness's, not IBM's: the PCB areas GGDLINIT / GGDLIBMP take from a CALL */
+#define MAXDB 32767 /* IBM: at most 32767 databases defined in a system (the DMB number is a halfword; APAR PK40245) */
 #define MAXSSA 15
 
 typedef struct {
     char name[9];
     int db, parent, bytes, level, key; /* key: the sequence field (index into flds), or -1 */
+    int fields; /* how many FIELDs the DBD states on it */
 } Segm;
 typedef struct {
     char name[9];
@@ -79,6 +84,7 @@ typedef struct {
     Node *loadlast;   /* the segment the last successful load ISRT inserted */
     int gsam;         /* #5233: a GSAM PCB (load mode): db is -1, `out` collects the records ISRT appended */
     int reclen;
+    int large;        /* #10046: a GSAM PCB on a large format data set */
     char dbname[9];
     unsigned char *out;
     size_t outlen;
@@ -89,9 +95,10 @@ typedef struct {
     Node root; /* a virtual node: its children are the root segments */
 } Db;
 
-static Segm segs[MAXSEG];
-static Fld flds[MAXFLD];
-static Db dbs[MAXDB];
+static Segm *segs; /* the segment types, fields and databases of the run: grown as dbd.cfg states them (#10081) */
+static Fld *flds;
+static Db *dbs;
+static int capseg, capfld, capdb;
 static Pcb pcbs[MAXPCB];
 static int nseg, nfld, ndb, npcb, loaded, refused;
 static int bmp; /* 1 in a BMP entered by GGDLIBMP: PCB numbers of an EXEC DLI count the I/O PCB (#5857) */
@@ -100,6 +107,17 @@ static void refuse(const char *what) {
     fprintf(stderr, "CBLTDLI: %s is not modelled\n", what);
     refused = 1; /* a refused run writes no database (the atexit dump of an EXEC DLI task) */
     exit(98);
+}
+
+/* Room for one more entry after the `used` of a table, the new ones zeroed. No pointer into a table outlives load(). */
+static void *grow(void *table, int used, int *cap, size_t size) {
+    if (used < *cap) return table;
+    int more = *cap ? *cap * 2 : 64;
+    char *t = realloc(table, more * size);
+    if (!t) refuse("a database configuration there is no storage for");
+    memset(t + *cap * size, 0, (more - *cap) * size);
+    *cap = more;
+    return t;
 }
 
 static void name8(char *out, const unsigned char *in) {
@@ -150,7 +168,8 @@ static void load_db(int d) {
     snprintf(file, sizeof file, "seed.%s", dbs[d].name);
     FILE *f = open_in(file);
     if (!f) return; /* no seed: an empty database */
-    Node *last[MAXSEG] = {0};
+    Node **last = calloc(nseg + 1, sizeof *last); /* per segment type, the last one read */
+    if (!last) refuse("a database configuration there is no storage for");
     unsigned char nm[8];
     while (fread(nm, 1, 8, f) == 8) {
         char name[9];
@@ -180,6 +199,7 @@ static void load_db(int d) {
         for (int c = 0; c < nseg; c++)
             if (segs[c].db == d && segs[c].level > segs[s].level) last[c] = NULL;
     }
+    free(last);
     fclose(f);
 }
 
@@ -189,24 +209,36 @@ static void load(void) {
     FILE *f = open_in("dbd.cfg");
     if (!f) refuse("a run with no dbd.cfg");
     char line[512], a[64], b[64], c[64], e[64], g[8], h[8];
-    int x, y;
+    int x, y, dbsegs = 0, dbflds = 0; /* the segment types and fields of the DBD being read */
     while (fgets(line, sizeof line, f)) {
         if (sscanf(line, "DBD %63s", a) == 1) {
+            dbsegs = 0;
+            dbflds = 0;
+            if (ndb == MAXDB) refuse("more than 32767 databases");
+            dbs = grow(dbs, ndb, &capdb, sizeof *dbs);
             snprintf(dbs[ndb].name, 9, "%.8s", a);
             dbs[ndb].root.seg = -1;
             ndb++;
         } else if (sscanf(line, "SEGM %63s %63s %63s %d", a, b, c, &x) == 4) {
+            if (dbsegs++ == MAXSEG) refuse("more than 255 segment types in a database");
+            segs = grow(segs, nseg, &capseg, sizeof *segs);
             Segm *s = &segs[nseg];
             s->db = ndb - 1;
             snprintf(s->name, 9, "%.8s", b);
             s->bytes = x;
             s->key = -1;
+            s->fields = 0;
             s->parent = strcmp(c, "0") ? find_seg(ndb - 1, c) : -1;
             s->level = s->parent < 0 ? 1 : segs[s->parent].level + 1;
             nseg++;
         } else if (sscanf(line, "FIELD %63s %63s %63s %d %d %7s %7s", a, b, e, &x, &y, g, h) == 7) {
+            int of = find_seg(ndb - 1, b);
+            if (of < 0) refuse("a FIELD on a segment the DBD does not define");
+            if (segs[of].fields++ == MAXFLD) refuse("more than 255 fields in a segment type");
+            if (dbflds++ == MAXDBFLD) refuse("more than 1000 fields in a database");
+            flds = grow(flds, nfld, &capfld, sizeof *flds);
             Fld *fl = &flds[nfld];
-            fl->seg = find_seg(ndb - 1, b);
+            fl->seg = of;
             snprintf(fl->name, 9, "%.8s", e);
             fl->start = x;
             fl->bytes = y;
@@ -234,14 +266,15 @@ typedef unsigned char *P;
 static void read_psb(void) {
     FILE *f = open_in("psb.cfg");
     if (!f) refuse("a run with no psb.cfg");
-    char line[256], a[64], b[64], kind[8];
+    char line[256], a[64], b[64], kind[8], fmt[64], more[2];
     int k;
     npcb = 0;
     while (fgets(line, sizeof line, f)) {
-        if (sscanf(line, "%7s %63s %63s %d", kind, a, b, &k) != 4) continue;
+        int n = sscanf(line, "%7s %63s %63s %d %63s %1s", kind, a, b, &k, fmt, more);
+        if (n < 4) continue;
         int gsam = !strcmp(kind, "GSAM");
         if (!gsam && strcmp(kind, "PCB")) continue;
-        if (npcb == 16) refuse("a PSB of more than 16 DB PCBs");
+        if (npcb == MAXPCB) refuse("more than 2500 database PCBs in a PSB");
         Pcb *p = &pcbs[npcb];
         memset(p, 0, sizeof *p);
         p->db = -1;
@@ -254,6 +287,8 @@ static void read_psb(void) {
             }
             for (int i = 0; i < npcb; i++)
                 if (!strcmp(pcbs[i].dbname, a)) refuse("two GSAM PCBs on one database");
+            if (n > 4 && !(n == 5 && !strcmp(fmt, "LARGE"))) refuse("a GSAM data set format other than LARGE");
+            p->large = n == 5;
             p->gsam = 1;
             p->reclen = k;
             snprintf(p->dbname, 9, "%.8s", a);
@@ -272,7 +307,7 @@ static void read_psb(void) {
 }
 
 /* The mask of a PCB with no position: DBD name, level 00, status blank, PROCOPT, sensitive segments, empty key feedback
- * (a GSAM PCB's key feedback length is 12, register I4) */
+ * (a GSAM PCB's key feedback length is 12, large format 16, register I4) */
 static void init_mask(Pcb *p) {
     memset(p->mask, ' ', 36);
     const char *nm = p->gsam ? p->dbname : dbs[p->db].name;
@@ -282,7 +317,7 @@ static void init_mask(Pcb *p) {
     else memcpy(p->mask + 8, "00", 2);
     memcpy(p->mask + 12, p->procopt, strlen(p->procopt));
     put_fullword(p->mask + 16, 0);
-    put_fullword(p->mask + 28, p->gsam ? 12 : 0); /* GSAM: 12, not a large format data set (16 is not modelled) */
+    put_fullword(p->mask + 28, p->gsam ? (p->large ? 16 : 12) : 0); /* GSAM: 12, a large format data set 16 */
     put_fullword(p->mask + 32, p->sensegs);
     memset(p->mask + 36, 0, p->keylen);
     p->pos = POS_START;
@@ -290,9 +325,10 @@ static void init_mask(Pcb *p) {
 }
 
 int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
     load();
     read_psb();
+    if (npcb > MAXAREAS) refuse("an entry of more than 16 PCB areas");
     if (cob_get_num_params() != npcb) refuse("an entry whose USING does not list one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
         pcbs[i].mask = areas[i];
@@ -304,9 +340,10 @@ int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, 
 /* A BMP's driver (#5857, the twin of DetDli.enterBmp): areas[0] is the I/O PCB, the rest the DB PCBs in PSB order. */
 static int scheduled;
 int GGDLIBMP(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+    P areas[MAXAREAS] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
     load();
     read_psb();
+    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 16 PCB areas"); /* the I/O PCB is one */
     if (cob_get_num_params() != npcb + 1) refuse("a BMP whose USING does not list the I/O PCB and one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
         pcbs[i].mask = areas[i + 1];
@@ -1133,14 +1170,17 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
 }
 
 /* One DL/I call: args[0] function, args[1] the PCB mask, args[2] the I/O area, args[3..n-1] the SSAs */
-/* #5233: a GSAM PCB in load mode. ISRT with no SSA appends reclen bytes of the I/O area as one record; every other
- * function is not compatible with the load processing option (AM); an SSA on a GSAM call stops the run by name. */
+/* #5233: a GSAM PCB in load mode. ISRT with an I/O area alone appends reclen bytes of it as one record; every other
+ * function is not compatible with the load processing option (AM). A GSAM call takes no SSA: what may follow the I/O
+ * area is one record search argument (RSA), which IMS would fill with a disk address, so it stops the run by name (#10046). */
 static void gsam_call(Pcb *p, const char *fn, P *args, int n) {
     if (strcmp(fn, "ISRT")) {
         status(p, "AM");
         return;
     }
-    if (n != 3) refuse("a GSAM ISRT with an SSA, or with no I/O area");
+    if (n < 3) refuse("a GSAM ISRT with no I/O area");
+    if (n == 4) refuse("a GSAM ISRT with a record search argument (RSA)");
+    if (n > 4) refuse("a GSAM ISRT with more arguments than an I/O area and an RSA");
     p->out = realloc(p->out, p->outlen + p->reclen);
     if (!p->out) refuse("memory for a GSAM record");
     memcpy(p->out + p->outlen, args[2], p->reclen);
@@ -1314,12 +1354,30 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
         name8(nm, specs[0]);
         if (p->hold && strcmp(segs[p->hold->seg].name, nm))
             refuse("an EXEC DLI REPL / DLET whose SEGMENT is not the held segment's type");
+        /* IBM (APIs, REPL command): SEGLENGTH must be at least the segment's length; absent, the harness passes more */
+        if (!strcmp(fn, "REPL") && p->hold && segs[p->hold->seg].bytes > by_value(seglen))
+            refuse("an EXEC DLI REPL whose SEGLENGTH is shorter than the segment");
         k = 0;
     }
-    if (!strcmp(fn, "ISRT") && by_value(seglen) != -1 && k > 0) {
+    /* IBM (APIs, ISRT command): as for REPL; -1 is a stated length like any other */
+    if (!strcmp(fn, "ISRT") && k > 0) {
         Ssa parsed[3];
         if (!parse_ssas(p->db, ssa, k, parsed) && segs[parsed[k - 1].seg].bytes > by_value(seglen))
             refuse("an ISRT whose SEGLENGTH is shorter than the segment");
+    }
+    /* IBM (APIs, GU / GN / GNP commands): SEGLENGTH must hold the longest segment the call can process: the last
+     * SEGMENT's, else the longest of the PCB's database */
+    if (fn[0] == 'G') {
+        Ssa parsed[3];
+        int longest = 0;
+        if (k > 0) {
+            longest = parse_ssas(p->db, ssa, k, parsed) ? INT_MIN : segs[parsed[k - 1].seg].bytes;
+        } else {
+            for (int s = 0; s < nseg; s++)
+                if (segs[s].db == p->db && segs[s].bytes > longest) longest = segs[s].bytes;
+        }
+        if (longest > by_value(seglen))
+            refuse("an EXEC DLI get whose SEGLENGTH is shorter than the longest segment it can process");
     }
     P args[6] = {(P)fn, p->mask, io, k > 0 ? ssa[0] : NULL, k > 1 ? ssa[1] : NULL, k > 2 ? ssa[2] : NULL};
     do_call(args, 3 + k);

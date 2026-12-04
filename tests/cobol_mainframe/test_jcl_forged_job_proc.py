@@ -21,6 +21,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -31,8 +32,10 @@ import test_jcl_forged_job_carddemo as slice1  # noqa: E402
 import test_jcl_forged_job_fixture as level  # noqa: E402
 from scan_server import scan_to_db  # noqa: E402
 
+from gitgalaxy.core import jcl_gdg  # noqa: E402
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir  # noqa: E402
 from gitgalaxy.tools.cobol_to_java import cobol_to_java_batch_forge as forge_mod  # noqa: E402
+from gitgalaxy.tools.cobol_to_java.cobol_to_java_worklist import classify  # noqa: E402
 
 DOC = json.loads((HERE.parent / "equivalence/jcl/proc/scenarios.json").read_text(encoding="utf-8"))
 # (job, calling step) -> the procedure the forged job refuses to run
@@ -117,13 +120,14 @@ def dds(scanned) -> list[dict]:
     return scanned.job_dds()
 
 
-def _plan(fact: dict, dds: list[dict] | None = None):
+def _plan(fact: dict, dds: list[dict] | None = None, sysin: list[dict] | None = None):
     """The forge's planned steps of one job, every program given an empty skeleton so it is an application job."""
     inner = [s for c in fact["steps"] for s in [c, *(c.get("expands_to") or [])]]
     progs = sorted({s["program"].upper() for s in inner if s.get("program")})
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}
     mine = [d for d in dds or [] if d["file"] == fact["file"]]
     sections = {"job_steps": {"facts": [fact]}, "job_dds": {"facts": mine}}
+    sections["job_sysin"] = {"facts": [d for d in sysin or [] if d["file"] == fact["file"]]}
     forge = forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
     (job,) = forge.jobs
     return forge, job
@@ -286,6 +290,12 @@ PLAIN = {
     "D4": (["PGM=IEBGENER", "//SYSUT1   DD DSN=&HLQ..A,DISP=SHR", "//SYSUT2   DD DSN=A.COPY,DISP=OLD",
             "//SYSIN    DD DUMMY"], "&HLQ unsubstituted in DD SYSUT1"),
     "D5": (["PGM=APP", "//T        DD DSN=&WORK,DISP=(NEW,PASS)"], "&WORK unsubstituted in DD T"),
+    "G1": (["PGM=&X"], "&X unsubstituted in its PGM"),  # no value anywhere
+    "G2": (["PGM=&X."], "&X unsubstituted in its PGM"),
+    "G3": (["PGM=&PRE.PGM"], "&PRE unsubstituted in its PGM"),
+    "G4": (["PGM=APP&SFX"], "&SFX unsubstituted in its PGM"),
+    "G5": (["PGM=&QUAL"], "&QUAL unsubstituted in its PGM"),  # SET is not applied to PGM
+    "G6": (["PGM=&X,PARM=&RUN", "//IN       DD DSN=&HLQ..IN,DISP=SHR"], "&X unsubstituted in its PGM"),
     "R1": (["PGM=APP,PARM='A&&B'", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
     "R2": (["PGM=APP,PARM=PLAIN", "//IN       DD DSN=&QUAL..IN,DISP=SHR"], None),  # resolved by the SET
     "R3": (["PGM=IDCAMS", "//SYSIN    DD DSN=&LIB(DECK),DISP=SHR"], None),  # the caller supplied the member
@@ -316,6 +326,8 @@ def test_a_plain_step_holding_a_symbol_is_refused_by_name(tmp_path):
             assert st.symbol_refused == f"leaves the symbol {why}", name
             assert st.symbol_refused in forge._step_todo(st) and "not run" in forge._step_todo(st), name
             assert forge._run_tasklet(job, st, "DDS").startswith("steps.utility("), name
+            category = "job-symbol" if why.endswith("its PGM") else "batch-utility"
+            assert classify(forge._step_todo(st)).id == category, name
 
 
 CALL = {"step": "R1", "proc": "PP"}
@@ -352,3 +364,178 @@ def test_an_if_inside_the_procedure_tests_this_calls_steps(tmp_path):
     given = {k: {"R1.Q1": {"rc": rc}, "R1.Q2": {"rc": 0}} for k, rc in (("zero", 0), ("eight", 8))}
     rows = slice1._drive(classes, [level._line(k, forged, v) for k, v in given.items()])
     assert {row[0]: row[-1] for row in rows} == {"zero": "R1.Q2=run", "eight": "R1.Q2=bypass"}
+
+
+# #10065: `&&` in PARM. step -> (its JCL after EXEC, the text the program is passed)
+AMPERSANDS = {
+    "A1": (["PGM=APP,PARM='A&&B'"], "A&B"),
+    "A2": (["PGM=APP,PARM=&&B"], "&B"),
+    "A3": (["PGM=APP,PARM=(X,'&&Y',Z&&)"], "X,&Y,Z&"),
+    "A4": (["PGM=APP,PARM='&&&&C&&'"], "&&C&"),
+    "A5": (["PGM=APP", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
+    # in-stream PARMS: IBM does no two-to-one compression there
+    "A6": (["PGM=IKJEFT01", "//SYSTSIN  DD *", " DSN SYSTEM(D)", " RUN PROGRAM(APP) PARMS('A&&B')", " END", "/*"],
+           "A&&B"),
+}  # fmt: skip
+
+
+def test_a_doubled_ampersand_in_parm_reaches_the_program_as_one(tmp_path):
+    repo = tmp_path / "repo"
+    lines = ["//J        JOB 1"]
+    for step, (body, _) in AMPERSANDS.items():
+        lines += [f"//{step}       EXEC {body[0]}", *body[1:]]
+    lines += ["//X1       EXEC PGM=APP,PARM='&&&NAME'"]  # a literal & and then the symbol NAME
+    lines += ["//R1       EXEC CAT", "//R2       EXEC CAT,PARM='C&&D'", "//R3       EXEC CAT,PARM.Q='E&&F'"]
+    lines += ["//R4       EXEC CAT,PARM='&&&NAME'"]
+    _write(repo / "jcl/J.jcl", lines)
+    _write(repo / "proc/CAT.prc", ["//CAT      PROC", "//Q        EXEC PGM=APP,PARM='P&&Q'"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
+    forge, job = _plan(fact, ir.job_dds(), ir.job_sysin())
+    steps = {s.jcl: s for s in job.steps}
+    passed = {name: want for name, (_, want) in AMPERSANDS.items()}
+    passed |= {"R1.Q": "P&Q", "R2.Q": "C&D", "R3.Q": "E&F"}
+    for name, want in passed.items():
+        st = steps[name]
+        assert (st.parm, st.symbol_refused, st.call_refused) == (want, None, None), name
+    assert "leaves the symbol &NAME unsubstituted" in steps["X1"].symbol_refused
+    assert "leaves the symbol &NAME unsubstituted" in steps["R4.Q"].call_refused
+    (cfg,) = (t for src in forge.sources().values() for k, t in src.items() if k.endswith("JobConfig"))
+    for want in ('"A&B"', '"C&D"'):
+        assert want in cfg
+    assert '"C&&D"' not in cfg
+
+
+# #10065: a name a procedure's own default gives is not the one a caller binds, so a row says what is written
+_CAT = [
+    "//CAT      PROC HLQ=DFLT",
+    "//C        EXEC PGM=PGMC",
+    "//IN       DD DSN=&HLQ..IN,DISP=SHR",
+    "//LIB      DD DSN=&HLQ..CTL(DECK),DISP=SHR",
+    "//GEN      DD DSN=&HLQ..GDG(+1),DISP=SHR",
+]
+
+
+@pytest.fixture(scope="module")
+def defaulted(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("procdefault")
+    repo = tmp / "repo"
+    _write(repo / "proc/CAT.prc", _CAT)
+    _write(
+        repo / "jcl/J.jcl",
+        ["//J        JOB 1", "//S1       EXEC CAT,HLQ=CALLER",
+         "//W        EXEC PGM=PGMW", "//OUT      DD DSN=DFLT.IN,DISP=(NEW,CATLG)",
+         "//LIT      DD DSN=LIT.OUT,DISP=(NEW,CATLG)",
+         "//Y        EXEC PGM=PGMR", "//IN       DD DSN=LIT.OUT,DISP=SHR"],
+    )  # fmt: skip
+    for job, symbols in (("ALONE", ""), ("OVER", ",HLQ=OVER")):
+        _write(
+            repo / f"jcl/{job}.jcl",
+            [f"//{job:<8} JOB 1", "//IP       PROC HLQ=INDFLT", "//I        EXEC PGM=PGMI",
+             f"//{job:<8} DD DSN=&HLQ..IN,DISP=SHR", "//         PEND", f"//S        EXEC IP{symbols}"],
+        )  # fmt: skip
+    return load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+
+
+def test_a_defaulted_row_names_the_dataset_as_written(defaulted):
+    rows = {(d["file"], d["dd"]): d for d in defaulted.job_dds()}
+    got = {
+        d["dd"]: (d["dsn"], d["generation"], d.get("proc_default"))
+        for d in defaulted.job_dds()
+        if d["source"] == "proc/CAT.prc"
+    }
+    assert got == {
+        "IN": ("&HLQ..IN", None, "DFLT.IN"),
+        "LIB": ("&HLQ..CTL(DECK)", None, "DFLT.CTL(DECK)"),
+        "GEN": ("&HLQ..GDG", "+1", "DFLT.GDG"),
+    }
+    alone, over = rows[("jcl/ALONE.jcl", "ALONE")], rows[("jcl/OVER.jcl", "OVER")]
+    # an in-stream procedure's only callers are in this file, so what they pass, or leave to the default, is bound
+    assert (alone["dsn"], alone.get("proc_default")) == ("INDFLT.IN", None)
+    assert (over["dsn"], over.get("proc_default")) == ("OVER.IN", None)
+
+
+def test_no_dataset_flow_is_joined_on_a_default(defaulted):
+    edges = {(e["dataset"], e["producer"]["step"], e["consumer"]["step"]) for e in defaulted.job_dataset_flow()}
+    assert edges == {("LIT.OUT", "W", "Y")}
+
+
+@pytest.mark.parametrize("dsn, lent", [("A.B", True), ("&&TEMP", True), ("&HLQ..IN", False), (None, False)])
+def test_a_record_length_is_lent_only_between_dds_that_name_one_dataset(facts, dds, dsn, lent):
+    forge, _ = _plan(facts["SYMJOB"], dds)
+    own = {"dd": "SORTIN", "dsn": dsn, "generation": None}
+    forge.file_dds = {("u",): [own, {"dd": "OUT", "dsn": dsn, "generation": None, "lrecl": 80, "recfm": "FB"}]}
+    got = forge._sort_reclen(("u",), SimpleNamespace(dds=[own]), ["SORTIN"], rebuilt=True)
+    assert (got == (80, "the same dataset elsewhere in the job")) is lent, got
+
+
+# #10065: a `&symbol` this path never substitutes, in DISP or COND. Each step would otherwise run: with no disposition
+# (read as "none coded"), a status word the runtime does not know, or a COND test on a step name no step has.
+_UNAPPLIED = {
+    "STAT": ["//STAT     EXEC PGM=IEFBR14", "//D        DD DSN=A.STAT,DISP=&S"],
+    "NORM": ["//NORM     EXEC PGM=IEFBR14", "//D        DD DSN=A.NORM,DISP=(NEW,&N)"],
+    # a procedure's own default: not substituted into DISP either
+    "CALL": ["//CALL     EXEC GITP"],
+}
+_BY_COND = ["(4,LT,&W)", "(4,LT,CALL.&W)", "((0,NE,PLAIN),(4,LT,&W))", "&C", "(&N,LT)", "(4,&OP)"]
+
+
+@pytest.fixture(scope="module")
+def unapplied(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("unapplied")
+    repo = tmp / "repo"
+    _write(
+        repo / "jcl/DISPS.jcl",
+        ["//DISPS    JOB 1", "//GITP     PROC DSP=CATLG", "//A        EXEC PGM=IEFBR14",
+         "//D        DD DSN=A.CALL,DISP=(NEW,&DSP)", "//         PEND",
+         *(line for lines in _UNAPPLIED.values() for line in lines),
+         "//PLAIN    EXEC PGM=IEFBR14", "//D        DD DSN=A.OK,DISP=(NEW,CATLG)"],
+    )  # fmt: skip
+    cards = {f"C{n}": ("1", f"PGM=IEFBR14,COND={cond}") for n, cond in enumerate(_BY_COND)}
+    cards |= {"JOBC": ("1,COND=(4,LT,&W)", "PGM=IEFBR14"), "JOBW": ("1,COND=&C", "PGM=IEFBR14")}
+    cards["OK"] = ("1,COND=(4,LT)", "PGM=IEFBR14,COND=(0,NE)")
+    for job, (job_card, step) in cards.items():
+        _write(repo / f"jcl/{job}.jcl", [f"//{job:<8} JOB {job_card}", f"//S        EXEC {step}"])
+    _write(
+        repo / "jcl/IFS.jcl",
+        ["//IFS      JOB 1", "//         IF (RC = &R) THEN", "//S        EXEC PGM=IEFBR14", "//         ENDIF"],
+    )
+    ir = load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    dds = ir.job_dds()
+    return {fact["job"]: _plan(fact, dds) for fact in ir.job_steps()}, dds
+
+
+def test_a_symbol_in_disp_is_refused_by_name(unapplied):
+    forged, dds = unapplied
+    forge, job = forged["DISPS"]
+    steps = {s.jcl: s for s in job.steps}
+    for name, field, symbol in (("STAT", "symbol_refused", "&S"), ("NORM", "symbol_refused", "&N"),
+                                ("CALL.A", "call_refused", "&DSP")):  # fmt: skip
+        assert f"leaves the symbol {symbol} unsubstituted" in getattr(steps[name], field), name
+        assert "-- not run" in forge._step_todo(steps[name])
+        assert forge._run_tasklet(job, steps[name], "D").startswith("steps.utility(")
+    assert (steps["PLAIN"].symbol_refused, steps["PLAIN"].call_refused) == (None, None)
+    assert forge._run_tasklet(job, steps["PLAIN"], "D").startswith('steps.program("PLAIN", "PLAIN",')
+    # the fact keeps the symbol; "none coded" would be a different disposition
+    assert {d["disp_normal"] for d in dds if d["dsn"] in ("A.NORM", "A.CALL")} == {"&N", "&DSP"}
+
+
+@pytest.mark.parametrize("job", [*(f"C{n}" for n in range(len(_BY_COND))), "JOBC", "JOBW", "IFS"])
+def test_a_symbol_in_a_condition_refuses_the_job_flow(unapplied, job):
+    forge, planned = unapplied[0][job]
+    (step,) = planned.steps
+    assert step.job_refused and "&" in step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.utility("S", "S", null, null, null,')
+
+
+def test_conditions_with_no_symbol_still_run(unapplied):
+    forge, planned = unapplied[0]["OK"]
+    (step,) = planned.steps
+    assert not step.job_refused
+    assert forge._run_tasklet(planned, step, "D").startswith('steps.program("S", "S", "(4,LT)", "(0,NE)",')
+
+
+@pytest.mark.parametrize("abended", [False, True])
+def test_the_gdg_model_refuses_a_symbolic_disposition(abended):
+    with pytest.raises(jcl_gdg.JclGdgRefused, match="&N is an unsubstituted symbol"):
+        jcl_gdg._step_end({"dd_name": "D", "disp": "NEW", "disp_normal": "&N"}, abended)

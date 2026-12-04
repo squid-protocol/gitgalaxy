@@ -4713,7 +4713,9 @@ class GalaxyIR:
         """Every job step's DD statements (#3622): per JOB card (#10008, `job_index`), one row per
         DD of each step -- a PROC call's DDs are its procedure's, per procedure step -- with
         `file`, `job`, `step` (the job step), `proc_step` (the procedure step, else None),
-        `ordinal`, `dd`, `dsn` (resolved where the engine resolved it, GDG generation apart),
+        `ordinal`, `dd`, `dsn` (resolved where the engine resolved it, GDG generation apart; a name
+        resolved only through the PROC's own defaults is not one a caller binds, so `dsn` is then the
+        DD's text as written, `&name` and all, and `proc_default` the name the defaults would give, #10065),
         `disp`, `generation`, `line`, `source` (the file the DD is written in) and, only when the DD
         states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
@@ -4733,20 +4735,25 @@ class GalaxyIR:
         def row(f: EngineFile, job: str, step: str, proc_step: str | None, ordinal: int, r: EngineJobFlow) -> dict:
             # #4891: only a DD row names a dataset (`DUMMY,DSN=X` creates nothing); the others say what they are
             dsn = resolved.get((f.file_path, r.line), r.dsn) if r.kind == "DD" else None
+            # #10065: a PROC's own default is not what a caller binds (EngineDataset.dataset_name)
+            default = None
+            if proc_step and dsn and (f.file_path, r.line) in defaulted:
+                default, dsn = dsn, r.dsn
             unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
             if r.kind == "SYSOUT":
                 unnamed.update({"sysout": r.sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
             gen = r.generation
-            if dsn:
-                m = re.match(r"^(.*)\(([+-]?[0-9]{1,3})\)$", dsn)  # a resolved GDG keeps its generation
-                if m:
-                    dsn, gen = m.group(1), gen or m.group(2)
+            gdg = r"^(.*)\(([+-]?[0-9]{1,3})\)$"  # a resolved GDG keeps its generation
+            if dsn and (m := re.match(gdg, dsn)):
+                dsn, gen = m.group(1), gen or m.group(2)
+            if default and (m := re.match(gdg, default)):
+                default, gen = m.group(1), gen or m.group(2)
             return {**unnamed, "file": job_file, "job": job, **job_key, "step": step, "proc_step": proc_step, "ordinal": ordinal,
                     "dd": r.dd_name, "dsn": dsn, "disp": r.disp, "disp_normal": r.disp_normal, "generation": gen,
                     "line": r.line,
                     "source": f.file_path,
-                    # #4891: presence-keyed -- `dsn` holds a procedure's own default, whatever its caller passes
-                    **({"proc_default": r.dsn} if proc_step and (f.file_path, r.line) in defaulted else {}),
+                    # #4891: presence-keyed -- the name a procedure's own default would give, whatever its caller passes
+                    **({"proc_default": default} if default else {}),
                     # #4268: presence-keyed -- a DD that states no record length / format keeps its shape
                     **({"lrecl": r.lrecl} if r.lrecl else {}),
                     **({"recfm": r.recfm} if r.recfm else {})}  # fmt: skip
@@ -4908,14 +4915,15 @@ class GalaxyIR:
         join a creating DD to every reading DD of the same dataset (the resolved
         DSN from dataset_data where the engine resolved it; generation and member
         dropped), within a job only when the reader's step comes later. Temporary
-        `&&` datasets and names with unresolved symbols are not joined. Each edge:
+        `&&` datasets and names with unresolved symbols are not joined, nor are names
+        resolved only through a PROC's own defaults (#10065). Each edge:
         `dataset`, `producer` / `consumer` (`file`, `step`, `dd`, `disp`,
         `generation`, `line`, and `job_index` in a file of several jobs, #10008) and `same_job`.
         """
         resolved: dict[tuple[str, int], str] = {}
         for f in self.files.values():
             for ds in f.datasets:
-                if ds.dsn_resolved:
+                if ds.dsn_resolved and ds.dsn_resolution != "proc_default":  # #10065: the `&name` stays, unjoined
                     resolved[(f.file_path, ds.line)] = ds.dsn_resolved.upper()
         creates, reads = [], []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):

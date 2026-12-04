@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
+from gitgalaxy.core.network_risk_sensor import PY_FROM_PREFIX, NetworkRiskSensor
 from gitgalaxy.galaxyscope import extract_namespace_imports
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -48,7 +48,9 @@ from _timing import assert_scales_linearly  # noqa: E402
     ],
 )
 def test_python_alias_capture(code, expected):
-    assert extract_namespace_imports(code, "python") == expected
+    # The `from M ` keys are not aliases (IMP-PY-006, test_python_submodule_imports_3641.py).
+    found = extract_namespace_imports(code, "python")
+    assert {k: v for k, v in found.items() if not k.startswith(PY_FROM_PREFIX)} == expected
 
 
 def _aliases(code, paths, user):

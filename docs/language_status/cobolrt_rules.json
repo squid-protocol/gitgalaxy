@@ -4024,7 +4024,7 @@
   {
    "id": "RT-DLI-ENTRY",
    "family": "DLI",
-   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12)",
+   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 16 PCB areas (the harness's limit, not IBM's) refused",
    "methods": [
     "enter"
    ],
@@ -4032,7 +4032,7 @@
     "doc": "ims-ap",
     "section": "Specifying the DB PCB mask"
    },
-   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 6; \"PCB masks for GSAM databases\", notes 6 and 7): \"When a program is initially scheduled, the name of the database type is put in the SEGNAME field\". A GSAM PCB holds GSAM on both runtimes (MATCHED). \"PCB masks for GSAM databases\", note 7: the key feedback length \"contains the decimal value of 12 (or 16 for large format data sets)\". A GSAM PCB holds 12 on both runtimes (MATCHED); that it is there from scheduling, and that the data set is not large format (16 is never stored), are the runtime's choices. DIFFERS: a HIDAM, PHIDAM, HISAM or SHISAM PCB's segment name is still blank (the text gives no value for these types). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 6; \"PCB masks for GSAM databases\", notes 6 and 7): \"When a program is initially scheduled, the name of the database type is put in the SEGNAME field\". A GSAM PCB holds GSAM on both runtimes (MATCHED). \"PCB masks for GSAM databases\", note 7: the key feedback length \"contains the decimal value of 12 (or 16 for large format data sets)\". A GSAM PCB holds 12 on both runtimes, 16 where the case states a large format data set (MATCHED); that it is there from scheduling, and that a data set with no stated format is not large, are the runtime's choices. DIFFERS: a HIDAM, PHIDAM, HISAM or SHISAM PCB's segment name is still blank (the text gives no value for these types). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I4"
@@ -4043,7 +4043,7 @@
   {
    "id": "RT-DLI-STATE",
    "family": "DLI",
-   "title": "The stated database: DBD / PSB configuration and seed loaded in hierarchic sequence (refused when out of order), new twins placed by segment type and sequence field, each database written at the step's end",
+   "title": "The stated database: DBD / PSB configuration and seed loaded in hierarchic sequence (refused when out of order), new twins placed by segment type and sequence field, each database written at the step's end; at most 255 segment types in a database, 255 fields on a segment type and 1000 in a database, at most 32767 databases, one more refused",
    "methods": [
     "load",
     "loadDb",
@@ -4055,11 +4055,12 @@
     "doc": "ims-ap",
     "section": "Hierarchic sequence"
    },
-   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Sequential access\"; IMS 15.4 Application Programming APIs, DBD AMBIGUOUS INSERT): \"When you use a sequential access method, the segments in the database are stored in hierarchic sequence, one after another\"; a unique sequence field fixes the twin order; for FIRST / LAST / HERE the DBD's insert rule applies only to a segment \"with no sequence field or with a nonunique sequence field\" and \"The value is ignored when specified for a segment type with a unique sequence field\". The runtime stores twins by segment type and sequence field, which is IBM's order. IBM says nothing about how a harness loads a database: refusing an out-of-order seed and the DBD / PSB configuration reader are the harness's own (registers I1, I6), so the rule stays ASSUMED. Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Sequential access\"; IMS 15.4 Application Programming APIs, DBD AMBIGUOUS INSERT): \"When you use a sequential access method, the segments in the database are stored in hierarchic sequence, one after another\"; a unique sequence field fixes the twin order; for FIRST / LAST / HERE the DBD's insert rule applies only to a segment \"with no sequence field or with a nonunique sequence field\" and \"The value is ignored when specified for a segment type with a unique sequence field\". The runtime stores twins by segment type and sequence field, which is IBM's order. IBM says nothing about how a harness loads a database: refusing an out-of-order seed and the DBD / PSB configuration reader are the harness's own (registers I1, I6), so the rule stays ASSUMED. Segment types, MATCHED (IMS 15.3 Database Administration; System Utilities, DBD Generation utility): \"A database record can contain a maximum of 255 segment types\"; the runtime refuses a database's 256th by name (#10081). Fields, MATCHED (IMS 15.3 System Utilities, DBD Generation utility): \"From 0 to 255 fields for each segment type, and a maximum of 1000 for the database\"; the runtime refuses a segment type's 256th and a database's 1001st by name (#10081). Databases, from an IMS V10 APAR only (APAR PK40245): \"The maximum number of databases that can be defined is 32767\"; the runtime refuses a 32768th by name (#10081). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",
     "I2",
+    "I5",
     "I6"
    ],
    "status": "ASSUMED",
@@ -4279,7 +4280,7 @@
   {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
-   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an SSA or an I/O area shorter than the record is refused",
+   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, or with an I/O area shorter than the record is refused",
    "methods": [
     "gsamCall"
    ],
@@ -4287,7 +4288,7 @@
     "doc": "ims-codes",
     "section": "DL/I status codes"
    },
-   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AM; IMS 15.4 Application Programming APIs, \"ISRT call\"; IMS 15.4 Application Programming, \"PCB masks for GSAM databases\"): AM \"If the processing option is L and the program issued a call other than an ISRT call. Load programs can issue only ISRT calls.\" (the runtime's AM for any other function MATCHES). \"When you use the ISRT call with GSAM, the area named by the i/o area parameter contains the record you want to add. The area must be long enough to hold these records\" (an area shorter than the record refused is the caller's error). Open in IBM: the mask's segment level, \"Segment Level Number. Not used by GSAM, but you must code it. It is 2 bytes\", no value stated, so the runtime's blank is its own choice; the SSA refusal is not IBM text either. Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AM; IMS 15.4 Application Programming APIs, \"ISRT call\"; IMS 15.4 Application Programming, \"PCB masks for GSAM databases\"): AM \"If the processing option is L and the program issued a call other than an ISRT call. Load programs can issue only ISRT calls.\" (the runtime's AM for any other function MATCHES). \"When you use the ISRT call with GSAM, the area named by the i/o area parameter contains the record you want to add. The area must be long enough to hold these records\" (an area shorter than the record refused is the caller's error). Open in IBM: the mask's segment level, \"Segment Level Number. Not used by GSAM, but you must code it. It is 2 bytes\", no value stated, so the runtime's blank is its own choice; a GSAM call takes no SSA, and the argument IBM allows after an ISRT's I/O area is an optional RSA: it is refused by name because it is not modelled (IMS would put the record's disk address there, register I4), and so is any argument past it. Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I5"
@@ -4298,7 +4299,7 @@
   {
    "id": "RT-DLI-SCHD",
    "family": "DLI",
-   "title": "EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first",
+   "title": "EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first; at most 2500 database PCBs in a PSB, one more refused",
    "methods": [
     "schedule",
     "buildPcbs"
@@ -4307,7 +4308,7 @@
     "doc": "ims-apis",
     "section": "EXEC DLI SCHD / TERM"
    },
-   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), TC; IMS 15.4 Application Programming APIs, \"SCHD command\", NODHABEND): TC \"This status code applies to CICS online command-level programs only, and it is returned following a scheduling request. It means that you have already scheduled a PSB\"; NODHABEND: a CICS transaction does not fail with a DHxx abend and, \"Following an unsuccessful SCHD command, the control, as well as the status code in the DIB are passed back to the application program\"; the codes not returned to the program abend, which fits refusing a SCHD of a scheduled PSB without NODHABEND. Those parts MATCH. Not in the text: that the databases load at the first SCHD and that the PCBs start with no position (IBM only says to \"notify DL/I that your program will be accessing a database by scheduling a PSB\"); DIBSTAT blank for success is what the manual's sample programs test (\"CLC DIBSTAT,=C' '  IS STATUS BLANK\"). Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
+   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), TC; IMS 15.4 Application Programming APIs, \"SCHD command\", NODHABEND): TC \"This status code applies to CICS online command-level programs only, and it is returned following a scheduling request. It means that you have already scheduled a PSB\"; NODHABEND: a CICS transaction does not fail with a DHxx abend and, \"Following an unsuccessful SCHD command, the control, as well as the status code in the DIB are passed back to the application program\"; the codes not returned to the program abend, which fits refusing a SCHD of a scheduled PSB without NODHABEND. Those parts MATCH. Not in the text: that the databases load at the first SCHD and that the PCBs start with no position (IBM only says to \"notify DL/I that your program will be accessing a database by scheduling a PSB\"); DIBSTAT blank for success is what the manual's sample programs test (\"CLC DIBSTAT,=C' '  IS STATUS BLANK\"). Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies. PCBs, MATCHED (IMS 15.4 System Utilities, \"Full-function or Fast Path database PCB statement\"): \"The maximum number of database PCBs that can be defined in a PSBGEN is 2500, including alternate terminal PCBs\"; the runtime refuses the 2501st by name, a GSAM PCB counted with them (our reading) (#10081)",
    "options": [],
    "register": [
     "I5"

@@ -28,7 +28,9 @@
 #                         bypasses the step, as JCL does;
 #   JclSteps              the tasklets: a program step calls its service's `runBatch(dds, parm)`
 #                         and records RETURN-CODE; IEFBR14 creates / deletes datasets per
-#                         their DISP; IEBGENER copies SYSUT1 to SYSUT2; any other utility
+#                         their DISP; IEBGENER copies SYSUT1 to SYSUT2 (appending
+#                         with DISP=MOD, else a DUMMY SYSUT1 leaves SYSUT2
+#                         empty); any other utility
 #                         (SORT, IDCAMS, ...) fails the job unless
 #                         gitgalaxy.batch.skip-unimplemented -- never a silent success;
 #   JclJobLauncher        runs a job by its JCL name (the REST endpoint, and the programs
@@ -96,7 +98,7 @@ class Step:
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
     call_refused: str | None = None  # #4891: why every step of this step's procedure call is refused
-    symbol_refused: str | None = None  # #10065: a plain step's PARM or DSN still holds a `&symbol`
+    symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -138,8 +140,21 @@ def _jstr(v: Any, text: bool = False) -> str:
 # A step name where JCL refers to one: `(4,LT,Q1)` in COND=, `Q1.RC` / `Q1.RUN` / `Q1.ABEND` in an IF relation.
 _COND_NAME = re.compile(r"(\(\s*\d+\s*,\s*[A-Z]{2}\s*,\s*)([A-Z@#$][A-Z0-9@#$]*)(?=\s*[,)])", re.I)
 _IF_NAME = re.compile(r"(?<![A-Z0-9@#$.])([A-Z@#$][A-Z0-9@#$]*)(?=\.(?:RC|RUN|ABENDCC|ABEND)\b)", re.I)
-# A JCL symbol still in a value: `&NAME`, never `&&NAME` (a temporary dataset, or a literal ampersand).
-_SYMBOL = re.compile(r"(?<!&)&[A-Z@#$][A-Z0-9@#$]*", re.I)
+# A JCL symbol still in a value: `&NAME`. `&&` is taken first, left to right (a temporary dataset's `&&NAME`, or a
+# literal ampersand), so the third of `&&&NAME` still opens a symbol.
+_SYMBOL = re.compile(r"&&|(&[A-Z@#$][A-Z0-9@#$]*)", re.I)
+
+
+def _symbol_in(value: object) -> str | None:
+    """The first JCL symbol still written in `value`, None when it holds none."""
+    return next((m[1] for m in _SYMBOL.finditer(str(value or "")) if m[1]), None)
+
+
+def _passed_parm(parm: str | None) -> str | None:
+    """The text EXEC PARM= passes the program. JCL Reference, "Character sets": a parameter's ampersand that is not a
+    symbol is coded as two, and "The system treats double ampersands as a single character". Not for a PARMS taken from
+    in-stream data, where IBM does no two-to-one compression."""
+    return parm if parm is None else parm.replace("&&", "&")
 
 
 def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
@@ -284,7 +299,7 @@ class BatchForge:
                           ps["step"] if inner is not None else None,
                           dds.get((unit, s["ordinal"], ps["step"] if inner is not None else None), []),
                           self.programs.get(prog or ""))  # fmt: skip
-                st.parm = ps.get("parm")
+                st.parm = _passed_parm(ps.get("parm"))
                 st.if_chain = self._if_chain(s, ps, inner is not None)
                 if prog in COPY:
                     st.refused = self._iebgener_refusal(unit, s["ordinal"], st)
@@ -311,7 +326,10 @@ class BatchForge:
             if st.name in seen:
                 st.name = f"{st.name}.{at}"
             seen.add(st.name)
-        why = j.get("include_refused") or flow_refusal(
+        why = j.get("include_refused")
+        if not why and (name := _symbol_in(j.get("cond"))):  # #10065: every step is tested against it
+            why = f"the JOB statement's COND= leaves the symbol {name} unsubstituted"
+        why = why or flow_refusal(
             (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
             for st in steps
         )
@@ -348,29 +366,33 @@ class BatchForge:
             if self._sysin_member(st) is not None:
                 dds = [d for d in dds if d.get("dd") != "SYSIN"]
             values = [st.program, ps.get("parm"), st.cond]
-            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")]
-            if found := next((m for v in values if v and (m := _SYMBOL.search(str(v)))), None):
-                return f"leaves the symbol {found[0]} unsubstituted in {st.jcl}"
-            if written := next((d["proc_default"] for d in dds if d.get("proc_default")), None):
+            # a defaulted `dsn` is the written `&name` (#10065): it is refused below, naming the default
+            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")
+                       if not (k == "dsn" and d.get("proc_default"))]  # fmt: skip
+            if found := next((name for v in values if (name := _symbol_in(v))), None):
+                return f"leaves the symbol {found} unsubstituted in {st.jcl}"
+            if written := next((d["dsn"] for d in dds if d.get("proc_default")), None):
                 return (f"binds {written} in {st.jcl} from the default of procedure {call['proc']}, "
                         "which is not checked against what the call passes")  # fmt: skip
         return None
 
     def _symbol_refusal(self, st: Step, parm: str | None) -> str | None:
-        """#10065: why a plain step (no PROC) is not run: its PARM or a DD's dataset name still holds `&name`. IBM's JCL
-        Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this path
-        substitutes none in PARM, and in a DSN only what the job's own SETs resolve. A DSNAME `&name` with no value
+        """#10065: why a plain step (no PROC) is not run: its PGM, PARM or a DD's dataset name or DISP holds `&name`. IBM's
+        JCL Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this
+        path substitutes none in PGM (even where a SET gives one), PARM or DISP, and in a DSN only what the job's own SETs
+        resolve. A DSNAME `&name` with no value
         assigned is a temporary dataset to IBM ("Data set name for temporary data set"), but this path does not treat it
         as one (nor can it rule out a system symbol), so it is refused too. `&&` and a SYSIN member whose text the
         caller supplied are as in `_call_refusal`. A step refused for its own reason keeps that reason."""
         dds = st.dds
         if self._sysin_member(st) is not None:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
-        values = [("its PARM", parm)]
-        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds for k in ("dsn", "generation")]
+        values = [("its PGM", st.program), ("its PARM", parm)]
+        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds
+                   for k in ("dsn", "disp", "disp_normal", "generation")]  # fmt: skip
         for where, value in values:
-            if value and (m := _SYMBOL.search(str(value))):
-                return f"leaves the symbol {m[0]} unsubstituted in {where}"
+            if name := _symbol_in(value):
+                return f"leaves the symbol {name} unsubstituted in {where}"
         return None
 
     def _concat_refusal(self, st: Step) -> str | None:
@@ -393,12 +415,15 @@ class BatchForge:
         """#4268: an IEBGENER / ICEGENER step is a SYSUT1 -> SYSUT2 copy only while its SYSIN is DUMMY or empty
         (`dfsort.iebgener`, proven against GnuCOBOL); a control statement, or a SYSIN dataset the engine cannot read
         here, edits or reformats records, so the step is refused by name rather than copied. A deck written inside a
-        PROC definition is not carried by `job_sysin` (it is the procedure's): that case is not seen."""
+        PROC definition is not carried by `job_sysin` (it is the procedure's): that case is not seen.
+        A DUMMY / NULLFILE SYSUT1 reads end of data at once and SYSUT2 is opened and closed (IBM Support node
+        668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086)."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return "its SYSIN is a dataset of control statements (not read)"
         have = {d.get("dd") for d in st.dds if d.get("dsn")}
-        if "SYSUT2" in have and "SYSUT1" not in have:  # #4891: DUMMY empties SYSUT2, in-stream fills it: neither bound
-            return "its SYSUT1 is not a dataset (DUMMY, in-stream or system-named), so SYSUT2 would be left as it was"
+        sysut1 = [d.get("kind") for d in st.dds if d.get("dd") == "SYSUT1"]  # in-stream is not bound
+        if "SYSUT2" in have and "SYSUT1" not in have and sysut1 != ["DUMMY"]:
+            return "its SYSUT1 is not a dataset (absent, in-stream or system-named), so SYSUT2 would be left as it was"
         for body in self._deck(unit, ordinal, st, "SYSIN"):
             try:
                 dfsort.iebgener(body)
@@ -409,7 +434,8 @@ class BatchForge:
     def _idcams_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
         """#4268: an IDCAMS step is a record copy only while its SYSIN is one `REPRO INFILE(dd) OUTFILE(dd)`
         (`idcams.parse`, proven against GnuCOBOL); every other command or parameter, a SYSIN dataset, or a REPRO whose
-        DDs are not datasets of the step is refused by name. The two DDs are kept on the step."""
+        DDs are not datasets of the step is refused by name. The two DDs are kept on the step. A DUMMY / NULLFILE
+        OUTFILE runs on the model instead (the records are discarded); a DUMMY INFILE or a SYSOUT DD is refused."""
         decks = self._deck(unit, ordinal, st, "SYSIN")
         member = self._sysin_member(st)
         if member is not None:
@@ -430,6 +456,19 @@ class BatchForge:
             st.idcams_deck = decks[0]
             return None
         have = {d.get("dd") for d in st.dds if d.get("dsn")}
+        kinds = {d.get("dd"): d.get("kind") for d in st.dds if d.get("kind") in ("DUMMY", "SYSOUT")}
+        for dd in (repro.infile, repro.outfile):
+            if kinds.get(dd) == "SYSOUT":
+                return f"names the SYSOUT DD {dd} in its REPRO (the spool is not modelled)"
+        if kinds.get(repro.infile) == "DUMMY":
+            return f"reads the DUMMY DD {repro.infile} in its REPRO: zero records, whose condition code is not modelled"
+        if kinds.get(repro.outfile) == "DUMMY" and repro.infile in have:
+            try:
+                idcams_model.parse_check(decks[0])
+            except dfsort.Refused as m:
+                return f"writes the DUMMY DD {repro.outfile}, and the IDCAMS model refuses its deck ({m})"
+            st.idcams_deck = decks[0]  # the model discards the records; the plain copy has no output path
+            return None
         for dd in (repro.infile, repro.outfile):
             if dd not in have:
                 return f"names the DD {dd} in its REPRO, which is not a dataset of the step"
@@ -594,7 +633,8 @@ class BatchForge:
         tier may not overrule the length it stated."""
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
-        key = {(d.get("dsn"), d.get("generation")) for d in own}
+        # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
+        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
         dsns = {k[0] for k in key}
         # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
         # holds for every generation; a row that names a generation is matched on that generation only
@@ -853,7 +893,9 @@ class BatchForge:
         if st.call_refused:
             return f"TODO: {st.jcl} is in a procedure call that {st.call_refused} -- not run: a utility step to port"
         if st.symbol_refused:
-            return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: a utility step to port"
+            # a symbol in PGM names no program at all, so it is not "a utility to port"
+            todo = "the program to run is unresolved" if _symbol_in(st.program) else "a utility step to port"
+            return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
         if st.runner and st.refused:
@@ -901,12 +943,8 @@ class BatchForge:
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
-        # #4891: a `&&` temporary its DD ends with DELETE (coded, or NEW with no disposition) goes when the step ends
-        if any(
-            (d.get("dsn") or "").startswith("&&")
-            and (d.get("disp_normal") == "DELETE" or (not d.get("disp_normal") and d.get("disp") == "NEW"))
-            for d in st.dds
-        ):
+        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends
+        if any((d.get("dsn") or "").startswith("&&") for d in st.dds):
             return f"steps.dropping({run}, {consts})"
         return run
 
@@ -1414,9 +1452,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -1428,8 +1469,9 @@ import org.springframework.stereotype.Component;
  * (+1) is the same generation for the step that writes it and the steps after it, and (0) stays the generation the
  * job started with. `enter(jobId)` (each step does it) starts a new job's snapshot; a caller that never enters one
  * (a service run alone) counts the generations live.
- * A `&&name` temporary is the job's own (#4891): `_TEMP/J<job execution>/&&name`, so no job reads another's. A step
- * that ends it deletes it (endStep); what is left goes when the job ends (endJob).
+ * A `&&name` temporary is the job's own (#4891): `_TEMP/J<job execution>/&&name`, so no job reads another's. It lives
+ * from the step that creates it (allocate) to the step that ends it (endStep), or to the end of the job (endJob); a DD
+ * naming it outside that life is refused by name, as are the uses IBM's JCL Reference gives no result for.
  */
 @Component
 public class DatasetResolver {
@@ -1437,6 +1479,8 @@ public class DatasetResolver {
     private final Path root;
     private final ThreadLocal<Long> job = new ThreadLocal<>();
     private final ThreadLocal<Map<Path, Integer>> newest = ThreadLocal.withInitial(HashMap::new);
+    private final Map<Long, Set<String>> held = new ConcurrentHashMap<>();  // job execution -> temporaries it has
+    private final ThreadLocal<Set<String>> modCreated = ThreadLocal.withInitial(HashSet::new);  // by this step
 
     public DatasetResolver(@Value("${gitgalaxy.datasets.directory:datasets}") String root) {
         this.root = Path.of(root);
@@ -1485,18 +1529,71 @@ public class DatasetResolver {
         }
     }
 
-    /** The step is over: delete each temporary its DD ends with DELETE (coded, or NEW with no disposition). */
+    /** A step that runs is allocating its DDs, in the order coded: a temporary is created (NEW, or MOD when the job
+     *  does not have it, which IBM treats as NEW) or received from an earlier step. Anything else is refused. A
+     *  created temporary is an empty data set at once, so one no program opens is received empty (#10086). */
+    public void allocate(List<Dd> dds) {
+        modCreated.get().clear();
+        if (job.get() == null) {
+            return;
+        }
+        Set<String> has = held.computeIfAbsent(job.get(), k -> new HashSet<>());
+        for (Dd dd : dds) {
+            if (!temporary(dd)) {
+                continue;
+            }
+            String name = base(dd);
+            String end = dd.normalEnd();
+            if (end != null && !"PASS".equals(end) && !"DELETE".equals(end)) {
+                throw refused(dd, "has the disposition " + end + ": IBM names only PASS or DELETE for a temporary");
+            }
+            if ("NEW".equals(dd.status())) {
+                if (!has.add(name)) {
+                    throw refused(dd, "is NEW while the job still has the temporary: IBM gives no result for it");
+                }
+                createEmpty(dd);
+            } else if (!has.contains(name)) {
+                if (!"MOD".equals(dd.status())) {
+                    throw refused(dd, "is received while the job does not have it: no step that ran created it, "
+                            + "or a step has deleted it");
+                }
+                has.add(name);
+                modCreated.get().add(name);
+                createEmpty(dd);
+            }
+        }
+    }
+
+    /** The new temporary's file, emptied of anything an earlier run left at its path. Not for a member (a new
+     *  partitioned data set has none) or a generation. */
+    private void createEmpty(Dd dd) {
+        if (dd.generation() != null || !base(dd).equals(dd.dsn())) {
+            return;
+        }
+        try {
+            Files.write(path(dd), new byte[0]);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** The step is over: delete each temporary its DD ends with DELETE (coded, or no disposition on one the step
+     *  created). */
     public void endStep(List<Dd> dds) {
         for (Dd dd : dds) {
-            if (temporary(dd) && ("DELETE".equals(dd.normalEnd())
-                    || dd.normalEnd() == null && "NEW".equals(dd.status()))) {
+            if (temporary(dd) && ("DELETE".equals(dd.normalEnd()) || dd.normalEnd() == null
+                    && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
                 delete(path(dd));
+                if (job.get() != null) {
+                    held.getOrDefault(job.get(), new HashSet<>()).remove(base(dd));
+                }
             }
         }
     }
 
     /** The job execution is over: every temporary it still holds is deleted. */
     public void endJob(long jobId) {
+        held.remove(jobId);
         Path dir = temporaries(jobId);
         if (!Files.isDirectory(dir)) {
             return;
@@ -1510,6 +1607,16 @@ public class DatasetResolver {
 
     private static boolean temporary(Dd dd) {
         return dd.dsn() != null && dd.dsn().startsWith("&&");
+    }
+
+    /** The temporary a DD names: a member lives as long as its data set. */
+    private static String base(Dd dd) {
+        int member = dd.dsn().indexOf('(');
+        return member < 0 ? dd.dsn() : dd.dsn().substring(0, member);
+    }
+
+    private static UnsupportedOperationException refused(Dd dd, String why) {
+        return new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") " + why + " (#4891)");
     }
 
     /** This job's file for a temporary, its directory there: a step opens it as it would any dataset. */
@@ -1832,6 +1939,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -1867,6 +1975,7 @@ public class JclSteps {
     private final DatasetResolver datasets;
     private final boolean skipUnimplemented;
     private final Map<String, String[][]> ifChains = new ConcurrentHashMap<>();
+    private final ThreadLocal<List<Dd>> allocating = new ThreadLocal<>();
 //{IDCAMS_IMPORT}
     private final Map<Long, Map<String, Idcams.Entry>> catalogs = new ConcurrentHashMap<>();
 //{/IDCAMS_IMPORT}
@@ -1917,30 +2026,56 @@ public class JclSteps {
     }
 
     /** IDCAMS REPRO INFILE(inDd) OUTFILE(outDd): copies the input data set's records to the output. A concatenated
-     *  input is read whole, its datasets in the order coded (#4891). */
+     *  input is read whole, its datasets in the order coded (#4891). A DUMMY input is at end of data at once, so
+     *  the output is left empty. A DISP=MOD output keeps its records and gets the input's after them, and is
+     *  created when missing (#10086). Refused with MOD: a member that already exists (IBM ends the job), and an
+     *  output that is also an input. */
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
-            List<Path> in = dds.stream().filter(d -> d.name().equals(inDd) && d.dsn() != null).map(datasets::path)
-                    .toList();
-            Path out = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).map(datasets::path)
-                    .findFirst().orElse(null);
+            List<Path> in = dds.stream()
+                    .filter(d -> d.name().equals(inDd) && (d.dsn() != null || "DUMMY".equals(d.kind())))
+                    .map(datasets::path).toList();
+            Dd target = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).findFirst()
+                    .orElse(null);
+            Path out = target == null ? null : datasets.path(target);
             if (in.isEmpty() || out == null) {
                 LOG.warn("{}: {} / {} is not a dataset (in-stream, SYSOUT or DUMMY): nothing copied", jcl, inDd, outDd);
                 return 0;
             }
+            boolean mod = "MOD".equals(target.status());
             try {
+                if (mod && target.dsn().contains("(") && Files.exists(out)) {
+                    throw new UnsupportedOperationException(outDd + " (DSN=" + target.dsn() + ") is DISP=MOD on a "
+                            + "member that already exists: IBM ends the job (#10086)");
+                }
+                if (mod && Files.exists(out)) {
+                    for (Path p : in) {
+                        if (Files.isSameFile(p, out)) {
+                            throw new UnsupportedOperationException(outDd + " (DSN=" + target.dsn() + ") is DISP=MOD "
+                                    + "and also an input: appending a data set to itself is not modelled (#10086)");
+                        }
+                    }
+                }
                 Files.createDirectories(out.getParent() == null ? Path.of(".") : out.getParent());
-                if (in.size() == 1) {
+                if (in.size() == 1 && !mod) {
                     Files.copy(in.get(0), out, StandardCopyOption.REPLACE_EXISTING);
-                } else {  // into a new file first: the output may be one of the inputs
+                } else {  // into a new file first: the output may be one of the inputs, or an input may be missing
                     Path joined = Files.createTempFile(out.toAbsolutePath().getParent(), "concat", null);
                     try (OutputStream o = Files.newOutputStream(joined)) {
                         for (Path p : in) {
                             Files.copy(p, o);
                         }
                     }
-                    Files.move(joined, out, StandardCopyOption.REPLACE_EXISTING);
+                    if (mod) {
+                        try (OutputStream o = Files.newOutputStream(out, StandardOpenOption.CREATE,
+                                StandardOpenOption.APPEND)) {
+                            Files.copy(joined, o);
+                        }
+                        Files.delete(joined);
+                    } else {
+                        Files.move(joined, out, StandardCopyOption.REPLACE_EXISTING);
+                    }
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
@@ -2014,6 +2149,11 @@ public class JclSteps {
             Map<String, Path> files = new LinkedHashMap<>();
             try {
                 for (Dd dd : dds) {
+                    if ("DUMMY".equals(dd.kind()) || "SYSOUT".equals(dd.kind())) {  // no dataset: the model is told
+                        ddMap.put(dd.name(), "DUMMY".equals(dd.kind()) ? new Idcams.Dummy() : new Idcams.Sysout());
+                        files.remove(dd.name());
+                        continue;
+                    }
                     if (dd.dsn() == null) {
                         continue;
                     }
@@ -2122,6 +2262,9 @@ public class JclSteps {
                 return RepeatStatus.FINISHED;
             }
             datasets.enter(chunk.getStepContext().getStepExecution().getJobExecutionId());
+            if (allocating.get() != null) {
+                datasets.allocate(allocating.get());
+            }
             int rc;
             try {
                 rc = run.getAsInt();
@@ -2139,10 +2282,17 @@ public class JclSteps {
         };
     }
 
-    /** `step`, then the temporaries it ends are deleted (#4891). A bypassed step allocates none of its DDs. */
+    /** `step` with the lifetime of its temporaries (#4891): allocated before it runs (refused outside their life), and
+     *  those it ends deleted after it. A bypassed step allocates none of its DDs. */
     public Tasklet dropping(Tasklet step, List<Dd> dds) {
         return (contribution, chunk) -> {
-            RepeatStatus status = step.execute(contribution, chunk);
+            allocating.set(dds);
+            RepeatStatus status;
+            try {
+                status = step.execute(contribution, chunk);
+            } finally {
+                allocating.remove();
+            }
             if (!"BYPASSED".equals(contribution.getExitStatus().getExitCode())) {
                 datasets.endStep(dds);
             }

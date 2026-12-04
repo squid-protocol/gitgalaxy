@@ -152,6 +152,8 @@ def parse_cond(cond: str | None) -> tuple[list[tuple[int, str, str | None]], boo
             f = [x.strip() for x in item[1:-1].split(",")]
             if len(f) not in (2, 3) or not _is_return_code(f[0]) or f[1].upper() not in _COND_OPS:
                 raise JclFlowRefused(f"COND test not understood: {item}")
+            if len(f) == 3 and "&" in f[2]:  # #10065: a stepname no step has would make the test silently false
+                raise JclFlowRefused(f"COND test names an unsubstituted symbol: {item}")
             tests.append((int(f[0]), _COND_OPS[f[1].upper()], f[2] if len(f) == 3 else None))
         else:
             raise JclFlowRefused(f"COND parameter not understood: {cond}")

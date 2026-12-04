@@ -20,6 +20,7 @@ import logging
 import math
 import re
 import time
+from keyword import iskeyword
 from typing import Any, ClassVar, TypedDict, cast
 
 from gitgalaxy.core import (
@@ -1637,6 +1638,45 @@ def _php_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
         if depth == 0:
             parents += [x.strip().rsplit("\\", 1)[-1] for x in t.group("t").split(",") if x.strip()]
     return list(dict.fromkeys(parents))
+
+
+_RUBY_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
+# `include A`, `include(A, B)`, `prepend A::B`; a list may continue on the next line after its comma. The lookahead
+# refuses an expression that only starts with a constant (`include Foo.build`, `include Foo[1]`).
+_RUBY_MIXIN = re.compile(
+    r"(?P<verb>include|prepend)(?:[ \t]*+\([ \t]*+|[ \t]++)"
+    r"(?P<mods>" + _RUBY_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RUBY_CONSTANT + r"){0,31}+)"
+    r"(?![.\[:" + ID_CONTINUE + r"])"
+)
+
+
+def _ruby_class_mixins(stream: str, name_start: int, body_end: int) -> list[str]:
+    """#3641 (CALL-RB-021): the modules a Ruby class or module body `include`s or `prepend`s, whose methods are its
+    own, in Ruby's lookup order: prepended before included, a later statement before an earlier one, a statement's
+    modules left to right. Only statements at the body's own indent count (not one inside a method, a nested class or
+    `class << self`). `stream` is the string- and comment-shielded text."""
+    head_end = stream.find("\n", name_start, body_end)
+    if head_end < 0:
+        return []
+    found: dict[str, list[list[str]]] = {"prepend": [], "include": []}
+    body_indent = -1
+    pos = head_end + 1
+    while pos < body_end:
+        nl = stream.find("\n", pos, body_end)
+        line_end = body_end if nl < 0 else nl
+        line = stream[pos:line_end]
+        code = line.lstrip()
+        if code:
+            indent = len(line) - len(code)
+            if body_indent < 0:
+                body_indent = indent
+            if indent == body_indent:
+                m = _RUBY_MIXIN.match(stream, pos + indent, body_end)
+                if m is not None:
+                    found[m.group("verb")].append([x.strip().removeprefix("::") for x in m.group("mods").split(",")])
+        pos = line_end + 1
+    ordered = (mod for verb in ("prepend", "include") for stmt in reversed(found[verb]) for mod in stmt)
+    return list(dict.fromkeys(ordered))
 
 
 _KT_IDENT = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
@@ -3712,6 +3752,95 @@ def _default_arg_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+# #3641: languages whose keywords are legal member names (`p.catch(f)`, `$q->unless(...)`), with the
+# separators that write one. An ignored name right after a separator is a call (contract C2). Never
+# `.` for PHP/Perl: there it joins strings.
+_KEYWORD_MEMBER_SEPARATORS: dict[str, tuple[str, ...]] = {
+    "javascript": (".",),
+    "typescript": (".",),
+    "python": (".",),
+    "zig": (".",),
+    "php": ("->", "::"),
+    "perl": ("->", "::"),
+}
+
+
+def _is_member_name(text: str, pos: int, lang: str) -> bool:
+    """Whether the ignored name starting at `pos` is written as a member of something.
+
+    Python's hard keywords are never member names, so `from . import (a)` stays an import. A second
+    dot before the separator is a spread or a range (`...await (x)`), not a member access.
+    """
+    if lang == "python":
+        word_end = pos
+        while word_end < len(text) and word_end - pos < 16 and (text[word_end].isalnum() or text[word_end] == "_"):
+            word_end += 1
+        if iskeyword(text[pos:word_end]):
+            return False
+    j = pos
+    while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 80:
+        j -= 1
+    for sep in _KEYWORD_MEMBER_SEPARATORS[lang]:
+        if j >= len(sep) and text.startswith(sep, j - len(sep)):
+            return sep != "." or not text.startswith("..", j - 2)
+    return False
+
+
+# #3641: JS/TS words that are an operator between two operands, so the `(` after them calls nothing,
+# and the `#` of a private name, which sits between the member separator and the name.
+_OPERATOR_WORD_LANGS = frozenset({"javascript", "typescript"})
+_JS_WORD_CHARS = ID_CONTINUE + "$"
+_JS_NAME = f"#?[{ID_START}$][{_JS_WORD_CHARS}]*"
+_FOR_HEAD_OPEN_RE = re.compile(rf"(?<![{_JS_WORD_CHARS}.])for(?:\s+await)?\s*\Z")
+# Exactly one binding or assignment target before `of`; `\0` stands for a bracketed group.
+_FOR_OF_LEFT_RE = re.compile(
+    rf"\s*(?:(?:await\s+)?using\s+|(?:var|let|const)(?![{_JS_WORD_CHARS}])\s*)?"
+    rf"(?:(?!(?:new|void|typeof|delete|await|yield)(?![{_JS_WORD_CHARS}])){_JS_NAME}|\0)"
+    rf"(?:\s*(?:\.\s*{_JS_NAME}|\0))*\s*(?:!\s*)?"
+)
+
+
+def _is_for_of_operator(text: str, pos: int) -> bool:
+    """Whether the `of` at `pos` is the operator of a `for (x of ...)` head. Looks back 500 characters."""
+    depth = 0
+    left: list[str] = []
+    for i in range(pos - 1, max(-1, pos - 501), -1):
+        char = text[i]
+        if char in ")]}":
+            if not depth:
+                left.append("\0")
+            depth += 1
+        elif char in "([{":
+            if depth:
+                depth -= 1
+                continue
+            if char != "(" or not _FOR_HEAD_OPEN_RE.search(text, max(0, i - 40), i):
+                return False
+            return bool(_FOR_OF_LEFT_RE.fullmatch("".join(reversed(left))))
+        elif not depth:
+            left.append(char)
+    return False
+
+
+def _member_start(text: str, pos: int, lang: str) -> int:
+    """Where the member access to the name at `pos` starts: before the `#` of a private name."""
+    if lang in _OPERATOR_WORD_LANGS and pos > 0 and text[pos - 1] == "#" and _is_member_name(text, pos - 1, lang):
+        return pos - 1
+    return pos
+
+
+def _is_operator_word(text: str, pos: int, callee: str, lang: str) -> bool:
+    """Whether a JS/TS `in`, `instanceof` or for-head `of` at `pos` was read as a callee.
+
+    `of` is also an ordinary function name, so only the for-head operator is one.
+    """
+    if lang not in _OPERATOR_WORD_LANGS or callee not in ("in", "instanceof", "of"):
+        return False
+    if _is_member_name(text, _member_start(text, pos, lang), lang):
+        return False
+    return callee != "of" or _is_for_of_operator(text, pos)
+
+
 _CALLS_OUT_GLOBAL_IGNORE = frozenset(
     {
         "if",
@@ -3957,6 +4086,80 @@ def _ts_js_def_shape(code: str, match: "re.Match[str]", bodyless: bool) -> str:
     # only the statement the name belongs to: `const o = { f() {` is a member
     segment = decl[max(decl.rfind(c) for c in "{;,(") + 1 :]
     return "binding" if _TS_JS_BINDING_KEYWORD.search(segment) else "member"
+
+
+# #3641: a class method named like a statement keyword (`if(a) {}`, `switch(a) {}`).
+# The javascript/typescript func_start rules exclude these names because a
+# statement has the same text; only the enclosing brace tells them apart, and no
+# statement sits directly in a class body. Anything unclear is not a method.
+_TS_JS_KEYWORD_METHOD = re.compile(
+    r"(?:^|(?<=[{};]))[ \t]*"
+    r"(?:(?:static|async|get|set|public|private|protected|override)[ \t]+){0,5}(?:\*[ \t]*)?"
+    r"(if|for|while|switch|catch|return|throw|new|typeof|function|with|await|yield|void|class|interface|enum|type)"
+    r"(?=[ \t]*[(<])",
+    re.MULTILINE,
+)
+_TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-Za-z_$])")
+_TS_JS_HEADER_BOUND = 500  # characters read back for a class header
+_TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
+_TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
+_TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::[^{};=]{0,200})?\{")
+_JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
+
+
+def _ts_js_method_params(safe: str, pos: int, typed: bool) -> str | None:
+    """The parameter text when `safe[pos:]` is `<generics>(params) [: type] {`, else None."""
+    if typed and (generics := _TS_JS_GENERICS.match(safe, pos)):
+        pos = generics.end()
+    while pos < len(safe) and safe[pos] in " \t":
+        pos += 1
+    if not safe.startswith("(", pos):
+        return None
+    depth = 0
+    for i in range(pos, min(len(safe), pos + _TS_JS_PARAMS_BOUND)):
+        if safe[i] == "(":
+            depth += 1
+        elif safe[i] == ")":
+            depth -= 1
+            if not depth:
+                body = _TS_JS_RETURN_TYPE if typed else _JS_METHOD_BODY
+                return safe[pos + 1 : i] if body.match(safe, i + 1) else None
+    return None
+
+
+def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
+    """(match, parameter text) for each keyword-named method directly in a class body.
+
+    `safe` is the brace-safe stream. One pass over its braces, shared by all
+    candidates, so the cost stays linear.
+    """
+    if not _TS_JS_CLASS_WORD.search(safe):
+        return []
+    found: list[tuple[re.Match[str], str]] = []
+    braces = re.finditer(r"[{};]", safe)
+    brace = next(braces, None)
+    open_is_class: list[bool] = []
+    statement_start = 0
+    for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
+        while brace is not None and brace.start() < match.start(1):
+            if brace.group() == "{":
+                header_start = max(statement_start, brace.start() - _TS_JS_HEADER_BOUND)
+                open_is_class.append(_TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None)
+            elif brace.group() == "}" and open_is_class:
+                open_is_class.pop()
+            statement_start = brace.end()
+            brace = next(braces, None)
+        if open_is_class and open_is_class[-1]:
+            params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
+            if params is not None:
+                found.append((match, params))
+    return found
+
+
+def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
+    """func_start's matches plus the keyword methods it did not already name, in file order."""
+    named = {m.end(m.lastindex or 0) for m in matches}
+    return sorted(matches + [m for m, _ in extra if m.end(1) not in named], key=lambda m: m.start())
 
 
 # #3836: a java method ending in `;` with no body is an interface or `abstract`
@@ -5571,6 +5774,9 @@ class StructuralExtractor:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to
                     # an inherited (or trait) method
                     classes[-1]["inheritance"] = _php_class_parents(class_safe_stream, match.end(), end_idx)
+                elif self.primary_lang_id == "ruby" and not name.startswith("<<"):
+                    # #3641: mixed-in modules come before the superclass, as Ruby looks them up
+                    classes[-1]["inheritance"] = _ruby_class_mixins(class_safe_stream, start_idx, end_idx) + inheritance
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":
@@ -6979,6 +7185,12 @@ class StructuralExtractor:
                             )
                         if hyphen_words and matches:
                             matches = [m for m in matches if not _glued_to_hyphen_word(seg_code, m.start(), m.end())]
+                        # #3641: the same keyword-named methods the slicer adds, so
+                        # the count and the function list agree (#2753).
+                        class_methods = rule_name == "func_start" and seg_lang in ("javascript", "typescript")
+                        if class_methods and _TS_JS_CLASS_WORD.search(seg_code):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
                         hit_indices = [m.start() for m in matches]
 
                         # ---> Offset to LOC Conversion (#PERF: bind the
@@ -9104,6 +9316,14 @@ class StructuralExtractor:
         except Exception:
             return [], 0.0
 
+        # #3641: keyword-named class methods, with their own parameter lists (the
+        # `args` rule excludes these names, so it cannot count them).
+        keyword_params: dict[int, str] = {}  # by where the name ends
+        if lang_id in ("javascript", "typescript"):
+            keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
+            matches = _ts_js_merge_matches(matches, keyword_methods)
+            keyword_params = {m.end(1): params for m, params in keyword_methods}
+
         # #2492: html's `func_start` carries a negative lookahead that rejects a
         # `<script>` whose `type` is a non-executable value (a `text/template`
         # slide sample, `x-shader/*` GLSL, ...). That lookahead fires for the raw
@@ -10422,6 +10642,10 @@ class StructuralExtractor:
                 )
 
             test_named = lang_id in ("c", "cpp") and _named_by_test_macro(match.group(0), name)
+
+            name_end = match.end(match.lastindex or 0) if keyword_params else -1
+            if name_end in keyword_params:
+                args_count_override = self._count_top_level_args(keyword_params[name_end], treat_as_body=True)
 
             block_nl = block.count("\n")  # #3174: scan the (often large) body once, not twice
             sat, mag = self._calculate_block_metrics(
@@ -13617,11 +13841,12 @@ class StructuralExtractor:
             kept: dict[str, list[str]] = {}
             for m in pattern.finditer(safe):
                 callee = m.group(1) if pattern.groups == 1 else next((g for g in m.groups() if g), "")
-                if not callee:
+                if not callee or _is_operator_word(safe, m.start(1), callee, self.primary_lang_id):
                     continue
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
-                    qualifier = _call_qualifier(safe, m.start(1), _qualifier_separators(self.primary_lang_id))
+                    name_start = _member_start(safe, m.start(1), self.primary_lang_id)
+                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self.primary_lang_id))
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -14059,6 +14284,13 @@ class StructuralExtractor:
         own_qualifiers: set[str] = set()
         bare_self_hits = 0
         kept_super = False
+        # #3641: the ignored names that are still calls when written as members (`p.catch(`)
+        member_ignored: frozenset[str] = frozenset()
+        if self.primary_lang_id in _KEYWORD_MEMBER_SEPARATORS:
+            member_ignored = (
+                _CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self.primary_lang_id, frozenset())
+            ) | (rules.get("_calls_out_ignore") or frozenset())
+        member_kept: set[str] = set()
         # #5699: an Objective-C method header (`- (int)f:(int)a`) is no call match, so its first bare `f(` is a body call
         own_header_seen = self.primary_lang_id == "objective-c" and block.lstrip()[:1] in ("-", "+")
         arrow_header = self.primary_lang_id in ("typescript", "javascript")
@@ -14154,10 +14386,18 @@ class StructuralExtractor:
                     ):
                         tilde = safe_block.rindex("~", 0, callee_pos)
                         callee, callee_pos = "~" + callee, tilde
+                    if _is_operator_word(safe_block, callee_pos, callee, self.primary_lang_id):
+                        continue
+                    name_start = _member_start(safe_block, callee_pos, self.primary_lang_id)
+                    if callee in member_ignored:
+                        if _is_member_name(safe_block, name_start, self.primary_lang_id):
+                            member_kept.add(callee)
+                        elif callee != "super":  # a bare `super(` is kept below (#3772)
+                            continue  # the bare keyword adds no qualifier or arity
                     if is_send:
                         qualifier = _message_receiver(m.group(2))
                     else:
-                        qualifier = _call_qualifier(safe_block, callee_pos, _qualifier_separators(self.primary_lang_id))
+                        qualifier = _call_qualifier(safe_block, name_start, _qualifier_separators(self.primary_lang_id))
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier
                     )
@@ -14211,7 +14451,7 @@ class StructuralExtractor:
                     if marked == "<expr>" and not is_send:
                         chain = extract_expr_chain(
                             safe_block,
-                            callee_pos,
+                            name_start,
                             _qualifier_separators(self.primary_lang_id),
                             cpp=self.primary_lang_id == "cpp",
                         )
@@ -14435,8 +14675,13 @@ class StructuralExtractor:
                 for c in raw_calls
                 # #4305: a pattern alternative that only consumes text (COBOL `EXIT PERFORM`) captures ""
                 if c
-                and (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
-                and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                and (
+                    c in member_kept
+                    or (
+                        (c not in _CALLS_OUT_GLOBAL_IGNORE or c in global_exempt)
+                        and ((c.casefold() if _fold_ignore else c) not in lang_ignore or (kept_super and c == "super"))
+                    )
+                )
                 and (c != self_name or bool(foreign_self))
             )
         )

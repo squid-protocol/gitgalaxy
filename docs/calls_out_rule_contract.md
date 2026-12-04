@@ -52,7 +52,10 @@ zig's `@intFromEnum(`. A load form that the `import` contract owns (`require(`, 
 `include`) is `import`'s, not a second signal here (COUNT_CONTRACT corollary 4). Keywords are per
 language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw("...")`, matlab's
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
-the global set (#3645).
+the global set (#3645). A keyword written as a member name is a call:
+`p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641). In javascript and typescript the
+`#` of a private name belongs to that member access (`this.#if(a)` calls `if`, receiver `this`), and
+`in`, `instanceof` and the `of` of a `for (x of (y))` head are operators (`of(a)` elsewhere is a call).
 
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all
@@ -80,6 +83,11 @@ is a pattern too, though its last alternative is followed by the macro's `)`: ru
 blanks it (its `mask` group, #6454). The macro name, a guard's calls and a first operand's calls stay; the
 first operand may hold calls, `[..]` arrays and `{}` closure bodies (balanced groups, two deep), and the pattern is
 still masked.
+
+Scala writes a call whose argument is a block without parentheses (#3641): `xs.foreach { .. }` and
+`x.map[T] { case .. }` call `foreach` / `map`. The dotted form with the `{` on the name's line is read, standard
+library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
+(`package a.b {`, `extends a.B {`) is not a call. Bare `name {`, infix `xs map {..}` and `xs.map:` are not read.
 
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract

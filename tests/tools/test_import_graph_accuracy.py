@@ -559,6 +559,30 @@ def test_tcl_source_literal_tail_and_package_provide(tmp_path):
     ]
 
 
+def test_groovy_script_loads_resolve_by_path_from_the_loaders_directory(tmp_path):
+    g = _group(
+        tmp_path,
+        {"p/run.groovy": "", "p/u/a.groovy": "", "p/b.groovy": "", "c.groovy": "", "p/d.groovy": ""},
+    )
+    src = (
+        b'def a = loadScript(new File("${scriptDir}/u/a.groovy"))\n'
+        b"File f = new File(scriptDir, 'b.groovy')\n"
+        b'runScript new File("$scriptDir/../c.groovy")\n'
+        b'evaluate(new File("d.groovy"))\n'
+        b'// loadScript(new File("b.groovy"))\n'
+        b'/* loadScript(new File("b.groovy")) */\n'
+        b'loadScript(new File("${props.dir}/b.groovy"))\n'
+        b'loadScript(new File(otherDir, "b.groovy"))\n'
+        b'def x = new File("b.groovy")\n'
+    )
+    assert iga.groovy_imports(src, "p/run.groovy", g) == [
+        {"p/u/a.groovy"},
+        {"p/b.groovy"},
+        {"c.groovy"},
+        {"p/d.groovy"},
+    ]
+
+
 def test_groovy_resolves_by_package_and_declared_type_never_by_path(tmp_path):
     g = _group(
         tmp_path,
@@ -1136,7 +1160,37 @@ def test_r_duplicate_package_name_means_the_importers_own_package(tmp_path):
     )
     assert iga.r_imports(b"library(ok)\n", "fx/one/t.R", g) == [{"fx/one/R/f.R"}]
     assert iga.r_imports(b"library(ok)\n", "fx/two/t.R", g) == [set()]  # its own package has no R/
-    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [{"fx/one/R/f.R"}]
+    # no declaring package holds the importer: nothing picks one, even though only one has R/ files
+    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [set()]
+
+
+@pytest.mark.parametrize(
+    "call",
+    ["library(ok)", 'library("ok")', "require(ok)", 'requireNamespace("ok")', "loadNamespace('ok')"],
+)
+def test_r_duplicate_package_name_in_every_package_spelling(tmp_path, call):
+    g = _group(
+        tmp_path,
+        {
+            "DESCRIPTION": "Package: top\n",
+            "R/top.R": "",
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/a.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/R/b.R": "",
+            "fx/two/in/DESCRIPTION": "Package: ok\n",
+            "fx/two/in/R/c.R": "",
+            "solo/DESCRIPTION": "Package: solo\n",
+            "solo/R/s.R": "",
+        },
+    )
+    src = (call + "\n").encode()
+    assert iga.r_imports(src, "fx/two/t.R", g) == [{"fx/two/R/b.R"}]
+    assert iga.r_imports(src, "fx/two/in/t.R", g) == [{"fx/two/in/R/c.R"}]  # nearest holding package
+    assert iga.r_imports(src, "fx/other/t.R", g) == [set()]
+    # a name only one package declares, and the repo-root package, are named from anywhere
+    assert iga.r_imports(src.replace(b"ok", b"solo"), "fx/other/t.R", g) == [{"solo/R/s.R"}]
+    assert iga.r_imports(src.replace(b"ok", b"top"), "fx/other/t.R", g) == [{"R/top.R"}]
 
 
 def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):

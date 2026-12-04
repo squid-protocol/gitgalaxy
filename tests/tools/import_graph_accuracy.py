@@ -87,7 +87,11 @@ RESOLUTION RULES (the language's, never the engine's)
               (by file name: build.zig is code, so the name->root binding is read
               by name, not evaluated). std/builtin/root and dependencies are external.
   ruby        require_relative exact; require under a load-path root (a lib/, test/
-              or spec/ directory, or the repo root).
+              or spec/ directory, or the repo root). `Kernel.require` / `Kernel.load`
+              and `autoload`'s second argument count the same way (`load` only for a
+              path with its `.rb`). A path built from the file's own directory
+              (`__dir__`, `__FILE__`: File.join, File.expand_path, `+`, `#{}`) with
+              one literal is exact.
   rust        `mod a;` -> a.rs or a/mod.rs beside a mod.rs or crate root (lib/main/
               build.rs, a file in tests/, examples/, benches/ or src/bin/), else in
               the file's own stem directory; `#[path = "p"] mod a;` -> p beside the
@@ -151,12 +155,14 @@ RESOLUTION RULES (the language's, never the engine's)
               Sources/<Name>, Tests/<Name> (testTarget), Plugins/<Name> (plugin). `#if` bodies
               are read, every branch. A module no target names (Foundation, WinSDK) is external.
 
-  groovy      by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
+  groovy      `import` by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
               and `import static a.b.C.m` the files declaring C in a.b (a nested or member name falls
               back to its owner); `import a.b.*` names a package: import contract C7, so no edge;
               `import static a.b.C.*` is C's file. Read by pattern on text with comments and strings
               blanked (the tree-sitter grammar parses `import` as a generic command and breaks on
               `a.b.*` followed by another import). A script file with no class declares its file stem.
+              A script load is by path: `new File("x.groovy")` given to loadScript / runScript /
+              evaluate, or kept in a `File x =`, from the loader's directory (`${scriptDir}/` is it).
               A Java class is found by Java's rule (a/b/C.java); java.* / groovy.* are external.
 
   fortran     by MODULE NAME, never by path: `use m`, `use m, only: x` and `use :: m` are the files
@@ -223,7 +229,8 @@ RESOLUTION RULES (the language's, never the engine's)
               statement) and a call whose argument is not a literal (`source(file.path(...))`, `library(p,
               character.only = TRUE)`). `#` comments and multi-line strings are blanked first, and a call spelled
               inside a string is not one. When several DESCRIPTIONs declare one `Package:` name, the package
-              whose directory holds the importing file is the one named.
+              whose directory holds the importing file is the one named; when none holds it, none is (even if only
+              one of them has `R/*.R` files).
 
   hcl         by DIRECTORY: a Terraform `module "x" { source = "./m" }` (or `../m`) names a directory, so every
               `.tf` file in it is a right target (the importing file excluded). A registry address, a `git::` or
@@ -996,22 +1003,86 @@ def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+_RUBY_OWN_DIR = frozenset({"__dir__", "File.dirname(__FILE__)"})
+
+
+def _ruby_literal(node: Any, src: bytes) -> str | None:
+    """A string node's text when it has no interpolation, else None."""
+    if node is None or node.type != "string" or any(c.type == "interpolation" for c in node.children):
+        return None
+    return _string_value(node, src)
+
+
+def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
+    """The path, relative to the file's own directory, an expression builds from it and ONE literal."""
+
+    def own_dir(part: Any) -> bool:
+        return part is not None and "".join(_text(part, src).split()) in _RUBY_OWN_DIR
+
+    if node.type == "string":  # "#{__dir__}/x"
+        parts = [c for c in node.children if c.type not in ('"', "'")]
+        if len(parts) != 2 or parts[0].type != "interpolation" or parts[1].type != "string_content":
+            return None
+        inner, tail = parts[0].named_children, _text(parts[1], src)
+        return tail[1:] if len(inner) == 1 and own_dir(inner[0]) and tail.startswith("/") else None
+    if node.type == "binary":  # __dir__ + "/x"
+        operator = node.child_by_field_name("operator")
+        tail = _ruby_literal(node.child_by_field_name("right"), src)
+        if operator is None or _text(operator, src) != "+" or not own_dir(node.child_by_field_name("left")):
+            return None
+        return tail[1:] if tail and tail.startswith("/") else None
+    if node.type != "call":
+        return None
+    receiver, method = node.child_by_field_name("receiver"), node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    if receiver is None or method is None or arguments is None or _text(receiver, src) not in ("File", "::File"):
+        return None
+    given = arguments.named_children
+    if len(given) != 2:
+        return None
+    if _text(method, src) == "join" and own_dir(given[0]):
+        part = _ruby_literal(given[1], src)
+        return part.removeprefix("/") if part else None
+    if _text(method, src) == "expand_path":
+        part = _ruby_literal(given[0], src)
+        if part and own_dir(given[1]):
+            return part
+        if part and part.startswith("../") and _text(given[1], src) == "__FILE__":
+            return part[3:]  # the first `../` steps from the file to its directory
+    return None
+
+
 def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("ruby", src)):
-        if n.type != "call" or not n.children or n.children[0].type != "identifier":
+        if n.type != "call":
             continue
-        fn = _text(n.children[0], src)
-        if fn not in ("require", "require_relative"):
+        method, arguments = n.child_by_field_name("method"), n.child_by_field_name("arguments")
+        if method is None or arguments is None:
             continue
-        args = next((c for c in n.children if c.type == "argument_list"), None)
-        s = next((c for c in args.children if c.type == "string"), None) if args else None
-        spec = _string_value(s, src) if s is not None else None
-        if not spec or "#{" in spec:
+        fn = _text(method, src)
+        receiver = n.child_by_field_name("receiver")
+        if fn == "autoload":  # Module#autoload(const, path): any receiver
+            index = 1
+        elif fn in ("require", "require_relative", "load"):
+            if receiver is not None and _text(receiver, src) not in ("Kernel", "::Kernel"):
+                continue
+            index = 0
+        else:
             continue
-        spec = spec if spec.endswith(".rb") else spec + ".rb"
-        if fn == "require_relative":
-            out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))
+        given = arguments.named_children
+        if len(given) <= index:
+            continue
+        own = _ruby_own_dir_path(given[index], src)
+        spec = own if own is not None else _ruby_literal(given[index], src)
+        if not spec or spec.startswith("/"):
+            continue
+        if not spec.endswith(".rb"):
+            if fn == "load":  # `load` appends no extension
+                continue
+            spec += ".rb"
+        if own is not None or fn == "require_relative":
+            out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))))
         else:  # the load path: a lib/ (or test/, spec/) directory, or the repo root
             out.append({f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))})
     return out
@@ -2161,6 +2232,29 @@ def _gv_index(group: Group) -> dict[str, Any]:
     return group._cache["gv"]
 
 
+# a script load: `new File(..)` given to loadScript / runScript / evaluate, or kept in a `File x =`
+_GV_LOAD = re.compile(
+    r"(?:\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?|\bFile[ \t]+\w+[ \t]*=)[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)"
+)
+
+
+def _gv_load_imports(src_text: str, rel: str, group: Group) -> list[set[str]]:
+    """The scripts loaded by path: comments blanked, strings kept (the path is one)."""
+    code = _GV_COMMENT_STRING.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0).startswith("/") else m.group(0), src_text
+    )
+    out = []
+    for m in _GV_LOAD.finditer(code):
+        args = [a.strip() for a in m.group(1).split(",")]
+        if args[:-1] not in ([], ["scriptDir"]):
+            continue
+        literal = re.fullmatch(r"([\"'])(?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$]+\.groovy)\1", args[-1])
+        if literal is None or literal.group(2).startswith("/"):
+            continue
+        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.group(2))))
+    return out
+
+
 def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     index = _gv_index(group)
     text = _gv_mask(decode_bytes(src))
@@ -2177,7 +2271,7 @@ def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             out.append(set())
             continue
         out.append(_jvm_resolve(index, parts, wildcard, ""))
-    return out
+    return out + _gv_load_imports(decode_bytes(src), rel, group)
 
 
 _FT_EXTS = (".f90", ".f95", ".f03", ".f08", ".f18", ".f", ".for", ".f77", ".ftn", ".fpp")
@@ -2753,9 +2847,13 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             if bare is not None and re.search(r"\bcharacter\.only[ \t]*=[ \t]*(?:TRUE|T)\b", rest):
                 continue
             dirs = _r_packages(group).get(lit if lit is not None else bare or "", {})
-            # several packages may declare one name (test fixtures): the one holding the importer wins
+            # several packages may declare one name (test fixtures): the one holding the importer wins,
+            # and with none holding it the statement picks none, so there is no target
             own = [d for d in dirs if not d or rel.startswith(d + "/")]
-            found = dirs[max(own, key=len)] if own else set().union(*dirs.values())
+            if own:
+                found = dirs[max(own, key=len)]
+            else:
+                found = next(iter(dirs.values())) if len(dirs) == 1 else set()
         out.append(found - {rel})
     return out
 

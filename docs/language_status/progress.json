@@ -1,5 +1,5 @@
 {
- "commit": "9fad0d7fb",
+ "commit": "52a4943c4",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-04T20:35:16Z",
+  "as_of": "2026-12-04T21:40:29Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1113,16 +1113,16 @@
   },
   "eta": "84 days",
   "frontier": {
-   "closed": 152,
-   "found_last_window": 17,
+   "closed": 153,
+   "found_last_window": 18,
    "open": 82,
-   "total": 234
+   "total": 235
   },
   "frontier_milestone": {
    "closed": 23,
    "number": 30,
-   "open": 47,
-   "total": 70
+   "open": 48,
+   "total": 71
   },
   "infra": {
    "closed": 549,
@@ -1209,9 +1209,9 @@
     "total": 57
    },
    {
-    "closed": 105,
+    "closed": 106,
     "number": 14,
-    "open": 4,
+    "open": 3,
     "title": "Compiler call-graph comparison",
     "total": 109
    },
@@ -1323,9 +1323,9 @@
    {
     "closed": 23,
     "number": 30,
-    "open": 47,
+    "open": 48,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 70
+    "total": 71
    },
    {
     "closed": 51,

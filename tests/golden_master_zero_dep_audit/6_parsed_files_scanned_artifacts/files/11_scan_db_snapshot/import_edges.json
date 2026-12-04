@@ -3435,13 +3435,12 @@
         "import:python/fastapi/fastapi/cli.py"
       ],
       "python/fastapi/fastapi/applications.py": [
-        "fcall:python/fastapi/fastapi/routing.py",
-        "import:python/fastapi/fastapi/__init__.py",
         "import:python/fastapi/fastapi/datastructures.py",
         "import:python/fastapi/fastapi/exception_handlers.py",
         "import:python/fastapi/fastapi/exceptions.py",
         "import:python/fastapi/fastapi/logger.py",
         "import:python/fastapi/fastapi/params.py",
+        "import:python/fastapi/fastapi/routing.py",
         "import:python/fastapi/fastapi/types.py",
         "import:python/fastapi/fastapi/utils.py"
       ],
@@ -3460,9 +3459,8 @@
         "import:embedded_python/meow_turtle/logging.py"
       ],
       "python/fastapi/fastapi/param_functions.py": [
-        "fcall:python/fastapi/fastapi/params.py",
-        "import:python/fastapi/fastapi/__init__.py",
-        "import:python/fastapi/fastapi/datastructures.py"
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/params.py"
       ],
       "python/fastapi/fastapi/params.py": [
         "import:python/fastapi/fastapi/__init__.py",
@@ -3474,10 +3472,10 @@
         "import:python/fastapi/fastapi/sse.py"
       ],
       "python/fastapi/fastapi/routing.py": [
-        "import:python/fastapi/fastapi/__init__.py",
         "import:python/fastapi/fastapi/datastructures.py",
         "import:python/fastapi/fastapi/encoders.py",
         "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/params.py",
         "import:python/fastapi/fastapi/sse.py",
         "import:python/fastapi/fastapi/types.py",
         "import:python/fastapi/fastapi/utils.py"

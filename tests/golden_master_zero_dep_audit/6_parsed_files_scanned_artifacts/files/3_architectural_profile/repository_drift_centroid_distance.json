@@ -3600,7 +3600,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 9.014,
       "python/fastapi/fastapi/__main__.py": 3.887,
-      "python/fastapi/fastapi/applications.py": 7.774,
+      "python/fastapi/fastapi/applications.py": 7.78,
       "python/fastapi/fastapi/background.py": 7.913,
       "python/fastapi/fastapi/cli.py": 6.45,
       "python/fastapi/fastapi/concurrency.py": 7.934,
@@ -3609,7 +3609,7 @@
       "python/fastapi/fastapi/exception_handlers.py": 6.926,
       "python/fastapi/fastapi/exceptions.py": 6.558,
       "python/fastapi/fastapi/logger.py": 3.668,
-      "python/fastapi/fastapi/param_functions.py": 8.451,
+      "python/fastapi/fastapi/param_functions.py": 8.458,
       "python/fastapi/fastapi/params.py": 8.405,
       "python/fastapi/fastapi/requests.py": 6.561,
       "python/fastapi/fastapi/responses.py": 7.653,

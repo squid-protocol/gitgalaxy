@@ -43,6 +43,7 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    PY_FROM_PREFIX,
     STAR_EXPORT_PREFIX,
     NetworkRiskSensor,
 )
@@ -663,21 +664,40 @@ _PY_IMPORT_STMT = re.compile(
     r"(?:\(([^()]{0,5000})\)|([^\n;()]{1,1000}))"
     r"|import[ \t]+([^\n;()]{1,1000}))"
 )
+# the other ways a file imports a package itself: a one-line compound statement, and the loader calls
+_PY_INLINE_IMPORT = re.compile(r":[ \t]*(?:from|import)[ \t]+([A-Za-z_][\w.]{0,300})")
+_PY_LOADER_IMPORT = re.compile(
+    r"""\b(?:__import__|importlib\.import_module)[ \t\n]{0,20}\([ \t\n]{0,20}['"]([\w.]{1,300})['"]"""
+)
 _PY_IMPORT_ITEM = re.compile(r"([A-Za-z_][\w.]{0,300})(?:\s+as\s+([A-Za-z_]\w{0,300}))?")
 
 
 def _python_namespace_imports(code: str) -> dict[str, str]:
     """`{local name: module specifier}` for a Python file's imports (relative ones keep their dots). Strings and
     comments are blanked first; a name bound to two specifiers is dropped; a plain `import m` is not listed (the
-    resolver already matches it by the file's name) but still counts as a binding of `m`."""
+    resolver already matches it by the file's name) but still counts as a binding of `m`.
+
+    Each absolute `from M import a, b` is also recorded as `{PY_FROM_PREFIX + M: "a,b"}` (IMP-PY-006: the names that
+    may be submodules of M), with `*` added when the file imports M itself too."""
+    whole = {m.group(1) for m in _PY_LOADER_IMPORT.finditer(code)}
+    taken: dict[str, set[str]] = {}
     code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
     bound: dict[str, set[str]] = {}
     plain: set[str] = set()
+    whole.update(m.group(1) for m in _PY_INLINE_IMPORT.finditer(code))
     for stmt in _PY_IMPORT_STMT.finditer(code):
         module = stmt.group(1)
         items = stmt.group(4) if module is None else stmt.group(2) or stmt.group(3)
         for item in items.split(","):
             m = _PY_IMPORT_ITEM.fullmatch(item.strip())
+            if module is None:
+                if m:
+                    whole.add(m.group(1))
+            elif module and not module.startswith("."):
+                if m and "." not in m.group(1):
+                    taken.setdefault(module, set()).add(m.group(1))
+                elif item.strip() == "*":
+                    whole.add(module)
             if not m:
                 continue
             name, alias = m.group(1), m.group(2)
@@ -691,7 +711,10 @@ def _python_namespace_imports(code: str) -> dict[str, str]:
             elif module and "." not in name:
                 spec = module + name if module.endswith(".") else f"{module}.{name}"
                 bound.setdefault(alias or name, set()).add(spec)
-    return {n: next(iter(specs)) for n, specs in bound.items() if len(specs) == 1 and not (n in plain and n in specs)}
+    found = {n: next(iter(specs)) for n, specs in bound.items() if len(specs) == 1 and not (n in plain and n in specs)}
+    for module, names in taken.items():
+        found[PY_FROM_PREFIX + module] = ",".join(sorted(names) + (["*"] if module in whole else []))
+    return found
 
 
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:

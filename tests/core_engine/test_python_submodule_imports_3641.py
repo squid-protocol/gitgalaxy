@@ -1,0 +1,98 @@
+"""
+#3641 step 5 (shape IMP-PY-006): `from pkg import mod` drew its edge to `pkg/__init__.py`, not to `pkg/mod.py`. A
+Python file now records the names each absolute `from M import` takes, and the graph links the ones that are modules
+inside the package. The end-to-end shapes are in tests/graph_shapes/python/catalog.toml (IMP-PY-006, 013, 014,
+032-036); this file pins the reader and the resolution rules.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from gitgalaxy.core.network_risk_sensor import PY_FROM_PREFIX, NetworkRiskSensor
+from gitgalaxy.galaxyscope import extract_namespace_imports
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _timing import assert_scales_linearly  # noqa: E402
+
+
+def _names(code, language="python"):
+    found = extract_namespace_imports(code, language)
+    return {k[len(PY_FROM_PREFIX) :]: v for k, v in found.items() if k.startswith(PY_FROM_PREFIX)}
+
+
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        ("from pkg import mod\n", {"pkg": "mod"}),
+        ("from pkg import b, a as z\n", {"pkg": "a,b"}),
+        ("from pkg import (\n    a,  # first\n    b,\n)\n", {"pkg": "a,b"}),
+        ("from pkg import a, \\\n    b\n", {"pkg": "a,b"}),
+        ("from pkg.sub import a\nfrom pkg.sub import b\n", {"pkg.sub": "a,b"}),
+        # `*`: the package itself is imported too, however that happens.
+        ("import pkg\nfrom pkg import a\n", {"pkg": "a,*"}),
+        ("import pkg as p\nfrom pkg import a\n", {"pkg": "a,*"}),
+        ("from pkg import *\nfrom pkg import a\n", {"pkg": "a,*"}),
+        ("from pkg import a\ntry: import pkg\nexcept ImportError: pass\n", {"pkg": "a,*"}),
+        ("from pkg import a\nm = __import__('pkg')\n", {"pkg": "a,*"}),
+        ('from pkg import a\nm = importlib.import_module("pkg")\n', {"pkg": "a,*"}),
+        # Nothing to record: relative imports have their own tokens, and these are not imports.
+        ("from . import a\nfrom .m import b\n", {}),
+        ('TEXT = """\nfrom pkg import a\n"""\n# from pkg import b\n', {}),
+    ],
+)
+def test_from_names_capture(code, expected):
+    assert _names(code) == expected
+
+
+def test_other_languages_record_no_from_names():
+    assert _names('import { a } from "./x"\n', "typescript") == {}
+
+
+def _targets(code, tokens, paths, user="app.py"):
+    files = [{"path": p, "lang_id": "python", "raw_imports": [], "namespace_imports": {}} for p in paths]
+    # The names travel through the cache as JSON, as an incremental scan reads them back.
+    names = json.loads(json.dumps(extract_namespace_imports(code, "python")))
+    files.append({"path": user, "lang_id": "python", "raw_imports": tokens, "namespace_imports": names})
+    sensor = NetworkRiskSensor()
+    return sorted(target for source, target in sensor.resolve_import_edges(files) if source == user)
+
+
+PKG = ["pkg/__init__.py", "pkg/a.py", "pkg/b.py"]
+
+
+@pytest.mark.parametrize(
+    "code, tokens, paths, expected",
+    [
+        ("from pkg import a, b\n", ["pkg"], PKG, ["pkg/a.py", "pkg/b.py"]),
+        ("from pkg import a, VERSION\n", ["pkg"], PKG, ["pkg/__init__.py", "pkg/a.py"]),
+        ("from pkg import VERSION\n", ["pkg"], PKG, ["pkg/__init__.py"]),
+        ("from pkg import *\n", ["pkg"], PKG, ["pkg/__init__.py"]),
+        ("import pkg\nfrom pkg import a\n", ["pkg"], PKG, ["pkg/__init__.py", "pkg/a.py"]),
+        # `pkg` is a plain module: its names are objects in it, whatever files sit beside it.
+        ("from pkg import a\n", ["pkg"], ["pkg.py", "a.py"], ["pkg.py"]),
+        # A same-named file outside the package is not the submodule.
+        ("from pkg import a\n", ["pkg"], ["pkg/__init__.py", "other/a.py"], ["pkg/__init__.py"]),
+        # An external package stays external.
+        ("from os import path\n", ["os"], ["path.py"], []),
+    ],
+)
+def test_submodule_edges(code, tokens, paths, expected):
+    assert _targets(code, tokens, paths) == expected
+
+
+def test_a_submodule_that_imports_a_sibling_draws_no_self_edge():
+    assert _targets("from pkg import a, b\n", ["pkg"], ["pkg/__init__.py", "pkg/b.py"], user="pkg/a.py") == ["pkg/b.py"]
+
+
+@pytest.mark.parametrize("unit", [":" + " " * 40, ": import ", "__import__" + " " * 30, "import_module(\n"])
+def test_reader_is_linear_on_hostile_input(unit):
+    assert_scales_linearly(
+        lambda n: extract_namespace_imports("import q\n" + unit * (n // len(unit)), "python"),
+        20_000,
+        80_000,
+        repeats=3,
+        what=f"python from-names reader on {unit!r}",
+    )

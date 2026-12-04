@@ -4478,7 +4478,7 @@
       "shell/serenity/embedmap.sh": 0,
       "shell/serenity/generate_manpages.sh": 0,
       "shell/serenity/install.sh": 0,
-      "shell/serenity/package.sh": 3,
+      "shell/serenity/package.sh": 0,
       "shell/serenity/run-tests-and-shutdown.sh": 0
     },
     "shell/sqlite": {

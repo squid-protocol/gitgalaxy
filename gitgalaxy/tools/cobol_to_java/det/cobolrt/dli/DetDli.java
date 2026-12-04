@@ -288,6 +288,9 @@ public final class DetDli {
             Pcb p = new Pcb();
             p.procopt = w[2].length() > 4 ? w[2].substring(0, 4) : w[2];
             if (gsam) { // GSAM <dbd> <procopt> <record length> (tests/tools/equivalence_ims.py)
+                if (!p.procopt.equals("LS")) { // a read puts an RSA in the mask's key feedback area: not modelled
+                    throw refuse("a GSAM PCB with PROCOPT " + p.procopt + " (only LS, load mode)");
+                }
                 for (Pcb o : PCBS) {
                     if (o.gsam && o.dbname.equals(w[1])) {
                         throw refuse("two GSAM PCBs on one database");
@@ -625,17 +628,18 @@ public final class DetDli {
 
     /**
      * EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE(..)] ... SEGMENT(t) FROM(area) [SEGLENGTH(n)] under CICS (register
-     * I5): the CBLTDLI ISRT of the same SSAs, the last one unqualified. Segments are fixed length (the DBD's): a
-     * SEGLENGTH (seglen, -1 where absent) that differs from it stops the run by name.
+     * I5): the CBLTDLI ISRT of the same SSAs, the last one unqualified. Segments are fixed length (the DBD's): the
+     * segment stored is that many bytes of FROM. IBM: SEGLENGTH (the I/O area's length; seglen, -1 where absent) must be
+     * greater than or equal to the segment's, so a longer one changes nothing; a shorter one stops the run by name.
      */
     // [rule RT-DLI-EXEC-ISRT]
     public static String execIsrt(int pcbNum, Field from, int seglen, Field... ssas) {
         Pcb p = execPcb(pcbNum);
-        if (seglen >= 0 && ssas.length > 0) {
+        if (seglen != -1 && ssas.length > 0) {
             String[] st = new String[1];
             Ssa[] s = parseSsas(p.db, ssas, st);
-            if (st[0] == null && SEGS.get(s[s.length - 1].seg).bytes != seglen) {
-                throw refuse("an ISRT whose SEGLENGTH is not the segment's fixed length");
+            if (st[0] == null && SEGS.get(s[s.length - 1].seg).bytes > seglen) {
+                throw refuse("an ISRT whose SEGLENGTH is shorter than the segment");
             }
         }
         return execCall("ISRT", p, from, ssas);

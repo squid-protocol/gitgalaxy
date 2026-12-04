@@ -6,11 +6,13 @@ repository, scanned, read back through `galaxy_ir.job_steps` and forged, and the
 each step (the driver is `test_jcl_forged_job_fixture`'s).
 
 A procedure whose member name is in two libraries is not expanded (the JCLLIB ORDER search is not applied on this path):
-the forged job holds one step for the call, which names the procedure and refuses to run. `REFUSED` pins those calls; the
+the forged job holds one step for the call, which names the procedure and cannot run. `REFUSED` pins those calls; the
 test fails if one starts to expand, so the list is the measurement.
 
-The `resolve` answers are covered only for what the calling EXEC states (`COND=` / `PARM=` and their `.procstep` forms).
-Symbolic parameters, DD overrides, INCLUDE and which library a call searches are not checked here.
+Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
+refused by name. This path applies no symbolic parameters, splices no INCLUDE group, does not search JCLLIB ORDER,
+expands no nested procedure and carries no DD override that names no dataset: `RESOLVE_REFUSED` pins which answers that
+costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
 
 from __future__ import annotations
@@ -37,6 +39,41 @@ DOC = json.loads((HERE.parent / "equivalence/jcl/proc/scenarios.json").read_text
 REFUSED = {("LIFJOB", "T1"): "PRC4", ("LIBJOB", "X1"): "PRC1", ("LIBJOB2", "Y1"): "PRC1"}
 
 
+# resolve id -> a piece of the refusal the forged job states for it
+_INCLUDE, _NESTED = "uses INCLUDE MEMBER=", "(a nested procedure call)"
+_SYMBOL, _NO_DSN = "unsubstituted in", "with a statement that names none"
+# reason -> the resolve ids refused for it
+_REFUSED_FOR = [
+    (
+        _SYMBOL,
+        """sym-defaults sym-exec-overrides-default sym-one-of-three set-loses-to-proc-default
+        exec-value-and-nullified-symbol dup-proc-default-first-wins dup-exec-first-wins""",
+    ),
+    # LIBJOB / LIBJOB2 include a group of DD statements, so the whole job is refused, whichever library a call searches
+    (
+        _INCLUDE,
+        """jcllib-first-library-wins jcllib-found-in-later-library jcllib-order-reversed
+        instream-proc-before-library library-proc-when-no-instream""",
+    ),
+    # SYSOUT2 holds a SYSOUT DD besides its OUTPUT statements, so it is not an OUTPUT-only group
+    (
+        _INCLUDE,
+        """include-group-with-output-statements include-group-first-library include-group-reversed-order
+        include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
+        include-group-with-set-and-exec-values-hold-after include-group-exec-runs-with-its-set
+        include-group-nested-group-calls-a-procedure include-group-set-holds-after-the-group
+        proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
+    ),
+    (
+        _NESTED,
+        """nested-dd-override-and-add-three-levels nested-symbols-exec-then-set-then-outer
+        proc-set-reaches-a-nested-procedure""",
+    ),
+    (_NO_DSN, "dd-kind-override-dummy-and-nullfile"),
+]
+RESOLVE_REFUSED = {name: reason for reason, names in _REFUSED_FOR for name in names.split()}
+
+
 def _jobs(lines: list[str]) -> dict[str, list[str]]:
     """The level's one listing as one member per job (the way its jobs were measured)."""
     jobs: dict[str, list[str]] = {}
@@ -57,8 +94,8 @@ def _write(path: Path, lines: list[str]) -> None:
 
 
 @pytest.fixture(scope="module")
-def facts(tmp_path_factory) -> dict[str, dict]:
-    """job -> its `job_steps` fact, from a real scan of the level's job and libraries."""
+def scanned(tmp_path_factory):
+    """The IR of a real scan of the level's job and libraries."""
     tmp = tmp_path_factory.mktemp("jclproc")
     repo = tmp / "repo"
     for job, lines in _jobs(DOC["flow_jcl"]).items():
@@ -66,18 +103,28 @@ def facts(tmp_path_factory) -> dict[str, dict]:
     for lib, members in DOC["libraries"].items():
         for member, lines in members.items():
             _write(repo / lib / f"{member}.prc", lines)
-    ir = load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
-    return {j["job"]: j for j in ir.job_steps() if j["file"].startswith("jcl/")}
+    return load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
 
 
-def _plan(fact: dict):
+@pytest.fixture(scope="module")
+def facts(scanned) -> dict[str, dict]:
+    """job -> its `job_steps` fact."""
+    return {j["job"]: j for j in scanned.job_steps() if j["file"].startswith("jcl/")}
+
+
+@pytest.fixture(scope="module")
+def dds(scanned) -> list[dict]:
+    return scanned.job_dds()
+
+
+def _plan(fact: dict, dds: list[dict] | None = None):
     """The forge's planned steps of one job, every program given an empty skeleton so it is an application job."""
     inner = [s for c in fact["steps"] for s in [c, *(c.get("expands_to") or [])]]
     progs = sorted({s["program"].upper() for s in inner if s.get("program")})
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}
-    forge = forge_mod.BatchForge(
-        skeletons, {"sections": {"job_steps": {"facts": [fact]}}}, "com.gitgalaxy", slice1.load_target(None)
-    )
+    mine = [d for d in dds or [] if d["file"] == fact["file"]]
+    sections = {"job_steps": {"facts": [fact]}, "job_dds": {"facts": mine}}
+    forge = forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
     (job,) = forge.jobs
     return forge, job
 
@@ -87,9 +134,8 @@ def test_each_refused_call_is_one_step_that_names_its_procedure(facts):
     for name, fact in facts.items():
         forge, job = _plan(fact)
         for st in job.steps:
-            todo = forge._step_todo(st) or ""
-            if "not expanded" in todo:
-                got[(name, st.jcl)] = todo
+            if "not expanded" in (st.refused or ""):  # a refused job's TODO states the job's reason instead
+                got[(name, st.jcl)] = st.refused
     for key, proc in REFUSED.items():
         assert f"calls procedure {proc}, which is not expanded" in got.get(key, ""), (key, sorted(got))
     # the other unexpanded calls are the nested procedures' inner calls, refused the same way
@@ -166,6 +212,110 @@ def test_the_forged_steps_carry_the_calling_exec_parm_and_cond(facts, answer):
                 head, step = cond.rsplit(",", 1)
                 cond = f"{head},{call}.{step}"
             assert st.cond == cond, key
+
+
+def _differences(st, call: str, want: dict) -> list:
+    """How one forged step differs from the resolve answer for it."""
+    got = {"pgm": st.program, "dd": [(d["dd"], d["dsn"]) for d in st.dds if d.get("dsn")]}
+    expected = {"pgm": want["pgm"], "dd": list(want.get("dd", {}).items())}
+    if "parm" in want:
+        got["parm"], expected["parm"] = st.parm, want["parm"]
+    if "cond" in want:  # the answer names the procedure step; the forged COND names it under its call
+        got["cond"], expected["cond"] = (st.cond or "").replace(f"{call}.", "") or None, want["cond"]
+    return [] if got == expected else [(st.jcl, got, expected)]
+
+
+@pytest.mark.parametrize("sc", DOC["resolve"], ids=lambda sc: sc["id"])
+def test_every_resolve_answer_agrees_or_is_refused_by_name(facts, dds, sc):
+    forge, planned = _plan(facts[sc["job"]], dds)
+    steps = {s.jcl: s for s in planned.steps}
+    refused = [s.job_refused for s in planned.steps if s.job_refused]
+    wrong: list = []
+    if not refused:  # a refused job runs nothing, so none of its steps is compared
+        mine = {k: s for k, s in steps.items() if k == sc["call"] or k.startswith(sc["call"] + ".")}
+        refused = [why for s in mine.values() if (why := s.call_refused or s.symbol_refused or s.refused)]
+        for s in mine.values():
+            if why := s.call_refused or s.symbol_refused or s.refused:
+                assert why in forge._step_todo(s), s.jcl
+            elif s.jcl in sc["expect"]:
+                wrong += _differences(s, sc["call"], sc["expect"][s.jcl])
+            else:
+                wrong.append(f"{s.jcl}: not a step of the answer")
+        if not refused:  # a step of the answer the forge lacks is allowed only on a refused call
+            wrong += [f"{k}: missing" for k in sc["expect"] if k not in mine]
+    assert not wrong
+    reason = RESOLVE_REFUSED.get(sc["id"])
+    assert bool(refused) == bool(reason), refused
+    assert all(reason in why for why in refused), refused
+
+
+def test_a_refused_call_never_launches_its_program(facts, dds):
+    forge, planned = _plan(facts["SYMJOB"], dds)
+    called = [s for s in planned.steps if "." in s.jcl]
+    assert called and all(s.call_refused and "not run" in forge._step_todo(s) for s in called)
+    assert not any(s.call_refused for s in planned.steps if "." not in s.jcl)  # SET symbols on plain steps resolve
+    (cfg,) = (t for src in forge.sources().values() for k, t in src.items() if k.endswith("JobConfig"))
+    assert "unsubstituted in" in cfg
+    assert cfg.count("steps.program(") == len(planned.steps) - len(called)  # only the plain steps run a program
+
+
+def test_a_default_the_caller_overrides_is_not_bound(tmp_path):
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", "//S1       EXEC CAT,HLQ=CALLER"])
+    _write(
+        repo / "proc/CAT.prc", ["//CAT      PROC HLQ=DFLT", "//C        EXEC PGM=PGMC", "//IN       DD DSN=&HLQ..IN"]
+    )
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
+    _, planned = _plan(fact, ir.job_dds())
+    (st,) = planned.steps
+    assert "binds &HLQ..IN in S1.C from the default of procedure CAT" in st.call_refused
+
+
+# #10065: plain steps. step -> (its JCL after EXEC, the symbol and place refused, or None when it runs)
+PLAIN = {
+    "P1": (["PGM=APP,PARM=&RUN"], "&RUN unsubstituted in its PARM"),
+    "P2": (["PGM=APP,PARM='D=&DAY'"], "&DAY unsubstituted in its PARM"),
+    "P3": (["PGM=APP,PARM=(A,&OPT)"], "&OPT unsubstituted in its PARM"),
+    "P4": (["PGM=APP,PARM='&QUAL'"], "&QUAL unsubstituted in its PARM"),  # SET is not applied to PARM
+    "P5": (["PGM=IKJEFT01,PARM='&CMD'", "//SYSTSIN  DD *", " DSN SYSTEM(D)", " RUN PROGRAM(APP)", " END", "/*"],
+           "&CMD unsubstituted in its PARM"),
+    "D1": (["PGM=APP", "//IN       DD DSN=&HLQ..IN,DISP=SHR"], "&HLQ unsubstituted in DD IN"),
+    "D2": (["PGM=APP", "//OUT      DD DSN=A.B(&GEN),DISP=SHR"], "&GEN unsubstituted in DD OUT"),
+    "D3": (["PGM=IEFBR14", "//DEL      DD DSN=&HLQ..OLD,DISP=(OLD,DELETE)"], "&HLQ unsubstituted in DD DEL"),
+    "D4": (["PGM=IEBGENER", "//SYSUT1   DD DSN=&HLQ..A,DISP=SHR", "//SYSUT2   DD DSN=A.COPY,DISP=OLD",
+            "//SYSIN    DD DUMMY"], "&HLQ unsubstituted in DD SYSUT1"),
+    "D5": (["PGM=APP", "//T        DD DSN=&WORK,DISP=(NEW,PASS)"], "&WORK unsubstituted in DD T"),
+    "R1": (["PGM=APP,PARM='A&&B'", "//T        DD DSN=&&WORK,DISP=(NEW,PASS)"], None),
+    "R2": (["PGM=APP,PARM=PLAIN", "//IN       DD DSN=&QUAL..IN,DISP=SHR"], None),  # resolved by the SET
+    "R3": (["PGM=IDCAMS", "//SYSIN    DD DSN=&LIB(DECK),DISP=SHR"], None),  # the caller supplied the member
+}  # fmt: skip
+
+
+def test_a_plain_step_holding_a_symbol_is_refused_by_name(tmp_path):
+    repo = tmp_path / "repo"
+    lines = ["//J        JOB 1", "// SET QUAL=PAYR"]
+    for step, (body, _) in PLAIN.items():
+        lines += [f"//{step}       EXEC {body[0]}", *body[1:]]
+    _write(repo / "jcl/J.jcl", lines)
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = ir.job_steps()
+    sections = {"job_steps": {"facts": [fact]}, "job_dds": {"facts": ir.job_dds()},
+                "job_sysin": {"facts": ir.job_sysin()}}  # fmt: skip
+    skeletons = {"APP": {"program": {"program_ids": ["APP"], "file": "cbl/APP.cbl"}}}
+    forge = forge_mod.BatchForge(skeletons, {"sections": sections, "control_members": {"DECK": " SET MAXCC = 0"}},
+                                 "com.gitgalaxy", slice1.load_target(None))  # fmt: skip
+    (job,) = forge.jobs
+    steps = {s.jcl: s for s in job.steps}
+    assert list(steps) == list(PLAIN)
+    for name, (_, why) in PLAIN.items():
+        st = steps[name]
+        if why is None:
+            assert st.symbol_refused is None, name
+        else:
+            assert st.symbol_refused == f"leaves the symbol {why}", name
+            assert st.symbol_refused in forge._step_todo(st) and "not run" in forge._step_todo(st), name
+            assert forge._run_tasklet(job, st, "DDS").startswith("steps.utility("), name
 
 
 CALL = {"step": "R1", "proc": "PP"}

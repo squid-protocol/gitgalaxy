@@ -153,7 +153,7 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | crystal | a glob `require` draws no edge |
 | css | Sass `@use` / `@forward` are not captured; partials are not resolved |
 | html | a relative `src` / `href` often goes unresolved, and the suffix fallback can pick a file in another directory |
-| ada | `with` clauses are not resolved |
+| ada | a unit declared by several files that the path does not pick (alternative sources chosen by a `.gpr` file) draws no edge; `.gpr` files are not read |
 | makefile | no disagreement on the pinned repo |
 
 Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run

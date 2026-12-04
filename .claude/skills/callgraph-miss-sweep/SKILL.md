@@ -30,14 +30,26 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
 - **Match CI's parser pack.** A local venv's `tree-sitter-language-pack` can trail the pin (1.21.0 vs 1.24.0), which
   shows as a failing tree-sitter step (php, powershell) that is not drift. Measure and regenerate graph baselines with
   `ci/requirements/treesitter.txt` in a private venv, or in a scratch `pip --target` dir first on `PYTHONPATH`
-  (`heavy-run.sh` resets `PYTHONPATH`) (#9896, #9902).
+  (`heavy-run.sh` keeps your `PYTHONPATH`; `pr_gates.py` replaces it with its own checkout) (#9896, #9902).
 - **C++: local libclang can score slightly differently from CI.** Fill a call-resolution baseline from a dispatched
   Graph Accuracy Audit log, not a local run (#9900).
 - **PHP on a box without PHP:** put `php` / `composer` wrappers on `PATH` that `docker run` an image of php:8.4-cli
   plus composer:2, mounting `/tmp` and the scip-php cache (#9909).
 - **`import_graph_accuracy.py --ledger` rewrites every language's entries.** For a new language merge only its own
   results: `graph_ledger.merge(iga.measure(iga.CORPUS, (lang,), 1, 0, graph_ledger.LEDGER_EXAMPLES), "import")` (#9905).
-  The CLI refuses a language list with `--ledger` or `--regenerate`; `--ci` accepts one (#9957).
+  The CLI refuses a language list with `--ledger` or `--regenerate`; `--ci` accepts one (#9957). After a hand change to
+  a baseline `families` block, run that merge for the language too (#10068).
+- **A regenerated `call_graph_accuracy.py` baseline needs `--ledger` too,** or `test_graph_ledger` fails: the ledger's
+  `families` must match the baseline's. `--ledger` rewrites timestamps and examples across the whole ledger, so when
+  another open PR touches it, copy over only your changed entries (#10057, #10059).
+- **A label split changes the baseline's `families` counts, or `--ci` fails.** When main already drifts from the
+  baseline, edit only the affected families: `--regenerate` carries the drift into your PR (#10063).
+- **A new `_declaration_capture` rule must be allowed in that language's strict-suite schema test,** which rejects a
+  rules key outside its baseline schema (`test_<lang>_strict.py`) (#10068).
+- **Read every new resolver edge on the real corpus, not only the golden counts:** a module recorded as a class made a
+  false edge that every unit test missed (#10044).
+- **A graph-shape catalog case without `decoy = "string"|"comment"|"name"` needs a `shape`,** and it must be a key the
+  miner reports for the case's own files (#10044).
 - **A committed baseline's `families` block can be stale while the gate passes.** Before blaming your diff for a family
   change, measure `origin/main` in a detached scratch worktree (set `IMPORT_GRAPH_CORPUS_PATH`) (#9907).
 - **To attribute drift in a call-resolution row,** run today's `tests/tools` against `git archive <sha> gitgalaxy`

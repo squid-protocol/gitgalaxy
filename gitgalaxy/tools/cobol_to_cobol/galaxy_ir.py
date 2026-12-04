@@ -4530,6 +4530,55 @@ class GalaxyIR:
             return None, []
         return mf.file_path, [r for r in mf.job_flow if r.kind == "STEP" and r.in_proc]
 
+    def _include_refusal(self, rows: list) -> str | None:
+        """#4891: this path does not splice INCLUDE groups, and a group may hold DD, SET or EXEC statements. Only a
+        group that is one member holding OUTPUT statements and nothing else changes no step."""
+        for r in rows:
+            if r.kind != "INCLUDE":
+                continue
+            member, _cands = self._jcl_member(r.name, False)
+            mf = self.files.get(member or "")
+            if mf is None or not mf.job_flow or any(x.kind != "OUTPUT" for x in mf.job_flow):
+                return f"uses INCLUDE MEMBER={r.name}, whose statements are not applied to the forged job"
+        return None
+
+    @staticmethod
+    def _override_refusal(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> str | None:
+        """#4891: why `job_dds` cannot carry a DD statement coded after the EXEC of a procedure: one naming no
+        dataset (DUMMY, NULLFILE, SYSOUT, in-stream, DISP only) over a procedure DD that names one, which would
+        stay bound; or one naming a dataset that is not qualified by a step of the procedure, which is dropped."""
+        if not inner:
+            return None
+        names = [(s.step_name or "").upper() for s in inner]
+        bound: dict[str, set] = {}
+        current = None
+        for r in proc_rows:
+            if (r.in_proc or "").upper() != (inner[0].in_proc or "").upper():
+                continue
+            if r.kind == "STEP":
+                current = (r.step_name or "").upper()
+            elif r.kind == "DD" and current is not None:
+                bound.setdefault(current, set()).add(r.dd_name)
+        after: dict[tuple, bool] = {}  # (qualifier, ddname) -> the override names a dataset
+        mine = False
+        for r in rows:
+            if r.in_proc:
+                continue
+            if r.kind == "STEP":
+                mine = r is call
+            elif mine and r.dd_name:
+                key = ((r.step_name or "").upper(), r.dd_name)
+                after[key] = after.get(key, False) or (r.kind == "DD" and bool(r.dsn))
+        for (qualifier, dd), has_dsn in after.items():
+            known = qualifier in names
+            # an unqualified DD applies to the procedure's first step
+            target = qualifier if known else names[0] if qualifier == (call.step_name or "").upper() else None
+            if has_dsn and not known:
+                return f"codes DD {dd} on a call of {call.proc} without a step of it, which the forged job drops"
+            if not has_dsn and dd in bound.get(target or "", set()):
+                return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
+        return None
+
     def job_steps(self) -> list:
         """Every job's steps in order (#3451): per JOB card of a JCL file (#10008; a file with
         several gives each row a 1-based `job_index`), `file`, `job`, `cond` (JOB COND=) and `steps` -- `ordinal`, `step`, `program`, `proc`,
@@ -4540,6 +4589,7 @@ class GalaxyIR:
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for job_key, job, rows in self._jobs_of(f):
                 steps = []
+                included = list(rows)  # #4891: the job's statements and those of the procedures it calls
                 for r in rows:
                     if r.kind != "STEP" or r.in_proc:
                         continue
@@ -4561,6 +4611,12 @@ class GalaxyIR:
                                 entry[key] = getattr(r, key)
                         where, inner = self._proc_steps(f, r.proc, rows)
                         entry["proc_file"] = where
+                        pf = self.files.get(where or "")
+                        proc_rows = rows if pf is None or pf is f else pf.job_flow
+                        if proc_rows is not rows:
+                            included += proc_rows
+                        if why := self._override_refusal(r, rows, proc_rows, inner):
+                            entry["dd_override_refused"] = why  # presence-keyed, #4891
                         entry["expands_to"] = [
                             {
                                 "step": s_.step_name,
@@ -4575,7 +4631,9 @@ class GalaxyIR:
                             for s_ in inner
                         ]
                     steps.append(entry)
-                out.append({"file": f.file_path, "job": job.name, **job_key, "cond": job.cond, "steps": steps})
+                why = self._include_refusal(included)
+                out.append({"file": f.file_path, "job": job.name, **job_key, "cond": job.cond, "steps": steps,
+                            **({"include_refused": why} if why else {})})  # fmt: skip
         return out
 
     def runner_runs(self, step: EngineJobFlow, from_file: str) -> list:
@@ -4664,10 +4722,13 @@ class GalaxyIR:
         are job_flow's DD, DUMMY, TEMP and SYSOUT rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
+        defaulted: set[tuple[str, int]] = set()
         for f in self.files.values():
             for ds in f.datasets:
                 if ds.dsn_resolved:
                     resolved[(f.file_path, ds.line)] = ds.dsn_resolved.upper()
+                    if ds.dsn_resolution == "proc_default":
+                        defaulted.add((f.file_path, ds.line))
 
         def row(f: EngineFile, job: str, step: str, proc_step: str | None, ordinal: int, r: EngineJobFlow) -> dict:
             # #4891: only a DD row names a dataset (`DUMMY,DSN=X` creates nothing); the others say what they are
@@ -4684,6 +4745,8 @@ class GalaxyIR:
                     "dd": r.dd_name, "dsn": dsn, "disp": r.disp, "disp_normal": r.disp_normal, "generation": gen,
                     "line": r.line,
                     "source": f.file_path,
+                    # #4891: presence-keyed -- `dsn` holds a procedure's own default, whatever its caller passes
+                    **({"proc_default": r.dsn} if proc_step and (f.file_path, r.line) in defaulted else {}),
                     # #4268: presence-keyed -- a DD that states no record length / format keeps its shape
                     **({"lrecl": r.lrecl} if r.lrecl else {}),
                     **({"recfm": r.recfm} if r.recfm else {})}  # fmt: skip

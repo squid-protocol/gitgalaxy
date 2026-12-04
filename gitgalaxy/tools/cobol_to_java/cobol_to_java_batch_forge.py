@@ -95,6 +95,8 @@ class Step:
     )  # #8886: [IF line key, condition, in its ELSE clause], outermost first
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
+    call_refused: str | None = None  # #4891: why every step of this step's procedure call is refused
+    symbol_refused: str | None = None  # #10065: a plain step's PARM or DSN still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -136,6 +138,8 @@ def _jstr(v: Any, text: bool = False) -> str:
 # A step name where JCL refers to one: `(4,LT,Q1)` in COND=, `Q1.RC` / `Q1.RUN` / `Q1.ABEND` in an IF relation.
 _COND_NAME = re.compile(r"(\(\s*\d+\s*,\s*[A-Z]{2}\s*,\s*)([A-Z@#$][A-Z0-9@#$]*)(?=\s*[,)])", re.I)
 _IF_NAME = re.compile(r"(?<![A-Z0-9@#$.])([A-Z@#$][A-Z0-9@#$]*)(?=\.(?:RC|RUN|ABENDCC|ABEND)\b)", re.I)
+# A JCL symbol still in a value: `&NAME`, never `&&NAME` (a temporary dataset, or a literal ampersand).
+_SYMBOL = re.compile(r"(?<!&)&[A-Z@#$][A-Z0-9@#$]*", re.I)
 
 
 def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
@@ -272,6 +276,7 @@ class BatchForge:
                 st.refused, st.if_chain = refused, self._if_chain(s, s, False)
                 steps.append(st)
                 continue
+            first = len(steps)
             for ps in inner if inner is not None else [s]:
                 jcl = f"{s['step']}.{ps['step']}" if inner is not None else s["step"]
                 prog = (ps.get("program") or "").upper() or None
@@ -291,7 +296,12 @@ class BatchForge:
                 if inner is not None and not prog and ps.get("proc"):
                     st.refused = f"calls procedure {ps['proc']}, which is not expanded (a nested procedure call)"
                 st.concat_refused = self._concat_refusal(st)
+                if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
+                    st.symbol_refused = self._symbol_refusal(st, ps.get("parm"))
                 steps.append(st)
+            if inner is not None and (why := self._call_refusal(s, inner, steps[first:])):
+                for st in steps[first:]:
+                    st.call_refused = why
         names = [st.jcl for st in steps]
         for st in steps:
             if names.count(st.jcl) > 1:
@@ -301,7 +311,7 @@ class BatchForge:
             if st.name in seen:
                 st.name = f"{st.name}.{at}"
             seen.add(st.name)
-        why = flow_refusal(
+        why = j.get("include_refused") or flow_refusal(
             (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
             for st in steps
         )
@@ -325,6 +335,43 @@ class BatchForge:
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"))
+
+    def _call_refusal(self, call: dict, inner: list[dict], steps: list[Step]) -> str | None:
+        """#4891: why the steps of one procedure call are not run. The facts apply no symbolic parameters, so a value
+        still holding `&name`, or a dataset name taken from the procedure's own default (the caller may pass another),
+        is not what JCL would bind; nor is a DD override the facts cannot carry. A SYSIN member whose text the caller
+        supplied is read from that text, so its library's name is not bound."""
+        if why := call.get("dd_override_refused"):
+            return why
+        for ps, st in zip(inner, steps, strict=True):
+            dds = st.dds
+            if self._sysin_member(st) is not None:
+                dds = [d for d in dds if d.get("dd") != "SYSIN"]
+            values = [st.program, ps.get("parm"), st.cond]
+            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")]
+            if found := next((m for v in values if v and (m := _SYMBOL.search(str(v)))), None):
+                return f"leaves the symbol {found[0]} unsubstituted in {st.jcl}"
+            if written := next((d["proc_default"] for d in dds if d.get("proc_default")), None):
+                return (f"binds {written} in {st.jcl} from the default of procedure {call['proc']}, "
+                        "which is not checked against what the call passes")  # fmt: skip
+        return None
+
+    def _symbol_refusal(self, st: Step, parm: str | None) -> str | None:
+        """#10065: why a plain step (no PROC) is not run: its PARM or a DD's dataset name still holds `&name`. IBM's JCL
+        Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this path
+        substitutes none in PARM, and in a DSN only what the job's own SETs resolve. A DSNAME `&name` with no value
+        assigned is a temporary dataset to IBM ("Data set name for temporary data set"), but this path does not treat it
+        as one (nor can it rule out a system symbol), so it is refused too. `&&` and a SYSIN member whose text the
+        caller supplied are as in `_call_refusal`. A step refused for its own reason keeps that reason."""
+        dds = st.dds
+        if self._sysin_member(st) is not None:
+            dds = [d for d in dds if d.get("dd") != "SYSIN"]
+        values = [("its PARM", parm)]
+        values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds for k in ("dsn", "generation")]
+        for where, value in values:
+            if value and (m := _SYMBOL.search(str(value))):
+                return f"leaves the symbol {m[0]} unsubstituted in {where}"
+        return None
 
     def _concat_refusal(self, st: Step) -> str | None:
         """#4891: a concatenation is one dataset read in the order coded. The generated runtime's copy reads it so;
@@ -803,6 +850,10 @@ class BatchForge:
         p = st.program or "?"
         if st.job_refused:
             return f"TODO: {st.jcl} is in a job whose step flow is refused: {st.job_refused} -- not run"
+        if st.call_refused:
+            return f"TODO: {st.jcl} is in a procedure call that {st.call_refused} -- not run: a utility step to port"
+        if st.symbol_refused:
+            return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: a utility step to port"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
         if st.runner and st.refused:
@@ -866,7 +917,7 @@ class BatchForge:
             todo = self._step_todo(st) or ""
             return (f"steps.utility({_jstr(st.name)}, {_jstr(st.name)}, null, null, null, {_jstr(st.program)}, "
                     f"{_jstr(todo.split(': ', 1)[-1])})")  # fmt: skip
-        if (st.runner and st.refused) or st.concat_refused:
+        if (st.runner and st.refused) or st.concat_refused or st.call_refused or st.symbol_refused:
             todo = self._step_todo(st) or ""
             return f"steps.utility({head}, {_jstr(st.program)}, {_jstr(todo.split(': ', 1)[-1])})"
         if st.key:

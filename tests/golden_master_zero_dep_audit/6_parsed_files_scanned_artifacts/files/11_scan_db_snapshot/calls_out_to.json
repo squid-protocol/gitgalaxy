@@ -218558,7 +218558,6 @@
         "bindAssignmentTargetFlow@1818": [
           "isNarrowableReference",
           "createFlowMutation",
-          "of",
           "bindDestructuringTargetFlow"
         ],
         "bindBindingElementFlow@2077": [
@@ -220741,7 +220740,6 @@
         ],
         "checkClassForDuplicateDeclarations@42237": [
           "Map",
-          "of",
           "isParameterPropertyDeclaration",
           "isBindingPattern",
           "addName",
@@ -221712,7 +221710,6 @@
           "parameterIsThisKeyword",
           "grammarErrorOnFirstToken",
           "isVariableStatement",
-          "of",
           "isDecorator",
           "nodeCanBeDecorated",
           "nodeIsPresent",
@@ -222552,7 +222549,6 @@
           "checkDecorators"
         ],
         "checkModuleAugmentationElement@48271": [
-          "of",
           "grammarErrorOnFirstToken",
           "isInternalModuleImportEqualsDeclaration",
           "isBindingPattern"
@@ -223683,7 +223679,6 @@
           "addDiagnostic",
           "createDiagnosticForNode",
           "symbolToString",
-          "of",
           "hasSyntacticModifier",
           "symbolName",
           "fail"
@@ -225780,7 +225775,6 @@
         ],
         "forEachProperty@25177": [
           "getCheckFlags",
-          "of",
           "getPropertyOfType",
           "callback"
         ],
@@ -227086,7 +227080,6 @@
         ],
         "getDeclaredTypeOfEnum@13544": [
           "getSymbolLinks",
-          "of",
           "hasBindableName",
           "getSymbolOfDeclaration",
           "getEnumMemberValue",
@@ -228111,7 +228104,6 @@
           "set",
           "createIndexedAccessType",
           "getReducedApparentType",
-          "of",
           "getPropertyTypeForIndexType",
           "push",
           "getIntersectionType",
@@ -228456,7 +228448,6 @@
           "addRelatedInfo",
           "add",
           "getCachedIterationTypes",
-          "of",
           "setCachedIterationTypes",
           "append",
           "combineIterationTypes"
@@ -231656,7 +231647,6 @@
         ],
         "getTypeOfPropertyOfContextualType@32381": [
           "mapType",
-          "of",
           "isGenericMappedType",
           "getMappedTypeNameTypeKind",
           "getIndexedMappedTypeSubstitutedTypeOfContextualType",
@@ -232770,7 +232760,6 @@
           "isInJSFile",
           "inferFromTypeArguments",
           "getAliasVariances",
-          "of",
           "inferFromMatchingTypes",
           "getUnionType",
           "inferWithPriority",
@@ -232839,7 +232828,6 @@
           "inferToMultipleTypesWithPriority"
         ],
         "inferToMappedType@27213": [
-          "of",
           "getInferenceInfoForType",
           "isFromInferenceBlockedSource",
           "inferTypeForHomomorphicMappedType",
@@ -233965,8 +233953,7 @@
           "isLateBoundName",
           "getIndexInfoOfType",
           "isHyphenatedJsxName",
-          "isExcessPropertyCheckTarget",
-          "of"
+          "isExcessPropertyCheckTarget"
         ],
         "isLateBindableAST@13788": [
           "isComputedPropertyName",
@@ -234252,7 +234239,6 @@
           "abs"
         ],
         "isPatternLiteralPlaceholderType@19437": [
-          "of",
           "isPatternLiteralType"
         ],
         "isPatternLiteralType@19455": [
@@ -234857,7 +234843,6 @@
           "isTypeSubsetOfUnion"
         ],
         "isTypeSubsetOfUnion@28495": [
-          "of",
           "containsType",
           "getBaseTypeOfEnumLikeType"
         ],
@@ -236452,7 +236437,6 @@
           "has",
           "add",
           "isPrivateIdentifier",
-          "of",
           "getPropertyOfType",
           "getApplicableIndexInfoForName",
           "chainDiagnosticMessages",
@@ -236565,7 +236549,6 @@
         "reportWideningErrorsInType@26066": [
           "getObjectFlags",
           "some",
-          "of",
           "isArrayOrTupleType",
           "getTypeArguments",
           "isObjectLiteralType",
@@ -238520,7 +238503,6 @@
           "getBaseTypes",
           "length",
           "findMixins",
-          "of",
           "getObjectFlags"
         ],
         "typeHasStaticProperty@35215": [
@@ -238529,8 +238511,7 @@
           "isStatic"
         ],
         "typeMaybeAssignableTo@28103": [
-          "isTypeAssignableTo",
-          "of"
+          "isTypeAssignableTo"
         ],
         "typeNodeIsEquivalentToType@9125": [
           "isPropertySignature",

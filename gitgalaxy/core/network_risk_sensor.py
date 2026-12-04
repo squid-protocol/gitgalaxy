@@ -55,6 +55,9 @@ STAR_EXPORT_PREFIX = "export * from "
 # #8161 (G3): a Go dot import (`import . "pkg"`) in a file's namespace_imports, as `{GO_DOT_IMPORT_PREFIX + path: path}`;
 # every other Go import as `{name: path}` (#8161 G1), and a name whose package is outside the scan aliases `""`
 GO_DOT_IMPORT_PREFIX = ". "
+# #3641 (IMP-PY-006): a Python file's absolute `from M import a, b` rides there as `{PY_FROM_PREFIX + M: "a,b"}`, so an
+# import of M can reach its submodules; `*` among the names means M itself is imported as well
+PY_FROM_PREFIX = "from "
 
 # #2540: languages whose import/module references resolve case-insensitively
 # (fortran `USE A` binds a.f90, cobol `COPY A.` binds a.cpy, haskell's
@@ -1634,8 +1637,9 @@ class NetworkRiskSensor:
                         file_facts=file_facts,
                     )
 
-                    if target_path and target_path != path:
-                        target_paths.add(target_path)
+                    for hit in self._python_from_targets(f, target_token, target_path, resolution_map) or [target_path]:
+                        if hit and hit != path:
+                            target_paths.add(hit)
 
             if not target_paths:
                 continue
@@ -1665,6 +1669,30 @@ class NetworkRiskSensor:
                         coverage_map[target_path][called_func_name].append(test_payload)
 
         return coverage_map
+
+    def _python_from_targets(
+        self, f: dict[str, Any], token: Any, resolved: str | None, resolution_map: dict[str, list[str]]
+    ) -> list[str] | None:
+        """#3641 (IMP-PY-006/013/014): the files `from <token> import a, b` reaches when `token` is a package.
+
+        Each imported name that is a module or subpackage inside the package is its own target. The package's
+        `__init__.py` stays one only when some name is no submodule, or the package is imported another way.
+        None: nothing to change (not Python, not a package, or no name is a submodule).
+        """
+        if str(f.get("lang_id", "")).lower() != "python" or not resolved or not isinstance(token, str):
+            return None
+        names = (f.get("namespace_imports") or {}).get(PY_FROM_PREFIX + token)
+        init_file = LANGUAGE_DEFINITIONS.get("python", {}).get("package_init_file")
+        if not names or not init_file or posixpath.basename(resolved.replace("\\", "/")) != init_file:
+            return None
+        hits = [
+            self._resolve_package_module("." + name, resolved, resolution_map, init_file) if name != "*" else None
+            for name in names.split(",")
+        ]
+        found = [hit for hit in hits if hit]
+        if not found:
+            return None
+        return found if len(found) == len(hits) else [*found, resolved]
 
     def _resolve_edges(self, parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:
         """
@@ -1700,6 +1728,8 @@ class NetworkRiskSensor:
             fold_lang = self._fold_lang(f)
             src_lang = str(f.get("lang_id", "")).lower()
             for alias, spec in (f.get("namespace_imports") or {}).items():
+                if src_lang == "python" and alias.startswith(PY_FROM_PREFIX):
+                    continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
                 aliased = self._resolve_target(
                     spec,
                     resolution_map,
@@ -1804,6 +1834,7 @@ class NetworkRiskSensor:
                             targets = multi
                     if not targets or _NO_DECLARATION in targets:
                         targets = [default if t is _NO_DECLARATION else t for t in targets] or [default]
+                    targets = self._python_from_targets(f, target_token, default, resolution_map) or targets
                 forms = (f.get("import_libraries") or {}).get(target_token.upper(), [""]) if members else []
                 for n, target_path in enumerate(targets):
                     if not isinstance(target_path, str) or target_path == curr_path:

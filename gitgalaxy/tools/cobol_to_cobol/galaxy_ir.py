@@ -797,6 +797,9 @@ class EngineJobFlow:
     # #7065: a PROC call's `PARM.procstep=` [{step, parm}] and `COND.procstep=` [{step, cond}], in coded order
     parm_overrides: list | None = None
     cond_overrides: list | None = None
+    # #4891: a SYSOUT row's class as written (`*` is the job's MSGCLASS, None when omitted) and its OUTPUT= references
+    sysout: str | None = None
+    output_refs: list | None = None
 
 
 @dataclass
@@ -4712,8 +4715,11 @@ class GalaxyIR:
         `file`, `job`, `step` (the job step), `proc_step` (the procedure step, else None),
         `ordinal`, `dd`, `dsn` (resolved where the engine resolved it, GDG generation apart),
         `disp`, `generation`, `line`, `source` (the file the DD is written in) and, only when the DD
-        states them, `lrecl` / `recfm` (#4268). The rows
-        are job_flow's DD rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
+        states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
+        "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
+        with `sysout` (the class as written, `*` the job's MSGCLASS, None when omitted) and `output_refs` (OUTPUT=
+        as written, only when coded). A dataset DD has no `kind` key. The rows
+        are job_flow's DD, DUMMY, TEMP and SYSOUT rows; a PROC call's override DD (`//PROCSTEP.DD` after the EXEC, #8886) replaces the
         procedure DD of that name for that procedure step (else is added), its `source` the job file."""
         resolved: dict[tuple[str, int], str] = {}
         defaulted: set[tuple[str, int]] = set()
@@ -4725,13 +4731,17 @@ class GalaxyIR:
                         defaulted.add((f.file_path, ds.line))
 
         def row(f: EngineFile, job: str, step: str, proc_step: str | None, ordinal: int, r: EngineJobFlow) -> dict:
-            dsn = resolved.get((f.file_path, r.line), r.dsn)
+            # #4891: only a DD row names a dataset (`DUMMY,DSN=X` creates nothing); the others say what they are
+            dsn = resolved.get((f.file_path, r.line), r.dsn) if r.kind == "DD" else None
+            unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
+            if r.kind == "SYSOUT":
+                unnamed.update({"sysout": r.sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
             gen = r.generation
             if dsn:
                 m = re.match(r"^(.*)\(([+-]?[0-9]{1,3})\)$", dsn)  # a resolved GDG keeps its generation
                 if m:
                     dsn, gen = m.group(1), gen or m.group(2)
-            return {"file": job_file, "job": job, **job_key, "step": step, "proc_step": proc_step, "ordinal": ordinal,
+            return {**unnamed, "file": job_file, "job": job, **job_key, "step": step, "proc_step": proc_step, "ordinal": ordinal,
                     "dd": r.dd_name, "dsn": dsn, "disp": r.disp, "disp_normal": r.disp_normal, "generation": gen,
                     "line": r.line,
                     "source": f.file_path,
@@ -4750,7 +4760,7 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind == "DD" and current is not None:
+                elif r.kind in ("DD", "DUMMY", "SYSOUT", "TEMP") and current is not None:  # #4891
                     out_.setdefault(current, []).append(r)
             return out_
 
@@ -7087,6 +7097,11 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             instream_col = "instream" if _has_column(cur, "job_flow_data", "instream") else "NULL"  # #4268
             dcb_cols = "lrecl, recfm" if _has_column(cur, "job_flow_data", "lrecl") else "NULL, NULL"  # #4268
             chain_col = "if_chain" if _has_column(cur, "job_flow_data", "if_chain") else "NULL"  # #8886
+            out_cols = (  # #4891
+                ("sysout" if _has_column(cur, "job_flow_data", "sysout") else "NULL")
+                + ", "
+                + ("output_refs" if _has_column(cur, "job_flow_data", "output_refs") else "NULL")
+            )
             over_cols = (  # #7065
                 "parm_overrides, cond_overrides"
                 if _has_column(cur, "job_flow_data", "parm_overrides")
@@ -7094,7 +7109,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             )
             for row in cur.execute(
                 "SELECT file_id, kind, job_name, step_ordinal, step_name, program, proc_name, cond, if_cond, in_proc, "  # noqa: S608 -- normal_col / runner_cols are literals
-                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols} FROM job_flow_data "
+                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols}, {out_cols} FROM job_flow_data "
                 "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, line_number, id",
                 (repo_name, commit_hash),
             ):
@@ -7126,6 +7141,8 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             if_chain=json.loads(row[23]) if row[23] else None,
                             parm_overrides=json.loads(row[24]) if row[24] else None,
                             cond_overrides=json.loads(row[25]) if row[25] else None,
+                            sysout=row[26],
+                            output_refs=json.loads(row[27]) if row[27] else None,
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

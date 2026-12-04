@@ -79,6 +79,7 @@ public final class DetDli {
         Node loadLast; // the segment the last successful load ISRT inserted
         boolean gsam; // #5233: a GSAM PCB (load mode): db is -1, out collects the records ISRT appended
         int reclen;
+        boolean large; // #10046: a GSAM PCB on a large format data set
         String dbname;
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
     }
@@ -287,7 +288,7 @@ public final class DetDli {
             }
             Pcb p = new Pcb();
             p.procopt = w[2].length() > 4 ? w[2].substring(0, 4) : w[2];
-            if (gsam) { // GSAM <dbd> <procopt> <record length> (tests/tools/equivalence_ims.py)
+            if (gsam) { // GSAM <dbd> <procopt> <record length> [LARGE] (tests/tools/equivalence_ims.py)
                 if (!p.procopt.equals("LS")) { // a read puts an RSA in the mask's key feedback area: not modelled
                     throw refuse("a GSAM PCB with PROCOPT " + p.procopt + " (only LS, load mode)");
                 }
@@ -296,6 +297,10 @@ public final class DetDli {
                         throw refuse("two GSAM PCBs on one database");
                     }
                 }
+                if (w.length > 4 && !(w.length == 5 && w[4].equals("LARGE"))) {
+                    throw refuse("a GSAM data set format other than LARGE");
+                }
+                p.large = w.length == 5;
                 p.gsam = true;
                 p.db = -1;
                 p.dbname = w[1];
@@ -454,7 +459,7 @@ public final class DetDli {
     /**
      * The batch entry (ENTRY 'DLITCBL' USING pcb ...): the stated databases loaded, each DB PCB of the PSB (in order)
      * bound to the area passed, its mask filled -- DBD name, level '00', status blank, PROCOPT, the number of
-     * sensitive segments, key feedback length 0, 12 for a GSAM PCB (register I4).
+     * sensitive segments, key feedback length 0, for a GSAM PCB 12, or 16 on a large format data set (register I4).
      */
     // [rule RT-DLI-ENTRY]
     public static void enter(Field... areas) {
@@ -529,7 +534,7 @@ public final class DetDli {
     }
 
     /** A PCB mask at its start: DBD name, level '00', status blank, PROCOPT, sensitive segments, key feedback zero
-     *  (a GSAM PCB's key feedback length is 12, register I4; its area is zero too). */
+     *  (a GSAM PCB's key feedback length is 12, large format 16, register I4; its area is zero too). */
     private static void initMask(Pcb p) {
         byte[] b = p.mask.storage().bytes;
         int o = p.mask.offset();
@@ -542,7 +547,7 @@ public final class DetDli {
         }
         text(p.mask, 12, 4, p.procopt);
         fullword(p.mask, 16, 0);
-        fullword(p.mask, 28, p.gsam ? 12 : 0); // GSAM: 12, not a large format data set (16 is not modelled)
+        fullword(p.mask, 28, p.gsam ? p.large ? 16 : 12 : 0); // GSAM: 12, a large format data set 16
         fullword(p.mask, 32, p.sensegs);
         // the key feedback area, and the bytes past it the program's mask may name: X'00' (register I4)
         Arrays.fill(b, o + 36, o + p.mask.length(), (byte) 0);

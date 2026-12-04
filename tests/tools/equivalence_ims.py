@@ -15,7 +15,9 @@ variable-length segments, a non-unique or missing sequence field, an I/O PCB (CM
 secondary index), a PROCOPT with L beside other options, segment-level PROCOPT and partial sensitivity. A DB PCB with PROCOPT L / LS
 (#5233) is load mode: ISRT only, into an empty database no other PCB shares. A GSAM database
 (#5233) is modelled as a load-mode output only: ACCESS=(GSAM,..) with fixed RECORD=(n), a TYPE=GSAM PCB with PROCOPT
-LS, and ISRT; it takes `"gsam": {"<DBD>": {"copybook": ..., "record": ...}}` to compare its records by field.
+LS, and ISRT; it takes `"gsam": {"<DBD>": {"copybook": ..., "record": ...}}` to compare its records by field. Its entry
+may state `"dsntype": "LARGE"` or `"BASIC"` (#10046; unstated: basic, register I4): the PCB mask's key feedback length
+is 16 for a large format data set, 12 otherwise.
 `{"unload": ...}` reads an HD reorganization unload (DFSURGU0) of the corpus: its segments, EBCDIC, each laid out by
 its copybook (`segments`) into the case's data page (text through CCSID 037, COMP / COMP-3 bytes as they are), its
 trailer's segment counts checked.
@@ -143,6 +145,8 @@ def psb(
                     raise Unsupported(f"{where}: PCB {r['name']}: GSAM PROCOPT={r['procopt']} (only LS, load mode, "
                                       "is modelled: reading a GSAM file is not)")  # fmt: skip
                 pcbs.append({"dbd": name, "procopt": "LS", "keylen": 0, "gsam": dbds[name]["gsam"], "sensegs": []})
+                if dbds[name].get("large"):
+                    pcbs[-1]["large"] = True
                 continue
             if (r["pcb_type"] or "").upper() != "DB":
                 raise Unsupported(f"{where}: a TYPE={r['pcb_type']} PCB (an I/O or alternate PCB: not modelled)")
@@ -184,6 +188,16 @@ def dbd_definitions(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, A
     for rel in case["ims"]["dbd"]:
         d = dbd((corpus / rel).read_text(encoding="latin-1"), rel)
         dbds[d["name"]] = d
+    # #10046: neither the DBD nor the PSB states a GSAM data set's format, so the case does
+    for name, spec in case["ims"].get("gsam", {}).items():
+        if "dsntype" not in spec:
+            continue
+        if not dbds.get(name, {}).get("gsam"):
+            raise Unsupported(f"ims.gsam.{name}: a dsntype on what is not one of the case's GSAM DBDs")
+        if spec["dsntype"] not in ("BASIC", "LARGE"):
+            raise Unsupported(f"ims.gsam.{name}: dsntype {spec['dsntype']} (only BASIC and LARGE are modelled)")
+        if spec["dsntype"] == "LARGE":
+            dbds[name]["large"] = True
     return dbds
 
 
@@ -370,7 +384,7 @@ def config(dbds: dict[str, dict[str, Any]], pcbs: list[dict[str, Any]]) -> tuple
                 lines.append(f"FIELD {name} {s['name']} {f['name']} {f['start']} {f['bytes']} {f['type']} "
                              f"{'S' if f['seq'] else '-'}")  # fmt: skip
     return "\n".join(lines) + "\n", "".join(
-        f"GSAM {p['dbd']} {p['procopt']} {p['gsam']}\n"
+        f"GSAM {p['dbd']} {p['procopt']} {p['gsam']}{' LARGE' if p.get('large') else ''}\n"
         if p.get("gsam")
         else f"PCB {p['dbd']} {p['procopt']} {p['keylen']}\n"
         for p in pcbs
@@ -502,7 +516,7 @@ def diff_gsam(case: dict[str, Any], corpus: Path, name: str, reclen: int, cobol:
     right = [java[i : i + reclen] for i in range(0, len(java), reclen)]
     spec = case["ims"].get("gsam", {}).get(name)
     layout = None
-    if spec:
+    if spec and "copybook" in spec:
         dirs = [corpus / d for d in case.get("copy_dirs", [])]
         layout = common.layout_fields(corpus, spec["copybook"], spec.get("record"), copy_dirs=[*dirs, corpus],
                                       occurrences=True)  # fmt: skip

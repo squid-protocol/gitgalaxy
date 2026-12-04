@@ -967,7 +967,8 @@ def _bucket_errors(row):
     return [
         f"{side}: families sum to {total}, row says {row.get(f'family_{side}')}"
         for side in ("fp", "fn")
-        if (total := sum(n for k, n in row["families"].items() if k.startswith(f"{side}:"))) != row.get(f"family_{side}")
+        if (total := sum(n for k, n in row["families"].items() if k.startswith(f"{side}:")))
+        != row.get(f"family_{side}")
     ]
 
 

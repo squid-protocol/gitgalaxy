@@ -506,7 +506,7 @@
     "repos": "r-lib/testthat"
   },
   "ruby": {
-    "engine_edges": 238,
+    "engine_edges": 279,
     "families": {
       "fn:token-unresolved/bare-name": 1
     },
@@ -515,8 +515,8 @@
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.976,
-    "imports": 239,
+    "hub_spearman": 0.988,
+    "imports": 281,
     "precision_pct": 100.0,
     "recall_pct": 99.6,
     "repos": "rack/rack"

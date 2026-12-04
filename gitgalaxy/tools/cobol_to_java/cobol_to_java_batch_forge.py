@@ -97,7 +97,7 @@ class Step:
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
     call_refused: str | None = None  # #4891: why every step of this step's procedure call is refused
-    symbol_refused: str | None = None  # #10065: a plain step's PARM or DSN still holds a `&symbol`
+    symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM or DSN still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
     # #8886: the lowered SORT builds fewer bytes (OUTREC) than its SORTOUT's fixed LRECL: IBM ends it, RC=16
@@ -373,16 +373,17 @@ class BatchForge:
         return None
 
     def _symbol_refusal(self, st: Step, parm: str | None) -> str | None:
-        """#10065: why a plain step (no PROC) is not run: its PARM or a DD's dataset name still holds `&name`. IBM's JCL
-        Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this path
-        substitutes none in PARM, and in a DSN only what the job's own SETs resolve. A DSNAME `&name` with no value
+        """#10065: why a plain step (no PROC) is not run: its PGM, PARM or a DD's dataset name still holds `&name`. IBM's
+        JCL Reference ("Coding symbols in JCL") lets a symbol stand for a value in a statement's parameter field; this
+        path substitutes none in PGM (even where a SET gives one) or PARM, and in a DSN only what the job's own SETs
+        resolve. A DSNAME `&name` with no value
         assigned is a temporary dataset to IBM ("Data set name for temporary data set"), but this path does not treat it
         as one (nor can it rule out a system symbol), so it is refused too. `&&` and a SYSIN member whose text the
         caller supplied are as in `_call_refusal`. A step refused for its own reason keeps that reason."""
         dds = st.dds
         if self._sysin_member(st) is not None:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
-        values = [("its PARM", parm)]
+        values = [("its PGM", st.program), ("its PARM", parm)]
         values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds for k in ("dsn", "generation")]
         for where, value in values:
             if name := _symbol_in(value):
@@ -879,7 +880,9 @@ class BatchForge:
         if st.call_refused:
             return f"TODO: {st.jcl} is in a procedure call that {st.call_refused} -- not run: a utility step to port"
         if st.symbol_refused:
-            return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: a utility step to port"
+            # a symbol in PGM names no program at all, so it is not "a utility to port"
+            todo = "the program to run is unresolved" if _symbol_in(st.program) else "a utility step to port"
+            return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
         if st.runner and st.refused:

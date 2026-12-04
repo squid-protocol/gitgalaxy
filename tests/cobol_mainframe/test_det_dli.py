@@ -56,9 +56,11 @@ SEED = b"".join([
 ])  # fmt: skip
 
 
-def _stage(dest: Path, seed: bytes = SEED, psb: str | None = None) -> list[dict]:
+def _stage(dest: Path, seed: bytes = SEED, psb: str | None = None, large: bool = False) -> list[dict]:
     db = ei.dbd((FIXTURE / "LVLDBD.dbd").read_text(encoding="latin-1"), "LVLDBD.dbd")
     dbds = {db["name"]: db, "G": ei.dbd(GSAM_DBD.replace("(100)", "(8)"), "G.dbd")}  # G: only a GSAM PCB names it
+    if large:
+        dbds["G"]["large"] = True
     pcbs = ei.psb(psb or (FIXTURE / "LVLPSB.psb").read_text(encoding="latin-1"), "LVLPSB.psb", dbds)
     dbd_cfg, psb_cfg = ei.config(dbds, pcbs)
     dest.mkdir(parents=True, exist_ok=True)
@@ -156,6 +158,46 @@ def test_a_gsam_database_and_its_load_mode_pcb_become_a_gsam_line_and_a_record_c
             ei.diff_db(case, ROOT, "G", a[:5], a)
     finally:
         ei.dbd_definitions = keep
+
+
+def _gsam_case(tmp_path: Path, gsam: dict) -> dict:
+    """A case with GSAM DBDs G and H and a HIDAM DBD X, `gsam` as its `ims.gsam`."""
+    for name, text in (("G", GSAM_DBD), ("H", GSAM_DBD.replace("NAME=G,", "NAME=H,")), ("X", DBD_HEAD + SEGM + KEY)):
+        (tmp_path / f"{name}.dbd").write_text(text, encoding="latin-1")
+    return {"ims": {"dbd": ["G.dbd", "H.dbd", "X.dbd"], "gsam": gsam}}
+
+
+@pytest.mark.parametrize(
+    "gsam, lines",
+    [
+        ({}, ["GSAM G LS 100", "GSAM H LS 100"]),
+        ({"G": {"dsntype": "BASIC"}}, ["GSAM G LS 100", "GSAM H LS 100"]),
+        ({"G": {"dsntype": "LARGE"}}, ["GSAM G LS 100 LARGE", "GSAM H LS 100"]),
+        ({"G": {"dsntype": "BASIC"}, "H": {"dsntype": "LARGE"}}, ["GSAM G LS 100", "GSAM H LS 100 LARGE"]),
+    ],
+)
+def test_a_case_states_a_gsam_data_set_format(tmp_path, gsam, lines):
+    """#10046: `ims.gsam.<DBD>.dsntype` reaches the PCB's psb.cfg line; an entry with no copybook compares bytes."""
+    case = _gsam_case(tmp_path, gsam)
+    dbds = ei.dbd_definitions(case, tmp_path)
+    text = "".join(f"{n}        PCB     TYPE=GSAM,DBDNAME={n},PROCOPT=LS\n" for n in "GH") + GEN
+    assert ei.config(dbds, ei.psb(text, "P.psb", dbds))[1].splitlines() == lines
+    record = bytes([65]) * 100
+    assert ei.diff_db(case, tmp_path, "G", record, record)["equal"] == 1
+
+
+@pytest.mark.parametrize(
+    "gsam, why",
+    [
+        ({"G": {"dsntype": "EXTPREF"}}, "dsntype EXTPREF (only BASIC and LARGE"),
+        ({"G": {"dsntype": "large"}}, "dsntype large (only BASIC and LARGE"),
+        ({"X": {"dsntype": "LARGE"}}, "ims.gsam.X: a dsntype on what is not"),
+        ({"Y": {"dsntype": "BASIC"}}, "ims.gsam.Y: a dsntype on what is not"),
+    ],
+)
+def test_a_gsam_data_set_format_the_model_does_not_take_is_refused(tmp_path, gsam, why):
+    with pytest.raises(ei.Unsupported, match=re.escape(why)):
+        ei.dbd_definitions(_gsam_case(tmp_path, gsam), tmp_path)
 
 
 def test_a_pcb_not_sensitive_to_every_segment_is_refused():
@@ -297,9 +339,9 @@ def test_what_the_translator_does_not_model_is_a_hole_by_name(tmp_path, proc, en
 
 # ---- the level fixture on both runtimes (the first-time number: PR body) ----------------------------------------------
 def _cobol_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
+    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None, large: bool = False
 ) -> tuple[str, bytes]:
-    pcbs = _stage(work / "dli", seed, psb)
+    pcbs = _stage(work / "dli", seed, psb, large)
     (work / "dliout").mkdir()
     src = work / "src"
     src.mkdir()
@@ -316,14 +358,14 @@ def _cobol_side(
 
 
 def _java_side(
-    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None
+    work: Path, seed: bytes = SEED, prog: str = "DLILVL", edit=None, psb: str | None = None, large: bool = False
 ) -> tuple[str, bytes]:
     pytest.importorskip("tree_sitter_language_pack")
     sys.path.insert(0, str(ROOT / "tests" / "cobol_mainframe"))
     import test_det_programs as tdp
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    _stage(work / "dli", seed, psb)
+    _stage(work / "dli", seed, psb, large)
     (work / "dliout").mkdir()
     project = work / "project"
     tdp._batch_package(project / "src/main/java")
@@ -1112,6 +1154,9 @@ def test_detdli_bmp_entry_numbers_pcbs_after_the_io_pcb_and_chkp_releases_positi
 # #10046: a GSAM PCB that is not load mode (LS). A reading one would have GSAM put a record search argument in the mask's
 # key feedback area, which neither runtime models.
 GSAM_NOT_LOAD = ("G", "GO", "GS", "GSP", "L", "A")
+# #10046: what may follow a psb.cfg GSAM line's record length is LARGE alone
+GSAM_BAD_FORMAT = ("BASIC", "EXTENDED", "LARGEFORMAT", "LARGE X")
+GSAM_FORMAT_REFUSAL = "CBLTDLI: a GSAM data set format other than LARGE is not modelled"
 
 
 def _gsam_procopt_refusal(procopt: str) -> str:
@@ -1151,6 +1196,7 @@ public class Main {{
         }}
         System.out.println("mask [" + new String(m1.storage().bytes, 0, 16) + "]");
         System.out.println("name [" + new String(m1.storage().bytes, 20, 8) + "]");
+        System.out.println("kfblen " + java.nio.ByteBuffer.wrap(m1.storage().bytes, 28, 4).getInt());
         System.out.println(call(m1, "ISRT", area("AAAAAAAA", 8)));
         System.out.println(call(m1, "ISRT", area("BBBBBBBBXXXX", 12)));
         for (String fn : new String[] {{ "GU  ", "GN  ", "GNP ", "REPL", "DLET" }}) {{
@@ -1196,7 +1242,8 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
     lines, records = run("GSAM G LS 8\n", "one")
     assert lines[0] == "mask [G           LS  ]"  # DBD name, blank level and status, PROCOPT
     assert lines[1] == "name [GSAM    ]"  # the database type, at scheduling
-    assert lines[2:] == [
+    assert lines[2] == "kfblen 12"  # #10046: 16 on a large format data set
+    assert lines[3:] == [
         "[  ]",
         "[  ]",
         "GU   [AM]",
@@ -1213,6 +1260,11 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
     for procopt in GSAM_NOT_LOAD:  # #10046: refused at entry, not answered AM
         out, _ = run(f"GSAM G {procopt} 8\n", procopt)
         assert out == [_gsam_procopt_refusal(procopt)], procopt
+    large, _ = run("GSAM G LS 8 LARGE\n", "large")
+    assert large[2] == "kfblen 16" and large[:2] + large[3:] == lines[:2] + lines[3:]
+    for i, tail in enumerate(GSAM_BAD_FORMAT):
+        out, _ = run(f"GSAM G LS 8 {tail}\n", f"format{i}")
+        assert out == [GSAM_FORMAT_REFUSAL], tail
 
 
 def _gsam_name_program() -> str:
@@ -1236,19 +1288,20 @@ def _gsam_name_program() -> str:
 
 
 @E2E
-def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path):
+@pytest.mark.parametrize("large, kfblen", [(False, "0012"), (True, "0016")])
+def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path, large, kfblen):
     """IBM: at scheduling the database type is put in SEGNAME (register I4). A HIDAM PCB's stays blank (no stated value);
-    GSAM does not use the field afterwards, so an ISRT leaves it. A GSAM PCB's key feedback length is 12 (register I4),
-    at scheduling and after a successful and an AM call; the HIDAM PCB's is 0 before its first call."""
+    GSAM does not use the field afterwards, so an ISRT leaves it. A GSAM PCB's key feedback length is 12, or 16 on a large
+    format data set (register I4), at scheduling and after a successful and an AM call; the HIDAM PCB's is 0 before its first call."""
     psb = ("DBPCB    PCB     TYPE=DB,DBDNAME=LVLDBD,PROCOPT=G,KEYLEN=10\n         SENSEG  NAME=DEPT,PARENT=0\n"
            "         SENSEG  NAME=EMP,PARENT=DEPT\n         SENSEG  NAME=SKILL,PARENT=EMP\n"
            "         SENSEG  NAME=PROJ,PARENT=DEPT\n"
            "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
            "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
-    expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", "GSLEN 0012", "ISRT [  ][GSAM    ]", "GSLEN 0012",
-                "GN [AM]", "GSLEN 0012"]  # fmt: skip
+    expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", f"GSLEN {kfblen}", "ISRT [  ][GSAM    ]",
+                f"GSLEN {kfblen}", "GN [AM]", f"GSLEN {kfblen}"]  # fmt: skip
     for side, run in (("cobol", _cobol_side), ("java", _java_side)):
-        out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb)
+        out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb, large=large)
         assert _lines(out) == expected, side
         assert (tmp_path / side / "dliout" / "G.out").read_bytes() == b"AAAAAAAA", side
 
@@ -1265,10 +1318,15 @@ def test_ggdli_refuses_a_gsam_pcb_that_is_not_load_mode(tmp_path):
     (tmp_path / "P.cbl").write_text("\n".join(" " * 7 + ln for ln in cbl) + "\n")
     (tmp_path / "EQDRIVER.cbl").write_text("\n".join(" " * 7 + ln for ln in ei.cobol_driver("DLITCBL", pcbs)) + "\n")
     runs = "; ".join(f"echo 'GSAM G {p} 8' > dli/psb.cfg; ./prog 2>&1; echo rc=$?" for p in ("LS", *GSAM_NOT_LOAD))
-    script = f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    formats = ("LARGE", *GSAM_BAD_FORMAT)
+    runs += "; " + "; ".join(f"echo 'GSAM G LS 8 {f}' > dli/psb.cfg; ./prog 2>&1; echo rc=$?" for f in formats)
+    script = (
+        f"cobc -x -std=ibm -o prog EQDRIVER.cbl P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    )
     run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
                          capture_output=True, text=True, check=False)  # fmt: skip
     refused = [ln for p in GSAM_NOT_LOAD for ln in (_gsam_procopt_refusal(p), "rc=98")]
+    refused += ["ENTERED", "rc=0", *[GSAM_FORMAT_REFUSAL, "rc=98"] * len(GSAM_BAD_FORMAT)]
     assert run.stdout.splitlines() == ["ENTERED", "rc=0", *refused], run.stdout + run.stderr
 
 

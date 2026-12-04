@@ -958,6 +958,12 @@ class NetworkRiskSensor:
             path_matches = [c for c in candidates if self._stem_path(c).lower().endswith(cmp_token)]
         else:
             path_matches = [c for c in candidates if self._stem_path(c).endswith(cmp_token)]
+        # #3641: the preferred extension again, once the path context has left one stem
+        # (`chibi/test` among every `test.*`: test.sld, not the test.scm it includes).
+        if preferred_ext and len(path_matches) > 1 and len({self._stem_path(c) for c in path_matches}) == 1:
+            path_matches = [
+                c for c in path_matches if posixpath.splitext(c)[1].lower() == preferred_ext
+            ] or path_matches
         if len(path_matches) == 1:
             return path_matches[0]
 

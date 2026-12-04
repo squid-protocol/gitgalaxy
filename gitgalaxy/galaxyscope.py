@@ -50,6 +50,7 @@ from gitgalaxy.core.network_risk_sensor import (
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
+from gitgalaxy.core.scheme_imports import scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
@@ -495,6 +496,10 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `local_module_capture_group` (1-based; Rust `mod name;`, #3554) declares a
     LOCAL module, recorded as `./name`: never an external package.
     """
+    # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
+    # so its forms are read whole instead of one capture per form.
+    if lang_def.get("imports_follow_scheme_forms"):
+        return scheme_import_tokens(content)
     tokens: set[str] = set()
     if lang_def.get("imports_follow_matlab_packages"):
         content = blank_matlab_for_imports(content)

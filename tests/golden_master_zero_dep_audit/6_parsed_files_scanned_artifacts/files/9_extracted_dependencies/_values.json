@@ -18225,12 +18225,14 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": [],
       "scheme/racket/cpnanopass.ss": [
-        "asm-enter",
+        "./np-help.ss",
+        "./np-info.ss",
+        "./np-languages.ss",
+        "./np-register.ss",
+        "./types.ss",
         "asm-module",
-        "make-restricted-unspillable",
-        "make-tmp",
-        "make-unspillable",
-        "nanopass"
+        "nanopass",
+        "np-languages"
       ],
       "scheme/racket/eval.c": [
         "Memory.h",
@@ -18259,21 +18261,81 @@
         "schpriv.h",
         "schrktio.h"
       ],
-      "scheme/racket/io.ss": [],
-      "scheme/racket/schemify.rkt": [],
-      "scheme/racket/thread.rkt": []
+      "scheme/racket/io.ss": [
+        "./io-types.ss"
+      ],
+      "scheme/racket/schemify.rkt": [
+        "./aim.rkt",
+        "./authentic.rkt",
+        "./equal.rkt",
+        "./export.rkt",
+        "./find-definition.rkt",
+        "./find-known.rkt",
+        "./gensym.rkt",
+        "./id-to-var.rkt",
+        "./import.rkt",
+        "./infer-known.rkt",
+        "./infer-name.rkt",
+        "./inline.rkt",
+        "./known.rkt",
+        "./left-to-right.rkt",
+        "./letrec.rkt",
+        "./literal.rkt",
+        "./match.rkt",
+        "./maybe-unsafe.rkt",
+        "./mutated-state.rkt",
+        "./mutated.rkt",
+        "./optimize.rkt",
+        "./ptr-ref-set.rkt",
+        "./simple.rkt",
+        "./single-valued.rkt",
+        "./source-sym.rkt",
+        "./struct-convert.rkt",
+        "./unnest-let.rkt",
+        "./wrap.rkt",
+        "ext-id",
+        "grp",
+        "id",
+        "int-id"
+      ],
+      "scheme/racket/thread.rkt": [
+        "../common/queue.rkt",
+        "./atomic.rkt",
+        "./check.rkt",
+        "./custodian-object.rkt",
+        "./custodian.rkt",
+        "./error.rkt",
+        "./evt.rkt",
+        "./exit.rkt",
+        "./host.rkt",
+        "./internal-error.rkt",
+        "./parameter.rkt",
+        "./place-local.rkt",
+        "./sandman.rkt",
+        "./schedule-info.rkt",
+        "./semaphore.rkt",
+        "./sink.rkt",
+        "./thread-group.rkt",
+        "./waiter.rkt"
+      ]
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": [],
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": [
+        "nanopass/helpers",
+        "nanopass/meta-syntax-dispatch",
+        "nanopass/records",
+        "nanopass/syntaxconvert",
         "rnrs"
       ],
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": [],
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
+        "expander",
+        "io",
         "rumble"
       ],
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": [],

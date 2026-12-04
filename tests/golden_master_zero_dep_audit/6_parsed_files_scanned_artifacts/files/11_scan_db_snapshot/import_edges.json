@@ -4863,6 +4863,9 @@
       ]
     },
     "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
+        "import:scheme/racket/io.ss"
+      ],
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": [
         "fcall:scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss"
       ]

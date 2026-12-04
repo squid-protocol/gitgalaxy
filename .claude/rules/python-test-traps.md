@@ -47,7 +47,8 @@ paths:
   silently reads 0 hits (#9985).
 * **A before/after delta over a Python corpus includes `.pyx` and `.pyi`:** they scan as python, so a `*.py` glob misses
   golden drift (#9985).
-* **`dead_key_audit` flags a constant dict subscript that is read only once** (#5627).
+* **`dead_key_audit` flags a constant dict subscript that is read only once** (#5627). It also reads a quoted annotation
+  such as `list["re.Match[str]"]` as a key read: write it unquoted (#10100).
 * **`tree_sitter_accuracy_audit.py` takes `--lang <name>`, not `--language`** (#5503).
 * **C evaluation order:** `memcpy(b, f(&n), n)` reads `n` before `f` runs; take the pointer into a local first (ASan
   catches it) (#5887).
@@ -70,6 +71,9 @@ paths:
 * **`tests/fixtures/evidence_report/*` snapshots lag the live translator:** read current holes with `generated_branch.py
   show` (#5775).
 * **The shared venv has no pytest-xdist** (`-n4` exits 4); a serial full suite takes ~20 min: poll `full.exit` (#5960).
+  A serial `tests/tools` run alone has passed the 10-minute foreground limit: start it with `bg-job.sh` (#10084).
+* **Name the test files; don't select them with `grep -rl <common word> tests`** (`shield` matched a large part of the
+  suite and ran past 10 minutes, #10082).
 * **`git archive` honors `working-tree-encoding`:** use `git show rev:path` for raw committed bytes (#6126). Aperture silently
   drops files under a `Build/` directory (#6126).
 * **Put options such as `--max-files-per-commit` before the subcommand:** a positional repo list swallows later flags (#6190).

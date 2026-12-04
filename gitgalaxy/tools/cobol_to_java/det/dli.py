@@ -337,7 +337,7 @@ def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
 
     cl = _clauses(re.sub(r"(?is)^\s*USING\b", "", rest))
     names = [k for k, _ in cl]
-    allowed = ("PCB", "SEGMENT", "FROM") + {"ISRT": ("WHERE", "SEGLENGTH"), "REPL": ("SEGLENGTH",)}.get(verb, ())
+    allowed = ("PCB", "SEGMENT", "FROM", *{"ISRT": ("WHERE", "SEGLENGTH"), "REPL": ("SEGLENGTH",)}.get(verb, ()))
     for k in names:
         if k not in allowed:
             raise Untranslatable(f"EXEC DLI {verb} {k}: only {', '.join(allowed)} are modelled (register I5)")

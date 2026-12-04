@@ -1531,7 +1531,8 @@ public class DatasetResolver {
     }
 
     /** A step that runs is allocating its DDs, in the order coded: a temporary is created (NEW, or MOD when the job
-     *  does not have it, which IBM treats as NEW) or received from an earlier step. Anything else is refused. */
+     *  does not have it, which IBM treats as NEW) or received from an earlier step. Anything else is refused. A
+     *  created temporary is an empty data set at once, so one no program opens is received empty (#10086). */
     public void allocate(List<Dd> dds) {
         modCreated.get().clear();
         if (job.get() == null) {
@@ -1551,6 +1552,7 @@ public class DatasetResolver {
                 if (!has.add(name)) {
                     throw refused(dd, "is NEW while the job still has the temporary: IBM gives no result for it");
                 }
+                createEmpty(dd);
             } else if (!has.contains(name)) {
                 if (!"MOD".equals(dd.status())) {
                     throw refused(dd, "is received while the job does not have it: no step that ran created it, "
@@ -1558,7 +1560,21 @@ public class DatasetResolver {
                 }
                 has.add(name);
                 modCreated.get().add(name);
+                createEmpty(dd);
             }
+        }
+    }
+
+    /** The new temporary's file, emptied of anything an earlier run left at its path. Not for a member (a new
+     *  partitioned data set has none) or a generation. */
+    private void createEmpty(Dd dd) {
+        if (dd.generation() != null || !base(dd).equals(dd.dsn())) {
+            return;
+        }
+        try {
+            Files.write(path(dd), new byte[0]);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

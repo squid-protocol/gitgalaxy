@@ -122,6 +122,17 @@ DEFINITION: dict[str, Any] = {
     # iterative-peel algorithm recursive_block_haskell already uses for
     # {- -}, just with Scheme's own ; / #| / |# tokens.
     "lexical_family": "recursive_block_lisp",
+    # #3641: imports are read from the load forms themselves (core/scheme_imports.py): a
+    # library `(a b)` is the token `a/b`, which only a file ending in a/b satisfies, and a
+    # path string is exactly the file beside the importer. `_dependency_capture` switches
+    # the phase on and feeds the signal tests; it no longer chooses the tokens.
+    "imports_follow_scheme_forms": True,
+    "import_path_mirrors_module_path": True,
+    "relative_imports_are_exact": True,
+    # A library name never means the same-named C source or stub beside it, and where a
+    # `.sld` declaration and the `.scm` body it includes share a name, it means the `.sld`.
+    "import_target_extensions": [".scm", ".ss", ".rkt", ".sch", ".sld", ".sls", ".sps"],
+    "import_preferred_ext": ".sld",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #5640: the family pattern, minus the formals list of a `(lambda (y) ...)` / `(named-lambda (f y) ...)`,

@@ -221,6 +221,18 @@ public class ProbeJobConfig {
         };
     }
 
+    /** A program that opens none of its DDs: only the allocation acts (#10086). */
+    private static Tasklet idle(JclSteps steps, String name, String cond, List<Dd> dds, String label) {
+        return steps.dropping(steps.program(name, name, null, cond, null, () -> {
+            try {
+                look(label).execute(null, null);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return 0;
+        }), dds);
+    }
+
     public Job probe(JobRepository repo, PlatformTransactionManager tx, JclSteps steps) {
         List<Dd> make = List.of(dd("K", "&&KEPT", "NEW", "PASS"), dd("G", "&&GONE", "NEW", null));
         List<Dd> join = List.of(dd("SYSUT1", "A.FIRST", "SHR", null), dd("SYSUT1", "A.SECOND", "SHR", null),
@@ -254,6 +266,32 @@ public class ProbeJobConfig {
         List<Dd> skipped = List.of(dd("S", "&&SKIPPED", "NEW", "PASS"));
         List<Dd> wants = List.of(dd("S", "&&SKIPPED", "OLD", null));
         List<Dd> modded = List.of(dd("M", "&&MODDED", "MOD", null));
+        List<Dd> unopened = List.of(dd("P", "&&UNOPENED", "NEW", "PASS"), dd("D", "&&DROPPED", "NEW", null),
+                dd("M", "&&UNMOD", "MOD", "PASS"), dd("S", "&&SYS0.IDLE.S", "NEW", null),
+                dd("L", "&&LIB(ONE)", "NEW", "PASS"));
+        List<Dd> receive = List.of(dd("SYSUT1", "&&UNOPENED", "OLD", "DELETE"),
+                dd("SYSUT2", "FROM.UNOPENED", "NEW", "CATLG"));
+        List<Dd> never = List.of(dd("N", "&&NOTRUN", "NEW", "PASS"));
+        Tasklet kept = (contribution, chunk) -> {
+            DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
+            resolver.enter(7003);
+            try {
+                Dd made = dd("W", "&&WRITTEN", "NEW", "PASS");
+                Path p = resolver.path(made);
+                Files.writeString(p, "stale;");
+                resolver.allocate(List.of(made));
+                System.out.println("KEPT\tnew\t" + Files.size(p));
+                Files.writeString(p, "data;");
+                for (String status : List.of("OLD", "SHR", "MOD")) {
+                    resolver.allocate(List.of(dd("W", "&&WRITTEN", status, "PASS")));
+                    System.out.println("KEPT\t" + status + "\t" + Files.size(p));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            resolver.endJob(7003);
+            return RepeatStatus.FINISHED;
+        };
         Tasklet life = (contribution, chunk) -> {
             DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
             resolver.enter(7001);
@@ -297,6 +335,14 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "modded", steps.dropping(
                         steps.iefbr14("MODDED", "MODDED", null, null, null, modded), modded)))
                 .next(step(repo, tx, "after mod", look("after mod")))
+                .next(step(repo, tx, "idle", idle(steps, "IDLE", null, unopened, "during idle")))
+                .next(step(repo, tx, "after idle", look("after idle")))
+                .next(step(repo, tx, "receive", steps.dropping(
+                        steps.copy("RECEIVE", "RECEIVE", null, null, null, receive), receive)))
+                .next(step(repo, tx, "after receive", look("after receive")))
+                .next(step(repo, tx, "notrun", idle(steps, "NOTRUN", "(0,LE)", never, "during notrun")))
+                .next(step(repo, tx, "after notrun", look("after notrun")))
+                .next(step(repo, tx, "kept", kept))
                 .next(step(repo, tx, "life", life))
                 .next(step(repo, tx, "answers", answers()))
                 .build();
@@ -390,7 +436,7 @@ def test_a_concatenation_is_copied_whole_in_the_order_coded(ran):
 def test_no_temporary_is_left_when_the_job_ends(ran):
     _, _, left = ran
     # ALLOC creates the dataset DD alone; NULCOPY and EMPTIES copy a DUMMY input onto their outputs
-    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "SEEN", "STALE"]
+    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "FROM.UNOPENED", "SEEN", "STALE"]
 
 
 def test_a_dummy_input_leaves_the_output_empty(ran):
@@ -425,6 +471,31 @@ def test_a_temporary_outside_its_life_is_refused_by_name(ran):
 def test_mod_on_a_temporary_the_job_does_not_have_creates_it_for_the_step(ran):
     _, seen, _ = ran
     assert "_TEMP/J/&&MODDED" not in seen["after mod"] and "_TEMP/J/&&KEPT" in seen["after mod"]
+
+
+def test_a_new_temporary_no_program_opens_is_an_empty_data_set(ran):
+    _, seen, _ = ran
+    during = seen["during idle"]
+    for name in ("&&UNOPENED", "&&DROPPED", "&&UNMOD", "&&SYS0.IDLE.S"):  # NEW, MOD-as-NEW, system-named
+        assert during[f"_TEMP/J/{name}"] == "", name
+    assert not [f for f in during if "&&LIB" in f]  # a new partitioned data set has no member
+    after = seen["after idle"]
+    assert "_TEMP/J/&&UNOPENED" in after and "_TEMP/J/&&UNMOD" in after
+    assert "_TEMP/J/&&DROPPED" not in after and "_TEMP/J/&&SYS0.IDLE.S" not in after
+    assert seen["after receive"]["FROM.UNOPENED"] == ""
+    assert "_TEMP/J/&&UNOPENED" not in seen["after receive"]
+
+
+def test_a_bypassed_step_creates_no_temporary(ran):
+    _, seen, _ = ran
+    assert "during notrun" not in seen
+    assert not [f for f in seen["after notrun"] if "&&NOTRUN" in f]
+
+
+def test_only_a_new_temporary_is_emptied(ran):
+    rows, _, _ = ran
+    sizes = {r[1]: r[2] for r in rows if r[0] == "KEPT"}
+    assert sizes == {"new": "0", "OLD": "5", "SHR": "5", "MOD": "5"}
 
 
 def test_no_answer_job_is_refused_a_temporary(ran):

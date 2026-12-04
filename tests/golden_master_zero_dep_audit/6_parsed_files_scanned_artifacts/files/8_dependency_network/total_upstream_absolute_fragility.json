@@ -4191,7 +4191,7 @@
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 0,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 0,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 0,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 1,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 0,
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 0,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 0

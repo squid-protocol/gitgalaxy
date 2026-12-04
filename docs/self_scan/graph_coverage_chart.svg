@@ -710,15 +710,15 @@
 <text class="n" x="1240" y="733">repos=1</text>
 </g>
 <text class="lang" x="22" y="773.0">javascript</text>
-<g><title>javascript imports: precision 100.0% of 427, recall 99.8% of 435; corpus axios/axios, expressjs/express</title>
+<g><title>javascript imports: precision 100.0% of 428, recall 100.0% of 435; corpus axios/axios, expressjs/express</title>
 <text class="pr" x="120" y="766.5">Precision</text>
 <rect class="track" x="166" y="759" width="110" height="8" rx="2"/>
 <rect x="166" y="759" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="767">100.0%</text>
 <text class="pr" x="120" y="778.5">Recall</text>
 <rect class="track" x="166" y="771" width="110" height="8" rx="2"/>
-<rect x="166" y="771" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="779">99.8%</text>
+<rect x="166" y="771" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="779">100.0%</text>
 <text class="n" x="324" y="767">n=435 imports</text>
 <text class="n" x="324" y="779">repos 2 · files 380</text>
 </g>

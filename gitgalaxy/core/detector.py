@@ -1639,6 +1639,45 @@ def _php_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
     return list(dict.fromkeys(parents))
 
 
+_RUBY_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
+# `include A`, `include(A, B)`, `prepend A::B`; a list may continue on the next line after its comma. The lookahead
+# refuses an expression that only starts with a constant (`include Foo.build`, `include Foo[1]`).
+_RUBY_MIXIN = re.compile(
+    r"(?P<verb>include|prepend)(?:[ \t]*+\([ \t]*+|[ \t]++)"
+    r"(?P<mods>" + _RUBY_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RUBY_CONSTANT + r"){0,31}+)"
+    r"(?![.\[:" + ID_CONTINUE + r"])"
+)
+
+
+def _ruby_class_mixins(stream: str, name_start: int, body_end: int) -> list[str]:
+    """#3641 (CALL-RB-021): the modules a Ruby class or module body `include`s or `prepend`s, whose methods are its
+    own, in Ruby's lookup order: prepended before included, a later statement before an earlier one, a statement's
+    modules left to right. Only statements at the body's own indent count (not one inside a method, a nested class or
+    `class << self`). `stream` is the string- and comment-shielded text."""
+    head_end = stream.find("\n", name_start, body_end)
+    if head_end < 0:
+        return []
+    found: dict[str, list[list[str]]] = {"prepend": [], "include": []}
+    body_indent = -1
+    pos = head_end + 1
+    while pos < body_end:
+        nl = stream.find("\n", pos, body_end)
+        line_end = body_end if nl < 0 else nl
+        line = stream[pos:line_end]
+        code = line.lstrip()
+        if code:
+            indent = len(line) - len(code)
+            if body_indent < 0:
+                body_indent = indent
+            if indent == body_indent:
+                m = _RUBY_MIXIN.match(stream, pos + indent, body_end)
+                if m is not None:
+                    found[m.group("verb")].append([x.strip().removeprefix("::") for x in m.group("mods").split(",")])
+        pos = line_end + 1
+    ordered = (mod for verb in ("prepend", "include") for stmt in reversed(found[verb]) for mod in stmt)
+    return list(dict.fromkeys(ordered))
+
+
 _KT_IDENT = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 
 
@@ -5571,6 +5610,9 @@ class StructuralExtractor:
                     # #8161 (PR 5): `class C extends B` and the traits its body `use`s, so `$this->m()` walks to
                     # an inherited (or trait) method
                     classes[-1]["inheritance"] = _php_class_parents(class_safe_stream, match.end(), end_idx)
+                elif self.primary_lang_id == "ruby" and not name.startswith("<<"):
+                    # #3641: mixed-in modules come before the superclass, as Ruby looks them up
+                    classes[-1]["inheritance"] = _ruby_class_mixins(class_safe_stream, start_idx, end_idx) + inheritance
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":

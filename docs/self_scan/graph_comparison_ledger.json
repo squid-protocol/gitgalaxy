@@ -216,9 +216,17 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T01:31:40Z",
-      "last_seen_count": 6,
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 7,
       "last_seen_examples": [
+        {
+          "file_path": "ada/alire/alire-crate_configuration.adb",
+          "name": "Build_Profile -> Profile_Map",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 95
+          }
+        },
         {
           "file_path": "ada/alire/alire-solutions.adb",
           "name": "Missing -> Dependencies",
@@ -250,21 +258,13 @@
             "gitgalaxy": null,
             "tree_sitter": 328
           }
-        },
-        {
-          "file_path": "ada/alire/alire-solutions.adb",
-          "name": "Unpinning -> Dependencies",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 342
-          }
         }
       ],
       "metric": "engine-attributes-component-indexed",
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "All 6 read: tree-sitter is wrong. `This.Dependencies (Crate)` in alire-solutions.adb indexes the map component `Dependencies : State_Map` of the Solution record (alire-solutions.ads); Solution has no function of that name."
+      "verdict": "All 7 read: tree-sitter is wrong. `This.Dependencies (Crate)` in alire-solutions.adb indexes the map component of the Solution record (alire-solutions.ads), and `This.Profile_Map (Crate)` in alire-crate_configuration.adb indexes a component the same body mutates with `Include` and `Replace`; neither name is a function."
     },
     "ada/call/engine-attributes-declared-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -492,16 +492,18 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T01:31:40Z",
-      "last_seen_count": 12,
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 11,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-conditional_trees.adb",
@@ -509,14 +511,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 642
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Save_Last_Build_Profiles -> Element",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1056
           }
         },
         {
@@ -529,10 +523,10 @@
         },
         {
           "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Build_Profile -> Profile_Map",
+          "name": "Save_Last_Build_Profiles -> Element",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 95
+            "tree_sitter": 1056
           }
         },
         {
@@ -542,13 +536,21 @@
             "gitgalaxy": null,
             "tree_sitter": 430
           }
+        },
+        {
+          "file_path": "ada/alire/alire-publish.adb",
+          "name": "Get_Default -> URI_Kind",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 800
+          }
         }
       ],
       "metric": "engine-attributes-to-another-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "All 11 read: real calls GitGalaxy misses in that unit (To_Holder, Key, Element, Version, URI_Kind, State, Releases_Satisfying, Simple_Name, Attempt_Portable, URL, Trim). Each applies a function or an attribute function's argument; none indexes an object. Most sit in expression functions."
     },
     "ada/call/function_call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -4256,6 +4258,38 @@
       "symbol_type": "call",
       "verdict": "GitGalaxy missed them: template calls `back_inserter<..>(..)`, `static_cast<int>(..)`, `pair<A,int>(..)` are calls per C3; `<..>` between the name and `(` defeats the pattern. Engine defect #3644."
     },
+    "cpp/call/callee-from-macro-body/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "cpp",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "cpp/godot/variant.cpp",
+          "name": "Variant::hash_compare -> is_nan",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "callee-from-macro-body",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "The 1 read: godot variant.cpp `Variant::hash_compare` invokes `hash_compare_scalar_base`, a macro of that file whose body calls `Math::is_nan`; GitGalaxy gives the unit the callees the expansion gives it (#6770)."
+    },
     "cpp/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -4319,6 +4353,38 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed them. Every recorded example is a real call: `std::make_unique<decltype(..)>(..)`, `isa<A, B, ..>(..)` over several lines, `PostMessageW(..)`, `LayoutTemplates::instance().LoadData()`, `std::move(..)`, `Logger::warn(..)`, `FancyZonesSettings::instance().LoadSettings()`. Template arguments or a chained call before the callee defeat the pattern, so the call is lost or attributed to a neighbouring unit (FancyZones is an inline constructor body)."
+    },
+    "cpp/call/explicit-destructor-call/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "cpp",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "cpp/godot/object.cpp",
+          "name": "Object::emit_signalp -> ~Callable",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "explicit-destructor-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "The 1 read: `slot_callables[i].~Callable();` in godot object.cpp is an explicit destructor call (contract C3)."
     },
     "cpp/call/inner-named-function_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -5865,28 +5931,12 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 3,
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/godot/object.cpp",
-          "name": "Object::emit_signalp -> ~Callable",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/variant.cpp",
-          "name": "Variant::hash_compare -> is_nan",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "cpp/powertoys/ImageResizerExt.cpp",
           "name": "DllCanUnloadNow -> __control_entrypoint",
@@ -5897,10 +5947,10 @@
         }
       ],
       "metric": "ts-parse-error",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: GitGalaxy is wrong. `__control_entrypoint(DllExport)` ahead of `STDAPI DllCanUnloadNow()` is a source annotation, not a call."
     },
     "cpp/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7500,15 +7550,17 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-03T22:02:32Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7521,10 +7573,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:conditional_assignable_selector<selector",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: `_nodes[id]!._showOnScreen!();` in flutter semantics.dart invokes a callback field."
     },
     "dart/call/not-a-call-in-ts:const_object_expression<argument/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7834,15 +7886,17 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-03T22:02:32Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7855,24 +7909,26 @@
         }
       ],
       "metric": "not-a-call-in-ts:equality_expression<if_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: `requestVisualUpdate -> onNeedVisualUpdate` in dart/flutter/object.dart is a `callback!();` invocation of a callback field, a real call."
     },
     "dart/call/not-a-call-in-ts:equality_expression<logical_and_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-03T22:02:32Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7885,10 +7941,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:equality_expression<logical_and_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: `scheduleBuildFor -> onBuildScheduled` in dart/flutter/framework.dart is a `callback!();` invocation of a callback field, a real call."
     },
     "dart/call/not-a-call-in-ts:factory_constructor_signature<method_signature/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -9771,28 +9827,12 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T01:31:40Z",
-      "last_seen_count": 3,
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
-        {
-          "file_path": "fortran/fpm_fortran/app_main.f90",
-          "name": "has_manifest -> exists",
-          "readings": {
-            "gitgalaxy": 107,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
-          "name": "lib_open -> join_path",
-          "readings": {
-            "gitgalaxy": 237,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "fortran/wrf/module_configure.F",
           "name": "set_scalar_indices_from_config -> chm_opts_cnt",
@@ -9803,10 +9843,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<assignment_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: GitGalaxy is wrong. `irr_cnt = chm_opts_cnt(chm_opt_ndx)` in wrf module_configure.F reads a table by the index a lookup loop found; the declaration is in an include outside the corpus, so this rests on the use."
     },
     "fortran/call/not-a-call-in-ts:call_expression<concatenation_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -10101,10 +10141,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10117,10 +10157,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<relational_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: GitGalaxy is wrong. `chm_opts_ndx(chm_opt_ndx)` in wrf module_configure.F is a table element compared inside `DO chm_opt_ndx = 1,nchm_opts`; the declaration is in an include outside the corpus, so this rests on the use."
     },
     "fortran/call/not-a-call-in-ts:call_expression<selector/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -10749,6 +10789,46 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed real calls. All 8 are `call NAME(...)` statements: get_environment_variable (src_fpm_environment.f90:158, :278), get_command_argument (:324, :402), cpu_time (module_initialize_real.F:198), RANDOM_NUMBER, RANDOM_SEED, lsm_mosaic_init. A CALL statement is a call by definition; the misses are intrinsic and library subroutine names."
+    },
+    "fortran/call/use-only-imported-name/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "fortran",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "fortran/fpm_fortran/app_main.f90",
+          "name": "has_manifest -> exists",
+          "readings": {
+            "gitgalaxy": 107,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "fortran/stdlib_fortran/src_system_stdlib_load_library.f90",
+          "name": "lib_open -> join_path",
+          "readings": {
+            "gitgalaxy": 237,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "use-only-imported-name",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Both read: function calls (`exists(join_path(..))` in fpm app_main.f90, `join_path(trim(path), ..)` in stdlib), each name imported by a `use M, only:` list."
     },
     "fortran/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -12334,6 +12414,38 @@
       "symbol_type": "import",
       "verdict": null
     },
+    "groovy/call/call-in-gstring-interpolation/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "groovy",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy",
+          "name": "buildscriptWithCustomClasspath -> toURI",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 185
+          }
+        }
+      ],
+      "metric": "call-in-gstring-interpolation",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "The 1 read: GitGalaxy misses it. `${someLib.toURI()}` inside a `\"\"\"` GString is interpolated code, so a real call."
+    },
     "groovy/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -12432,63 +12544,33 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 7,
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy",
-          "name": "GitService -> canLocateSigningKey",
+          "file_path": "groovy/jenkins_view_groovy/Jenkinsfile",
+          "name": "stage -> recordIssues",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 53
-          }
-        },
-        {
-          "file_path": "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy",
-          "name": "GitService -> sign",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 48
-          }
-        },
-        {
-          "file_path": "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy",
-          "name": "TemplateService -> handleTemplateException",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 48
-          }
-        },
-        {
-          "file_path": "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy",
-          "name": "buildFixAllButton -> acceptAllErrorCorrections",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 112
-          }
-        },
-        {
-          "file_path": "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy",
-          "name": "buildscriptWithCustomClasspath -> toURI",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 185
+            "tree_sitter": 156
           }
         }
       ],
       "metric": "func/-",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: GitGalaxy misses it. `recordIssues(...)` in a Jenkinsfile `stage` block is a call and no unit records it."
     },
     "groovy/call/literal-read-as-call/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -12519,6 +12601,52 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "The 1 read: `: null` ends a ternary and the next line opens with a cast `(T)...`; `null` is a literal. GitGalaxy is wrong."
+    },
+    "groovy/call/method-declaration-read-as-call/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "groovy",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy",
+          "name": "GitService -> sign",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 48
+          }
+        },
+        {
+          "file_path": "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy",
+          "name": "GitService -> canLocateSigningKey",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 53
+          }
+        },
+        {
+          "file_path": "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy",
+          "name": "TemplateService -> handleTemplateException",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 48
+          }
+        }
+      ],
+      "metric": "method-declaration-read-as-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "All 3 read: tree-sitter is wrong. `canLocateSigningKey`, `sign` and `handleTemplateException` are method declarations in anonymous classes (contract C5)."
     },
     "groovy/call/not-a-call-in-ts:ERROR<block/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -12927,6 +13055,66 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. Read in JacocoJavaagentProvider.groovy:42: `\"...\".toString()` in asArguments is a method call on a string literal."
+    },
+    "groovy/call/string-content-read-as-call/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "groovy",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy",
+          "name": "buildFixAllButton -> acceptAllErrorCorrections",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 112
+          }
+        }
+      ],
+      "metric": "string-content-read-as-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "The 1 read: tree-sitter is wrong. `onclick=\"acceptAllErrorCorrections()\"` is HTML text inside a `\"\"\"` string (contract C7)."
+    },
+    "groovy/call/ternary-condition-read-as-call/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-04T03:07:40Z",
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "groovy",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy",
+          "name": "withNewContext -> configurationScript",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 158
+          }
+        }
+      ],
+      "metric": "ternary-condition-read-as-call",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "The 1 read: tree-sitter is wrong. `def script = configurationScript ?` reads a property as a ternary condition; the branches follow on the next line."
     },
     "groovy/call/ts-parse-error/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -28147,10 +28335,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-03",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-04T03:07:40Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28163,10 +28351,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:val_definition<case_clause",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "The 1 read: GitGalaxy is wrong. `val recordErrors = rve.recordErrors` in kafka ReplicaManager.scala reads a field; the `(` opening the next line starts a tuple, not an argument list."
     },
     "scala/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -34844,12 +35032,12 @@
         "fn:bare-name-call": 64,
         "fn:engine-attributes-argument-cannot-index": 4,
         "fn:engine-attributes-class-wide-conversion": 2,
-        "fn:engine-attributes-component-indexed": 6,
+        "fn:engine-attributes-component-indexed": 7,
         "fn:engine-attributes-declared-function": 21,
         "fn:engine-attributes-function-of-this-file": 29,
         "fn:engine-attributes-loop-element-indexed": 1,
         "fn:engine-attributes-statement-call": 16,
-        "fn:engine-attributes-to-another-function": 12,
+        "fn:engine-attributes-to-another-function": 11,
         "fn:other-call-shape": 111,
         "fp:class-wide-conversion": 3,
         "fp:nested-named-function": 33,
@@ -34881,10 +35069,12 @@
         "fn:other-call-shape+generic": 2,
         "fn:receiver-qualified-call": 44,
         "fn:receiver-qualified-call+generic": 4,
+        "fp:callee-from-macro-body": 1,
+        "fp:explicit-destructor-call": 1,
         "fp:nested-named-function": 3,
         "fp:not-a-call-in-ts": 121,
         "fp:outside-ts-function": 39,
-        "fp:ts-parse-error": 3
+        "fp:ts-parse-error": 1
       },
       "crystal": {
         "fn:bare-name-call": 65,
@@ -34926,8 +35116,9 @@
         "fp:intrinsic-function": 10,
         "fp:keyword-argument-call": 3,
         "fp:non-integer-argument-call": 4,
-        "fp:not-a-call-in-ts": 95,
-        "fp:outside-ts-function": 2
+        "fp:not-a-call-in-ts": 93,
+        "fp:outside-ts-function": 2,
+        "fp:use-only-imported-name": 2
       },
       "fsharp": {
         "fn:engine-attributes-to-another-function": 20,

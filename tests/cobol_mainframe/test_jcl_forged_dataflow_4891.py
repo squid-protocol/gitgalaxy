@@ -272,6 +272,48 @@ public class ProbeJobConfig {
         List<Dd> receive = List.of(dd("SYSUT1", "&&UNOPENED", "OLD", "DELETE"),
                 dd("SYSUT2", "FROM.UNOPENED", "NEW", "CATLG"));
         List<Dd> never = List.of(dd("N", "&&NOTRUN", "NEW", "PASS"));
+        Dd first = dd("SYSUT1", "A.FIRST", "SHR", null);
+        Dd second = dd("SYSUT1", "A.SECOND", "SHR", null);
+        // DISP=MOD outputs (#10086): the steps run in this order, each onto what the ones before it left
+        List<List<Dd>> appends = List.of(
+                List.of(first, dd("SYSUT2", "MOD.OUT", "MOD", null)),  // missing: created
+                List.of(second, dd("SYSUT2", "MOD.OUT", "MOD", null)),
+                List.of(first, second, dd("SYSUT2", "MOD.OUT", "MOD", null)),
+                List.of(Dd.dummy("SYSUT1"), dd("SYSUT2", "MOD.OUT", "MOD", null)),
+                List.of(first, dd("SYSUT2", "&&APPEND", "MOD", "PASS")),
+                List.of(second, dd("SYSUT2", "&&APPEND", "MOD", "PASS")),
+                List.of(first, dd("SYSUT2", "&&NEWMOD", "NEW", "PASS")),
+                List.of(second, dd("SYSUT2", "&&NEWMOD", "MOD", "PASS")),
+                List.of(first, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)),  // a new member
+                List.of(first, dd("SYSUT2", "OLD.OUT", "NEW", null)),
+                List.of(second, dd("SYSUT2", "OLD.OUT", "OLD", null)),
+                List.of(second, dd("SYSUT2", "OLD.OUT", "SHR", null)));
+        Tasklet append = (contribution, chunk) -> {
+            try {
+                for (List<Dd> dds : appends) {
+                    steps.dropping(steps.copy("APPEND", "APPEND", null, null, null, dds), dds)
+                            .execute(contribution, chunk);
+                }
+                List<Dd> repro = List.of(dd("IN", "A.SECOND", "SHR", null), dd("OUT", "MOD.REPRO", "MOD", null));
+                for (int i = 0; i < 2; i++) {
+                    steps.copy("REPRO", "REPRO", null, null, null, repro, "IN", "OUT").execute(contribution, chunk);
+                }
+                look("after append").execute(contribution, chunk);
+                refused("mod member", steps.copy("MEM", "MEM", null, null, null,
+                        List.of(second, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)))).execute(contribution, chunk);
+                refused("mod self", steps.copy("SELF", "SELF", null, null, null,
+                        List.of(first, dd("SYSUT1", "MOD.OUT", "SHR", null), dd("SYSUT2", "MOD.OUT", "MOD", null))))
+                        .execute(contribution, chunk);
+                look("after refusals").execute(contribution, chunk);
+                Path root = Path.of(System.getProperty("probe.dir"));
+                for (String left : List.of("MOD.OUT", "MOD.REPRO", "MOD.LIB(ONE)", "OLD.OUT")) {
+                    Files.delete(root.resolve(left));
+                }
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return RepeatStatus.FINISHED;
+        };
         Tasklet kept = (contribution, chunk) -> {
             DatasetResolver resolver = new DatasetResolver(System.getProperty("probe.dir"));
             resolver.enter(7003);
@@ -342,6 +384,7 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "after receive", look("after receive")))
                 .next(step(repo, tx, "notrun", idle(steps, "NOTRUN", "(0,LE)", never, "during notrun")))
                 .next(step(repo, tx, "after notrun", look("after notrun")))
+                .next(step(repo, tx, "append", append))
                 .next(step(repo, tx, "kept", kept))
                 .next(step(repo, tx, "life", life))
                 .next(step(repo, tx, "answers", answers()))
@@ -461,7 +504,8 @@ def test_a_dummy_reads_empty_and_a_sysout_is_refused_by_name(ran):
 def test_a_temporary_outside_its_life_is_refused_by_name(ran):
     rows, _, _ = ran
     refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
-    assert set(refused) == {"never", "twice", "deleted", "KEEP", "CATLG", "UNCATLG", "other job", "bypassed"}
+    assert set(refused) == {"never", "twice", "deleted", "KEEP", "CATLG", "UNCATLG", "other job", "bypassed",
+                            "mod member", "mod self"}  # fmt: skip
     assert refused["never"].startswith("A (DSN=&&NEVER) is received while the job does not have it")
     assert "is NEW while the job still has the temporary" in refused["twice"]
     assert "IBM names only PASS or DELETE" in refused["KEEP"]
@@ -496,6 +540,25 @@ def test_only_a_new_temporary_is_emptied(ran):
     rows, _, _ = ran
     sizes = {r[1]: r[2] for r in rows if r[0] == "KEPT"}
     assert sizes == {"new": "0", "OLD": "5", "SHR": "5", "MOD": "5"}
+
+
+def test_a_mod_output_keeps_its_records_and_gets_the_input_after_them(ran):
+    _, seen, _ = ran
+    after = seen["after append"]
+    assert after["MOD.OUT"] == "one;two;one;two;"  # created, appended, a concatenation, then nothing from a DUMMY
+    assert after["MOD.REPRO"] == "two;two;"
+    assert after["_TEMP/J/&&APPEND"] == after["_TEMP/J/&&NEWMOD"] == "one;two;"
+    assert after["MOD.LIB(ONE)"] == "one;"
+    assert after["OLD.OUT"] == "two;"  # NEW, OLD and SHR still replace
+    assert not [f for f in after if "concat" in f]
+
+
+def test_mod_onto_an_existing_member_or_an_input_is_refused_and_writes_nothing(ran):
+    rows, seen, _ = ran
+    refused = {r[1]: r[2] for r in rows if r[0] == "REFUSED"}
+    assert "on a member that already exists" in refused["mod member"]
+    assert "also an input" in refused["mod self"]
+    assert seen["after refusals"] == seen["after append"]
 
 
 def test_no_answer_job_is_refused_a_temporary(ran):

@@ -1162,3 +1162,69 @@ expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
 [case.files]
 "app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
 "helpers.js" = "export class Chain {\n  go(a) {\n    const r = /}/;\n    if (r.test(a)) {\n      return a;\n    }\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-069"
+kind = "call"
+title = "of in a for-of head is the operator, not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for (const e of (x.list)) {\n    x = e;\n  }\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-070"
+kind = "call"
+title = "of in for await, destructuring and member targets"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for await (const [a, b] of (x)) {}\n  for (const { c } of(x)) {}\n  for (x.last of (x.list)) {}\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-071"
+kind = "call"
+title = "a real call to of in a three-part for head"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:of"]
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for (let i = 0; of(i); i++) {}\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-072"
+kind = "call"
+title = "the second of in for (x of of(y)) is a call"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:of"]
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for (const e of of(x)) {}\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-073"
+kind = "call"
+title = "private method calls named like keywords"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go", "helpers.js:go -> helpers.js:if", "helpers.js:go -> helpers.js:catch"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    return this.#if(a) && this?.#catch(a);\n  }\n  #if(a) {\n    return a;\n  }\n  #catch(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-074"
+kind = "call"
+title = "a private keyword call written in a string or comment"
+decoy = "string"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    // this.#if(a)\n    if (a) {\n      return 'this.#if(a)';\n    }\n    return a;\n  }\n  #if(a) {\n    return a;\n  }\n}\n"

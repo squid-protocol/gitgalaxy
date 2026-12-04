@@ -901,3 +901,69 @@ expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:go"]
 [case.files]
 "app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
 "helpers.ts" = "export class Chain {\n  go(a: any) {\n    const r = /}/;\n    if (r.test(a)) {\n      return a;\n    }\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-059"
+kind = "call"
+title = "of in a for-of head is the operator, not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { of } from './helpers';\nexport function main(x: any) {\n  for (const e of (x.list)) {\n    x = e;\n  }\n  return x;\n}\n"
+"helpers.ts" = "export function of(a: any) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-TS-060"
+kind = "call"
+title = "of in for await, destructuring and member targets"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { of } from './helpers';\nexport function main(x: any) {\n  for await (const [a, b] of (x)) {}\n  for (const { c } of(x)) {}\n  for (x.last of (x.list)) {}\n  return x;\n}\n"
+"helpers.ts" = "export function of(a: any) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-TS-061"
+kind = "call"
+title = "a real call to of in a three-part for head"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:of"]
+[case.files]
+"app.ts" = "import { of } from './helpers';\nexport function main(x: any) {\n  for (let i = 0; of(i); i++) {}\n  return x;\n}\n"
+"helpers.ts" = "export function of(a: any) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-TS-062"
+kind = "call"
+title = "the second of in for (x of of(y)) is a call"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:of"]
+[case.files]
+"app.ts" = "import { of } from './helpers';\nexport function main(x: any) {\n  for (const e of of(x)) {}\n  return x;\n}\n"
+"helpers.ts" = "export function of(a: any) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-TS-063"
+kind = "call"
+title = "private method calls named like keywords"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:go", "helpers.ts:go -> helpers.ts:if", "helpers.ts:go -> helpers.ts:catch"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.ts" = "export class Chain {\n  go(a: any) {\n    return this.#if(a) && this?.#catch(a);\n  }\n  #if(a: any) {\n    return a;\n  }\n  #catch(a: any) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-064"
+kind = "call"
+title = "a private keyword call written in a string or comment"
+decoy = "string"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:go"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.ts" = "export class Chain {\n  go(a: any) {\n    // this.#if(a)\n    if (a) {\n      return 'this.#if(a)';\n    }\n    return a;\n  }\n  #if(a: any) {\n    return a;\n  }\n}\n"

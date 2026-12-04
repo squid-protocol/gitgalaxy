@@ -84,6 +84,11 @@ blanks it (its `mask` group, #6454). The macro name, a guard's calls and a first
 first operand may hold calls, `[..]` arrays and `{}` closure bodies (balanced groups, two deep), and the pattern is
 still masked.
 
+Scala writes a call whose argument is a block without parentheses (#3641): `xs.foreach { .. }` and
+`x.map[T] { case .. }` call `foreach` / `map`. The dotted form with the `{` on the name's line is read, standard
+library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
+(`package a.b {`, `extends a.B {`) is not a call. Bare `name {`, infix `xs map {..}` and `xs.map:` are not read.
+
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
 (#2822) says the same. **Where the jump's target is a callable unit, the transfer is kept

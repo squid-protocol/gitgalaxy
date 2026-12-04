@@ -27,13 +27,37 @@ _SCALA_CASE_PATTERN = re.compile(r"\bcase\b(?P<pat>(?:(?!\bif\b|=>)[^;{}\n]){1,2
 _SCALA_CLASS_DECL = re.compile(r"\bclass[ \t]+(?P<pat>[^\W\d]\w*)")
 
 
+# #3641: `.name {` or `.name[T] {`, which `calls_out` reads as a block-argument call unless it ends a TYPE: a
+# `package a.b {` clause, a parent (`extends a.B {`, `with c.D {`, `derives`, a comma list) or a type ascription.
+_SCALA_DOTTED_BRACE = re.compile(
+    r"(?<=\.)(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*\{)"
+)
+_SCALA_PARENT_ARGS = re.compile(r"\([^()\n]{0,120}\)")
+_SCALA_TYPE_LEAD = re.compile(r"(?:\b(?:package|extends|with|derives)\b[^={}()]*|(?<=[\w)\]]):[ \t]*)\Z")
+
+
+def _blank_scala_type_braces(text: str) -> str:
+    """`text` with the last segment of every dotted type name before a `{` blanked, at the same length."""
+    out = list(text)
+    for m in _SCALA_DOTTED_BRACE.finditer(text):
+        start = m.start("pat")
+        low = max(0, start - 200)
+        head = text[max(low, text.rfind("\n", low, start) + 1) : start]
+        end = len(head)
+        while end and (head[end - 1].isalnum() or head[end - 1] in "_$."):
+            end -= 1
+        if _SCALA_TYPE_LEAD.search(_SCALA_PARENT_ARGS.sub("", head[:end])):
+            out[start : m.end("pat")] = " " * (m.end("pat") - start)
+    return "".join(out)
+
+
 def _blank_scala_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
         lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
-    return _SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text))
+    return _blank_scala_type_braces(_SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text)))
 
 
 DEFINITION: dict[str, Any] = {

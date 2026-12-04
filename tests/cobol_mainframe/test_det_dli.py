@@ -674,11 +674,19 @@ GN_C_STEPS = [
     ("GN", "C-CS3", "IOA", "SHOW1", "[  ] S1DB2"),
     # position is the segment found: the next EMP is the one after E003
     ("GN", "S-EMP", "IOA", "SHOW1", "[  ] E004DAVE"),
+    # *CP: P on the one SSA names the segment found, which parentage is anyway
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CE2P", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
 ]
 GN_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GN_C_STEPS, 83)]
 CS3 = """       01  C-CS3.
            05 FILLER             PIC X(11) VALUE 'SKILL   *C('.
            05 FILLER             PIC X(10) VALUE 'D200E003S1'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-CE2P.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CP('.
+           05 FILLER             PIC X(8) VALUE 'D100E002'.
            05 FILLER             PIC X VALUE ')'.
 """
 

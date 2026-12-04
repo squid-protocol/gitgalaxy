@@ -1149,7 +1149,7 @@
 <text class="n" x="1240" y="1141">repos=1</text>
 </g>
 <text class="lang" x="22" y="1181.0">python</text>
-<g><title>python imports: precision 100.0% of 1,916, recall 100.0% of 2,101; corpus encode/httpx, fastapi/fastapi, pallets/flask</title>
+<g><title>python imports: precision 100.0% of 1,917, recall 100.0% of 2,101; corpus encode/httpx, fastapi/fastapi, pallets/flask</title>
 <text class="pr" x="120" y="1174.5">Precision</text>
 <rect class="track" x="166" y="1167" width="110" height="8" rx="2"/>
 <rect x="166" y="1167" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1185,15 +1185,15 @@
 <text class="n" x="936" y="1175">n=3,565 edges</text>
 <text class="n" x="936" y="1187">vs pyan3 2.9.0</text>
 </g>
-<g><title>python hubs: 100% / 0.98 (repos=3) (overlap@10 / Spearman)</title>
+<g><title>python hubs: 100% / 0.99 (repos=3) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1174.5">overlap@10</text>
 <rect class="track" x="1090" y="1167" width="110" height="8" rx="2"/>
 <rect x="1090" y="1167" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="1205" y="1175">100%</text>
 <text class="pr" x="1038" y="1186.5">Spearman</text>
 <rect class="track" x="1090" y="1179" width="110" height="8" rx="2"/>
-<rect x="1090" y="1179" width="107.4" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="1187">0.98</text>
+<rect x="1090" y="1179" width="108.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="1187">0.99</text>
 <text class="n" x="1240" y="1175">repos=3</text>
 </g>
 <rect class="stripe" x="16" y="1194" width="1212" height="34"/>
@@ -1346,15 +1346,15 @@
 </g>
 <rect class="stripe" x="16" y="1330" width="1212" height="34"/>
 <text class="lang" x="22" y="1351.0">scheme</text>
-<g><title>scheme imports: precision 100.0% of 22, recall 1.2% of 1,825; corpus ashinn/chibi-scheme</title>
+<g><title>scheme imports: precision 100.0% of 1,816, recall 99.8% of 1,825; corpus ashinn/chibi-scheme</title>
 <text class="pr" x="120" y="1344.5">Precision</text>
 <rect class="track" x="166" y="1337" width="110" height="8" rx="2"/>
 <rect x="166" y="1337" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="1345">100.0%</text>
 <text class="pr" x="120" y="1356.5">Recall</text>
 <rect class="track" x="166" y="1349" width="110" height="8" rx="2"/>
-<rect x="166" y="1349" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1357">1.2%</text>
+<rect x="166" y="1349" width="109.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="1357">99.8%</text>
 <text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>
@@ -1371,15 +1371,15 @@
 <text class="n" x="630" y="1357">functions 160</text>
 </g>
 <text class="none" x="732" y="1350.0">not measured</text>
-<g><title>scheme hubs: 0% / -0.64 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>scheme hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1344.5">overlap@10</text>
 <rect class="track" x="1090" y="1337" width="110" height="8" rx="2"/>
-<rect x="1090" y="1337" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="1345">0%</text>
+<rect x="1090" y="1337" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="1345">100%</text>
 <text class="pr" x="1038" y="1356.5">Spearman</text>
 <rect class="track" x="1090" y="1349" width="110" height="8" rx="2"/>
-<rect x="1090" y="1349" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="1357">-0.64</text>
+<rect x="1090" y="1349" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="1357">1.00</text>
 <text class="n" x="1240" y="1345">repos=1</text>
 </g>
 <text class="lang" x="22" y="1385.0">shell</text>

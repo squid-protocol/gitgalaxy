@@ -1631,8 +1631,11 @@ public final class DetDli {
             status(p, "AM");
             return;
         }
-        if (ssas.length != 0) {
-            throw refuse("a GSAM ISRT with an SSA");
+        if (ssas.length == 1) { // #10046: a GSAM call takes no SSA; the argument after the I/O area is the RSA
+            throw refuse("a GSAM ISRT with a record search argument (RSA)");
+        }
+        if (ssas.length > 1) {
+            throw refuse("a GSAM ISRT with more arguments than an I/O area and an RSA");
         }
         if (io.storage().bytes.length - io.offset() < p.reclen) {
             throw refuse("a GSAM ISRT whose I/O area is shorter than the DBD's record");

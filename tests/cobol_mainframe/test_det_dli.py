@@ -1904,3 +1904,112 @@ def test_an_exec_dli_repl_with_a_shorter_seglength_is_refused(tmp_path):
     short = LONG_REPL.replace(repl, repl.replace("LENGTH OF WS-LONG", "19"))
     with pytest.raises(AssertionError, match="an EXEC DLI REPL whose SEGLENGTH is shorter than the segment"):
         _prove_long_isrt(tmp_path, short)
+
+
+# ---- #10081: PCBs in a PSB ----------------------------------------------------------------------------------------
+# IBM (PSBGEN): at most 2500 database PCBs in a PSB. The 16 areas of a batch / BMP entry are the harness's own limit.
+PCB_2501 = "CBLTDLI: more than 2500 database PCBs in a PSB is not modelled"
+AREAS_17 = "CBLTDLI: an entry of more than 16 PCB areas is not modelled"
+
+
+def _psb_of(dest: Path, count: int, last: str | None = None) -> None:
+    """The level fixture's database under a psb.cfg of `count` DB PCBs, then `last` as one more line."""
+    _stage(dest)
+    lines = ["PCB LVLDBD G 10"] * count + ([last] if last else [])  # G: a get, not a get-hold
+    (dest / "psb.cfg").write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
+# (name, how the PSB is entered, DB PCBs, one more psb.cfg line, what the run answers)
+PCB_RUNS = [
+    ("schd17", "schd", 17, None, "[  D100SALE]"),
+    ("schd33", "schd", 33, None, "[  D100SALE]"),
+    ("schd2500", "schd", 2500, None, "[  D100SALE]"),
+    ("schd2501", "schd", 2501, None, PCB_2501),
+    ("gsam2501", "schd", 2500, "GSAM G LS 8", PCB_2501),
+    ("batch16", "batch", 16, None, "[entered]"),
+    ("batch17", "batch", 17, None, AREAS_17),
+    ("bmp15", "bmp", 15, None, "[entered]"),  # the I/O PCB is the 16th area
+    ("bmp16", "bmp", 16, None, AREAS_17),
+]
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_detdli_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "src"
+    for rel, text in P.runtime_files("t", batch=False).items():
+        if not rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
+            (src / "t" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (src / "t" / rel).write_text(text)
+    (src / "Main.java").write_text("""import t.cobolrt.Field;
+import t.cobolrt.Storage;
+import t.cobolrt.dli.DetDli;
+
+public class Main {
+    static Field area() { return Field.group(new Storage(64), 0, 46); }
+    public static void main(String[] a) {
+        int n = Integer.parseInt(a[1]);
+        try {
+            if (a[0].equals("schd")) { // GU through the last PCB
+                Storage st = new Storage(64);
+                DetDli.schedule("LVLPSB", true);
+                String status = DetDli.get("GU", n, Field.group(st, 0, 20));
+                System.out.print("[" + status + new String(st.bytes, 0, 8) + "]");
+                return;
+            }
+            Field[] areas = new Field[n];
+            for (int i = 0; i < n; i++) areas[i] = area();
+            if (a[0].equals("bmp")) DetDli.enterBmp(area(), areas);
+            else DetDli.enter(areas);
+            System.out.print("[entered]");
+        } catch (UnsupportedOperationException e) {
+            System.out.print(e.getMessage());
+        }
+    }
+}
+""")
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                    *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
+    got = {}
+    for name, how, count, last, _ in PCB_RUNS:
+        _psb_of(tmp_path / name, count, last)
+        got[name] = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",  # noqa: S603
+                                    f"-Dgitgalaxy.dli.dir={tmp_path / name}", "-cp", str(tmp_path / "classes"), "Main",
+                                    how, str(count)], capture_output=True, check=True).stdout.decode("utf-8")  # fmt: skip
+    assert got == {name: want for name, *_, want in PCB_RUNS}
+
+
+def _pcb_program(how: str, count: int) -> str:
+    """The twin of Main above: SCHD and a GU through PCB `count`, or an entry passing 16 areas (all it can take)."""
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PCBS.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+             "01 ST PIC XX.", "01 IOA PIC X(20)."]  # fmt: skip
+    lines += [f"01 A{i} PIC X(46)." for i in range(1, 17)] + ["PROCEDURE DIVISION."]
+    if how == "schd":
+        lines += ["    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1",
+                  "    CALL 'GGDLIX' USING BY REFERENCE ST BY CONTENT 'GU  '",
+                  f"        BY VALUE {count} BY REFERENCE IOA BY VALUE 20",
+                  "    DISPLAY '[' ST IOA(1:8) ']' WITH NO ADVANCING"]  # fmt: skip
+    else:
+        lines += [f"    CALL '{'GGDLIBMP' if how == 'bmp' else 'GGDLINIT'}' USING"]
+        lines += [f"        A{i}" for i in range(1, 17)]
+        lines += ["    DISPLAY '[entered]' WITH NO ADVANCING"]
+    return "".join(f"       {ln}\n" for ln in [*lines, "    STOP RUN."])
+
+
+@E2E
+def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    script = []
+    for name, how, count, last, _ in PCB_RUNS:
+        _psb_of(tmp_path / name, count, last)
+        (tmp_path / name / "p.cbl").write_text(_pcb_program(how, count), encoding="ascii")
+        script += [f"cobc -x -std=ibm -fsign=EBCDIC -o {name}/prog {name}/p.cbl ggdli.c || exit 1",
+                   f"GGDLI_DIR=/w/{name} {name}/prog > {name}/out 2>&1; echo $? > {name}/rc"]  # fmt: skip
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c",  # noqa: S607
+                          "\n".join(script)], capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0, run.stdout + run.stderr
+    for name, *_, want in PCB_RUNS:
+        out, rc = (tmp_path / name / "out").read_text(), (tmp_path / name / "rc").read_text().strip()
+        assert want in out and rc == ("98" if want in (PCB_2501, AREAS_17) else "0"), (name, rc, out)

@@ -21,6 +21,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -352,3 +353,66 @@ def test_an_if_inside_the_procedure_tests_this_calls_steps(tmp_path):
     given = {k: {"R1.Q1": {"rc": rc}, "R1.Q2": {"rc": 0}} for k, rc in (("zero", 0), ("eight", 8))}
     rows = slice1._drive(classes, [level._line(k, forged, v) for k, v in given.items()])
     assert {row[0]: row[-1] for row in rows} == {"zero": "R1.Q2=run", "eight": "R1.Q2=bypass"}
+
+
+# #10065: a name a procedure's own default gives is not the one a caller binds, so a row says what is written
+_CAT = [
+    "//CAT      PROC HLQ=DFLT",
+    "//C        EXEC PGM=PGMC",
+    "//IN       DD DSN=&HLQ..IN,DISP=SHR",
+    "//LIB      DD DSN=&HLQ..CTL(DECK),DISP=SHR",
+    "//GEN      DD DSN=&HLQ..GDG(+1),DISP=SHR",
+]
+
+
+@pytest.fixture(scope="module")
+def defaulted(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("procdefault")
+    repo = tmp / "repo"
+    _write(repo / "proc/CAT.prc", _CAT)
+    _write(
+        repo / "jcl/J.jcl",
+        ["//J        JOB 1", "//S1       EXEC CAT,HLQ=CALLER",
+         "//W        EXEC PGM=PGMW", "//OUT      DD DSN=DFLT.IN,DISP=(NEW,CATLG)",
+         "//LIT      DD DSN=LIT.OUT,DISP=(NEW,CATLG)",
+         "//Y        EXEC PGM=PGMR", "//IN       DD DSN=LIT.OUT,DISP=SHR"],
+    )  # fmt: skip
+    for job, symbols in (("ALONE", ""), ("OVER", ",HLQ=OVER")):
+        _write(
+            repo / f"jcl/{job}.jcl",
+            [f"//{job:<8} JOB 1", "//IP       PROC HLQ=INDFLT", "//I        EXEC PGM=PGMI",
+             f"//{job:<8} DD DSN=&HLQ..IN,DISP=SHR", "//         PEND", f"//S        EXEC IP{symbols}"],
+        )  # fmt: skip
+    return load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+
+
+def test_a_defaulted_row_names_the_dataset_as_written(defaulted):
+    rows = {(d["file"], d["dd"]): d for d in defaulted.job_dds()}
+    got = {
+        d["dd"]: (d["dsn"], d["generation"], d.get("proc_default"))
+        for d in defaulted.job_dds()
+        if d["source"] == "proc/CAT.prc"
+    }
+    assert got == {
+        "IN": ("&HLQ..IN", None, "DFLT.IN"),
+        "LIB": ("&HLQ..CTL(DECK)", None, "DFLT.CTL(DECK)"),
+        "GEN": ("&HLQ..GDG", "+1", "DFLT.GDG"),
+    }
+    alone, over = rows[("jcl/ALONE.jcl", "ALONE")], rows[("jcl/OVER.jcl", "OVER")]
+    # an in-stream procedure's only callers are in this file, so what they pass, or leave to the default, is bound
+    assert (alone["dsn"], alone.get("proc_default")) == ("INDFLT.IN", None)
+    assert (over["dsn"], over.get("proc_default")) == ("OVER.IN", None)
+
+
+def test_no_dataset_flow_is_joined_on_a_default(defaulted):
+    edges = {(e["dataset"], e["producer"]["step"], e["consumer"]["step"]) for e in defaulted.job_dataset_flow()}
+    assert edges == {("LIT.OUT", "W", "Y")}
+
+
+@pytest.mark.parametrize("dsn, lent", [("A.B", True), ("&&TEMP", True), ("&HLQ..IN", False), (None, False)])
+def test_a_record_length_is_lent_only_between_dds_that_name_one_dataset(facts, dds, dsn, lent):
+    forge, _ = _plan(facts["SYMJOB"], dds)
+    own = {"dd": "SORTIN", "dsn": dsn, "generation": None}
+    forge.file_dds = {("u",): [own, {"dd": "OUT", "dsn": dsn, "generation": None, "lrecl": 80, "recfm": "FB"}]}
+    got = forge._sort_reclen(("u",), SimpleNamespace(dds=[own]), ["SORTIN"], rebuilt=True)
+    assert (got == (80, "the same dataset elsewhere in the job")) is lent, got

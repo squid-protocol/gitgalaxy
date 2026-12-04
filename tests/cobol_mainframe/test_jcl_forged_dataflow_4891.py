@@ -285,6 +285,9 @@ public class ProbeJobConfig {
                 .next(step(repo, tx, "after take", look("after take")))
                 .next(step(repo, tx, "alloc", steps.iefbr14("ALLOC", "ALLOC", null, null, null, nul)))
                 .next(step(repo, tx, "nulcopy", steps.copy("NULCOPY", "NULCOPY", null, null, null, nul)))
+                .next(step(repo, tx, "empties", steps.copy("EMPTIES", "EMPTIES", null, null, null,
+                        List.of(Dd.dummy("SYSUT1"), dd("SYSUT2", "STALE", "OLD", null)))))
+                .next(step(repo, tx, "after empties", look("after empties")))
                 .next(step(repo, tx, "unbound", unbound))
                 .next(step(repo, tx, "unnamed", unnamed))
                 .next(step(repo, tx, "skipped", steps.dropping(
@@ -350,6 +353,7 @@ def ran(forge, tmp_path_factory):
     ds.mkdir()
     (ds / "A.FIRST").write_bytes(b"one;")
     (ds / "A.SECOND").write_bytes(b"two;")
+    (ds / "STALE").write_bytes(b"old;")
     out = subprocess.run(
         ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", f"-Dprobe.dir={ds}", "-cp", f"{classes}:{cp}",
          f"{efs.PKG}.SpringDrive", str(ds), "false", f"{efs.PKG}.ProbeJobConfig"],
@@ -385,8 +389,14 @@ def test_a_concatenation_is_copied_whole_in_the_order_coded(ran):
 
 def test_no_temporary_is_left_when_the_job_ends(ran):
     _, _, left = ran
-    # ALLOC creates the dataset DD alone; NULCOPY copies nothing (its input is DUMMY), as before it was carried
-    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "SEEN"]
+    # ALLOC creates the dataset DD alone; NULCOPY and EMPTIES copy a DUMMY input onto their outputs
+    assert left == ["A.FIRST", "A.SECOND", "FROM.DUMMY", "SEEN", "STALE"]
+
+
+def test_a_dummy_input_leaves_the_output_empty(ran):
+    _, seen, _ = ran
+    assert seen["after take"]["STALE"] == "old;"
+    assert seen["after empties"]["STALE"] == "" and seen["after empties"]["FROM.DUMMY"] == ""
 
 
 def test_a_dd_the_job_binds_nothing_to_is_refused_by_name(ran):

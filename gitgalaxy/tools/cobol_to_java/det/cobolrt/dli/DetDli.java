@@ -173,6 +173,9 @@ public final class DetDli {
         n.parent = parent;
     }
 
+    // IBM: "a maximum of 255 segment types" in a database (#10081)
+    private static final int MAX_SEGS = 255;
+
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {
         SEGS.clear();
@@ -180,14 +183,19 @@ public final class DetDli {
         DBS.clear();
         ROOTS.clear();
         PCBS.clear();
+        int dbSegs = 0; // the segment types of the DBD being read
         for (String line : Files.readAllLines(dir().resolve("dbd.cfg"), StandardCharsets.ISO_8859_1)) {
             String[] w = line.trim().split("\\s+");
             if (w[0].equals("DBD")) {
+                dbSegs = 0;
                 DBS.add(w[1]);
                 Node root = new Node();
                 root.seg = -1;
                 ROOTS.add(root);
             } else if (w[0].equals("SEGM")) {
+                if (dbSegs++ == MAX_SEGS) {
+                    throw refuse("more than " + MAX_SEGS + " segment types in a database");
+                }
                 Segm s = new Segm();
                 s.db = DBS.size() - 1;
                 s.name = w[2];

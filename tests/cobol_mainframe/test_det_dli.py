@@ -2063,9 +2063,10 @@ def test_an_exec_dli_get_with_a_shorter_seglength_is_refused(tmp_path, get):
 
 
 # ---- #10081: PCBs in a PSB ----------------------------------------------------------------------------------------
-# IBM (PSBGEN): at most 2500 database PCBs in a PSB. The 16 areas of a batch / BMP entry are the harness's own limit.
+# IBM (PSBGEN): at most 2500 database PCBs in a PSB. The 192 areas of a batch / BMP entry are GnuCOBOL's limit, not
+# IBM's: cobc takes at most 192 arguments on a CALL.
 PCB_2501 = "CBLTDLI: more than 2500 database PCBs in a PSB is not modelled"
-AREAS_17 = "CBLTDLI: an entry of more than 16 PCB areas is not modelled"
+AREAS_193 = "CBLTDLI: an entry of more than 192 PCB areas is not modelled"
 
 
 def _psb_of(dest: Path, count: int, last: str | None = None) -> None:
@@ -2082,15 +2083,18 @@ PCB_RUNS = [
     ("schd2500", "schd", 2500, None, "[  D100SALE]"),
     ("schd2501", "schd", 2501, None, PCB_2501),
     ("gsam2501", "schd", 2500, "GSAM G LS 8", PCB_2501),
-    ("batch16", "batch", 16, None, "[entered]"),
-    ("batch17", "batch", 17, None, AREAS_17),
-    ("bmp15", "bmp", 15, None, "[entered]"),  # the I/O PCB is the 16th area
-    ("bmp16", "bmp", 16, None, AREAS_17),
+    ("batch16", "batch", 16, None, "[entered LVLDBD]"),  # each entered run reads the last bound mask's DBD name
+    ("batch17", "batch", 17, None, "[entered LVLDBD]"),
+    ("batch192", "batch", 192, None, "[entered LVLDBD]"),
+    ("batch193", "batch", 193, None, AREAS_193),
+    ("bmp16", "bmp", 16, None, "[entered LVLDBD]"),
+    ("bmp191", "bmp", 191, None, "[entered LVLDBD]"),  # the I/O PCB is the 192nd area
+    ("bmp192", "bmp", 192, None, AREAS_193),
 ]
 
 
 @pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
-def test_detdli_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+def test_detdli_takes_ibms_2500_pcbs_and_the_entrys_192_areas(tmp_path):
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     src = tmp_path / "src"
@@ -2118,7 +2122,7 @@ public class Main {
             for (int i = 0; i < n; i++) areas[i] = area();
             if (a[0].equals("bmp")) DetDli.enterBmp(area(), areas);
             else DetDli.enter(areas);
-            System.out.print("[entered]");
+            System.out.print("[entered " + new String(areas[n - 1].storage().bytes, 0, 6) + "]");
         } catch (UnsupportedOperationException e) {
             System.out.print(e.getMessage());
         }
@@ -2138,10 +2142,12 @@ public class Main {
 
 
 def _pcb_program(how: str, count: int) -> str:
-    """The twin of Main above: SCHD and a GU through PCB `count`, or an entry passing 16 areas (all it can take)."""
+    """The twin of Main above: SCHD and a GU through PCB `count`, or an entry of one area per PCB (192 at most, all a
+    CALL can pass)."""
+    areas = min(count + (how == "bmp"), 192)
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PCBS.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
              "01 ST PIC XX.", "01 IOA PIC X(20)."]  # fmt: skip
-    lines += [f"01 A{i} PIC X(46)." for i in range(1, 17)] + ["PROCEDURE DIVISION."]
+    lines += [f"01 A{i} PIC X(46)." for i in range(1, areas + 1)] + ["PROCEDURE DIVISION."]
     if how == "schd":
         lines += ["    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1",
                   "    CALL 'GGDLIX' USING BY REFERENCE ST BY CONTENT 'GU  '",
@@ -2149,13 +2155,13 @@ def _pcb_program(how: str, count: int) -> str:
                   "    DISPLAY '[' ST IOA(1:8) ']' WITH NO ADVANCING"]  # fmt: skip
     else:
         lines += [f"    CALL '{'GGDLIBMP' if how == 'bmp' else 'GGDLINIT'}' USING"]
-        lines += [f"        A{i}" for i in range(1, 17)]
-        lines += ["    DISPLAY '[entered]' WITH NO ADVANCING"]
+        lines += [f"        A{i}" for i in range(1, areas + 1)]
+        lines += [f"    DISPLAY '[entered ' A{areas}(1:6) ']'", "        WITH NO ADVANCING"]
     return "".join(f"       {ln}\n" for ln in [*lines, "    STOP RUN."])
 
 
 @E2E
-def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
+def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_192_areas(tmp_path):
     shutil.copy(ei.STUB, tmp_path / "ggdli.c")
     script = []
     for name, how, count, last, _ in PCB_RUNS:
@@ -2168,7 +2174,82 @@ def test_the_stub_takes_ibms_2500_pcbs_and_the_entrys_16_areas(tmp_path):
     assert run.returncode == 0, run.stdout + run.stderr
     for name, *_, want in PCB_RUNS:
         out, rc = (tmp_path / name / "out").read_text(), (tmp_path / name / "rc").read_text().strip()
-        assert want in out and rc == ("98" if want in (PCB_2501, AREAS_17) else "0"), (name, rc, out)
+        assert want in out and rc == ("98" if want in (PCB_2501, AREAS_193) else "0"), (name, rc, out)
+
+
+# The harness's own driver: a USING list past one fixed-format line (6 PCBs and up) is written one area a line.
+@pytest.mark.parametrize(("count", "io"), [(1, False), (5, True), (6, False), (17, True), (192, False), (191, True)])
+def test_the_driver_passes_every_pcb_area_within_fixed_format(count, io):
+    import equivalence
+
+    areas = (["PCB-IO"] if io else []) + [f"PCB-{i}" for i in range(1, count + 1)]
+    text = equivalence._cbl(ei.cobol_driver("DLITCBL", [{}] * count, io=io))  # _cbl asserts the line length
+    words = text.split()
+    for name in ("GGDLIBMP" if io else "GGDLINIT", "DLITCBL"):
+        at = words.index(f"'{name}'") + 2  # past USING
+        assert words[at - 1 : at + len(areas)] == ["USING", *areas]
+
+
+@E2E
+@pytest.mark.parametrize(("count", "io"), [(192, False), (191, True)])
+def test_the_harness_driver_enters_a_program_with_192_pcb_areas(tmp_path, count, io):
+    import equivalence
+
+    _psb_of(tmp_path, count)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    (tmp_path / "drv.cbl").write_text(equivalence._cbl(ei.cobol_driver("PCBS", [{}] * count, io=io)), encoding="ascii")
+    names = [f"B{i}" for i in range(1, 193)]
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PCBS.", "DATA DIVISION.", "LINKAGE SECTION.",
+             *[f"01 {n} PIC X(46)." for n in names], "PROCEDURE DIVISION USING", *[f"    {n}" for n in names],
+             "    .", "    DISPLAY '[' B192(1:6) ']'", "    GOBACK."]  # fmt: skip
+    (tmp_path / "pcbs.cbl").write_text(equivalence._cbl(lines), encoding="ascii")
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", "-e", "GGDLI_DIR=/w", IMAGE,  # noqa: S607
+                          "sh", "-c", "cobc -x -std=ibm -fsign=EBCDIC -o prog drv.cbl pcbs.cbl ggdli.c && ./prog"],
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0 and "[LVLDBD]" in run.stdout, run.stdout + run.stderr
+
+
+# ---- #10081: the DL/I fault plan -------------------------------------------------------------------------------------
+# Neither runtime bounds it (the stub read 32 lines and dropped the rest): the 33rd line fires.
+FAULT_33 = ["REPL 99 AI"] * 32 + ["SCHD 1 TC"]
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_detdli_reads_the_33rd_line_of_a_fault_plan(tmp_path):
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    _stage(tmp_path / "dli")
+    (tmp_path / "plan.txt").write_text("".join(f"# DLI {f}\n" for f in FAULT_33), encoding="ascii")
+    src = tmp_path / "src"
+    for rel, text in P.runtime_files("t", batch=False).items():
+        if not rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
+            (src / "t" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (src / "t" / rel).write_text(text)
+    (src / "Main.java").write_text("public class Main { public static void main(String[] a) { "
+                                   'System.out.print("[" + t.cobolrt.dli.DetDli.schedule("LVLPSB", true) + "]"); } }\n')  # fmt: skip
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                    *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",  # noqa: S603
+                          f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}", f"-Dgitgalaxy.faults.plan={tmp_path / 'plan.txt'}",
+                          "-cp", str(tmp_path / "classes"), "Main"], capture_output=True, check=True)  # fmt: skip
+    assert out.stdout.decode("utf-8") == "[TC]"
+
+
+@E2E
+def test_the_stub_reads_the_33rd_line_of_a_fault_plan(tmp_path):
+    _stage(tmp_path)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    (tmp_path / "plan.txt").write_text("".join(f"{f}\n" for f in FAULT_33), encoding="ascii")
+    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PLAN33.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+             "01 ST PIC XX.", "PROCEDURE DIVISION.", "    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1",
+             "    DISPLAY '[' ST ']'", "    STOP RUN."]  # fmt: skip
+    (tmp_path / "p.cbl").write_text("".join(f"       {ln}\n" for ln in lines), encoding="ascii")
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", "-e", "GGDLI_DIR=/w",  # noqa: S607
+                          "-e", "GGDLI_FAULTS=/w/plan.txt", IMAGE, "sh", "-c",
+                          "cobc -x -std=ibm -fsign=EBCDIC -o prog p.cbl ggdli.c && ./prog"],
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0 and "[TC]" in run.stdout, run.stdout + run.stderr
 
 
 # ---- #10081: databases ---------------------------------------------------------------------------------------------

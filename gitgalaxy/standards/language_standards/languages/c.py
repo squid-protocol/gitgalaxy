@@ -22,6 +22,14 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+
+def _mark_variable_calls(code: str, sats: list[Any]) -> None:
+    # imported on first use: c_pointer_calls imports this package
+    from gitgalaxy.core.c_pointer_calls import mark_variable_calls
+
+    mark_variable_calls(code, sats)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "C23 (ISO/IEC 9899:2024 - constexpr, #embed, [[attributes]], nullptr, typeof)",
@@ -79,6 +87,8 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        # #9042: a bare call through a parameter / local / file-scope pointer variable names no function
+        "_calls_out_file_pass": _mark_variable_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and jumps. EXCLUDES exit/abort (bailout_hits).

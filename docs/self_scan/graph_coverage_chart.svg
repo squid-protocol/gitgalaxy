@@ -1358,7 +1358,7 @@
 <text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>
-<g><title>scheme callee names: precision 95.6% of 3,553, recall 80.3% of 4,431 (raw 95.0% / 76.2%; 2 shapes without a verdict)</title>
+<g><title>scheme callee names: precision 95.6% of 3,553, recall 80.3% of 4,431 (raw 95.0% / 76.2%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1344.5">Precision</text>
 <rect class="track" x="472" y="1337" width="110" height="8" rx="2"/>
 <rect x="472" y="1337" width="105.2" height="8" rx="2" fill="#4a3aa7"/>

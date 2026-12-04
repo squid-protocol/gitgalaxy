@@ -1,5 +1,5 @@
 {
- "commit": "ddccaf516",
+ "commit": "e9a1167ac",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-04T02:28:24Z",
+  "as_of": "2026-12-04T02:51:46Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1162,9 +1162,9 @@
    {
     "closed": 66,
     "number": 6,
-    "open": 4,
+    "open": 5,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 70
+    "total": 71
    },
    {
     "closed": 170,
@@ -1421,8 +1421,8 @@
   ],
   "sweep": {
    "closed": 108,
-   "open": 5,
-   "total": 113
+   "open": 6,
+   "total": 114
   },
   "title_counts": {
    "cics": {

@@ -769,6 +769,8 @@ def translate_dli(body: str) -> list[str]:
     allowed = {"PCB", "SEGMENT", "WHERE", "INTO"} if get else {"PCB", "SEGMENT", "FROM"}
     if verb == "ISRT":
         allowed |= {"WHERE", "SEGLENGTH"}
+    if verb == "REPL":
+        allowed |= {"SEGLENGTH"}
     area = "INTO" if get else "FROM"
     if (bad := [k for k in names if k not in allowed]) or names[:1] != ["PCB"] or names.count(area) != 1:
         raise Unsupported(f"EXEC DLI {verb} {bad[0] if bad else ''}: PCB(n) first and one {area}(area); only "
@@ -789,7 +791,9 @@ def translate_dli(body: str) -> list[str]:
     if len(ssas) > 3:
         raise Unsupported(f"EXEC DLI {verb}: more than 3 SEGMENTs", ["EXEC DLI"])
     clause = dict(cl)
-    seglen = _dli_operand(clause["SEGLENGTH"], "SEGLENGTH") if "SEGLENGTH" in clause else "BY VALUE -1"
+    # absent: ISRT passes -1; REPL a length no segment exceeds, so that a stated -1 is refused as any short one is
+    absent = "BY VALUE 999999999" if verb == "REPL" else "BY VALUE -1"
+    seglen = _dli_operand(clause["SEGLENGTH"], "SEGLENGTH") if "SEGLENGTH" in clause else absent
     io = clause[area].strip()
     if not re.fullmatch(r"[A-Za-z0-9-]*[A-Za-z][A-Za-z0-9-]*(?:\s*\([^()]*\))?", io):
         raise Unsupported(f"EXEC DLI {verb}: {area}({io}): a data name expected", ["EXEC DLI"])

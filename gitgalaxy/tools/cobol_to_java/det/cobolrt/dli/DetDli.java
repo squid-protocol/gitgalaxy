@@ -665,6 +665,20 @@ public final class DetDli {
         return status;
     }
 
+    /**
+     * EXEC DLI REPL ... FROM(area) SEGLENGTH(n) (register I5): the REPL above, with the stated length. IBM (APIs, REPL command):
+     * SEGLENGTH "must be greater than or equal to the length of the longest segment that can be processed by this call":
+     * here the held segment. A longer one changes nothing (fixed length); a shorter one stops the run by name.
+     */
+    // [rule RT-DLI-EXEC-CHANGE]
+    public static String execChange(String function, int pcbNum, Field from, String segment, int seglen) {
+        Pcb p = execPcb(pcbNum);
+        if (p.hold != null && SEGS.get(p.hold.seg).name.equals(segment) && SEGS.get(p.hold.seg).bytes > seglen) {
+            throw refuse("an EXEC DLI REPL whose SEGLENGTH is shorter than the segment");
+        }
+        return execChange(function, pcbNum, from, segment);
+    }
+
     /** The step ended: each database, in hierarchic sequence (8-byte segment name, then its data), to gitgalaxy.dli.out. */
     public static void leave() {
         String out = System.getProperty("gitgalaxy.dli.out");

@@ -7439,21 +7439,25 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     - Noted: APIs p.29 says a qualified SSA on a REPL is AJ, though the p.207 example shows qualified ones.
     The Java runtime refuses an I/O area shorter than the concatenation; the C twin cannot see the area's size. No
     burned program uses one: the proof is `DLICMD` (Q56-Q70) on both runtimes.
-  - Command code `P` (#5233; GN / GHN #4893): on a GU / GHU / GN / GHN it sets parentage at the level of its SSA (the ancestor of the retrieved
+  - Command code `P` (#5233; GN / GHN and GNP / GHNP #4893): on a GU / GHU / GN / GHN / GNP / GHNP it sets parentage at the level of its SSA (the ancestor of the retrieved
     segment of that SSA's type, or the segment itself) instead of at the lowest segment retrieved, so a following GNP
     walks the dependents of that segment. `P` on the last SSA is the default. Position and the I/O area are those of
-    the retrieved segment. With `P` on more than one SSA the lowest of them sets parentage. `P` on a GNP and on an ISRT is not
-    modelled; it is refused, not guessed. IBM check (#4893):
+    the retrieved segment. With `P` on more than one SSA the lowest of them sets parentage. A GNP with `P` searches under the parentage
+    it found and then moves it. `P` on an ISRT is not modelled; it is refused, not guessed. IBM check (#4893):
     - MATCHED, a GU or GN: "To set parentage at a higher level, you can use the P command code in a GU, GN, or GNP call", and it
       "remains in effect for subsequent GNP calls" (APIs p.208).
+    - MATCHED, a GNP: "If you use P with a GNP call, IMS processes the GNP call with the parentage that was already set by
+      preceding calls. IMS then resets parentage with the parentage you specified using P after processing the GNP call"
+      (APIs p.208; Table 57 lists P for GNP / GHNP).
     - MATCHED, P at more than one level: "Use the P command code at only one level of the call. If you mistakenly use P
       in multiple levels of a call, IMS sets parentage at the lowest level of the call that includes P" (APIs p.208).
-    - Refused where IBM answers (not a wrong answer): P on a GNP and on an ISRT (APIs Table 57 allows both); a GNP after
-      a GE (GU) or GB (GN with P) whose P level was satisfied ("P is still valid"). Which levels a call that failed had satisfied is not tracked, so the next GNP is refused by
-      name for every such GE / GB with P.
+    - Refused where IBM answers (not a wrong answer): P on an ISRT (APIs Table 57 allows it); a GNP after
+      a GE (GU, or GNP with P) or GB (GN with P) whose P level was satisfied ("P is still valid"). Which levels a call that failed had satisfied is not tracked, so the next GNP is refused by
+      name for every such GE / GB with P, even where no P level was satisfied.
     The proof is
     `DLICMD` (Q11-Q24) for GU and, for GN / GHN, the calls `test_det_dli.py` appends to it (`GN_P_STEPS`, Q83-Q97):
-    expected output written from IBM's text before either runtime ran it. Several `P`s: `P_MULTI_STEPS`, same test file.
+    expected output written from IBM's text before either runtime ran it. Several `P`s: `P_MULTI_STEPS`; GNP / GHNP:
+    `GNP_P_STEPS`, same test file.
   - Command code `C` (#5233; GN / GHN and lower-level SSAs after it #4893): `SEG*C(key)` names a segment by its concatenated key, the sequence-field values from the root
     down to that segment (the sum of those key lengths, no field name or operator). Modelled on the first SSA of a GU / GHU / GN / GHN / ISRT,
     alone (not on an ISRT) or followed by SSAs for lower levels, each qualified or unqualified as in any call;

@@ -387,6 +387,14 @@
       "why": "which datasets of the concatenation remain is not answered here"
     },
     {
+      "construct": "a concatenation with a member that names no dataset (in-stream DD * / DD DATA, PATH=, DDNAME= and the like) beside a dataset, DUMMY, SYSOUT or temporary member",
+      "why": "that member has no dataset to list, so the others are not the whole concatenation"
+    },
+    {
+      "construct": "one ddname of a step with DDs of different kinds (a SYSOUT or system-named temporary DD concatenated with a dataset)",
+      "why": "an answer lists datasets only, and what such a member contributes is not answered here"
+    },
+    {
       "construct": "SYSOUT with no class (SYSOUT=(,)) or SYSOUT=* with no MSGCLASS given",
       "why": "the class would come from an OUTPUT statement's CLASS or the installation default, not carried by the rows"
     },

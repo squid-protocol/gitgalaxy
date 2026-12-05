@@ -394,10 +394,9 @@ id = "CALL-TS-013"
 kind = "call"
 title = "decorator factory"
 shape = "decorator:name+call"
-status = "gap"
-issue = 3641
-expect = ["app.ts:main -> helpers.ts:tag"]
-observed = []
+status = "supported"
+# #10124: the factory runs at class definition (a module call), and its result decorates `main`.
+expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]"]
 [case.files]
 "app.ts" = "import { tag } from './helpers';\nexport class A {\n  @tag('a')\n  main() {}\n}\n"
 "helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"
@@ -407,10 +406,8 @@ id = "CALL-TS-014"
 kind = "call"
 title = "bare decorator"
 shape = "decorator:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.ts:main -> helpers.ts:tag [decorator]"]
-observed = []
 [case.files]
 "app.ts" = "import { tag } from './helpers';\nexport class A {\n  @tag\n  main() {}\n}\n"
 "helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"
@@ -1389,3 +1386,47 @@ expect = []
 [case.files]
 "app.ts" = "import { run } from './helpers';\ndeclare class K {\n  run(a: number): void;\n}\nexport abstract class Z {\n  abstract run(): void;\n}\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-098"
+kind = "call"
+title = "namespace-qualified decorator factory"
+shape = "decorator:attribute+call"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport class A {\n  @h.tag('a')\n  main() {}\n}\n"
+"helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"
+
+[[case]]
+id = "CALL-TS-099"
+kind = "call"
+title = "stacked decorators with multi-line arguments and a comment"
+shape = "decorator:name+call"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]"]
+[case.files]
+"app.ts" = "import { tag } from './helpers';\nexport class A {\n  @tag(\n    ')',\n  )\n  // note\n  @Other\n  main() {}\n}\n"
+"helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"
+
+[[case]]
+id = "CALL-TS-100"
+kind = "call"
+title = "class decorator factory"
+shape = "decorator:name+call"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:tag"]
+[case.files]
+"app.ts" = "import { tag } from './helpers';\n@tag('a')\nexport class A {}\n"
+"helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"
+
+[[case]]
+id = "CALL-TS-101"
+kind = "call"
+title = "decorator text in a string or comment"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { tag } from './helpers';\nexport class A {\n  s = '@tag';\n  // @tag\n  main() {}\n}\n"
+"helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"

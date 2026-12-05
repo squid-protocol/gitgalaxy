@@ -45,13 +45,23 @@ def test_module_code_calls(code, calls):
     "code",
     [
         "const s = 'run()'; // go()\n/* no() */\n",
-        "class D { @Input() set value(v) { run() } }\n",
-        "@Component({ s: f() })\nclass D { @Input() name }\n",
         "const o = { 'a b'() { run() }, 1() { go() }, [k]() { h() } };\n",
     ],
 )
 def test_what_is_not_module_code_in_javascript(code):
     assert _module_calls(code) == []
+
+
+@pytest.mark.parametrize(
+    ("code", "calls"),
+    [
+        ("class D { @Input() set value(v) { run() } }\n", ["Input"]),
+        ("@Component({ s: f() })\nclass D { @Input() name }\n", ["Component", "Input", "f"]),
+        ("@sealed\nclass D { @readonly name }\n", []),
+    ],
+)
+def test_a_decorator_factory_is_a_module_call_and_a_bare_decorator_is_not(code, calls):
+    assert _module_calls(code) == calls
 
 
 @pytest.mark.parametrize(

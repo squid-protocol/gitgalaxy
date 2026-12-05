@@ -64,7 +64,15 @@ def test_each_scenario_names_a_job_gives_a_basis_and_its_assumptions_exist():
 
 def test_what_is_not_answered_is_refused_by_name():
     refused = " ".join(r["construct"] for r in DOC["refused"])
-    for name in ("before any step creates it", "CATLG", "DUMMY coded on a DD inside", "SYSOUT with no class", "OUTPUT"):
+    for name in (
+        "before any step creates it",
+        "CATLG",
+        "DUMMY coded on a DD inside",
+        "names no dataset",
+        "DDs of different kinds",
+        "SYSOUT with no class",
+        "OUTPUT",
+    ):
         assert name in refused, name
 
 
@@ -207,3 +215,42 @@ def test_a_retained_disposition_on_a_mod_created_temporary_stays_refused(normal)
     text = HEAD + f"//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(MOD,{normal}),UNIT=SYSDA\n"
     with pytest.raises(JclDataflowRefused, match="not answered"):
         _run(text, "J", {"A": {"rc": 0}})
+
+
+# #10086: a concatenation is never answered with fewer members than it codes
+DS = "//I DD DSN=P.Q,DISP=SHR\n"
+THEN_DS = "// DD DSN=P.Q,DISP=SHR\n"
+NO_DATASET = {
+    "instream-last": DS + "// DD *\nx\n/*\n",
+    "instream-first": "//I DD *\nx\n/*\n" + THEN_DS,
+    "data-in-the-middle": DS + "// DD DATA\nx\n/*\n" + THEN_DS,
+    "path": DS + "// DD PATH='/u/x'\n",
+    "ddname": DS + "// DD DDNAME=LATER\n",
+    "instream-after-sysout": "//I DD SYSOUT=A\n// DD *\nx\n/*\n",
+}
+MIXED_KINDS = {
+    "temp-last": DS + "// DD UNIT=SYSDA,SPACE=(TRK,1)\n",
+    "temp-first": "//I DD UNIT=SYSDA,SPACE=(TRK,1)\n" + THEN_DS,
+    "sysout-last": DS + "// DD SYSOUT=A\n",
+    "sysout-first": "//I DD SYSOUT=A\n" + THEN_DS,
+}
+
+
+@pytest.mark.parametrize(
+    "dd,match",
+    [(d, "names no dataset") for d in NO_DATASET.values()] + [(d, "different kinds") for d in MIXED_KINDS.values()],
+    ids=[*NO_DATASET, *MIXED_KINDS],
+)
+def test_a_concatenation_it_cannot_list_whole_is_refused_by_name(dd, match):
+    with pytest.raises(JclDataflowRefused, match=f"A.I: .*{match}"):
+        _run(HEAD + "//A EXEC PGM=X\n" + dd, "J", {"A": {"rc": 0}})
+
+
+def test_a_bypassed_steps_unlisted_concatenation_refuses_nothing():
+    text = HEAD + "//Z EXEC PGM=X\n//A EXEC PGM=X,COND=(0,LT,Z)\n" + NO_DATASET["instream-last"]
+    assert _run(text, "J", {"Z": {"rc": 4}}) == ({}, {})
+
+
+def test_a_sysout_dd_repeated_by_steps_that_share_a_name_is_still_answered():
+    step = "//A EXEC PGM=X\n//P DD SYSOUT=A\n"
+    assert _run(HEAD + step + step, "J", {"A": {"rc": 0}})[0] == {"A.P": {"dd_class": "A"}}

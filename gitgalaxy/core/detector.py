@@ -3728,6 +3728,7 @@ _NON_NEWLINE = re.compile(r"[^\n]")
 _JS_MODULE_LANGS = ("javascript", "typescript")
 _JS_WORD = r"[$" + ID_START + r"][$" + ID_CONTINUE + r"]{0,127}"
 _JS_DECORATOR = re.compile(r"@" + _JS_WORD + r"(?:\." + _JS_WORD + r"){0,8}")
+_JS_NAME_END = re.compile(r"[$)\]" + ID_CONTINUE + r"]")
 _JS_CONSTRUCTOR = re.compile(r"(?<![.$" + ID_CONTINUE + r"])constructor[ \t]{0,8}\(")
 _JS_DECLARE_BLOCK = re.compile(
     r"(?<![.$"
@@ -3768,6 +3769,33 @@ _JS_NOT_A_DEFINITION = frozenset(
     }
 )
 _JS_TYPE_SCAN = 300
+
+
+def _js_decorator_ends(safe: str) -> dict[int, tuple[int, str, str]]:
+    """#10124: end offset -> (start, leaf, qualifier) for each `@a.b` / `@a.b(...)` in the shielded JS/TS text."""
+    pairs = template_holes._js_bracket_pairs(safe)
+    ends: dict[int, tuple[int, str, str]] = {}
+    for m in _JS_DECORATOR.finditer(safe):
+        if m.start() and _JS_NAME_END.match(safe[m.start() - 1]):
+            continue
+        end = m.end()
+        if safe[end : end + 1] == "(":
+            end = pairs.get(end, end - 1) + 1
+        qualifier, _, leaf = m.group(0)[1:].rpartition(".")
+        ends[end] = (m.start(), leaf, qualifier)
+    return ends
+
+
+def _js_member_decorators(safe: str, ends: dict[int, tuple[int, str, str]], pos: int) -> list[tuple[str, str]]:
+    """(leaf, qualifier), outermost first, of the decorators with only blank space between them and `pos`."""
+    found: list[tuple[str, str]] = []
+    while True:
+        while pos > 0 and safe[pos - 1].isspace():
+            pos -= 1
+        if pos not in ends:
+            return found[::-1]
+        pos, leaf, qualifier = ends[pos]
+        found.append((leaf, qualifier))
 
 
 def _js_back(text: str, i: int) -> int:
@@ -9684,6 +9712,7 @@ class StructuralExtractor:
             c_local_stmt_macro_body_calls(code) if lang_id == "c" and "#" in code and "define" in code else {}
         )
         self._det_dispatch = det_dispatch_table(code) if lang_id == "java" else {}
+        js_decorators: dict[int, tuple[int, str, str]] | None = None  # #10124: built on the first JS/TS unit
         self._kt_file_index = None
         if self.languages.get(lang_id, {}).get("calls_out_arg_types") and lang_id in overload_types.LANGS:
             # #8161 (PR 5): C# / Kotlin field and property types (core/overload_types.py)
@@ -11216,6 +11245,17 @@ class StructuralExtractor:
                 ts_decos = _ts_leading_decorators(getattr(self, "raw_content_lines", []), current_line_count)
                 if ts_decos:
                     sat["hit_vector"]["decorators"] = sat["hit_vector"].get("decorators", 0) + ts_decos
+                # #10124: which decorators those are, for the member's `decorator` edges.
+                if js_decorators is None:
+                    js_decorators = _js_decorator_ends(safe_code) if "@" in safe_code else {}
+                decorators = _js_member_decorators(safe_code, js_decorators, start_idx) if js_decorators else []
+                if decorators:
+                    sat["decorated_by"] = list(dict.fromkeys(leaf for leaf, _ in decorators))
+                    sat["decorated_by_qualifiers"] = {}
+                    for leaf, qualifier in decorators:
+                        seen = sat["decorated_by_qualifiers"].setdefault(leaf, [])
+                        if qualifier not in seen:
+                            seen.append(qualifier)
 
             satellites.append(sat)
             sum_fxn_impact += mag
@@ -11950,16 +11990,15 @@ class StructuralExtractor:
         """JS/TS module text without what no slicer took as a unit but is not module code either (#10124).
 
         Blanked, so no call in them is credited to the module (C8: dropped, never given a wrong caller): an unsliced
-        method or named function (`@Input() set v(x) {`, `'a b'() {`), header and body; a decorator; a `declare`
+        method or named function (`@Input() set v(x) {`, `'a b'() {`), header and body; a bare decorator; a `declare`
         block (ambient: no code runs); a bodiless signature (`constructor(x);`, `abstract f();`, `f(): T;`).
         One pass over an index-aligned literal-shielded copy, each look-around bounded.
         """
         safe = self._build_brace_safe_stream(text, self.primary_lang_id)
         pairs = template_holes._js_bracket_pairs(safe)
         spans: list[tuple[int, int]] = []
-        for m in _JS_DECORATOR.finditer(safe):
-            end = m.end()
-            spans.append((m.start(), pairs.get(end, end - 1) + 1 if safe[end : end + 1] == "(" else end))
+        # A bare decorator is a reference; `@x(...)` is a call the class definition makes, so it stays.
+        spans.extend(m.span() for m in _JS_DECORATOR.finditer(safe) if safe[m.end() : m.end() + 1] != "(")
         spans.extend(
             (m.start(), pairs.get(m.end() - 1, m.end() - 1) + 1)
             for pattern in (_JS_CONSTRUCTOR, _JS_DECLARE_BLOCK)

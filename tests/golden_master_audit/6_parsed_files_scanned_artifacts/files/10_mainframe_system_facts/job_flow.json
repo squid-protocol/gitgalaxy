@@ -6964,6 +6964,12 @@
           "Kind": "INSTREAM",
           "Line": 14,
           "Step": "EYU9XDBT"
+        },
+        {
+          "DD": "RESDEFS",
+          "Kind": "DD_STAR",
+          "Line": 55,
+          "Step": "EYU9XDBT"
         }
       ],
       "jcl/cics-genapp/db2bind.jcl": [
@@ -8581,6 +8587,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaap01.jcl": [
@@ -8597,11 +8609,23 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 20,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 36,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 42,
+          "Step": "INPUT"
         },
         {
           "Kind": "STEP",
@@ -8611,11 +8635,23 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 64,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 80,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 4
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 86,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaic01.jcl": [
@@ -8630,6 +8666,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaip01.jcl": [
@@ -8646,11 +8688,23 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 21,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 37,
           "Proc": "DFHLS2WS",
           "Step": "LS2WSH",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 43,
+          "Step": "INPUT"
         },
         {
           "Kind": "STEP",
@@ -8660,6 +8714,12 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 65,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 81,
           "Proc": "DFHLS2WS",
@@ -8667,11 +8727,23 @@
           "Step Ordinal": 4
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 87,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 103,
           "Proc": "DFHLS2WS",
           "Step": "LS2WSB",
           "Step Ordinal": 5
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 109,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsauc01.jcl": [
@@ -8686,6 +8758,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaup01.jcl": [
@@ -8702,11 +8780,23 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 20,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 36,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 42,
+          "Step": "INPUT"
         },
         {
           "Kind": "STEP",
@@ -8716,11 +8806,23 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 64,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 80,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 4
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 86,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsavc01.jcl": [
@@ -8735,6 +8837,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WSVS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsavp01.jcl": [
@@ -8749,6 +8857,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WSVS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "DD_STAR",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ]
     },

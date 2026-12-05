@@ -1222,6 +1222,47 @@ def test_command_code_l_on_a_gn_takes_the_last_twin_on_both_runtimes(tmp_path):
     assert cobol_db == java_db
 
 
+# #4893: command code L on an unqualified last SSA of a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS
+# 13 Application Programming APIs (SC19-3647-04), "L command code", p. 218: "Using L with GU, GN, and GNP indicates to
+# IMS that you want the last occurrence of the segment type that satisfies the qualification you have provided. The
+# qualification is the segment type or the qualification statement of the SSA."; the GNP search stays below the parent
+# (APIs p.208). Written from that text before either runtime ran it.
+L_GNP_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # the first EMP below D100 is E001; L takes the last of its twins
+    ("GNP", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # parentage is still D100; E011 has no dependents, so the next one is another type at the EMP level
+    ("GNP", "", "IOA", "SHOW1", "[GK] P1ALPHA"),
+    # from inside the twin chain: the next EMP found going forward is E002, and L takes the last twin, E011
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # a lower parent: the last SKILL under the EMP, then nothing more below it
+    ("GU", "S-DEPT S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "C-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # GHNP: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_GNP_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_GNP_STEPS, 83)]
+
+
+def _l_gnp(s: str) -> str:
+    s = _swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s)
+    return _appended(L_GNP_STEPS)(s)
+
+
+@E2E
+def test_command_code_l_on_a_gnp_takes_the_last_twin_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_gnp)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_gnp)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_GNP_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_GNP_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1283,8 +1324,8 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
         (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
-        # an unqualified L: on a GNP, on a GN beside U
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA S-DEPT C-EL"),
+        # an unqualified L: on a GNP beside U, on a GN beside U
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DU C-EL"),
          "the command code L other than"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DU C-EL"),
          "the command code L other than"),

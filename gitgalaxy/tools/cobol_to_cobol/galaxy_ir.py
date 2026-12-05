@@ -4619,9 +4619,14 @@ class GalaxyIR:
     def _override_refusal(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> str | None:
         """#4891: why `job_dds` cannot carry a DD statement coded after the EXEC of a procedure: one naming no
         dataset (DUMMY, NULLFILE, SYSOUT, in-stream, DISP only) over a procedure DD that names one, which would
-        stay bound; or one naming a dataset that is not qualified by a step of the procedure, which is dropped."""
+        stay bound; one naming a dataset that is not qualified by a step of the procedure, which is dropped; or one
+        addressed to a step the procedure does not hold (JCL Reference, "Modifying nested procedures": invalid).
+        Also why the call itself is not run: its in-stream procedure is coded after it, where JCL Reference says an
+        in-stream procedure must come before the EXEC that calls it."""
         if not inner:
             return None
+        if proc_rows is rows and not call.in_proc and inner[0].line > call.line:
+            return f"calls procedure {call.proc} before the in-stream PROC statement that defines it"
         names = [(s.step_name or "").upper() for s in inner]
         scope = (call.in_proc or "").upper()  # the job's statements, or the calling procedure's
         bound: dict[str, set] = {}
@@ -4649,6 +4654,9 @@ class GalaxyIR:
             target = qualifier if known else names[0] if qualifier == (call.step_name or "").upper() else None
             if has_dsn and not known:
                 return f"codes DD {dd} on a call of {call.proc} without a step of it, which the forged job drops"
+            # a procedure that nests leaves this to `_nested_call`: a deeper step is not "no step"
+            if not known and qualifier != (call.step_name or "").upper() and not any(s.proc for s in inner):
+                return f"codes DD {dd} for step {qualifier}, which procedure {call.proc} has no step named"
             if not has_dsn and dd in bound.get(target or "", set()):
                 return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
         return None

@@ -371,6 +371,23 @@ def _parm(value: str | None, sublist: bool = True) -> str | None:
     return _unquote(v)
 
 
+# EXEC keywords that are parameters of the statement, not symbolic parameters of the procedure it calls
+_EXEC_KEYWORDS = frozenset(
+    {"PROC", "PGM", "PARM", "COND", "RD", "ACCT", "TIME", "REGION", "ADDRSPC", "DYNAMNBR", "CCSID"}
+)
+
+
+def _symbol_values(operands: list[tuple[str | None, str]]) -> dict[str, str]:
+    """#4891: the `NAME=value` symbol assignments of a PROC statement or an EXEC that calls a procedure, as written
+    apart from the enclosing apostrophes; `NAME=` is a null value, and the first of a duplicated name is kept
+    (JCL Reference, duplicate symbols on EXEC / PROC)."""
+    out: dict[str, str] = {}
+    for k, v in operands:
+        if k and "." not in k and k not in _EXEC_KEYWORDS and k not in out:
+            out[k] = _parm(v, sublist=False) or ""
+    return out
+
+
 def _restart(value: str | None) -> tuple[str | None, str | None]:
     """#7065: JOB `RESTART=stepname` or `RESTART=(stepname,checkid)` as (step, checkid); checkid None when omitted."""
     if not value:
@@ -436,23 +453,6 @@ def jcl_assembler_instream(code_stream: str) -> str:
                 for k, text in enumerate(bodies[no].split("\n")):
                     out[no + k] = text
     return "\n".join(out)
-
-
-# EXEC keywords that are parameters of the statement, not symbolic parameters of the procedure it calls
-_EXEC_KEYWORDS = frozenset(
-    {"PROC", "PGM", "PARM", "COND", "RD", "ACCT", "TIME", "REGION", "ADDRSPC", "DYNAMNBR", "CCSID"}
-)
-
-
-def _symbol_values(operands: list[tuple[str | None, str]]) -> dict[str, str]:
-    """#4891: the `NAME=value` symbol assignments of a PROC statement or an EXEC that calls a procedure, as written
-    apart from the enclosing apostrophes; `NAME=` is a null value, and the first of a duplicated name is kept
-    (JCL Reference, duplicate symbols on EXEC / PROC)."""
-    out: dict[str, str] = {}
-    for k, v in operands:
-        if k and "." not in k and k not in _EXEC_KEYWORDS and k not in out:
-            out[k] = _parm(v, sublist=False) or ""
-    return out
 
 
 def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:

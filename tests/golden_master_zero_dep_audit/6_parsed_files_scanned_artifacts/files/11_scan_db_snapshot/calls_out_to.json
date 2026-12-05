@@ -174033,7 +174033,7 @@
         "inherited@62": [
           "instance_variable_defined?",
           "instance_variable_set",
-          "config",
+          "config=",
           "new"
         ],
         "initialize@16": [],
@@ -174091,7 +174091,7 @@
         ],
         "compose@265": [
           "compose",
-          "composed"
+          "composed="
         ],
         "create_after_unfurling!@92": [
           "build_after_unfurling",
@@ -174198,14 +174198,14 @@
           "touch"
         ],
         "unfurl@254": [
-          "checksum",
+          "checksum=",
           "compute_checksum",
-          "content_type",
+          "content_type=",
           "extract_content_type",
           "nil?",
-          "byte_size",
+          "byte_size=",
           "size",
-          "identified"
+          "identified="
         ],
         "update_service_metadata@390": [
           "update_metadata",
@@ -174337,8 +174337,8 @@
           "expand_path"
         ],
         "initialize_markdown_renderer@100": [
-          "edge",
-          "version"
+          "edge=",
+          "version="
         ],
         "output_file_for@165": [
           "end_with?",
@@ -174462,7 +174462,7 @@
           "env"
         ],
         "inherited@146": [
-          "middleware_stack",
+          "middleware_stack=",
           "dup",
           "class_eval"
         ],
@@ -174471,7 +174471,7 @@
         "make_response!@134": [
           "new",
           "tap",
-          "request"
+          "request="
         ],
         "middleware@310": [],
         "params=@223": [],
@@ -174489,11 +174489,11 @@
         ],
         "response_body=@234": [
           "is_a?",
-          "body",
+          "body=",
           "reset_body!"
         ],
         "set_request!@275": [
-          "controller_instance"
+          "controller_instance="
         ],
         "set_response!@257": [
           "close",
@@ -174549,7 +174549,7 @@
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": {
         "load_old_version@47": [
           "require",
-          "version",
+          "version=",
           "logger",
           "warn"
         ],
@@ -174639,7 +174639,7 @@
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
         "context=@32": [
-          "context"
+          "context="
         ],
         "context@36": [
           "context"

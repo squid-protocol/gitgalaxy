@@ -48130,7 +48130,7 @@
         "controller_path@159": 0,
         "corrections@25": 0,
         "eager_load!@133": 0,
-        "inherited@62": 1,
+        "inherited@62": 0,
         "initialize@16": 0,
         "instance_variables_to_inspect@203": 0,
         "internal_methods@78": 0,
@@ -48295,7 +48295,7 @@
         "validate_extension@230": 0
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
-        "context=@32": 1,
+        "context=@32": 0,
         "context@36": 0
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": {

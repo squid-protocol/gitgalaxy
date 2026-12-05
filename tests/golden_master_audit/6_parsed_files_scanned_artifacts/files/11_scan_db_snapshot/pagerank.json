@@ -25010,9 +25010,9 @@
         "get@151": 1.4e-05,
         "getByName@136": 4.3e-05,
         "hasFromImage@212": 3.3e-05,
-        "newDispatchRequest@197": 4.6e-05,
+        "newDispatchRequest@197": 4.7e-05,
         "newDispatchState@119": 5.1e-05,
-        "newStagesBuildResults@130": 4.6e-05,
+        "newStagesBuildResults@130": 4.7e-05,
         "setDefaultPath@239": 1.2e-05,
         "updateRunConfig@207": 1.6e-05,
         "validateIndex@141": 1.5e-05
@@ -43748,7 +43748,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": {
         "__call__@1160": 9e-06,
-        "__init__@61": 0.000914,
+        "__init__@61": 0.000915,
         "add_api_route@1165": 1.2e-05,
         "add_api_websocket_route@1282": 0.000121,
         "api_route@1222": 2.8e-05,
@@ -48124,7 +48124,7 @@
         "action_methods@94": 9e-06,
         "available_action?@179": 9e-06,
         "clear_action_methods!@107": 1.7e-05,
-        "config@196": 1.7e-05,
+        "config@196": 9e-06,
         "configure@123": 9e-06,
         "controller_path@119": 9e-06,
         "controller_path@159": 9e-06,
@@ -48296,7 +48296,7 @@
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
         "context=@32": 9e-06,
-        "context@36": 1.7e-05
+        "context@36": 9e-06
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": {
         "print_page@50": 1.3e-05,
@@ -60677,7 +60677,7 @@
         "visitNode@10246": 2e-05,
         "visitNode@10505": 9e-06,
         "visitNode@443": 0.000761,
-        "visitNodes@447": 0.000361,
+        "visitNodes@447": 0.000362,
         "walkTreeForImportMeta@490": 3.8e-05,
         "withJSDoc@1847": 7e-05
       },

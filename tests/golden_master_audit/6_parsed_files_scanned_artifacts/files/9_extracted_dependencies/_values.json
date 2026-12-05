@@ -16431,7 +16431,6 @@
         "rubocops/extend/formula_cop"
       ],
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": [
-        "a",
         "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n\n    context",
         "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n  end\n\n  describe"
       ],

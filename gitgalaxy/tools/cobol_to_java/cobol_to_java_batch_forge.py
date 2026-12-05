@@ -965,8 +965,9 @@ class BatchForge:
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
-        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends
-        if any((d.get("dsn") or "").startswith("&&") for d in st.dds):
+        # #4891: a step with a temporary is held to its lifetime: refused outside it, deleted where it ends
+        # #10086: a system-named one has no DSN in the facts (`_dds` names it): allocated, so created empty, too
+        if any(d.get("dd") and (d.get("kind") == "TEMP" or (d.get("dsn") or "").startswith("&&")) for d in st.dds):
             return f"steps.dropping({run}, {consts})"
         return run
 

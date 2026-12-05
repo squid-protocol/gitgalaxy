@@ -28,7 +28,8 @@
 #   ASSUMED (not refused): a level counts only when it encloses a step, so a 16th level holding no EXEC runs. The
 #   construct page (z/OS 2.5) gives the maximum and states no rule for a construct without an EXEC.
 # - a COND test or IF relation naming a stepname that is not unique (JCL Reference, EXEC name field and COND stepname:
-#   "results might be unpredictable").
+#   "results might be unpredictable"). A calling stepname used twice is not unique, so `C.procstep` is refused also when
+#   the two calls' procedures give their steps different names (`expand_flow_rows` marks those rows `repeated_call`).
 # ASSUMED (not refused): a repeated stepname nothing names runs: IBM's "unpredictable" is read as about references.
 # Each occurrence keeps its own outcome for COND and IF (`FlowResult.occurrences`, keyed `NAME#<position>`; `given`
 # takes that key or the shared name).
@@ -356,9 +357,12 @@ def _referenced_steps(cond: str | None, exprs: list[str]) -> list[str]:
     return refs
 
 
-def flow_refusal(steps: Iterable[tuple[str | None, str | None, list[str], int]]) -> str | None:
+def flow_refusal(
+    steps: Iterable[tuple[str | None, str | None, list[str], int]], repeated_calls: Iterable[str] = ()
+) -> str | None:
     """Why a whole job's step flow is refused, or None. `steps`: per step of the job (name or `CALLSTEP.PROCSTEP`,
-    COND text, IF expressions around it, IF nesting depth)."""
+    COND text, IF expressions around it, IF nesting depth). `repeated_calls`: calling stepnames used more than once,
+    which the expanded `CALLSTEP.PROCSTEP` names alone do not show."""
     steps = list(steps)
     deepest = max((depth for *_rest, depth in steps), default=0)
     if deepest > MAX_IF_NESTING:
@@ -368,7 +372,7 @@ def flow_refusal(steps: Iterable[tuple[str | None, str | None, list[str], int]])
         )
     counts = Counter(name for name, *_rest in steps if name)
     calls = {name.partition(".")[0] for name in counts if "." in name}
-    ambiguous = {name for name, n in counts.items() if n > 1} | (calls & set(counts))
+    ambiguous = {name for name, n in counts.items() if n > 1} | (calls & set(counts)) | set(repeated_calls)
     for _name, cond, exprs, _depth in steps:
         for ref in _referenced_steps(cond, exprs):
             if ref in ambiguous or ref.partition(".")[0] in ambiguous:
@@ -403,6 +407,13 @@ def _job_step(row: dict[str, Any]) -> bool:
     return not row.get("in_proc") or "." in (row["step_name"] or "")
 
 
+def rows_refusal(rows: list[dict[str, Any]]) -> str | None:
+    """`flow_refusal` over one job's STEP rows, plain or spliced by `jcl_proc.expand_flow_rows`."""
+    steps = [r for r in rows if _job_step(r)]
+    repeated = {r["step_name"].partition(".")[0] for r in steps if r.get("repeated_call")}
+    return flow_refusal((_row_flow(r) for r in steps), repeated)
+
+
 def _row_keys(rows: list[dict[str, Any]]) -> list[str]:
     """One state key per row: the stepname, or `NAME#<position>` where the name alone would overwrite another row."""
     job_names = Counter(r["step_name"] for r in rows if not r.get("in_proc"))
@@ -433,7 +444,7 @@ class JclFlow:
         raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`, or a step
         that starts and is given a cancel abend)."""
         rows = self.jobs[job]
-        why = flow_refusal(_row_flow(r) for r in rows if _job_step(r))
+        why = rows_refusal(rows)
         if why:
             raise JclFlowRefused(why)
         state = _Run()

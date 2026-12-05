@@ -328,6 +328,64 @@ def test_a_reference_to_a_repeated_stepname_is_refused_after_expansion(more, bod
     assert f"names {name}, which is not a unique stepname" in _expanded_refusal(_PROC.format(more=more) + body)
 
 
+_TWO_PROCS = "//J JOB (A){job}\n//PR PROC\n//P EXEC PGM=Y\n// PEND\n//QR PROC\n//Q EXEC PGM=Z\n// PEND\n"
+_C_TWICE = "//C EXEC PR\n//C EXEC QR\n"
+
+
+@pytest.mark.parametrize("name", ["C.P", "C.Q", "C.NONE"])
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "//D EXEC PGM=W,COND=(0,NE,{})\n",
+        "// IF ({}.RC = 0) THEN\n//D EXEC PGM=W\n// ENDIF\n",
+        "// IF ({}.RUN) THEN\n//D EXEC PGM=W\n// ENDIF\n",
+        "// IF ({}.ABEND = FALSE) THEN\n//D EXEC PGM=W\n// ENDIF\n",
+        "// IF ({}.ABENDCC = S0C7) THEN\n//D EXEC PGM=W\n// ENDIF\n",
+    ],
+    ids=["cond", "if-rc", "if-run", "if-abend", "if-abendcc"],
+)
+def test_a_calling_stepname_used_for_two_procedures_cannot_be_referenced(tail, name):
+    jcl = _TWO_PROCS.format(job="") + _C_TWICE + tail.format(name)
+    assert f"names {name}, which is not a unique stepname" in _expanded_refusal(jcl)
+
+
+def test_a_calling_stepname_used_for_two_procedures_runs_when_nothing_names_it():
+    from gitgalaxy.core.jcl_flow import JclFlow
+    from gitgalaxy.core.jcl_proc import expand_flow_rows
+
+    jcl = _TWO_PROCS.format(job="") + _C_TWICE + "//E EXEC PR\n//D EXEC PGM=W,COND=(0,NE,E.P)\n"
+    rows = expand_flow_rows(job_flow.jcl_job_flow(jcl), "J", jcl, {})
+    got = JclFlow(rows).run("J", {n: {"rc": 0} for n in ("C.P", "C.Q", "E.P", "D")})
+    assert set(got.actions.values()) == {"run"}
+    assert {r["step_name"] for r in rows if r.get("repeated_call")} == {"C.P", "C.Q"}
+
+
+@pytest.mark.parametrize("restart", ["C.P", "C.Q"])
+def test_a_restart_naming_a_calling_stepname_used_twice_is_refused(restart):
+    from gitgalaxy.core.jcl_restart import JclRestartRefused, restart_flow
+
+    jcl = _TWO_PROCS.format(job=f",RESTART={restart}") + _C_TWICE
+    with pytest.raises(JclRestartRefused, match="is not unique"):
+        restart_flow(job_flow.jcl_job_flow(jcl), "J", {}, text=jcl, libraries={})
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        _C_TWICE + "//B EXEC PGM=X\n//D EXEC PGM=W,COND=(0,NE,C.P)\n",
+        "//A EXEC PGM=X\n//A EXEC PGM=Y\n//B EXEC PGM=X\n//D EXEC PGM=W,COND=(0,NE,A)\n",
+    ],
+    ids=["call-twice", "step-twice"],
+)
+def test_skipping_the_repeated_steps_on_restart_does_not_make_the_name_unique(steps):
+    from gitgalaxy.core.jcl_flow import JclFlowRefused
+    from gitgalaxy.core.jcl_restart import restart_flow
+
+    jcl = _TWO_PROCS.format(job=",RESTART=B") + steps
+    with pytest.raises(JclFlowRefused, match="not a unique stepname"):
+        restart_flow(job_flow.jcl_job_flow(jcl), "J", {}, text=jcl, libraries={})
+
+
 def test_a_spliced_steps_cond_text_is_checked_before_any_step_runs():
     jcl = _PROC.format(more="//Q EXEC PGM=Z,COND=(4096,LT)\n") + "//C EXEC PR\n"
     assert "step C.Q: COND test not understood" in _expanded_refusal(jcl)

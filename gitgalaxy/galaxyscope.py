@@ -26,7 +26,7 @@ import tempfile
 import time
 import zipfile
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -59,6 +59,7 @@ from gitgalaxy.core.scheme_imports import scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
+from gitgalaxy.core.template_holes import import_view
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -489,6 +490,21 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
     return "".join(out)
 
 
+def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator[re.Match[str]]:
+    """The matches of `rx` whose keyword is code. The search restarts just past a rejected keyword, not at the match's
+    end: `"require "` must not consume the `require "a"` on the next line."""
+    pos = 0
+    while match := rx.search(content, pos):
+        keyword = match.start()
+        while keyword < len(content) and content[keyword] in " \t;\n":
+            keyword += 1
+        if is_literal(keyword):
+            pos = keyword + 1
+            continue
+        yield match
+        pos = match.end() if match.end() > match.start() else match.end() + 1
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -501,7 +517,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `local_module_capture_group` (1-based; Rust `mod name;`, #3554) declares a
     LOCAL module, recorded as `./name`: never an external package. With
     `imports_skip_string_literals` (Python) a match that starts inside a string
-    literal is text, not an import (IMP-PY-025).
+    literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
+    language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -538,7 +555,14 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # IMP-PY-025: single-quoted literals stay in the code stream (a loader call's argument is one), so the
     # match's position is tested instead of blanking them.
     is_text = _python_text_test(content) if lang_def.get("imports_skip_string_literals") else None
-    for match in import_regex.finditer(content):
+    literal_lang = lang_def.get("imports_skip_literal_text")
+    matches: Iterable[re.Match[str]]
+    if literal_lang:
+        content, in_literal = import_view(content, literal_lang)
+        matches = _code_matches(import_regex, content, in_literal)
+    else:
+        matches = import_regex.finditer(content)
+    for match in matches:
         if is_text and is_text(match):
             continue
         # #4544: a module whose FILE the source names (Rust `#[path = "x.rs"] mod m;`),

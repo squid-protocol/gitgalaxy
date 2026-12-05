@@ -88,3 +88,18 @@ def test_a_temp_dd_in_a_proc_and_a_continued_one_and_old_shapes_unchanged():
     assert [(r["dd_name"], r["in_proc"]) for r in temp] == [("SORTWK01", "P")]
     out = next(r for r in rows if r["kind"] == "DD")
     assert "disp_abnormal" not in out and "disp_normal" not in out
+
+
+@pytest.mark.parametrize(
+    ("operands", "expect"),
+    [
+        ("DISP=(NEW,PASS,DELETE),SPACE=(TRK,1)", {"disp": "NEW", "disp_normal": "PASS", "disp_abnormal": "DELETE"}),
+        ("DISP=(MOD,CATLG),UNIT=SYSDA", {"disp": "MOD", "disp_normal": "CATLG"}),
+        ("DISP=(,KEEP),UNIT=SYSDA", {"disp": "NEW", "disp_normal": "KEEP"}),
+        ("UNIT=SYSDA,SPACE=(TRK,1)", {}),  # none coded: the row keeps its old shape (#10086)
+    ],
+)
+def test_a_system_named_temporary_records_the_disp_it_codes(operands, expect):
+    row = _dd(operands)
+    assert row["kind"] == "TEMP"
+    assert {k: row[k] for k in ("disp", "disp_normal", "disp_abnormal") if row.get(k)} == expect

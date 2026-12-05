@@ -662,8 +662,19 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             if not dsn:
                 # #7065: a DD that asks for space or a unit and names no dataset is a system-named temporary
                 if _is_temp_dd(field):
+                    # #10086: presence-keyed DISP of the temporary (a DD that codes none keeps the old row shape)
                     rows.append(
-                        dict(blank, kind="TEMP", step_name=dd_step, dd_name=dd_name or None, in_proc=in_proc, line=line)
+                        dict(
+                            blank,
+                            kind="TEMP",
+                            step_name=dd_step,
+                            dd_name=dd_name or None,
+                            in_proc=in_proc,
+                            line=line,
+                            **({"disp": d} if (d := _disp(keyed.get("DISP"))) else {}),
+                            **({"disp_normal": n} if (n := _disp_normal(keyed.get("DISP"))) else {}),
+                            **({"disp_abnormal": n} if (n := _disp_abnormal(keyed.get("DISP"))) else {}),
+                        )
                     )
                 elif "." in name and any(k is None and v.strip().upper() in ("*", "DATA") for k, v in _split(field)):
                     # #4891: a call override with in-stream data whose body is not kept (not a control DD). Presence-keyed

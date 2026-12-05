@@ -7210,7 +7210,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T05:40:54Z",
       "last_seen_count": 468,
       "last_seen_examples": [
         {
@@ -7256,7 +7256,7 @@
       ],
       "metric": "capture-none-in-file",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. All are Sass `@use` / `@forward` of a file or partial in the repo (e.g. scss/_accordion.scss `@use \"functions\" as *;`); the engine's capture reads only `@import`."
     },
@@ -35347,9 +35347,7 @@
       },
       "crystal": {},
       "csharp": {},
-      "css": {
-        "fn:capture-none-in-file/no-token": 468
-      },
+      "css": {},
       "dart": {},
       "elixir": {
         "fn:capture-missed/no-token": 2,

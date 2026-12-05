@@ -646,10 +646,7 @@ def test_ada_dotted_bare_call_keeps_its_receiver():
 
 
 def test_ada_bare_call_in_a_nested_unit_belongs_to_that_unit():
-    code = (
-        "procedure P is\n   procedure Inner is\n   begin\n      In_Inner;\n   end Inner;\n"
-        "begin\n   Inner;\nend P;\n"
-    )
+    code = "procedure P is\n   procedure Inner is\n   begin\n      In_Inner;\n   end Inner;\nbegin\n   Inner;\nend P;\n"
     functions = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
     calls = {f["name"]: f["calls_out_to"] for f in functions}
     assert calls == {"Inner": ["In_Inner"], "P": ["Inner"]}

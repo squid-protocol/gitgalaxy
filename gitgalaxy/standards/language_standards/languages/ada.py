@@ -18,11 +18,14 @@ from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PL
 # #10128: Ada writes a parameterless procedure or entry call with no parentheses (`Report;`, `Set.Clear;`,
 # RM 6.4), so `name(` never saw it. A name or dotted name that is a whole statement can be nothing else.
 _ADA_RESERVED = frozenset(
-    """abort abs abstract accept access aliased all and array at begin body case constant declare delay delta
-    digits do else elsif end entry exception exit for function generic goto if in interface is limited loop mod
-    new not null of or others out overriding package parallel pragma private procedure protected raise range
-    record rem renames requeue return reverse select separate some subtype synchronized tagged task terminate
-    then type until use when while with xor""".split()
+    re.findall(
+        r"\w+",
+        """abort abs abstract accept access aliased all and array at begin body case constant declare delay delta
+        digits do else elsif end entry exception exit for function generic goto if in interface is limited loop mod
+        new not null of or others out overriding package parallel pragma private procedure protected raise range
+        record rem renames requeue return reverse select separate some subtype synchronized tagged task terminate
+        then type until use when while with xor""",
+    )
 )
 # A candidate: a whole (dotted) name just before `;`. A name after `.`, `'` or a closing quote starts no match.
 _ADA_BARE_STATEMENT = re.compile(

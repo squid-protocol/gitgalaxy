@@ -1249,7 +1249,7 @@ def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
         re.I,
     )
     # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
-    name_end = match.end(match.lastindex)
+    name_end = match.end(match.lastindex or 0)
     expression_end = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
     if expression_end is not None:
         return expression_end

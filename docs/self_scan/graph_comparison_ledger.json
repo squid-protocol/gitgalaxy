@@ -122,7 +122,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -160,7 +160,7 @@
       ],
       "metric": "engine-attributes-argument-cannot-index",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "All 4 read: real calls GitGalaxy misses (`TTY.Warn (\"unknown\")`, `Unchecked_Spawn_And_Capture (Command => ..)`, `Empty_Vector.Append (\"..\")` twice). A string literal or a named association opens the list, so it is no index."
     },
@@ -216,7 +216,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -262,7 +262,7 @@
       ],
       "metric": "engine-attributes-component-indexed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "All 7 read: tree-sitter is wrong. `This.Dependencies (Crate)` in alire-solutions.adb indexes the map component of the Solution record (alire-solutions.ads), and `This.Profile_Map (Crate)` in alire-crate_configuration.adb indexes a component the same body mutates with `Include` and `Replace`; neither name is a function."
     },
@@ -280,7 +280,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T01:31:40Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -326,7 +326,7 @@
       ],
       "metric": "engine-attributes-declared-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "All 21 read: real calls GitGalaxy misses in that unit. Each is `This.Name (..)`, `Name (This)`, a prefixed or unshadowed name that the corpus declares `function` (State, New_State, Enumerate, Evaluate, Materialize, Path, Short_Commit and others), so `X (..)` is no indexing."
     },
@@ -344,25 +344,9 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 29,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
-        {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "Linking -> Optional_Release",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 401
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "Merging -> New_Dependency",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 413
-          }
-        },
         {
           "file_path": "ada/alire/alire-directories.adb",
           "name": "Delete_Links -> Exists",
@@ -380,11 +364,11 @@
           }
         },
         {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Release_Manifest -> Release_Base",
+          "file_path": "ada/alire/alire-test-runner.adb",
+          "name": "Create_Gpr_List -> Path_Of",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1574
+            "tree_sitter": 639
           }
         }
       ],
@@ -438,8 +422,8 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 16,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 7,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-index_on_disk-loading.adb",
@@ -447,22 +431,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 575
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-index_on_disk-loading.adb",
-          "name": "Setup -> Assert",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 277
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-index_on_disk-loading.adb",
-          "name": "Index_Available -> Assert",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 391
           }
         },
         {
@@ -474,11 +442,27 @@
           }
         },
         {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Check_Release -> New_Line",
+          "file_path": "ada/alire/alire-releases.adb",
+          "name": "Deploy -> Assert",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 256
+            "tree_sitter": 371
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-roots-editable.adb",
+          "name": "Finalize -> Finalize_Exception",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 553
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-solutions.adb",
+          "name": "Print_Pins -> New_Row",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 860
           }
         }
       ],
@@ -502,15 +486,15 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T03:07:40Z",
-      "last_seen_count": 11,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-conditional_trees.adb",
-          "name": "Indexed_Element -> To_Holder",
+          "file_path": "ada/alire/alire-crate_configuration.adb",
+          "name": "Save_Last_Build_Profiles -> Element",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 642
+            "tree_sitter": 1056
           }
         },
         {
@@ -522,27 +506,11 @@
           }
         },
         {
-          "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Save_Last_Build_Profiles -> Element",
+          "file_path": "ada/alire/alire-test-runner.adb",
+          "name": "Create_Gpr_List -> Simple_Name",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1056
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "Milestone_Image -> Version",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 430
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Get_Default -> URI_Kind",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 800
+            "tree_sitter": 639
           }
         }
       ],
@@ -566,47 +534,31 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 12,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-conditional_trees.adb",
-          "name": "Indexed_Element -> Element",
+          "file_path": "ada/alire/alire-releases.adb",
+          "name": "On_Platform_Actions -> Action",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 642
+            "tree_sitter": 631
           }
         },
         {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "Linking -> To_Holder",
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Commit -> Crate_File",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 400
+            "tree_sitter": 2103
           }
         },
         {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "New_Dependency -> New_State",
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Commit -> Lock_File",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 462
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "New_Dependency -> New_State",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 473
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "New_Dependency -> New_State",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 483
+            "tree_sitter": 2106
           }
         }
       ],
@@ -630,7 +582,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -676,7 +628,7 @@
       ],
       "metric": "function_call/selected_component",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "All 11 read: real calls of a dotted name (Italic, Name, Updatable, Evaluate, Contains, Validity, Dependencies, Emph, Clone_Branch, Terminal) missing from the unit."
     },
@@ -692,46 +644,22 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 22,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Prepare_Archive -> URI_Kind",
+          "file_path": "ada/alire/alire-solver.adb",
+          "name": "Resolve -> Is_Better",
           "readings": {
-            "gitgalaxy": 800,
+            "gitgalaxy": 970,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Check_Root_Status -> Full_Name",
+          "file_path": "ada/alire/alire-test-runner.adb",
+          "name": "Load_Test_Case_Pragmas -> Lower",
           "readings": {
-            "gitgalaxy": 75,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Check_Root_Status -> Exists",
-          "readings": {
-            "gitgalaxy": 74,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-releases.adb",
-          "name": "Deployment_Folder -> Replace",
-          "readings": {
-            "gitgalaxy": 222,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-releases.adb",
-          "name": "Deployment_Folder -> Head",
-          "readings": {
-            "gitgalaxy": 223,
+            "gitgalaxy": 396,
             "tree_sitter": null
           }
         }
@@ -754,22 +682,14 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 11,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 10,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Key",
+          "name": "Sync_Pins_From_Manifest -> Name",
           "readings": {
-            "gitgalaxy": 1117,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Element",
-          "readings": {
-            "gitgalaxy": 1118,
+            "gitgalaxy": 978,
             "tree_sitter": null
           }
         },
@@ -783,9 +703,9 @@
         },
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Add_Link_Pin",
+          "name": "Sync_Pins_From_Manifest -> Element",
           "readings": {
-            "gitgalaxy": 1131,
+            "gitgalaxy": 1118,
             "tree_sitter": null
           }
         },
@@ -794,6 +714,14 @@
           "name": "Sync_Pins_From_Manifest -> State",
           "readings": {
             "gitgalaxy": 974,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Sync_Pins_From_Manifest -> Add_Link_Pin",
+          "readings": {
+            "gitgalaxy": 1131,
             "tree_sitter": null
           }
         }
@@ -1230,8 +1158,8 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 7,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 5,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-origins.adb",
@@ -1250,26 +1178,26 @@
           }
         },
         {
-          "file_path": "ada/alire/alire-test-runner.adb",
-          "name": "Text -> String",
-          "readings": {
-            "gitgalaxy": 977,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-toml_index.adb",
-          "name": "Error_In_File -> Name",
-          "readings": {
-            "gitgalaxy": 460,
-            "tree_sitter": null
-          }
-        },
-        {
           "file_path": "ada/alire/alire-vcss-git.adb",
           "name": "Remote_Commit -> String",
           "readings": {
             "gitgalaxy": 587,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ada/functional/test_try_map_to_result.adb",
+          "name": "Make_Error -> String",
+          "readings": {
+            "gitgalaxy": 51,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ada/functional/test_try_map_to_result.adb",
+          "name": "Make_Error -> Message",
+          "readings": {
+            "gitgalaxy": 51,
             "tree_sitter": null
           }
         }
@@ -1292,7 +1220,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -1322,7 +1250,7 @@
       ],
       "metric": "not-a-call-in-ts:pragma_g<handled_sequence_of_statements",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 3 are pragma names (`Assert`, `Warnings`): compiler directives, not calls."
     },
@@ -1338,7 +1266,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1352,7 +1280,7 @@
       ],
       "metric": "not-a-call-in-ts:pragma_g<if_statement",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. A pragma name (`pragma Warnings`), not a call."
     },
@@ -1430,7 +1358,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -1468,7 +1396,7 @@
       ],
       "metric": "not-a-call-in-ts:pragma_g<sequence_of_statements",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "All 4 read: the name is the pragma's own (`pragma Assert`, `pragma Warnings`), a directive and no invocation; GitGalaxy is wrong."
     },
@@ -1702,17 +1630,9 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 2,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
-        {
-          "file_path": "ada/alire/alire-releases.ads",
-          "name": "Depends_On -> Properties",
-          "readings": {
-            "gitgalaxy": 160,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "ada/alire/alr-commands-show.adb",
           "name": "Validate -> Dependents",
@@ -1808,7 +1728,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 140,
       "last_seen_examples": [
         {
@@ -1854,7 +1774,7 @@
       ],
       "metric": "outside-ts-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. alire-conditional_trees.adb `Has_Element` is a one-line expression function (lines 609-610, `is (Vectors.Has_Element (...));`) with no `end`; GitGalaxy attributes Append (line 130, 139, 143) and Iterate, which sit in other subprograms, to it. The engine's span for an expression function runs on past its closing `;`. Engine defect; no credit."
     },
@@ -1872,7 +1792,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -1918,7 +1838,7 @@
       ],
       "metric": "procedure_call_statement/identifier",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed real calls. Every sampled example is a bare identifier statement that is a parameterless procedure call (`Report_Remaining;` alire-directories.adb:364, `Git_Archive;` and `Tar_Archive;` alire-publish.adb:761/763, `Backup_Upstream_Manifest;` alire-releases.adb:383). An identifier alone as a statement can only be a call in Ada. Engine defect: parameterless procedure calls are not captured."
     },
@@ -1936,47 +1856,47 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 100,
+      "last_reconciled_at": "2026-12-05T02:42:14Z",
+      "last_seen_count": 5,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-conditional_trees.adb",
-          "name": "All_But_First_Children -> Delete_First",
+          "file_path": "ada/alire/alire-publish.adb",
+          "name": "Check_Release -> Assert",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 114
+            "tree_sitter": 247
           }
         },
         {
-          "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Pretty_Print_Switches -> Populate",
+          "file_path": "ada/alire/alire-publish.adb",
+          "name": "Deploy_Sources -> Assert",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 614
+            "tree_sitter": 461
           }
         },
         {
-          "file_path": "ada/alire/alire-crate_configuration.adb",
-          "name": "Generate_Config_Files -> Save_Last_Build_Profiles",
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Removing_Post_Fetch_Flag -> Mark_Undone",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 409
+            "tree_sitter": 1893
           }
         },
         {
-          "file_path": "ada/alire/alire-index_on_disk-loading.adb",
-          "name": "Add -> Clear",
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Commit -> Sync_From_Manifest",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 174
+            "tree_sitter": 2109
           }
         },
         {
-          "file_path": "ada/alire/alire-index_on_disk-loading.adb",
-          "name": "Add_Or_Reset_Community -> Clear",
+          "file_path": "ada/alire/alire-toolchains.adb",
+          "name": "Deploy -> Assert",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 236
+            "tree_sitter": 705
           }
         }
       ],

@@ -79,6 +79,17 @@ def _unit_references(row) -> dict[str, Any]:
     }
 
 
+def _attach_fptr_bindings(units: list, rows: list) -> None:
+    """Hand each restored `fptr_binding_data` row (#9042) back to the unit that wrote it."""
+    by_unit: dict[tuple[str, int], list] = {}
+    for unit_name, unit_start_line, binding in rows:
+        by_unit.setdefault((unit_name, unit_start_line), []).append(binding)
+    for unit in units:
+        key = (str(unit.get("name") or ""), int(unit.get("start_line", 0) or 0))
+        if key in by_unit:
+            unit["fptr_bindings"] = by_unit.pop(key)
+
+
 def _raw_pre_adjustment(row, row_keys) -> dict[str, Any]:
     """The persisted raw (pre-adjustment) api / unreferenced counts as the `raw_pre_adjustment` payload
     galaxyscope snapshots on a fresh file; empty when the baseline predates the columns."""
@@ -572,8 +583,24 @@ class StateRehydrator:
                     },
                 )
 
+                # #9042: the field bindings, back on their units (a baseline without the table has none)
+                bindings_by_file = _restore_child_table(
+                    cursor,
+                    repo_name,
+                    baseline_hash,
+                    "fptr_binding_data",
+                    "SELECT fd.file_path AS _fp, b.* FROM fptr_binding_data b JOIN file_data fd ON b.file_id = fd.id "
+                    "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY b.id",
+                    lambda r: (
+                        r["unit_name"],
+                        int(r["unit_start_line"] or 0),
+                        {k: r[k] for k in ("struct_type", "field", "implementation", "line")},
+                    ),
+                )
+
                 for rel_path, node in ram_state.items():
                     node["functions"] = funcs_by_file.get(rel_path, []) + synthetic_by_file.get(rel_path, [])
+                    _attach_fptr_bindings(node["functions"], bindings_by_file.get(rel_path, []))
                     node["classes"] = classes_by_file.get(rel_path, [])
                     for channel in CHANNELS:
                         node[channel.payload_key] = channel_rows[channel.name].get(rel_path, [])

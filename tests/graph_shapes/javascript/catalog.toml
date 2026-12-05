@@ -1270,3 +1270,50 @@ expect = []
 [case.files]
 "app.js" = "export const load = (n) => import(`./helpers${n}`);\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-075"
+kind = "call"
+title = "named import from a declared package, same name as a repo function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+"app.js" = "import { run } from 'ui-lib';\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-076"
+kind = "call"
+title = "default import from a declared package subpath"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+"app.js" = "import run from 'ui-lib/run';\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-077"
+kind = "call"
+title = "destructured require of a node: builtin"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const { run } = require('node:test');\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-078"
+kind = "call"
+title = "import by a path alias no manifest declares as a dependency"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+"app.js" = "import { run } from '@app/shared';\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

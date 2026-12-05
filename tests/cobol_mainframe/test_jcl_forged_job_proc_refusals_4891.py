@@ -90,5 +90,6 @@ def test_an_in_stream_procedure_coded_after_its_call_is_refused(planned):
 @pytest.mark.parametrize(("job", "ref"), [("BACKPROC", "*.C.NOPE.D1"), ("BACKSTEP", "*.V.O")])
 def test_a_backward_reference_is_refused_not_bound_as_a_dataset_name(planned, job, ref):
     verdicts = _verdicts(planned, job)
-    assert verdicts.pop("W") == f"names the dataset of DD I by the backward reference {ref}, which is not resolved"
+    why = verdicts.pop("W")
+    assert why == f"names the dataset of DD I by the backward reference {ref}, which is not resolved"
     assert set(verdicts.values()) == {None}

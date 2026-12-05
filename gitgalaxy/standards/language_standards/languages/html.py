@@ -65,6 +65,9 @@ DEFINITION: dict[str, Any] = {
     # cpython_jinja/layout.html and fed phantom tech debt). TOP-LEVEL property,
     # not a rule (the #2806 language_lens pre-compiler trap).
     "invocation_model": "positional",
+    # #10126: `<script src>` / `<link href>` hold URLs, resolved from the page by URL rules, never by the
+    # repo-wide name search. TOP-LEVEL property, not a rule.
+    "imports_are_url_references": True,
     "lexical_family": "block_exclusive",
     # #9556: an SSI directive is an HTML comment, blanked before the code-stream rules run, so `macros` also
     # counts it on the raw text (the same directive list as the code-stream rule).

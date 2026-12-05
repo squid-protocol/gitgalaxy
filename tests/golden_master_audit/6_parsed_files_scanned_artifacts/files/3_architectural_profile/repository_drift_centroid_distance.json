@@ -2270,7 +2270,7 @@
       "html/baseline/control_standard.html": 3.791
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": 4.587,
+      "html/cesium_sandcastle/CesiumViewer_index.html": 4.708,
       "html/cesium_sandcastle/HelloWorld.html": 5.211,
       "html/cesium_sandcastle/LICENSE.md": 0.0,
       "html/cesium_sandcastle/bucket.html": 4.454,
@@ -2285,9 +2285,9 @@
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": 0.0,
       "html/html5_boilerplate/dist_404.html": 6.54,
-      "html/html5_boilerplate/dist_index.html": 4.79,
+      "html/html5_boilerplate/dist_index.html": 4.797,
       "html/html5_boilerplate/src_404.html": 6.54,
-      "html/html5_boilerplate/src_index.html": 4.79
+      "html/html5_boilerplate/src_index.html": 4.797
     },
     "html/jquery_test_fixtures": {
       "html/jquery_test_fixtures/LICENSE.txt": 0.0,
@@ -2301,8 +2301,8 @@
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
       "html/odoo_mako/mako_footer.html": 3.624,
-      "html/odoo_mako/mako_header.html": 3.557,
-      "html/odoo_mako/status_display.html": 5.169
+      "html/odoo_mako/mako_header.html": 3.526,
+      "html/odoo_mako/status_display.html": 5.277
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 6.064,
@@ -2314,37 +2314,37 @@
     },
     "html/polyglot_emscripten": {
       "html/polyglot_emscripten/LICENSE.txt": 0.0,
-      "html/polyglot_emscripten/pyrepl_index.html": 5.15
+      "html/polyglot_emscripten/pyrepl_index.html": 5.149
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": 0.0,
-      "html/polyglot_odoo/database_manager.qweb.html": 5.759
+      "html/polyglot_odoo/database_manager.qweb.html": 5.787
     },
     "html/polyglot_vscode": {
       "html/polyglot_vscode/LICENSE.txt": 0.0,
       "html/polyglot_vscode/vscode_builtin.html": 2.607
     },
     "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": 3.984,
-      "html/revealjs_decks/auto-animate.html": 4.793,
-      "html/revealjs_decks/barebones.html": 3.976,
-      "html/revealjs_decks/demo.html": 5.111,
-      "html/revealjs_decks/math.html": 3.541
+      "html/revealjs_decks/500-slides.html": 3.989,
+      "html/revealjs_decks/auto-animate.html": 4.816,
+      "html/revealjs_decks/barebones.html": 4.116,
+      "html/revealjs_decks/demo.html": 5.141,
+      "html/revealjs_decks/math.html": 3.553
     },
     "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.888,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.863,
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.89,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.109,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.892
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 6.947,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 6.915,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 6.948,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 7.153,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 6.948
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.607,
-      "html/vscode_webviews/github_auth_media_index.html": 6.077,
+      "html/vscode_webviews/github_auth_media_index.html": 6.161,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.493,
       "html/vscode_webviews/webview_pre_index.html": 2.607,
-      "html/vscode_webviews/workbench.html": 5.878
+      "html/vscode_webviews/workbench.html": 5.85
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 0.0,

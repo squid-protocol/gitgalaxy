@@ -11,7 +11,8 @@ test fails if one starts to expand, so the list is the measurement.
 
 Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
 refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM,
-DSN, PGM (never a runner's), COND, DISP and SYSOUT class, but splices no INCLUDE group, does not search JCLLIB ORDER, expands no nested procedure and carries no DD
+DSN, PGM (never a runner's), COND, DISP and SYSOUT class, but splices no INCLUDE group, does not search JCLLIB ORDER, flattens nested
+procedure calls (each level with its own values; not with a SET or IF inside them) and carries no DD
 override that names no dataset: `RESOLVE_REFUSED` pins which answers that costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
 
@@ -43,7 +44,7 @@ REFUSED = {("LIFJOB", "T1"): "PRC4", ("LIBJOB", "X1"): "PRC1", ("LIBJOB2", "Y1")
 
 
 # resolve id -> a piece of the refusal the forged job states for it
-_INCLUDE, _NESTED = "uses INCLUDE MEMBER=", "(a nested procedure call)"
+_INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
@@ -62,11 +63,11 @@ _REFUSED_FOR = [
         include-group-nested-group-calls-a-procedure include-group-set-holds-after-the-group
         proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
     ),
-    (
-        _NESTED,
-        """nested-dd-override-and-add-three-levels nested-symbols-exec-then-set-then-outer
-        proc-set-reaches-a-nested-procedure""",
-    ),
+    # its values do reach each level, but X.456.789 has qualifiers starting with a digit, which this path takes for
+    # no dataset name; `test_each_level_of_a_nested_call_has_its_own_symbol_values` pins the levels
+    ("leaves the symbol &A unsubstituted", "nested-symbols-exec-then-set-then-outer"),
+    # a SET inside a procedure that calls another: which levels it reaches is not carried
+    (_NESTED_SET, "proc-set-reaches-a-nested-procedure"),
     (_NO_DSN, "dd-kind-override-dummy-and-nullfile"),
 ]
 RESOLVE_REFUSED = {name: reason for reason, names in _REFUSED_FOR for name in names.split()}
@@ -137,8 +138,7 @@ def test_each_refused_call_is_one_step_that_names_its_procedure(facts):
                 got[(name, st.jcl)] = st.refused
     for key, proc in REFUSED.items():
         assert f"calls procedure {proc}, which is not expanded" in got.get(key, ""), (key, sorted(got))
-    # the other unexpanded calls are the nested procedures' inner calls, refused the same way
-    assert all("not expanded" in t for t in got.values())
+    assert set(got) == set(REFUSED), got  # the nested procedures' inner calls are expanded
 
 
 @pytest.mark.parametrize("job", ["IFPJOB", "LIFJOB"])
@@ -388,6 +388,74 @@ def test_a_plain_step_holding_a_symbol_is_refused_by_name(tmp_path):
             assert classify(forge._step_todo(st)).id == category, name
 
 
+# #4891: nested calls. P1 of OUTER calls INNER; the levels are one flat step list under the job's calling step
+def _outer(*after_call: str, call: str = "EXEC INNER,A=INA") -> list[str]:
+    return ["//OUTER    PROC A=OUTA,C=OUTC", f"//P1       {call}", *after_call,
+            "//P2       EXEC PGM=IEFBR14", "//D        DD DSN=&A..&B..&C,DISP=SHR"]  # fmt: skip
+
+
+_INNER = ["//INNER    PROC A=INDFLT", "//Q1       EXEC PGM=IEFBR14", "//D        DD DSN=&A..&B..&C,DISP=SHR"]
+
+
+def _nested(tmp_path, outer: list[str], inner: list[str], *job: str):
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", "// SET B=FROMSET", "//S1       EXEC OUTER,C=CALL", *job])
+    _write(repo / "proc/OUTER.prc", outer)
+    _write(repo / "proc/INNER.prc", inner)
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
+    dds = ir.job_dds()
+    return (*_plan(fact, dds), dds)
+
+
+def test_each_level_of_a_nested_call_has_its_own_symbol_values(tmp_path):
+    _forge, job, dds = _nested(
+        tmp_path, _outer("//Q1.E     DD DSN=ADDED.IN.OUTER,DISP=SHR"), _INNER,
+        "//P2.G     DD DSN=ADDED.BY.JOB,DISP=SHR",
+    )  # fmt: skip
+    assert [(s.jcl, s.call_refused, s.symbol_refused, s.refused) for s in job.steps] == [
+        ("S1.Q1", None, None, None),
+        ("S1.P2", None, None, None),
+    ]
+    assert {(d["proc_step"], d["dd"]): d["dsn"] for d in dds if d["file"] == "jcl/J.jcl"} == {
+        ("Q1", "D"): "INA.FROMSET.CALL",  # the inner EXEC's value over its PROC default; outer and SET values reach
+        ("Q1", "E"): "ADDED.IN.OUTER",
+        ("P2", "D"): "OUTA.FROMSET.CALL",  # the inner values do not come back out
+        ("P2", "G"): "ADDED.BY.JOB",
+    }
+
+
+NESTED_REFUSED = {
+    "recursion": (_outer(), ["//INNER    PROC", "//Q1       EXEC OUTER"], (), "in itself or past 15 levels"),
+    "no_such_procedure": (_outer(call="EXEC NOPE"), _INNER, (), "procedure NOPE, which is not expanded"),
+    "same_step_twice": (_outer(), ["//INNER    PROC", "//P2       EXEC PGM=IEFBR14"], (), "two steps named P2"),
+    "parm_on_inner_call": (_outer(call="EXEC INNER,PARM=X"), _INNER, (), "on the nested call P1 of INNER"),
+    "if_in_procedure": (
+        _outer(), ["//INNER    PROC", "//         IF (RC = 0) THEN", "//Q1       EXEC PGM=IEFBR14",
+                   "//         ENDIF"], (), "holds an IF construct",
+    ),
+    "cond_names_a_step": (
+        _outer(), ["//INNER    PROC", "//Q1       EXEC PGM=IEFBR14,COND=(0,NE,P2)"], (), "the COND of Q1 names a step",
+    ),
+    "override_of_a_call_step": (_outer(), _INNER, ("//P1.D     DD DSN=A.B,DISP=SHR",), "codes DD D for P1"),
+    "unqualified_override": (_outer(), _INNER, ("//D        DD DSN=A.B,DISP=SHR",), "codes DD D on a call of OUTER"),
+    "dummy_over_a_dataset_inside": (_outer("//Q1.D     DD DUMMY"), _INNER, (), "overrides DD Q1.D"),
+    "parm_on_the_job_call": (_outer(), _INNER, (), "which calls procedures"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", NESTED_REFUSED)
+def test_a_nested_call_that_is_not_answered_is_refused_by_name(tmp_path, case):
+    outer, inner, job_lines, why = NESTED_REFUSED[case]
+    if case == "parm_on_the_job_call":
+        job_lines = ("//S2       EXEC OUTER,PARM=X",)
+    forge, job, _dds = _nested(tmp_path, outer, inner, *job_lines)
+    st = job.steps[-1] if case == "parm_on_the_job_call" else job.steps[0]
+    got = st.call_refused or st.refused or st.job_refused
+    assert got and why in got, (case, got)
+    assert got in forge._step_todo(st), case
+
+
 CALL = {"step": "R1", "proc": "PP"}
 INNER = [{"step": "Q1", "program": "PGMA", "parm": "A"}, {"step": "Q2", "program": "PGMB"}]
 
@@ -398,7 +466,7 @@ INNER = [{"step": "Q1", "program": "PGMA", "parm": "A"}, {"step": "Q2", "program
         ({"parm": "X", "parm_overrides": [{"step": "Q2", "parm": "Y"}]}, INNER, "both with and without .procstep"),
         ({"cond": "(0,NE)", "cond_overrides": [{"step": "Q2", "cond": "(4,LT)"}]}, INNER, "both with and without"),
         ({"parm_overrides": [{"step": "Q9", "parm": "Y"}]}, INNER, "overrides Q9, which procedure PP has no step"),
-        ({"cond": "(0,NE)"}, [{"step": "N1", "proc": "OTHER"}], "which calls procedures"),
+        ({"cond": "(0,NE)", "nested": True}, [{"step": "N1"}], "which calls procedures"),
         ({"parm": "X"}, [{"step": "Q1", "runner_programs": [{"source": "parm"}]}], "names the program of Q1"),
         ({}, [], "which is not expanded"),
     ],

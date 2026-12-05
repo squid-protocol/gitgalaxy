@@ -163,6 +163,7 @@ import sqlite3
 import subprocess
 import sys
 import unicodedata
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -992,6 +993,9 @@ _DISP_STATUS = re.compile("NEW|OLD|SHR|MOD")
 _DISP_END = re.compile("KEEP|CATLG|DELETE|PASS|UNCATLG")
 _SYSOUT_CLASS = re.compile("[A-Z0-9*]")
 _RUNNER_PROGRAMS = _TSO_RUNNERS | _IMS_RUNNERS
+_NEST_LEVELS = 15  # JCL Reference: procedures nest up to 15 levels
+_COND_ON_STEP = re.compile(r"[0-9][ \t]*,[ \t]*[A-Z]{2}[ \t]*,")  # a COND test that names a step
+_DD_KINDS = ("DD", "DUMMY", "SYSOUT", "TEMP", "UNCARRIED")
 
 
 def _bound_field(text: str | None, values: dict[str, str], result: re.Pattern) -> str | None:
@@ -4570,19 +4574,22 @@ class GalaxyIR:
         return mf.file_path, [r for r in mf.job_flow if r.kind == "STEP" and r.in_proc]
 
     @staticmethod
-    def _call_symbols(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> dict[str, str]:
+    def _call_symbols(
+        call: EngineJobFlow, rows: list, proc_rows: list, inner: list, outer: dict[str, str] | None = None
+    ) -> dict[str, str]:
         """#4891: the symbol values in force in the procedure steps one EXEC runs: what the EXEC assigns, over the
         PROC statement's defaults, over the job's SETs coded before it (JCL Reference, SA23-1385). A name whose value
         holds another symbol is left out, never taken from a lower layer; a procedure with a SET of its own has no
         table at all (`core/jcl_proc.py` does not answer every such SET). What is not in the table stays as written,
-        so the forged job refuses the call by name."""
+        so the forged job refuses the call by name. For an EXEC inside a procedure, `outer` is the calling level's
+        table and stands where the job's SETs do (symbols in nested procedures)."""
         if not inner:
             return {}
         proc = (inner[0].in_proc or "").upper()
         if any(r.kind == "SET" and (r.in_proc or "").upper() == proc for r in proc_rows):
             return {}
-        sets: dict[str, str | None] = {}
-        for r in rows:
+        sets: dict[str, str | None] = dict(outer or {})
+        for r in rows if outer is None else []:
             if r.kind == "SET" and not r.in_proc and r.line < call.line and r.name:
                 value = r.parm or ""
                 sets[r.name.upper()] = None if "&" in value else value
@@ -4614,6 +4621,7 @@ class GalaxyIR:
         if not inner:
             return None
         names = [(s.step_name or "").upper() for s in inner]
+        scope = (call.in_proc or "").upper()  # the job's statements, or the calling procedure's
         bound: dict[str, set] = {}
         current = None
         for r in proc_rows:
@@ -4626,7 +4634,7 @@ class GalaxyIR:
         after: dict[tuple, bool] = {}  # (qualifier, ddname) -> the override names a dataset
         mine = False
         for r in rows:
-            if r.in_proc:
+            if (r.in_proc or "").upper() != scope:
                 continue
             if r.kind == "STEP":
                 mine = r is call
@@ -4643,6 +4651,85 @@ class GalaxyIR:
                 return f"overrides DD {target}.{dd}, which names a dataset, with a statement that names none"
         return None
 
+    def _nested_call(self, f: EngineFile, call: EngineJobFlow, rows: list) -> tuple[list, str | None, list]:
+        """#4891: the PGM steps one job EXEC runs when its procedure calls procedures, levels flattened under the
+        calling step (`CALL.PGMSTEP`): (leaves, why it is refused, the rows of every procedure read). A leaf is
+        (its file, its STEP row, its level's symbol values, the file of the EXEC that calls its procedure, that
+        EXEC's override DD rows for it). What is not answered is refused by name for the whole call."""
+        leaves: list = []
+        read: list = []
+
+        def walk(
+            exec_row: EngineJobFlow, sf: EngineFile, scope_rows: list, outer: dict | None, chain: tuple
+        ) -> str | None:
+            where, inner = self._proc_steps(f, exec_row.proc, rows)
+            pf = self.files.get(where or "")
+            if pf is None or not inner:
+                return f"nests a call of procedure {exec_row.proc}, which is not expanded"
+            proc_rows = rows if pf is f else pf.job_flow
+            proc = (inner[0].in_proc or "").upper()
+            if (where, proc) in chain or len(chain) >= _NEST_LEVELS:
+                return f"nests procedure {exec_row.proc} in itself or past {_NEST_LEVELS} levels, which is invalid"
+            read.extend(proc_rows)
+            if any(r.kind == "SET" and (r.in_proc or "").upper() == proc for r in proc_rows):
+                return f"nests procedures and {exec_row.proc} holds a SET statement: not answered"
+            if why := self._override_refusal(exec_row, scope_rows, proc_rows, inner):
+                return why
+            over: list = []  # the DD statements coded after this EXEC
+            mine = False
+            for r in scope_rows:
+                if (r.in_proc or "").upper() != (exec_row.in_proc or "").upper():
+                    continue
+                if r.kind == "STEP":
+                    mine = r is exec_row
+                elif mine and r.kind == "INSTREAM" and exec_row.in_proc:
+                    return f"nests a call of {exec_row.proc} with in-stream data inside a procedure: not answered"
+                elif mine and r.kind in _DD_KINDS:
+                    over.append(r)
+            direct = {(s.step_name or "").upper() for s in inner if not s.proc}
+            for r in over:
+                to = (r.step_name or "").upper()
+                if to not in direct or to == (exec_row.step_name or "").upper():
+                    return (f"nests procedures and codes DD {r.dd_name} for {to}, which is not shown to be a program "
+                            f"step of {exec_row.proc}: not answered")  # fmt: skip
+            values = self._call_symbols(exec_row, rows, proc_rows, inner, outer)
+            for s in inner:
+                if s.if_cond or s.if_chain:
+                    return f"nests procedures and {exec_row.proc} holds an IF construct: not answered"
+                if s.proc:
+                    if s.parm or s.cond or s.parm_overrides or s.cond_overrides:
+                        return f"codes PARM= / COND= on the nested call {s.step_name} of {s.proc}: not answered"
+                    if why := walk(s, pf, proc_rows, values, (*chain, (where, proc))):
+                        return why
+                    continue
+                if _COND_ON_STEP.search(_substituted(s.cond, values, _COND_VALUE) or ""):
+                    return f"nests procedures and the COND of {s.step_name} names a step: not answered"
+                to = (s.step_name or "").upper()
+                leaves.append((pf, s, values, sf, [r for r in over if (r.step_name or "").upper() == to]))
+            return None
+
+        why = walk(call, f, rows, None, ())
+        names = Counter((leaf[1].step_name or "").upper() for leaf in leaves)
+        if not why and (twice := sorted(n for n, count in names.items() if count > 1)):
+            why = f"runs two steps named {', '.join(twice)} once its nested procedures are flattened: not answered"
+        return leaves, why, read
+
+    def _proc_step_entry(self, f: EngineFile, s_: EngineJobFlow, where: str | None, values: dict) -> dict:
+        """One `expands_to` row of `job_steps`: a procedure step, with its level's symbol values (#4891)."""
+        return {
+            "step": s_.step_name,
+            "program": s_.program if (pgm := _bound_field(s_.program, values, _PROGRAM)) in _RUNNER_PROGRAMS else pgm,
+            "cond": _substituted(s_.cond, values, _COND_VALUE),
+            "if_cond": s_.if_cond,
+            # #4891: unless the PARM names the program a runner runs, read as written
+            "parm": s_.parm
+            if any(x["source"] == "parm" for x in self.runner_runs(s_, where or f.file_path))
+            else _substituted(s_.parm, values, _PARM_VALUE),
+            "runner_programs": self.runner_runs(s_, where or f.file_path),
+            **({"if_chain": s_.if_chain} if s_.if_chain else {}),
+            **({"proc": s_.proc} if s_.proc else {}),  # a nested call that `nest_refused` leaves unexpanded
+        }
+
     def job_steps(self) -> list:
         """Every job's steps in order (#3451): per JOB card of a JCL file (#10008; a file with
         several gives each row a 1-based `job_index`), `file`, `job`, `cond` (JOB COND=) and `steps` -- `ordinal`, `step`, `program`, `proc`,
@@ -4650,7 +4737,8 @@ class GalaxyIR:
         (the procedure's own steps with their program and conditions, as the procedure writes them; the
         call's `cond`, `parm`, `parm_overrides` and `cond_overrides` are not applied to them, the reader does that).
         The call's symbol values (`_call_symbols`) are substituted in each such step's `parm`, `program` (not when
-        it names a runner) and `cond`, #4891."""
+        it names a runner) and `cond`, #4891. A procedure that calls procedures has `nested`, and `expands_to` the
+        program steps of every level (`_nested_call`), or `nest_refused` says why not."""
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for job_key, job, rows in self._jobs_of(f):
@@ -4681,27 +4769,19 @@ class GalaxyIR:
                         proc_rows = rows if pf is None or pf is f else pf.job_flow
                         if proc_rows is not rows:
                             included += proc_rows
-                        if why := self._override_refusal(r, rows, proc_rows, inner):
-                            entry["dd_override_refused"] = why  # presence-keyed, #4891
                         values = self._call_symbols(r, rows, proc_rows, inner)
-                        entry["expands_to"] = [
-                            {
-                                "step": s_.step_name,
-                                "program": s_.program
-                                if (pgm := _bound_field(s_.program, values, _PROGRAM)) in _RUNNER_PROGRAMS
-                                else pgm,
-                                "cond": _substituted(s_.cond, values, _COND_VALUE),
-                                "if_cond": s_.if_cond,
-                                # #4891: unless the PARM names the program a runner runs, read as written
-                                "parm": s_.parm
-                                if any(x["source"] == "parm" for x in self.runner_runs(s_, where or f.file_path))
-                                else _substituted(s_.parm, values, _PARM_VALUE),
-                                "runner_programs": self.runner_runs(s_, where or f.file_path),
-                                **({"if_chain": s_.if_chain} if s_.if_chain else {}),
-                                **({"proc": s_.proc} if s_.proc else {}),  # a nested call: not expanded here
-                            }
-                            for s_ in inner
-                        ]
+                        steps_of = [(s_, where, values) for s_ in inner]
+                        if any(s_.proc for s_ in inner):
+                            entry["nested"] = True  # presence-keyed, #4891
+                            leaves, why, read = self._nested_call(f, r, rows)
+                            included += [x for x in read if all(x is not y for y in included)]
+                            if why:
+                                entry["nest_refused"] = why
+                            else:
+                                steps_of = [(leaf[1], leaf[0].file_path, leaf[2]) for leaf in leaves]
+                        elif why := self._override_refusal(r, rows, proc_rows, inner):
+                            entry["dd_override_refused"] = why  # presence-keyed, #4891
+                        entry["expands_to"] = [self._proc_step_entry(f, *x) for x in steps_of]
                     steps.append(entry)
                 why = self._include_refusal(included)
                 out.append({"file": f.file_path, "job": job.name, **job_key, "cond": job.cond, "steps": steps,
@@ -4814,9 +4894,12 @@ class GalaxyIR:
             ordinal: int,
             r: EngineJobFlow,
             values: dict[str, str] | None = None,  # #4891: the call's symbols, for a procedure's own DD
+            as_written: bool = False,  # #4891: a nested level's DD: only this level's symbols may name it
         ) -> dict:
             # #4891: only a DD row names a dataset (`DUMMY,DSN=X` creates nothing); the others say what they are
             dsn = resolved.get((f.file_path, r.line), r.dsn) if r.kind == "DD" else None
+            if as_written and dsn and r.dsn and "&" in r.dsn:
+                dsn = r.dsn
             # #10065: a PROC's own default is not what a caller binds (EngineDataset.dataset_name)
             default = None
             if proc_step and dsn and (f.file_path, r.line) in defaulted:
@@ -4849,6 +4932,16 @@ class GalaxyIR:
                     **({"lrecl": r.lrecl} if r.lrecl else {}),
                     **({"recfm": r.recfm} if r.recfm else {})}  # fmt: skip
 
+        def overlaid(rows_: list, new_rows: list) -> list:
+            """#8886: each override replaces the proc's DD of that name in place, else is added."""
+            for new in new_rows:
+                at = next((i for i, x in enumerate(rows_) if x["dd"] == new["dd"]), None)
+                if at is None:
+                    rows_.append(new)
+                else:
+                    rows_[at] = new
+            return rows_
+
         def by_step(rows: list, in_proc: str | None) -> dict:
             """A DD belongs to the STEP row it follows (DD rows carry no ordinal)."""
             out_: dict[int, list] = {}
@@ -4858,7 +4951,7 @@ class GalaxyIR:
                     continue
                 if r.kind == "STEP":
                     current = id(r)
-                elif r.kind in ("DD", "DUMMY", "SYSOUT", "TEMP", "UNCARRIED") and current is not None:  # #4891
+                elif r.kind in _DD_KINDS and current is not None:  # #4891
                     out_.setdefault(current, []).append(r)
             return out_
 
@@ -4870,6 +4963,18 @@ class GalaxyIR:
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:
                         where, inner = self._proc_steps(f, st.proc, rows)
+                        if any(ps.proc for ps in inner):  # #4891: nested procedures, levels flattened
+                            leaves, why, _read = self._nested_call(f, st, rows)
+                            if not why:
+                                for lf, ps, values, sf, over in leaves:
+                                    lf_rows = rows if lf is f else lf.job_flow
+                                    own = by_step(lf_rows, ps.in_proc).get(id(ps), [])
+                                    at = (st.step_name, ps.step_name, st.step_ordinal)
+                                    out += overlaid(
+                                        [row(lf, job.name, *at, r, values, True) for r in own],
+                                        [row(sf, job.name, *at, r, None, bool(r.in_proc)) for r in over],
+                                    )
+                                continue
                         pf = self.files.get(where or "")
                         if pf is None:
                             continue
@@ -4880,14 +4985,10 @@ class GalaxyIR:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
-                            for r in mine_ps:  # replaces the proc's DD of that name in place, else is added
-                                new = row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r)
-                                at = next((i for i, x in enumerate(rows_) if x["dd"] == new["dd"]), None)
-                                if at is None:
-                                    rows_.append(new)
-                                else:
-                                    rows_[at] = new
-                            out += rows_
+                            out += overlaid(
+                                rows_,
+                                [row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r) for r in mine_ps],
+                            )
                         continue
                     out += [row(f, job.name, st.step_name, None, st.step_ordinal, r) for r in mine.get(id(st), [])]
         return out

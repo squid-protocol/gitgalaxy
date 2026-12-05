@@ -57,6 +57,21 @@ Heavy: `pr_gates.py --fast` / `--ratchets`, the full or a large pytest run (hund
 `check`, `proof_sweep.py`, `evidence.py prove`, `cics_census.py survey`, `crucible_check.py` (golden: `golden-lock.sh`, not
 `heavy-run.sh`), any `EQUIVALENCE_E2E=1` run, a galaxyscope scan of a corpus.
 A queued `heavy-run.sh pr_gates --fast` can wait past a 10 min background timeout: start it with `timeout` 3600000 (#6260).
+**Running one without losing it (traps hit many times):**
+- A foreground call dies at 10 minutes and many heavy jobs run longer (`pr_gates --fast` alone ~12 min; `--ratchets`,
+  `survivor_attack.py try` / `facts`, `det_mutation.py run`, a cold `mvs38j.sh image`). Use `tests/tools/box/bg-job.sh
+  start NAME -- ...` then `wait NAME`; run `--fast` and `--ratchets` as separate jobs and never pipe a gate through `tail` (#10032).
+- An empty log for 30+ minutes is a queued job, not a hang. `fuser -v /tmp/gitgalaxy-scratch/locks/heavy.slot1` names the
+  holder. A long-lived child (`sysgen.py serve`) inherits the slot lock and can hold it forever: report the holder (#8917).
+- `ladder_refresh.py` takes its own slot: never wrap it in `heavy-run.sh` (it waits on itself, silently) (#6589).
+- `heavy-run.sh` is a shell script: run it directly, never through `python`. A scan of a few tiny files needs no slot.
+- Killing the `bg-job.sh` wrapper pid leaves the Python child running: kill the child by pid, and stop its container
+  (`gg-mvs38j-sysgen`) before a rerun (#8672, #9487).
+- Unset `EQUIVALENCE_E2E` before `pr_gates --fast`, or its test selection runs the e2e proofs (#10067).
+- `affected` runs against the checked-out corpora: compare with main before chasing a failure, and fetch an unfetched
+  corpus first (`mainframe_corpus.py fetch`), or the ground-truth ratchet fails (#9038).
+- Concurrent workers share `/tmp/gitgalaxy-scratch/claude/`: log under your own subdirectory, not `ratchets.log` (#10033).
+
 Light: `pytest file -k name` on a few tests, `ruff`, `git`, `gh api`, reading files, `register.py render`.
 Put the wrapping in every worker brief (the `gitgalaxy-pr-worker` agent already says so) and do it yourself.
 

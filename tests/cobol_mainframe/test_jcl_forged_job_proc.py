@@ -405,7 +405,8 @@ def _nested(tmp_path, outer: list[str], inner: list[str], *job: str):
     ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
     (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
     dds = ir.job_dds()
-    return (*_plan(fact, dds), dds)
+    forge, job = _plan(fact, dds)
+    return forge, job, dds
 
 
 def test_each_level_of_a_nested_call_has_its_own_symbol_values(tmp_path):

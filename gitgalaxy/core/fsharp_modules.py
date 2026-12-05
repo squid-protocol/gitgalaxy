@@ -38,17 +38,28 @@ from gitgalaxy.core.csharp_namespaces import _is_test_path
 from gitgalaxy.core.literal_shields import shield_literals
 from gitgalaxy.core.source_text import read_source
 
-_PART = r"(?:``[^`\n]+``|[^\W\d][\w']*)"
-_NAME = rf"{_PART}(?:\.{_PART}){{0,64}}"
-_ATTRS = r"(?:\[<[^\n]{0,400}?>\][ \t]*)*"
-_MODS = r"(?:(?:rec|private|internal|public)[ \t]+)*"
+_GAP = "[ " + chr(92) + "t]"
+_PART = "|".join(["``[^`" + chr(92) + "n]+``", r"[^\W\d][\w']*"])
+_NAME = "(?:" + _PART + ")" + r"(?:\." + "(?:" + _PART + ")){0,64}"
+# attributes `[<...>]` and access words may stand between a keyword and its name
+_ATTRS = "(?:" + r"\[<[^\n]{0,400}?>\]" + _GAP + "*)*"
+_MODS = "(?:(?:" + "|".join(["rec", "private", "internal", "public"]) + ")" + _GAP + "+)*"
+_KINDS = "|".join(["namespace", "module", "type", "and", "open"])
 _LINE_RE = re.compile(
-    rf"^(?P<indent>[ \t]*){_ATTRS}(?P<kind>namespace|module|type|and|open)[ \t]+"
-    rf"(?P<typed>type[ \t]+)?{_ATTRS}{_MODS}(?P<name>{_NAME})(?P<rest>[^\n]*)",
+    "".join(
+        [
+            "^(?P<indent>" + _GAP + "*)" + _ATTRS,
+            "(?P<kind>" + _KINDS + ")" + _GAP + "+",
+            "(?P<typed>type" + _GAP + "+)?",
+            _ATTRS + _MODS,
+            "(?P<name>" + _NAME + ")",
+            r"(?P<rest>[^\n]*)",
+        ]
+    ),
     re.M,
 )
 # `module A = B.C` abbreviates a module; it declares none.
-_ABBREVIATION_RE = re.compile(rf"[ \t]*(?!(?:begin|struct|sig)\b){_NAME}[ \t]*\r?")
+_ABBREVIATION_RE = re.compile(_GAP + r"*(?!(?:begin|struct|sig)\b)" + _NAME + _GAP + r"*\r?")
 
 
 def parse_fsharp_file(content: str) -> dict[str, Any]:

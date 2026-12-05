@@ -97,6 +97,9 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
     args = s.data["args"]
     if s.phrases:
         raise Untranslatable(f"CALL {name}: ON EXCEPTION / OVERFLOW phrases are not modelled")
+    if len(args) == 2:  # #10046: IBM's explicit GSAM OPEN / CLSE may leave the I/O area out; the function is a data item
+        raise Untranslatable(f"CALL {name}: a call with no I/O area is not modelled (IBM lets GSAM's explicit OPEN "
+                             "and CLSE calls leave it out)")  # fmt: skip
     if not 3 <= len(args) <= 18:
         raise Untranslatable(f"CALL {name}: a function, a PCB, an I/O area and up to 15 SSAs expected")
     if any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):

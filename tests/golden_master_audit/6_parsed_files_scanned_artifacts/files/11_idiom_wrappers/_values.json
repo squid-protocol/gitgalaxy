@@ -3,7 +3,7 @@
     "ada/alire": {
       "ada/alire/alire-dependencies-states.ads": [
         {
-          "Call Sites": 2,
+          "Call Sites": 1,
           "Calling Files": 1,
           "Kind": "function",
           "Name": "From_TOML",

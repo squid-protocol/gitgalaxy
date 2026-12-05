@@ -3581,13 +3581,38 @@ _JS_DECLARE_BLOCK = re.compile(
     + ID_CONTINUE
     + r"])declare[ \t]{1,8}(?:abstract[ \t]{1,8})?(?:class|namespace|module|global)\b[^{;]{0,200}\{"
 )
-_JS_SIGNATURE_MODIFIERS = frozenset("public private protected static abstract readonly override async get set".split())
+_JS_SIGNATURE_MODIFIERS = frozenset(
+    {"public", "private", "protected", "static", "abstract", "readonly", "override", "async", "get", "set"}
+)
 _JS_LAST_WORD = re.compile(r"[#$" + ID_CONTINUE + r"]{1,128}$")
 # A `word (...) {` that is a statement or an expression, not a definition. An anonymous `function () {}` runs where
 # it is written (an IIFE, a callback), so it stays module code.
 _JS_NOT_A_DEFINITION = frozenset(
-    "if for while switch with catch function return typeof await async yield else do try void delete in of case "
-    "throw new super".split()
+    {
+        "if",
+        "for",
+        "while",
+        "switch",
+        "with",
+        "catch",
+        "function",
+        "return",
+        "typeof",
+        "await",
+        "async",
+        "yield",
+        "else",
+        "do",
+        "try",
+        "void",
+        "delete",
+        "in",
+        "of",
+        "case",
+        "throw",
+        "new",
+        "super",
+    }
 )
 _JS_TYPE_SCAN = 300
 
@@ -11628,7 +11653,8 @@ class StructuralExtractor:
 
         Blanked, so no call in them is credited to the module (C8: dropped, never given a wrong caller): an unsliced
         method or named function (`@Input() set v(x) {`, `'a b'() {`), header and body; a decorator; a `declare`
-        block (ambient: no code runs); a bodiless signature (`constructor(x);`, `abstract f();`, `f(): T;`). One pass over an index-aligned literal-shielded copy, each look-around bounded.
+        block (ambient: no code runs); a bodiless signature (`constructor(x);`, `abstract f();`, `f(): T;`).
+        One pass over an index-aligned literal-shielded copy, each look-around bounded.
         """
         safe = self._build_brace_safe_stream(text, self.primary_lang_id)
         pairs = template_holes._js_bracket_pairs(safe)
@@ -11636,10 +11662,11 @@ class StructuralExtractor:
         for m in _JS_DECORATOR.finditer(safe):
             end = m.end()
             spans.append((m.start(), pairs.get(end, end - 1) + 1 if safe[end : end + 1] == "(" else end))
-        for m in _JS_CONSTRUCTOR.finditer(safe):
-            spans.append((m.start(), pairs.get(m.end() - 1, m.end() - 1) + 1))
-        for m in _JS_DECLARE_BLOCK.finditer(safe):
-            spans.append((m.start(), pairs.get(m.end() - 1, m.end() - 1) + 1))
+        spans.extend(
+            (m.start(), pairs.get(m.end() - 1, m.end() - 1) + 1)
+            for pattern in (_JS_CONSTRUCTOR, _JS_DECLARE_BLOCK)
+            for m in pattern.finditer(safe)
+        )
         for opener, closer in pairs.items():
             if safe[opener] != "(":
                 continue

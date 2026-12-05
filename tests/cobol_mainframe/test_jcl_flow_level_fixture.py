@@ -109,9 +109,9 @@ def test_the_scenarios_reach_every_branch_the_fixture_exists_to_pin():
 
 def test_what_is_not_found_in_ibms_text_is_refused_or_assumed_by_name():
     refused = [r["by"] for r in DOC["refused"]]
-    assert refused == ["jcl_flow.evaluate_if", "jcl_flow.parse_cond"]
+    assert refused == ["jcl_flow.evaluate_if", "jcl_flow.parse_cond", "jcl_flow.JclFlow.run"]
     unanswered = " ".join(r["construct"] for r in DOC["not_refused"])
-    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "cancel"):
+    for name in ("JOB statement COND", "COND on a step inside", "final completion code", "RESTART", "time expiry"):
         assert name in unanswered, name
     assert [a["id"] for a in DOC["assumed"]] == ["A1", "A2", "A3", "A4"]
     assert "undefined by IBM" in DOC["datasets"].replace("Undefined by IBM", "undefined by IBM")
@@ -142,8 +142,46 @@ def test_what_is_listed_as_not_refused_is_accepted_today():
     assert _actions("//J JOB (A),COND=(0,LE)\n" + two, {"A": {"rc": 4}, "B": {"rc": 0}}) == ran
     in_then = "//J JOB (A)\n//A EXEC PGM=X\n// IF (A.RC = 0) THEN\n//B EXEC PGM=Y,COND=(0,EQ,A)\n// ENDIF\n"
     assert _actions(in_then, {"A": {"rc": 0}}) == {"A": "run", "B": "bypass"}
-    even = "//J JOB (A)\n//A EXEC PGM=X\n//B EXEC PGM=Y,COND=EVEN\n"
-    assert _actions(even, {"A": {"abend": "S222"}, "B": {"rc": 0}}) == ran
+
+
+# --- #10025: a cancel abend (S122 / S222) is refused by name, whatever the later steps code ---
+
+_LATER = {
+    "plain": "//B EXEC PGM=Y\n",
+    "even": "//B EXEC PGM=Y,COND=EVEN\n",
+    "only": "//B EXEC PGM=Y,COND=ONLY\n",
+    "even-test": "//B EXEC PGM=Y,COND=((4,LT),EVEN)\n",
+    "if-abend": "// IF ABEND THEN\n//B EXEC PGM=Y\n// ENDIF\n",
+    "if-not-abend": "// IF (NOT ABEND) THEN\n//B EXEC PGM=Y\n// ENDIF\n",
+    "if-abendcc": "// IF (A.ABENDCC = S222) THEN\n//B EXEC PGM=Y\n// ENDIF\n",
+    "else": "// IF (A.RC = 0) THEN\n//B EXEC PGM=Y\n// ELSE\n//C EXEC PGM=Z\n// ENDIF\n",
+    "last-step": "",
+}
+
+
+@pytest.mark.parametrize("code", ["S122", "S222", "s222"])
+@pytest.mark.parametrize("later", _LATER.values(), ids=_LATER)
+def test_a_cancel_abend_is_refused_by_name(code, later):
+    from gitgalaxy.core.jcl_flow import JclFlowRefused
+
+    with pytest.raises(JclFlowRefused, match=f"step A: {code.upper()} is a cancel abend"):
+        _actions("//J JOB (A)\n//A EXEC PGM=X\n" + later, {"A": {"abend": code}})
+
+
+def test_a_cancel_abend_of_a_step_an_abend_let_run_is_refused():
+    from gitgalaxy.core.jcl_flow import JclFlowRefused
+
+    jcl = "//J JOB (A)\n//A EXEC PGM=X\n//B EXEC PGM=Y,COND=EVEN\n"
+    with pytest.raises(JclFlowRefused, match="step B: S122"):
+        _actions(jcl, {"A": {"abend": "S0C7"}, "B": {"abend": "S122"}})
+
+
+@pytest.mark.parametrize("code", ["S0C7", "S806", "S322", "U0122", "U0222"])
+def test_another_abend_is_still_an_ordinary_one(code):
+    """S322 included: the two IBM pages do not name it (job and step time expiry share it)."""
+    jcl = "//J JOB (A)\n//A EXEC PGM=X\n//B EXEC PGM=Y,COND=EVEN\n"
+    assert _actions(jcl, {"A": {"abend": code}, "B": {"rc": 0}}) == {"A": "run", "B": "run"}
+
 
 
 # --- #10025: duplicate stepnames and IF nesting past 15, refused by name by jcl_flow and the forged job alike ---

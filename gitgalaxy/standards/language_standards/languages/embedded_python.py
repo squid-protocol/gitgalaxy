@@ -87,6 +87,8 @@ DEFINITION: dict[str, Any] = {
     "package_init_file": "__init__.py",
     # `_dependency_capture` groups (dots, names...) of `from <dots> import a, b` (see python.py).
     "relative_import_groups": (1, 2, 3),
+    # IMP-PY-025: import syntax inside a string literal is text, never an edge.
+    "imports_skip_string_literals": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,

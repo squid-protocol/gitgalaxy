@@ -13680,8 +13680,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "ebd36abc18bd",
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "0ba9b84bbfd9",
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "a2e5b1993cab",
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "c5255b02bff5",
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "b8bad5f1b536",
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "0e1cde464b88",
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "40102ea3142c",
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "280c0046d22f",
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": "56989cdd1d48",
@@ -14017,7 +14016,7 @@
       "Directory Groups": 447,
       "Functions": 66481,
       "Inbound Dependencies": 972,
-      "Outbound Dependencies": 13905
+      "Outbound Dependencies": 13902
     }
   }
 }

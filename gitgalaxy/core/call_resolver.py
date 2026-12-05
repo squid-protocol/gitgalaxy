@@ -1683,8 +1683,8 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
-    if lang == "ruby":
-        # #3641: Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
+    if lang in ("ruby", "crystal"):
+        # #3641, #10123 (Crystal looks up the same way): Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
         # mixins come before the superclass
         stack = list(reversed(parents.get((group, out[0]), {})))
         while stack and len(out) < 16:

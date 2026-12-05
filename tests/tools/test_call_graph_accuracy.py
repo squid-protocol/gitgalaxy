@@ -249,6 +249,54 @@ def test_dart_index_and_list_are_not_calls_and_only_the_dollar_operator_applies_
     assert _calls("haskell", "run x = f x <> g . h\n")["run"] == {"f"}
 
 
+@pytest.mark.parametrize(
+    "stmt, expected",
+    [
+        ("save!()", {"save"}),
+        ("a.save!(1)", {"save"}),
+        ("a?.save!(1)", {"save"}),
+        ("a!.save!(1)", {"save"}),
+        ("this.save!()", {"save"}),
+        ("a..save!()", {"save"}),
+        ("a?..save!()", {"save"}),
+        ("save!!()", {"save"}),
+        ("!save!()", {"save"}),
+        ("save!<int>(1)", {"save"}),
+        ("save<int>!(1)", {"save"}),
+        ("a.save<int>!(1)", {"save"}),
+        ("load()!()", {"load"}),  # the outer call applies a result: no name
+        ("xs[i]!()", set()),
+        ("x![0]", set()),
+        ("a != (b)", set()),
+    ],
+)
+def test_dart_null_assertion_before_the_arguments_keeps_the_callee_name(stmt, expected):
+    """#10126: `f!(x)` calls `f`, as the engine reads it (#10075); an index or a call result names nothing."""
+    assert _calls("dart", f"void run() {{ {stmt}; }}")["run"] == expected
+
+
+@pytest.mark.parametrize(
+    "lang, stmt, expected",
+    [
+        ("kotlin", "xs[i](v)", set()),
+        ("kotlin", "xs[i]!!(v)", set()),
+        ("kotlin", "m.h[k]!!()", set()),
+        ("kotlin", "a[i]!!.save()", {"save"}),
+        ("kotlin", "a.save!!(1)", {"save"}),
+        ("swift", "a.save!(1)", {"save"}),
+        ("swift", "a.save?(1)", {"save"}),
+        ("swift", "d[k]?(v)", set()),
+        ("typescript", "a.save!(1)", {"save"}),
+        ("typescript", "a.save?.(1)", {"save"}),
+        ("typescript", "xs[i]!(v)", set()),
+    ],
+)
+def test_postfix_operator_and_index_calls_in_the_sibling_languages(lang, stmt, expected):
+    """#10126: an indexed callee has no static name (C3), so the index variable is never the callee."""
+    keyword = {"kotlin": "fun", "swift": "func", "typescript": "function"}[lang]
+    assert _calls(lang, f"{keyword} run() {{ {stmt} }}")["run"] == expected
+
+
 def test_solidity_value_call_names_the_call_and_apex_constructors_and_methods():
     sol = _calls("solidity", "contract A{function f() public{ require(a); t.call{value: v}(d); g(1); }}")
     assert sol == {"f": {"require", "call", "g"}}

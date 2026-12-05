@@ -7156,7 +7156,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7188,7 +7188,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 88,
       "last_seen_examples": [
         {
@@ -7252,17 +7252,9 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 3,
       "last_seen_examples": [
-        {
-          "file_path": "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart",
-          "name": "main -> testSet",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 16
-          }
-        },
         {
           "file_path": "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart",
           "name": "main -> testMap",
@@ -7277,6 +7269,14 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 14
+          }
+        },
+        {
+          "file_path": "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart",
+          "name": "main -> testSet",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 16
           }
         }
       ],
@@ -7300,7 +7300,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 16,
       "last_seen_examples": [
         {
@@ -7364,7 +7364,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7378,7 +7378,7 @@
       ],
       "metric": "not-a-call-in-ts:conditional_assignable_selector<selector",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "The 1 read: `_nodes[id]!._showOnScreen!();` in flutter semantics.dart invokes a callback field."
     },
@@ -7394,7 +7394,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -7440,7 +7440,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7470,7 +7470,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7500,7 +7500,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7530,7 +7530,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7560,7 +7560,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -7598,7 +7598,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7628,7 +7628,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7660,7 +7660,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -7700,7 +7700,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7714,7 +7714,7 @@
       ],
       "metric": "not-a-call-in-ts:equality_expression<if_statement",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "The 1 read: `requestVisualUpdate -> onNeedVisualUpdate` in dart/flutter/object.dart is a `callback!();` invocation of a callback field, a real call."
     },
@@ -7732,7 +7732,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T03:07:40Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7746,7 +7746,7 @@
       ],
       "metric": "not-a-call-in-ts:equality_expression<logical_and_expression",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "The 1 read: `scheduleBuildFor -> onBuildScheduled` in dart/flutter/framework.dart is a `callback!();` invocation of a callback field, a real call."
     },
@@ -7762,7 +7762,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7792,46 +7792,14 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 8,
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
           "file_path": "dart/flutter/editable_text.dart",
           "name": "_handleContextMenuOnParentScroll -> ScrollNotification",
           "readings": {
             "gitgalaxy": 4159,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "dart/flutter/semantics.dart",
-          "name": "onSetSelection -> value",
-          "readings": {
-            "gitgalaxy": 5598,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "dart/flutter/semantics.dart",
-          "name": "onSetText -> value",
-          "readings": {
-            "gitgalaxy": 5618,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "dart/flutter/semantics.dart",
-          "name": "onScrollToOffset -> value",
-          "readings": {
-            "gitgalaxy": 5416,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "dart/flutter/semantics.dart",
-          "name": "onMoveCursorForwardByCharacter -> value",
-          "readings": {
-            "gitgalaxy": 5526,
             "tree_sitter": null
           }
         }
@@ -7854,7 +7822,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7884,7 +7852,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -7916,7 +7884,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -7954,7 +7922,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8008,22 +7976,22 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
           "file_path": "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart",
-          "name": "hasDependentDotShorthand -> SetOrMapLiteral",
+          "name": "hasDependentDotShorthand -> ListLiteral",
           "readings": {
-            "gitgalaxy": 71,
+            "gitgalaxy": 70,
             "tree_sitter": null
           }
         },
         {
           "file_path": "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart",
-          "name": "hasDependentDotShorthand -> InstanceCreationExpressionImpl",
+          "name": "hasDependentDotShorthand -> FunctionExpression",
           "readings": {
-            "gitgalaxy": 102,
+            "gitgalaxy": 84,
             "tree_sitter": null
           }
         },
@@ -8037,9 +8005,9 @@
         },
         {
           "file_path": "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart",
-          "name": "hasDependentDotShorthand -> FunctionExpression",
+          "name": "hasDependentDotShorthand -> SetOrMapLiteral",
           "readings": {
-            "gitgalaxy": 84,
+            "gitgalaxy": 71,
             "tree_sitter": null
           }
         },
@@ -8070,9 +8038,17 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 4,
       "last_seen_examples": [
+        {
+          "file_path": "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart",
+          "name": "hasDependentDotShorthand -> SimpleIdentifier",
+          "readings": {
+            "gitgalaxy": 34,
+            "tree_sitter": null
+          }
+        },
         {
           "file_path": "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart",
           "name": "hasDependentDotShorthand -> ArgumentList",
@@ -8086,14 +8062,6 @@
           "name": "hasDependentDotShorthand -> ConstructorName",
           "readings": {
             "gitgalaxy": 103,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart",
-          "name": "hasDependentDotShorthand -> SimpleIdentifier",
-          "readings": {
-            "gitgalaxy": 34,
             "tree_sitter": null
           }
         },
@@ -8124,7 +8092,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8154,7 +8122,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -8200,7 +8168,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8238,7 +8206,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -8284,7 +8252,7 @@
       ],
       "metric": "not-a-call-in-ts:unconditional_assignable_selector<selector",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "At HEAD (fresh run on the pinned language-crucible) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit."
     },
@@ -8302,7 +8270,7 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T20:05:20Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -34849,7 +34817,7 @@
       },
       "dart": {
         "fn:no-callee-field": 3,
-        "fp:not-a-call-in-ts": 46,
+        "fp:not-a-call-in-ts": 29,
         "fp:outside-ts-function": 13
       },
       "embedded_python": {

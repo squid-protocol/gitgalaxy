@@ -35,6 +35,13 @@ is visible. Every baseline row with a disagreement now carries `families` (the l
 backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
 that has none, so a new language's row needs a `--regenerate` before it is gated.
 
+A Level-1 `fn:` family is read from the call node and its callee field (`cause_family`): `bare-name-call`,
+`receiver-qualified-call`, `constructor-call`, `computed-callee-call` (the callee is an expression's value, such as
+`table[k](x)` or `(*fp)(x)`) or `no-callee-field`. A grammar that spells these differently is mapped by exact
+`<call node>/<field type>` pair, and solidity's `expression` wrapper and haskell's curried `apply` are read through
+to the callee. A pair nothing maps is `other-call-shape`. Cause labels, and so ledger entry keys, are the raw
+pair.
+
 **Level-2 shape families (#3641 step 1).** `call_graph_resolution.py` gates its families the same way, per language
 and lane. `fp:` is a confident link the reference judges wrong or external (`family_fp`), `fn:` a reference edge no
 confident link reaches (`family_fn`). A family is how the call is written (`bare-name-call`,

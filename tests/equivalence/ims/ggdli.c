@@ -29,8 +29,8 @@
  * Modelled (IMS Messages and Codes, "DL/I status codes"): GU GHU GN GHN GNP GHNP ISRT REPL DLET through a DB PCB, with
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
  * byte comparison) or a P field whose operands both carry the same positive sign (where IMS's packed and logical
- * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C, D and P (on a GU or GN) are
- * modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
+ * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C (the first SSA; GU, GN, ISRT),
+ * D and P (on a GU or GN) are modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
  * whose answer depends on what this model leaves open (register I5)
  * -- writes "CBLTDLI: ... is not modelled" to stderr and ends the run (exit 98): no proof rests on a guess.
  * Each call returns 0 (RETURN-CODE 0, register I1).
@@ -470,16 +470,20 @@ static int cat_length(int seg) {
     return len;
 }
 
-/* Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key. */
+/* Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key; the
+ * SSAs after it, for lower levels, stay as passed (#4893). */
 static int expand_cat(Ssa *s, int k) {
-    if (k != 1 || !s[0].cat) return k;
+    static Term catterms[MAXSSA]; /* not quals: the later SSAs' statements are there */
+    if (!k || !s[0].cat) return k;
     int path[MAXSSA], depth = 0;
     for (int t = s[0].seg; t >= 0; t = segs[t].parent) {
         if (depth == MAXSSA) refuse("more than 15 SSAs");
         path[depth++] = t;
     }
+    if (depth + k - 1 > MAXSSA) refuse("more than 15 SSAs");
     Ssa src = s[0];
     const unsigned char *at = src.cat;
+    memmove(&s[depth], &s[1], (size_t)(k - 1) * sizeof *s);
     for (int i = 0; i < depth; i++) {
         Ssa *x = &s[i];
         int t = path[depth - 1 - i];
@@ -489,7 +493,7 @@ static int expand_cat(Ssa *s, int k) {
         x->op = 0;
         x->value = at;
         x->nterms = 1;
-        x->terms = &quals[i]; /* a C SSA parsed no statement */
+        x->terms = &catterms[i]; /* a C SSA parsed no statement */
         x->terms[0].fld = x->fld;
         x->terms[0].op = 0;
         x->terms[0].value = at;
@@ -498,7 +502,7 @@ static int expand_cat(Ssa *s, int k) {
     }
     s[depth - 1].par = src.par;
     s[depth - 1].first = src.first;
-    return depth;
+    return depth + k - 1;
 }
 
 /* The SSAs of a call: 0, or the status code that rejects them. */
@@ -589,13 +593,21 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last, unqualified SSA. Anything else is refused. */
+ * which starts from the first twin); L only as the last, unqualified SSA. C on the first SSA of a GU, GN or ISRT,
+ * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
+ * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
     int ps = 0;
+    if (k > 1 && s[0].cat)
+        for (int i = 0; i < k; i++)
+            if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
+                refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
-        if (s[i].cat && (!(gu || gn) || k != 1 || s[i].last)) refuse("the command code C other than alone on a GU or GN, without L");
+        if (s[i].cat && (!(gu || gn || is) || i != 0 || s[i].last))
+            refuse("the command code C other than on the first SSA of a GU, GN or ISRT, without L");
+        if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
             char what[40];
             snprintf(what, sizeof what, "the command code D on a %.4s", fn);

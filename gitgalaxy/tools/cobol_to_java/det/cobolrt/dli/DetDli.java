@@ -1037,11 +1037,16 @@ public final class DetDli {
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
      *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN, on any number of SSAs (the lowest one sets parentage: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
-     *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
+     *  GU, which starts from the first twin); L on a GU only as the last SSA; qualified, only below the root (IBM disregards L at the root level: APIs, "L command code")
+     *  and in a call with no U or V. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
         boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
+        boolean current = false; // U or V somewhere in the call
+        for (Ssa x : s) {
+            current |= x.up || x.vee;
+        }
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
                 if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
@@ -1077,8 +1082,10 @@ public final class DetDli {
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
             }
-            if (s[i].last && (!(gu || isrt) || i != s.length - 1 || s[i].fld >= 0)) {
-                throw refuse("the command code L other than on the last, unqualified SSA of a GU or ISRT");
+            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root
+            if (s[i].last && (!(gu || isrt) || i != s.length - 1
+                    || s[i].fld >= 0 && (!gu || current || SEGS.get(s[i].seg).parent < 0))) {
+                throw refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
             }
         }
     }
@@ -1312,9 +1319,9 @@ public final class DetDli {
         }
         Node n = firstSatisfying(from, bound, s, k);
         if (n != null && gu && k > 0 && s[k - 1].last) {
-            // #5233: the last twin of the type under the parent the path found
+            // #5233: the last twin of the type under the parent the path found; #4893: of those that satisfy a qualified SSA
             for (Node c : n.parent.kids) {
-                if (c.seg == n.seg) {
+                if (c.seg == n.seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) {
                     n = c;
                 }
             }

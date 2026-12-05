@@ -36449,7 +36449,7 @@
       },
       "lua/cosmopolitan/attrib.lua": {
         "D@87": 4,
-        "DC@93": 0,
+        "DC@93": 2,
         "createfiles@99": 1,
         "f@345": 0,
         "f@406": 2,
@@ -36583,7 +36583,7 @@
         "gen@100": 1,
         "goo@366": 0,
         "h@243": 1,
-        "new@815": 2,
+        "new@815": 17,
         "pf@87": 0,
         "run@824": 6,
         "run@913": 0,
@@ -36673,13 +36673,13 @@
       },
       "lua/cosmopolitan/events.lua": {
         "Op@227": 2,
-        "Set@259": 0,
-        "checkcap@145": 0,
+        "Set@259": 1,
+        "checkcap@145": 1,
         "f@109": 0,
         "f@123": 0,
         "f@41": 1,
         "f@55": 0,
-        "rawSet@253": 1,
+        "rawSet@253": 2,
         "test@229": 1
       },
       "lua/cosmopolitan/fetch.lua": {
@@ -36804,7 +36804,7 @@
         "convert@193": 1,
         "getoutput@37": 5,
         "kill@515": 2,
-        "runback@521": 0
+        "runback@521": 1
       },
       "lua/cosmopolitan/math.lua": {
         "anan@624": 1,
@@ -36833,7 +36833,7 @@
         "checkfloat@623": 1,
         "checkfor@678": 1,
         "checkint@634": 2,
-        "checknext@308": 0,
+        "checknext@308": 1,
         "f@743": 3,
         "find1@251": 1,
         "find@241": 11,
@@ -36841,7 +36841,7 @@
         "foo@192": 1,
         "foo@770": 0,
         "mp2@90": 6,
-        "table.maxn@330": 0,
+        "table.maxn@330": 1,
         "test@422": 0,
         "test@484": 1
       },
@@ -36871,7 +36871,7 @@
         "checkmove@166": 1,
         "eqT@96": 1,
         "f@203": 1,
-        "perm@225": 0,
+        "perm@225": 1,
         "timesort@251": 1
       },
       "lua/cosmopolitan/strings.lua": {

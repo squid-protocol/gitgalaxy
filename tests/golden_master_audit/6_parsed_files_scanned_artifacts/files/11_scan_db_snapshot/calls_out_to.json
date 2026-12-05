@@ -125330,7 +125330,8 @@
           "assert"
         ],
         "f@310": [
-          "yield"
+          "yield",
+          "error"
         ],
         "f@324": [
           "assert",
@@ -125548,7 +125549,8 @@
         "f@427": [],
         "f@607": [
           "assert",
-          "getinfo"
+          "getinfo",
+          "print"
         ],
         "f@736": [
           "yield"
@@ -125688,7 +125690,9 @@
           "error",
           "xpcall"
         ],
-        "f@556": [],
+        "f@556": [
+          "error"
+        ],
         "g@493": [
           "getinfo",
           "collectgarbage",
@@ -125839,7 +125843,9 @@
           "assert",
           "gccolor"
         ],
-        "gcinfo@23": [],
+        "gcinfo@23": [
+          "collectgarbage"
+        ],
         "newproxy@402": [
           "setmetatable",
           "newuserdata",
@@ -125913,6 +125919,7 @@
           "write",
           "load",
           "print",
+          "collectgarbage",
           "match",
           "format"
         ],
@@ -125921,6 +125928,7 @@
           "f",
           "load",
           "print",
+          "collectgarbage",
           "match"
         ],
         "manylines@66": [
@@ -125944,7 +125952,8 @@
         "toomanyidx@147": [
           "pcall",
           "write",
-          "print"
+          "print",
+          "collectgarbage"
         ],
         "toomanyinst@83": [
           "print",
@@ -125954,6 +125963,7 @@
           "pcall",
           "write",
           "pack",
+          "collectgarbage",
           "print"
         ]
       },
@@ -126101,7 +126111,8 @@
         "foo@887": [
           "func2close",
           "assert",
-          "yield"
+          "yield",
+          "unpack"
         ],
         "foo@899": [
           "func2close"
@@ -126521,6 +126532,7 @@
           "collectgarbage"
         ],
         "mt.__gc@17": [
+          "write",
           "setmetatable"
         ]
       }
@@ -127225,18 +127237,22 @@
       "lua/pandoc/block-count.lua": {
         "Block@3": [],
         "Pandoc@7": [
+          "Pandoc",
+          "Para",
           "Str"
         ]
       },
       "lua/pandoc/blocks-filter.lua": {
         "Blocks@1": [
           "error",
+          "Plain",
           "Str",
           "tostring"
         ]
       },
       "lua/pandoc/bytestring-reader.lua": {
         "ByteStringReader@1": [
+          "List",
           "insert",
           "char",
           "byte",
@@ -127262,8 +127278,10 @@
       },
       "lua/pandoc/creole.lua": {
         "ListItem@23": [
+          "S",
           "P",
           "Ct",
+          "V",
           "subitem",
           "Cc",
           "Plain"
@@ -127292,6 +127310,7 @@
       "lua/pandoc/implicit-doc-filter.lua": {
         "Pandoc@1": [
           "Pandoc",
+          "Str",
           "Space",
           "Para"
         ]

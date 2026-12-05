@@ -34925,20 +34925,16 @@
     "call": {
       "ada": {
         "fn:attribute-prefix-read-as-call": 11,
-        "fn:bare-name-call": 64,
-        "fn:engine-attributes-argument-cannot-index": 4,
+        "fn:bare-name-call": 3,
         "fn:engine-attributes-class-wide-conversion": 2,
-        "fn:engine-attributes-component-indexed": 7,
-        "fn:engine-attributes-declared-function": 21,
-        "fn:engine-attributes-function-of-this-file": 29,
+        "fn:engine-attributes-function-of-this-file": 3,
         "fn:engine-attributes-loop-element-indexed": 1,
-        "fn:engine-attributes-statement-call": 16,
-        "fn:engine-attributes-to-another-function": 11,
-        "fn:other-call-shape": 111,
+        "fn:engine-attributes-statement-call": 7,
+        "fn:engine-attributes-to-another-function": 3,
+        "fn:other-call-shape": 5,
         "fp:class-wide-conversion": 3,
-        "fp:nested-named-function": 33,
-        "fp:not-a-call-in-ts": 147,
-        "fp:outside-ts-function": 140
+        "fp:nested-named-function": 12,
+        "fp:not-a-call-in-ts": 144
       },
       "apex": {
         "fn:bare-name-call": 1,

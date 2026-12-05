@@ -3827,8 +3827,8 @@ def _attach_c_dispatch(parsed_files: list[dict[str, Any]], sites: list[dict[str,
     members: dict[tuple[str, str], str | None] = {}
     for key, value in known.items():
         if key.startswith("@field:"):
-            owner, _, member = key[len("@field:") :].rpartition(".")
-            members[(owner, member)] = value
+            holder, _, member = key[len("@field:") :].rpartition(".")
+            members[(holder, member)] = value
 
     targets = {
         (s["src_path"], s["callee"]): (s["dst_path"], s["dst_name"], s["dst_line"])

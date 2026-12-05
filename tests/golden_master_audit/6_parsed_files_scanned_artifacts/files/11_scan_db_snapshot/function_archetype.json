@@ -959,6 +959,7 @@
       },
       "ada/alire/alire-roots.adb": {
         "Add_Link_Pin@997": "Many-Argument Workhorses",
+        "Add_Pins@958": "Many-Argument Workhorses",
         "Add_Version_Pin@970": "Compute Cores",
         "Adjust@2163": "Type Conversions",
         "Build@114": "Many-Argument Workhorses",

@@ -958,7 +958,8 @@
         "Set@568": 0
       },
       "ada/alire/alire-roots.adb": {
-        "Add_Link_Pin@997": 1,
+        "Add_Link_Pin@997": 2,
+        "Add_Pins@958": 3,
         "Add_Version_Pin@970": 1,
         "Adjust@2163": 0,
         "Build@114": 1,
@@ -1024,7 +1025,7 @@
         "Sync_Builds@867": 0,
         "Sync_From_Manifest@1781": 0,
         "Sync_Manifest_And_Lockfile_Timestamps@1845": 0,
-        "Sync_Pins_From_Manifest@937": 4,
+        "Sync_Pins_From_Manifest@937": 2,
         "Sync_Release@876": 1,
         "Traverse@2137": 1,
         "Traverse_Wrap@2149": 0,

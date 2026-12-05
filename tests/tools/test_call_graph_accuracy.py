@@ -390,6 +390,84 @@ def test_cause_family_other_labels():
     assert cga.cause_family("fn:engine-attributes-to-another-function") == "fn:engine-attributes-to-another-function"
 
 
+@pytest.mark.parametrize(
+    ("shape", "family"),
+    [
+        ("procedure_call_statement/selected_component", "receiver-qualified-call"),
+        ("function_call/selected_component", "receiver-qualified-call"),
+        ("function_call/method_index_expression", "receiver-qualified-call"),
+        ("method_call_expression/method", "receiver-qualified-call"),
+        ("function_call_expression/function", "bare-name-call"),
+        ("ambiguous_function_call_expression/function", "bare-name-call"),
+        ("func1op_call_expression/ucfirst", "bare-name-call"),
+        ("func1op_call_expression/pop", "bare-name-call"),
+        ("func1op_call_expression/quotemeta", "bare-name-call"),
+        ("func1op_call_expression/keys", "bare-name-call"),
+        ("call_expression/template_function+generic", "bare-name-call+generic"),
+        ("apply/variable", "bare-name-call"),
+        ("object_creation_expression/generic_type+generic", "constructor-call+generic"),
+        ("call/subscript", "computed-callee-call"),
+        ("call/parenthesized_expression", "computed-callee-call"),
+        ("call_expression/parenthesized_expression+generic", "computed-callee-call+generic"),
+        ("new_expression/parenthesized_expression", "computed-callee-call"),
+        ("call_expression/assignment_expression", "computed-callee-call"),
+        ("call_expression/compound_literal_expression+generic", "computed-callee-call+generic"),
+        ("member_call_expression/encapsed_string", "computed-callee-call"),
+        ("function_call_expression/parenthesized_expression", "computed-callee-call"),
+        # not listed: the same field type under another call node, and a wrapper with no node to read through
+        ("call_expression/method", "other-call-shape"),
+        ("call_expression/expression", "other-call-shape"),
+        ("apply/apply", "other-call-shape"),
+    ],
+)
+def test_cause_family_reads_each_grammars_callee_shapes(shape, family):
+    assert cga.cause_family(f"fn:{shape}") == f"fn:{family}"
+
+
+@pytest.mark.parametrize(
+    ("lang", "src", "callee", "family"),
+    [
+        (
+            "ada",
+            "procedure Run is\nbegin\n   Children.Delete_First;\nend Run;\n",
+            "Delete_First",
+            "receiver-qualified-call",
+        ),
+        ("lua", "function run()\n  stderr:write('.')\nend\n", "write", "receiver-qualified-call"),
+        ("perl", "sub run {\n  $et->GetInfo('Warning');\n}\n", "GetInfo", "receiver-qualified-call"),
+        ("perl", "sub run {\n  my $x = OpenOutputFile($orig);\n}\n", "OpenOutputFile", "bare-name-call"),
+        ("perl", "sub run {\n  my $x = ucfirst($y);\n}\n", "ucfirst", "bare-name-call"),
+        ("c", "void run(void) {\n  (*getter)(x);\n}\n", "getter", "computed-callee-call"),
+        ("python", "def run(k):\n    table[k](1)\n", "k", "computed-callee-call"),
+        (
+            "apex",
+            "class A {\n  void run() {\n    List<Account> a = new List<Account>();\n  }\n}\n",
+            "List",
+            "constructor-call+generic",
+        ),
+        (
+            "solidity",
+            "contract C {\n  function run() public {\n    save(1);\n  }\n}\n",
+            "save",
+            "bare-name-call",
+        ),
+        (
+            "solidity",
+            "contract C {\n  function run() public {\n    token.save(1);\n  }\n}\n",
+            "save",
+            "receiver-qualified-call",
+        ),
+        ("haskell", "run x = compileTemplate x 1\n", "compileTemplate", "bare-name-call"),
+        ("haskell", "run x = T.replace x x x\n", "replace", "receiver-qualified-call"),
+    ],
+)
+def test_a_missed_call_gets_its_family_from_a_real_parse(lang, src, callee, family):
+    units = {n: (calls, node) for n, _, calls, node in cga.ts_functions(src.encode(), lang, audit)}
+    unit = next(node for calls, node in units.values() if callee in calls)
+    label, call = cga._cause("fn", callee, unit, lang, audit, False)
+    assert cga.cause_family(label, call) == f"fn:{family}", label
+
+
 def test_buckets_report_families_that_sum_to_the_causes():
     src = b"def outer(x):\n    def inner():\n        save(x)\n    return inner\n"
     fns = {n: node for n, _, _, node in cga.ts_functions(src, "python", audit)}

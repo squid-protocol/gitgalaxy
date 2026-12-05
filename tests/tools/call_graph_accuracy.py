@@ -1520,10 +1520,57 @@ _OWN_FAMILY_FN = (
 )
 
 
-def cause_family(label: str) -> str:
-    """Group a `_cause` label into a named syntactic shape family (#3641 step 1), so a report can say
-    "N% of JS FPs are callback attribution" instead of listing one label per node type."""
+# #10127: `<call node>/<callee field type>` pairs whose grammar spelling the hints above do not read. Exact
+# pairs, read only when no hint matched; a pair not listed stays `other-call-shape`.
+_PAIR_FAMILIES = {
+    family: frozenset(pairs.split())
+    for family, pairs in (
+        (
+            "receiver-qualified-call",
+            "procedure_call_statement/selected_component function_call/selected_component "  # ada
+            "function_call/method_index_expression "  # lua `o:m()`
+            "method_call_expression/method",  # perl
+        ),
+        (
+            "bare-name-call",
+            "function_call_expression/function ambiguous_function_call_expression/function "  # perl
+            "call_expression/template_function "  # c++ `f<T>()`
+            "apply/variable",  # haskell
+        ),
+        ("constructor-call", "object_creation_expression/generic_type"),  # apex `new List<T>()`
+        (
+            "computed-callee-call",  # the callee is an expression's value, not a written name
+            "call/subscript call/parenthesized_expression "  # python
+            "call_expression/parenthesized_expression new_expression/parenthesized_expression "  # c, c++, js, ts
+            "call_expression/assignment_expression "  # javascript
+            "call_expression/compound_literal_expression "  # c++ `T{}(x)`
+            "member_call_expression/encapsed_string function_call_expression/parenthesized_expression",  # php
+        ),
+    )
+}
+
+
+def _read_through_wrapper(label: str, node: Any) -> str:
+    """`label` with its callee type read through a wrapper node: solidity wraps every callee in `expression`,
+    and haskell's curried `f a b` nests `apply`. For the family only: the cause label (the ledger key) is kept."""
     kind, _, rest = label.partition(":")
+    shape, plus, flags = rest.partition("+")
+    if kind != "fn" or node is None or shape not in ("call_expression/expression", "apply/apply"):
+        return label
+    callee = node.child_by_field_name("function")
+    while callee is not None and callee.type in ("expression", "apply"):
+        if callee.type == "apply":
+            callee = callee.child_by_field_name("function")
+        else:
+            callee = callee.named_children[0] if len(callee.named_children) == 1 else None
+    return label if callee is None else f"fn:{node.type}/{callee.type}{plus}{flags}"
+
+
+def cause_family(label: str, node: Any = None) -> str:
+    """Group a `_cause` label into a named syntactic shape family (#3641 step 1), so a report can say
+    "N% of JS FPs are callback attribution" instead of listing one label per node type. `node` is the
+    occurrence's call node, needed only where the grammar wraps the callee."""
+    kind, _, rest = _read_through_wrapper(label, node).partition(":")
     if kind == "fp":
         if rest.startswith("inner-named-"):
             node = rest[len("inner-named-") :]
@@ -1542,8 +1589,10 @@ def cause_family(label: str) -> str:
         fam = "receiver-qualified-call"
     elif any(h in field for h in _BARE_HINTS):
         fam = "bare-name-call"
+    elif shape.startswith("func1op_call_expression/"):  # perl: the "field" is the built-in's own token
+        fam = "bare-name-call"
     else:
-        fam = "other-call-shape"
+        fam = next((f for f, pairs in _PAIR_FAMILIES.items() if shape in pairs), "other-call-shape")
     return f"fn:{fam}" + (("+" + rest.partition("+")[2]) if plus else "")
 
 
@@ -1565,6 +1614,7 @@ def measure(crucible: Path, samples: int = 0, buckets: int = 0) -> dict[str, dic
         fps: collections.Counter[str] = collections.Counter()
         fns: collections.Counter[str] = collections.Counter()
         causes: collections.Counter[str] = collections.Counter()
+        families: collections.Counter[str] = collections.Counter()
         examples: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
         corpus = None
         if buckets and lang == "ada":
@@ -1596,6 +1646,7 @@ def measure(crucible: Path, samples: int = 0, buckets: int = 0) -> dict[str, dic
                     for callee in names:
                         label, ex = _cause(kind, callee, node, lang, audit, callee in engine_names, corpus)
                         causes[label] += 1
+                        families[cause_family(label, ex)] += 1
                         if len(examples[label]) < buckets:
                             examples[label].append(
                                 {
@@ -1623,10 +1674,7 @@ def measure(crucible: Path, samples: int = 0, buckets: int = 0) -> dict[str, dic
             results[lang]["top_causes"] = [
                 {"cause": c, "count": k, "examples": examples[c]} for c, k in causes.most_common()
             ]
-            fams: collections.Counter[str] = collections.Counter()
-            for c, k in causes.items():
-                fams[cause_family(c)] += k
-            results[lang]["top_families"] = [{"cause": c, "count": k} for c, k in fams.most_common()]
+            results[lang]["top_families"] = [{"cause": c, "count": k} for c, k in families.most_common()]
     return results
 
 

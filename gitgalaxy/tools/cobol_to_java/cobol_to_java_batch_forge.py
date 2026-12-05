@@ -367,7 +367,7 @@ class BatchForge:
                 dds = [d for d in dds if d.get("dd") != "SYSIN"]
             values = [st.program, ps.get("parm"), st.cond]
             # a defaulted `dsn` is the written `&name` (#10065): it is refused below, naming the default
-            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation")
+            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation", "sysout")
                        if not (k == "dsn" and d.get("proc_default"))]  # fmt: skip
             if found := next((name for v in values if (name := _symbol_in(v))), None):
                 return f"leaves the symbol {found} unsubstituted in {st.jcl}"
@@ -389,7 +389,7 @@ class BatchForge:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
         values = [("its PGM", st.program), ("its PARM", parm)]
         values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds
-                   for k in ("dsn", "disp", "disp_normal", "generation")]  # fmt: skip
+                   for k in ("dsn", "disp", "disp_normal", "generation", "sysout")]  # fmt: skip
         for where, value in values:
             if name := _symbol_in(value):
                 return f"leaves the symbol {name} unsubstituted in {where}"

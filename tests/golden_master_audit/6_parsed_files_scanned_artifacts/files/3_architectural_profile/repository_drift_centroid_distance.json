@@ -2388,11 +2388,11 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.941,
+      "javascript/jquery/ajax.js": 6.933,
       "javascript/jquery/buildFragment.js": 4.438,
       "javascript/jquery/core.js": 8.372,
-      "javascript/jquery/css.js": 7.829,
-      "javascript/jquery/deferred.js": 8.374,
+      "javascript/jquery/css.js": 7.832,
+      "javascript/jquery/deferred.js": 8.373,
       "javascript/jquery/event.js": 7.656,
       "javascript/jquery/tokenize.js": 4.364
     },
@@ -4176,24 +4176,24 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
-      "scheme/racket/cpnanopass.ss": 9.992,
+      "scheme/racket/cpnanopass.ss": 13.289,
       "scheme/racket/eval.c": 8.821,
       "scheme/racket/fun.c": 8.031,
-      "scheme/racket/io.ss": 8.992,
-      "scheme/racket/schemify.rkt": 6.858,
-      "scheme/racket/thread.rkt": 7.769
+      "scheme/racket/io.ss": 7.624,
+      "scheme/racket/schemify.rkt": 6.125,
+      "scheme/racket/thread.rkt": 7.337
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": 0.0,
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 7.206,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 8.344,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 9.922,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8.5,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.626,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.333,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 4.591,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.798,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.884,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.322,
-      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.972,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.365,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 3.743
     },
     "shell": {

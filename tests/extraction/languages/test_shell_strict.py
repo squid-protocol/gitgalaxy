@@ -184,6 +184,23 @@ def test_shell_dependency_capture_keeps_literal_tail_after_a_closed_variable_quo
         assert m and m.group(1) == want, line
 
 
+def test_shell_dependency_capture_reads_a_command_substitution_path_whole():
+    """#3641: `$(dirname "$0")/x.sh` holds spaces and quotes; the capture keeps the whole
+    word. A substitution with no literal path after it stays as before."""
+    pattern = SHELL_RULES["_dependency_capture"]
+    for line, want in [
+        ('. "$(dirname "$0")/x.sh"', '$(dirname "$0")/x.sh'),
+        ('. "$(cd "$(dirname "$0")" && pwd)/x.sh"', '$(cd "$(dirname "$0")" && pwd)/x.sh'),
+        (". `dirname $0`/x.sh", "`dirname $0`/x.sh"),
+        ('. "$(dirname "$0")"/x.sh', '$(dirname "$0")"/x.sh'),
+        (". $(which foo)", "$(which"),
+    ]:
+        m = pattern.search(line)
+        assert m and m.group(1) == want, line
+    for payload in (". $(" * 20000, ". $(" + "(" * 50000, ". $(" + "a()" * 30000, ". `" * 20000):
+        assert_redos_immune(pattern, payload)
+
+
 def test_shell_dead_code_single_comment_style_confirmed_no_second_style():
     """
     Comment-style audit (Rule 12): shell's lexical_family is `line_exclusive`

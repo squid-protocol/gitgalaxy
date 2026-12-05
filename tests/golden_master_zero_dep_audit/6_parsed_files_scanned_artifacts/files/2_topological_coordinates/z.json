@@ -1187,14 +1187,14 @@
       "cobol/zECS/ZECSZKC.cpy": 7151.83
     },
     "cobol/zopeneditor-sample": {
-      "cobol/zopeneditor-sample/CUSTCOPY.cpy": 7659.94,
-      "cobol/zopeneditor-sample/DATETIME.cpy": 7771.6,
-      "cobol/zopeneditor-sample/REPTTOTL.cpy": 7779.03,
-      "cobol/zopeneditor-sample/SAM1.cbl": 7900.19,
-      "cobol/zopeneditor-sample/SAM2.cbl": 8057.1,
-      "cobol/zopeneditor-sample/SAM2PAR5.cpy": 7373.6,
-      "cobol/zopeneditor-sample/SAM2PARM.cpy": 8244.28,
-      "cobol/zopeneditor-sample/TRANREC.cpy": 8207.7
+      "cobol/zopeneditor-sample/CUSTCOPY.cpy": 7661.95,
+      "cobol/zopeneditor-sample/DATETIME.cpy": 7773.61,
+      "cobol/zopeneditor-sample/REPTTOTL.cpy": 7781.04,
+      "cobol/zopeneditor-sample/SAM1.cbl": 7902.21,
+      "cobol/zopeneditor-sample/SAM2.cbl": 8059.11,
+      "cobol/zopeneditor-sample/SAM2PAR5.cpy": 7375.61,
+      "cobol/zopeneditor-sample/SAM2PARM.cpy": 8246.3,
+      "cobol/zopeneditor-sample/TRANREC.cpy": 8209.72
     },
     "cpp": {
       "cpp/SOURCES.md": 13349.15
@@ -1713,7 +1713,7 @@
       "fortran/wrf_physics/phys_module_sf_sfcdiags.F": 966.05
     },
     "fsharp": {
-      "fsharp/SOURCES.md": 9896.08
+      "fsharp/SOURCES.md": 9896.96
     },
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": 10256.33,
@@ -1820,9 +1820,9 @@
       "groovy/godot_android_gradle/java_settings.gradle": -10556.11
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 8821.1,
-      "groovy/gradle/DefaultProject.java": 8644.94,
-      "groovy/gradle/DefaultTask.java": 8264.75
+      "groovy/gradle/DefaultPluginManager.java": 8823.09,
+      "groovy/gradle/DefaultProject.java": 8646.92,
+      "groovy/gradle/DefaultTask.java": 8266.74
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": -5243.57,
@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": 5222.46,
       "javascript/jquery/core.js": 5303.33,
       "javascript/jquery/css.js": 4820.84,
-      "javascript/jquery/deferred.js": 5799.16,
+      "javascript/jquery/deferred.js": 5799.25,
       "javascript/jquery/event.js": 5818.36,
       "javascript/jquery/tokenize.js": 5968.84
     },
@@ -3975,8 +3975,8 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9117.8
     },
     "rexx/genapp_rexx": {
-      "rexx/genapp_rexx/base_exec_cust1.rexx": 9634.51,
-      "rexx/genapp_rexx/base_exec_mac1.rexx": 9699.6
+      "rexx/genapp_rexx/base_exec_cust1.rexx": 9635.43,
+      "rexx/genapp_rexx/base_exec_mac1.rexx": 9700.52
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": 11386.52,
@@ -4176,25 +4176,25 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 3740.15,
-      "scheme/racket/cpnanopass.ss": 3652.6,
-      "scheme/racket/eval.c": 2862.94,
+      "scheme/racket/cpnanopass.ss": 2847.67,
+      "scheme/racket/eval.c": 3664.1,
       "scheme/racket/fun.c": 3116.34,
-      "scheme/racket/io.ss": 3781.16,
-      "scheme/racket/schemify.rkt": 3277.76,
-      "scheme/racket/thread.rkt": 3084.8
+      "scheme/racket/io.ss": 3783.81,
+      "scheme/racket/schemify.rkt": 3277.23,
+      "scheme/racket/thread.rkt": 3087.15
     },
     "scheme/racket_scheme": {
-      "scheme/racket_scheme/LICENSE.txt": 7994.34,
-      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 8142.93,
-      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 8389.7,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8002.61,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 8232.08,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 7503.38,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 7689.4,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 7179.35,
-      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 7501.9,
-      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8249.55,
-      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 7749.37
+      "scheme/racket_scheme/LICENSE.txt": 8028.69,
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 7336.32,
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 8390.57,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8002.98,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 8232.86,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 7503.25,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 7689.5,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 7256.88,
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 8194.68,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8249.33,
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 7749.66
     },
     "shell": {
       "shell/SOURCES.md": -2496.36
@@ -4536,7 +4536,7 @@
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": -10023.67
     },
     "sql": {
-      "sql/SOURCES.md": 9507.95
+      "sql/SOURCES.md": 9508.84
     },
     "sql/baseline": {
       "sql/baseline/schema.php": -5436.32
@@ -4560,14 +4560,14 @@
       "sql/sqlite/dotcmd01.sql": -10059.27
     },
     "sql/sqlmap_postgresql": {
-      "sql/sqlmap_postgresql/dns_request.sql": 8927.32
+      "sql/sqlmap_postgresql/dns_request.sql": 8929.24
     },
     "sqlite": {
       "sqlite/SOURCES.md": -8592.19
     },
     "sqlite/dancer2_sqlite": {
-      "sqlite/dancer2_sqlite/entries.sql": 9549.54,
-      "sqlite/dancer2_sqlite/users.sql": 9290.97
+      "sqlite/dancer2_sqlite/entries.sql": 9550.48,
+      "sqlite/dancer2_sqlite/users.sql": 9291.92
     },
     "sqlite/flask_tutorial_sqlite": {
       "sqlite/flask_tutorial_sqlite/LICENSE.txt": 3354.18,
@@ -5057,11 +5057,11 @@
       "zig/SOURCES.md": 11791.16
     },
     "zig/bun": {
-      "zig/bun/LICENSE.md": 8677.55,
-      "zig/bun/MimallocArena.zig": 9344.98,
-      "zig/bun/Parser.zig": 9243.07,
-      "zig/bun/comptime_string_map.zig": 8534.9,
-      "zig/bun/napi.zig": 8758.6
+      "zig/bun/LICENSE.md": 8678.52,
+      "zig/bun/MimallocArena.zig": 9345.95,
+      "zig/bun/Parser.zig": 9244.04,
+      "zig/bun/comptime_string_map.zig": 8535.87,
+      "zig/bun/napi.zig": 8759.57
     },
     "zig/mach": {
       "zig/mach/Core.zig": 930.13,

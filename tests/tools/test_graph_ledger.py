@@ -272,13 +272,41 @@ def test_family_baseline_round_trips_and_skips_unbucketed():
 
 def test_family_gate_fails_on_growth_past_tolerance_both_sides():
     base = {"js": {"fp": 100, "fn": 100, "families": {"fp:callback": 50, "fn:bare": 10}}}
-    cur = {"js": {"families": {"fp:callback": 54, "fn:bare": 15, "fn:new-shape": 4}}}
+    cur = {"js": {"fp": 108, "fn": 20, "families": {"fp:callback": 54, "fn:bare": 15, "fn:new-shape": 4}}}
     out = gl.family_regressions(cur, base, _C, 0.5)
     assert out == [
-        "js: shape family fn:bare 10 -> 15 (15% of the side)",
-        "js: shape family fn:new-shape 0 -> 4 (4% of the side)",
-        "js: shape family fp:callback 50 -> 54 (54% of the side)",
+        "js: shape family fn:bare 10 -> 15 (75% of the side)",
+        "js: shape family fn:new-shape 0 -> 4 (20% of the side)",
+        "js: shape family fp:callback 50 -> 54 (50% of the side)",
     ]
+
+
+@pytest.mark.parametrize("prefix", ["fp", "fn"])
+@pytest.mark.parametrize(
+    ("was_total", "now_total", "was", "now", "share"),
+    [
+        (10, 40, 5, 30, " (75% of the side)"),  # the side grew: 30 of the baseline's 10 would read 300%
+        (100, 20, 5, 15, " (75% of the side)"),  # the side shrank while one family grew
+        (0, 8, 0, 8, " (100% of the side)"),  # the side was empty in the baseline
+        (10, 0, 0, 8, ""),  # no current total: no share, no division by zero
+        (10, None, 0, 8, ""),  # the row carries no total at all
+        (0, 0, 0, 8, ""),
+    ],
+)
+def test_family_gate_share_is_of_the_current_side(prefix, was_total, now_total, was, now, share):
+    cause = f"{prefix}:a"
+    cur = {"families": {cause: now}}
+    if now_total is not None:
+        cur[prefix] = now_total
+    base = {"js": {prefix: was_total, "families": {cause: was}}}
+    assert gl.family_regressions({"js": cur}, base, _C, 0.5) == [f"js: shape family {cause} {was} -> {now}{share}"]
+
+
+def test_family_gate_allowance_follows_the_baseline_side():
+    base = {"c": {"fp": 4000, "fn": 0, "families": {"fp:a": 100}}}
+    assert gl.family_regressions({"c": {"fp": 115, "families": {"fp:a": 115}}}, base, _C, 0.5) == []  # inside +20
+    small = {"c": {"fp": 100, "fn": 0, "families": {"fp:a": 100}}}
+    assert gl.family_regressions({"c": {"fp": 4000, "families": {"fp:a": 115}}}, small, _C, 0.5) != []
 
 
 def test_family_gate_allows_noise_shrinkage_and_legacy_baselines():

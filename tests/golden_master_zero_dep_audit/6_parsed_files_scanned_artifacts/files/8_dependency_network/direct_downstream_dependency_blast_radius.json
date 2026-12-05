@@ -2392,7 +2392,7 @@
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 6,
       "javascript/jquery/css.js": 18,
-      "javascript/jquery/deferred.js": 0,
+      "javascript/jquery/deferred.js": 1,
       "javascript/jquery/event.js": 5,
       "javascript/jquery/tokenize.js": 0
     },
@@ -4176,10 +4176,10 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
-      "scheme/racket/cpnanopass.ss": 0,
+      "scheme/racket/cpnanopass.ss": 1,
       "scheme/racket/eval.c": 1,
       "scheme/racket/fun.c": 1,
-      "scheme/racket/io.ss": 3,
+      "scheme/racket/io.ss": 5,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
     },

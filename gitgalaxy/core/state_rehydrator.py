@@ -67,6 +67,29 @@ def _has_column(cursor, table: str, column: str) -> bool:
     return any(row[1] == column for row in cursor.execute(f"PRAGMA table_info({table})"))
 
 
+def _unit_references(row) -> dict[str, Any]:
+    """A synthetic unit's initializer-table uses (#9042); empty when it has none or the baseline predates them."""
+    columns = row.keys()  # a sqlite3.Row: `in row` would test its values
+    if "references_to" not in columns or not row["references_to"]:
+        return {}
+    names = _json_list(row["references_to"])
+    return {
+        "references_to": names,
+        "references_qualifiers": decode_qualifiers(names, _json_list(row["references_qualifiers"])),
+    }
+
+
+def _attach_fptr_bindings(units: list, rows: list) -> None:
+    """Hand each restored `fptr_binding_data` row (#9042) back to the unit that wrote it."""
+    by_unit: dict[tuple[str, int], list] = {}
+    for unit_name, unit_start_line, binding in rows:
+        by_unit.setdefault((unit_name, unit_start_line), []).append(binding)
+    for unit in units:
+        key = (str(unit.get("name") or ""), int(unit.get("start_line", 0) or 0))
+        if key in by_unit:
+            unit["fptr_bindings"] = by_unit.pop(key)
+
+
 def _raw_pre_adjustment(row, row_keys) -> dict[str, Any]:
     """The persisted raw (pre-adjustment) api / unreferenced counts as the `raw_pre_adjustment` payload
     galaxyscope snapshots on a fresh file; empty when the baseline predates the columns."""
@@ -540,8 +563,8 @@ class StateRehydrator:
                     repo_name,
                     baseline_hash,
                     "synthetic_unit_data",
-                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.start_line, su.calls_out_to, "
-                    "su.calls_out_qualifiers, su.calls_out_receiver_types, su.calls_out_arities, su.transfers_to, su.calls_only "
+                    # su.*: a baseline written before a column was added still restores its other columns
+                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.* "
                     "FROM synthetic_unit_data su JOIN file_data fd ON su.file_id = fd.id "
                     "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY su.id",
                     lambda r: {
@@ -556,11 +579,28 @@ class StateRehydrator:
                         "calls_out_receiver_types": _json_dict(r["calls_out_receiver_types"]),
                         "calls_out_arities": _json_dict(r["calls_out_arities"]),
                         "transfers_to": _json_list(r["transfers_to"]),
+                        **_unit_references(r),
                     },
+                )
+
+                # #9042: the field bindings, back on their units (a baseline without the table has none)
+                bindings_by_file = _restore_child_table(
+                    cursor,
+                    repo_name,
+                    baseline_hash,
+                    "fptr_binding_data",
+                    "SELECT fd.file_path AS _fp, b.* FROM fptr_binding_data b JOIN file_data fd ON b.file_id = fd.id "
+                    "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY b.id",
+                    lambda r: (
+                        r["unit_name"],
+                        int(r["unit_start_line"] or 0),
+                        {k: r[k] for k in ("struct_type", "field", "implementation", "line")},
+                    ),
                 )
 
                 for rel_path, node in ram_state.items():
                     node["functions"] = funcs_by_file.get(rel_path, []) + synthetic_by_file.get(rel_path, [])
+                    _attach_fptr_bindings(node["functions"], bindings_by_file.get(rel_path, []))
                     node["classes"] = classes_by_file.get(rel_path, [])
                     for channel in CHANNELS:
                         node[channel.payload_key] = channel_rows[channel.name].get(rel_path, [])

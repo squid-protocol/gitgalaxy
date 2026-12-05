@@ -60,6 +60,7 @@ from collections.abc import Callable
 from typing import Any
 
 from gitgalaxy.core import overload_types
+from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
@@ -1816,6 +1817,13 @@ def _nearest_imported(cset: _Set, caller: _File, cache: _Cache) -> _Definition |
     return cache[ck]
 
 
+def _imported_definers(bucket: _Bucket | None, caller: _File) -> int:
+    """How many of the files the caller sees define a function by the bucket's name."""
+    if bucket is None:
+        return 0
+    return len({d.path for d in bucket.all.defs if d.kind == "function" and d.path in caller.imported})
+
+
 def _nearest_local(cset: _Set, caller: _File, cache: _Cache) -> _Definition | None:
     """Nearest file in the caller's own directory (a package)."""
     ck = ("loc", caller.pkg, id(cset))
@@ -1901,6 +1909,9 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
 
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
+# #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
+# (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
+_JS_IMPORT_NAME_PREFIX = "import name "
 
 
 def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -2207,6 +2218,9 @@ def _resolve_one(
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
 
+    if qualifier == VARIABLE_QUALIFIER:
+        return "none", None  # #9042: a C call through a pointer variable, never the function of that name
+
     if (
         qualifier == ""
         and bucket.defs
@@ -2215,6 +2229,17 @@ def _resolve_one(
         and not (caller.lang == "go" and any(d.pkg == caller.pkg for d in bucket.free.defs))
     ):
         return "none", None  # the built-in (#3401), external like any library call
+    if (
+        (qualifier is None or qualifier == "")
+        and caller.aliases
+        and bucket.defs
+        and _JS_IMPORT_NAME_PREFIX + _leaf(bucket.defs[0].name)[0] in caller.aliases
+        and not any(d.path == caller.path for d in bucket.defs)
+    ):
+        return (
+            "none",
+            None,
+        )  # #10124: `Button()` imported from an outside package is that package's, not a repo `Button`
     if caller.lang == "php" and qualifier == "static":
         qualifier = "self"  # #8161 (PR 5): `static::m()` is the class's own (late-bound) method, as `self::m()`
     if qualifier is None or qualifier == "":
@@ -3383,6 +3408,8 @@ def resolve_calls(
                         step, dst = "none", None
                 if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
                     continue  # a variable, a class, or a name the scope cannot see: no row
+                if kind == "reference" and lang == "c" and step == "import" and _imported_definers(bucket, caller) > 1:
+                    continue  # #9042: a C table entry two visible files define: which one links is not in the text
                 if kind in ("property", "reference") and dst is not None and dst.kind == "function":
                     getter = _property_getter(index, dst, group, lang) if step in ("class", "typed") else None
                     if kind == "reference" and getter is not None:

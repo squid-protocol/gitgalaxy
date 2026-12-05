@@ -9545,6 +9545,11 @@
         "./ajax/var/nonce.js",
         "./ajax/var/rquery.js",
         "./core.js",
+        "./core/init.js",
+        "./core/parseXML.js",
+        "./deferred.js",
+        "./event/trigger.js",
+        "./serialize.js",
         "./var/createElement.js",
         "./var/rnothtmlwhite.js"
       ],
@@ -9579,7 +9584,9 @@
       "javascript/jquery/css.js": [
         "./core.js",
         "./core/access.js",
+        "./core/init.js",
         "./core/nodeName.js",
+        "./core/ready.js",
         "./css/adjustCSS.js",
         "./css/cssCamelCase.js",
         "./css/curCSS.js",
@@ -9595,14 +9602,17 @@
         "./var/rcssNum.js"
       ],
       "javascript/jquery/deferred.js": [
+        "./callbacks.js",
         "./core.js",
         "./var/slice.js"
       ],
       "javascript/jquery/event.js": [
         "./core.js",
+        "./core/init.js",
         "./core/nodeName.js",
         "./data/var/acceptData.js",
         "./data/var/dataPriv.js",
+        "./selector.js",
         "./var/documentElement.js",
         "./var/isIE.js",
         "./var/rcheckableType.js",
@@ -19777,36 +19787,18 @@
       ],
       "typescript/typescript_compiler/checker.ts": [
         "$moduleSpecifier",
-        ")",
-        ");\n                    \n                \n                if (!specifier) \n                    specifier = getSpecifierForModuleSymbol(chain[0]",
         "./_namespaces/ts.js",
         "./_namespaces/ts.moduleSpecifiers.js",
-        "./_namespaces/ts.performance.js",
-        ":",
-        "])",
-        "context);\n                \n                if (!(context.flags & NodeBuilderFlags.AllowNodeModulesRelativePaths) && getEmitModuleResolutionKind(compilerOptions) !== ModuleResolutionKind.Classic && specifier.includes("
+        "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/emitter.ts": [
-        ");\n        writePunctuation(",
         "./_namespaces/ts.js",
-        "./_namespaces/ts.performance.js",
-        ":"
+        "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/package.json": [],
       "typescript/typescript_compiler/parser.ts": [
-        ") \n        return ModuleKind.ESNext;\n    \n    if (mode ===",
         "./_namespaces/ts.js",
-        "./_namespaces/ts.performance.js",
-        ":\n                        tag = parseImportTag(start",
-        "end: number",
-        "indentText);\n                        break;\n                \n                return tag;\n            \n\n            function parseTrailingTagComments(pos: number",
-        "indentText);\n                        break;\n                    default:\n                        tag = parseUnknownTag(start",
-        "indentText.slice(margin));\n            \n\n            function parseTagComments(indent: number",
-        "indentText: string) \n                \n                if (!indentText) \n                    margin += end - pos;\n                \n                return parseTagComments(margin",
-        "initialMargin?: string): string | NodeArray<JSDocComment> | undefined \n                const commentsPos = getNodePos();\n                let comments: string[] = [];\n                const parts: JSDocComment[] = [];\n                let linkEnd;\n                let state = JSDocState.BeginningOfLine;\n                let margin: number | undefined;\n                function pushComment(text: string) \n                    if (!margin) \n                        margin = indent;\n                    \n                    comments.push(text);\n                    indent += text.length;\n                \n                if (initialMargin !== undefined) \n                    \n                    if (initialMargin !==",
-        "margin",
-        "margin: number",
-        "tagName"
+        "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/types.ts": [
         "./_namespaces/ts.js"
@@ -20044,7 +20036,6 @@
         "crypto",
         "event-stream",
         "fs",
-        "function () \n\tconst options = minimist(process.argv.slice(2)",
         "glob",
         "gulp",
         "gulp-filter",
@@ -20054,7 +20045,6 @@
         "minimist",
         "path",
         "rcedit",
-        "string:",
         "util",
         "vinyl-fs"
       ],

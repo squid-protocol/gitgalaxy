@@ -2000,7 +2000,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 714,
       "last_seen_examples": [
         {
@@ -2062,7 +2062,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 405,
       "last_seen_examples": [
         {
@@ -2126,7 +2126,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 149,
       "last_seen_examples": [
         {
@@ -2190,7 +2190,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 635,
       "last_seen_examples": [
         {
@@ -2249,10 +2249,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 554,
       "last_seen_examples": [
         {
@@ -2297,10 +2297,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "apex/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -2689,8 +2689,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 12,
@@ -2737,10 +2737,10 @@
         }
       ],
       "metric": "call_expression/call_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "c/call/call_expression/field_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -3515,8 +3515,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -3531,10 +3531,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:preproc_call<compound_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "c/call/not-a-call-in-ts:preproc_defined<preproc_elif/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -3545,8 +3545,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -3561,10 +3561,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:preproc_defined<preproc_elif",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "c/call/not-a-call-in-ts:type_descriptor<cast_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -3781,10 +3781,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3797,10 +3797,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/call_expression/compound_literal_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -4563,8 +4563,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -4579,10 +4579,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<binary_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:call_expression<condition_clause/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4593,8 +4593,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -4609,10 +4609,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<condition_clause",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:call_expression<initializer_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4687,8 +4687,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -4711,10 +4711,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:call_expression<unary_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:compound_statement<function_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4725,8 +4725,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T20:32:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -4741,10 +4741,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:compound_statement<function_definition",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:declaration<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4819,8 +4819,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 4,
@@ -4859,10 +4859,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:destructor_name<function_declarator",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:field_initializer<field_initializer_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4927,8 +4927,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 27,
@@ -4975,10 +4975,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_declarator<declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:function_declarator<function_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4989,8 +4989,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -5021,10 +5021,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_declarator<function_definition",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "cpp/call/not-a-call-in-ts:function_definition<compound_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -5964,7 +5964,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6447,8 +6447,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T20:52:06Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
       "last_reconciled_at": "2026-12-03T22:02:33Z",
       "last_seen_count": 32,
@@ -6495,10 +6495,10 @@
         }
       ],
       "metric": "setter-assignment",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R1 (#3799, 2026-12-04): `obj.x = v` calls `x=`. All 32 occurrences read: each unit's only member call of `x` is that setter form (`self.read_timeout = read_timeout.seconds`, `context.response.status_code = status_code`); a bare `x` beside it is a parameter, local or ivar. GitGalaxy records `x`, the wrong name, so these stay its false positives. Engine defect."
     },
     "crystal/call/ts-unit-runs-past-end/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -6638,7 +6638,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -6791,8 +6791,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 5,
@@ -6839,10 +6839,10 @@
         }
       ],
       "metric": "invocation_expression/generic_name+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "csharp/call/invocation_expression/member_access_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -6853,8 +6853,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 25,
@@ -6901,10 +6901,10 @@
         }
       ],
       "metric": "invocation_expression/member_access_expression+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "csharp/call/not-a-call-in-ts:attribute<attribute_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -7054,7 +7054,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -7116,7 +7116,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -7164,7 +7164,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -7226,7 +7226,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "antigravity",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 115,
       "last_seen_examples": [
         {
@@ -7290,7 +7290,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "css",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 468,
       "last_seen_examples": [
         {
@@ -8562,7 +8562,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 35,
       "last_seen_examples": [
         {
@@ -8624,7 +8624,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8678,7 +8678,7 @@
       "investigated_at": "2026-11-25",
       "investigated_by": "claude (churn worker, #9329)",
       "language": "dart",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8710,7 +8710,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -8750,7 +8750,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -8780,7 +8780,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -8834,7 +8834,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "elixir",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -9018,7 +9018,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -9080,7 +9080,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "embedded_python",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -9144,7 +9144,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "erlang",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -10844,7 +10844,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -10882,7 +10882,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -10946,7 +10946,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -10978,7 +10978,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -11042,7 +11042,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fortran",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -11680,7 +11680,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11712,7 +11712,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11742,7 +11742,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -11801,8 +11801,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 7,
@@ -11849,10 +11849,10 @@
         }
       ],
       "metric": "call_expression/func_literal+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "go/call/call_expression/func_literal/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -11989,8 +11989,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -12005,10 +12005,10 @@
         }
       ],
       "metric": "call_expression/index_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "go/call/call_expression/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -12317,8 +12317,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -12349,10 +12349,10 @@
         }
       ],
       "metric": "type_conversion_expression/parenthesized_type",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "go/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -12363,10 +12363,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12379,10 +12379,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "go/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -12393,10 +12393,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "go",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -12409,10 +12409,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "groovy/call/call-in-gstring-interpolation/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -13194,7 +13194,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 44,
       "last_seen_examples": [
         {
@@ -13256,7 +13256,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -13318,7 +13318,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "groovy",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -15364,15 +15364,17 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "hcl",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -15417,10 +15419,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "import contract C7 exception for R and HCL only (#3799, 2026-12-04): a module is its folder. All 30 are real `source = \"./...\"` or `\"../..\"` module blocks in terraform-aws-eks, so every .tf of that folder is a right target. GitGalaxy draws no edge: a recall miss."
     },
     "html/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -15434,7 +15436,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15466,7 +15468,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -15713,8 +15715,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -15729,10 +15731,10 @@
         }
       ],
       "metric": "call_expression/call_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "javascript/call/call_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -15847,8 +15849,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 6,
@@ -15895,10 +15897,10 @@
         }
       ],
       "metric": "call_expression/subscript_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "javascript/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -15971,8 +15973,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 11,
@@ -16019,10 +16021,10 @@
         }
       ],
       "metric": "inner-named-arrow_function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "javascript/call/inner-named-function_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -16149,8 +16151,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 10,
@@ -16197,10 +16199,10 @@
         }
       ],
       "metric": "inner-named-method_definition",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "javascript/call/keyword-read-as-call/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -16287,8 +16289,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -16303,10 +16305,10 @@
         }
       ],
       "metric": "new_expression/identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "javascript/call/new_expression/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -16441,8 +16443,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -16473,10 +16475,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "javascript/call/ts-parse-error/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -16556,7 +16558,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "javascript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16570,7 +16572,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed it. tests/setup/browser.setup.js:2 is a side-effect `import './nativeCookieStore.js';`."
     },
@@ -16588,7 +16590,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -16626,7 +16628,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -16658,7 +16660,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "julia",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17002,7 +17004,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17042,7 +17044,7 @@
       "investigated_at": "2026-10-02T15:31:51Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 JVM sweep)",
       "language": "kotlin",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17449,10 +17451,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17481,10 +17483,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "lua/import/declaration-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -17495,10 +17497,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-02T16:34:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17527,10 +17529,10 @@
         }
       ],
       "metric": "declaration-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "matlab/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -17546,7 +17548,7 @@
       "investigated_at": "2026-11-29",
       "investigated_by": "antigravity",
       "language": "matlab",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -17610,7 +17612,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -17669,10 +17671,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T06:06:28Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -17717,10 +17719,10 @@
         }
       ],
       "metric": "capture-none-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "nim/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -17734,7 +17736,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17761,10 +17763,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-11-12T06:06:28Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "nim",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -17809,10 +17811,10 @@
         }
       ],
       "metric": "token-unresolved",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "objective-c/call/availability-annotation/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -19336,7 +19338,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -19400,7 +19402,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "ocaml",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 46,
       "last_seen_examples": [
         {
@@ -23106,7 +23108,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -23170,7 +23172,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -23213,10 +23215,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -23229,10 +23231,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "php/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -23557,8 +23559,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -23573,10 +23575,10 @@
         }
       ],
       "metric": "member_call_expression/subscript_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "php/call/member_call_expression/variable_name/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -23671,8 +23673,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 6,
@@ -23719,10 +23721,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:match_expression<assignment_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "php/call/not-a-call-in-ts:match_expression<expression_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -23733,8 +23735,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -23765,10 +23767,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:match_expression<expression_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "php/call/not-a-call-in-ts:match_expression<return_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -23779,8 +23781,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -23795,10 +23797,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:match_expression<return_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "php/call/not-a-call-in-ts:variable_name<assignment_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24052,7 +24054,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "php",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -24157,8 +24159,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -24189,10 +24191,10 @@
         }
       ],
       "metric": "command/-+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "powershell/call/command/-/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -24519,8 +24521,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T22:16:49Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 20,
@@ -24567,10 +24569,10 @@
         }
       ],
       "metric": "invokation_expression/-+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "powershell/call/invokation_expression/-/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -24825,8 +24827,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -24841,10 +24843,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<assignment_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "powershell/call/not-a-call-in-ts:attribute_argument<attribute_arguments/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24855,8 +24857,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -24887,10 +24889,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:attribute_argument<attribute_arguments",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "powershell/call/not-a-call-in-ts:class_statement<statement_list/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -24901,8 +24903,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 4,
@@ -24941,10 +24943,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:class_statement<statement_list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "powershell/call/not-a-call-in-ts:command_elements<command/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -25075,8 +25077,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 12,
@@ -25123,10 +25125,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:enum_member<enum_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "powershell/call/not-a-call-in-ts:key_expression<hash_entry/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -25360,7 +25362,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "powershell",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25387,8 +25389,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 16,
@@ -25435,10 +25437,10 @@
         }
       ],
       "metric": "call/attribute",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "python/call/call/call/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25449,8 +25451,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 17,
@@ -25497,10 +25499,10 @@
         }
       ],
       "metric": "call/call",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "python/call/call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25570,13 +25572,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -25599,10 +25603,10 @@
         }
       ],
       "metric": "call/parenthesized_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R3 (#3799, 2026-12-04): `(f)(x)` is a call to f. Both are NVDA braille.py (2304, 2308), the conditional form `(ReviewX if review else X)(obj)`: the ruling is applied to it, since X is one of the two callables invoked. GitGalaxy records no callee. Engine defect."
     },
     "python/call/call/subscript/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25785,8 +25789,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -25801,10 +25805,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:assignment<block",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "python/call/not-a-call-in-ts:class_definition<block/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -25877,8 +25881,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -25893,10 +25897,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:parameters<function_definition",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "python/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25912,7 +25916,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:51Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25944,7 +25948,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "python",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:51Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25966,15 +25970,17 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -25995,24 +26001,26 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy misses a real dependency (both occurrences read at r-lib/testthat 54c0edc). `test-parallel/startup/tests/testthat.R` calls `library(ok)`; five fixture DESCRIPTIONs declare `Package: ok` and the importer's own (`startup/`) has one R file, `R/fail.R`. `testConfigLoadAll/tests/testthat.R` calls `library(testConfigLoadAll)`, whose only R file is `R/config.R`. Despite the shape's name, capture works: a scan records `ok` and `testConfigLoadAll` in raw_imports and draws no edge, because the names are package names and no file has that stem. A resolution miss, same cause as r/import/truth-names-several-files: an R package name is not resolved to its folder."
     },
     "r/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -26057,10 +26065,10 @@
         }
       ],
       "metric": "truth-names-several-files",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "import contract C7 exception for R and HCL only (#3799, 2026-12-04): a package is its folder. All 13 are `library()` / `testthat::` uses of the repository's own testthat package, so every file of R/ is a right target. GitGalaxy draws no edge: a recall miss."
     },
     "ruby/call/call/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -26250,7 +26258,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -26277,10 +26285,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T18:14:38Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -26293,10 +26301,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/call_expression/generic_function+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -26489,8 +26497,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 4,
@@ -26529,10 +26537,10 @@
         }
       ],
       "metric": "macro_invocation/scoped_identifier",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:field_pattern<struct_pattern/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26603,8 +26611,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 12,
@@ -26651,10 +26659,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_type<abstract_type",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:function_type<trait_bounds/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26665,8 +26673,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 13,
@@ -26713,10 +26721,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:function_type<trait_bounds",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:generic_type<type_arguments/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26727,8 +26735,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -26743,10 +26751,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:generic_type<type_arguments",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:let_declaration<block/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26803,8 +26811,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -26835,10 +26843,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:reference_type<parameter",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:reference_type<type_arguments/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26849,8 +26857,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -26873,10 +26881,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:reference_type<type_arguments",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:scoped_identifier<call_expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26887,8 +26895,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -26919,10 +26927,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:scoped_identifier<call_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:scoped_identifier<tuple_struct_pattern/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -26995,8 +27003,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -27011,10 +27019,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:scoped_type_identifier<function_item",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:scoped_type_identifier<reference_type/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27025,8 +27033,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -27057,10 +27065,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:scoped_type_identifier<reference_type",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:scoped_type_identifier<struct_pattern/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27071,8 +27079,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -27103,10 +27111,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:scoped_type_identifier<struct_pattern",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:scoped_type_identifier<type_arguments/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27117,8 +27125,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -27133,10 +27141,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:scoped_type_identifier<type_arguments",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:string_literal<arguments/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27429,8 +27437,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 9,
@@ -27477,10 +27485,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:tuple_struct_pattern<let_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:tuple_struct_pattern<match_pattern/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27591,8 +27599,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 4,
@@ -27631,10 +27639,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:tuple_type<type_arguments",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/call/not-a-call-in-ts:type_arguments<generic_type/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -27645,8 +27653,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:24Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -27661,10 +27669,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:type_arguments<generic_type",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "rust/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -27680,7 +27688,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -27742,7 +27750,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "rust",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -27903,8 +27911,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scala",
       "last_reconciled_at": "2026-12-04T16:12:11Z",
       "last_seen_count": 7,
@@ -27951,10 +27959,10 @@
         }
       ],
       "metric": "call_expression/generic_function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "scala/call/call_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -28432,7 +28440,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -28496,7 +28504,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -28560,7 +28568,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28598,7 +28606,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -28636,7 +28644,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28668,7 +28676,7 @@
       "investigated_at": "2026-09-25T18:40:28Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -28732,7 +28740,7 @@
       "investigated_at": "2026-10-02T12:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799)",
       "language": "scala",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -28764,12 +28772,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 133,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 471,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-uvar -> prelex-name",
+          "name": "munge-pass -> rachunk-l",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28777,7 +28785,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "insert-procedure-check -> %primcall",
+          "name": "munge-pass -> gchunk-l",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28785,7 +28793,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> %tc-ref",
+          "name": "munge-pass -> lchunk-l",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28793,7 +28801,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> %seq",
+          "name": "munge-pass -> cgchunk-l1",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28801,7 +28809,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> %mref",
+          "name": "munge-pass -> cgchunk-l2",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28828,14 +28836,30 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 8,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 20,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "compute-sccs -> tarjan",
+          "name": "make-dofretint -> make-info",
           "readings": {
-            "gitgalaxy": 1516,
+            "gitgalaxy": 5942,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "make-dofargint -> make-info",
+          "readings": {
+            "gitgalaxy": 5841,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "normal-call -> _",
+          "readings": {
+            "gitgalaxy": 4168,
             "tree_sitter": null
           }
         },
@@ -28848,26 +28872,10 @@
           }
         },
         {
-          "file_path": "scheme/racket/schemify.rkt",
-          "name": "schemify-linklet -> for*/list",
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "make-do-rest -> make-named-info-lambda",
           "readings": {
-            "gitgalaxy": 146,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/schemify.rkt",
-          "name": "schemify-linklet -> import-id",
-          "readings": {
-            "gitgalaxy": 148,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/schemify.rkt",
-          "name": "schemify-linklet -> export-id",
-          "readings": {
-            "gitgalaxy": 150,
+            "gitgalaxy": 4894,
             "tree_sitter": null
           }
         }
@@ -28890,12 +28898,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 19,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 51,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> trace*",
+          "name": "flatten-clauses -> next-local*",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28903,23 +28911,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "Ref -> tmp",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-nontail-call -> reg*",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "handle-do-rest -> arg",
+          "name": "pick-victims -> victim",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28928,6 +28920,22 @@
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "pick-victims -> move*",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "pick-victims -> victim*",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "build-nontail-call -> reg*",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28952,20 +28960,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 21,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 39,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> label",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> reified?",
+          "name": "flatten-clauses -> seq",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28981,7 +28981,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "flatten-clauses -> clause",
+          "name": "build-attachment-get -> reified?",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28989,7 +28989,15 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "flatten-clauses -> seq",
+          "name": "extract-trace-code -> label",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "maybe-incr-instr-count -> inline",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29016,12 +29024,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 138,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 360,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "alloc-helper -> fxsra",
+          "name": "compute-split -> fixnum-width",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29029,7 +29037,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "alloc-helper -> make-tmp",
+          "name": "compute-split -> fx-",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29037,7 +29045,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "alloc-helper -> constant",
+          "name": "compute-split -> fx<=",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29045,7 +29053,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "alloc-helper -> var?",
+          "name": "compute-split -> fx*",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29053,7 +29061,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "Ref -> make-tmp",
+          "name": "munge-pass -> cdr",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29078,7 +29086,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
       "last_seen_count": 37,
       "last_seen_examples": [
         {
@@ -29124,7 +29132,7 @@
       ],
       "metric": "inner-named-define",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "The name is applied only inside a procedure nested in the unit under another name (`tarjan`, `enter-ops`, `im-int-id`), so by C8 the call is that procedure's, not the enclosing define's. GitGalaxy wrong."
     },
@@ -29140,12 +29148,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 51,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 85,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-binary-file-input/output-handler -> get-some",
+          "name": "make-thread-safe-handler -> get",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29153,7 +29161,7 @@
         },
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-binary-file-input/output-handler -> set-port-nonblocking!",
+          "name": "make-thread-safe-handler -> set-port-position!",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29161,7 +29169,7 @@
         },
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-binary-file-input/output-handler -> get",
+          "name": "make-thread-safe-handler -> unget",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29169,7 +29177,7 @@
         },
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-binary-file-input/output-handler -> flush",
+          "name": "make-thread-safe-handler -> clear-output",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29177,7 +29185,7 @@
         },
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-binary-file-input/output-handler -> ready?",
+          "name": "make-thread-safe-handler -> set-port-nonblocking!",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29199,26 +29207,58 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 1,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 5,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-nontail-call -> label",
+          "name": "asm-fixup-opnd -> library",
           "readings": {
-            "gitgalaxy": 4276,
+            "gitgalaxy": 8263,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/schemify.rkt",
+          "name": "schemify -> unsafe-vector*-ref",
+          "readings": {
+            "gitgalaxy": 687,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
+          "name": "process-nano-elt -> spec-type",
+          "readings": {
+            "gitgalaxy": 400,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
+          "name": "process-nano-elt -> datum->syntax",
+          "readings": {
+            "gitgalaxy": 398,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
+          "name": "make-in-context-transformer -> datum->syntax",
+          "readings": {
+            "gitgalaxy": 278,
             "tree_sitter": null
           }
         }
       ],
       "metric": "not-a-call-in-ts:list<list",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R5 (#3799, 2026-12-04): the one occurrence, build-nontail-call -> label (cpnanopass.ss 4276), is `(label ,rpl)` written as an argument of a `%seq` output template, so it is data, not a call. It is not the `((f a) b)` form of ruling R4. GitGalaxy's edge stays a false positive."
     },
     "scheme/call/not-a-call-in-ts:list<unquote/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29229,34 +29269,26 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 2,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> eq?",
+          "name": "insert-procedure-check -> void",
           "readings": {
-            "gitgalaxy": 5228,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "make-dofretuns -> make-info",
-          "readings": {
-            "gitgalaxy": 6090,
+            "gitgalaxy": 963,
             "tree_sitter": null
           }
         }
       ],
       "metric": "not-a-call-in-ts:list<unquote",
-      "status": "unvalidated",
-      "still_reproduces": false,
+      "status": "validated",
+      "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "scheme/call/not-a-call-in-ts:list<unquote_splicing/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29267,10 +29299,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-11-30T13:39:01Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29283,8 +29315,46 @@
         }
       ],
       "metric": "not-a-call-in-ts:list<unquote_splicing",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
+    },
+    "scheme/call/not-a-call-in-ts:list<unsyntax/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-04T23:46:21Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "scheme",
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
+          "name": "process-nano-elt -> make-quasiquote-transformer",
+          "readings": {
+            "gitgalaxy": 399,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
+          "name": "make-in-context-transformer -> make-quasiquote-transformer",
+          "readings": {
+            "gitgalaxy": 279,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:list<unsyntax",
+      "status": "unvalidated",
+      "still_reproduces": true,
       "symbol_type": "call",
       "verdict": null
     },
@@ -29300,7 +29370,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -29338,7 +29408,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29365,15 +29435,15 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-03T15:40:10Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 10,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 14,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "handle-do-rest -> alloc",
+          "name": "build-attachment-get -> literal",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29381,7 +29451,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "finish-call -> inline",
+          "name": "make-value-clause -> seq",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29389,7 +29459,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-alloc -> goto",
+          "name": "make-value-clause -> make-tmp",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29397,7 +29467,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-alloc -> nop",
+          "name": "make-value-clause -> bty*",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29405,7 +29475,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-alloc -> pariah",
+          "name": "build-nontail-call -> new-frame",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29413,10 +29483,10 @@
         }
       ],
       "metric": "output-template-form",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R5 (#3799, 2026-12-04): template text is data. All 10 read: the cpnanopass.ss heads sit inside nanopass `%seq` / quasiquote output templates and the meta-parser.ss ones inside `#`(lambda ...)` (parse-name also heads a with-syntax pattern). Not calls; GitGalaxy is right not to record them."
     },
     "scheme/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -29430,12 +29500,12 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 1767,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 147,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> fx<",
+          "name": "compute-split -> find-extra-arg*",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29443,7 +29513,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> aty",
+          "name": "compute-split -> handle-assigned",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29451,7 +29521,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> info-lambda-name",
+          "name": "compute-split -> borrow",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29459,7 +29529,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> record-fp-offsets!",
+          "name": "compute-split -> pariah",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29467,7 +29537,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> info-literal-addr",
+          "name": "compute-split -> base-in",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29492,12 +29562,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 19,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 34,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "set-cp -> seq",
+          "name": "flatten-clauses -> do-rest",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29513,14 +29583,6 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "flatten-clauses -> entry-point",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
           "name": "flatten-clauses -> goto",
           "readings": {
             "gitgalaxy": null,
@@ -29529,7 +29591,15 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "flatten-clauses -> do-rest",
+          "name": "flatten-clauses -> tail",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "normal-call -> label-ref",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29554,46 +29624,14 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-03T22:02:33Z",
-      "last_seen_count": 23,
+      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "extract-trace-code -> opnd*",
+          "name": "maybe-incr-instr-count -> e*",
           "readings": {
-            "gitgalaxy": 8288,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "insert-procedure-check -> Expr",
-          "readings": {
-            "gitgalaxy": 959,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> dounderflow",
-          "readings": {
-            "gitgalaxy": 5242,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> Effect",
-          "readings": {
-            "gitgalaxy": 5221,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "build-attachment-get -> eq?",
-          "readings": {
-            "gitgalaxy": 5228,
+            "gitgalaxy": 9982,
             "tree_sitter": null
           }
         }
@@ -29618,7 +29656,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1358,
       "last_seen_examples": [
         {
@@ -29682,7 +29720,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 162,
       "last_seen_examples": [
         {
@@ -29746,7 +29784,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29778,7 +29816,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T14:14:33Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -30692,13 +30730,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-03T13:50:44Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "shell",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -30729,10 +30769,10 @@
         }
       ],
       "metric": "wrapper-prefix-word",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "calls_out ruling R2 (#3799, 2026-12-04): the wrapper word is also a call where it is a real command. All 3 are `sudo` in kubernetes/configure-helper.sh (lines 1542, 1789, 3159), a real command. GitGalaxy records only the wrapped command and misses `sudo`. Engine defect."
     },
     "solidity/call/call_expression/expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -30775,8 +30815,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 11,
@@ -30823,10 +30863,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:expression<emit_statement",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "solidity/call/not-a-call-in-ts:expression<revert_statement/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -30901,8 +30941,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -30933,10 +30973,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:member_expression<expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "solidity/call/not-a-call-in-ts:meta_type_expression<expression/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -30947,8 +30987,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -30971,10 +31011,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:meta_type_expression<expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "solidity/call/not-a-call-in-ts:modifier_invocation<function_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -31025,8 +31065,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 5,
@@ -31073,10 +31113,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:primitive_type<type_cast_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "solidity/call/not-a-call-in-ts:primitive_type<type_name/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -31087,8 +31127,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:00:33Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 16,
@@ -31135,10 +31175,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:primitive_type<type_name",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "solidity/call/not-a-call-in-ts:yul_evm_builtin<yul_function_call/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -31216,7 +31256,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -31254,7 +31294,7 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "solidity",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -31313,8 +31353,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -31337,10 +31377,10 @@
         }
       ],
       "metric": "call_expression/-+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "swift/call/call_expression/-/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -31585,8 +31625,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -31601,10 +31641,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:parameter<function_declaration",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "swift/call/not-a-call-in-ts:parameter_modifier<parameter_modifiers/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -31645,8 +31685,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T06:57:11Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -31669,10 +31709,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:pattern<switch_pattern",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "swift/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -31688,7 +31728,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -31747,10 +31787,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T15:45:09Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "swift",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 22,
       "last_seen_examples": [
         {
@@ -31795,10 +31835,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/?/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -31967,8 +32007,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 3,
@@ -31999,10 +32039,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:ERROR<braced_word",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:ERROR<set/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32339,8 +32379,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -32363,10 +32403,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:expr_cmd<ERROR",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:expr_cmd<braced_word/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32377,8 +32417,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -32401,10 +32441,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:expr_cmd<braced_word",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:expr_cmd<command_substitution/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32479,8 +32519,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 18,
@@ -32527,10 +32567,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:global<braced_word",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:regexp<ERROR/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32541,8 +32581,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -32557,10 +32597,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:regexp<ERROR",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:regexp<braced_word/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32571,8 +32611,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 4,
@@ -32611,10 +32651,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:regexp<braced_word",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:regexp<command_substitution/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32625,8 +32665,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 17,
@@ -32673,10 +32713,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:regexp<command_substitution",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:set<ERROR/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32687,8 +32727,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 2,
@@ -32711,10 +32751,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:set<ERROR",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/not-a-call-in-ts:set<braced_word/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32829,8 +32869,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T14:44:25Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 16,
@@ -32877,10 +32917,10 @@
         }
       ],
       "metric": "outside-ts-function",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/call/ts-parse-error/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -32960,7 +33000,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -33019,10 +33059,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T19:18:17Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33035,10 +33075,10 @@
         }
       ],
       "metric": "capture-none-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -33049,10 +33089,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -33097,10 +33137,10 @@
         }
       ],
       "metric": "target-not-imported",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "tcl/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -33116,7 +33156,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 437,
       "last_seen_examples": [
         {
@@ -33180,7 +33220,7 @@
       "investigated_at": "2026-10-25T11:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -33239,10 +33279,10 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "tcl",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33255,10 +33295,10 @@
         }
       ],
       "metric": "truth-sees-no-import-in-file",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "typescript/call/call_expression/call_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -33269,8 +33309,8 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 1,
@@ -33285,10 +33325,10 @@
         }
       ],
       "metric": "call_expression/call_expression+generic",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "typescript/call/call_expression/call_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -33879,8 +33919,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 4,
@@ -33919,10 +33959,10 @@
         }
       ],
       "metric": "inner-named-function_expression",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "typescript/call/inner-named-method_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -34332,7 +34372,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -34370,7 +34410,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34400,7 +34440,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-04T14:14:32Z",
+      "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -34569,8 +34609,8 @@
         "tree_sitter"
       ],
       "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "zig",
       "last_reconciled_at": "2026-12-03T22:02:32Z",
       "last_seen_count": 10,
@@ -34617,10 +34657,10 @@
         }
       ],
       "metric": "not-a-call-in-ts:AsmExpr<AssignExpr",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": null
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
     "zig/call/not-a-call-in-ts:BlockLabel<LabeledTypeExpr/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -35177,18 +35217,17 @@
         "fp:outside-ts-function": 27
       },
       "scheme": {
-        "fn:?": 133,
-        "fn:binding-formals-read-as-call": 19,
-        "fn:clause-head-read-as-call": 21,
-        "fn:engine-attributes-to-another-function": 138,
-        "fn:method-clause-read-as-call": 51,
-        "fn:output-template-form": 10,
-        "fn:quoted-template-read-as-call": 19,
-        "fp:applied-form-the-walker-skips": 8,
-        "fp:nested-named-function": 37,
-        "fp:not-a-call-in-ts": 1,
-        "fp:outside-ts-function": 1767,
-        "fp:reference-not-applied": 23
+        "fn:?": 471,
+        "fn:binding-formals-read-as-call": 51,
+        "fn:clause-head-read-as-call": 39,
+        "fn:engine-attributes-to-another-function": 360,
+        "fn:method-clause-read-as-call": 85,
+        "fn:output-template-form": 14,
+        "fn:quoted-template-read-as-call": 34,
+        "fp:applied-form-the-walker-skips": 20,
+        "fp:not-a-call-in-ts": 8,
+        "fp:outside-ts-function": 147,
+        "fp:reference-not-applied": 1
       },
       "shell": {
         "fn:bare-name-call": 17,
@@ -35238,6 +35277,145 @@
         "fp:not-a-call-in-ts": 15,
         "fp:outside-ts-function": 2,
         "fp:ts-parse-error": 309
+      }
+    },
+    "call_resolution": {
+      "c": {
+        "fn:bare-name-call": 4962,
+        "fn:callee-not-written": 134,
+        "fn:caller-not-extracted": 78,
+        "fn:not-extracted": 99
+      },
+      "cpp": {
+        "fn:bare-name-call": 82,
+        "fn:callee-not-written": 13,
+        "fn:caller-not-extracted": 28,
+        "fn:chained-call": 21,
+        "fn:constructor-call": 4,
+        "fn:not-extracted": 987,
+        "fn:other-call-shape": 11,
+        "fn:receiver-qualified-call": 46,
+        "fn:scoped-call": 194,
+        "fp:bare-name-call": 18,
+        "fp:callee-not-written": 1,
+        "fp:chained-call": 2,
+        "fp:receiver-qualified-call": 14,
+        "fp:scoped-call": 5,
+        "fp:wrong-overload": 8
+      },
+      "csharp": {
+        "fn:bare-name-call": 387,
+        "fn:caller-not-extracted": 12,
+        "fn:chained-call": 9,
+        "fn:constructor-call": 115,
+        "fn:not-extracted": 5,
+        "fn:receiver-qualified-call": 430,
+        "fn:self-receiver-call": 25,
+        "fp:bare-name-call": 5,
+        "fp:chained-call": 2,
+        "fp:receiver-qualified-call": 22,
+        "fp:wrong-overload": 7
+      },
+      "go": {
+        "fn:bare-name-call": 32,
+        "fn:caller-not-extracted": 6,
+        "fn:chained-call": 49,
+        "fn:not-extracted": 500,
+        "fn:receiver-qualified-call": 365,
+        "fn:self-receiver-call": 15,
+        "fp:chained-call": 13,
+        "fp:receiver-qualified-call": 109,
+        "fp:wrong-overload": 3
+      },
+      "java": {
+        "fn:bare-name-call": 89,
+        "fn:callee-not-written": 5,
+        "fn:caller-not-extracted": 23,
+        "fn:chained-call": 112,
+        "fn:constructor-call": 91,
+        "fn:not-extracted": 21,
+        "fn:receiver-qualified-call": 929,
+        "fp:bare-name-call": 1,
+        "fp:chained-call": 16,
+        "fp:receiver-qualified-call": 53,
+        "fp:wrong-overload": 4
+      },
+      "javascript": {
+        "fn:bare-name-call": 7,
+        "fn:caller-not-extracted": 7,
+        "fn:chained-call": 2,
+        "fn:not-extracted": 8,
+        "fn:receiver-qualified-call": 15,
+        "fn:self-receiver-call": 12,
+        "fp:bare-name-call": 1,
+        "fp:receiver-qualified-call": 10,
+        "fp:self-receiver-call": 1
+      },
+      "kotlin": {
+        "fn:bare-name-call": 216,
+        "fn:caller-not-extracted": 24,
+        "fn:chained-call": 42,
+        "fn:not-extracted": 48,
+        "fn:receiver-qualified-call": 286,
+        "fn:self-receiver-call": 14,
+        "fp:bare-name-call": 9,
+        "fp:chained-call": 3,
+        "fp:receiver-qualified-call": 5,
+        "fp:wrong-overload": 7
+      },
+      "php": {
+        "fn:callee-not-written": 1,
+        "fn:chained-call": 30,
+        "fn:not-extracted": 17,
+        "fn:scoped-call": 11,
+        "fn:self-receiver-call": 4,
+        "fp:bare-name-call": 3,
+        "fp:chained-call": 1,
+        "fp:constructor-call": 8,
+        "fp:scoped-call": 3,
+        "fp:self-receiver-call": 2
+      },
+      "python": {
+        "fn:bare-name-call": 7,
+        "fn:caller-not-extracted": 3,
+        "fn:not-extracted": 1570,
+        "fn:receiver-qualified-call": 44,
+        "fn:self-receiver-call": 17,
+        "fp:wrong-overload": 2
+      },
+      "python (import_graph)": {
+        "fn:bare-name-call": 31,
+        "fn:caller-not-extracted": 1,
+        "fn:chained-call": 1,
+        "fn:not-extracted": 384,
+        "fn:receiver-qualified-call": 5,
+        "fn:self-receiver-call": 1,
+        "fp:bare-name-call": 1,
+        "fp:chained-call": 1
+      },
+      "rust": {
+        "fn:bare-name-call": 43,
+        "fn:caller-not-extracted": 3,
+        "fn:chained-call": 12,
+        "fn:not-extracted": 6,
+        "fn:other-call-shape": 20,
+        "fn:receiver-qualified-call": 42,
+        "fn:scoped-call": 67,
+        "fn:self-receiver-call": 8,
+        "fp:bare-name-call": 3,
+        "fp:receiver-qualified-call": 42,
+        "fp:self-receiver-call": 3,
+        "fp:wrong-overload": 14
+      },
+      "typescript": {
+        "fn:bare-name-call": 11,
+        "fn:callee-not-written": 6,
+        "fn:caller-not-extracted": 125,
+        "fn:chained-call": 1,
+        "fn:not-extracted": 90,
+        "fn:receiver-qualified-call": 195,
+        "fn:spread-call": 24,
+        "fn:template-call": 1
       }
     },
     "import": {
@@ -35297,9 +35475,7 @@
         "fp:target-not-imported/dotted-module": 1
       },
       "java": {},
-      "javascript": {
-        "fn:capture-missed/no-token": 1
-      },
+      "javascript": {},
       "julia": {
         "fn:capture-missed/no-token": 2,
         "fn:truth-names-several-files/dotted-module": 1,

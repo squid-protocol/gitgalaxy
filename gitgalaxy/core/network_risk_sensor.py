@@ -2,6 +2,7 @@
 # GitGalaxy
 # Copyright (c) 2026 Joe Esquibel
 # ==============================================================================
+import json
 import logging
 import math
 import os
@@ -45,6 +46,7 @@ from gitgalaxy.core.package_self_reference import (
 )
 from gitgalaxy.core.path_proximity import proximity_rank
 from gitgalaxy.core.rust_modules import RustModules
+from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -58,6 +60,12 @@ GO_DOT_IMPORT_PREFIX = ". "
 # #3641 (IMP-PY-006): a Python file's absolute `from M import a, b` rides there as `{PY_FROM_PREFIX + M: "a,b"}`, so an
 # import of M can reach its submodules; `*` among the names means M itself is imported as well
 PY_FROM_PREFIX = "from "
+# #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
+# stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
+JS_IMPORT_NAME_PREFIX = "import name "
+_DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
+_LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
+_MAX_MANIFEST_BYTES = 1_000_000
 
 # #2540: languages whose import/module references resolve case-insensitively
 # (fortran `USE A` binds a.f90, cobol `COPY A.` binds a.cpy, haskell's
@@ -121,6 +129,42 @@ IMPORTER_DIR_FIRST_LANGS = frozenset(
     for lang_id, definition in LANGUAGE_DEFINITIONS.items()
     if definition.get("imports_resolve_from_importer_dir")
 )
+
+# #3641: the shell spellings of "the directory this script is in": `${BASH_SOURCE%/*}`,
+# `$(dirname "$0")` and `$(cd "$(dirname "$0")/.." && pwd)` (`up` holds the `/..`s). The
+# braces are optional because the extractor drops them from a token. Every repetition is
+# bounded: linear.
+_SHELL_SELF = r"""["']?\$\{?(?:0|BASH_SOURCE(?:\[0\])?)\}?["']?"""
+_SHELL_DIRNAME = (
+    rf"""(?:\$\(\s{{0,8}}dirname\s{{1,8}}(?:--\s{{1,8}})?{_SHELL_SELF}\s{{0,8}}\)"""
+    rf"""|`dirname\s{{1,8}}(?:--\s{{1,8}})?{_SHELL_SELF}`)"""
+)
+_SHELL_SCRIPT_DIR = re.compile(
+    r"\$\{?(?:0|BASH_SOURCE(?:\[0\])?)%/\*\}?"
+    rf"|{_SHELL_DIRNAME}"
+    rf"""|\$\(\s{{0,8}}cd\s{{1,8}}(?:(?:-P|--)\s{{1,8}}){{0,2}}["']?{_SHELL_DIRNAME}(?P<up>(?:/\.\.){{0,16}})/?["']?"""
+    r"(?:\s{1,8}(?:[12&]?>\s{0,8}/dev/null|2>&1)){0,3}\s{0,8}(?:&&|;)\s{0,8}pwd(?:\s{1,8}-P)?\s{0,8}\)"
+)
+# The pieces that open, close or are a shell expansion.
+_SHELL_EXPANSION = re.compile(r"\$[({]|[(){}]|\$|`[^`]*`")
+
+
+def _after_last_expansion(token: str) -> str | None:
+    """#3641: what follows a shell token's last outermost expansion, or None when one
+    is left open. A `/` inside `${...}` or `$(...)` is not part of the path."""
+    depth = start = 0
+    for m in _SHELL_EXPANSION.finditer(token):
+        piece = m.group()
+        if piece in ("$(", "${", "(", "{"):
+            depth += 1
+        elif piece in (")", "}"):
+            depth -= 1
+            if depth == 0:
+                start = m.end()
+        elif depth == 0:
+            start = m.end()
+    return token[start:] if depth == 0 else None
+
 
 # #3545: a Python module token as the import statement spells it -- `a.b`,
 # `.a`, `..`, never a path. Bounded, linear: no nested quantifiers.
@@ -287,6 +331,8 @@ class NetworkRiskSensor:
         # #3789: scan-relative directory -> the package.json that owns it (None: none does)
         self._packages: dict[str, Package | None] = {}
         self._workspace_pkgs: dict[str, Package] | None = None
+        # #10124: scan-relative directory -> the dependencies its package.json declares
+        self._dependencies: dict[str, frozenset[str]] = {}
         # #4265: the estate's declared COPY libraries (galaxyscope --copy-libraries), or None: the
         # default resolver. `copy_collisions` lists the members a program's search order finds in
         # more than one library (the first wins, as on z/OS) from the latest _resolve_edges pass.
@@ -321,6 +367,7 @@ class NetworkRiskSensor:
         }
         self._packages = {}
         self._workspace_pkgs = None
+        self._dependencies = {}
         self._declared_in = defaultdict(list)
         self._flat_decl_langs = set()
         self._dir_tails = None
@@ -592,7 +639,9 @@ class NetworkRiskSensor:
 
         # #3598: `source "$DIR/lib/x.sh"` -- only the literal path after the last
         # variable names the file; `~/...` is the user's home directory.
-        if src_def.get("import_path_may_start_with_variable") and (target_token.startswith("~") or "$" in target_token):
+        if src_def.get("import_path_may_start_with_variable") and (
+            target_token.startswith("~") or "$" in target_token or "`" in target_token
+        ):
             return self._resolve_variable_path(target_token, curr_path, resolution_map)
 
         # #3595: a Scala wildcard (`io.circe.syntax._`) of a package object is
@@ -1142,6 +1191,46 @@ class NetworkRiskSensor:
                 return hit
         return None
 
+    def _is_declared_dependency(self, specifier: str, curr_path: str) -> bool:
+        """#10124: `specifier` names a package outside the repo on the manifests' own word: `node:x`, or a dependency a
+        package.json at or above the importer declares that is no workspace sibling and no local `file:` / `link:`
+        path. Anything else (a tsconfig alias, a baseUrl path, an undeclared name) is not known to be external."""
+        if specifier.startswith("node:"):
+            return True
+        if self.root is None:
+            return False
+        if self._workspace_pkgs is None:
+            self._workspace_pkgs = workspace_packages(self.root)
+        name = split_specifier(specifier)[0]
+        if name in self._workspace_pkgs:
+            return False
+        directory = posixpath.dirname(curr_path.replace("\\", "/")).strip("/")
+        while True:
+            if name in self._manifest_dependencies(directory):
+                return True
+            if not directory:
+                return False
+            directory = posixpath.dirname(directory)
+
+    def _manifest_dependencies(self, directory: str) -> frozenset[str]:
+        """The registry packages `<directory>/package.json` depends on (empty with no readable manifest)."""
+        if directory not in self._dependencies:
+            names: set[str] = set()
+            manifest = os.path.join(self.root or "", directory, "package.json")
+            try:
+                if os.path.isfile(manifest) and os.path.getsize(manifest) <= _MAX_MANIFEST_BYTES:
+                    data = json.loads(read_source(manifest).text)
+                    for field in _DEPENDENCY_FIELDS:
+                        table = data.get(field) if isinstance(data, dict) else None
+                        if isinstance(table, dict):
+                            names.update(
+                                k for k, v in table.items() if not str(v).startswith(_LOCAL_DEPENDENCY_PREFIXES)
+                            )
+            except (OSError, ValueError):
+                logging.debug("Unreadable package.json in '%s': no dependencies read.", directory, exc_info=True)
+            self._dependencies[directory] = frozenset(names)
+        return self._dependencies[directory]
+
     def _declared_file(self, package_dir: str, target: str) -> str | None:
         """The scanned file a package.json target (`./src/index.ts`, `./v4/index.js`) names:
         exactly that file, its emitted-spelling source (`.js` -> `.ts`), or, for an
@@ -1234,20 +1323,42 @@ class NetworkRiskSensor:
         first `/` is literal: a bare name is tried beside the importing file (the
         common `$DIR` = the script's own directory), and any tail must be a whole
         path tail of one file. The stem alone never decides -- `$rvm_path/scripts/
-        completion` is not lib/completion.bash."""
+        completion` is not lib/completion.bash.
+
+        #3641: a spelled-out script directory (`_SHELL_SCRIPT_DIR`) names one location
+        and nothing else. A `$DIR/../x` is tried from the importing file's directory;
+        failing that, only a tail that still names a directory is searched. Any other
+        command substitution is not assumed to be the script's directory."""
         if target_token.startswith("~"):
             return None
-        tail = target_token[target_token.rfind("$") :]
-        slash = tail.find("/")
-        if slash == -1:
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        script_dir = _SHELL_SCRIPT_DIR.match(target_token)
+        if script_dir:
+            rest = target_token[script_dir.end() :].replace('"', "").replace("'", "")
+            if not rest.startswith("/"):
+                return None
+            up = (script_dir.group("up") or "").lstrip("/")
+            return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, up, rest.lstrip("/"))))
+        literal = _after_last_expansion(target_token)
+        if literal is None or "/" not in literal:
             return None
-        tail = tail[slash + 1 :].strip("/\"' ")
-        if not tail:
+        tail = literal[literal.find("/") + 1 :].strip("/\"' ")
+        # a `*` is a glob or an operator's pattern (`${DIR%/*}`): not a path to collapse
+        if not tail or "*" in tail:
             return None
-        if "/" not in tail:
-            beside = self._by_norm_path.get(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), tail))
-            if beside is not None:
-                return beside
+        tail = posixpath.normpath(tail)
+        if tail in (".", ".."):
+            return None
+        substituted = "$(" in target_token or "`" in target_token
+        climbs = tail.startswith("../")
+        if climbs or "/" not in tail:
+            if not substituted:
+                beside = self._by_norm_path.get(posixpath.normpath(posixpath.join(here, tail)))
+                if beside is not None:
+                    return beside
+            tail = LEADING_RELATIVE_MARKER.sub("", tail)
+            if (climbs or substituted) and "/" not in tail:
+                return None
         return self._resolve_path_tail(tail, resolution_map)
 
     def _resolve_swift_scoped(
@@ -1738,6 +1849,13 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang == "python" and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
+                if alias.startswith(JS_IMPORT_NAME_PREFIX):
+                    local = self._resolve_target(
+                        spec, resolution_map, curr_path, src_lang=src_lang, file_facts=file_facts
+                    )
+                    if not local and self._is_declared_dependency(spec, curr_path):
+                        self.namespace_aliases.setdefault(curr_path, {})[alias] = ""
+                    continue
                 aliased = self._resolve_target(
                     spec,
                     resolution_map,

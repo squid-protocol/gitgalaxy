@@ -53,14 +53,14 @@
 <text class="lang-label" x="20" y="231.5">ada</text>
 <rect class="bar-track" x="154" y="211" width="88" height="34" rx="2"/>
 <rect x="154" y="211" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="219">959*</text>
-<rect x="154" y="223" width="87.1" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="198.0" y="219">960*</text>
+<rect x="154" y="223" width="87.0" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="198.0" y="231">949*</text>
-<rect x="154" y="235" width="69.9" height="10" rx="2" fill="#1baf7a"/>
+<rect x="154" y="235" width="69.8" height="10" rx="2" fill="#1baf7a"/>
 <text class="bar-value-label" x="198.0" y="243">762*</text>
 <rect class="bar-track" x="286" y="211" width="88" height="34" rx="2"/>
 <rect x="286" y="211" width="85.2" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="219">928/959*</text>
+<text class="bar-value-label" x="330.0" y="219">929/960*</text>
 <rect x="286" y="223" width="87.9" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="330.0" y="231">948/949*</text>
 <rect x="286" y="235" width="84.4" height="10" rx="2" fill="#1baf7a"/>
@@ -77,9 +77,9 @@
 <text class="bar-value-label" x="594.0" y="219">0/52*</text>
 <rect class="bar-track" x="682" y="211" width="88" height="34" rx="2"/>
 <rect x="682" y="211" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="726.0" y="219">711*</text>
+<text class="bar-value-label" x="726.0" y="219">712*</text>
 <rect x="682" y="223" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="726.0" y="231">711*</text>
+<text class="bar-value-label" x="726.0" y="231">712*</text>
 <rect class="stripe" x="16" y="250" width="780" height="44"/>
 <text class="lang-label" x="20" y="275.5">agc_assembly</text>
 <rect class="bar-track" x="154" y="255" width="88" height="34" rx="2"/>

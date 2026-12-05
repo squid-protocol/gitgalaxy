@@ -66,6 +66,44 @@ def _ada_opens_a_statement(text: str, end: int) -> bool:
     return last in _ADA_STATEMENT_OPENERS and (before, last) not in _ADA_NOT_AN_OPENER
 
 
+# A candidate selected from an applied result: `F (X).Name;`, `T.Header ("a").New_Row;`. Starts at the `)`.
+_ADA_APPLIED_STATEMENT = re.compile(r"\)\s*(?:\.\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*)+(?=;)")
+
+
+def _ada_before(text: str, i: int) -> int:
+    """The index of the last non-blank character before `i`, or -1."""
+    i -= 1
+    while i >= 0 and text[i].isspace():
+        i -= 1
+    return i
+
+
+def _ada_applied_name_start(text: str, i: int) -> int | None:
+    """Where the whole name starts whose argument list closes at `text[i]`, or None when it is no name.
+
+    The walk stops at a `;`, so candidates (each ends in one) never walk over each other: linear."""
+    while i >= 0:
+        if text[i] == ")":
+            depth = 0
+            while i >= 0 and text[i] != ";":
+                depth += (text[i] == ")") - (text[i] == "(")
+                if not depth:
+                    break
+                i -= 1
+            if depth:
+                return None
+            i = _ada_before(text, i)  # what is applied: a name or another group
+            continue
+        word = _ADA_BEFORE_TICK.search(text, max(0, i + 1 - _ADA_BACK_WINDOW), i + 1)
+        if word is None or (word.group(0).lower() in _ADA_RESERVED and word.group(0).lower() != "all"):
+            return None  # `(Expr).C`, `T'(..).C`
+        dot = _ada_before(text, word.start())
+        if dot < 0 or text[dot] not in ".'":
+            return word.start()
+        i = _ada_before(text, dot)
+    return None
+
+
 def _ada_open_bare_calls(text: str, out: list[str]) -> None:
     """The `;` in `out` ending a bare call statement of `text` becomes `(`, so `calls_out` reads the name."""
     for m in _ADA_BARE_STATEMENT.finditer(text):
@@ -76,6 +114,15 @@ def _ada_open_bare_calls(text: str, out: list[str]) -> None:
             end -= 1
         if _ada_opens_a_statement(text, end):
             out[text.index(";", m.end())] = "("
+    # #10128: a statement that is only a name is a call (RM 5.1), also when the name starts with an applied one.
+    for m in _ADA_APPLIED_STATEMENT.finditer(text):
+        if m.group(0).rsplit(".", 1)[1].strip().lower() in _ADA_RESERVED:
+            continue  # `F (X).all;`
+        start = _ada_applied_name_start(text, m.start())
+        if start is None:
+            continue
+        if _ada_opens_a_statement(text, _ada_before(text, start) + 1):
+            out[m.end()] = "("
 
 
 # #10128: a `name (` that applies nothing. Each match ends at that `(`.

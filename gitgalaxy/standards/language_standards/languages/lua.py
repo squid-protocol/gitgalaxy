@@ -267,7 +267,11 @@ DEFINITION: dict[str, Any] = {
             # parentheses: `require "math"` vs `require("math")`. The `\(?` safely
             # bridges both syntaxes.
             # =====================================================================
-            r"\b(?:require|dofile)[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]"
+            # #10124: a member of that name (`loader.require`, `obj:require`, `x.dofile`) is not the loader;
+            # `..` concatenation and the globals table (`_G.require`, `_ENV.require`) are.
+            r"\b(?:require(?:(?<![.:]require)|(?<=\.\.require)|(?<=(?<![\w.:])_G\.require)|(?<=(?<![\w.:])_ENV\.require))"
+            r"|dofile(?:(?<![.:]dofile)|(?<=\.\.dofile)|(?<=(?<![\w.:])_G\.dofile)|(?<=(?<![\w.:])_ENV\.dofile)))"
+            r"[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"]",
             re.M,
         ),

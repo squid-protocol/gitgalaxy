@@ -1374,6 +1374,7 @@
           "Providers_File",
           "Exists",
           "Load_All",
+          "Assert",
           "Load_File",
           "Warning",
           "Debug",
@@ -1439,6 +1440,7 @@
           "New_Source_Archive",
           "Contains",
           "Add_Hashes",
+          "Assert",
           "Has",
           "Report_Extra_Keys",
           "New_Leaf"
@@ -1487,8 +1489,8 @@
           "Portable_Path",
           "New_System",
           "Add_Hashes",
-          "Set",
           "Assert",
+          "Set",
           "Failure",
           "To_Mixed_Case"
         ],
@@ -1737,6 +1739,7 @@
         "Check_Release@234": [
           "Tomify",
           "Load_All",
+          "Assert",
           "Exists",
           "Recoverable_User_Error",
           "New_Line",
@@ -1774,6 +1777,7 @@
         "Deploy_Sources@454": [
           "New_Deployer",
           "Fetch",
+          "Assert",
           "New_Hash",
           "Compute_Hash",
           "Put_Success",
@@ -2022,6 +2026,7 @@
           "Detail",
           "Already_Installed",
           "Put_Info",
+          "Assert",
           "Create_Path",
           "Backup_Upstream_Manifest",
           "Create_Authoritative_Manifest",
@@ -2070,11 +2075,11 @@
         "From_TOML@1121": [
           "From_TOML",
           "Debug",
+          "Assert",
           "New_Filesystem",
           "Containing_Directory",
           "Full_Name",
           "Load_Crate_Section",
-          "Assert",
           "Property",
           "New_Version"
         ],
@@ -2776,7 +2781,8 @@
         "Removing_Post_Fetch_Flag@1885": [
           "Is_Root_Release",
           "Post_Fetch",
-          "Release_Base"
+          "Release_Base",
+          "Mark_Undone"
         ],
         "Requires_Build_Sync@1497": [
           "State"
@@ -3054,9 +3060,9 @@
           "Find_Changes",
           "Contains",
           "Append",
+          "New_Row",
           "Name",
           "Flatten",
-          "New_Row",
           "Warn_Toolchain_Download",
           "Warn_Unsatisfiable_GNAT_External"
         ],
@@ -3306,6 +3312,7 @@
           "Print",
           "Always",
           "Header",
+          "New_Row",
           "Append",
           "Name",
           "URL",
@@ -3328,6 +3335,7 @@
         "Print_Versions@1064": [
           "Append",
           "Bold",
+          "New_Row",
           "Including",
           "Version",
           "Italic",
@@ -3339,7 +3347,6 @@
           "OK",
           "URL",
           "Error",
-          "New_Row",
           "Print"
         ],
         "Provides@279": [
@@ -4242,6 +4249,7 @@
           "Detail",
           "Debug",
           "Platform_Deployer",
+          "Assert",
           "Invalidate_Available_Cache",
           "Warning",
           "Touch",
@@ -4523,6 +4531,7 @@
           "Has_Prefix",
           "Query",
           "Discard_Uncommitted",
+          "Assert",
           "Raise_Checked_Error"
         ]
       },
@@ -5079,7 +5088,8 @@
           "Set"
         ],
         "Requires_Full_Index@375": [
-          "Load_All"
+          "Load_All",
+          "Assert"
         ],
         "Requires_Workspace@388": [
           "Debug",

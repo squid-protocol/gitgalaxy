@@ -630,11 +630,56 @@ def test_ada_bare_call_statement_is_a_call_in_every_statement_position(body):
         "X := (case K is when A => 1) with Check => Run;",
         'Put ("; Run;");',
         "null; -- then Run;",
-        "Table (I).Run;",
+        # #10128: a name that starts with an applied one, where no statement starts or no `;` follows it
+        "Y := F (X).Run;",
+        "return F (X).Run;",
+        "raise F (X).Run;",
+        "exit when F (X).Run;",
+        "delay F (X).Run;",
+        "F (X).Run := 1;",
+        "Y := A and then F (X).Run;",
+        "Y := A or else F (X).Run;",
+        "declare G : F (X).Run; begin null; end;",
+        "declare procedure Q renames F (X).Run; begin null; end;",
+        "declare type T is new F (X).Run; begin null; end;",
+        "declare procedure Q with Pre => F (X).Run; begin null; end;",
+        "P ((if C then F (X).Run));",
+        "P (if C then A else F (X).Run);",
+        "F (X).Run.all;",
+        'Put ("F (X).Run;");',
+        "null; -- F (X).Run;",
     ],
 )
 def test_ada_look_alike_of_a_bare_call_adds_no_edge(body):
     assert "Run" not in _unit_calls(body)["calls_out_to"]
+
+
+# #10128: a name selected from an applied result is a call statement too (RM 5.1: no other statement is only a
+# name). `Table (I).Run;` was once listed as a look-alike; it calls the entry or procedure `Run`.
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Table (I).Run;",
+        "F (X).Run;",
+        "Pkg.F (X).A.Run;",
+        'T.Header ("a").Header ("b)").Run;',
+        "F (G (X), (Y)) (1).Run;",
+        "X.all (I).Run;",
+        "F (X).all.Run;",
+        "T'Class (O).Run;",
+        "Load_All (From   => Dir,\n             Strict => True).Run;",
+        "Pkg.Flags\n     (Dir)\n     .Run;",
+        "X := 1;  F (X).Run;",
+        "<<Again>> F (X).Run;",
+        "if A then F (X).Run; end if;",
+        "if A then null; else F (X).Run; end if;",
+        "for I in R loop F (I).Run; end loop;",
+        "begin F (X).Run; end;",
+        "case K is when A (1) | B => F (X).Run; when others => null; end case;",
+    ],
+)
+def test_ada_call_selected_from_an_applied_result_is_a_call(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
 
 
 def test_ada_reserved_statements_are_not_calls():
@@ -659,7 +704,9 @@ def test_ada_bare_call_rewrite_keeps_length_and_stays_linear():
     text = "begin Run; when A => Go; X : T (1); pragma P (X); S (1 .. 2); T'Class (O); end;\n"
     assert len(rewrite(text)) == len(text)
     units = ("A;\n", "when => A;\n", "x" + " " * 200 + "\n;", "A.B.C.D.", ": A.B ", "pragma ", "type A is new ")
-    for unit in units + ("subtype ", "A (1 ", ": constant " + " " * 200, "'Class "):
+    units += ("subtype ", "A (1 ", ": constant " + " " * 200, "'Class ")
+    # #10128: the walk back over applied names
+    for unit in units + (").A;", "A (1).B;\n", "A (1).B ", "((((", ")).A", ").A" + " " * 200):
         assert_scales_linearly(
             lambda n, u=unit: rewrite(u * (n // len(u))), 50_000, 200_000, repeats=3, what=repr(unit)
         )

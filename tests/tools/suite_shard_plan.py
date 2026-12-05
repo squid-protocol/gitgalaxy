@@ -107,6 +107,16 @@ def leg_walls(jobs_by_run: list[list[dict]]) -> dict[tuple[str, str, int], list[
     return out
 
 
+def step_floor(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> int:
+    """The lowest step cap (minutes) the planner writes for a leg at `splits` parts; 0 when it has nothing to go on.
+
+    The worst wall is the measured one with HISTORY_MIN_OBS or more observations, else SLOWEST_SEEN_MIN's.
+    gate_leg_margin's `--replan` asks this too, so the report and the plan cannot disagree (#10204)."""
+    seen = (history or {}).get((os_name, py, splits), [])
+    worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
+    return math.ceil(worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN) if worst else 0
+
+
 def load_history(runs: int = HISTORY_RUNS) -> dict[tuple[str, str, int], list[float]]:
     """Measured leg walls over the latest scheduled Gate runs; {} (and a note on stderr) when they cannot be read."""
     try:
@@ -169,7 +179,8 @@ def gate_plan(
         t = sp.timeout_minutes(weight, n, GATE_SETUP_S, JOBS, GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING)
         seen = (history or {}).get((os_name, py, n), [])
         worst = max(seen) if len(seen) >= HISTORY_MIN_OBS else SLOWEST_SEEN_MIN.get((os_name, py), 0)
-        margin_floor = math.ceil(worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN) + STEP_MARGIN_MIN if worst else 0
+        floor = step_floor(os_name, py, n, history)
+        margin_floor = floor + STEP_MARGIN_MIN if floor else 0
         t = min(GATE_TIMEOUT_CEILING, max(t, math.ceil(worst * SEEN_HEADROOM), margin_floor))
         for part in range(1, n + 1):
             leg = {"os": os_name, "python-version": py, "part": part, "splits": n}

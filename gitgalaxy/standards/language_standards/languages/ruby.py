@@ -47,10 +47,11 @@ _RB_DIR_PREFIX = (
 )
 # #10123: the modules `include` / `extend` / `prepend` name, as a constant or a comma list of constants. The lookahead
 # refuses an expression that only starts with one (`include Foo.build`). `prepend` is also a String and Array method,
-# so it counts only as a statement of its own.
+# so it counts only as a statement of its own, bare or on a constant; `send(:include, M)` names its module second.
 _RB_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
 _RB_MIXIN_CAPTURE = (
-    r"(?:\b(?:include|extend)\b|(?:^|;)[ \t]*prepend\b)[ \t\n(]{1,64}+"
+    r"(?:(?:\b(?:include|extend)\b|(?:^|;)[ \t]*(?:" + _RB_CONSTANT + r"\.)?prepend\b)[ \t\n(]{1,64}+"
+    r"|\b(?:send|public_send|__send__)(?:[ \t]*+\([ \t]*+|[ \t]++):(?:include|extend|prepend)[ \t]*+,[ \t\n]{0,64}+)"
     r"(" + _RB_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RB_CONSTANT + r"){0,31}+)"
     r"(?![.\[:" + ID_CONTINUE + r"])"
 )

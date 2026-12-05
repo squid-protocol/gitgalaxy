@@ -197,11 +197,10 @@ def driven(tmp_path_factory) -> dict[str, dict]:
     for name, source in (("Dd", _plain_java("Dd")), ("DatasetResolver", _plain_java("DatasetResolver"))):
         (work / f"{name}.java").write_text(source, encoding="utf-8")
     (work / "Drive.java").write_text(DRIVER, encoding="utf-8")
-    flags = ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8"]
     javac = ["javac", "-encoding", "UTF-8", "-d", str(work), *map(str, sorted(work.glob("*.java")))]
     subprocess.run(javac, check=True, capture_output=True)
     done = subprocess.run(
-        ["java", *flags, "-cp", str(work), "Drive"],
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(work), "Drive"],
         input=_script(work / "roots"),
         capture_output=True,
         encoding="utf-8",

@@ -936,6 +936,50 @@ GNP_C_STEPS = [
 GNP_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_C_STEPS, 83)]
 
 
+# #4893: command code C followed by a lower-level SSA on a GNP / GHNP. IBM IMS 15.4 Application Programming APIs, "C command
+# code": the key is the SSAs of the path to the segment "qualified on their keys", and a path call may continue with SSAs
+# for lower levels (the ILLNESS *C(key) then TREATMNT example); GNP: SSAs for levels above the parent must be satisfied by
+# position, else GE with position unchanged. Written from that text before either runtime ran it.
+GNP_CL_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[GE]"),  # E001 has no third skill, and the search stays under D100
+    # the key's DEPT level is not the parent: GE whatever follows
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE3 S-SKL", "IOA", "SHOW1", "[GE]"),
+    # GHNP: the segment is held, so the REPL goes through
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+]
+CE1 = """       01  C-CE1.
+           05 FILLER             PIC X(11) VALUE 'EMP     *C('.
+           05 FILLER             PIC X(8) VALUE 'D100E001'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+def _gnp_cl():
+    appended = _appended(GNP_CL_STEPS, ())
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", CE1 + CS3 + "       LINKAGE SECTION.")(s)
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_before_a_lower_ssa_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    expected = CMD_EXPECTED + [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_CL_STEPS, 83)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_cl())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_cl())
+    assert _lines(cobol_out) == expected
+    assert _lines(java_out) == expected
+    assert cobol_db == java_db
+
+
 def _gnp_c(then: tuple[str, ...] = ()):
     appended = _appended(GNP_C_STEPS, then)
 
@@ -967,10 +1011,13 @@ def test_command_code_c_alone_on_a_gnp_answers_the_same_on_both_runtimes(tmp_pat
             ),
             "a GNP whose SSAs name a segment outside its parent",
         ),
-        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 S-SKL",), "the command code C on a GNP beside another"),
-        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2P",), "the command code C on a GNP beside another"),
+        (
+            ("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 C-EL",),
+            "the command code C beside another SSA with a command code",
+        ),
+        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2P",), "the command code C on a GNP beside another command code"),
     ],
-    ids=["object-at-parent-level", "lower-ssa", "with-p"],
+    ids=["object-at-parent-level", "lower-ssa-with-code", "with-p"],
 )
 def test_an_unmodelled_c_on_a_gnp_is_refused_by_both_runtimes(tmp_path, then, why):
     edit = _gnp_c(then=then)

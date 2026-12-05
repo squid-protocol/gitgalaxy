@@ -2,7 +2,7 @@
 #3641 step 5 (shape CALL-PY-004): `import helpers as h; h.fetch_rows()` drew no call edge. The resolver matched a
 qualifier only against the stems and directories of imported files. A Python file now records the module each imported
 name stands for (`namespace_imports`, the map JS/TS and Go already fill). The end-to-end shapes are in
-tests/graph_shapes/python/catalog.toml (CALL-PY-004, 037-048); this file pins the reader and the resolution guards.
+tests/graph_shapes/python/catalog.toml (CALL-PY-004, 037-069); this file pins the reader and the resolution guards.
 """
 
 import sys
@@ -91,6 +91,22 @@ def _aliases(code, paths, user):
 )
 def test_alias_resolution(code, paths, user, expected):
     assert _aliases(code, paths, user) == expected
+
+
+# The embedded Python dialect takes the same reader and the same guards as `python` (the catalog scans `.py` files only).
+def test_embedded_python_module_alias():
+    code = "import fw.helpers as h\nfrom . import api\n"
+    found = extract_namespace_imports(code, "embedded_python")
+    assert found == {"h": "fw.helpers", "api": ".api"}
+    files = [
+        {"path": p, "lang_id": "embedded_python", "raw_imports": [], "namespace_imports": {}}
+        for p in ("fw/helpers.py", "fw/__init__.py")
+    ]
+    files.append({"path": "fw/app.py", "lang_id": "embedded_python", "raw_imports": [], "namespace_imports": found})
+    sensor = NetworkRiskSensor()
+    sensor.resolve_import_edges(files)
+    # `api` is an object of the package, so it is no alias of `__init__.py`.
+    assert sensor.namespace_aliases.get("fw/app.py", {}) == {"h": "fw/helpers.py"}
 
 
 @pytest.mark.parametrize(

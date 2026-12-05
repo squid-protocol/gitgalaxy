@@ -98,6 +98,9 @@ class Step:
     job_refused: str = ""  # #10025: why the whole job's step flow is refused (`jcl_flow.flow_refusal`)
     concat_refused: str | None = None  # #4891: the step reads a concatenated DD the runtime binds one dataset of
     call_refused: str | None = None  # #4891: why every step of this step's procedure call is refused
+    temp_refs: dict[str, tuple[Step, str]] = field(
+        default_factory=dict
+    )  # #10086: `*.step.dd` -> the temporary's step, DD
     symbol_refused: str | None = None  # #10065: a plain step's PGM, PARM, DSN or DISP still holds a `&symbol`
     not_ported: str = ""  # why the lowered program is not run (the det translation failed or holds holes)
     lowered_note: str = ""  # where its record length came from
@@ -222,12 +225,33 @@ def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
     return out, None
 
 
-def _referback_refusal(st: Step) -> str | None:
-    """#4891: `DSN=*.stepname.ddname` names the dataset of an earlier DD (JCL Reference, DSNAME, backward reference).
-    The facts keep the reference as written, so binding it would give the step a dataset of that literal name."""
+def _temp_name(st: Step, dd: str) -> str:
+    """The `&&SYSn.step.dd` name `_dds` gives the system-named temporary of DD `dd` (n: its place among the named DDs)."""
+    at = 0
     for d in st.dds:
-        if str(d.get("dsn") or "").startswith("*."):
-            return f"names the dataset of DD {d.get('dd')} by the backward reference {d['dsn']}, which is not resolved"
+        if d.get("dd"):
+            if d["dd"] == dd and d.get("kind") == "TEMP":
+                return f"&&SYS{at}.{st.name}.{dd}"
+            at += 1
+    raise KeyError(dd)
+
+
+def _referback_refusal(st: Step, earlier: list[Step]) -> str | None:
+    """#4891: `DSN=*.stepname.ddname` names the dataset of an earlier DD (JCL Reference, DSNAME, backward reference).
+    The facts keep the reference as written, so binding it would give the step a dataset of that literal name.
+    #10086: one naming a system-named temporary of an earlier step of the job is bound to that temporary (JCL
+    Reference: the DD gets the same data set, the system-generated name included); any other is refused."""
+    for d in st.dds:
+        ref = str(d.get("dsn") or "")
+        if not ref.startswith("*."):
+            continue
+        step, _, dd = ref[2:].upper().rpartition(".")
+        owners = [e for e in earlier if e.jcl.upper() == step]  # one step of that name, one DD of that name
+        named = [x for e in owners for x in e.dds if str(x.get("dd") or "").upper() == dd]
+        if len(owners) == 1 and len(named) == 1 and named[0].get("kind") == "TEMP":
+            st.temp_refs[ref] = (owners[0], named[0]["dd"])
+            continue
+        return f"names the dataset of DD {d.get('dd')} by the backward reference {ref}, which is not resolved"
     return None
 
 
@@ -346,7 +370,7 @@ class BatchForge:
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
                     st.symbol_refused = self._symbol_refusal(st, ps.get("parm"))
-                st.symbol_refused = st.symbol_refused or _referback_refusal(st)
+                st.symbol_refused = st.symbol_refused or _referback_refusal(st, steps)
                 steps.append(st)
             if inner is not None and (why := self._call_refusal(s, inner, steps[first:])):
                 for st in steps[first:]:
@@ -941,6 +965,8 @@ class BatchForge:
                 out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
             dsn, status = d.get("dsn"), d.get("disp")
+            if dsn in st.temp_refs:  # #10086: a `*.step.dd` referback to a system-named temporary: the same data set
+                dsn = _temp_name(*st.temp_refs[dsn])
             if kind == "TEMP":  # a temporary of this step and DD alone; no DISP coded is NEW (#10086: else as coded)
                 dsn, status = f"&&SYS{len(out)}.{st.name}.{name}", d.get("disp") or "NEW"
             abnormal = f".onAbend({_jstr(d['disp_abnormal'])})" if d.get("disp_abnormal") else ""
@@ -1025,7 +1051,11 @@ class BatchForge:
         # One that makes a generation, or deletes or uncatalogs one or a base, has its dispositions applied (a step that
         # is not run has none); reading an existing generation changes no catalog entry
         gdg = not run.startswith("steps.utility(") and any(self._changes_catalog(d) for d in st.dds)
-        temp = any(d.get("dd") and (d.get("kind") == "TEMP" or (d.get("dsn") or "").startswith("&&")) for d in st.dds)
+        temp = any(
+            d.get("dd")
+            and (d.get("kind") == "TEMP" or (d.get("dsn") or "").startswith("&&") or d.get("dsn") in st.temp_refs)
+            for d in st.dds
+        )
         if gdg or temp:
             return f"steps.dropping({run}, {consts})"
         return run

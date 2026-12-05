@@ -33,6 +33,32 @@ JOBS = {
     "EARLY": [*IN_STREAM, "//C EXEC IP"],
     "BACKPROC": [CALL, "//W EXEC PGM=PGMW", "//I DD DSN=*.C.NOPE.D1,DISP=SHR"],
     "BACKSTEP": ["//V EXEC PGM=PGMV", "//O DD DSN=A.B,DISP=SHR", "//W EXEC PGM=PGMW", "//I DD DSN=*.V.O,DISP=SHR"],
+    "BACKTEMP": [
+        "//V EXEC PGM=PGMV",
+        "//O DD UNIT=SYSDA,SPACE=(TRK,1),DISP=(NEW,PASS)",
+        "//W EXEC PGM=PGMW",
+        "//I DD DSN=*.V.O,DISP=(OLD,DELETE)",
+    ],
+    "BACKTEMPOLD": [
+        "//V EXEC PGM=PGMV",
+        "//O DD UNIT=SYSDA,SPACE=(TRK,1)",
+        "//W EXEC PGM=PGMW",
+        "//I DD DSN=*.V.O,DISP=OLD",
+    ],
+    "BACKDUP": [
+        "//V EXEC PGM=PGMV",
+        "//O DD UNIT=SYSDA,SPACE=(TRK,1)",
+        "//V EXEC PGM=PGMV",
+        "//O DD DSN=A.B,DISP=SHR",
+        "//W EXEC PGM=PGMW",
+        "//I DD DSN=*.V.O,DISP=SHR",
+    ],
+    "BACKLATER": [
+        "//W EXEC PGM=PGMW",
+        "//I DD DSN=*.V.O,DISP=SHR",
+        "//V EXEC PGM=PGMV",
+        "//O DD UNIT=SYSDA,SPACE=(TRK,1)",
+    ],
 }
 
 
@@ -93,3 +119,21 @@ def test_a_backward_reference_is_refused_not_bound_as_a_dataset_name(planned, jo
     why = verdicts.pop("W")
     assert why == f"names the dataset of DD I by the backward reference {ref}, which is not resolved"
     assert set(verdicts.values()) == {None}
+
+
+@pytest.mark.parametrize("job", ["BACKTEMP", "BACKTEMPOLD"])
+def test_a_backward_reference_to_a_system_named_temporary_is_bound_to_it(planned, job):
+    """#10086: the referencing DD is the earlier step's temporary (same `&&SYSn.step.dd`), held to its lifetime."""
+    forge, plan = planned[job]
+    assert set(_verdicts(planned, job).values()) == {None}
+    first, second = plan.steps
+    made = forge._dds(first)
+    assert 'new Dd("O", "&&SYS0.V.O", "NEW"' in made
+    assert '"&&SYS0.V.O", "OLD"' in forge._dds(second)
+    assert "steps.dropping" in forge._tasklet(plan, second)
+
+
+@pytest.mark.parametrize("job", ["BACKDUP", "BACKLATER"])
+def test_a_backward_reference_that_is_not_one_earlier_temporary_stays_refused(planned, job):
+    why = _verdicts(planned, job).pop("W")
+    assert why and "backward reference *.V.O" in why

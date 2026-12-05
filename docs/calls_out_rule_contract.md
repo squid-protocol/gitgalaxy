@@ -191,6 +191,13 @@ C3 is unchanged: a constructor, conversion or macro *written by name* (`new Foo(
 `Py_DECREF(o)`) is a `call` to the name written. The kinds above cover the calls whose callee the text does
 not write.
 
+## Delta scans and saved facts (#10125)
+
+An incremental scan reads an unchanged file's calls, imports and import names from the baseline DB, not from its
+text. The save records the version of those facts by language (`repo_data.fact_versions`,
+`state_rehydrator.FACT_VERSIONS`), and a delta scans a file saved at an older version again, once. A change to what
+the engine extracts into a persisted per-file fact bumps that language's number, or delta no longer equals full.
+
 ## Fallback families
 
 | family | pattern | languages |

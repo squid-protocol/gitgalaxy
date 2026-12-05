@@ -261,12 +261,13 @@ def _disp_normal(value: str | None) -> str | None:
 
 
 def _disp_abnormal(value: str | None) -> str | None:
-    """#7065: DISP's abnormal-end disposition (z/OS MVS JCL Reference, DISP) -- `(NEW,CATLG,DELETE)` -> DELETE -- or None."""
+    """#7065: DISP's abnormal-end disposition (z/OS MVS JCL Reference, DISP) -- `(NEW,CATLG,DELETE)` -> DELETE -- or None. A `&symbol`
+    there is kept as written: dropping it would read as "none coded", which applies the normal disposition."""
     if value is None:
         return None
     parts = value.strip("()").split(",")
     end = parts[2].strip().upper() if len(parts) > 2 else ""
-    return end if end in _NORMAL_ENDS else None
+    return end if end in _NORMAL_ENDS or "&" in end else None
 
 
 # DD operands that name where the data comes from (not a system-named temporary): in-stream, a ddname, a subsystem, a z/OS UNIX path

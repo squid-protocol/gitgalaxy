@@ -24,6 +24,24 @@ from gitgalaxy.core.call_resolver import decode_qualifiers
 from gitgalaxy.core.fact_channels import CHANNELS
 from gitgalaxy.core.unicode_paths import nfc
 
+# #10125: the version of the per-file facts a save holds, by language (`repo_data.fact_versions`). A delta scan reads an
+# unchanged file's facts from the baseline instead of its text, so a file saved at an older version is scanned again.
+# Bump a language's number when extraction of a persisted per-file fact changes (import aliases and names, call or
+# receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
+FACT_VERSIONS: dict[str, int] = {"embedded_python": 1, "go": 1, "javascript": 1, "python": 1, "typescript": 1}
+
+
+def _stale_paths(cursor, repo_name: str, baseline_hash: str, ram_state: dict[str, dict]) -> list[str]:
+    """The saved files whose facts predate `FACT_VERSIONS` (#10125). No record (an older save) is version 0."""
+    saved: dict = {}
+    if _has_column(cursor, "repo_data", "fact_versions"):
+        row = cursor.execute(
+            "SELECT fact_versions FROM repo_data WHERE repo_name = ? AND commit_hash = ?", (repo_name, baseline_hash)
+        ).fetchone()
+        saved = _json_dict(row[0]) if row else {}
+    stale = {lang for lang, version in FACT_VERSIONS.items() if saved.get(lang) != version}
+    return sorted(path for path, node in ram_state.items() if node["lang_id"] in stale)
+
 
 def _json_dict(value: Any) -> dict:
     """Decode a persisted JSON-object column; NULL or malformed text -> {}."""
@@ -636,18 +654,21 @@ class StateRehydrator:
                         (repo_name, baseline_hash),
                     )
                 )
+            stale_paths = _stale_paths(cursor, repo_name, baseline_hash, ram_state)
             conn.close()
 
             # #3815: a baseline written before stored paths were NFC can hold an NFD path. Key
             # it as today's scan stores it, or the delta scan reads the file as renamed.
             if not all(p.isascii() for p in ram_state):
                 ram_state = {nfc(p): {**node, "path": nfc(p)} for p, node in ram_state.items()}
+                stale_paths = sorted(nfc(p) for p in stale_paths)
 
             # Return the standardized payload
             return {
                 "commit_hash": baseline_hash,
                 "ram_cache": ram_state,
                 "excluded_artifacts": excluded_artifacts,
+                "stale_paths": stale_paths,
                 **copy_reports,
             }
 

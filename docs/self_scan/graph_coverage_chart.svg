@@ -647,15 +647,15 @@
 <text class="n" x="1240" y="665">repos=1</text>
 </g>
 <text class="lang" x="22" y="705.0">html</text>
-<g><title>html imports: precision 97.2% of 36, recall 37.6% of 93; corpus mdn/learning-area; small n</title>
+<g><title>html imports: precision 100.0% of 93, recall 100.0% of 93; corpus mdn/learning-area; small n</title>
 <text class="pr" x="120" y="698.5">Precision</text>
 <rect class="track" x="166" y="691" width="110" height="8" rx="2"/>
-<rect x="166" y="691" width="106.9" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="699">97.2%</text>
+<rect x="166" y="691" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="281" y="699">100.0%</text>
 <text class="pr" x="120" y="710.5">Recall</text>
 <rect class="track" x="166" y="703" width="110" height="8" rx="2"/>
-<rect x="166" y="703" width="41.4" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="711">37.6%</text>
+<rect x="166" y="703" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="281" y="711">100.0%</text>
 <text class="n" x="324" y="699">n=93 imports</text>
 <text class="n" x="324" y="711">repos 1 · files 140</text>
 </g>

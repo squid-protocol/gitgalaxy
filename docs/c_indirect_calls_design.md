@@ -161,7 +161,8 @@ The unjudged rows are in translation units libclang could not fully read. Each w
 line in the caller, a definition in the target file), and 36 were read.
 
 Not covered: initializers inside a function body (they need the shadow filter), a scalar `cb_t h = fn;`, field
-assignments, callback arguments, macro-pasted names and entries wrapped in a macro, compound literals, and C++
+assignments, callback arguments, macro-pasted names and entries wrapped in a macro, a compound literal that is itself the initializer
+(`= &(struct ops){...}`; one nested inside a `= {...}` table is read), and C++
 (including a `.h` classed as C++) or Objective-C tables. No `(struct type, field)` binding is recorded yet.
 
 ## Q2. Member-dispatch calls: link, candidates, or nothing?

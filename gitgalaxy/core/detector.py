@@ -5089,6 +5089,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._jsx_components: frozenset[str] = frozenset()  # #10124: names a JSX tag may call, per JS/TS file
         self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
@@ -7862,6 +7863,12 @@ class StructuralExtractor:
             impact = 0.0
             self._nested_decl_candidates = []
             self._call_scans = []
+            # #10124: read from the whole file, so a unit's tags see the module's and outer functions' bindings
+            self._jsx_components = (
+                template_holes.jsx_component_names(code)
+                if self.primary_lang_id in ("typescript", "javascript")
+                else frozenset()
+            )
 
             if integration_mode == "mode_d":
                 mode_name = "Mode_D_Keywords"
@@ -13802,7 +13809,7 @@ class StructuralExtractor:
         if self.primary_lang_id == "csharp":
             text = csharp_interpolation.expose_holes(text)
         elif self.primary_lang_id in ("typescript", "javascript"):
-            text = template_holes.expose_js_holes(text)
+            text = template_holes.expose_js_holes(text, self._jsx_components)  # #10124: and JSX component tags
         elif self.primary_lang_id == "python":
             text = template_holes.expose_python_holes(text)
         elif self.primary_lang_id in template_holes.STRING_HOLE_LANGS:

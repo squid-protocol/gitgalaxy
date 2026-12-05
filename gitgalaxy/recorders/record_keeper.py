@@ -1359,6 +1359,24 @@ class RecordKeeper:
             )
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_fcand_src_file ON fcall_candidates(src_file_id);")
+        # #9042 (S3): the `dispatch` candidates of a C call through a struct member (`x->f()`): every function a
+        # table or assignment binds to (type of `x`, `f`), with where it was bound. Candidates of a runtime value:
+        # the call keeps its own fcall_data / fcall_external row, and nothing here is an edge.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fcall_dispatch_candidates (
+                id INTEGER PRIMARY KEY,
+                src_file_id INTEGER,
+                src_func_id INTEGER,
+                callee TEXT,
+                struct_type TEXT,
+                dst_file_id INTEGER,
+                dst_func_id INTEGER,
+                binding_file_id INTEGER,
+                binding_line INTEGER,
+                FOREIGN KEY(src_file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fdispatch_src_file ON fcall_dispatch_candidates(src_file_id);")
         # External calls, aggregated: one row per (calling file, callee name) for every call the resolver could not
         # tie to a definition in the repository (standard library, macros, third-party packages, built-ins). They are
         # not fcall_data rows (that would roughly double the table: curl has about as many external caller-callee
@@ -1613,6 +1631,11 @@ class RecordKeeper:
         )
         cursor.execute(
             "DELETE FROM fcall_candidates WHERE src_file_id IN "
+            "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
+            (repo_name, commit_hash),
+        )
+        cursor.execute(
+            "DELETE FROM fcall_dispatch_candidates WHERE src_file_id IN "
             "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
             (repo_name, commit_hash),
         )
@@ -2395,8 +2418,27 @@ class RecordKeeper:
         if fcall_sites:
             fcall_rows = []
             variant_rows = []
+            dispatch_rows = []
             external: dict[tuple[int, str], set[tuple[str, int]]] = {}
             for site in fcall_sites:
+                # #9042: before the external `continue`: most dispatch calls have no definition by their field's name
+                dispatch_id = path_to_file_id.get(str(site.get("src_path") or ""))
+                for d in (site.get("dispatch") or ()) if dispatch_id is not None else ():
+                    d_path = str(d.get("dst_path") or "")
+                    dispatch_rows.append(
+                        (
+                            dispatch_id,
+                            func_key_to_id.get(
+                                (str(site["src_path"]), str(site["src_name"]), int(site.get("src_line") or 0))
+                            ),
+                            str(site.get("callee") or "")[:255],
+                            d.get("struct_type"),
+                            path_to_file_id.get(d_path),
+                            func_key_to_id.get((d_path, str(d.get("dst_name") or ""), int(d.get("dst_line") or 0))),
+                            path_to_file_id.get(str(d.get("binding_path") or "")),
+                            int(d.get("binding_line") or 0),
+                        )
+                    )
                 if site.get("step") == "none":
                     # an external call (no definition in the repository): aggregated per (file, callee), never a fcall_data row
                     ext_id = path_to_file_id.get(str(site.get("src_path") or ""))
@@ -2473,6 +2515,16 @@ class RecordKeeper:
                     ) VALUES (?, ?, ?, ?, ?, ?)
                 """,
                     variant_rows,
+                )
+            if dispatch_rows:
+                cursor.executemany(
+                    """
+                    INSERT INTO fcall_dispatch_candidates (
+                        src_file_id, src_func_id, callee, struct_type, dst_file_id, dst_func_id,
+                        binding_file_id, binding_line
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    dispatch_rows,
                 )
 
         # #3331: the resolution-class counts, per language and for the repository.

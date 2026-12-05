@@ -179,11 +179,12 @@ class NestedComments:
         # Same construction as _strip_nested_comments -- see that method's
         # own comment for why each alternative exists, why lisp's char
         # literal must be tried first, and why rexx swaps the quote branches.
-        lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
         if family == "recursive_block_fsharp":
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_lisp":
+            combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
             combined_pattern = re.compile(
                 r'"(?:""|[^"\n]){0,500}"'
@@ -192,8 +193,7 @@ class NestedComments:
             )
         else:
             combined_pattern = re.compile(
-                lisp_char_literal
-                + r'(?<!\\)"(?:\\.|[^"\\])*"'
+                r'(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
                 + rf"|{re.escape(s_line)}[^\n]*",
@@ -251,6 +251,20 @@ class NestedComments:
             pos = b
         out.append(self._blank_preserve_newlines(text[pos:]))
         return "".join(out)
+
+    @staticmethod
+    def _lisp_combined_pattern(s_line: str) -> "re.Pattern[str]":
+        """Literal shield for Scheme: a char literal, a string, then the line comment.
+
+        #2674: `#\\;` / `#\\"` / `#\\(` are legal char literals (cpnanopass.ss: `(write-char #\\; p)`); with `;`
+        the line-comment token, the comment branch ate the rest of the line, closing parens included. Claim them
+        first, bounded like detector.py's _LISP_SCOPE_TOKEN. #10128: `'` and the backtick quote a datum here and
+        never open a string; paired as one, a backtick swallowed the `;` of the next comment."""
+        return re.compile(
+            r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])"
+            r'|(?<!\\)"(?:\\.|[^"\\])*"' + rf"|{re.escape(s_line)}[^\n]*",
+            re.S | re.M,
+        )
 
     @staticmethod
     def _fsharp_combined_pattern(s_line: str) -> "re.Pattern[str]":
@@ -350,15 +364,6 @@ class NestedComments:
         # match start -- claims the entire line before the scanner ever reaches an
         # apostrophe/backtick inside it, regardless of how far away an unrelated
         # real quote/backtick happens to sit.
-        # #2674: Scheme's char literals are `#\x` -- and `#\;` / `#\"` / `#\(` are
-        # all legal (cpnanopass.ss: `(write-char #\; p)`). With `;` as the family's
-        # line-comment token, the comment branch below claimed `#\;` and ate the rest
-        # of the line INCLUDING its closing parens, so every paren-balanced scan
-        # downstream (the Mode-B function slicer, the #2674 scope filter) was one
-        # level deep for the rest of the file. Claim the literal atomically first;
-        # it goes through the same mask/unmask path as a string so the code stream
-        # keeps it verbatim. Bounded exactly like detector.py's _LISP_SCOPE_TOKEN.
-        lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
         # #2504: REXX strings double their quote to escape (`'don''t'`), never
         # backslash, and cannot span lines -- the default single-quote branch
         # here is char-literal-shaped (its lookahead guard rejects any real
@@ -372,6 +377,8 @@ class NestedComments:
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_lisp":
+            combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
             combined_pattern = re.compile(
                 r'"(?:""|[^"\n]){0,500}"'
@@ -385,7 +392,6 @@ class NestedComments:
             pragma = r"\{-#(?:(?!-\})[\s\S]){0,500}?#-\}|" if keep_pragmas else ""
             combined_pattern = re.compile(
                 pragma
-                + lisp_char_literal
                 + r'(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"

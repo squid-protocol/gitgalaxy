@@ -1,7 +1,8 @@
 """#10128: Scheme `#;` datum comments and `[name init]` binding clauses.
 
-`#;` read as a `;` line comment broke the paren balance (a function ran into its neighbours), and a binding list
-written with brackets blanked the init's call and left a lambda's formals reading as a call.
+`#;` read as a `;` line comment broke the paren balance (a function ran into its neighbours), a binding list
+written with brackets blanked the init's call and left a lambda's formals reading as a call, a name such as
+`set!` was recorded as `set`, and a quasiquote paired as a string quote kept a `;;` comment in the code.
 """
 
 import sys
@@ -135,6 +136,27 @@ def test_values_forms_with_brackets_blank_the_formals():
 
 def test_a_bracket_character_is_not_a_bracket():
     assert "g" in _calls("(let ([c #\\[] [d #\\]]) (g c d))")
+
+
+@pytest.mark.parametrize("name", ["build-seq*", "set!", "null?", "list->vector", "char<=?", "make-it+", "<point>", "literal@?"])
+def test_a_function_keeps_its_whole_name(name):
+    code = f"(define ({name} x)\n  (h x))\n"
+    functions = StructuralExtractor("scheme", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert [f["name"] for f in functions] == [name]
+
+
+@pytest.mark.parametrize("mark", ["`", "'"])
+def test_a_quote_mark_is_not_a_string_opener(mark):
+    # Paired as string quotes, the marks swallowed the `;` and left the comment in the code.
+    source = f"(m [{mark}(a ,b)\n  ;; the {mark}x form (id ...)\n  (g b)])\n"
+    prism = _prism()
+    code, _ = prism._strip_nested_comments(source, family="recursive_block_lisp")
+    assert "id" not in code and "(g b)" in code and f"{mark}(a ,b)" in code
+    assert ";; the" in prism._positional_nested_comments(source, "recursive_block_lisp")
+
+
+def test_a_call_keeps_an_at_sign_in_its_name():
+    assert "literal@?" in _calls("(or (literal@? x) `(a ,@(g x)))")
 
 
 def test_datum_scan_is_linear():

@@ -341,10 +341,8 @@ id = "IMP-JS-031"
 kind = "import"
 title = "import inside a string"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.js -> helpers.js"]
 [case.files]
 "app.js" = "const s = \"import { run } from './helpers'\";\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -354,10 +352,8 @@ id = "IMP-JS-032"
 kind = "import"
 title = "import inside a template literal"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.js -> helpers.js"]
 [case.files]
 "app.js" = "const s = `\nimport { run } from './helpers';\n`;\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -1635,3 +1631,69 @@ status = "supported"
 expect = []
 [case.files]
 "app.js" = "export const api = {\n  run() {\n    return 1;\n  },\n  main: () => {\n    return this.run();\n  },\n};\n"
+
+[[case]]
+id = "IMP-JS-044"
+kind = "import"
+title = "require inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = \"require('./helpers')\";\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-045"
+kind = "import"
+title = "dynamic import inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = 'import(\"./helpers\")';\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-046"
+kind = "import"
+title = "export-from tail inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "export const s = \"copied from './helpers'\";\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-047"
+kind = "import"
+title = "require inside a regex literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const r = /require(\"helpers\")/;\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-048"
+kind = "import"
+title = "require inside a template hole is code"
+shape = "import:require+relative"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const s = `a ${require(\"./helpers\")} b`;\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-049"
+kind = "import"
+title = "import after text holding quotes and a backtick"
+shape = "import:static+named+relative"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const r = /[\"`]/;\nconst s = \"import\";\nimport { run } from './helpers';\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

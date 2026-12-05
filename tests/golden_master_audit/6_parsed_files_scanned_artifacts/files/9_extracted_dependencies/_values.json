@@ -19793,7 +19793,6 @@
         "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/checker.ts": [
-        "$moduleSpecifier",
         "./_namespaces/ts.js",
         "./_namespaces/ts.moduleSpecifiers.js",
         "./_namespaces/ts.performance.js"
@@ -19895,7 +19894,6 @@
         "eslint-plugin-jsdoc",
         "fs",
         "path",
-        "sinon.stub(...)",
         "typescript-eslint"
       ],
       "typescript/vscode/extHost.api.impl.ts": [

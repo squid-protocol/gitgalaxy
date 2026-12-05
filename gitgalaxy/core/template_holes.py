@@ -257,6 +257,98 @@ def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
     return "".join(out)
 
 
+# ----------------------------------------------------------------------------- JS / TS import scan (#10124)
+
+_JS_NOTABLE = re.compile("[\"'`/{}]")
+_JS_TEMPLATE_STOP = re.compile(r"\\.|`|\$\{", re.S)
+# A word a quote may touch (`from'x'`, `return'a'`). After any other name the quote is an apostrophe in JSX text.
+_JS_BEFORE_QUOTE = _JS_REGEX_KEYWORDS | frozenset(
+    {"as", "async", "default", "export", "extends", "from", "get", "import", "instanceof", "set", "static"}
+)
+_JS_IMPORT_WORD = re.compile(r"(?<![\w$./@-])(?:import|export|from|require)(?![\w$./-])")
+# A module specifier holds none of these; import-shaped text does
+_JS_NOT_SPECIFIER = re.compile("[\\s\"'`(;]")
+
+
+def _js_opens_string(text: str, i: int) -> bool:
+    start = i
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] in "_$"):
+        start -= 1
+    return start == i or text[start:i] in _JS_BEFORE_QUOTE
+
+
+def _js_literal_spans(text: str) -> list[tuple[int, int]]:
+    """The (start, end) inside each string, template chunk and regex literal of `text`, after its opening delimiter.
+    A `${...}` hole is code. What does not close is left out: a lost walk must not hide a real import."""
+    spans: list[tuple[int, int]] = []
+    # per open template: [brace depth of the hole being read, its chunks, held until it closes]
+    templates: list[tuple[list[int], list[tuple[int, int]]]] = []
+    i, in_template = 0, False
+    while True:
+        if in_template:
+            stop = _JS_TEMPLATE_STOP.search(text, i)
+            while stop and stop.group().startswith("\\"):
+                stop = _JS_TEMPLATE_STOP.search(text, stop.end())
+            if stop is None:
+                break
+            templates[-1][1].append((i, stop.start()))
+            if stop.group() == "`":
+                spans.extend(templates.pop()[1])
+            else:
+                templates[-1][0][0] = 0
+            i, in_template = stop.end(), False
+            continue
+        m = _JS_NOTABLE.search(text, i)
+        if m is None:
+            break
+        j, ch = m.start(), m.group()
+        i = j + 1
+        if ch == "`":
+            templates.append(([0], []))
+            in_template = True
+        elif ch in "{}":
+            if templates:
+                depth = templates[-1][0]
+                if ch == "}" and not depth[0]:
+                    in_template = True
+                else:
+                    depth[0] += 1 if ch == "{" else -1
+        elif ch == "/":
+            if text.startswith("//", j):
+                end = text.find("\n", j)
+                i = len(text) if end < 0 else end
+            elif text.startswith("/*", j):
+                end = text.find("*/", j + 2)
+                i = len(text) if end < 0 else end + 2
+            elif not _js_self_close(text, j) and (rx := _js_regex_end(text, j)) is not None:
+                spans.append((j + 1, rx))
+                i = rx
+        elif _js_opens_string(text, j):
+            end = _js_skip_quoted(text, j)
+            if end - 1 > j and text[end - 1 : end] == ch:
+                spans.append((j + 1, end - 1))
+                i = end
+    return spans
+
+
+def blank_import_text(text: str) -> str:
+    """`text` (JS / TS, comments already removed) as the import scans read it: a literal that spells an import
+    statement or a loader call is blanked, offsets and lines kept (#10124). Every other literal stays, because the
+    module specifiers are literals."""
+    if not any(word in text for word in ("import", "export", "from", "require")):
+        return text
+    out: list[str] = []
+    copied = 0
+    for start, end in sorted(_js_literal_spans(text)):
+        part = text[start:end]
+        if start >= copied and _JS_IMPORT_WORD.search(part) and _JS_NOT_SPECIFIER.search(part):
+            out.append(text[copied:start])
+            out.append(re.sub(r"[^\n]", " ", part))
+            copied = end
+    out.append(text[copied:])
+    return "".join(out)
+
+
 # ----------------------------------------------------------------------------- JSX (#10124)
 
 _NAME = rf"[$_{ID_START}][$_{ID_CONTINUE}]*"

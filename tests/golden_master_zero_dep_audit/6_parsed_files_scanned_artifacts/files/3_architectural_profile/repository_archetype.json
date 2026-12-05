@@ -2285,9 +2285,9 @@
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": "Static: Literature & Documentation",
       "html/html5_boilerplate/dist_404.html": "file_cluster_12",
-      "html/html5_boilerplate/dist_index.html": "file_cluster_13",
+      "html/html5_boilerplate/dist_index.html": "file_cluster_2",
       "html/html5_boilerplate/src_404.html": "file_cluster_12",
-      "html/html5_boilerplate/src_index.html": "file_cluster_13"
+      "html/html5_boilerplate/src_index.html": "file_cluster_2"
     },
     "html/jquery_test_fixtures": {
       "html/jquery_test_fixtures/LICENSE.txt": "Static: Literature & Documentation",
@@ -2314,7 +2314,7 @@
     },
     "html/polyglot_emscripten": {
       "html/polyglot_emscripten/LICENSE.txt": "Static: Literature & Documentation",
-      "html/polyglot_emscripten/pyrepl_index.html": "file_cluster_17"
+      "html/polyglot_emscripten/pyrepl_index.html": "file_cluster_2"
     },
     "html/polyglot_odoo": {
       "html/polyglot_odoo/LICENSE.txt": "Static: Literature & Documentation",

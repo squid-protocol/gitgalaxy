@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 148, "types_public": 113, "members": 1352, "members_public": 872, "members_internal": 480},
+  "summary": {"types": 148, "types_public": 113, "members": 1355, "members_public": 872, "members_internal": 483},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -58,14 +58,17 @@
     ]},
     {"id": "batch.Dd", "kind": "record", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.Dd.<init>(String,String,String,String,String)", "kind": "constructor", "visibility": "public", "evidence": ["runtime"]},
-      {"id": "batch.Dd.<init>(String,String,String,String,String,String,String,String,List)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "batch.Dd.<init>(String,String,String,String,String,String,String,String,List,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
+      {"id": "batch.Dd.abnormalEnd()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": []},
       {"id": "batch.Dd.concatenated(List)", "kind": "method", "static": true, "returns": "List<batch.Dd>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "batch.Dd.dsn()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.Dd.dummy(String)", "kind": "method", "static": true, "returns": "batch.Dd", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "batch.Dd.endAfter(boolean)", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "batch.Dd.generation()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.Dd.kind()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.Dd.name()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.Dd.normalEnd()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "batch.Dd.onAbend(String)", "kind": "method", "returns": "batch.Dd", "visibility": "internal", "evidence": ["harness"]},
       {"id": "batch.Dd.output()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.Dd.parts()", "kind": "method", "returns": "List", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "batch.Dd.spool(String,String,String)", "kind": "method", "static": true, "returns": "batch.Dd", "visibility": "public", "evidence": ["emitter", "harness"]},

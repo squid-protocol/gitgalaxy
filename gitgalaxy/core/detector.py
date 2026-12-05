@@ -4493,9 +4493,9 @@ class _TsJsObjectOwners:
             if after not in (".", "(") and _TS_JS_PATTERN_BEFORE.search(head):
                 return False  # destructured or imported under this name
             i = bisect.bisect_right(self.params, (at, len(safe))) - 1
-            if i >= 0 and at < self.params[i][1] and after in (",", ")", "]", "}", ":", "=", "?"):
-                if head.rstrip()[-1:] in ("(", ",", "{", "[", ":", "."):
-                    return False  # a parameter of the same name
+            listed = i >= 0 and at < self.params[i][1] and after in (",", ")", "]", "}", ":", "=", "?")
+            if listed and head.rstrip()[-1:] in ("(", ",", "{", "[", ":", "."):
+                return False  # a parameter of the same name
         if len(declared) != 1:
             return False
         block = self._enclosing(declared[0])
@@ -11170,7 +11170,8 @@ class StructuralExtractor:
                 sat["def_shape"] = _ts_js_def_shape(code, match, ts_bodyless)
                 # javascript's pattern captures no group: the name is the last one written in the match
                 named_at = match.group(match.lastindex or 0).rfind(name)
-                if sat["def_shape"] == "member" and named_at >= 0:
+                is_named_member = sat["def_shape"] == "member" and named_at >= 0
+                if is_named_member:
                     object_owners = object_owners or _TsJsObjectOwners(safe_code)
                     named_at += match.start(match.lastindex or 0)
                     sat["def_shape"] = object_owners.shape(named_at, named_at + len(name))

@@ -1773,6 +1773,9 @@ public final class DetDli {
             if (OTHER.contains(fn)) {
                 throw refuse("a DL/I call other than GU GHU GN GHN GNP GHNP ISRT REPL DLET");
             }
+            if (p.gsam && (fn.equals("OPEN") || fn.equals("CLSE"))) { // #10046: GSAM's own calls, not an unknown code
+                throw refuse("a GSAM OPEN or CLSE call");
+            }
             status(p, "AD");
             return;
         }

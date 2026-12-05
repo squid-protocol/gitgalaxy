@@ -129,7 +129,7 @@ def test_candidates_change_no_step_and_cpp_gets_none():
     sites, stats = _resolve(files)
     (call,) = [s for s in sites if s["callee"] == "go"]
     assert (call["step"], call["dst_path"]) == ("none", None)
-    unbound, unbound_stats = _resolve(_repo(_run("c->ops->go(1);"), ""))
+    _, unbound_stats = _resolve(_repo(_run("c->ops->go(1);"), ""))
     assert stats["by_step"] == unbound_stats["by_step"]
     cpp = [_file("a.cpp", HEADER + IMPLS + TABLE + _run("o->go(1);"), "cpp")]
     assert not any("dispatch" in s for s in resolve_calls(cpp, [])[0])

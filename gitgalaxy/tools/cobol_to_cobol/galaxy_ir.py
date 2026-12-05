@@ -171,6 +171,8 @@ from typing import Any
 from gitgalaxy.core.cobol_preprocessor import replace_text as _replace_text  # #5648: shared with det/
 from gitgalaxy.core.compiler_options import effective as effective_options
 from gitgalaxy.core.invocation_resolver import SQL_ROUTINE_LANGUAGES
+from gitgalaxy.core.jcl_proc import JclProcRefused
+from gitgalaxy.core.jcl_proc import _substitute as _jcl_symbols
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.core.job_flow import ASSEMBLER_PROCS, ASSEMBLER_PROGRAMS
 from gitgalaxy.core.source_text import read_source
@@ -800,6 +802,8 @@ class EngineJobFlow:
     # #4891: a SYSOUT row's class as written (`*` is the job's MSGCLASS, None when omitted) and its OUTPUT= references
     sysout: str | None = None
     output_refs: list | None = None
+    # #4891: a STEP row's {"call": the symbols its EXEC of a procedure assigns, "defaults": its PROC statement's}
+    symbols: dict | None = None
 
 
 @dataclass
@@ -959,6 +963,25 @@ class EngineFile:
         wins; `compiler_option("INTDATE", "ANSI")`), else `default`."""
         options = effective_options([{"option": o.option, "value": o.value} for o in self.compiler_options])
         return options.get(name.upper()) or default
+
+
+# #4891: the symbol values a procedure step takes unread: one carrying a delimiter would change how the statement
+# parses once substituted, so it is left to be refused
+_PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*")
+_PARM_VALUE = re.compile("[^&'(), ]*")
+_QUALIFIER = "[A-Z@#$]" + "[A-Z0-9@#$-]{0,7}"
+_DSNAME = re.compile(rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?")
+
+
+def _substituted(text: str | None, values: dict[str, str], allowed: re.Pattern) -> str | None:
+    """#4891: `text` with each `&name` / `&name.` replaced from `values` (`&&` left as written), or `text` as written
+    when any name it holds has no value of the `allowed` shape."""
+    if not text or "&" not in text:
+        return text
+    try:
+        return _jcl_symbols(text, {k: v for k, v in values.items() if allowed.fullmatch(v)})
+    except JclProcRefused:
+        return text
 
 
 def _symbolic_pattern(dsn: str) -> re.Pattern | None:
@@ -4530,6 +4553,31 @@ class GalaxyIR:
             return None, []
         return mf.file_path, [r for r in mf.job_flow if r.kind == "STEP" and r.in_proc]
 
+    @staticmethod
+    def _call_symbols(call: EngineJobFlow, rows: list, proc_rows: list, inner: list) -> dict[str, str]:
+        """#4891: the symbol values in force in the procedure steps one EXEC runs: what the EXEC assigns, over the
+        PROC statement's defaults, over the job's SETs coded before it (JCL Reference, SA23-1385). A name whose value
+        holds another symbol is left out, never taken from a lower layer; a procedure with a SET of its own has no
+        table at all (`core/jcl_proc.py` does not answer every such SET). What is not in the table stays as written,
+        so the forged job refuses the call by name."""
+        if not inner:
+            return {}
+        proc = (inner[0].in_proc or "").upper()
+        if any(r.kind == "SET" and (r.in_proc or "").upper() == proc for r in proc_rows):
+            return {}
+        sets: dict[str, str | None] = {}
+        for r in rows:
+            if r.kind == "SET" and not r.in_proc and r.line < call.line and r.name:
+                value = r.parm or ""
+                sets[r.name.upper()] = None if "&" in value else value
+        known = {k: v for k, v in sets.items() if v is not None}
+        table = dict(sets)
+        table.update({k: None if "&" in v else v for k, v in ((inner[0].symbols or {}).get("defaults") or {}).items()})
+        for k, v in ((call.symbols or {}).get("call") or {}).items():
+            value = _substituted(v, known, _PARM_VALUE) or ""
+            table[k] = None if "&" in value else value
+        return {k: v for k, v in table.items() if v is not None}
+
     def _include_refusal(self, rows: list) -> str | None:
         """#4891: this path does not splice INCLUDE groups, and a group may hold DD, SET or EXEC statements. Only a
         group that is one member holding OUTPUT statements and nothing else changes no step."""
@@ -4584,7 +4632,8 @@ class GalaxyIR:
         several gives each row a 1-based `job_index`), `file`, `job`, `cond` (JOB COND=) and `steps` -- `ordinal`, `step`, `program`, `proc`,
         `cond`, `if_cond`, `line`, and for a PROC call `proc_file` plus `expands_to`
         (the procedure's own steps with their program and conditions, as the procedure writes them; the
-        call's `cond`, `parm`, `parm_overrides` and `cond_overrides` are not applied to them, the reader does that)."""
+        call's `cond`, `parm`, `parm_overrides` and `cond_overrides` are not applied to them, the reader does that).
+        The call's symbol values (`_call_symbols`) are substituted in each such step's `parm`, #4891."""
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for job_key, job, rows in self._jobs_of(f):
@@ -4617,13 +4666,17 @@ class GalaxyIR:
                             included += proc_rows
                         if why := self._override_refusal(r, rows, proc_rows, inner):
                             entry["dd_override_refused"] = why  # presence-keyed, #4891
+                        values = self._call_symbols(r, rows, proc_rows, inner)
                         entry["expands_to"] = [
                             {
                                 "step": s_.step_name,
                                 "program": s_.program,
                                 "cond": s_.cond,
                                 "if_cond": s_.if_cond,
-                                "parm": s_.parm,
+                                # #4891: unless the PARM names the program a runner runs, read as written
+                                "parm": s_.parm
+                                if any(x["source"] == "parm" for x in self.runner_runs(s_, where or f.file_path))
+                                else _substituted(s_.parm, values, _PARM_VALUE),
                                 "runner_programs": self.runner_runs(s_, where or f.file_path),
                                 **({"if_chain": s_.if_chain} if s_.if_chain else {}),
                                 **({"proc": s_.proc} if s_.proc else {}),  # a nested call: not expanded here
@@ -4715,7 +4768,8 @@ class GalaxyIR:
         `file`, `job`, `step` (the job step), `proc_step` (the procedure step, else None),
         `ordinal`, `dd`, `dsn` (resolved where the engine resolved it, GDG generation apart; a name
         resolved only through the PROC's own defaults is not one a caller binds, so `dsn` is then the
-        DD's text as written, `&name` and all, and `proc_default` the name the defaults would give, #10065),
+        DD's text as written, `&name` and all, and `proc_default` the name the defaults would give, #10065; a
+        procedure DD of a call is instead named with the call's own symbol values when they form a data set name, #4891),
         `disp`, `generation`, `line`, `source` (the file the DD is written in) and, only when the DD
         states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
@@ -4732,13 +4786,25 @@ class GalaxyIR:
                     if ds.dsn_resolution == "proc_default":
                         defaulted.add((f.file_path, ds.line))
 
-        def row(f: EngineFile, job: str, step: str, proc_step: str | None, ordinal: int, r: EngineJobFlow) -> dict:
+        def row(
+            f: EngineFile,
+            job: str,
+            step: str,
+            proc_step: str | None,
+            ordinal: int,
+            r: EngineJobFlow,
+            values: dict[str, str] | None = None,  # #4891: the call's symbols, for a procedure's own DD
+        ) -> dict:
             # #4891: only a DD row names a dataset (`DUMMY,DSN=X` creates nothing); the others say what they are
             dsn = resolved.get((f.file_path, r.line), r.dsn) if r.kind == "DD" else None
             # #10065: a PROC's own default is not what a caller binds (EngineDataset.dataset_name)
             default = None
             if proc_step and dsn and (f.file_path, r.line) in defaulted:
                 default, dsn = dsn, r.dsn
+            if values is not None and r.kind == "DD" and r.dsn and "&" in r.dsn:
+                bound = (_substituted(r.dsn, values, _PLAIN_VALUE) or "").upper()
+                if _DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
+                    default, dsn = None, bound
             unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
             if r.kind == "SYSOUT":
                 unnamed.update({"sysout": r.sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
@@ -4784,9 +4850,10 @@ class GalaxyIR:
                             continue
                         theirs = by_step(rows if pf is f else pf.job_flow, inner[0].in_proc if inner else st.proc)
                         over = mine.get(id(st), [])  # #8886: `//PROCSTEP.DD` after the EXEC overrides the proc's DD
+                        values = self._call_symbols(st, rows, rows if pf is f else pf.job_flow, inner)
                         for ps in inner:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
-                            rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r)
+                            rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
                             for r in mine_ps:  # replaces the proc's DD of that name in place, else is added
                                 new = row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r)
@@ -7105,6 +7172,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             instream_col = "instream" if _has_column(cur, "job_flow_data", "instream") else "NULL"  # #4268
             dcb_cols = "lrecl, recfm" if _has_column(cur, "job_flow_data", "lrecl") else "NULL, NULL"  # #4268
             chain_col = "if_chain" if _has_column(cur, "job_flow_data", "if_chain") else "NULL"  # #8886
+            symbols_col = "symbols" if _has_column(cur, "job_flow_data", "symbols") else "NULL"  # #4891
             out_cols = (  # #4891
                 ("sysout" if _has_column(cur, "job_flow_data", "sysout") else "NULL")
                 + ", "
@@ -7117,7 +7185,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             )
             for row in cur.execute(
                 "SELECT file_id, kind, job_name, step_ordinal, step_name, program, proc_name, cond, if_cond, in_proc, "  # noqa: S608 -- normal_col / runner_cols are literals
-                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols}, {out_cols} FROM job_flow_data "
+                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols}, {out_cols}, {symbols_col} FROM job_flow_data "
                 "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, line_number, id",
                 (repo_name, commit_hash),
             ):
@@ -7151,6 +7219,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             cond_overrides=json.loads(row[25]) if row[25] else None,
                             sysout=row[26],
                             output_refs=json.loads(row[27]) if row[27] else None,
+                            symbols=json.loads(row[28]) if row[28] else None,
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

@@ -13,6 +13,8 @@
 #   STEP  step_ordinal (1-based within its job or PROC), step_name, program
 #         (EXEC PGM=), proc (EXEC PROC=P / EXEC P), cond (EXEC COND=, as written),
 #         parm (the text EXEC PARM= passes the program, #3624),
+#         symbols (presence-keyed, #4891: {"call": the symbol values this EXEC assigns to a procedure, "defaults": the
+#         PROC statement's values, on each step of that procedure}),
 #         if_cond (the enclosing IF conditions: `(RC = 0)`, `NOT (RC = 0)` in an
 #         ELSE, nested ones joined by ` AND `), in_proc (the PROC it belongs to)
 #         if_chain (presence-keyed, #8413): the enclosing IF constructs outermost first, each [line of its IF statement,
@@ -369,6 +371,23 @@ def _parm(value: str | None, sublist: bool = True) -> str | None:
     return _unquote(v)
 
 
+# EXEC keywords that are parameters of the statement, not symbolic parameters of the procedure it calls
+_EXEC_KEYWORDS = frozenset(
+    {"PROC", "PGM", "PARM", "COND", "RD", "ACCT", "TIME", "REGION", "ADDRSPC", "DYNAMNBR", "CCSID"}
+)
+
+
+def _symbol_values(operands: list[tuple[str | None, str]]) -> dict[str, str]:
+    """#4891: the `NAME=value` symbol assignments of a PROC statement or an EXEC that calls a procedure, as written
+    apart from the enclosing apostrophes; `NAME=` is a null value, and the first of a duplicated name is kept
+    (JCL Reference, duplicate symbols on EXEC / PROC)."""
+    out: dict[str, str] = {}
+    for k, v in operands:
+        if k and "." not in k and k not in _EXEC_KEYWORDS and k not in out:
+            out[k] = _parm(v, sublist=False) or ""
+    return out
+
+
 def _restart(value: str | None) -> tuple[str | None, str | None]:
     """#7065: JOB `RESTART=stepname` or `RESTART=(stepname,checkid)` as (step, checkid); checkid None when omitted."""
     if not value:
@@ -458,6 +477,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
         "line": 0,
     }
     in_proc: str | None = None
+    defaults: dict[str, str] = {}  # #4891: the open PROC statement's symbol defaults
     ordinal = 0
     step: str | None = None
     last_dd: str | None = None
@@ -482,13 +502,14 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"typrun": job_ops[_KW_TYPRUN].upper()} if job_ops.get(_KW_TYPRUN) else {}),
                 )
             )
-            in_proc, ordinal, step = None, 0, None
+            in_proc, ordinal, step, defaults = None, 0, None, {}
             # #10008: nothing of the job above reaches this one: no open IF, no DD to concatenate onto
             last_dd, last_dd_step, ifs, if_meta = None, None, [], []
         elif op == "PROC":
             in_proc, ordinal, step = (name or "PROC"), 0, None
+            defaults = _symbol_values(_split(field))
         elif op == "PEND":
-            in_proc, ordinal, step = None, 0, None
+            in_proc, ordinal, step, defaults = None, 0, None, {}
         elif op == "IF":
             ifs.append(field)
             if_meta.append([line, field, False])
@@ -533,6 +554,11 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             )
             ordinal += 1
             step = name or None
+            # #4891: presence-keyed -- what a procedure call assigns, and what the enclosing PROC statement defaults
+            symbols = {
+                **({"call": c} if proc and (c := _symbol_values(exec_ops)) else {}),
+                **({"defaults": defaults} if in_proc and defaults else {}),
+            }
             last_dd = None
             last_dd_step = None
             rows.append(
@@ -552,6 +578,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"if_chain": [list(m) for m in if_meta]} if if_meta else {}),
                     **({"rd": keyed[_KW_RD].strip()} if keyed.get(_KW_RD) else {}),
                     **_step_overrides(keyed),
+                    **({"symbols": symbols} if symbols else {}),
                 )
             )
         elif op == "DD":

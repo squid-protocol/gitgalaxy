@@ -100,14 +100,25 @@ that is the whole right side of a field assignment (`x->f = func;`, `x.f = &func
 aggregate initializer, or a whole argument of a call (`uv_close(h, close_cb)`, `atexit(&cleanup)`), is a `reference`
 row from that function, unless the name is its parameter or local, or a variable or macro of the file. Either way the row is kept on the `file` step, or on `import` only when exactly one
 visible file defines the name. A bare C call through a parameter or variable of the same name stays external.
+The arguments of `offsetof`, `container_of`, the `va_*` macros, a function-like macro of the file and a call that takes
+a `struct` or `union` type are not read, since they name fields and types.
 
 Where the field is written (an assignment or a `.f = func` designator) the master DB also keeps a
 `fptr_binding_data` row: the unit, the struct type when the text states it, the field, the name and the line. It is
 a reading of the text, not a resolution: most stored values are constants, `names_function = 1` marks the rows whose
 name some unit of the repo has, and the file's `reference` rows say which function it is.
-Positional table entries and arguments have no binding. Calls through a table's field (`x->f()`) and plain variable
-assignments still leave no edge. `docs/c_indirect_calls_design.md` (#9042) has the entry shapes, the
-measurements and the remaining slices.
+Positional table entries and arguments have no binding.
+
+A call through a field (`x->f()`, `x.f()`) never gets an edge: its target is a runtime value. When the text declares
+the struct type of `x`, each implementation bound to that (type, field) whose binding has a resolved `reference` row
+is listed in `fcall_dispatch_candidates`, and the call keeps its external or other row as before. No candidates means
+nothing was read, not that nothing is called. A receiver declared two ways, or a struct name two files define, has no
+type.
+
+Not read: a scalar `cb_t h = fn;` or `fp = fn;`, ternaries, an argument in extra parentheses, a call at file scope,
+names built or wrapped by a macro, call chains (`a->b->f()`), a receiver type spelled differently from its binding,
+and C++ (a `.h` classed as C++ included) or Objective-C. `docs/c_indirect_calls_design.md` (#9042) has the entry
+shapes, each shape's guard and the measurements.
 
 ## What the call graph adds to a parser
 
@@ -192,6 +203,13 @@ so on for `javascript`, `java`, `rust`, `go`, `c`, `cpp`).
   it does not). Nothing reads them into PageRank, fan-in or the file graph: the confident graph is
   unchanged, and a consumer takes the union (every row) or one platform's view (`platform IN (..)` plus
   the NULL rows). Same cascade as `fcall_data` (hangs off the calling file).
+- `fptr_binding_data` (#9042, C): where a field is written (`x->f = name;` or a `.f = name` designator): the file,
+  `unit_name` and `unit_start_line`, `struct_type` (when the text states it), `field`, `implementation` (the name as
+  written), `line` and `names_function`. A reading of the text: most rows store constants.
+- `fcall_dispatch_candidates` (#9042, C): what a call through a typed field may run: `src_file_id`, `src_func_id`,
+  `callee` (the field), `struct_type`, `dst_file_id`, `dst_func_id`, and the binding's `binding_file_id` and
+  `binding_line`. Never read into fan-in, PageRank, the file graph or the call-resolution rates. It is a table of its
+  own, not `fcall_candidates` rows.
 - `fcall_external`: the external calls, aggregated. A call the resolver could not tie to a definition in the
   repository (standard library, macros, third-party packages, built-ins; resolution class `external`, step
   `none`) is not a `fcall_data` row. One row per (calling file, callee name): `src_file_id`, `callee` and

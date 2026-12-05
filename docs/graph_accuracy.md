@@ -401,7 +401,7 @@ call graph. Directories named `win` are not parsed (they need `<windows.h>`).
 25.3%, resolution recall 58.8%, 2,790 confident links unmapped.
 
 **What the reference cannot see:** it parses one preprocessor configuration (Linux), so code under
-another platform's branch has no reference def (its engine links are `unmapped`); Windows-only sources are a second link group since #3784 (below). The libclang adapter also skips calls through function pointers and dispatch tables (`cft->do_connect(...)`, `conn->scheme->run->connect_it(...)`), so the C recall gate does not score indirect calls at all: a hand-checked sample on curl (`01798a0`, #8956) found 20/20 sampled dispatch call sites (10 `cft->`, 10 `->run->`) landed in `fcall_external` (0 linked, 0 wrong) and 0/10 dispatch-table initializers produced edges to their implementations (33/36 sampled implementations had `func_fan_in = 0`). And
+another platform's branch has no reference def (its engine links are `unmapped`); Windows-only sources are a second link group since #3784 (below). The libclang adapter also skips calls through function pointers and dispatch tables (`cft->do_connect(...)`, `conn->scheme->run->connect_it(...)`), so the C recall gate does not score indirect calls at all: before #9042, a hand-checked sample on curl (`01798a0`, #8956) found 20/20 sampled dispatch call sites (10 `cft->`, 10 `->run->`) landed in `fcall_external` (0 linked, 0 wrong) and 0/10 dispatch-table initializers produced edges to their implementations (33/36 sampled implementations had `func_fan_in = 0`). And
 the recall gap has engine-side causes the reference is right about: libuv's `TEST_IMPL(name)` functions
 (612 reference defs the engine does not extract) and libuv's docs code directory (113 defs, files the engine does not ingest).
 Headers libclang cannot find (the bundled build has no compiler headers) leave some types unknown, but a
@@ -427,7 +427,7 @@ The engine did not change.
 | `not_extracted/other` | 137 | 137 | open: macro aliases (`uv__stream_fd` -> `uv___stream_fd`) and `RB_GENERATE` tree functions |
 
 The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
-(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042; design: `docs/c_indirect_calls_design.md`).
+(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042; see "C function pointers" below).
 
 **Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
 takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch
@@ -476,6 +476,42 @@ about as many edges as it does not, so a tie only trades links for links. It als
 `test_c_variants_in_another_file_do_not_tie_the_caller_elsewhere`. Not shipped; choosing the arm needs the `#if`
 condition, which the engine does not evaluate.
 
+
+### C function pointers (#9042): reported, not gated
+
+The engine records four things about C function pointers (`docs/function_call_graph.md`, "Edge kinds"). The libclang
+call graph above scores none of them, so no gated metric measures them and the C baseline does not hold them.
+
+- A bare call through a parameter or variable stays external instead of linking a function of the same name. It adds
+  no row, so it has no count.
+- A function used as a value (a table initializer, a field assignment, a local initializer, a callback argument) is a
+  `reference` row.
+- A field written with a name is a `fptr_binding_data` row.
+- A call through a typed field may get `fcall_dispatch_candidates` rows, never an edge.
+
+`call_graph_resolution.py c` counts the last three on its pinned repos and prints them under its tables (`--json`:
+`c_pointer_rows`). A row with an end in a file the reference does not score is left out. These are counts, not
+precision: a drop or a rise fails nothing.
+
+| hiredis + libuv, libclang 18.1.1 | rows |
+|---|---|
+| `reference` rows from file-scope tables, `file` / `import` step | 17 / 6 |
+| `reference` rows from functions, `file` / `import` step | 1,387 / 2 |
+| field bindings (of them, naming a function) | 423 (102) |
+| dispatch candidates (caller/callee pairs) | 7 (6) |
+
+Precision was measured once per slice, not by this gate. `reference` rows were compared with libclang by
+`tests/tools/c_fptr_measure.py`, and every candidate row was read in source:
+
+| shape | hiredis + libuv rows | correct | wrong | unjudged | PR |
+|---|---|---|---|---|---|
+| file-scope initializer entries | 23 | 23 | 0 | 0 | #10137 |
+| field assignments and local initializers | 91 | 72 | 0 | 19 | #10144 |
+| callback arguments | 1,298 | 1,227 | 0 | 71 | #10157 |
+| dispatch candidates (read in source) | 7 | 7 | 0 | 0 | #10151 |
+
+Unjudged rows are ones libclang gave no verdict on, not rows shown correct. The curl measurements, what each shape
+does not read and the hand samples are in `docs/c_indirect_calls_design.md`.
 
 ## Call resolution in C++ (#3784)
 

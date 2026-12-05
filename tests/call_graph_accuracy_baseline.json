@@ -6,18 +6,19 @@
       "fn:engine-attributes-function-of-this-file": 3,
       "fn:engine-attributes-loop-element-indexed": 1,
       "fn:engine-attributes-statement-call": 7,
-      "fn:engine-attributes-to-another-function": 3,
+      "fn:engine-attributes-to-another-function": 1,
+      "fn:own-bounds-indexing": 8,
       "fn:receiver-qualified-call": 7,
       "fp:nested-named-function": 11,
-      "fp:not-a-call-in-ts": 58
+      "fp:not-a-call-in-ts": 53
     },
-    "fn": 34,
-    "fp": 69,
+    "fn": 40,
+    "fp": 64,
     "matched_functions": 928,
     "parse_failures": 0,
-    "precision_pct": 97.8,
-    "recall_pct": 98.9,
-    "tp": 3000
+    "precision_pct": 97.9,
+    "recall_pct": 98.7,
+    "tp": 2994
   },
   "apex": {
     "families": {

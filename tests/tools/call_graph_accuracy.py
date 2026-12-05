@@ -1086,8 +1086,10 @@ def _split_cause(
         # A statement that is a name can only be a call; `X (I)` in an expression may be indexing.
         return "fn:engine-attributes-statement-call"
     if lang == "ada" and label.startswith("fn:") and calls:
-        ada = _ada_split(elsewhere, callee, calls) or (
-            _ada_corpus_split(callee, fn, calls, corpus) if elsewhere else None
+        ada = (
+            _ada_split(elsewhere, callee, calls)
+            or (_ada_corpus_split(callee, fn, calls, corpus) if elsewhere else None)
+            or _ada_own_bounds(callee, calls)
         )
         if ada:
             return ada
@@ -1239,6 +1241,18 @@ def _ada_split(elsewhere: bool, callee: str, calls: list[Any]) -> str | None:
     shadowed = rb"(?im)(?:^|[(;])\s*(?:\w+\s*,\s*)*%s\s*(?:,\s*\w+\s*)*:(?!=)|\bfor\s+%s\s+(?:of|in)\b" % (word, word)
     if re.search(declared, code) and not re.search(shadowed, code):
         return "fn:engine-attributes-function-of-this-file"
+    return None
+
+
+def _ada_own_bounds(callee: str, calls: list[Any]) -> str | None:
+    """`Line (Line'First)`: what an array attribute of the same name opens indexes or slices that array."""
+    root = calls[0]
+    while root.parent is not None:
+        root = root.parent
+    word = re.escape(callee.encode())
+    shape = rb"(?i)(?:[\w.]*\.)?%s\s*\(\s*(?:[\w.]*\.)?%s\s*'\s*(?:first|last|length|range)\b" % (word, word)
+    if all(re.match(shape, root.text[n.start_byte - root.start_byte :]) for n in calls):
+        return "fn:own-bounds-indexing"
     return None
 
 
@@ -1527,6 +1541,7 @@ _OWN_FAMILY_FN = (
     "fragment-read-as-command",
     "method-clause-read-as-call",
     "binding-formals-read-as-call",
+    "own-bounds-indexing",
     "clause-head-read-as-call",
     "quoted-template-read-as-call",
     "output-template-form",

@@ -3120,7 +3120,9 @@ def resolve_calls(
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
             if unit.get("calls_only"):
-                module_types.update(unit.get("calls_out_receiver_types") or {})
+                # `@...` keys are C type facts (#9042), no receiver of anything
+                held = unit.get("calls_out_receiver_types") or {}
+                module_types.update({q: c for q, c in held.items() if not q.startswith("@")})
         for func in f.get("functions", []) or []:
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
             # resolves by the same ladder (it names a unit the same way) but is
@@ -3780,6 +3782,7 @@ def resolve_calls(
                 if INIT_LIST_QUALIFIER in callee_quals:
                     callee_quals[:] = list(dict.fromkeys("" if q == INIT_LIST_QUALIFIER else q for q in callee_quals))
 
+    _attach_c_dispatch(parsed_files, sites)
     by_resolution: Counter[str] = Counter()
     for step, n in by_step.items():
         by_resolution[RESOLUTION_OF_STEP[step]] += n
@@ -3793,6 +3796,86 @@ def resolve_calls(
         "references_by_step": dict(references),
     }
     return sites, stats
+
+
+def _attach_c_dispatch(parsed_files: list[dict[str, Any]], sites: list[dict[str, Any]]) -> None:
+    """#9042 (S3): give each C call through a struct member the implementations bound to (struct type, field).
+
+    `site["dispatch"]` lists them with the binding's file and line. They are candidates, never an edge: the site's
+    step, destination and the rates are untouched. The receiver's type is read from the facts
+    `gitgalaxy/core/c_pointer_calls.py` records; a type two files define, or a member with two types, is unknown.
+    A binding counts only when its file has a resolved `reference` row for the name, which says which function it
+    is (a constant, a variable or an invisible namesake has none)."""
+    c_files = [f for f in parsed_files if str(f.get("lang_id", "")).lower() == "c"]
+    facts: dict[str, set[str]] = {}
+    definers: dict[str, set[str]] = {}
+    for f in c_files:
+        for unit in f.get("functions", []) or []:
+            if not unit.get("calls_only"):
+                continue
+            for key, value in (unit.get("calls_out_receiver_types") or {}).items():
+                if key.startswith("@struct:"):
+                    definers.setdefault(key[len("@struct:") :], set()).add(str(f.get("path", "")))
+                elif key.startswith("@"):
+                    facts.setdefault(key, set()).add(value)
+    known = {key: next(iter(values)) for key, values in facts.items() if len(values) == 1}
+
+    def canonical(written: str | None) -> str | None:
+        name = known.get(f"@type:{written}", written)
+        return None if not name or len(definers.get(name, ())) > 1 else name
+
+    members: dict[tuple[str, str], str | None] = {}
+    for key, value in known.items():
+        if key.startswith("@field:"):
+            owner, _, member = key[len("@field:") :].rpartition(".")
+            members[(owner, member)] = value
+
+    targets = {
+        (s["src_path"], s["callee"]): (s["dst_path"], s["dst_name"], s["dst_line"])
+        for s in sites
+        if s["kind"] == "reference" and s["dst_path"]
+    }
+    bound: dict[tuple[str, str], dict[tuple[str, str, int], tuple[str, int]]] = {}
+    units: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for f in c_files:
+        path = str(f.get("path", ""))
+        for unit in f.get("functions", []) or []:
+            units[(path, str(unit.get("name") or ""), int(unit.get("start_line", 0) or 0))] = unit
+            for b in unit.get("fptr_bindings") or []:
+                owner = canonical(b.get("struct_type"))
+                target = targets.get((path, b["implementation"]))
+                if owner and target:
+                    bound.setdefault((owner, b["field"]), {}).setdefault(target, (path, int(b.get("line", 0) or 0)))
+    if not bound:
+        return
+
+    for site in sites:
+        unit_ = units.get((site["src_path"], site["src_name"], site["src_line"]))
+        if unit_ is None or site["kind"] != "call":
+            continue
+        received = unit_.get("calls_out_receiver_types") or {}
+        found: dict[tuple[str, str, int], dict[str, Any]] = {}
+        for qualifier in (unit_.get("calls_out_qualifiers") or {}).get(site["callee"], []):
+            base, *chain = str(qualifier or "").split(".")
+            owner = canonical(received.get(f"@recv:{base}"))
+            for member in chain:
+                owner = canonical(members.get((owner, member))) if owner else None
+            if not owner:
+                continue
+            for (path, name, line), (binding_path, binding_line) in bound.get((owner, site["callee"]), {}).items():
+                found.setdefault(
+                    (path, name, line),
+                    {
+                        "struct_type": owner,
+                        "dst_path": path,
+                        "dst_name": name,
+                        "dst_line": line,
+                        "binding_path": binding_path,
+                        "binding_line": binding_line,
+                    },
+                )
+        if found:
+            site["dispatch"] = [found[key] for key in sorted(found)]
 
 
 # A reference is kept only when the name is in scope for certain: the caller's

@@ -174003,7 +174003,8 @@
           "find_method_with_args"
         ],
         "path_starts_with?@172": [
-          "match?"
+          "match?",
+          "escape"
         ],
         "path_starts_with_bin?@178": [
           "include?",
@@ -174633,6 +174634,7 @@
         ],
         "sample_request_without_token_key@239": [
           "mock_authorization_request",
+          "new",
           "encode_credentials"
         ],
         "show@19": [
@@ -201575,10 +201577,10 @@
           "each",
           "class",
           "formula_installed?",
+          "puts",
           "brew",
           "restart_service?",
           "require",
-          "puts",
           "stop"
         ],
         "restart_service?@420": [
@@ -202390,7 +202392,8 @@
         ],
         "update@1482": [
           "command!",
-          "remaining"
+          "remaining",
+          "ohai"
         ],
         "update@1569": [
           "command!",

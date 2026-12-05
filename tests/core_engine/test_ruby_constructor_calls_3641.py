@@ -38,6 +38,20 @@ def _main(body: str, **others: str) -> set[tuple[str, str]]:
         "  xs.map { |x| Greeter.new x }\n",
         "  Greeter.new\n  Greeter.new(2)\n",
         "  klass.new\n  Greeter.new\n",
+        "  Greeter::new\n",
+        "  Greeter::new(1)\n",
+        "  @greeter ||= Greeter.new\n",
+        "  xs || Greeter.new\n",
+        "  [Greeter.new]\n",
+        "  {k: Greeter.new}\n",
+        "  puts(Greeter.new)\n",
+        "  Greeter.new { 1 }\n",
+        "  Greeter.new do\n    1\n  end\n",
+        "  Greeter\n    .new\n",
+        "  Greeter.new if xs\n",
+        "  Greeter.new rescue nil\n",
+        "  xs ? Greeter.new : nil\n",
+        "  -> { Greeter.new }\n",
     ],
 )
 def test_every_written_form_reaches_initialize(body):
@@ -147,3 +161,32 @@ def test_crystal_constructions(body, target):
         "client.cr": "module Api\n  class Client\n    def initialize\n    end\n  end\nend\n",
     }
     assert _edges(files, "crystal") == ({("main", target)} if target else set())
+
+
+@pytest.mark.parametrize(
+    "code, caller",
+    [
+        ("Greeter.new\n", "__global_context__"),
+        ("class App\n  def self.build\n    Greeter.new\n  end\nend\n", "build"),
+        ("def main(g = Greeter.new)\n  g\nend\n", "main"),
+    ],
+)
+def test_construction_outside_a_plain_method_body(code, caller):
+    edges = _edges({"app.rb": code, "greeter.rb": GREETER})
+    assert edges == {(caller, "greeter.rb:initialize")}
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "def main\n  Box.new\nend\n",
+        "def main\n  Box(Int32).new(1)\nend\n",
+        "def main\n  Box(Array(Int32)).new([1])\nend\n",
+        'def main\n  box = Box(String).new "a"\nend\n',
+        "def main\n  Box(Int32)\n    .new(1)\nend\n",
+        "def main\n  [1].map { |x| Box(Int32).new(x) }\nend\n",
+    ],
+)
+def test_crystal_generic_constructions(code):
+    box = "class Box(T)\n  def initialize(@value : T)\n  end\nend\n"
+    assert _edges({"app.cr": code, "box.cr": box}, "crystal") == {("main", "box.cr:initialize")}

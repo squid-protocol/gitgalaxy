@@ -157,7 +157,7 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
 | embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
 | sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
-| css | Sass `@use` / `@forward` are not captured; partials are not resolved |
+| css | only the first target of a comma-list `@import` is captured; Less implies no `.less` extension; unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read |
 | html | a relative `src` / `href` often goes unresolved, and the suffix fallback can pick a file in another directory |
 | ada | a unit declared by several files that the path does not pick (alternative sources chosen by a `.gpr` file) draws no edge; `.gpr` files are not read |
 | makefile | no disagreement on the pinned repo |

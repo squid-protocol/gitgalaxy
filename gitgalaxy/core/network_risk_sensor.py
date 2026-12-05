@@ -207,6 +207,10 @@ _ESM_SOURCE_EXTS = (".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs
 # import names. `_resolve_target` accepts one only when the token spells its extension.
 NON_IMPORTABLE_LANGS = frozenset({"yaml", "json", "markdown", "plaintext", "csv", "pbtxt"})
 
+# #10126: the importer suffixes Sass compiles, and the load targets that name no file of the repo.
+_SASS_SUFFIXES = (".scss", ".sass")
+_SASS_EXTERNAL = re.compile(r"[/~@]|[A-Za-z][\w+.-]{0,63}:")
+
 _ELIXIR_ACRONYM_EDGE = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _ELIXIR_WORD_EDGE = re.compile(r"([a-z\d])([A-Z])")
 
@@ -568,6 +572,9 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
+        if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
+            return self._resolve_sass(target_token, curr_path, resolution_map)
         # #3641: Ada -- a token names a unit; no file-name lookup, dotted or not.
         if src_def.get("imports_name_only_declarations"):
             return self._resolve_unit(target_token, curr_path, file_facts, src_lang)
@@ -1079,6 +1086,52 @@ class NetworkRiskSensor:
             f"Ambiguous import token '{target_token}' matches {len(candidates)} "
             f"files {candidates}; skipping edge from '{curr_path}'."
         )
+        return None
+
+    def _resolve_sass(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
+        """#10126: the file a Sass `@use` / `@forward` / `@import` target loads, or None.
+
+        From the importer's directory: `x` or its partial `_x` as `.scss` / `.sass`, then as
+        `.css`, then the directory's `_index` / `index`. A written extension tries only that
+        name and its partial. The first tier with a file wins; two files in it are ambiguous
+        (Sass rejects that) and draw no edge. A miss that is not `./` / `../` may sit on a
+        load path: only a multi-segment target with one matching path tail is claimed.
+        `sass:` modules, URLs, `~` / `@scope` packages and interpolations draw no edge.
+        """
+        spec = spec.replace("\\", "/")
+        if not spec or "#{" in spec or _SASS_EXTERNAL.match(spec):
+            return None
+        head, name = posixpath.split(spec.rstrip("/"))
+        if name in ("", ".", ".."):
+            tiers = [[posixpath.join(spec, i + e) for i in ("_index", "index") for e in _SASS_SUFFIXES]]
+        elif name.lower().endswith((*_SASS_SUFFIXES, ".css")):
+            tiers = [[spec, posixpath.join(head, "_" + name)]]
+        else:
+            tiers = [
+                [posixpath.join(head, p + name + e) for p in ("", "_") for e in exts]
+                for exts in (_SASS_SUFFIXES, (".css",))
+            ]
+            tiers.append([posixpath.join(spec, i + e) for i in ("_index", "index") for e in _SASS_SUFFIXES])
+
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        for tier in tiers:
+            paths = (posixpath.normpath(posixpath.join(here, t)) for t in tier)
+            hits = {self._by_norm_path[p] for p in paths if p in self._by_norm_path}
+            if hits:
+                return hits.pop() if len(hits) == 1 else None
+
+        if spec.startswith(".") or "/" not in spec.rstrip("/"):
+            return None
+        for tier in tiers:
+            tails = [posixpath.normpath(t) for t in tier]
+            hits = {
+                c
+                for tail in tails
+                for c in resolution_map.get(posixpath.basename(tail), ())
+                if self._path_ends_with(c, tail)
+            }
+            if hits:
+                return hits.pop() if len(hits) == 1 else None
         return None
 
     def _resolve_from_importer_dir(

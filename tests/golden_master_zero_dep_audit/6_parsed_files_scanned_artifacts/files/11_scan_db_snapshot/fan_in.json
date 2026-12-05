@@ -48124,7 +48124,7 @@
         "action_methods@94": 0,
         "available_action?@179": 0,
         "clear_action_methods!@107": 1,
-        "config@196": 1,
+        "config@196": 0,
         "configure@123": 0,
         "controller_path@119": 0,
         "controller_path@159": 0,
@@ -48296,7 +48296,7 @@
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
         "context=@32": 0,
-        "context@36": 1
+        "context@36": 0
       },
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": {
         "print_page@50": 1,

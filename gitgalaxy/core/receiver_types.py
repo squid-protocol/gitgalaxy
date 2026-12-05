@@ -637,14 +637,14 @@ def _zig_constructed(text: str, m: re.Match[str]) -> str | None:
     name = ".".join(parts[: cap + 1])
     i = m.start("t") + len(name)
     if text.startswith("(", i):
-        i = _close(text, i)
+        i = _close(text, i, 1000)
     if i < 0:
         return None
     ctor = _ZIG_CTOR.match(text, i)
     if ctor:
         i = ctor.end()
     if text.startswith(("(", "{"), i):
-        i = _close(text, i)
+        i = _close(text, i, 1000)
     elif not ctor:
         return None
     # the construction is the whole initializer: `T.init(a).pop()` is something else

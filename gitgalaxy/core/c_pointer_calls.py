@@ -21,8 +21,15 @@ The same pass records the other half (step S2): a function named as an entry of 
 become the `references_to` of one calls-only `__global_context__` unit. The resolver keeps a row only for a function
 of the same file, or of the one visible file that defines the name.
 
-It is a lexical reading, linear in the file: only the names a unit calls bare (and the entries of initializers) are
-looked at, and each declaration test reads a bounded stretch of text. Anything it cannot read stays as it was.
+Step S2b reads the same use inside a function body: the right side of a field assignment (`s->cb = on_read;`) and the
+entries of a local aggregate initializer. Those names become the function's own `references_to`, behind a shadow
+filter: a name the unit's header or a local declares, or a file-scope variable or macro of the file, is dropped.
+Where the field is written, the pass also records the binding (struct type, field, name) as `fptr_bindings`, a fact
+about the text: whether the name is a function is the resolver's answer.
+
+It is a lexical reading, linear in the file: only the names a unit calls bare, assigns to a field or lists in an
+initializer are looked at, and each declaration test reads a bounded stretch of text. Anything it cannot read stays
+as it was.
 """
 
 import bisect
@@ -91,6 +98,22 @@ _TOKEN = re.compile("[0-9][" + ID_CONTINUE + r".]*|" + _ID + r"|\S")
 _DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(" + _ID + ")", re.M)
 _ENTRY_OPENERS = frozenset("{,=")
 _REFERENCE_UNIT = "__global_context__"
+# `->f = name`, `.f[i] = (cast) &name`, ended as a whole value. One separator run at a time: nothing to backtrack over
+_FIELD_VALUE = re.compile(
+    r"(?:->|\.)\s*(" + _ID + r")\s*(?:\[[^\[\]\n]{0,80}\]\s*)?=\s*"
+    r"(?:\([^()=;{}\n]{0,80}\)\s*)?(?:&\s*)?(" + _ID + r")(?=\s*[;,)}])"
+)
+_BRACED_VALUE = re.compile(r"=\s*\{")
+# `T x`, `struct T *x`: a declared name and the type written before it
+_TYPED_NAME = re.compile(
+    "(?<![" + ID_CONTINUE + "])((?:struct|union)\\s+)?(" + _ID + r")(?:\s*\*[\s*]*|\s+)(" + _ID + r")(?=\s*[,;)=\[])"
+)
+# the declarator an initializer's `=` follows: type, name, array brackets
+_INITIALIZED = re.compile(
+    "(?<![" + ID_CONTINUE + "])((?:struct|union)\\s+)?(" + _ID + r")(?:\s*\*[\s*]*|\s+)" + _ID
+    + r"\s*((?:\[[^\[\]\n]{0,80}\]\s*){0,4})$"
+)
+_NO_VALUE = frozenset({"NULL", "nullptr", "true", "false", "TRUE", "FALSE", "sizeof"})
 
 
 def _blank(match: Any) -> str:
@@ -241,44 +264,183 @@ def _initializer_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
-def _entry_names(span: str) -> list[str]:
-    """The names that are a whole entry of the initializer `span`: `fn`, `&fn`, `(cast) fn`, `.field = fn`.
+def _declared_type(text: str, brace: int) -> tuple[str | None, bool]:
+    """(type as written, is an array) of the variable the initializer opening at `text[brace]` belongs to."""
+    head = text[max(0, brace - _MAX_STATEMENT // 2) : brace].rstrip()
+    if not head.endswith("="):
+        return None, False
+    declared = _INITIALIZED.search(head[:-1].rstrip())
+    if declared is None or declared.group(2) in _NOT_A_TYPE:
+        return None, False
+    return " ".join(((declared.group(1) or "") + declared.group(2)).split()), bool(declared.group(3))
+
+
+def _entry_names(text: str, begin: int, end: int) -> list[tuple[str, int, str | None, str | None]]:
+    """(name, offset, designated field, struct type) of each name that is a whole entry of the initializer
+    `text[begin:end]`: `fn`, `&fn`, `(cast) fn`, `.field = fn`.
 
     A field designator, a struct tag, an operand (`a | b`, `fn(x)`, `x->fn`) and a macro's argument are not. A span
-    holding a `;` is no initializer (the braces were misread): nothing is read."""
-    parts = _TOKEN.findall(span)
+    holding a `;` is no initializer (the braces were misread): nothing is read. The struct type is given only for a
+    field of the declared variable itself (or of an element of the declared array), never of a nested member."""
+    tokens = list(_TOKEN.finditer(text, begin, end))
+    parts = [t.group(0) for t in tokens]
     if ";" in parts:
         return []
-    names: list[str] = []
+    struct_type, is_array = _declared_type(text, begin)
+    own_depth = 2 if is_array else 1
+    entries: list[tuple[str, int, str | None, str | None]] = []
     stack: list[tuple[str, bool]] = []  # (bracket, a `(...)` standing where an entry starts: a cast)
+    braces = 0
     cast_closes: set[int] = set()
     for i, part in enumerate(parts):
         previous = parts[i - 1] if i else "="
         if part in ("{", "(", "["):
             stack.append((part, part == "(" and (previous in _ENTRY_OPENERS or i - 1 in cast_closes)))
+            braces += part == "{"
         elif part in ("}", ")", "]"):
-            if stack and stack.pop()[1]:
-                cast_closes.add(i)
+            if stack:
+                bracket, cast = stack.pop()
+                braces -= bracket == "{"
+                if cast:
+                    cast_closes.add(i)
         elif stack and stack[-1][0] == "{" and parts[i + 1 : i + 2] in ([","], ["}"]) and _NAME.fullmatch(part):
             at = i - 1
             if previous == "&":
                 at -= 1
             if at >= 0 and (parts[at] in _ENTRY_OPENERS or at in cast_closes):
-                names.append(part)
-    return names
+                while at in cast_closes:  # step back over `(cast)` to what introduces the entry
+                    opened, depth = at, 0
+                    while opened >= 0:
+                        depth += (parts[opened] == ")") - (parts[opened] == "(")
+                        if not depth:
+                            break
+                        opened -= 1
+                    at = opened - 1
+                field = None
+                if at >= 3 and parts[at] == "=" and parts[at - 2] == "." and parts[at - 3] in ("{", ","):
+                    field = parts[at - 1]
+                entries.append((part, tokens[i].start(), field, struct_type if braces == own_depth else None))
+    return entries
+
+
+def _body_initializers(text: str, begin: int, end: int) -> list[tuple[int, int]]:
+    """The `{...}` of every `= {...}` inside the unit body `text[begin:end]`."""
+    spans: list[tuple[int, int]] = []
+    position = begin
+    while opening := _BRACED_VALUE.search(text, position, end):
+        depth = 0
+        for brace in _BRACE.finditer(text, opening.end() - 1, end):
+            depth += 1 if brace.group(0) == "{" else -1
+            if not depth:
+                spans.append((opening.end() - 1, brace.end()))
+                position = brace.end()
+                break
+        else:
+            break  # unclosed: nothing after it can be trusted
+    return spans
+
+
+def _receiver(text: str, begin: int, at: int) -> tuple[bool, str | None]:
+    """For the `.` / `->` at `text[at]`: (it is a designator `{ .f` / `, .f`, the receiver's simple name)."""
+    i = at - 1
+    while i >= begin and text[i].isspace():
+        i -= 1
+    if i < begin or text[i] in "{,":
+        return True, None
+    stop = i + 1
+    while i >= begin and stop - i <= _MAX_STATEMENT and _NAME.fullmatch("_" + text[i]):
+        i -= 1
+    name = text[i + 1 : stop]
+    while i >= begin and text[i].isspace():
+        i -= 1
+    # `a->b->f`, `a.b.f`: the type of `b` is its struct's business
+    if not _NAME.fullmatch(name) or (i >= begin and (text[i] == "." or text[max(begin, i - 1) : i + 1] == "->")):
+        return False, None
+    return False, name
+
+
+def _body_values(text: str, begin: int, end: int) -> list[tuple[str, int, str | None, str | None]]:
+    """(name, offset, field, struct type) of every function-value position in the unit `text[begin:end]`."""
+    body = text.find("{", begin, end)
+    if body < 0:
+        return []
+    values: dict[int, tuple[str, int, str | None, str | None]] = {}
+    for opening, close in _body_initializers(text, body + 1, end):
+        values.update((entry[1], entry) for entry in _entry_names(text, opening, close))
+    types: dict[str, set[str]] | None = None
+    for m in _FIELD_VALUE.finditer(text, body + 1, end):
+        if m.start(2) in values:
+            continue  # a designated entry of a local initializer, already read with its type
+        designator, receiver = _receiver(text, body, m.start())
+        struct_type = None
+        if not designator and receiver is not None:
+            if types is None:
+                types = {}
+                for d in _TYPED_NAME.finditer(text, begin, end):
+                    if d.group(2) not in _NOT_A_TYPE:
+                        written = " ".join(((d.group(1) or "") + d.group(2)).split())
+                        types.setdefault(d.group(3), set()).add(written)
+            found = types.get(receiver, set())
+            struct_type = next(iter(found)) if len(found) == 1 else None  # two readings: unknown
+        values[m.start(2)] = (m.group(2), m.start(2), m.group(1), struct_type)
+    return [values[at] for at in sorted(values)]
+
+
+def _bindings(text: str, entries: list[tuple[str, int, str | None, str | None]]) -> list[dict[str, Any]]:
+    """The `fptr_binding_data` rows of `entries`: those whose field is written."""
+    rows: list[dict[str, Any]] = []
+    line, read = 1, 0
+    for name, offset, field, struct_type in entries:  # in offset order: each newline is counted once
+        line, read = line + text.count("\n", read, offset), offset
+        if field is not None:
+            rows.append({"struct_type": struct_type, "field": field, "implementation": name, "line": line})
+    return rows
+
+
+def _mark_value_references(code: str, text: str, sats: list[Any]) -> None:
+    """Add to each unit the functions it assigns to a field or lists in a local initializer (S2b)."""
+    found: list[tuple[Any, int, int, list[tuple[str, int, str | None, str | None]]]] = []
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        values = [v for v in _body_values(text, start, end) if v[0] not in _NO_VALUE]
+        if values:
+            found.append((sat, start, end, values))
+    if not found:
+        return
+    declared, file_scope = _declarations(text, {v[0] for _, _, _, values in found for v in values}, sats)
+    file_hidden = file_scope.union(_DEFINE.findall(code))
+    for sat, start, end, values in found:
+        # the shadow filter: whatever the header names (every parameter is there, however it is written) ...
+        header = set(_NAME.findall(text, start, text.find("{", start, end))) - {str(sat.get("name") or "")}
+        kept = []
+        for value in values:
+            offsets = declared.get(value[0], [])
+            at = bisect.bisect_left(offsets, start)  # ... and a local declared anywhere in the unit
+            if value[0] not in file_hidden and value[0] not in header and not (at < len(offsets) and offsets[at] < end):
+                kept.append(value)
+        if bindings := _bindings(text, kept):
+            sat["fptr_bindings"] = bindings
+        # a use of itself, or of a name it already calls, adds no dependency
+        said = {*(sat.get("calls_out_to") or []), str(sat.get("name") or "")}
+        if references := [n for n in dict.fromkeys(v[0] for v in kept) if n not in said]:
+            sat["references_to"] = references
+            sat["references_qualifiers"] = {n: [""] for n in references}
 
 
 def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
     """Append the calls-only unit holding the functions the file's initializer tables name (S2)."""
-    entries = [name for start, end in _initializer_spans(text) for name in _entry_names(text[start:end])]
-    names = dict.fromkeys(entries)
+    entries = [e for start, end in _initializer_spans(text) for e in _entry_names(text, start, end)]
+    names = dict.fromkeys(e[0] for e in entries)
     if not names:
         return
     # a variable or a macro of this file by that name is what the entry reads, not a function
-    hidden = _declarations(text, set(names), sats)[1].union(_DEFINE.findall(code))
+    hidden = _declarations(text, set(names), sats)[1].union(_DEFINE.findall(code), _NO_VALUE)
     references = [n for n in names if n not in hidden]
     if not references:
         return
+    bindings = _bindings(text, [e for e in entries if e[0] not in hidden])
     # No line, no span, no size: it is no function, only the file's own uses (`calls_only`).
     sats.append(
         {
@@ -304,13 +466,14 @@ def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
             "magnitude": 0.0,
             "mag": 0.0,
             "impact": 0.0,
+            **({"fptr_bindings": bindings} if bindings else {}),
         }
     )
 
 
 def mark_variable_calls(code: str, sats: list[Any]) -> None:
-    """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see (S1), then
-    record the functions its initializer tables name (S2)."""
+    """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see (S1), record
+    the functions its body stores in fields and local tables (S2b), then those its file-scope tables name (S2)."""
     wanted: list[tuple[Any, int, int, list[str]]] = []
     for sat in sats:
         start, end = sat.get("start_idx"), sat.get("end_idx")
@@ -323,6 +486,7 @@ def mark_variable_calls(code: str, sats: list[Any]) -> None:
     text = _NOT_CODE.sub(_blank, code)
     if wanted:
         _mark_bare_calls(text, sats, wanted)
+    _mark_value_references(code, text, sats)
     _mark_initializer_references(code, text, sats)
 
 

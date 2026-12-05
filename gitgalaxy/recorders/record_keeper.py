@@ -1188,6 +1188,25 @@ class RecordKeeper:
             "synthetic_unit_data",
             ["calls_out_arities TEXT", "references_to TEXT", "references_qualifiers TEXT"],
         )
+        # #9042 (S2b): a C function name written into a struct field (`s->cb = f;`, `{.cb = f}`), as the text says
+        # it: whether `implementation` is a function is what an fcall_data row of the same file says.
+        # (unit_name, unit_start_line) is the unit that wrote it, so a delta scan hands the row back to it.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fptr_binding_data (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                repo_name TEXT,
+                commit_hash TEXT,
+                file_id INTEGER,
+                unit_name TEXT,
+                unit_start_line INTEGER,
+                struct_type TEXT,
+                field TEXT,
+                implementation TEXT,
+                line INTEGER,
+                FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fptr_binding_file_id ON fptr_binding_data(file_id);")
 
         # #3211-followup: the CICS transaction map -- which 4-char transaction id a
         # user submits and which program CICS routes it to. Extracted from the CSD
@@ -2534,6 +2553,36 @@ class RecordKeeper:
                 int(bool(u.get("calls_only"))),
                 json.dumps(u["references_to"]) if u.get("references_to") else None,
                 _aligned_json(u, "references_to", "references_qualifiers"),
+            ),
+        )
+
+        # #9042 (S2b): the field bindings each unit wrote -- per-file.
+        _insert_per_file_child(
+            cursor,
+            [
+                {
+                    "path": f.get("path", ""),
+                    "fptr_bindings": [
+                        {**b, "unit_name": u.get("name"), "unit_start_line": u.get("start_line")}
+                        for u in f.get("functions", []) or []
+                        for b in u.get("fptr_bindings") or []
+                    ],
+                }
+                for f in parsed_files
+            ],
+            path_to_file_id,
+            repo_name,
+            commit_hash,
+            "fptr_binding_data",
+            ("unit_name", "unit_start_line", "struct_type", "field", "implementation", "line"),
+            "fptr_bindings",
+            lambda b: (
+                str(b.get("unit_name") or "")[:255],
+                int(b.get("unit_start_line", 0) or 0),
+                b.get("struct_type"),
+                b["field"],
+                b["implementation"],
+                int(b.get("line", 0) or 0),
             ),
         )
 

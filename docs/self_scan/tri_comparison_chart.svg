@@ -1303,8 +1303,8 @@
 <rect class="bar-track" x="286" y="2279" width="88" height="34" rx="2"/>
 <rect x="286" y="2279" width="88.0" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="330.0" y="2287">726/726</text>
-<rect x="286" y="2291" width="24.8" height="10" rx="2" fill="#1baf7a"/>
-<text class="bar-value-label" x="330.0" y="2299">40/142</text>
+<rect x="286" y="2291" width="46.5" height="10" rx="2" fill="#1baf7a"/>
+<text class="bar-value-label" x="330.0" y="2299">75/142</text>
 <circle cx="390.0" cy="2296.0" r="8" fill="#2a78d6"/>
 <text class="badge-label" x="390.0" y="2299.0">G</text>
 <rect class="bar-track" x="418" y="2279" width="88" height="34" rx="2"/>

@@ -727,10 +727,8 @@ id = "CALL-RB-035"
 kind = "call"
 title = "call inside define_method"
 shape = "call:name+in-block+parenthesized"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> helpers.rb:run"]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method(:main) do\n    run()\n  end\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -1850,4 +1848,48 @@ status = "supported"
 expect = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"x\".match(/run(a|b)/)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-117"
+kind = "call"
+title = "call inside a brace define_method body"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method(:main) { run() }\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-118"
+kind = "call"
+title = "call inside a string-named define_method with block parameters"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  define_method \"main\" do |a|\n    run(a)\n  end\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-119"
+kind = "call"
+title = "call inside define_singleton_method"
+shape = "call:name+in-block+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndefine_singleton_method(:main) {\n  run()\n}\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-120"
+kind = "call"
+title = "define_method text in a heredoc declares nothing"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  s = <<~X\n    define_method(:main) do\n      run()\n    end\n  X\n  s\nend\n"
 "helpers.rb" = "def run\n  1\nend\n"

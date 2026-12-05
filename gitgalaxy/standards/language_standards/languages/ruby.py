@@ -178,7 +178,7 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*(?:::[^\W\d]["
             + ID_CONTINUE
-            + r']*)*\.|self\.)[ \t\n]*)?|define_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
+            + r']*)*\.|self\.)[ \t\n]*)?|define(?:_singleton)?_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
             + ID_CONTINUE
             + r']*[=!?]?|\[\]=?|<<|>>|<=>|===?|!=|=~|!~|<=?|>=?|[+\-*/%&|^~`!])(?=[ \t\n]*[)(]|[\'"]?[ \t\n]*(?:\{|do)|[ \t\n]|$)',
             re.M,

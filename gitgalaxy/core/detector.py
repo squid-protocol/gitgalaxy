@@ -1174,6 +1174,29 @@ def _build_perl_safe_stream(code: str) -> str:
     return "".join(out)
 
 
+# #10123: `define_method(:name) do ... end` / `{ ... }` declares a method whose body is the block. Only a literal
+# name with a block on the head line: an interpolated or variable name, or `define_method(:a, instance_method(:b))`,
+# declares no unit, so its calls stay with the enclosing scope.
+_RUBY_DEFINE_METHOD_NAME = r"[^\W\d][" + ID_CONTINUE + r"]*[?!=]?"
+_RUBY_DEFINE_METHOD_HEAD = re.compile(
+    r"\A[ \t]*(?:self\.)?define(?:_singleton)?_method(?![" + ID_CONTINUE + r"?!])[ \t]*(?:\([ \t]*)?"
+    r"(?::(?P<symbol>" + _RUBY_DEFINE_METHOD_NAME + r")"
+    r"|:?(?P<quote>['\"])(?P<string>" + _RUBY_DEFINE_METHOD_NAME + r")(?P=quote))"
+    r"[ \t]*(?:\)[ \t]*)?(?P<block>\{|do(?![" + ID_CONTINUE + r"?!:]))"
+)
+
+
+def _ruby_define_method_head(line: str, safe_line: str) -> tuple[str, bool] | None:
+    """(method name, brace block?) when `line` opens a `define_method` body. The shielded line must be code that
+    starts with the call, so the same text inside a heredoc declares nothing."""
+    if not safe_line.lstrip().startswith(("define_", "self.define_")):
+        return None
+    m = _RUBY_DEFINE_METHOD_HEAD.match(line)
+    if m is None:
+        return None
+    return m["symbol"] or m["string"], m["block"] == "{"
+
+
 _NON_TERMINATING_KEYWORDS_BY_LANG: dict[str, frozenset[str]] = {
     # #5638: a Fortran `RETURN` is an early exit (inside `IF ... ENDIF`), the unit runs to its `END`
     "fortran": frozenset({"EXIT", "RETURN"}),
@@ -12040,6 +12063,30 @@ class StructuralExtractor:
                 return self._extract_semantic_name(" ".join(parts), lang_key)
             return self._extract_semantic_name(s_line, lang_key)
 
+        # #10123: line index -> (name, brace block?) of each ruby `define_method` body.
+        define_heads: dict[int, tuple[str, bool]] = {}
+        if lang_key == "ruby":
+            for k, (line, safe) in enumerate(zip(original_lines, safe_lines, strict=True)):
+                head = _ruby_define_method_head(line, safe)
+                if head is not None:
+                    define_heads[k] = head
+
+        # A top-level body closed on its line, or held in braces, opens no scope: its lines are the unit's, not
+        # `__global_context__`'s.
+        # Bounds each individual trace here and in the nested pass below, so a pathological file (thousands of
+        # unclosed/unbalanced "def" lines) can't turn this into an O(n^2) scan, like Mode B's bounded search_limit.
+        max_trace_lines = 2000
+        define_lines: set[int] = set()
+        for k, (_, brace) in define_heads.items():
+            if net_changes[k] > 0:
+                continue
+            depth = 0
+            for j in range(k, min(len(safe_lines), k + max_trace_lines)):
+                define_lines.add(j)
+                depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace else 0
+                if depth <= 0:
+                    break
+
         block_join_sep = "" if lang_key == "matlab" else "\n"
         matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None
 
@@ -12053,7 +12100,9 @@ class StructuralExtractor:
 
             if stack_depth == 0:
                 if net_change > 0:
-                    satellite_name = _extract_mode_d_name(idx, safe_line)
+                    satellite_name = (
+                        define_heads[idx][0] if idx in define_heads else _extract_mode_d_name(idx, safe_line)
+                    )
                     # #2758: index of the line the name was recovered FROM, when
                     # that is not the opener line itself.
                     decl_line_idx = None
@@ -12151,7 +12200,8 @@ class StructuralExtractor:
                     satellites.append(sat)
                     sum_fxn_impact += mag
                 else:
-                    global_dust.append(orig_line)
+                    if idx not in define_lines:
+                        global_dust.append(orig_line)
                     stack_depth = max(0, stack_depth + net_change)
             else:
                 current_satellite.append(orig_line)
@@ -12286,10 +12336,6 @@ class StructuralExtractor:
         if function_opener:
             function_opener_pattern = re.compile(function_opener, flags)
             n = len(original_lines)
-            # Bounds each individual trace so a pathological file (thousands
-            # of unclosed/unbalanced "def" lines) can't turn this into an
-            # O(n^2) scan -- mirrors Mode B's own bounded search_limit.
-            max_trace_lines = 2000
             head_continuation = bool(config.get("head_continuation"))
 
             # #2438: at top level the primary scan above already emits a satellite
@@ -12326,18 +12372,25 @@ class StructuralExtractor:
                         satellites.append(sat)
                         sum_fxn_impact += mag
                         continue
-                if depth_before_line[i] <= 0 and not (lang_key == "lua" and net_changes[i] <= 0):
+                define_head = define_heads.get(i)
+                # A lua one-liner and a top-level `define_method` closed on its line open no scope, so the primary
+                # scan above gave them no node.
+                if depth_before_line[i] <= 0 and not (
+                    (lang_key == "lua" or define_head is not None) and net_changes[i] <= 0
+                ):
                     continue
                 opener_line = matlab_scope_lines[i] if matlab_scope_lines is not None else safe_lines[i]
-                if not function_opener_pattern.search(opener_line):
+                if define_head is None and not function_opener_pattern.search(opener_line):
                     continue
+                brace_body = define_head is not None and define_head[1]
 
                 local_depth = 0
                 block_lines: list[str] = []
                 j = i
                 trace_limit = min(n, i + max_trace_lines)
                 while j < trace_limit:
-                    local_depth += net_changes[j]
+                    # #10123: a `define_method(:a) { ... }` body ends where its braces balance.
+                    local_depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace_body else net_changes[j]
                     block_lines.append(original_lines[j])
                     if local_depth <= 0:
                         if head_continuation and j + 1 < trace_limit and self._head_continues(safe_lines, i, j, n):
@@ -12352,7 +12405,7 @@ class StructuralExtractor:
                 if not block:
                     continue
 
-                name = _extract_mode_d_name(i, safe_lines[i]) or "Main"
+                name = define_head[0] if define_head else _extract_mode_d_name(i, safe_lines[i]) or "Main"
                 loc = max(len(block_lines), 1)
                 nested_start_line = offset + i + 1
                 nested_end_line = offset + j + 1

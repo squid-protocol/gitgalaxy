@@ -457,8 +457,17 @@ _RUBY_COMPOUND_WRITE = re.compile(
 _RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
 
 
+# #10123: the head of a `define_method` body, at the start of that unit's own text. The call there makes the unit;
+# it is not a call the unit's body makes.
+_RUBY_DEFINE_METHOD_SELF = re.compile(
+    r"\A[ \t]*(?:self\.)?define(?:_singleton)?_method(?=[ \t]*(?:\([ \t]*)?"
+    rf"(?::{_RUBY_ATTR}[?!=]?|:?([\"'])[^\"'\n]{{0,200}}\1)[ \t]*(?:\)[ \t]*)?(?:\{{|do\b))"
+)
+
+
 def ruby_open_writers(text: str) -> str:
-    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`.
+    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`, and blank a
+    `define_method` unit's own head.
 
     Runs on shielded text. Lines are never added or removed; a line may grow, and Ruby reads no offset
     from the text before the rewrite. `==`, `=~`, `=>`, `<=`, `>=` and `!=` are not writes.
@@ -470,6 +479,7 @@ def ruby_open_writers(text: str) -> str:
             return m.group(0)
         return f".{m.group(1)}=\x01{m.group(2)}"
 
+    text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
     text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 

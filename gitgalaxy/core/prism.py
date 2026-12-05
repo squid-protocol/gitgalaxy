@@ -71,7 +71,16 @@ def _merge_quirks(*tables: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any
     return merged
 
 
-LANGUAGE_QUIRKS: dict[str, dict[str, Any]] = _merge_quirks(C_FAMILY_QUIRKS, SCRIPTING_QUIRKS, _MAINFRAME_QUIRKS)
+# #10128: Ada's `'` is also the attribute and qualified-expression tick (`X'First`, `T'(..)`), so the shared shield,
+# which pairs `'...'` as a string, left the `--` comments between two ticks in the code stream. Only a string (one
+# line, `""` is a quote) and the character literal `'"'` can hide what a stripper looks for: no other character
+# literal opens a string or holds `--`, so every other `'` is plain text.
+_ADA_LITERAL_MASK_PATTERN = r"""("(?:""|[^"\n])*"|'"')"""
+_ADA_QUIRKS: dict[str, dict[str, Any]] = {"ada": {"pattern": "_ada_comment_pattern"}}
+
+LANGUAGE_QUIRKS: dict[str, dict[str, Any]] = _merge_quirks(
+    C_FAMILY_QUIRKS, SCRIPTING_QUIRKS, _MAINFRAME_QUIRKS, _ADA_QUIRKS
+)
 _NO_QUIRKS: dict[str, Any] = {}
 
 # #4392: `SOURCE-COMPUTER. ... WITH DEBUGGING MODE` turns column-7 `D` lines into code.
@@ -224,6 +233,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         # #7444: each family compiles its own matrices (C++ / splice / Annex B / regex-literal; PHP, Lua).
         self._compile_c_family_matrices()
         self._compile_scripting_patterns()
+        self.ADA_REGEX_MATRIX = self._compile_regex_matrix(literal_pattern=_ADA_LITERAL_MASK_PATTERN)
 
         # #697: _strip_single_line_comments() used to hardcode `#|--|;|//`
         # regardless of what a given family's real delimiters are. #1193:
@@ -802,6 +812,10 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         if hook:
             return getattr(self, hook)(lang_id, family)
         return self.REGEX_MATRIX.get(family)
+
+    def _ada_comment_pattern(self, _lang_id: str, family: str) -> re.Pattern | None:
+        """#10128: the family matrix with Ada's literal shield (`_ADA_LITERAL_MASK_PATTERN`)."""
+        return self.ADA_REGEX_MATRIX.get(family)
 
     def _compile_regex_matrix(
         self,

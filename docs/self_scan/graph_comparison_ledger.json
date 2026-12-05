@@ -25970,13 +25970,15 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "tree_sitter"
+      ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": null,
-      "investigated_by": null,
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
       "language": "r",
       "last_reconciled_at": "2026-12-04T17:49:52Z",
       "last_seen_count": 2,
@@ -25999,10 +26001,10 @@
         }
       ],
       "metric": "capture-missed",
-      "status": "unvalidated",
+      "status": "validated",
       "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": null
+      "verdict": "GitGalaxy misses a real dependency (both occurrences read at r-lib/testthat 54c0edc). `test-parallel/startup/tests/testthat.R` calls `library(ok)`; five fixture DESCRIPTIONs declare `Package: ok` and the importer's own (`startup/`) has one R file, `R/fail.R`. `testConfigLoadAll/tests/testthat.R` calls `library(testConfigLoadAll)`, whose only R file is `R/config.R`. Despite the shape's name, capture works: a scan records `ok` and `testConfigLoadAll` in raw_imports and draws no edge, because the names are package names and no file has that stem. A resolution miss, same cause as r/import/truth-names-several-files: an R package name is not resolved to its folder."
     },
     "r/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [

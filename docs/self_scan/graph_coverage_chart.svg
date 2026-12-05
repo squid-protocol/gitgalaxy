@@ -1198,14 +1198,14 @@
 </g>
 <rect class="stripe" x="16" y="1194" width="1212" height="34"/>
 <text class="lang" x="22" y="1215.0">r</text>
-<g><title>r imports: precision - of 0, recall 0.0% of 15 (raw - / 0.0%; 1 shapes without a verdict); corpus r-lib/testthat; small n</title>
+<g><title>r imports: precision - of 0, recall 0.0% of 15; corpus r-lib/testthat; small n</title>
 <text class="pr" x="120" y="1208.5">Precision</text>
 <rect class="track" x="166" y="1201" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="1209">-</text>
 <text class="pr" x="120" y="1220.5">Recall</text>
 <rect class="track" x="166" y="1213" width="110" height="8" rx="2"/>
 <rect x="166" y="1213" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="1221">0.0%*</text>
+<text class="val" x="281" y="1221">0.0%</text>
 <text class="n" x="324" y="1209">n=15 imports</text>
 <text class="n" x="324" y="1221">repos 1 · files 265</text>
 </g>

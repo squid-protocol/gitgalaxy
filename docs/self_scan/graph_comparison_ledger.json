@@ -34926,9 +34926,8 @@
         "fp:outside-ts-function": 5
       },
       "lua": {
-        "fn:bare-name-call": 8,
-        "fn:engine-attributes-to-another-function": 12,
-        "fn:receiver-qualified-call": 5,
+        "fn:bare-name-call": 2,
+        "fn:engine-attributes-to-another-function": 7,
         "fp:nested-named-function": 23,
         "fp:not-a-call-in-ts": 11
       },

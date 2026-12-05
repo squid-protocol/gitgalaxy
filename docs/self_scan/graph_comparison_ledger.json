@@ -35443,10 +35443,7 @@
         "fp:target-not-imported/bare-name": 4,
         "fp:truth-sees-no-import-in-file/bare-name": 2
       },
-      "embedded_python": {
-        "fn:capture-missed/no-token": 5,
-        "fp:target-not-imported/no-token": 5
-      },
+      "embedded_python": {},
       "erlang": {},
       "fortran": {
         "fn:capture-missed/no-token": 2,

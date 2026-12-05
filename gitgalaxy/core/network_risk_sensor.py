@@ -60,6 +60,8 @@ GO_DOT_IMPORT_PREFIX = ". "
 # #3641 (IMP-PY-006): a Python file's absolute `from M import a, b` rides there as `{PY_FROM_PREFIX + M: "a,b"}`, so an
 # import of M can reach its submodules; `*` among the names means M itself is imported as well
 PY_FROM_PREFIX = "from "
+# the Python dialects: one import system, so the same from-names and module aliases
+PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
 # #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
 # stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
 JS_IMPORT_NAME_PREFIX = "import name "
@@ -1798,10 +1800,11 @@ class NetworkRiskSensor:
         `__init__.py` stays one only when some name is no submodule, or the package is imported another way.
         None: nothing to change (not Python, not a package, or no name is a submodule).
         """
-        if str(f.get("lang_id", "")).lower() != "python" or not resolved or not isinstance(token, str):
+        lang = str(f.get("lang_id", "")).lower()
+        if lang not in PY_IMPORT_LANGS or not resolved or not isinstance(token, str):
             return None
         names = (f.get("namespace_imports") or {}).get(PY_FROM_PREFIX + token)
-        init_file = LANGUAGE_DEFINITIONS.get("python", {}).get("package_init_file")
+        init_file = LANGUAGE_DEFINITIONS.get(lang, {}).get("package_init_file")
         if not names or not init_file or posixpath.basename(resolved.replace("\\", "/")) != init_file:
             return None
         hits = [
@@ -1847,7 +1850,7 @@ class NetworkRiskSensor:
             fold_lang = self._fold_lang(f)
             src_lang = str(f.get("lang_id", "")).lower()
             for alias, spec in (f.get("namespace_imports") or {}).items():
-                if src_lang == "python" and alias.startswith(PY_FROM_PREFIX):
+                if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
@@ -1868,7 +1871,7 @@ class NetworkRiskSensor:
                 # #3641: `from . import name` falls back to the package's __init__.py when `name` is no module
                 # there; `name` is then an object of the package, and `name.f()` is not the package's function.
                 if (
-                    src_lang == "python"
+                    src_lang in PY_IMPORT_LANGS
                     and aliased
                     and spec.startswith(".")
                     and posixpath.basename(aliased) == "__init__.py"

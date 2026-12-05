@@ -340,11 +340,22 @@ def test_embedded_python_import_dependency_capture():
     dep_pattern = EP_RULES["_dependency_capture"]
     m = dep_pattern.search("from machine import Pin")
     assert m is not None
-    assert m.group(1) == "machine"
+    assert m.group(4) == "machine"
 
-    m2 = dep_pattern.search("import network")
+    m2 = dep_pattern.search("import network, ujson")
     assert m2 is not None
-    assert m2.group(1) == "network"
+    assert m2.group(5) == "network, ujson"
+
+    m3 = dep_pattern.search("    from .. import core, queue")
+    assert m3 is not None
+    assert m3.group(1, 3) == ("..", "core, queue")
+
+    m4 = dep_pattern.search("from . import (\n    core,\n)")
+    assert m4 is not None
+    assert m4.group(1) == "."
+    assert m4.group(2).split() == ["core,"]
+
+    assert not dep_pattern.search("from the sensor we read a value")
 
 
 def test_embedded_python_structural_boundaries_and_args():

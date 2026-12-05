@@ -12,7 +12,8 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.core.network_risk_sensor import PY_FROM_PREFIX, NetworkRiskSensor
-from gitgalaxy.galaxyscope import extract_namespace_imports
+from gitgalaxy.galaxyscope import extract_namespace_imports, extract_raw_imports
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _timing import assert_scales_linearly  # noqa: E402
@@ -61,6 +62,44 @@ def _targets(code, tokens, paths, user="app.py"):
 
 
 PKG = ["pkg/__init__.py", "pkg/a.py", "pkg/b.py"]
+DIALECTS = ["python", "embedded_python"]
+
+
+@pytest.mark.parametrize("language", DIALECTS)
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        ("from . import a\n", ["pkg/sub/a.py"]),
+        ("from . import a, b as c\n", ["pkg/sub/a.py", "pkg/sub/b.py"]),
+        ("from . import (\n    a,\n    b,\n)\n", ["pkg/sub/a.py", "pkg/sub/b.py"]),
+        ("def f():\n    from .. import top\n", ["pkg/top.py"]),
+        # An object of the package (or `*`) is the package itself.
+        ("from . import VERSION\n", ["pkg/sub/__init__.py"]),
+        ("from . import *\n", ["pkg/sub/__init__.py"]),
+        ("from . import a, VERSION\n", ["pkg/sub/__init__.py", "pkg/sub/a.py"]),
+        ("from .a import thing\n", ["pkg/sub/a.py"]),
+        # Absolute forms.
+        ("from pkg.sub import a\n", ["pkg/sub/a.py"]),
+        ("import pkg.sub.a, pkg.sub.b\n", ["pkg/sub/a.py", "pkg/sub/b.py"]),
+    ],
+)
+def test_dialect_import_edges_from_source(language, code, expected):
+    """[c:19e18f4a]: `from . import x` links the submodule x, in both Python dialects."""
+    definition = LANGUAGE_DEFINITIONS[language]
+    tokens = sorted(extract_raw_imports(definition["rules"]["_dependency_capture"], code, definition))
+    paths = ["pkg/__init__.py", "pkg/top.py", "pkg/sub/__init__.py", "pkg/sub/a.py", "pkg/sub/b.py"]
+    user = "pkg/sub/user.py"
+    files = [{"path": p, "lang_id": language, "raw_imports": [], "namespace_imports": {}} for p in paths]
+    names = extract_namespace_imports(code, language)
+    files.append({"path": user, "lang_id": language, "raw_imports": tokens, "namespace_imports": names})
+    edges = NetworkRiskSensor().resolve_import_edges(files)
+    assert sorted(target for source, target in edges if source == user) == expected
+
+
+@pytest.mark.parametrize("language", DIALECTS)
+def test_dialects_record_the_same_names_and_aliases(language):
+    code = "import pkg.a as h\nfrom pkg import b\n"
+    assert extract_namespace_imports(code, language) == {"h": "pkg.a", "b": "pkg.b", PY_FROM_PREFIX + "pkg": "b"}
 
 
 @pytest.mark.parametrize(

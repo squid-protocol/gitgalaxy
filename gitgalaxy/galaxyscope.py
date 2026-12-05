@@ -45,6 +45,7 @@ from gitgalaxy.core.network_risk_sensor import (
     GO_DOT_IMPORT_PREFIX,
     JS_IMPORT_NAME_PREFIX,
     PY_FROM_PREFIX,
+    PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
     NetworkRiskSensor,
 )
@@ -755,7 +756,7 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
-    if lang_id == "python":
+    if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}

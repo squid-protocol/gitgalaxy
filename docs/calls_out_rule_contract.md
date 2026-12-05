@@ -43,6 +43,11 @@ or signature. This is `unreferenced_by_name`'s corollary 3 seen from the calling
   `[Obsolete(...)]`) are declarations, never calls, even with parentheses.
 - Dynamic dispatch (`getattr(o, n)()`, `call_user_func($f)`, `send(:m)`, `eval`) is a call to the
   dispatcher. The dynamic target is not recorded, since there is no AST and no data flow.
+- A call of a value that has no name directly before its argument list or postfix operator draws no entry of its
+  own (#10124, out of contract): `f()?.()` lists `f` once, for the inner call, and `xs[0]!()` or `d[k]?(1)` list
+  nothing, since naming `xs` or `d` would be a false edge. TypeScript's `run<T>!()` is no call at all. A call that
+  does name its callee through an operator (`run?.()`, `f!!(a)`) records the same argument count and types as
+  the plain form, in the languages that record them.
 
 **C2 · Keywords are never calls; built-ins are.** A control-flow, declaration or operator
 keyword followed by `(` is not a call: `if (`, `foreach (`, `elseif(`, `returns (`,

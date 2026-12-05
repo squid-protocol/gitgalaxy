@@ -1455,6 +1455,9 @@ def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
 _ARITY_MAX_SCAN = 4000
 _ARITY_MAX_TYPE_ARGS = 200
 _ARITY_OPEN = {"(": ")", "[": "]", "{": "}"}
+# #10124: kotlin's `f!!(a)` calls `f` (#3641). The argument readers start at the name, so they step over the `!!`;
+# a `!!` after a name only, so `!!(x)` (double negation) and `g()!!(a)` (no name) are left alone.
+_KOTLIN_NOT_NULL_CALL = re.compile(rf"(?<=[{ID_CONTINUE}])!!(?=\s*\()")
 
 
 _ZIG_TYPE_BRACE_KEYWORDS = frozenset({"struct", "union", "enum", "opaque", "error"})
@@ -15037,10 +15040,12 @@ class StructuralExtractor:
                                     seen_chains.append(a_chain)
                     if track_arities and not own_header_call:
                         arity_open = callee_pos + call_len if arity_at is None else arity_at
+                        if self.primary_lang_id == "kotlin" and _KOTLIN_NOT_NULL_CALL.match(safe_block, arity_open):
+                            arity_open += 2  # #10124: `f!!(a)` passes its arguments after the `!!`
                         arity = _call_arity(safe_block, arity_open)
                         if self.primary_lang_id == "kotlin":
                             # #8161 (PR 5): a trailing lambda is one more argument (`f(a) { .. }`, `f { .. }`)
-                            arity = _kotlin_trailing_lambda_arity(safe_block, callee_pos + call_len, arity)
+                            arity = _kotlin_trailing_lambda_arity(safe_block, arity_open, arity)
                         if arity is not None and arity not in arities_seen.setdefault(callee, []):
                             arities_seen[callee].append(arity)
                         if (
@@ -15528,6 +15533,8 @@ class StructuralExtractor:
         lang = self.primary_lang_id
         typed = lang in overload_types.LANGS  # C# / Kotlin (core/overload_types.py); else Java's rules
         masked = java_mask_literals(block)
+        if lang == "kotlin":
+            masked = _KOTLIN_NOT_NULL_CALL.sub("  ", masked)  # #10124: same length, `f!!(` is a site of `f`
         sites_of = java_name_sites(masked)
         leaf = _UNIT_NAME_SEPARATORS.split(name)[-1]
 

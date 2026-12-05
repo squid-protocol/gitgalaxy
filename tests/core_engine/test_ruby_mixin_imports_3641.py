@@ -1,4 +1,5 @@
-"""#10123: Ruby `include` / `extend` / `prepend` name a module by constant and draw its file edge."""
+"""#10123: Ruby `include` / `extend` / `prepend` and Crystal `include` / `extend` name a module by constant and
+draw its file edge."""
 
 import pytest
 from _timing import assert_scales_linearly
@@ -46,6 +47,16 @@ def _edges(lang, sources):
         ("ruby", "  include helpers", []),
         ("ruby", "  include Helpers.build", []),
         ("ruby", "  include MODULES[0]", []),
+        ("crystal", "  include Helpers", ["Helpers"]),
+        ("crystal", "  extend Helpers", ["Helpers"]),
+        ("crystal", "  include(::Util::Helpers)", ["::Util::Helpers"]),
+        ("crystal", "  include Enumerable(T)", ["Enumerable"]),
+        ("crystal", '  require "./a"\n  include Helpers # Other', ["./a", "Helpers"]),
+        ("crystal", "  prepend Helpers", []),
+        ("crystal", "  extend self", []),
+        ("crystal", "  include helpers", []),
+        ("crystal", "  include Helpers.build", []),
+        ("crystal", "  include MODULES[0]", []),
     ],
 )
 def test_the_constants_a_mixin_statement_names(lang, statement, expected):
@@ -60,6 +71,29 @@ def test_a_mixin_draws_the_edge_to_the_declaring_file(keyword):
         helpers: ("module Util\n  module HTTPHelpers\n  end\nend\n", ["Util", "HTTPHelpers"]),
     }
     assert _edges("ruby", sources) == {(app, helpers)}
+
+
+@pytest.mark.parametrize("keyword", ["include", "extend"])
+def test_a_crystal_mixin_draws_the_edge_to_the_declaring_file(keyword):
+    app, helpers = "src/app.cr", "src/util/http_helpers.cr"
+    sources = {
+        app: (f"class App\n  {keyword} Util::HTTPHelpers\nend\n", ["App"]),
+        helpers: ("module Util::HTTPHelpers\nend\n", ["Util::HTTPHelpers"]),
+    }
+    assert _edges("crystal", sources) == {(app, helpers)}
+
+
+@pytest.mark.parametrize(
+    "others",
+    [
+        {"src/comparable.cr": ("module Sorting\nend\n", ["Sorting"])},
+        {"a/comparable.cr": ("", ["Comparable"]), "b/comparable.cr": ("", ["Comparable"])},
+        {"spec/comparable.cr": ("", ["Comparable"])},
+    ],
+)
+def test_a_crystal_mixin_with_no_one_declaring_file_draws_nothing(others):
+    sources = {"src/app.cr": ("class App\n  include Comparable(Int32)\nend\n", ["App"]), **others}
+    assert _edges("crystal", sources) == set()
 
 
 def test_a_compact_declaration_and_a_source_root_resolve():
@@ -114,6 +148,7 @@ def test_a_file_of_another_language_is_not_the_module():
 
 
 @pytest.mark.parametrize("fragment", ["include A, ", "include " + "A::", "include ", "include( ", "; prepend "])
-def test_the_capture_stays_linear(fragment):
-    regex = LANGUAGE_DEFINITIONS["ruby"]["rules"]["_dependency_capture"]
+@pytest.mark.parametrize("lang", ["ruby", "crystal"])
+def test_the_capture_stays_linear(lang, fragment):
+    regex = LANGUAGE_DEFINITIONS[lang]["rules"]["_dependency_capture"]
     assert_scales_linearly(lambda n: regex.findall(fragment * n), 2000, 16000)

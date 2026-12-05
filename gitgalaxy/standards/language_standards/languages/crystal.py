@@ -17,6 +17,13 @@ from .._shared_patterns import CALLS_OUT_RUBY, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANN
 
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*"
 _PATH = _NAME + r"(?:::" + _NAME + r")*"
+# #10123: the module `include` / `extend` names, as a constant. A generic argument list may follow
+# (`include Enumerable(T)`); the lookahead refuses an expression that only starts with one (`include Foo.build`).
+_CONSTANT = r"[A-Z][" + ID_CONTINUE + r"]{0,255}+"
+_MIXIN = (
+    r"(?:include|extend)(?:[ \t]++|[ \t]*+\([ \t]*+)"
+    r"((?:::)?" + _CONSTANT + r"(?:::" + _CONSTANT + r"){0,15}+)(?![.\[:" + ID_CONTINUE + r"])"
+)
 # A method name: an identifier with an optional `=` / `?` / `!`, or an operator method (`def [](i)`, `def <=>(o)`).
 _METHOD = r"(" + _NAME + r"[=!?]?|\[\]=?\??|<<|>>|<=>|===?|!=|=~|!~|<=?|>=?|\*\*|[+\-*/%&|^~!])"
 _PARAMS = (
@@ -43,6 +50,8 @@ DEFINITION: dict[str, Any] = {
     "imports_resolve_from_importer_dir": True,
     # `require "./d/*"` / `"./d/**"`: the compiler requires every `.cr` file the glob names (#10123).
     "imports_expand_globs": True,
+    # #10123: a captured constant (`include Util::Helpers`) names util/helpers.cr, when that file declares it.
+    "imports_name_modules_by_constant": True,
     "rules": {
         "calls_out": CALLS_OUT_RUBY,
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.
@@ -197,7 +206,8 @@ DEFINITION: dict[str, Any] = {
             r"|@type\b|\.(?:instance_vars|annotation|methods)\b|responds_to\?"
         ),
         "import": re.compile(r"^[ \t]*require[ \t]+\"", re.M),
-        "_dependency_capture": re.compile(r"^[ \t]*require[ \t]+\"([^\"\n]+)\"", re.M),
+        # Group 1: a `require` path. Group 2: a mixed-in module. One leading anchor serves both.
+        "_dependency_capture": re.compile(r"^[ \t]*(?:require[ \t]+\"([^\"\n]+)\"|" + _MIXIN + r")", re.M),
         "ownership": re.compile(
             r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$"
             r"|@author:?[ \t]+(\S[^\n]*?)[ \t]*$",

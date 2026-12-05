@@ -66,9 +66,8 @@ def _ada_opens_a_statement(text: str, end: int) -> bool:
     return last in _ADA_STATEMENT_OPENERS and (before, last) not in _ADA_NOT_AN_OPENER
 
 
-def _ada_open_bare_calls(text: str) -> str:
-    """`_calls_out_rewrite`: the `;` ending a bare call statement becomes `(`, so `calls_out` reads the name."""
-    out = list(text)
+def _ada_open_bare_calls(text: str, out: list[str]) -> None:
+    """The `;` in `out` ending a bare call statement of `text` becomes `(`, so `calls_out` reads the name."""
     for m in _ADA_BARE_STATEMENT.finditer(text):
         if any(part.lower() in _ADA_RESERVED for part in m.group(0).split(".")):
             continue  # `null;`, `return;`, `Handler.all;`
@@ -77,6 +76,49 @@ def _ada_open_bare_calls(text: str) -> str:
             end -= 1
         if _ada_opens_a_statement(text, end):
             out[text.index(";", m.end())] = "("
+
+
+# #10128: a `name (` that applies nothing. Each match ends at that `(`.
+_ADA_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+_ADA_DOTTED = _ADA_NAME + r"(?:\." + _ADA_NAME + r")*(?:'Class)?"
+_ADA_NO_CALL_PARENS = (
+    # `pragma Unreferenced (This);`: a compiler directive (its arguments are still read)
+    re.compile(r"\bpragma\s+" + _ADA_NAME + r"\s*\(", re.I),
+    # the subtype mark of a declaration: `G : Directories.Guard (..)`, `S : constant String (1 .. 8)`
+    re.compile(r":(?!=)\s*(?:aliased\s+)?(?:constant\s+)?(?:not\s+null\s+)?" + _ADA_DOTTED + r"\s*\(", re.I),
+    # a type's own discriminant part: `type Info (N : Positive) is record`
+    re.compile(r"\b(?:sub)?type\s+" + _ADA_NAME + r"\s*\(", re.I),
+    # the parent or subtype mark of a type: `type T is new Base (K)`, `subtype S is Rec (K)`
+    re.compile(
+        r"\b(?:sub)?type\s+"
+        + _ADA_NAME
+        + r"\s+is\s+(?:(?:abstract|limited)\s+)?(?:new\s+)?(?:not\s+null\s+)?"
+        + _ADA_DOTTED
+        + r"\s*\(",
+        re.I,
+    ),
+)
+# A slice or an index constraint, `Message (1 .. Len)`: a range is no actual parameter. Group 1 is what
+# precedes the `..`; a membership test or a quantified expression there (`F (X in 1 .. 9)`) is an argument.
+_ADA_RANGE_PARENS = re.compile(r"(?<![" + ID_CONTINUE + r"])" + _ADA_NAME + r"\s*(\()(?=([^();=,]{0,80}?)\.\.)")
+_ADA_RANGE_ARGUMENT = re.compile(r"\b(?:in|for)\b", re.I)
+# `T'Class (Object)` converts to the class-wide type of `T` (contract C3): `Class` names no function.
+_ADA_CLASS_WIDE = re.compile(r"'Class(?=\s*\()", re.I)
+
+
+def _ada_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`, same length: opens bare call statements, and shuts (`(` to `[`) every
+    parenthesis after a name that applies nothing. Both read the unrewritten `text`."""
+    out = list(text)
+    _ada_open_bare_calls(text, out)
+    for pattern in _ADA_NO_CALL_PARENS:
+        for m in pattern.finditer(text):
+            out[m.end() - 1] = "["
+    for m in _ADA_RANGE_PARENS.finditer(text):
+        if not _ADA_RANGE_ARGUMENT.search(m.group(2)):
+            out[m.start(1)] = "["
+    for m in _ADA_CLASS_WIDE.finditer(text):
+        out[m.start() : m.end()] = " " * len(m.group(0))
     return "".join(out)
 
 
@@ -133,35 +175,10 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
-        "_calls_out_rewrite": _ada_open_bare_calls,
-        "_calls_out_ignore": frozenset(
-            {
-                "pragma",
-                "volatile",
-                "suppress",
-                "delay",
-                "accept",
-                "entry",
-                "raise",
-                "abs",
-                "mod",
-                "rem",
-                "others",
-                "aliased",
-                # #3359 (contract C2): keywords and special forms, never calls
-                "is",
-                "else",
-                "elsif",
-                "then",
-                "not",
-                "and",
-                "or",
-                "xor",
-                "in",
-                "when",
-                "with",
-            }
-        ),
+        "_calls_out_rewrite": _ada_calls_out_rewrite,
+        # #3359 (contract C2) / #10128: a reserved word is never a callee (`access procedure (`,
+        # `A'Range (1)`); `Volatile` and `Suppress` are pragma names.
+        "_calls_out_ignore": _ADA_RESERVED | {"volatile", "suppress"},
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: Ada's short-circuit forms are the two-word "and then"/
         # "or else" (no && / || symbols exist in Ada).

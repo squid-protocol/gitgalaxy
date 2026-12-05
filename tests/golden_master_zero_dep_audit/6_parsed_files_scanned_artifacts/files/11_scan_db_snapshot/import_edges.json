@@ -1,9 +1,6 @@
 {
   "groups": {
     "ada/alire": {
-      "ada/alire/alire-conditional_trees.adb": [
-        "fcall:ada/functional/test_try_map_to_result.adb"
-      ],
       "ada/alire/alire-crate_configuration.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
         "import:ada/alire/alire-directories.adb",
@@ -122,7 +119,6 @@
         "import:ada/alire/alire-solver.adb"
       ],
       "ada/alire/alr-commands.adb": [
-        "fcall:ada/functional/test_try_map_to_result.adb",
         "import:ada/alire/alire-index_on_disk-loading.adb",
         "import:ada/alire/alire-solutions.ads",
         "import:ada/alire/alire-toolchains.adb",
@@ -2102,80 +2098,6 @@
     "hlasm/zopeneditor_sample": {
       "hlasm/zopeneditor_sample/ASAM1.asm": [
         "import:hlasm/zopeneditor_sample/REGISTRS.asm"
-      ]
-    },
-    "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/html5_boilerplate": {
-      "html/html5_boilerplate/dist_index.html": [
-        "import:css/cytoscape_docs/style.css"
-      ],
-      "html/html5_boilerplate/src_index.html": [
-        "import:css/cytoscape_docs/style.css"
-      ]
-    },
-    "html/odoo_mako": {
-      "html/odoo_mako/mako_header.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/odoo_mako/status_display.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/polyglot_emscripten": {
-      "html/polyglot_emscripten/pyrepl_index.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/polyglot_odoo": {
-      "html/polyglot_odoo/database_manager.qweb.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/auto-animate.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/barebones.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/demo.html": [
-        "import:css/cytoscape_docs/reset.css",
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/math.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_custom_attributes.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/vscode_webviews/workbench.html": [
-        "import:javascript/jquery/css.js"
       ]
     },
     "java/springboot": {

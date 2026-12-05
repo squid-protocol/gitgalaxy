@@ -30,7 +30,7 @@
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
  * byte comparison) or a P field whose operands both carry the same positive sign (where IMS's packed and logical
  * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C (the first SSA; GU, GN, ISRT),
- * D and P (on a GU or GN) are modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
+ * D and P (on a get) are modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
  * whose answer depends on what this model leaves open (register I5)
  * -- writes "CBLTDLI: ... is not modelled" to stderr and ends the run (exit 98): no proof rests on a guess.
  * Each call returns 0 (RETURN-CODE 0, register I1).
@@ -599,6 +599,8 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
+    int current = 0; /* U or V somewhere in the call */
+    for (int i = 0; i < k; i++) current |= s[i].up || s[i].vee;
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
             if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
@@ -628,7 +630,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
             refuse(what);
         }
-        if (s[i].par && !(gu || gn)) {
+        if (s[i].par && !(gu || gn || !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4))) {
             char what[40];
             snprintf(what, sizeof what, "the command code P on a %.4s", fn);
             refuse(what);
@@ -638,8 +640,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code F on a %.4s", fn);
             refuse(what);
         }
-        if (s[i].last && (!(gu || is) || i != k - 1 || s[i].fld >= 0))
-            refuse("the command code L other than on the last, unqualified SSA of a GU or ISRT");
+        /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root */
+        if (s[i].last && (!(gu || is) || i != k - 1 || (s[i].fld >= 0 && (!gu || current || segs[s[i].seg].parent < 0))))
+            refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
     }
 }
 
@@ -840,6 +843,8 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             refuse("a GNP whose position is outside its parent");
         from = p->pos == POS_START ? db_first(p->db) : next_in_seq(p->at);
     }
+    int has_p = 0;
+    for (int i = 0; i < k; i++) has_p |= s[i].par;
     for (Node *c = from; c; c = next_in_seq(c)) {
         if (bound && !descends(c, bound)) break;
         if (k ? satisfies(c, s, k) : 1) {
@@ -847,10 +852,10 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             break;
         }
     }
-    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found */
+    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies) */
         Node *l = n;
         for (Node *c = n->next; c; c = c->next)
-            if (c->seg == n->seg) l = c;
+            if (c->seg == n->seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) l = c;
         n = l;
     }
     if (!n) {
@@ -875,6 +880,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
                 status(p, "GE");
                 feedback(p, bound);
                 p->pos = POS_UNKNOWN;
+                if (has_p) p->par = PAR_UNKNOWN; /* #4893: as below */
                 return;
             }
             status(p, "GE");
@@ -882,13 +888,15 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             p->pos = POS_AT;
             p->at = last_in_subtree(bound);
             p->prevknown = 0;
+            /* #4893: P is valid if its level was satisfied, else no parentage (APIs p.208); not tracked */
+            if (has_p) p->par = PAR_UNKNOWN;
         } else {
             if (qualified) refuse("a qualified GN that finds nothing (GE or GB: IMS's sequence-field search)");
             status(p, "GB");
             p->pos = POS_START;
             p->prevknown = 0;
-            for (int i = 0; i < k; i++) /* #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked */
-                if (s[i].par) p->par = PAR_UNKNOWN;
+            /* #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked */
+            if (has_p) p->par = PAR_UNKNOWN;
         }
         return;
     }
@@ -916,10 +924,10 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     p->pos = POS_AT;
     p->at = n;
     p->prevknown = 1;
-    if (!gnp) {
+    if (!gnp || has_p) { /* #4893: a GNP moves parentage only with P, after its search under the old parent (APIs p.208) */
         p->par = PAR_AT;
         p->parentage = n;
-        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU or GN); with several, the lowest wins */
+        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a get); with several, the lowest wins */
             if (s[i].par) p->parentage = ancestor_of_type(n, s[i].seg);
     }
     if (hold) {

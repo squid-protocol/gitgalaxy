@@ -112,7 +112,7 @@
       "ada/functional/functional_tests_config.ads": 0,
       "ada/functional/test_framework.adb": 0,
       "ada/functional/test_framework.ads": 1,
-      "ada/functional/test_try_map_to_result.adb": 12
+      "ada/functional/test_try_map_to_result.adb": 10
     },
     "agc_assembly": {
       "agc_assembly/SOURCES.md": 0
@@ -1374,9 +1374,9 @@
       "css/bootstrap_dist/bootstrap.rtl.css": 0
     },
     "css/cytoscape_docs": {
-      "css/cytoscape_docs/reset.css": 1,
+      "css/cytoscape_docs/reset.css": 0,
       "css/cytoscape_docs/solarized_dark.css": 0,
-      "css/cytoscape_docs/style.css": 2
+      "css/cytoscape_docs/style.css": 0
     },
     "css/element": {
       "css/element/common.css": 0,
@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 0,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 6,
-      "javascript/jquery/css.js": 18,
+      "javascript/jquery/css.js": 1,
       "javascript/jquery/deferred.js": 1,
       "javascript/jquery/event.js": 5,
       "javascript/jquery/tokenize.js": 0

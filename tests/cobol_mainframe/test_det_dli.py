@@ -324,11 +324,17 @@ def test_cbltdli_is_a_detdli_call_and_the_entry_binds_the_pcbs(tmp_path, using):
         (["    CALL 'CBLTDLI' USING FN PCB1 IOA"], None, "a program IMS does not enter at ENTRY 'DLITCBL'"),
         (["    CALL 'CBLTDLI' USING CNT FN PCB1 IOA"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "parameter-count form"),
         (["    CALL 'CBLTDLI' USING FN IOA IOA"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "not one IMS passed"),
-        (["    CALL 'CBLTDLI' USING FN PCB1"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "up to 15 SSAs expected"),
+        (["    CALL 'CBLTDLI' USING FN PCB1"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "a call with no I/O area"),
+        (["    CALL 'CBLTDLI' USING FN"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "up to 15 SSAs expected"),
+        (["    CALL 'CBLTDLI' USING FN PCB1 IOA", "        " + "SSA " * 8, "        " + "SSA " * 8],
+         "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "up to 15 SSAs expected"),
         (["    CALL 'CBLTDLI' USING FN PCB1 'X'"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "BY REFERENCE expected"),
         (["    CALL 'AIBTDLI' USING FN PCB1 IOA"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "through an AIB"),
         (["    CALL 'CEETDLI' USING FN IOA IOA"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "not one IMS passed"),
-        (["    CALL 'CEETDLI' USING FN PCB1"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "up to 15 SSAs expected"),
+        (["    CALL 'CEETDLI' USING FN PCB1"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "a call with no I/O area"),
+        (["    CALL 'CEETDLI' USING FN"], "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "up to 15 SSAs expected"),
+        (["    CALL 'CEETDLI' USING FN PCB1 IOA", "        " + "SSA " * 8, "        " + "SSA " * 8],
+         "    ENTRY 'DLITCBL' USING PCB1 PCB2.", "up to 15 SSAs expected"),
         (["    CALL 'CEETDLI' USING FN PCB1 IOA"], None, "a program IMS does not enter at ENTRY"),
     ],
 )  # fmt: skip
@@ -694,6 +700,72 @@ def test_command_code_p_on_several_ssas_sets_parentage_at_the_lowest_on_both_run
     assert cobol_db == java_db
 
 
+# #4893: command code P on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4 Application Programming
+# APIs, "P command code" (p. 208): "If you use P with a GNP call, IMS processes the GNP call with the parentage that was
+# already set by preceding calls. IMS then resets parentage with the parentage you specified using P after processing the
+# GNP call." Table 57 lists P for GNP / GHNP. Written from that text before either runtime ran it.
+GNP_P_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # EMP*P: found under D100, then parentage is E001, so after its two skills comes GE and not E002
+    ("GNP", "C-EP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # the call itself runs on the old parentage (D100), so it reaches E002 past E001's skill; E002 is then the parent
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "C-EP", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # P above the segment returned, on a GHNP: parentage at E001; the REPL leaves it (p. 208)
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-EP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # parentage set by a GU with P at D200; the GHNP moves it down to E003, so E004 is outside it
+    ("GU", "C-DQP", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GHNP", "C-EP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1DB2"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # nothing found: this GNP's PROJ is already behind position (what parentage that leaves is refused, below)
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GNP", "C-EP", "IOA", "SHOW1", "[GE]"),
+]
+# W-Q is PIC 99, so the numbers wrap after Q99
+GNP_P_EXPECTED = [f"Q{q % 100:02d} {answer}" for q, (*_, answer) in enumerate(GNP_P_STEPS, 83)]
+
+
+def _gnp_p(then: tuple[str, ...] = ()):
+    appended = _appended(GNP_P_STEPS, then)
+
+    def edit(s: str) -> str:
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_p_on_a_gnp_moves_parentage_after_the_call_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_p())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_p())
+    got = _lines(cobol_out)
+    assert got == _lines(java_out)
+    assert got == CMD_EXPECTED + GNP_P_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_gnp_after_a_gnp_with_p_that_found_nothing_is_refused_by_both_runtimes(tmp_path):
+    edit = _gnp_p(then=("CALL 'CBLTDLI' USING F-GNP PCB1 IOA",))
+    why = "a GNP after a call that leaves parentage open"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #4893: command code C alone on a GN / GHN, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
 # Application Programming APIs, "C command code" (pp. 202-203) and Table 57, before either runtime ran it: "You can use
 # the C command code for all Get calls", and the key "is the equivalent of giving all the SSA in the path to the segment
@@ -984,6 +1056,61 @@ def test_fields_past_ibms_limits_are_refused_by_both_runtimes(tmp_path, stated, 
     assert why in (e.value.stderr or b"").decode("utf-8")
 
 
+# #4893: command code L on a qualified last SSA of a GU / GHU below the root, calls appended to DLICMD (so after Q82; D100
+# then holds E001, E002 and E011, D200 holds E003 and E004). IBM IMS 13 Application Programming APIs (SC19-3647-04), "L
+# command code", p. 218: "the last segment occurrence that satisfies the SSA"; "Using L with GU, GN, and GNP indicates to
+# IMS that you want the last occurrence of the segment type that satisfies the qualification you have provided. The
+# qualification is the segment type or the qualification statement of the SSA." Table 52 lists L for GU / GHU. Written
+# from that text before either runtime ran it.
+L_QUAL_STEPS = [
+    # neither the first that satisfies (E001) nor the last twin (E011)
+    ("GU", "S-DEPT Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    # parentage is the segment found: E002 has no dependents (E001 has two skills)
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # under the parent the path found: D100 has no EMP in E003..E009, D200 has two
+    ("GU", "S-DEPT Q-ERNG", "IOA", "SHOW1", "[  ] E004DAVE"),
+    # IBM's example shape, a qualified parent and then L: the last EMP of D200 below E004
+    ("GU", "C-DQ Q-ELF", "IOA", "SHOW1", "[  ] E003CAROL"),
+    ("GU", "S-DEPT Q-ENONE", "IOA", "SHOW1", "[GE]"),
+    # GHU: the hold is on the segment L chose
+    ("GHU", "S-DEPT Q-ELT", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E002BOB"),
+]
+L_QUAL_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_QUAL_STEPS, 83)]
+
+
+def _ssa(name: str, head: str, *terms: tuple[str, str]) -> str:
+    """A 01-level SSA on EMPNO: `head` is the segment and codes, each term (operator, value), joined by &."""
+    parts = [head + "("]
+    for i, (op, value) in enumerate(terms):
+        parts += (["&"] if i else []) + ["EMPNO   ", op, value]
+    return f"       01  {name}.\n" + "".join(
+        f"           05 FILLER             PIC X({len(p)}) VALUE '{p}'.\n" for p in [*parts, ")"]
+    )
+
+
+L_QUAL_SSAS = "".join([
+    _ssa("Q-ELT", "EMP     *L", (" <", "E011")),
+    _ssa("Q-ERNG", "EMP     *L", (">=", "E003"), ("<=", "E009")),
+    _ssa("Q-ELF", "EMP     *L", (" <", "E004")),
+    _ssa("Q-ENONE", "EMP     *L", (" =", "E999")),
+])  # fmt: skip
+
+
+def _l_qual(s: str) -> str:
+    s = _appended(L_QUAL_STEPS)(s)
+    return _swap("       LINKAGE SECTION.", L_QUAL_SSAS + "       LINKAGE SECTION.")(s)
+
+
+@E2E
+def test_command_code_l_on_a_qualified_ssa_takes_the_last_that_satisfies_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_qual)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_qual)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_QUAL_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_QUAL_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1035,8 +1162,6 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code F on a GN"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
          "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DP"),
-         "the command code P on a GNP"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
          "the command code C other than"),
@@ -1048,7 +1173,15 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
-        (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # L on a qualified SSA
+        (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
+        # a qualified L: on the root (IBM disregards it there), on a GN, on an ISRT, beside U
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQL"),
+         "the command code L other than"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA S-DEPT C-EQL"),
+         "the command code L other than"),
+        (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DU C-EQL"),
+         "the command code L other than"),
     ],
 )  # fmt: skip
 def test_the_command_codes_not_modelled_are_refused_by_name_on_both_runtimes(tmp_path, edit, why):
@@ -1069,6 +1202,12 @@ QL = """       01  C-DQL.
            05 FILLER             PIC X(8) VALUE 'DEPTNO'.
            05 FILLER             PIC X(2) VALUE ' ='.
            05 FILLER             PIC X(4) VALUE 'D200'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-EQL.
+           05 FILLER             PIC X(11) VALUE 'EMP     *L('.
+           05 FILLER             PIC X(8) VALUE 'EMPNO'.
+           05 FILLER             PIC X(2) VALUE ' <'.
+           05 FILLER             PIC X(4) VALUE 'E011'.
            05 FILLER             PIC X VALUE ')'.
 """
 

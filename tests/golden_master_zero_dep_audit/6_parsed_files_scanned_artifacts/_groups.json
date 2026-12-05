@@ -3054,7 +3054,7 @@
     },
     "crystal/crystal_stdlib_http": {
       "Average Risk Exposures": {
-        "API Exposure": "10.76%",
+        "API Exposure": "10.78%",
         "Cognitive Load Exposure": "55.17%",
         "Commented Logic Exposure": "12.24%",
         "Concurrency Exposure": "5.09%",
@@ -6348,7 +6348,7 @@
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "20.0%",
         "file_cluster_12": "40.0%",
-        "file_cluster_13": "40.0%"
+        "file_cluster_2": "40.0%"
       },
       "File Count": 5,
       "Files": [
@@ -6474,7 +6474,7 @@
       "Directory Group Magnitude": 5.58,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "50.0%",
-        "file_cluster_17": "50.0%"
+        "file_cluster_2": "50.0%"
       },
       "File Count": 2,
       "Files": [

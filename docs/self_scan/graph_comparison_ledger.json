@@ -12,7 +12,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -74,7 +74,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -104,7 +104,7 @@
       ],
       "metric": "class-wide-conversion",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 3 are the `'Class` attribute of a type (`Vector_Node'Class (...)`, `Action'Class (Prop)`, `Property'Class renames`): `Class` names no function."
     },
@@ -122,7 +122,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -178,7 +178,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -200,7 +200,7 @@
       ],
       "metric": "engine-attributes-class-wide-conversion",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "Both read: `T'Class (Object)` converts to the class-wide type of the name written (contract C3); the unit's calls_out lacks that name."
     },
@@ -216,7 +216,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -280,7 +280,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -344,7 +344,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -390,7 +390,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -422,7 +422,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -486,7 +486,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -534,15 +534,15 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
-      "last_seen_count": 3,
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-releases.adb",
-          "name": "On_Platform_Actions -> Action",
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Commit -> Lock_File",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 631
+            "tree_sitter": 2106
           }
         },
         {
@@ -551,14 +551,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 2103
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Commit -> Lock_File",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 2106
           }
         }
       ],
@@ -582,53 +574,29 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
-      "last_seen_count": 11,
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "Milestone_Image -> Italic",
+          "file_path": "ada/alire/alire-index_on_disk-loading.adb",
+          "name": "Load -> all",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 432
+            "tree_sitter": 466
           }
         },
         {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "Milestone_Image -> Name",
+          "file_path": "ada/alire/alr-commands-show.adb",
+          "name": "Validate -> all",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 428
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-dependencies-states.ads",
-          "name": "New_Dependency -> Updatable",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 487
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-releases.ads",
-          "name": "Dependencies -> Evaluate",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 477
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-releases.ads",
-          "name": "Forbidden -> Evaluate",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 506
+            "tree_sitter": 469
           }
         }
       ],
       "metric": "function_call/selected_component",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "All 11 read: real calls of a dotted name (Italic, Name, Updatable, Evaluate, Contains, Validity, Dependencies, Emph, Clone_Branch, Terminal) missing from the unit."
     },
@@ -644,7 +612,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -682,22 +650,14 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
-      "last_seen_count": 10,
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
+      "last_seen_count": 9,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Add_Link_Pin",
+          "name": "Sync_Pins_From_Manifest -> Add_Version_Pin",
           "readings": {
-            "gitgalaxy": 1131,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Detail",
-          "readings": {
-            "gitgalaxy": 1134,
+            "gitgalaxy": 1129,
             "tree_sitter": null
           }
         },
@@ -711,9 +671,17 @@
         },
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Element",
+          "name": "Sync_Pins_From_Manifest -> Detail",
           "readings": {
-            "gitgalaxy": 1118,
+            "gitgalaxy": 1134,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "ada/alire/alire-roots.adb",
+          "name": "Sync_Pins_From_Manifest -> State",
+          "readings": {
+            "gitgalaxy": 974,
             "tree_sitter": null
           }
         },
@@ -746,7 +714,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -808,7 +776,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -840,7 +808,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -870,7 +838,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -892,7 +860,7 @@
       ],
       "metric": "not-a-call-in-ts:component_definition<component_declaration",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Both are `String (1 .. N)` index constraints on record components."
     },
@@ -908,7 +876,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -930,7 +898,7 @@
       ],
       "metric": "not-a-call-in-ts:full_type_declaration<non_empty_declarative_part",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Both are type declarations with a discriminant part (`type Test_Info (N, M : Positive) is record`)."
     },
@@ -948,7 +916,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1012,7 +980,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -1058,17 +1026,9 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
-      "last_seen_count": 2,
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
-        {
-          "file_path": "ada/alire/alire-releases.adb",
-          "name": "Project_Paths -> File",
-          "readings": {
-            "gitgalaxy": 816,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "ada/alire/alire-vcss-git.adb",
           "name": "Dirty_Files -> Line",
@@ -1096,46 +1056,30 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
-      "last_seen_count": 33,
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-properties-configurations.adb",
-          "name": "Create_One -> Config_Type_Definition",
+          "file_path": "ada/alire/alire-toml_index.adb",
+          "name": "Load_From_Index_Internal -> Enter",
           "readings": {
-            "gitgalaxy": 652,
+            "gitgalaxy": 453,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Directory_Tar -> Guard",
+          "file_path": "ada/alire/alire-toml_index.adb",
+          "name": "Manifest_Path -> Name",
           "readings": {
-            "gitgalaxy": 1070,
+            "gitgalaxy": 584,
             "tree_sitter": null
           }
         },
         {
-          "file_path": "ada/alire/alire-publish.adb",
-          "name": "Check_Build -> Guard",
+          "file_path": "ada/alire/alr-commands-self_update.adb",
+          "name": "Get_Version_Tag -> Tag_Name",
           "readings": {
-            "gitgalaxy": 383,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-releases.adb",
-          "name": "Backup_Upstream_Manifest -> Guard",
-          "readings": {
-            "gitgalaxy": 274,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Create_For_Release -> Guard",
-          "readings": {
-            "gitgalaxy": 732,
+            "gitgalaxy": 86,
             "tree_sitter": null
           }
         }
@@ -1158,8 +1102,8 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
-      "last_seen_count": 5,
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
           "file_path": "ada/alire/alire-origins.adb",
@@ -1170,32 +1114,8 @@
           }
         },
         {
-          "file_path": "ada/alire/alire-releases.adb",
-          "name": "Replacing -> Release",
-          "readings": {
-            "gitgalaxy": 496,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-vcss-git.adb",
-          "name": "Remote_Commit -> String",
-          "readings": {
-            "gitgalaxy": 587,
-            "tree_sitter": null
-          }
-        },
-        {
           "file_path": "ada/functional/test_try_map_to_result.adb",
           "name": "Make_Error -> Message",
-          "readings": {
-            "gitgalaxy": 51,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/functional/test_try_map_to_result.adb",
-          "name": "Make_Error -> String",
           "readings": {
             "gitgalaxy": 51,
             "tree_sitter": null
@@ -1220,7 +1140,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -1250,7 +1170,7 @@
       ],
       "metric": "not-a-call-in-ts:pragma_g<handled_sequence_of_statements",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 3 are pragma names (`Assert`, `Warnings`): compiler directives, not calls."
     },
@@ -1266,7 +1186,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1280,7 +1200,7 @@
       ],
       "metric": "not-a-call-in-ts:pragma_g<if_statement",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. A pragma name (`pragma Warnings`), not a call."
     },
@@ -1296,7 +1216,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -1342,7 +1262,7 @@
       ],
       "metric": "not-a-call-in-ts:pragma_g<non_empty_declarative_part",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 26 sampled names are pragma names (`pragma Unreferenced (This);`, `pragma Compile_Time_Error (...)` alire-directories.adb:621). A pragma is a compiler directive, not a call. Engine defect: pragma identifiers counted as callees; no credit."
     },
@@ -1358,7 +1278,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -1412,7 +1332,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1458,7 +1378,7 @@
       ],
       "metric": "not-a-call-in-ts:procedure_specification<subprogram_body",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 7 sampled callees are the word `procedure` (alire-conditional_trees.adb:369, :649, :662, :676; alire-directories.adb:966; alire-roots.adb:2137), the keyword of a nested procedure specification. Engine defect: keyword counted as a callee; no credit."
     },
@@ -1474,7 +1394,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1488,7 +1408,7 @@
       ],
       "metric": "not-a-call-in-ts:range_attribute_designator<range_g",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. `'Range` is an array attribute, not a call."
     },
@@ -1506,7 +1426,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -1568,7 +1488,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1614,7 +1534,7 @@
       ],
       "metric": "not-a-call-in-ts:selected_component<object_declaration",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 7 are `Directories.Guard` as the type of an object declaration (`CWD : Directories.Guard (...)`): a type name with a discriminant, not an invocation (C1)."
     },
@@ -1630,7 +1550,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1660,7 +1580,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -1682,7 +1602,7 @@
       ],
       "metric": "not-a-call-in-ts:selected_component<slice",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. A constrained array type name (`Mapping_Array (1 .. 0)`) and an array slice (`R.Message (1 .. R.Msg_Len)`)."
     },
@@ -1698,7 +1618,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1712,7 +1632,7 @@
       ],
       "metric": "not-a-call-in-ts:slice<object_declaration",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. `String (1 .. Indent)` is an index constraint."
     },
@@ -1728,7 +1648,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 140,
       "last_seen_examples": [
         {
@@ -1792,7 +1712,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -1856,7 +1776,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T04:00:23Z",
+      "last_reconciled_at": "2026-12-05T07:20:55Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6544,6 +6464,36 @@
       "symbol_type": "call",
       "verdict": "Engine wrong, all occurrences read: a type in a signature, annotation or generic instantiation (`: String?`, `: self?`, `Array(String)`, `Hash(Key, V).new`'s type argument list) is recorded as a callee. C1: names in a type are not calls; the call in `Hash(..).new` is `new`."
     },
+    "crystal/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-05T11:10:35Z",
+      "investigated_at": "2026-12-05",
+      "investigated_by": "claude (churn worker, #10123)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-05T11:10:35Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "ameba/spec/ameba/formatter/util_spec.cr",
+          "name": "ameba/spec/ameba/formatter/util_spec.cr -> src/ameba/formatter/util.cr",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": "GitGalaxy missed: the one case read in crystal-ameba/ameba. spec/ameba/formatter/util_spec.cr has `include Util` inside `module Ameba::Formatter`; Crystal's lexical lookup names src/ameba/formatter/util.cr. The engine has no lexical lookup, several util.cr files mirror the bare name, and it draws no edge."
+    },
     "crystal/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -6555,47 +6505,15 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": "2026-12-03",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-05",
+      "investigated_by": "claude (churn worker, #10123)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-05T04:22:34Z",
-      "last_seen_count": 12,
+      "last_reconciled_at": "2026-12-05T11:10:35Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "ameba/spec/ameba/json_schema/builder_spec.cr",
-          "name": "ameba/spec/ameba/json_schema/builder_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/spec/ameba/json_schema/rule_spec.cr",
-          "name": "ameba/spec/ameba/json_schema/rule_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/src/ameba.cr",
-          "name": "ameba/src/ameba.cr -> src/ameba/ast/dataflow.cr (+27)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/src/ameba.cr",
-          "name": "ameba/src/ameba.cr -> src/ameba/config.cr (+9)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/src/ameba.cr",
-          "name": "ameba/src/ameba.cr -> src/ameba/ext/location.cr (+1)",
+          "file_path": "ameba/spec/ameba/ast/util_spec.cr",
+          "name": "ameba/spec/ameba/ast/util_spec.cr -> src/ameba/ast/util.cr (+1)",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -6604,9 +6522,9 @@
       ],
       "metric": "truth-names-several-files",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed: all 12 read in crystal-ameba/ameba. Each is a literal glob require (`require \"./ameba/*\"`, `.../**`): 7 in src/ameba.cr, 2 specs, json-schema-builder.cr, config.cr, ast/scope.cr. The language itself names the set (every .cr in the directory, recursively for `**`). The engine captures the string and draws no edge for a glob. Crystal has no recorded whole-package (C7) rule, so the set's files are owed."
+      "verdict": "GitGalaxy missed: the one case read in crystal-ameba/ameba. spec/ameba/ast/util_spec.cr has `include Util` inside `module Ameba::AST`; Crystal's lexical lookup names `Ameba::AST::Util`, which two files declare. The engine has no lexical lookup, several util.cr files mirror the bare name, and it draws no edge."
     },
     "csharp/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -15356,7 +15274,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T09:50:33Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15370,7 +15288,7 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy is wrong. javascript/apis/video-audio/start/index.html:28 names custom-player.js, which start/ does not have; the engine drew the edge to finished/custom-player.js."
     },
@@ -15388,7 +15306,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T09:50:33Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -15434,7 +15352,7 @@
       ],
       "metric": "token-unresolved",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. All are bare relative src/href to a sibling file that exists, left unresolved because the basename repeats elsewhere in the repo (accessibility/aria/form-validation-updated.html src=\"validation.js\")."
     },
@@ -34925,16 +34843,14 @@
     "call": {
       "ada": {
         "fn:attribute-prefix-read-as-call": 11,
-        "fn:bare-name-call": 3,
-        "fn:engine-attributes-class-wide-conversion": 2,
+        "fn:bare-name-call": 2,
         "fn:engine-attributes-function-of-this-file": 3,
         "fn:engine-attributes-loop-element-indexed": 1,
         "fn:engine-attributes-statement-call": 7,
         "fn:engine-attributes-to-another-function": 3,
-        "fn:receiver-qualified-call": 5,
-        "fp:class-wide-conversion": 3,
-        "fp:nested-named-function": 12,
-        "fp:not-a-call-in-ts": 144
+        "fn:receiver-qualified-call": 7,
+        "fp:nested-named-function": 11,
+        "fp:not-a-call-in-ts": 58
       },
       "apex": {
         "fn:bare-name-call": 1,
@@ -35343,7 +35259,10 @@
       "cpp": {
         "fp:target-not-imported/bare-name": 1
       },
-      "crystal": {},
+      "crystal": {
+        "fn:token-unresolved/bare-name": 1,
+        "fn:truth-names-several-files/bare-name": 1
+      },
       "csharp": {},
       "css": {},
       "dart": {},
@@ -35379,10 +35298,7 @@
       "hcl": {
         "fn:truth-names-several-files/no-token": 30
       },
-      "html": {
-        "fn:token-unresolved/dotted-module": 58,
-        "fp:target-not-imported/dotted-module": 1
-      },
+      "html": {},
       "java": {},
       "javascript": {},
       "julia": {

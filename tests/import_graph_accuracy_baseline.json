@@ -47,17 +47,20 @@
     "repos": "fmtlib/fmt"
   },
   "crystal": {
-    "engine_edges": 401,
-    "families": {},
+    "engine_edges": 481,
+    "families": {
+      "fn:token-unresolved/bare-name": 1,
+      "fn:truth-names-several-files/bare-name": 1
+    },
     "files": 361,
-    "fn": 0,
+    "fn": 2,
     "fp": 0,
-    "hub_overlap_at_10": 1.0,
+    "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 1.0,
-    "imports": 227,
+    "hub_spearman": 0.923,
+    "imports": 328,
     "precision_pct": 100.0,
-    "recall_pct": 100.0,
+    "recall_pct": 99.4,
     "repos": "crystal-ameba/ameba"
   },
   "csharp": {
@@ -251,17 +254,14 @@
     "repos": "terraform-aws-modules/terraform-aws-eks"
   },
   "html": {
-    "engine_edges": 36,
-    "families": {
-      "fn:token-unresolved/dotted-module": 58,
-      "fp:target-not-imported/dotted-module": 1
-    },
+    "engine_edges": 93,
+    "families": {},
     "files": 140,
-    "fn": 58,
-    "fp": 1,
+    "fn": 0,
+    "fp": 0,
     "imports": 93,
-    "precision_pct": 97.2,
-    "recall_pct": 37.6,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "mdn/learning-area"
   },
   "java": {

@@ -1036,12 +1036,17 @@ public final class DetDli {
     }
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
-     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN, on any number of SSAs (the lowest one sets parentage: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
-     *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
+     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
+     *  GU, which starts from the first twin); L on a GU only as the last SSA; qualified, only below the root (IBM disregards L at the root level: APIs, "L command code")
+     *  and in a call with no U or V. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
         boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
+        boolean current = false; // U or V somewhere in the call
+        for (Ssa x : s) {
+            current |= x.up || x.vee;
+        }
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
                 if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
@@ -1071,14 +1076,16 @@ public final class DetDli {
             if ((s[i].up || s[i].vee) && (fn.charAt(0) != 'G' || s[i].cat != null)) {
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + (s[i].cat != null ? " beside C" : " on a " + fn.trim()));
             }
-            if (s[i].par && !(gu || gn)) {
+            if (s[i].par && !(gu || gn || fn.equals("GNP ") || fn.equals("GHNP"))) {
                 throw refuse("the command code P on a " + fn.trim());
             }
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
             }
-            if (s[i].last && (!(gu || isrt) || i != s.length - 1 || s[i].fld >= 0)) {
-                throw refuse("the command code L other than on the last, unqualified SSA of a GU or ISRT");
+            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root
+            if (s[i].last && (!(gu || isrt) || i != s.length - 1
+                    || s[i].fld >= 0 && (!gu || current || SEGS.get(s[i].seg).parent < 0))) {
+                throw refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
             }
         }
     }
@@ -1310,11 +1317,15 @@ public final class DetDli {
             }
             from = p.pos == POS_START ? dbFirst(p.db) : nextInSeq(p.at);
         }
+        boolean hasP = false;
+        for (Ssa x : s) {
+            hasP |= x.par;
+        }
         Node n = firstSatisfying(from, bound, s, k);
         if (n != null && gu && k > 0 && s[k - 1].last) {
-            // #5233: the last twin of the type under the parent the path found
+            // #5233: the last twin of the type under the parent the path found; #4893: of those that satisfy a qualified SSA
             for (Node c : n.parent.kids) {
-                if (c.seg == n.seg) {
+                if (c.seg == n.seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) {
                     n = c;
                 }
             }
@@ -1336,6 +1347,9 @@ public final class DetDli {
                     status(p, "GE");
                     feedback(p, bound);
                     p.pos = POS_UNKNOWN;
+                    if (hasP) {
+                        p.par = PAR_UNKNOWN; // #4893: as below
+                    }
                     return;
                 }
                 status(p, "GE");
@@ -1343,6 +1357,10 @@ public final class DetDli {
                 p.pos = POS_AT;
                 p.at = lastInSubtree(bound);
                 p.prevknown = false;
+                if (hasP) {
+                    // #4893: P is valid if its level was satisfied, else no parentage (APIs p.208); not tracked
+                    p.par = PAR_UNKNOWN;
+                }
             } else {
                 if (qualified) {
                     throw refuse("a qualified GN that finds nothing (GE or GB: IMS's sequence-field search)");
@@ -1350,11 +1368,9 @@ public final class DetDli {
                 status(p, "GB");
                 p.pos = POS_START;
                 p.prevknown = false;
-                for (Ssa x : s) {
-                    if (x.par) {
-                        // #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked
-                        p.par = PAR_UNKNOWN;
-                    }
+                if (hasP) {
+                    // #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked
+                    p.par = PAR_UNKNOWN;
                 }
             }
             return;
@@ -1395,12 +1411,12 @@ public final class DetDli {
         p.pos = POS_AT;
         p.at = n;
         p.prevknown = true;
-        if (!gnp) {
+        if (!gnp || hasP) { // #4893: a GNP moves parentage only with P, after its search under the old parent (APIs p.208)
             p.par = PAR_AT;
             p.parentage = n;
             for (Ssa x : s) {
                 if (x.par) {
-                    // #5233: command code P sets parentage at the level of its SSA (a GU or GN, checkCodes); with several, the lowest wins
+                    // #5233: command code P sets parentage at the level of its SSA (a get, checkCodes); with several, the lowest wins
                     p.parentage = ancestorOfType(n, x.seg);
                 }
             }

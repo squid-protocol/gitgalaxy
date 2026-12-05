@@ -9,16 +9,16 @@
       "fn:engine-attributes-to-another-function": 1,
       "fn:own-bounds-indexing": 8,
       "fn:receiver-qualified-call": 3,
-      "fp:nested-named-function": 11,
+      "fp:nested-named-function": 3,
       "fp:not-a-call-in-ts": 53
     },
     "fn": 30,
-    "fp": 64,
-    "matched_functions": 928,
+    "fp": 56,
+    "matched_functions": 929,
     "parse_failures": 0,
-    "precision_pct": 97.9,
+    "precision_pct": 98.2,
     "recall_pct": 99.0,
-    "tp": 3004
+    "tp": 3013
   },
   "apex": {
     "families": {

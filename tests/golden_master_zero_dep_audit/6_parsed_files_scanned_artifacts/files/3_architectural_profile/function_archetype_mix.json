@@ -310,7 +310,7 @@
         "Compute Cores": 23,
         "Defensive Guards": 1,
         "I/O & Config Routines": 3,
-        "Many-Argument Workhorses": 15,
+        "Many-Argument Workhorses": 16,
         "Parameter Forwarders": 32,
         "Type Conversions": 1
       },

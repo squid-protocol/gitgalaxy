@@ -188,6 +188,7 @@ TRAPS: dict[str, dict[str, str]] = {
         "character literals": '(list ⟦#\\a⟧ ⟦#\\"⟧ ⟦#\\;⟧ ⟦#\\space⟧ ⟦"s"⟧)',
         "block comment": '⟦#| a "b" #| n |# |#⟧ (x)',
         "bar symbol is not a string": '(quote |a "b"|) ⟦"s"⟧',
+        "parens in a bar symbol": "(define |odd ⟦(⟧name ⟦)⟧| 1)",
         "quote mark is not a delimiter": "(f 'x '(a) ⟦\"s\"⟧ `(b ,c))",
         "multi-line string": '(define s ⟦"a\nif b"⟧)',
         "booleans": '(if #t #f ⟦"s"⟧)',

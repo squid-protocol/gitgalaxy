@@ -1642,12 +1642,12 @@
       "scala/kafka/SocketServer.scala": 119
     },
     "scheme/racket": {
-      "scheme/racket/cpnanopass.ss": 1222,
+      "scheme/racket/cpnanopass.ss": 1216,
       "scheme/racket/eval.c": 2447,
       "scheme/racket/fun.c": 6117,
       "scheme/racket/io.ss": 315,
       "scheme/racket/schemify.rkt": 9,
-      "scheme/racket/thread.rkt": 17
+      "scheme/racket/thread.rkt": 13
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4,

@@ -448,26 +448,25 @@
   },
   "scheme": {
     "families": {
-      "fn:?": 133,
-      "fn:binding-formals-read-as-call": 19,
-      "fn:clause-head-read-as-call": 21,
-      "fn:engine-attributes-to-another-function": 138,
-      "fn:method-clause-read-as-call": 51,
-      "fn:output-template-form": 10,
-      "fn:quoted-template-read-as-call": 19,
-      "fp:applied-form-the-walker-skips": 8,
-      "fp:nested-named-function": 37,
-      "fp:not-a-call-in-ts": 1,
-      "fp:outside-ts-function": 1767,
-      "fp:reference-not-applied": 23
+      "fn:?": 471,
+      "fn:binding-formals-read-as-call": 51,
+      "fn:clause-head-read-as-call": 39,
+      "fn:engine-attributes-to-another-function": 360,
+      "fn:method-clause-read-as-call": 85,
+      "fn:output-template-form": 14,
+      "fn:quoted-template-read-as-call": 34,
+      "fp:applied-form-the-walker-skips": 20,
+      "fp:not-a-call-in-ts": 8,
+      "fp:outside-ts-function": 147,
+      "fp:reference-not-applied": 1
     },
-    "fn": 391,
-    "fp": 1836,
-    "matched_functions": 160,
+    "fn": 1054,
+    "fp": 176,
+    "matched_functions": 486,
     "parse_failures": 0,
-    "precision_pct": 35.7,
-    "recall_pct": 72.3,
-    "tp": 1020
+    "precision_pct": 95.0,
+    "recall_pct": 76.2,
+    "tp": 3377
   },
   "shell": {
     "families": {

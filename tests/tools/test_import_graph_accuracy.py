@@ -288,6 +288,17 @@ def test_haskell_shell_and_solidity_rules(tmp_path):
     ]
     sh = b'source "${BASH_IT?}/themes/powerline/powerline.base.bash"\n. ./lib/helpers.bash\nsource "$HOME/.rvm/scripts/rvm"\n'
     assert iga.shell_imports(sh, "x.bash", g) == [{"themes/powerline/powerline.base.bash"}, {"lib/helpers.bash"}, set()]
+    # #3641: text inside a substitution is not path text, and the script's directory is exact
+    own = (
+        b'source "$(dirname "${0}")/helpers.bash"\n. "${BASH_SOURCE%/*}/../themes/powerline/powerline.base.bash"\n'
+        b'source "$(dirname $0)/absent.bash"\nsource "$(git rev-parse --show-toplevel)/lib/helpers.bash"\n'
+    )
+    assert iga.shell_imports(own, "lib/x.bash", g) == [
+        {"lib/helpers.bash"},
+        {"themes/powerline/powerline.base.bash"},
+        set(),
+        {"lib/helpers.bash"},
+    ]
     sol = b'import "../utils/Context.sol";\nimport {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";\nimport "forge-std/Test.sol";\n'
     assert iga.solidity_imports(sol, "contracts/access/Foo.sol", g) == [
         {"contracts/utils/Context.sol"},

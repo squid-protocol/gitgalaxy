@@ -1175,12 +1175,19 @@ class RecordKeeper:
                 calls_out_arities TEXT,
                 transfers_to TEXT,
                 calls_only INTEGER,
+                references_to TEXT,
+                references_qualifiers TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_synthetic_unit_file_id ON synthetic_unit_data(file_id);")
         # #3835: a pre-#3835 DB gains the synthetic units' call-site argument counts
-        _ensure_columns(cursor, "synthetic_unit_data", ["calls_out_arities TEXT"])
+        # #9042: and a pre-S2 DB the names a file's initializer tables use
+        _ensure_columns(
+            cursor,
+            "synthetic_unit_data",
+            ["calls_out_arities TEXT", "references_to TEXT", "references_qualifiers TEXT"],
+        )
 
         # #3211-followup: the CICS transaction map -- which 4-char transaction id a
         # user submits and which program CICS routes it to. Extracted from the CSD
@@ -1775,6 +1782,8 @@ class RecordKeeper:
             elif self._file_brain and float(file_data.get("coding_loc", 0) or 0) > 0:
                 _mix: dict[int, int] = {}
                 for _f in file_data.get("functions", []) or []:
+                    if _f.get("calls_only") and _f.get("references_to"):
+                        continue  # #9042: a C file's initializer-table uses are no function of its mix
                     _idx = self._func_name_to_idx.get(_f.get("archetype"))
                     if _idx is not None:
                         _mix[_idx] = _mix.get(_idx, 0) + 1
@@ -2508,6 +2517,8 @@ class RecordKeeper:
                 "calls_out_arities",
                 "transfers_to",
                 "calls_only",
+                "references_to",
+                "references_qualifiers",
             ),
             "synthetic_units",
             lambda u: (
@@ -2521,6 +2532,8 @@ class RecordKeeper:
                 _arities_json(u),
                 json.dumps(u["transfers_to"]) if u.get("transfers_to") else None,
                 int(bool(u.get("calls_only"))),
+                json.dumps(u["references_to"]) if u.get("references_to") else None,
+                _aligned_json(u, "references_to", "references_qualifiers"),
             ),
         )
 

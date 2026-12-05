@@ -134,9 +134,9 @@ dependency, never at the cost of false edges). In R and HCL a package or module 
 file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
 package held in the repository depend on those files, and there is no one package file to point at. No other
 language gets this exception. The graph comparison scores both that way. The engine today draws no edge
-where such an import names several files, which is a recall miss. The separate R capture miss (a package's
-own test runner whose `library()` reaches no file of that package) stays with the #3799 ledger's
-`r/import/capture-missed` shape (see #10077).
+where such an import names several files, which is a recall miss. It also draws none where the package
+holds one R file (a package's own test runner calling `library()`): the name is captured but not resolved
+to the folder. The #3799 ledger records this under its `r/import/capture-missed` shape, judged a recall miss.
 
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds

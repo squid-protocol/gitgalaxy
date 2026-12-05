@@ -16,8 +16,13 @@ resolver linked it by name. This pass replaces such a callee's bare qualifier wi
 resolver leaves that call external. No type or typedef knowledge is needed: any variable of the name hides the
 function. A variable anywhere in a unit marks every bare call of that name in the unit.
 
-It is a lexical reading, linear in the file: only the names a unit calls bare are looked at, and each declaration
-test reads a bounded stretch of text. Anything it cannot read stays the plain call it was.
+The same pass records the other half (step S2): a function named as an entry of a file-scope aggregate initializer
+(`static const struct ops o = {.open = my_open};`, `handler_t table[] = {on_a, on_b};`) is a use of it. Those names
+become the `references_to` of one calls-only `__global_context__` unit. The resolver keeps a row only for a function
+of the same file, or of the one visible file that defines the name.
+
+It is a lexical reading, linear in the file: only the names a unit calls bare (and the entries of initializers) are
+looked at, and each declaration test reads a bounded stretch of text. Anything it cannot read stays as it was.
 """
 
 import bisect
@@ -80,6 +85,12 @@ _NOT_A_TYPE = frozenset(
 )
 _MAX_STATEMENT = 400
 _MAX_HEADER = 4000
+_BRACE = re.compile(r"[{}]")
+# one token of an initializer: a number (so its letters are no name), a name, or a single other character
+_TOKEN = re.compile("[0-9][" + ID_CONTINUE + r".]*|" + _ID + r"|\S")
+_DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(" + _ID + ")", re.M)
+_ENTRY_OPENERS = frozenset("{,=")
+_REFERENCE_UNIT = "__global_context__"
 
 
 def _blank(match: Any) -> str:
@@ -167,22 +178,8 @@ def _declares_variable(code: str, statement: int, start: int, end: int) -> bool:
     return _STARS.fullmatch(parts[-1]) is not None
 
 
-def mark_variable_calls(code: str, sats: list[Any]) -> None:
-    """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see."""
-    wanted: list[tuple[Any, int, int, list[str]]] = []
-    for sat in sats:
-        start, end = sat.get("start_idx"), sat.get("end_idx")
-        if not isinstance(start, int) or not isinstance(end, int):
-            continue
-        quals = sat.get("calls_out_qualifiers") or {}
-        bare = [c for c in sat.get("calls_out_to") or [] if "" in quals.get(c, ())]
-        if bare:
-            wanted.append((sat, start, end, bare))
-    if not wanted:
-        return
-    names = {c for _, _, _, bare in wanted for c in bare}
-    text = _NOT_CODE.sub(_blank, code)
-
+def _declarations(text: str, names: set[str], sats: list[Any]) -> tuple[dict[str, list[int]], set[str]]:
+    """(name -> offsets of the declarations that make it a variable, the names that are file-scope variables)."""
     boundaries: list[int] = []
     aggregate_stack: list[bool] = []
     states: list[tuple[int, bool]] = [(0, False)]  # after each boundary: brace depth, inside a struct / union body
@@ -197,7 +194,7 @@ def mark_variable_calls(code: str, sats: list[Any]) -> None:
         boundaries.append(m.start())
         states.append((len(aggregate_stack), bool(aggregate_stack and aggregate_stack[-1])))
 
-    declared: dict[str, list[int]] = {}  # name -> offsets of the declarations that make it a variable
+    declared: dict[str, list[int]] = {}
     file_scope: set[str] = set()
     spans = sorted((int(s["start_idx"]), int(s["end_idx"])) for s in sats if "start_idx" in s and "end_idx" in s)
     span_starts = [s for s, _ in spans]
@@ -216,7 +213,121 @@ def mark_variable_calls(code: str, sats: list[Any]) -> None:
         unit = bisect.bisect_right(span_starts, m.start()) - 1
         if not depth and (unit < 0 or m.start() >= spans[unit][1]):
             file_scope.add(name)
+    return declared, file_scope
 
+
+def _initializer_spans(text: str) -> list[tuple[int, int]]:
+    """The `{...}` of every `= {...}` at file scope. A stray `}` (braces split across `#if` branches) means the
+    depth cannot be trusted: nothing is read."""
+    spans: list[tuple[int, int]] = []
+    stack: list[bool] = []  # per open brace: True for a transparent `extern "C" {`
+    depth = 0
+    opened = -1
+    for m in _BRACE.finditer(text):
+        if m.group(0) == "{":
+            before = text[max(0, m.start() - _MAX_STATEMENT) : m.start()].rstrip()
+            transparent = not depth and before.endswith("extern")
+            if not depth and before.endswith("="):
+                opened = m.start()
+            stack.append(transparent)
+            depth += not transparent
+        elif not stack:
+            return []
+        elif not stack.pop():
+            depth -= 1
+            if not depth and opened >= 0:
+                spans.append((opened, m.end()))
+                opened = -1
+    return spans
+
+
+def _entry_names(span: str) -> list[str]:
+    """The names that are a whole entry of the initializer `span`: `fn`, `&fn`, `(cast) fn`, `.field = fn`.
+
+    A field designator, a struct tag, an operand (`a | b`, `fn(x)`, `x->fn`) and a macro's argument are not. A span
+    holding a `;` is no initializer (the braces were misread): nothing is read."""
+    parts = _TOKEN.findall(span)
+    if ";" in parts:
+        return []
+    names: list[str] = []
+    stack: list[tuple[str, bool]] = []  # (bracket, a `(...)` standing where an entry starts: a cast)
+    cast_closes: set[int] = set()
+    for i, part in enumerate(parts):
+        previous = parts[i - 1] if i else "="
+        if part in ("{", "(", "["):
+            stack.append((part, part == "(" and (previous in _ENTRY_OPENERS or i - 1 in cast_closes)))
+        elif part in ("}", ")", "]"):
+            if stack and stack.pop()[1]:
+                cast_closes.add(i)
+        elif stack and stack[-1][0] == "{" and parts[i + 1 : i + 2] in ([","], ["}"]) and _NAME.fullmatch(part):
+            at = i - 1
+            if previous == "&":
+                at -= 1
+            if at >= 0 and (parts[at] in _ENTRY_OPENERS or at in cast_closes):
+                names.append(part)
+    return names
+
+
+def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
+    """Append the calls-only unit holding the functions the file's initializer tables name (S2)."""
+    entries = [name for start, end in _initializer_spans(text) for name in _entry_names(text[start:end])]
+    names = dict.fromkeys(entries)
+    if not names:
+        return
+    # a variable or a macro of this file by that name is what the entry reads, not a function
+    hidden = _declarations(text, set(names), sats)[1].union(_DEFINE.findall(code))
+    references = [n for n in names if n not in hidden]
+    if not references:
+        return
+    # No line, no span, no size: it is no function, only the file's own uses (`calls_only`).
+    sats.append(
+        {
+            "name": _REFERENCE_UNIT,
+            "calls_only": True,
+            "is_synthetic_slice": True,
+            "references_to": references,
+            "references_qualifiers": {n: [""] for n in references},
+            "calls_out_to": [],
+            "calls_out_qualifiers": {},
+            "calls_out_receiver_types": {},
+            "calls_out_arities": {},
+            "transfers_to": [],
+            "hit_vector": {},
+            "start_line": 0,
+            "end_line": 0,
+            "loc": 0,
+            "coding_loc": 0,
+            "branch": 0,
+            "branch_count": 0,
+            "args": 0,
+            "args_count": 0,
+            "magnitude": 0.0,
+            "mag": 0.0,
+            "impact": 0.0,
+        }
+    )
+
+
+def mark_variable_calls(code: str, sats: list[Any]) -> None:
+    """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see (S1), then
+    record the functions its initializer tables name (S2)."""
+    wanted: list[tuple[Any, int, int, list[str]]] = []
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        quals = sat.get("calls_out_qualifiers") or {}
+        bare = [c for c in sat.get("calls_out_to") or [] if "" in quals.get(c, ())]
+        if bare:
+            wanted.append((sat, start, end, bare))
+    text = _NOT_CODE.sub(_blank, code)
+    if wanted:
+        _mark_bare_calls(text, sats, wanted)
+    _mark_initializer_references(code, text, sats)
+
+
+def _mark_bare_calls(text: str, sats: list[Any], wanted: list[tuple[Any, int, int, list[str]]]) -> None:
+    declared, file_scope = _declarations(text, {c for _, _, _, bare in wanted for c in bare}, sats)
     for sat, start, end, bare in wanted:
         params = _parameters(text, str(sat.get("name") or ""), start, end)
         for callee in bare:

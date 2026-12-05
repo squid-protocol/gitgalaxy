@@ -35248,6 +35248,145 @@
         "fp:ts-parse-error": 309
       }
     },
+    "call_resolution": {
+      "c": {
+        "fn:bare-name-call": 4962,
+        "fn:callee-not-written": 134,
+        "fn:caller-not-extracted": 78,
+        "fn:not-extracted": 99
+      },
+      "cpp": {
+        "fn:bare-name-call": 82,
+        "fn:callee-not-written": 13,
+        "fn:caller-not-extracted": 28,
+        "fn:chained-call": 21,
+        "fn:constructor-call": 4,
+        "fn:not-extracted": 987,
+        "fn:other-call-shape": 11,
+        "fn:receiver-qualified-call": 46,
+        "fn:scoped-call": 194,
+        "fp:bare-name-call": 18,
+        "fp:callee-not-written": 1,
+        "fp:chained-call": 2,
+        "fp:receiver-qualified-call": 14,
+        "fp:scoped-call": 5,
+        "fp:wrong-overload": 8
+      },
+      "csharp": {
+        "fn:bare-name-call": 387,
+        "fn:caller-not-extracted": 12,
+        "fn:chained-call": 9,
+        "fn:constructor-call": 115,
+        "fn:not-extracted": 5,
+        "fn:receiver-qualified-call": 430,
+        "fn:self-receiver-call": 25,
+        "fp:bare-name-call": 5,
+        "fp:chained-call": 2,
+        "fp:receiver-qualified-call": 22,
+        "fp:wrong-overload": 7
+      },
+      "go": {
+        "fn:bare-name-call": 32,
+        "fn:caller-not-extracted": 6,
+        "fn:chained-call": 49,
+        "fn:not-extracted": 500,
+        "fn:receiver-qualified-call": 365,
+        "fn:self-receiver-call": 15,
+        "fp:chained-call": 13,
+        "fp:receiver-qualified-call": 109,
+        "fp:wrong-overload": 3
+      },
+      "java": {
+        "fn:bare-name-call": 89,
+        "fn:callee-not-written": 5,
+        "fn:caller-not-extracted": 23,
+        "fn:chained-call": 112,
+        "fn:constructor-call": 91,
+        "fn:not-extracted": 21,
+        "fn:receiver-qualified-call": 929,
+        "fp:bare-name-call": 1,
+        "fp:chained-call": 16,
+        "fp:receiver-qualified-call": 53,
+        "fp:wrong-overload": 4
+      },
+      "javascript": {
+        "fn:bare-name-call": 7,
+        "fn:caller-not-extracted": 7,
+        "fn:chained-call": 2,
+        "fn:not-extracted": 8,
+        "fn:receiver-qualified-call": 15,
+        "fn:self-receiver-call": 12,
+        "fp:bare-name-call": 1,
+        "fp:receiver-qualified-call": 10,
+        "fp:self-receiver-call": 1
+      },
+      "kotlin": {
+        "fn:bare-name-call": 216,
+        "fn:caller-not-extracted": 24,
+        "fn:chained-call": 42,
+        "fn:not-extracted": 48,
+        "fn:receiver-qualified-call": 286,
+        "fn:self-receiver-call": 14,
+        "fp:bare-name-call": 9,
+        "fp:chained-call": 3,
+        "fp:receiver-qualified-call": 5,
+        "fp:wrong-overload": 7
+      },
+      "php": {
+        "fn:callee-not-written": 1,
+        "fn:chained-call": 30,
+        "fn:not-extracted": 17,
+        "fn:scoped-call": 11,
+        "fn:self-receiver-call": 4,
+        "fp:bare-name-call": 3,
+        "fp:chained-call": 1,
+        "fp:constructor-call": 8,
+        "fp:scoped-call": 3,
+        "fp:self-receiver-call": 2
+      },
+      "python": {
+        "fn:bare-name-call": 7,
+        "fn:caller-not-extracted": 3,
+        "fn:not-extracted": 1570,
+        "fn:receiver-qualified-call": 44,
+        "fn:self-receiver-call": 17,
+        "fp:wrong-overload": 2
+      },
+      "python (import_graph)": {
+        "fn:bare-name-call": 31,
+        "fn:caller-not-extracted": 1,
+        "fn:chained-call": 1,
+        "fn:not-extracted": 384,
+        "fn:receiver-qualified-call": 5,
+        "fn:self-receiver-call": 1,
+        "fp:bare-name-call": 1,
+        "fp:chained-call": 1
+      },
+      "rust": {
+        "fn:bare-name-call": 43,
+        "fn:caller-not-extracted": 3,
+        "fn:chained-call": 12,
+        "fn:not-extracted": 6,
+        "fn:other-call-shape": 20,
+        "fn:receiver-qualified-call": 42,
+        "fn:scoped-call": 67,
+        "fn:self-receiver-call": 8,
+        "fp:bare-name-call": 3,
+        "fp:receiver-qualified-call": 42,
+        "fp:self-receiver-call": 3,
+        "fp:wrong-overload": 14
+      },
+      "typescript": {
+        "fn:bare-name-call": 11,
+        "fn:callee-not-written": 6,
+        "fn:caller-not-extracted": 125,
+        "fn:chained-call": 1,
+        "fn:not-extracted": 90,
+        "fn:receiver-qualified-call": 195,
+        "fn:spread-call": 24,
+        "fn:template-call": 1
+      }
+    },
     "import": {
       "ada": {
         "fn:several-files-no-path-pick/bare-name": 55,

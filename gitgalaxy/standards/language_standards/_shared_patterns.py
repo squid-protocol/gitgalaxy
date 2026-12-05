@@ -259,6 +259,16 @@ HTML_NONEXECUTABLE_SCRIPT_TAG = re.compile(
 # C-Family / Algol-Family (name followed by optional space and open parenthesis)
 CALLS_OUT_C_STYLE = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)\s*\(")
 
+# #10126: Lua also calls without parentheses when the one argument is a string or a table (`f"s"`, `f 'q'`,
+# `f[[s]]`, `f{..}`, `o:m"x"`). The literal shield writes every Lua string, long ones included, as `""`. The
+# paren-less form is read on the name's line only, and never after a reserved word (`return {`, `or ""`).
+_LUA_RESERVED = (
+    "and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while"
+)
+CALLS_OUT_LUA = re.compile(
+    rf'\b(?!(?:{_LUA_RESERVED})\b(?![ \t]*\())([{ID_START}][{ID_CONTINUE}]*)(?:\s*\(|[ \t]*(?:""|\{{))'
+)
+
 # #3359 (contract C1): the C-style pattern for languages whose `@Name(...)` is a
 # metadata annotation -- a declaration, never an invocation (java, kotlin, swift,
 # dart, groovy, scala). NOT for python/typescript/javascript, where a decorator
@@ -725,6 +735,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_RUST,
     CALLS_OUT_GO,
     CALLS_OUT_PYTHON,
+    CALLS_OUT_LUA,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

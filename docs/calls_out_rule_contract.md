@@ -107,6 +107,12 @@ another operand. Infix `xs map {..}` (also `lock synchronized {..}`), `xs.map:`,
 call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
 indent; one written at the same indent is read as a call.
 
+Lua also calls without parentheses when the one argument is a string or a table (#10126): `f"s"`, `f 'q'`,
+`f[[s]]`, `f{..}`, `o:m"x"` call `f` / `m`. The argument must start on the name's line and the name must not be a
+reserved word (`return {`, `or ""`). An argument on the next line is not read. Groovy's command syntax (`sh 'ls'`,
+`println "x"`) and trailing closures (`xs.each {`, `node {`) are not read (#10126): the first needs statement-position
+and declaration rules, and the tree-sitter-groovy reference cannot score the second.
+
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
 (#2822) says the same. **Where the jump's target is a callable unit, the transfer is kept
@@ -254,7 +260,7 @@ fixed it: the census below predates that fix.
 | fortran | CALL verb | 139 | 415 | agrees (CALL) |
 | glsl | C-style | 0 | 0 | no functions sliced on the crucible (no evidence) |
 | go | C-style | 897 | 4,732 | K: `func` literal (436); conversions `uint32(x)` are calls (C3) |
-| groovy | C-style | 745 | 1,760 | A: `@Issue(` etc. (71) |
+| groovy | C-style | 745 | 1,760 | A: `@Issue(` etc. (71). Not captured: command syntax (`sh 'ls'`) and trailing closures (`xs.each {`) (#10126) |
 | haskell | own | 147 | 281 | own juxtaposition rule (#6454: `f x`, `f (g x)`, `Just x`, signatures masked, `return`/`try`/`catch`/`finally` are calls); `f $ x` / `f $! x` / `withObject "k" $ ...` heads are calls and a definition's left side (`f (Foo a) = ...`, `let g x = ...`) is masked; a column-0 `#ifdef` / `#else` / `#endif` line no longer ends a function body (#6454); a prime ending an identifier (`t'`) is never a char-literal quote, so two on one line no longer blank the code between them (#6454); a module-qualified head (`BL.writeFile p x`, `Map.fromList (..)`, `Q.Con x`, up to 4 qualifier segments) is a call named by its last segment (#6454); still attributes where-bound bodies to the parent -- R (ledgered #3264) |
 | hlasm | own | 1 | 0 | agrees (`=V()` only; system macros a ledgered recall gap) |
 | hlo | own | 0 | 0 | agrees (`calls=`/`to_apply=`); no functions sliced |
@@ -265,7 +271,7 @@ fixed it: the census below predates that fix.
 | json | blind | -- | -- | agrees (C7: declared blind) |
 | kotlin | C-style | 28 | 35 | A: `@Throws(`, `@JvmName(` |
 | livecode | command position | 1,063 | 2,527 | K: `private` 250, `public` 99, `command` 95, `variable`, `case`, `break`, `module`, `handler`, `default`, `constant` (~800 of 2,527) |
-| lua | C-style | 1,370 | 3,301 | K: `not (`/`or (`/`and (`; D (`local function f`, 55). A call after `..` or `not` is captured (pinned per shape, #5640). Not captured: `f"s"`, `f{...}`, `f[[s]]` (no parenthesis). A top-level `name = function` has no named unit, so its calls are not stored (C8, #5685); the #5630 oracle blames them on the previous unit |
+| lua | C-style | 1,370 | 3,301 | K: `not (`/`or (`/`and (`; D (`local function f`, 55). A call after `..` or `not` is captured (pinned per shape, #5640). `f"s"`, `f{...}`, `f[[s]]` are captured (#10126); not an argument starting on the next line. A top-level `name = function` has no named unit, so its calls are not stored (C8, #5685); the #5630 oracle blames them on the previous unit |
 | m4 | C-style | 39 | 142 | agrees (macro invocations are calls) |
 | makefile | own | 1 | 0 | agrees (`$(call f)`) |
 | markdown | blind | -- | -- | agrees (C7: declared blind) |

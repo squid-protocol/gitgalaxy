@@ -16816,8 +16816,8 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 12,
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
+      "last_seen_count": 7,
       "last_seen_examples": [
         {
           "file_path": "lua/cosmopolitan/closure.lua",
@@ -16828,19 +16828,11 @@
           }
         },
         {
-          "file_path": "lua/cosmopolitan/coroutine.lua",
-          "name": "f -> error",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 310
-          }
-        },
-        {
           "file_path": "lua/cosmopolitan/db.lua",
-          "name": "f -> print",
+          "name": "g -> f",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 614
+            "tree_sitter": 377
           }
         },
         {
@@ -16853,10 +16845,18 @@
         },
         {
           "file_path": "lua/cosmopolitan/db.lua",
-          "name": "g -> f",
+          "name": "g -> assert",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 377
+            "tree_sitter": 378
+          }
+        },
+        {
+          "file_path": "lua/cosmopolitan/locals.lua",
+          "name": "foo -> exit",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 480
           }
         }
       ],
@@ -16880,7 +16880,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -16918,7 +16918,7 @@
       ],
       "metric": "function_call/dot_index_expression",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read in block-count.lua:9 `pandoc.Para{...}`, blocks-filter.lua:7 `pandoc.Plain {...}`, bytestring-reader.lua:2 `pandoc.List{}`, implicit-doc-filter.lua:3 `pandoc.Str \"Hello,\"`: calls with a table or string argument and no parentheses (C1)."
     },
@@ -16936,17 +16936,9 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
-      "last_seen_count": 8,
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
-        {
-          "file_path": "lua/cosmopolitan/closure.lua",
-          "name": "f -> collectgarbage",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 16
-          }
-        },
         {
           "file_path": "lua/cosmopolitan/closure.lua",
           "name": "f -> dummy",
@@ -16956,27 +16948,11 @@
           }
         },
         {
-          "file_path": "lua/cosmopolitan/heavy.lua",
-          "name": "loadrepfunc -> collectgarbage",
+          "file_path": "lua/cosmopolitan/closure.lua",
+          "name": "f -> collectgarbage",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 104
-          }
-        },
-        {
-          "file_path": "lua/cosmopolitan/heavy.lua",
-          "name": "loadrep -> collectgarbage",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 43
-          }
-        },
-        {
-          "file_path": "lua/cosmopolitan/heavy.lua",
-          "name": "toomanystr -> collectgarbage",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 140
+            "tree_sitter": 16
           }
         }
       ],
@@ -17000,7 +16976,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17014,7 +16990,7 @@
       ],
       "metric": "function_call/method_index_expression",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read in tracegc.lua:18: `stderr:write'.'` calls write with a string argument and no parentheses (C1)."
     },
@@ -17030,7 +17006,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -17043,9 +17019,9 @@
         },
         {
           "file_path": "lua/cosmopolitan/closure.lua",
-          "name": "t -> c",
+          "name": "t -> assert",
           "readings": {
-            "gitgalaxy": 224,
+            "gitgalaxy": 223,
             "tree_sitter": null
           }
         },
@@ -17059,9 +17035,9 @@
         },
         {
           "file_path": "lua/cosmopolitan/closure.lua",
-          "name": "t -> assert",
+          "name": "t -> c",
           "readings": {
-            "gitgalaxy": 223,
+            "gitgalaxy": 224,
             "tree_sitter": null
           }
         },
@@ -17094,7 +17070,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17132,7 +17108,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "lua",
-      "last_reconciled_at": "2026-12-03T22:02:32Z",
+      "last_reconciled_at": "2026-12-05T21:20:44Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -34886,9 +34862,8 @@
         "fp:outside-ts-function": 5
       },
       "lua": {
-        "fn:bare-name-call": 8,
-        "fn:engine-attributes-to-another-function": 12,
-        "fn:receiver-qualified-call": 5,
+        "fn:bare-name-call": 2,
+        "fn:engine-attributes-to-another-function": 7,
         "fp:nested-named-function": 23,
         "fp:not-a-call-in-ts": 11
       },

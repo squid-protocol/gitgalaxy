@@ -159,6 +159,7 @@
 /gitgalaxy	tests/cobol_mainframe,tests/core_engine,tests/dead_key_audit.py,tests/mypy_audit.py,tests/ruff_audit.py,tests/test_source_reads.py,tests/tools/equivalence_cache.py,tests/tools/equivalence_env.py,tests/tools/test_det_unmask.py
 /gnucobol-db2.Dockerfile	tests/cobol_mainframe
 /gnucobol.Dockerfile	tests/cobol_mainframe
+/gone.py	tests/core_engine
 /hidden_exe.jpg	tests/security_auditing
 /icon.gif	tests/core_engine
 /inc	tests/cobol_mainframe
@@ -178,6 +179,7 @@
 /mem.cbl	tests/tools/test_cics_preflight.py
 /missing.json	tests/security_auditing
 /mock_keys	tests/security_auditing
+/native.c	tests/core_engine
 /new.py	tests/core_engine
 /openapi.json	tests/security_auditing
 /openapi.yaml	tests/security_auditing

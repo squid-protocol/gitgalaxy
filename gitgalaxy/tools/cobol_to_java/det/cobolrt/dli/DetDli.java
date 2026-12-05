@@ -1029,7 +1029,7 @@ public final class DetDli {
         return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
     }
 
-    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, P on a GU / GHU / GN / GHN (a unique sequence field: no effect on ISRT, and F none on
+    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on a GU / GHU / GN / GHN as the only SSA, P on a GU / GHU / GN / GHN (a unique sequence field: no effect on ISRT, and F none on
      *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
@@ -1037,8 +1037,8 @@ public final class DetDli {
         boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
         int ps = 0;
         for (int i = 0; i < s.length; i++) {
-            if (s[i].cat != null && (!gu || s.length != 1 || s[i].last)) {
-                throw refuse("the command code C other than alone on a GU, without L");
+            if (s[i].cat != null && (!(gu || gn) || s.length != 1 || s[i].last)) {
+                throw refuse("the command code C other than alone on a GU or GN, without L");
             }
             if (s[i].path && fn.charAt(0) != 'G' && !isrt) { // #5233: D on an ISRT is the path insert
                 throw refuse("the command code D on a " + fn.trim());

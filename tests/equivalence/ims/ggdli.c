@@ -595,7 +595,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
     int ps = 0;
     for (int i = 0; i < k; i++) {
-        if (s[i].cat && (!gu || k != 1 || s[i].last)) refuse("the command code C other than alone on a GU, without L");
+        if (s[i].cat && (!(gu || gn) || k != 1 || s[i].last)) refuse("the command code C other than alone on a GU or GN, without L");
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
             char what[40];
             snprintf(what, sizeof what, "the command code D on a %.4s", fn);

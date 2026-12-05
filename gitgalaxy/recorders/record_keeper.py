@@ -1826,11 +1826,8 @@ class RecordKeeper:
             elif self._file_brain and float(file_data.get("coding_loc", 0) or 0) > 0:
                 _mix: dict[int, int] = {}
                 for _f in file_data.get("functions", []) or []:
-                    if _f.get("calls_only") and (
-                        _f.get("references_to")
-                        or any(k.startswith("@") for k in _f.get("calls_out_receiver_types") or ())
-                    ):
-                        continue  # #9042: a C file's table uses and type facts are no function of its mix
+                    if _f.get("calls_only") and _f.get("references_to"):
+                        continue  # #9042: a C file's initializer-table uses are no function of its mix
                     _idx = self._func_name_to_idx.get(_f.get("archetype"))
                     if _idx is not None:
                         _mix[_idx] = _mix.get(_idx, 0) + 1

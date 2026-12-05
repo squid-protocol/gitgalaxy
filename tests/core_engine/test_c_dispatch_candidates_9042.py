@@ -52,14 +52,10 @@ def _run(body: str, header: str = "void run(struct conn *c, struct ops_s *o)") -
         _run("o->go(1);"),
         _run("o.go(1);", "void run(struct ops_s o)"),
         _run("o->go(1);", "void run(const struct ops_s *o)"),
-        _run("o->go(1);", "void run(ops_t *o)"),  # a typedef of the struct tag
         _run("struct ops_s *o = pick();\n  o->go(1);", "void run(void)"),
-        _run("ops_t o;\n  o.go(1);", "void run(void)"),
+        _run("struct ops_s o;\n  o.go(1);", "void run(void)"),
         "static struct ops_s *o;\n" + _run("o->go(1);", "void run(void)"),
         _run("o->go(1);", "void run(o)\n  struct ops_s *o;\n"),
-        _run("c->ops->go(1);"),  # a member's type, declared in another file
-        _run("c->next->next->ops->go(1);"),
-        _run("h.ops->go(1);", "void run(handle_t h)"),  # an anonymous typedef struct
     ],
 )
 def test_a_typed_receiver_lists_the_bound_function(caller):
@@ -71,7 +67,7 @@ def test_a_typed_receiver_lists_the_bound_function(caller):
     [
         TABLE + "void set(struct ops_s *o) {\n  o->go = go_b;\n}\n",
         TABLE + "void set(void) {\n  struct ops_s o = { .go = go_b };\n  use(&o);\n}\n",
-        TABLE + "static ops_t other = { .go = go_b };\n",
+        TABLE + "static const struct ops_s other = { .go = go_b };\n",
     ],
 )
 def test_every_binding_form_adds_its_implementation(tables):
@@ -85,7 +81,8 @@ def test_every_binding_form_adds_its_implementation(tables):
         _run("o->go(1);", "void run(struct other *o)"),
         _run("o->go(1);", "void run(void)"),  # nothing declares it
         _run("o->stop(1);"),  # no binding for the field
-        _run("c->missing->go(1);"),
+        _run("c->ops->go(1);"),  # a member's type is not followed yet
+        _run("o->go(1);", "void run(ops_t *o)"),  # a typedef is matched only as written
         _run("c->go(1);"),  # the same field name, another struct
         _run("o->go(1);\n  { struct other *o = 0; }"),  # declared two ways
         "static struct ops_s *o;\n" + _run("o->go(1);", "void run(void (*o)(int))"),
@@ -111,21 +108,33 @@ def test_a_binding_must_name_a_function(tables):
     assert _candidates(_repo(_run("o->go(1);"), tables)) == []
 
 
+def test_a_typedef_name_matches_a_binding_written_the_same_way():
+    files = _repo(_run("o->go(1);", "void run(ops_t *o)"), "static ops_t table = { .go = go_a };\n")
+    assert _candidates(files) == [("run", "go", "go_a")]
+
+
 @pytest.mark.parametrize(
-    "extra",
+    ("caller", "definition"),
     [
-        "struct conn {\n  struct other *ops;\n};\n",  # a second definition of the struct
-        "#ifdef A\nstruct wrap {\n  struct ops_s *ops;\n};\n#else\nstruct wrap {\n  struct other *ops;\n};\n#endif\n",
+        (_run("o->go(1);"), "struct ops_s {\n  void (*go)(void);\n};\n"),
+        (_run("o->go(1);", "void run(ops_t *o)"), "typedef struct {\n  void (*go)(void);\n} ops_t;\n"),
     ],
 )
-def test_an_ambiguous_type_gives_nothing(extra):
-    receiver = "struct wrap" if "wrap" in extra else "struct conn"
-    files = _repo(_run("c->ops->go(1);", f"void run({receiver} *c)"))
-    assert _candidates([*files, _file("x.h", extra)]) == []
+def test_a_type_two_files_define_gives_nothing(caller, definition):
+    unit = "void other(void) {\n}\n"
+    tables = "static ops_t table = { .go = go_a };\n" if "ops_t" in caller else TABLE
+    files = _repo(caller, tables, definition + unit)
+    assert _candidates(files) == [("run", "go", "go_a")]  # one definition
+    assert _candidates([*files, _file("x.h", definition + unit.replace("other", "more"))]) == []
+
+
+def test_type_facts_add_no_unit():
+    assert _file("h.h", HEADER)["functions"] == []
+    assert [u["name"] for u in _file("c.c", HEADER + _run("o->go(1);"))["functions"]] == ["run"]
 
 
 def test_candidates_change_no_step_and_cpp_gets_none():
-    files = _repo(_run("c->ops->go(1);"))
+    files = _repo(_run("o->go(1);"))
     sites, stats = _resolve(files)
     (call,) = [s for s in sites if s["callee"] == "go"]
     assert (call["step"], call["dst_path"]) == ("none", None)
@@ -136,7 +145,7 @@ def test_candidates_change_no_step_and_cpp_gets_none():
 
 
 def test_candidates_persist_and_rehydrate(tmp_path):
-    files = _repo(_run("c->ops->go(1);"))
+    files = _repo(_run("o->go(1);"))
     sites, stats = _resolve(files)
     session = {"target": "R", "git_audit": {"commit_hash": "c9042", "latest_commit_date": "2026-12-04T00:00:00Z"}}
     db = str(tmp_path / "s.db")
@@ -159,11 +168,10 @@ def test_candidates_persist_and_rehydrate(tmp_path):
 @pytest.mark.parametrize(
     "build",
     [
-        lambda n: "struct s {\n" + "  struct t *a;\n" * n + "};\n",
         lambda n: "struct s {" * n,
-        lambda n: "typedef struct a b;\n" * n,
-        lambda n: "struct s {\n  struct t" + " " * (n * 20) + "*" * n + ";\n};\n",
-        lambda n: "struct s {\n  T " + "a, " * n + "b;\n};\n",
+        lambda n: "typedef int t;\n" + "}" + " " * (n * 20) + "x\n",
+        lambda n: "typedef int t;\n" + "} a;\n" * n,
+        lambda n: "struct" + " " * (n * 20) + "s\n",
         lambda n: "void run(T *o) {\n" + "  o->go(1);\n" * n + "}\n",
         lambda n: "static T *o;\n" * (n // 4),
     ],

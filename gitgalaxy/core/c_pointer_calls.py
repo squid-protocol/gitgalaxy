@@ -27,10 +27,9 @@ filter: a name the unit's header or a local declares, or a file-scope variable o
 Where the field is written, the pass also records the binding (struct type, field, name) as `fptr_bindings`, a fact
 about the text: whether the name is a function is the resolver's answer.
 
-Step S3 records what a dispatch call needs to be typed, in the unit's `calls_out_receiver_types` under keys no
-qualifier can spell: `@recv:<name>` (the declared type of the first name of a call's receiver) and, on the calls-only
-unit, `@field:<type>.<member>` (a member's type), `@struct:<type>` (the file defines it) and `@type:<alias>` (a
-typedef of a struct tag). `gitgalaxy/core/call_resolver.py` joins them to the bindings across files.
+Step S3 records what a dispatch call needs to be typed, in a unit's `calls_out_receiver_types` under keys no
+qualifier can spell: `@recv:<name>` (the declared type of a call's plain receiver) and `@struct:<type>` (the file
+defines it). `gitgalaxy/core/call_resolver.py` joins them to the bindings across files.
 
 It is a lexical reading, linear in the file: only the names a unit calls bare, assigns to a field or lists in an
 initializer are looked at, and each declaration test reads a bounded stretch of text. Anything it cannot read stays
@@ -123,21 +122,9 @@ _INITIALIZED = re.compile(
     + _ID
     + r"\s*((?:\[[^\[\]\n]{0,80}\]\s*){0,4})$"
 )
-# S3: struct bodies and what they hold
-_MEMBER_BOUNDARY = re.compile(r"[{};]")
-_AGGREGATE_HEAD = re.compile(
-    r"\b(typedef\s+)?(?:(?:const|volatile|static)\s+)*\b(struct|union)(?:\s+(" + _ID + r"))?\s*$"
-)
-_TYPEDEF_ALIAS = re.compile(r"\btypedef\s+(struct|union)\s+(" + _ID + r")\s+(" + _ID + r")\s*;")
-_CLOSING_ALIAS = re.compile(r"\s*(" + _ID + r")\s*(?=[;,])")
-_MEMBER_TYPE = re.compile(
-    r"(?:(?:const|volatile)\s+)*((?:struct|union)\s+)?(" + _ID + r")(?![" + ID_CONTINUE + r"])(?:\s+const\b)?(?=[\s*])"
-)
-_DECLARATOR = re.compile(r"[\s*]*(?:(?:const|volatile|restrict)\b[\s*]*)*(" + _ID + r")\s*")
-_FUNCTION_MEMBER = re.compile(r"\(\s*\*")
-_SCALARS = frozenset(
-    {"char", "int", "short", "long", "signed", "unsigned", "float", "double", "void", "bool", "_Bool", "size_t", "enum"}
-)
+# S3: the name a struct or union body is defined by: its tag, or the alias closing a typedef
+_STRUCT_TAG = re.compile(r"\b(struct|union)\s+(" + _ID + r")\s*\{")
+_CLOSING_ALIAS = re.compile(r"\}\s*(" + _ID + r")\s*;")
 _NO_VALUE = frozenset({"NULL", "nullptr", "true", "false", "TRUE", "FALSE", "sizeof"})
 
 
@@ -480,24 +467,14 @@ def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
     if not references:
         return
     bindings = _bindings(text, [e for e in entries if e[0] not in hidden])
-    unit = _file_unit(sats)
-    unit["references_to"] = references
-    unit["references_qualifiers"] = {n: [""] for n in references}
-    if bindings:
-        unit["fptr_bindings"] = bindings
-
-
-def _file_unit(sats: list[Any]) -> dict[str, Any]:
-    """The file's own calls-only unit, appended on first use."""
-    for sat in sats:
-        if sat.get("calls_only") and sat.get("name") == _REFERENCE_UNIT:
-            return sat
-    # No line, no span, no size: it is no function, only the file's own facts (`calls_only`).
+    # No line, no span, no size: it is no function, only the file's own uses (`calls_only`).
     sats.append(
         {
             "name": _REFERENCE_UNIT,
             "calls_only": True,
             "is_synthetic_slice": True,
+            "references_to": references,
+            "references_qualifiers": {n: [""] for n in references},
             "calls_out_to": [],
             "calls_out_qualifiers": {},
             "calls_out_receiver_types": {},
@@ -515,63 +492,13 @@ def _file_unit(sats: list[Any]) -> dict[str, Any]:
             "magnitude": 0.0,
             "mag": 0.0,
             "impact": 0.0,
+            **({"fptr_bindings": bindings} if bindings else {}),
         }
     )
-    return sats[-1]
-
-
-def _member(segment: str) -> list[tuple[str, str]] | None:
-    """(member, type) of each declarator of one struct member statement: `struct T *a, *b`, `T c`.
-
-    A function-pointer member gives an empty list (it makes the struct worth knowing); a scalar or anything else
-    gives None."""
-    segment = segment.strip()
-    if len(segment) > _MAX_STATEMENT:
-        return None
-    if _FUNCTION_MEMBER.search(segment):
-        return []
-    head = _MEMBER_TYPE.match(segment)
-    if head is None or (not head.group(1) and head.group(2) in _SCALARS | _NOT_A_TYPE):
-        return None
-    written = " ".join(((head.group(1) or "") + head.group(2)).split())
-    found = [_DECLARATOR.fullmatch(part) for part in segment[head.end() :].split(",")]
-    return [(d.group(1), written) for d in found if d] or None
-
-
-def _type_facts(text: str) -> dict[str, str]:
-    """The `@struct:` / `@field:` / `@type:` facts of a file (S3). A member declared with two types (an `#if`) is "".
-
-    Only a struct with a function-pointer member or a member of a named type is recorded: no other can hold a
-    dispatch table or lead to one."""
-    facts = {f"@type:{m.group(3)}": f"{m.group(1)} {m.group(2)}" for m in _TYPEDEF_ALIAS.finditer(text)}
-    stack: list[tuple[Any, list[list[tuple[str, str]]]]] = []
-    start = 0
-    for m in _MEMBER_BOUNDARY.finditer(text):
-        if m.group(0) == "{":
-            stack.append((_AGGREGATE_HEAD.search(text, max(start, m.start() - 200), m.start()), []))
-        elif stack and m.group(0) == ";":
-            if stack[-1][0] is not None and (members := _member(text[start : m.start()])) is not None:
-                stack[-1][1].append(members)
-        elif stack and m.group(0) == "}":
-            head, statements = stack.pop()
-            if head is not None:
-                typedef, kind, tag = head.groups()
-                alias = _CLOSING_ALIAS.match(text, m.end()) if typedef else None
-                key = f"{kind} {tag}" if tag else (alias.group(1) if alias else None)
-                if key and alias and tag:
-                    facts[f"@type:{alias.group(1)}"] = key
-                if key and statements:
-                    facts[f"@struct:{key}"] = "1"
-                    for name, written in (pair for members in statements for pair in members):
-                        field = f"@field:{key}.{name}"
-                        facts[field] = written if facts.get(field, written) == written else ""
-        start = m.end()
-    return facts
 
 
 def _mark_receiver_types(text: str, sats: list[Any]) -> None:
-    """Record the declared type of the first name of each receiver a unit calls through (S3): a parameter or local
-    of the unit, else a file-scope variable. A name the text declares two ways, or in a way this cannot read, has no
+    """Record the declared type of each plain receiver a unit calls through (S3): a parameter or local of the unit, else a file-scope variable. A name the text declares two ways, or in a way this cannot read, has no
     type."""
     wanted: list[tuple[Any, int, int, set[str]]] = []
     for sat in sats:
@@ -579,8 +506,7 @@ def _mark_receiver_types(text: str, sats: list[Any]) -> None:
         if not isinstance(start, int) or not isinstance(end, int):
             continue
         quals = sat.get("calls_out_qualifiers") or {}
-        bases = {q.split(".")[0] for qs in quals.values() for q in qs if q}
-        if bases := {b for b in bases if _NAME.fullmatch(b)}:
+        if bases := {q for qs in quals.values() for q in qs if _NAME.fullmatch(q)}:
             wanted.append((sat, start, end, bases))
     if not wanted:
         return
@@ -619,6 +545,21 @@ def _mark_receiver_types(text: str, sats: list[Any]) -> None:
             sat["calls_out_receiver_types"] = {**(sat.get("calls_out_receiver_types") or {}), **typed}
 
 
+def _mark_struct_definitions(text: str, sats: list[Any]) -> None:
+    """Record the struct types the file defines (S3), so a name two files define has no type. They hang on a unit
+    the file already has: one added for them alone would be a call graph node and move every function's PageRank.
+    So a file with no unit records none."""
+    unit = next((s for s in sats if s.get("calls_only") or not s.get("is_synthetic_slice")), None)
+    if unit is None:
+        return
+    names = [f"{kind} {tag}" for kind, tag in _STRUCT_TAG.findall(text)]
+    if "typedef" in text:
+        names += _CLOSING_ALIAS.findall(text)
+    if names:
+        facts = {f"@struct:{name}": "1" for name in names}
+        unit["calls_out_receiver_types"] = {**(unit.get("calls_out_receiver_types") or {}), **facts}
+
+
 def mark_variable_calls(code: str, sats: list[Any]) -> None:
     """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see (S1), record
     the functions its body stores in fields and local tables (S2b), then those its file-scope tables name (S2), and
@@ -638,9 +579,7 @@ def mark_variable_calls(code: str, sats: list[Any]) -> None:
     _mark_value_references(code, text, sats)
     _mark_initializer_references(code, text, sats)
     _mark_receiver_types(text, sats)
-    if facts := _type_facts(text):
-        unit = _file_unit(sats)
-        unit["calls_out_receiver_types"] = {**unit["calls_out_receiver_types"], **facts}
+    _mark_struct_definitions(text, sats)
 
 
 def _mark_bare_calls(text: str, sats: list[Any], wanted: list[tuple[Any, int, int, list[str]]]) -> None:

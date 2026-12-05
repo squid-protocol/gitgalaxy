@@ -199,41 +199,47 @@ The same pass (#10144) reads function bodies.
 
 ### S3 as landed
 
-- **Typing.** The S1 pass, not `receiver_types.py` (that is the resolver's typed-edge path; a C type must never make an
-  edge). It records the declared type of the first name of each receiver (a parameter or local of the unit, else a
-  file-scope variable), and per file the struct definitions, their member types and `typedef struct tag Alias;`.
-  These travel in `calls_out_receiver_types` under `@recv:`, `@struct:`, `@field:` and `@type:` keys, so a delta scan
-  sees them. The resolver follows `a->b->f()` member by member, across files.
-- **Unknown, never guessed.** A name declared two ways, a struct defined in two files, and a member or alias given two
-  types have no type.
+- **Typing: plain receivers only** (`x->f()`, `x.f()`). The S1 pass, not `receiver_types.py` (that is the resolver's
+  typed-edge path; a C type must never make an edge). It records the declared type of `x` (a parameter or local of the
+  unit, else a file-scope variable) and the struct types each file defines, in `calls_out_receiver_types` under `@recv:`
+  and `@struct:` keys, so a delta scan sees them. A binding matches by the type **as written**.
+- **Unknown, never guessed.** A name declared two ways has no type, and neither has a struct or typedef name that two
+  files define. A file with no function and no table use records no definitions, so a duplicate in such a header is not
+  seen.
 - **Candidates.** `fcall_dispatch_candidates` (caller, field, struct type, implementation, binding file and line), a
   table of its own rather than a `fcall_candidates` kind, whose readers treat every row as a `variant`. The call keeps
-  its `fcall_data` / `fcall_external` row; no step, rate, fan-in or PageRank changes.
+  its `fcall_data` / `fcall_external` row; no step, rate, fan-in or PageRank changes, and no unit is added.
 - **The `names_function` join.** A binding counts only when its file has a resolved `reference` row for the name, which
   also says which function it is. So a constant, and a binding S2b records but cannot reference, give nothing.
 
-Measured, every row read in source (32 rows, 23 call sites):
+Measured, every row read in source:
 
 | repo | call sites with candidates | rows | wrong | candidates per site |
 |---|---|---|---|---|
-| hiredis `058ebcdf` | 13 | 19 | 0 | 1: 7 sites, 2: 6 sites |
+| hiredis `058ebcdf` | 4 | 5 | 0 | 1: 3 sites, 2: 1 site |
 | libuv `9be264a4` | 2 | 2 | 0 | 1: 2 sites |
-| curl `01798a0` (no `tests/`, `docs/`) | 8 | 11 | 0 | 1: 5 sites, 2: 3 sites |
+| curl `01798a0` (no `tests/`, `docs/`) | 6 | 9 | 0 | 1: 3 sites, 2: 3 sites |
 
 A candidate set is what the text binds, not all that can run: hiredis's default `malloc` is not a repo function, and a
 value copied from a parameter (libuv `w->work = work`) is not seen. The two sites field-name keying got wrong (curl
 `he->dtor`, `pp->do_recv`) get no candidate. The prototype's 15-site list was not kept, so it was not re-judged site by
 site.
 
+**Chains (`a->b->f()`) and typedef spellings are not followed.** A prototype that followed them across files gave 32
+rows (23 sites, none wrong) on the same repos, hiredis 5 to 19. It needs the member types of every header, and a header
+with no function has no unit to hold them. Adding one makes it a node of the function call graph
+(`gitgalaxy/core/function_graph.py`), which moved PageRank across the golden repos. The next step is to give
+facts-only units a place the function graph and the recorders skip.
+
 Not covered:
 
-- **Positional tables have no binding**, so curl's `cf->cft->f()` (its largest dispatch family) types the receiver
-  but lists nothing.
+- Chains, and a receiver type spelled differently from its binding (`ops_t` against `struct ops_s`), as above.
+- **Positional tables have no binding**, so curl's `cf->cft->f()` (its largest dispatch family) would list nothing
+  even with chains.
 - A function prototyped through a function typedef (`static Curl_recv scp_recv;`) reads as a variable to the S2b
   shadow filter, so `conn->do_recv = scp_recv` records nothing.
 - `(*x->f)()` records no call; `x[0].f()` has no receiver name.
-- Receivers declared in a header (globals) or returned by a call; `struct tag` against a typedef written any other way
-  than `typedef struct tag Alias;` or `} Alias;`; C++.
+- Receivers declared in a header (globals) or returned by a call; C++.
 
 ## Q3. Function-pointer variables and parameters: the wrong-link guard
 

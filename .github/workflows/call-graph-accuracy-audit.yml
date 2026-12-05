@@ -17,6 +17,8 @@ on:
       - "gitgalaxy/core/prism.py"
       - "gitgalaxy/standards/language_standards/**"
       - "tests/tools/call_graph_accuracy.py"
+      - "tests/tools/graph_ledger.py"  # #10127: call_graph_accuracy imports both
+      - "tests/tools/tree_sitter_accuracy_audit.py"
       - "tests/call_graph_accuracy_baseline.json"
       - ".github/workflows/call-graph-accuracy-audit.yml"
       - "tests/crucible_pins.toml"  # #4825: read by this workflow (workflow_inputs.py)

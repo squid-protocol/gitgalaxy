@@ -10,8 +10,8 @@ the forged job holds one step for the call, which names the procedure and cannot
 test fails if one starts to expand, so the list is the measurement.
 
 Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
-refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM
-and DSN, but splices no INCLUDE group, does not search JCLLIB ORDER, expands no nested procedure and carries no DD
+refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM,
+DSN, PGM (never a runner's), COND, DISP and SYSOUT class, but splices no INCLUDE group, does not search JCLLIB ORDER, expands no nested procedure and carries no DD
 override that names no dataset: `RESOLVE_REFUSED` pins which answers that costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
 
@@ -288,6 +288,52 @@ def test_a_call_binds_its_symbols_or_is_refused(tmp_path, case):
         assert (why, st.parm, [d["dsn"] for d in st.dds]) == (None, want[0], [want[1]])
 
 
+# #4891: PGM, DD DSN and generation, DISP, SYSOUT class and COND of a called procedure's step. The procedure is
+# shaped like an assemble job: its PROC defaults name the program and the output class.
+_BUILD_PROC = [
+    "//BUILD    PROC ASM=ASMPGM,OUTC=A,ST=NEW,END=CATLG,GEN=+1,RC=4",
+    "//ASM      EXEC PGM=&ASM,COND=(&RC,LT)",
+    "//OUT      DD DSN=A.GDG(&GEN),DISP=(&ST,&END)",
+    "//PRT      DD SYSOUT=&OUTC",
+]
+# case -> (the call's operands, the (program, cond, dsn, generation, disp, disp_normal, class) it runs, or the
+# symbol the refusal names)
+_PGM_RAN = ("ASMPGM", "(4,LT)", "A.GDG", "+1", "NEW", "CATLG", "A")
+FIELDS = {
+    "the_procedures_defaults": ("", _PGM_RAN),
+    "the_calls_values": (",ASM=OTHER,OUTC=*,ST=OLD,END=KEEP,GEN=0,RC=8",
+                         ("OTHER", "(8,LT)", "A.GDG", "0", "OLD", "KEEP", "*")),
+    "no_program": (",ASM=", "&ASM"),
+    "not_a_program_name": (",ASM=NINECHARS", "&ASM"),
+    "a_runner": (",ASM=IKJEFT01", "&ASM"),  # what a runner runs is read from the PGM as written
+    "not_a_class": (",OUTC=AB", "&OUTC"),
+    "not_a_status": (",ST=MAYBE", "&ST"),
+    "not_a_disposition": (",END='(A,B)'", "&END"),
+    "not_a_generation": (",GEN=+X", "&GEN"),
+    "a_condition_with_delimiters": (",RC='(4'", "&RC"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", FIELDS)
+def test_a_call_binds_every_field_of_a_step_or_refuses_it(tmp_path, case):
+    operands, want = FIELDS[case]
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", f"//S1       EXEC BUILD{operands}"])
+    _write(repo / "proc/BUILD.prc", _BUILD_PROC)
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
+    dds = ir.job_dds()
+    forge, planned = _plan(fact, dds)
+    (st,) = planned.steps
+    why = st.call_refused or st.symbol_refused or st.refused or st.job_refused or None
+    if isinstance(want, str):
+        assert why and want in why, (case, why)
+    else:
+        out, printed = (next(d for d in dds if d["dd"] == name) for name in ("OUT", "PRT"))
+        got = (st.program, st.cond, out["dsn"], out["generation"], out["disp"], out["disp_normal"], printed["sysout"])
+        assert (why, got) == (None, want), case
+
+
 # #10065: plain steps. step -> (its JCL after EXEC, the symbol and place refused, or None when it runs)
 PLAIN = {
     "P1": (["PGM=APP,PARM=&RUN"], "&RUN unsubstituted in its PARM"),
@@ -496,8 +542,8 @@ def test_a_record_length_is_lent_only_between_dds_that_name_one_dataset(facts, d
 _UNAPPLIED = {
     "STAT": ["//STAT     EXEC PGM=IEFBR14", "//D        DD DSN=A.STAT,DISP=&S"],
     "NORM": ["//NORM     EXEC PGM=IEFBR14", "//D        DD DSN=A.NORM,DISP=(NEW,&N)"],
-    # a procedure's own default: not substituted into DISP either
-    "CALL": ["//CALL     EXEC GITP"],
+    # a call that nulls the procedure's default leaves nothing to substitute
+    "CALL": ["//CALL     EXEC GITP,DSP="],
 }
 _BY_COND = ["(4,LT,&W)", "(4,LT,CALL.&W)", "((0,NE,PLAIN),(4,LT,&W))", "&C", "(&N,LT)", "(4,&OP)"]
 

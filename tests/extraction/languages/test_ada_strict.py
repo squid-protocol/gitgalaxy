@@ -661,3 +661,24 @@ def test_ada_bare_call_rewrite_keeps_length_and_stays_linear():
     assert len(rewrite(text)) == len(text)
     for unit in ("A;\n", "when => A;\n", "x" + " " * 200 + "\n;", "A.B.C.D."):
         assert_scales_linearly(lambda n, u=unit: rewrite(u * (n // len(u))), 200_000, 800_000, what=repr(unit))
+
+
+@pytest.mark.parametrize(
+    "expression_function",
+    [
+        "function Wrap (S : String) return String\n   is (Quote (S));",
+        "function Wrap return Integer is (Value) with Inline;",
+        "function Wrap (C : Character) return Boolean is (C = '(' or else C = ')' or else Name (\";\") = \"is (\");",
+        'overriding function Wrap (S : String) return String is (String\'(Quote (S)) & ";");',
+    ],
+)
+def test_an_expression_function_ends_at_its_semicolon_10128(expression_function):
+    source = (
+        "procedure Outer is\n   "
+        + expression_function
+        + "\n   X : Integer := 0;\nbegin\n   After_It;\n   Server.Stop;\nend Outer;\n"
+    )
+    out = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code_stream=source, comment_stream="")
+    units = {f["name"]: f for f in out["functions"]}
+    assert {"After_It", "Stop"} <= set(units["Outer"]["calls_out_to"])
+    assert not {"After_It", "Stop"} & set(units["Wrap"]["calls_out_to"])

@@ -1208,6 +1208,33 @@ _COBOL_UNIT_END_RE = re.compile(
 _STRUCTURAL_UNIT_END_LANGS = frozenset({"cobol", "pli"})
 
 
+# #10128: what an expression-function scan reads: a string or character literal (skipped whole, so its
+# brackets don't count), a bracket, a `;`, or the word `is`.
+_ADA_EXPRESSION_TOKEN_RE = re.compile(r"\"[^\"\n]*\"|(?<![\w)])'[^\n]'|[();]|(?<![\w'.])is(?![\w])", re.I)
+_ADA_OPENS_EXPRESSION_RE = re.compile(r"[ \t\r\n]*\(")
+
+
+def _ada_expression_function_end(code: str, start: int) -> int | None:
+    """#10128: absolute index just past the `;` closing `function F ... is (expression);`.
+
+    `start` is just past the subprogram's name. None when the declaration is anything else."""
+    depth = 0
+    expression = False
+    for token in _ADA_EXPRESSION_TOKEN_RE.finditer(code, start):
+        text = token.group()
+        if text == "(":
+            depth += 1
+        elif text == ")":
+            depth -= 1
+        elif depth == 0 and text == ";":
+            return token.end() if expression else None
+        elif depth == 0 and not expression and text.lower() == "is":
+            if not _ADA_OPENS_EXPRESSION_RE.match(code, token.end()):
+                return None
+            expression = True
+    return None
+
+
 def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
     """#8913: absolute index just past the `end Name;` that closes the Ada subprogram `match` opens.
 
@@ -1221,6 +1248,11 @@ def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
         r"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*" + re.escape(raw_name) + r"(?![\w.])[ \t\r\n]*;",
         re.I,
     )
+    # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
+    name_end = match.end(match.lastindex)
+    expression_end = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
+    if expression_end is not None:
+        return expression_end
     m = end_re.search(code, match.end())
     return m.end() if m else None
 

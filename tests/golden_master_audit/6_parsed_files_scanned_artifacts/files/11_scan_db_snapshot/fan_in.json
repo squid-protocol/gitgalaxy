@@ -21096,7 +21096,7 @@
         "initialize@41": 0
       },
       "crystal/crystal_stdlib_http/server_handler.cr": {
-        "call_next@28": 0
+        "call_next@28": 3
       },
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": {
         "call@13": 0,

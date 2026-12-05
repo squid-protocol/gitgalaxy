@@ -34784,7 +34784,7 @@
         "fn:engine-attributes-to-another-function": 1,
         "fn:own-bounds-indexing": 8,
         "fn:receiver-qualified-call": 3,
-        "fp:nested-named-function": 11,
+        "fp:nested-named-function": 3,
         "fp:not-a-call-in-ts": 53
       },
       "apex": {

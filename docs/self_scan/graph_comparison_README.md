@@ -104,6 +104,12 @@ writes it (replacing only the languages that run measured; the other symbol type
 test pins it to the `families` in the committed baselines (`call_graph_accuracy_baseline.json`,
 `import_graph_accuracy_baseline.json`), which the `--ci` family gate ratchets.
 
+Level 2 (call resolution) has a third key, `families.call_resolution`, with one row per reference language
+and one per extra corpus (`python (import_graph)`). `call_graph_resolution.py <lang> --regenerate` writes it
+with the baseline (`call_graph_resolution*_baseline.json`). After a merge that leaves the two apart,
+`call_graph_resolution.py all --sync-ledger` copies the committed baselines' families, with no scan or
+reference tool. A test pins the block to those baselines.
+
 The ledger lives here, not in a sibling repo: an engine fix and the verdicts it retires land in
 one PR, and the contract, issues, tool and gate it references are all in this repo. Bulk
 per-occurrence evidence, if ever needed, belongs in `gitgalaxy-raw-output`.

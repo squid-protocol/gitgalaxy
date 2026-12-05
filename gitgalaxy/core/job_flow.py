@@ -47,6 +47,9 @@
 #   - Only DDs that name a DSN are DD rows. A `SYSOUT=` DD is a SYSOUT row (step_name, dd_name, in_proc, line, and
 #     `sysout`, the class, when coded); a DD DUMMY / DSN=NULLFILE is a DUMMY row (#7065). Neither has a dsn.
 #     In-stream `*` DDs are not DD rows.
+#     #4891: in a concatenation where some member is a DD / DUMMY / SYSOUT / TEMP row, each member that is none of
+#     those (`DD *` / `DD DATA`, PATH=, SUBSYS=, any other form naming no dataset) is also an UNCARRIED row
+#     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept. SYSTSIN's commands
@@ -455,6 +458,21 @@ def jcl_assembler_instream(code_stream: str) -> str:
     return "\n".join(out)
 
 
+def _mark_uncarried(rows: list[dict[str, Any]], concats: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """#4891: `rows` plus an UNCARRIED row, in line order, for each member of a concatenation that has no row naming
+    what it binds while another member has one. A DD_DISP row is a procedure override, not such a member."""
+    carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP")}
+    overrides = {r["line"] for r in rows if r["kind"] == "DD_DISP"}
+    marks = [
+        m
+        for group in concats
+        if len(group) > 1 and any(m["line"] in carried for m in group)
+        for m in group
+        if m["dd_name"] and m["line"] not in carried and m["line"] not in overrides
+    ]
+    return sorted([*rows, *marks], key=lambda r: r["line"]) if marks else rows
+
+
 def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
     """The job flow of one JCL file (see the module header)."""
     if not code_stream or "//" not in code_stream:
@@ -485,6 +503,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
     ifs: list[str] = []
     if_meta: list[list[Any]] = []  # per open IF construct: [its line, the condition as written, in its ELSE clause]
     bodies = _instream_scan(code_stream)
+    concats: list[list[dict[str, Any]]] = []  # one per named DD: the mark each of its statements would need
     for line, name, op, field in _statements(code_stream):
         if op == "JOB":
             job_ops = dict(_split(field))
@@ -592,6 +611,11 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 # qualified) step, so a continuation of `//PRE.SYSIN` is PRE's, not the EXEC step's.
                 dd_name = last_dd or ""
                 dd_step = last_dd_step or dd_step
+            if name or not concats:
+                concats.append([])
+            concats[-1].append(
+                dict(blank, kind="UNCARRIED", step_name=dd_step, dd_name=dd_name or None, in_proc=in_proc, line=line)
+            )
             if line in bodies:  # #4268: presence-keyed kind; no existing reader looks at it
                 rows.append(
                     dict(
@@ -686,4 +710,4 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"gdgorder": keyed[_KW_GDGORDER].upper()} if keyed.get(_KW_GDGORDER) else {}),
                 )
             )
-    return rows
+    return _mark_uncarried(rows, concats)

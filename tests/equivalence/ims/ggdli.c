@@ -593,7 +593,7 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last, unqualified SSA. C on the first SSA of a GU, GN or ISRT,
+ * which starts from the first twin); L only as the last SSA (also on a GN: unqualified, below the root, no U or V; qualified only on a GU below the root). C on the first SSA of a GU, GN or ISRT,
  * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
  * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
@@ -641,8 +641,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root */
-        if (s[i].last && (!(gu || is) || i != k - 1 || (s[i].fld >= 0 && (!gu || current || segs[s[i].seg].parent < 0))))
-            refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
+        if (s[i].last && (!(gu || is || gn) || i != k - 1 || (gn && (current || segs[s[i].seg].parent < 0)) || (s[i].fld >= 0 && (!gu || current || segs[s[i].seg].parent < 0))))
+            refuse("the command code L other than on the last SSA of a GU or ISRT (qualified only below the root of a GU without U or V) or of a GN (unqualified, below the root, without U or V)");
     }
 }
 
@@ -852,7 +852,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             break;
         }
     }
-    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies) */
+    if (n && !gnp && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies; GU, GN) */
         Node *l = n;
         for (Node *c = n->next; c; c = c->next)
             if (c->seg == n->seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) l = c;

@@ -289,12 +289,10 @@ id = "IMP-PY-025"
 kind = "import"
 title = "import statement in a string literal"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.py -> helpers.py"]
 [case.files]
-"app.py" = "CODE = \"\"\"\nimport helpers\nfrom helpers import run\n\"\"\"\nHINT = 'import helpers'\n"
+"app.py" = "CODE = \"\"\"\nimport helpers\nfrom helpers import run\n\"\"\"\nHINT = 'import helpers'\nSNIPPET = \"__import__('helpers')\"\nMESSAGE = f\"{HINT}: import it from helpers\"\n"
 "helpers.py" = "def run():\n    return 1\n"
 
 [[case]]

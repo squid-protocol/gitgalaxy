@@ -8241,7 +8241,7 @@ class StructuralExtractor:
                         # text filter reads their syntax.
                         if lang_id in _JS_MODULE_LANGS and self.primary_lang_id in _JS_MODULE_LANGS:
                             module_sat = self._module_level_unit(code, sats, rules, offset)
-                            if module_sat is not None:
+                            if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
                                 sats.append(module_sat)
                 # else: no func_start rule for this language at all -- sats stays [],
                 # and the dampener correlation below falls back to flat behavior for
@@ -15091,7 +15091,9 @@ class StructuralExtractor:
                 sat["calls_out_expr_chains"] = chains
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("calls_out_receiver_types"):
             # #10124: a module bucket returns nothing, and a whole file is too long for the signature regex
-            ret_type = None if name == "__global_context__" else extract_return_type(self.primary_lang_id, receiver_text)
+            ret_type = (
+                None if name == "__global_context__" else extract_return_type(self.primary_lang_id, receiver_text)
+            )
             if ret_type:
                 sat["return_type"] = ret_type
             receivers = {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q and q != "<expr>"}

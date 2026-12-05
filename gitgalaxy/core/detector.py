@@ -1683,11 +1683,14 @@ _RUBY_MIXIN = re.compile(
 )
 
 
-def _ruby_class_mixins(stream: str, name_start: int, body_end: int) -> list[str]:
+def _ruby_class_mixins(
+    stream: str, name_start: int, body_end: int, verbs: tuple[str, ...] = ("prepend", "include")
+) -> list[str]:
     """#3641 (CALL-RB-021): the modules a Ruby class or module body `include`s or `prepend`s, whose methods are its
     own, in Ruby's lookup order: prepended before included, a later statement before an earlier one, a statement's
     modules left to right. Only statements at the body's own indent count (not one inside a method, a nested class or
-    `class << self`). `stream` is the string- and comment-shielded text."""
+    `class << self`). `stream` is the string- and comment-shielded text. #10123: Crystal shares it with
+    `verbs=("include",)`, as it has no `prepend`."""
     head_end = stream.find("\n", name_start, body_end)
     if head_end < 0:
         return []
@@ -1708,8 +1711,23 @@ def _ruby_class_mixins(stream: str, name_start: int, body_end: int) -> list[str]
                 if m is not None:
                     found[m.group("verb")].append([x.strip().removeprefix("::") for x in m.group("mods").split(",")])
         pos = line_end + 1
-    ordered = (mod for verb in ("prepend", "include") for stmt in reversed(found[verb]) for mod in stmt)
+    ordered = (mod for verb in verbs for stmt in reversed(found[verb]) for mod in stmt)
     return list(dict.fromkeys(ordered))
+
+
+# #10123: `< Parent` after a Crystal class or struct name, past the name's own type parameters. The parent's type
+# arguments are not read.
+_CRYSTAL_SUPERCLASS = re.compile(r"(?:\([^()\n]{0,200}+\))?+[ \t]*+<[ \t]*+(?P<name>" + _RUBY_CONSTANT + r")")
+
+
+def _crystal_class_ancestors(stream: str, name_start: int, name_end: int, body_end: int) -> list[str]:
+    """#10123: what a Crystal type body inherits methods from, in lookup order: its `include`d modules, then its
+    superclass. `extend` adds class methods only, so it is not one."""
+    ancestors = _ruby_class_mixins(stream, name_start, body_end, verbs=("include",))
+    m = _CRYSTAL_SUPERCLASS.match(stream, name_end, body_end)
+    if m is not None:
+        ancestors.append(m.group("name").removeprefix("::"))
+    return ancestors
 
 
 _KT_IDENT = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
@@ -6081,6 +6099,10 @@ class StructuralExtractor:
                 elif self.primary_lang_id == "ruby" and not name.startswith("<<"):
                     # #3641: mixed-in modules come before the superclass, as Ruby looks them up
                     classes[-1]["inheritance"] = _ruby_class_mixins(class_safe_stream, start_idx, end_idx) + inheritance
+                elif self.primary_lang_id == "crystal":
+                    classes[-1]["inheritance"] = _crystal_class_ancestors(
+                        class_safe_stream, start_idx, match.end(), end_idx
+                    )
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":

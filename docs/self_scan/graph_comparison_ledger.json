@@ -6544,6 +6544,36 @@
       "symbol_type": "call",
       "verdict": "Engine wrong, all occurrences read: a type in a signature, annotation or generic instantiation (`: String?`, `: self?`, `Array(String)`, `Hash(Key, V).new`'s type argument list) is recorded as a callee. C1: names in a type are not calls; the call in `Hash(..).new` is `new`."
     },
+    "crystal/import/token-unresolved/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-05T11:10:35Z",
+      "investigated_at": "2026-12-05",
+      "investigated_by": "claude (churn worker, #10123)",
+      "language": "crystal",
+      "last_reconciled_at": "2026-12-05T11:10:35Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "ameba/spec/ameba/formatter/util_spec.cr",
+          "name": "ameba/spec/ameba/formatter/util_spec.cr -> src/ameba/formatter/util.cr",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "token-unresolved",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": "GitGalaxy missed: the one case read in crystal-ameba/ameba. spec/ameba/formatter/util_spec.cr has `include Util` inside `module Ameba::Formatter`; Crystal's lexical lookup names src/ameba/formatter/util.cr. The engine has no lexical lookup, several util.cr files mirror the bare name, and it draws no edge."
+    },
     "crystal/import/truth-names-several-files/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -6555,47 +6585,15 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-12-02T07:20:00Z",
-      "investigated_at": "2026-12-03",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-05",
+      "investigated_by": "claude (churn worker, #10123)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-05T04:22:34Z",
-      "last_seen_count": 12,
+      "last_reconciled_at": "2026-12-05T11:10:35Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "ameba/spec/ameba/json_schema/builder_spec.cr",
-          "name": "ameba/spec/ameba/json_schema/builder_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/spec/ameba/json_schema/rule_spec.cr",
-          "name": "ameba/spec/ameba/json_schema/rule_spec.cr -> src/ameba/json_schema/builder.cr (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/src/ameba.cr",
-          "name": "ameba/src/ameba.cr -> src/ameba/ast/dataflow.cr (+27)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/src/ameba.cr",
-          "name": "ameba/src/ameba.cr -> src/ameba/config.cr (+9)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ameba/src/ameba.cr",
-          "name": "ameba/src/ameba.cr -> src/ameba/ext/location.cr (+1)",
+          "file_path": "ameba/spec/ameba/ast/util_spec.cr",
+          "name": "ameba/spec/ameba/ast/util_spec.cr -> src/ameba/ast/util.cr (+1)",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -6604,9 +6602,9 @@
       ],
       "metric": "truth-names-several-files",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "import",
-      "verdict": "GitGalaxy missed: all 12 read in crystal-ameba/ameba. Each is a literal glob require (`require \"./ameba/*\"`, `.../**`): 7 in src/ameba.cr, 2 specs, json-schema-builder.cr, config.cr, ast/scope.cr. The language itself names the set (every .cr in the directory, recursively for `**`). The engine captures the string and draws no edge for a glob. Crystal has no recorded whole-package (C7) rule, so the set's files are owed."
+      "verdict": "GitGalaxy missed: the one case read in crystal-ameba/ameba. spec/ameba/ast/util_spec.cr has `include Util` inside `module Ameba::AST`; Crystal's lexical lookup names `Ameba::AST::Util`, which two files declare. The engine has no lexical lookup, several util.cr files mirror the bare name, and it draws no edge."
     },
     "csharp/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -35343,7 +35341,10 @@
       "cpp": {
         "fp:target-not-imported/bare-name": 1
       },
-      "crystal": {},
+      "crystal": {
+        "fn:token-unresolved/bare-name": 1,
+        "fn:truth-names-several-files/bare-name": 1
+      },
       "csharp": {},
       "css": {},
       "dart": {},

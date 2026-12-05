@@ -615,6 +615,8 @@ _JOB_FLOW_DDL = """
                 sysout TEXT,
                 if_chain TEXT,
                 symbols TEXT,
+                disp_abnormal TEXT,
+                gdgbias TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """
@@ -832,6 +834,7 @@ def _job_flow_select(cursor, has_table, has_column):
             col("output_params", "output_params", "output_refs"),
             col("if_chain", "if_chain"),
             col("symbols", "symbols"),
+            col("disp_abnormal", "disp_abnormal", "gdgbias"),
         )
     )
     return (
@@ -2227,6 +2230,7 @@ CHANNELS = (
             ("output_params TEXT", "output_refs TEXT"),
             ("if_chain TEXT",),  # #8886
             ("symbols TEXT",),  # #4891
+            ("disp_abnormal TEXT", "gdgbias TEXT"),  # #4891
         ),
         indexes=(
             "CREATE INDEX IF NOT EXISTS idx_job_flow_file_id ON job_flow_data(file_id);",
@@ -2267,6 +2271,8 @@ CHANNELS = (
             "output_refs",
             "if_chain",
             "symbols",
+            "disp_abnormal",
+            "gdgbias",
         ),
         to_row=lambda j: (
             j.get("kind"),
@@ -2301,6 +2307,8 @@ CHANNELS = (
             json.dumps(j["output_refs"]) if j.get("output_refs") else None,
             json.dumps(j["if_chain"]) if j.get("if_chain") else None,  # #8886
             json.dumps(j["symbols"]) if j.get("symbols") else None,  # #4891
+            j.get("disp_abnormal"),  # #4891
+            j.get("gdgbias"),
         ),
         restore_select=_job_flow_select,
         to_payload=lambda r: {
@@ -2329,7 +2337,7 @@ CHANNELS = (
                 for k in ("parm_overrides", "cond_overrides", "output_params", "output_refs", "if_chain", "symbols")
                 if r[k]
             },
-            **{k: r[k] for k in ("restart", "restart_checkid", "rd") if r[k]},
+            **{k: r[k] for k in ("restart", "restart_checkid", "rd", "disp_abnormal", "gdgbias") if r[k]},
         },
     ),
 )

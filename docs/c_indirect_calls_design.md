@@ -1,8 +1,9 @@
 # C indirect calls: function pointers and dispatch tables (design, #9042)
 
-Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1 has landed**
-(`gitgalaxy/core/c_pointer_calls.py`, "S1 as landed" below); S2 to S5 are not implemented. The measurements and
-the "today" column describe the engine before S1. It answers the issue's four questions with measurements, and splits the work into slices (last section).
+Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1 and the initializer half of S2 have
+landed** (`gitgalaxy/core/c_pointer_calls.py`, "S1 as landed" and "S2 as landed" below). Field-assignment references,
+(type, field) bindings and S3 to S5 are not implemented. The measurements and the "today" column describe the engine
+before S1. It answers the issue's four questions with measurements, and splits the work into slices (last section).
 
 ## The gap
 
@@ -131,6 +132,38 @@ Why `reference` and not `call`: the table does not run the function. A `referenc
 PageRank and stays out of the file graph and the call-resolution rates, which is right for "this implementation is
 reachable".
 
+### S2 as landed
+
+Only the file-scope initializers of the recommendation above are implemented, in the pass S1 added
+(`mark_variable_calls`, C only: `.c` and C `.h`).
+
+- **What is read.** Each `= {...}` at file scope (`extern "C"` braces are transparent; both branches of an `#if` are
+  read). A name counts only when it is a whole entry: positional, `.field = fn`, nested, `[IDX] = fn`, `&fn`,
+  `(cast)fn`. A field designator, a member, a struct tag, an operand, a macro's argument and an index are not.
+- **What is dropped.** A name that is a file-scope variable or a macro of the same file. A span that holds a `;`, and
+  every table of a file with a stray `}`, since the braces cannot be trusted.
+- **The unit.** A file with such a name gets one calls-only `__global_context__` unit with no weight, which holds them
+  as `references_to`. The pass builds it itself: C does not set `reference_edges`, unlike the proposal above.
+  `synthetic_unit_data` stores `references_to` and `references_qualifiers`, so a delta scan resolves it like a fresh
+  one, and the unit is left out of the file-archetype mix.
+- **Resolution.** A `reference` row is kept for a function on the `file` step, or on `import` when exactly one visible
+  file defines the name. No `unique` step, and no row for a same-file name defined twice under `#if`.
+
+Measured against libclang (`c_fptr_measure.clang_truth`, PR #10137):
+
+| repo | new `reference` rows | correct | wrong | unjudged | recall of libclang's entries |
+|---|---|---|---|---|---|
+| hiredis `058ebcdf` | 23 | 23 | 0 | 0 | 23 / 23 |
+| curl `01798a0` (no `tests/`, `docs/`) | 573 | 354 | 0 | 219 | 354 / 354 |
+| libuv `9be264a4` | 0 | 0 | 0 | 0 | 0 / 71 (names built with `##`) |
+
+The unjudged rows are in translation units libclang could not fully read. Each was checked mechanically (a whole-entry
+line in the caller, a definition in the target file), and 36 were read.
+
+Not covered: initializers inside a function body (they need the shadow filter), a scalar `cb_t h = fn;`, field
+assignments, callback arguments, macro-pasted names and entries wrapped in a macro, compound literals, and C++
+(including a `.h` classed as C++) or Objective-C tables. No `(struct type, field)` binding is recorded yet.
+
 ## Q2. Member-dispatch calls: link, candidates, or nothing?
 
 **Recommendation: a new `fcall_candidates` kind `dispatch`, never a confident edge.**
@@ -183,15 +216,16 @@ typedef are not variables. `(*x)(...)` records nothing, as before.
 
 ## Implementation slices
 
-Each slice is its own PR, and none needs the next.
+Each slice is its own PR, and none needs a later one. S3 needs the bindings of S2b.
 
 | slice | change | files (expected) | evidence |
 |---|---|---|---|
-| S1 | Q3 guard: function-pointer parameters and locals are never resolved by name | `gitgalaxy/core/call_resolver.py` (or the C extractor), a C test | the measured collisions stay external; a non-static namesake fixture gets no edge |
-| S2 | C file-scope unit, `reference_edges` for C initializer entries and field-assignment right sides, the shadow filter, `fptr_binding_data` | detector, `gitgalaxy/standards/language_standards/languages/c.py`, `call_resolver.py`, record schema, tests | curl initializer rows; re-bless C goldens |
+| S1 (landed) | Q3 guard: function-pointer parameters and locals are never resolved by name | `gitgalaxy/core/c_pointer_calls.py` | "S1 as landed" |
+| S2 (landed) | C file-scope unit and `reference` rows for file-scope initializer entries | `c_pointer_calls.py`, `call_resolver.py`, record schema, tests | "S2 as landed" |
+| S2b | the rest of the original S2: field-assignment right sides, function-local initializers, the shadow filter, `fptr_binding_data` | `c_pointer_calls.py`, record schema, state rehydration, tests | curl initializer and assignment rows; re-bless C goldens |
 | S3 | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `gitgalaxy/core/receiver_types.py`, `call_resolver.py`, candidate recorder, tests | the 15-site curl sample re-judged; candidate-size histogram |
 | S4 | callback-argument `reference` rows (scoped steps, shadow filter) | detector C reference extraction, tests | the 30-row sample re-judged; re-bless |
-| S5 | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the landed state; new reporting lines in `call_graph_resolution.py c` | docs, tool | - |
+| S5 | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the final state; new reporting lines in `call_graph_resolution.py c` (`function_call_graph.md` already covers S1 and S2) | docs, tool | - |
 
-C++ shares the parser (#9328 types its fields). Extending S2 and S3 to C++ function-pointer members is a follow-on, not
+C++ shares the parser (#9328 types its fields). Extending S2, S2b and S3 to C++ function-pointer members is a follow-on, not
 part of these slices.

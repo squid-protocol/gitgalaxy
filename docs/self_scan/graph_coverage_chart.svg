@@ -184,16 +184,16 @@
 </g>
 <rect class="stripe" x="16" y="242" width="1212" height="34"/>
 <text class="lang" x="22" y="263.0">crystal</text>
-<g><title>crystal imports: precision 100.0% of 401, recall 100.0% of 227; corpus crystal-ameba/ameba</title>
+<g><title>crystal imports: precision 100.0% of 481, recall 99.7% of 328; corpus crystal-ameba/ameba</title>
 <text class="pr" x="120" y="256.5">Precision</text>
 <rect class="track" x="166" y="249" width="110" height="8" rx="2"/>
 <rect x="166" y="249" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="257">100.0%</text>
 <text class="pr" x="120" y="268.5">Recall</text>
 <rect class="track" x="166" y="261" width="110" height="8" rx="2"/>
-<rect x="166" y="261" width="110.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="269">100.0%</text>
-<text class="n" x="324" y="257">n=227 imports</text>
+<rect x="166" y="261" width="109.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="269">99.7%</text>
+<text class="n" x="324" y="257">n=328 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
 <g><title>crystal callee names: precision 88.5% of 1,036, recall 92.5% of 1,003</title>
@@ -209,15 +209,15 @@
 <text class="n" x="630" y="269">functions 393</text>
 </g>
 <text class="none" x="732" y="262.0">not measured</text>
-<g><title>crystal hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>crystal hubs: 90% / 0.92 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="256.5">overlap@10</text>
 <rect class="track" x="1090" y="249" width="110" height="8" rx="2"/>
-<rect x="1090" y="249" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="257">100%</text>
+<rect x="1090" y="249" width="99.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="257">90%</text>
 <text class="pr" x="1038" y="268.5">Spearman</text>
 <rect class="track" x="1090" y="261" width="110" height="8" rx="2"/>
-<rect x="1090" y="261" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="269">1.00</text>
+<rect x="1090" y="261" width="101.5" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="269">0.92</text>
 <text class="n" x="1240" y="257">repos=1</text>
 </g>
 <text class="lang" x="22" y="297.0">csharp</text>

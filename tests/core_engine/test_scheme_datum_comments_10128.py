@@ -138,7 +138,9 @@ def test_a_bracket_character_is_not_a_bracket():
     assert "g" in _calls("(let ([c #\\[] [d #\\]]) (g c d))")
 
 
-@pytest.mark.parametrize("name", ["build-seq*", "set!", "null?", "list->vector", "char<=?", "make-it+", "<point>", "literal@?"])
+@pytest.mark.parametrize(
+    "name", ["build-seq*", "set!", "null?", "list->vector", "char<=?", "make-it+", "<point>", "literal@?"]
+)
 def test_a_function_keeps_its_whole_name(name):
     code = f"(define ({name} x)\n  (h x))\n"
     functions = StructuralExtractor("scheme", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]

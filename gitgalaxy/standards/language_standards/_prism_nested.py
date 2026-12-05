@@ -133,7 +133,6 @@ def _scheme_datum_comment_spans(text: str) -> list[tuple[int, int]]:
             pos = end
 
 
-
 class NestedComments:
     """Nested-comment stripping of the Prism (both streams)."""
 

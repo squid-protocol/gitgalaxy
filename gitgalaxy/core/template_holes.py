@@ -276,6 +276,12 @@ def _jsx_call_end(text: str, i: int, components: frozenset[str], closers: dict[s
     return m.end() if _jsx_opens_element(window, closers.get(name, -1) > i) else None
 
 
+def _jsx_skip(text: str, i: int) -> int:
+    """Index of the first character at or after `i` that is not space or a comment."""
+    m = _JSX_SPACE.match(text, i)
+    return m.end() if m else i
+
+
 def _jsx_opens_element(text: str, has_closer: bool) -> bool:
     """Whether `text`, what follows a tag name, is well-formed attributes ending in `/>`, or in `>` when a closing
     tag exists."""
@@ -291,7 +297,7 @@ def _jsx_opens_element(text: str, has_closer: bool) -> bool:
         i += 1
     while True:
         start = i
-        i = _JSX_SPACE.match(text, i).end()
+        i = _jsx_skip(text, i)
         if text.startswith("/>", i):
             return True
         if text.startswith(">", i):
@@ -299,11 +305,11 @@ def _jsx_opens_element(text: str, has_closer: bool) -> bool:
         if text.startswith("{", i):  # a spread
             i = _js_hole_end(text, i + 1) + 1
         elif i > start and (attr := _JSX_ATTRIBUTE.match(text, i)):
-            i = _JSX_SPACE.match(text, attr.end()).end()
+            i = _jsx_skip(text, attr.end())
             if not text.startswith("=", i):
                 i = attr.end()
                 continue
-            i = _JSX_SPACE.match(text, i + 1).end()
+            i = _jsx_skip(text, i + 1)
             if text.startswith("{", i):
                 i = _js_hole_end(text, i + 1) + 1
             elif text.startswith(("'", '"'), i):

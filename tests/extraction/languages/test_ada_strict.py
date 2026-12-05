@@ -147,7 +147,9 @@ def test_ada_schema_completeness():
     missing = set(_BASELINE_KEYS) - set(ADA_RULES.keys())
     assert not missing, f"ada rules dict is missing baseline keys entirely (not even None): {missing}"
     # _declaration_capture (#3641): the library unit a file declares, which a `with` names.
-    extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - {"_line_gates", "_declaration_capture"}
+    # _calls_out_pre_shield (#10128): hides attribute ticks from the call shield.
+    helpers = {"_line_gates", "_declaration_capture", "_calls_out_pre_shield"}
+    extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - helpers
     assert not extra, f"ada rules dict has unexpected keys not in the baseline schema: {extra}"
 
 
@@ -749,3 +751,59 @@ def test_an_expression_function_ends_at_its_semicolon_10128(expression_function)
     units = {f["name"]: f for f in out["functions"]}
     assert {"After_It", "Stop"} <= set(units["Outer"]["calls_out_to"])
     assert not {"After_It", "Stop"} & set(units["Wrap"]["calls_out_to"])
+
+
+# #10128: an attribute or qualification tick is no character literal (the shield used to pair two of them)
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Y := A'First + Run (1) + B'Last;",
+        "if S'Length > 0 and then Run (S) = T'First then null; end if;",
+        "Y := T'(Run (1)) & U'Image;",
+        "H := Ptr.all'Access; Y := Run (1); N := T'Size;",
+        "N := \"ab\"'Length + Run (1) + T'Size;",
+        "C := '('; Y := Run (1); D := ')';",
+        "C := ';'; Y := Run (1); D := '\"'; E := '-';",
+        "C := '''; Y := Run (1); D := '\\';",
+        "-- it's T'First here\n   Y := Run (1);",
+        'S := "it\'s"; Y := Run (1);',
+        "case C is when 'a' => Y := Run (1); when others => null; end case;",
+    ],
+)
+def test_ada_a_tick_hides_no_call_10128(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "N := Run'Length; S := Item (A'First .. A'Last);",
+        "S := \"Run (1)\"; C := 'a';",
+        "C := 'a'; -- Run (1) isn't here",
+        # an array indexed or sliced by its own bounds is no call
+        "if Run (Run'First) = '*' then null; end if;",
+        "C := Run (Run'Last - 1);",
+        "S := Run (Run 'Range);",
+        "C := This.Run (This.Run'Length);",
+        "C := run (RUN'first);",
+    ],
+)
+def test_ada_a_tick_adds_no_edge_10128(body):
+    calls = {c.lower() for c in _unit_calls(body)["calls_out_to"]}
+    assert not calls & {"run", "item"}
+
+
+@pytest.mark.parametrize("body", ["C := Run (Other'First);", "C := Run (Run_It'First);", "C := X.Run (Run'First);"])
+def test_ada_another_arrays_bound_is_an_argument_10128(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+def test_ada_pre_shield_keeps_length_and_stays_linear_10128():
+    pre_shield = ADA_RULES["_calls_out_pre_shield"]
+    source = "Y := T'(A'First) & '''; -- isn't\nS := \"it's\" & '\\';\n"
+    assert len(pre_shield(source)) == len(source)
+    for unit in ("A'First + ", "'a' & ", "a.", "x" + " " * 20 + "'"):
+        assert_scales_linearly(lambda n, u=unit: pre_shield(u * n), 4_000, 32_000)
+    rewrite = ADA_RULES["_calls_out_rewrite"]
+    for unit in ("A.", "A (", "A (A'"):
+        assert_scales_linearly(lambda n, u=unit: rewrite(u * n), 4_000, 32_000)

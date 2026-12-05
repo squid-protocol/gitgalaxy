@@ -11,6 +11,7 @@
 # galaxyscope:ignore sec_high_risk_execution, sec_hardcoded_secrets, sec_io, safety_bypasses
 
 import bisect
+import builtins
 import concurrent.futures
 import functools
 import importlib.util
@@ -89,7 +90,7 @@ from gitgalaxy.standards.language_standards import (
     LANGUAGE_DEFINITIONS,
     PROJECT_OVERRIDES,
 )
-from gitgalaxy.standards.language_standards.identifiers import NATIONAL
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, NATIONAL
 from gitgalaxy.standards.stdlib_modules import is_no_registry_language, is_stdlib_module, same_jvm_package
 from gitgalaxy.standards.system_headers import HEADER_EXTENSIONS, is_system_header
 from gitgalaxy.tools.network_auditing.full_api_network_map import run_api_audit
@@ -734,19 +735,126 @@ def _python_text_test(content: str) -> "Callable[[re.Match[str]], bool]":
     return is_text
 
 
+# #10125: a module bound by assignment (`h = importlib.import_module("m")`, `h = __import__("m")`, `h = m`). The map
+# is file-wide, so such a name is read only when every bare use of it (and of `m`) is on an allow-list that cannot
+# rebind it: `h.x`, `h = None`, `return h`, `global h`, `h is None`. A parameter, loop, `with`, lambda, comprehension,
+# `match`, tuple or chained target, def, or the module passed as a value rejects it, with no list of binding forms.
+_PY_IDENT = rf"[{ID_START}][{ID_CONTINUE}]{{0,63}}"
+_PY_BARE_NAME = re.compile(rf"(?<![{ID_CONTINUE}.]){_PY_IDENT}(?![{ID_CONTINUE}])")
+_PY_STMT_HEAD = r"(?m)(?:^|;|\b(?:try|else|finally)[ \t]{0,8}:)[ \t]*"
+# the assigned name: never the keyword of a `try: h = ...` line, which reads like an annotated target
+_PY_TARGET = rf"(?!(?:try|else|finally|except|class|def|if|elif|while|with|for)(?![{ID_CONTINUE}]))({_PY_IDENT})"
+_PY_ANNOTATED_EQ = r"[ \t]*(?::[ \t]*[\w.]{1,100}[ \t]*)?=[ \t]*"
+# a whole statement: nothing after the `)`, and an absolute literal name
+_PY_LOADER_ASSIGN = re.compile(
+    rf"{_PY_STMT_HEAD}{_PY_TARGET}{_PY_ANNOTATED_EQ}(importlib\.import_module|__import__)[ \t]*\([ \t\n]{{0,20}}"
+    r"""['"]([A-Za-z_][\w.]{0,300})['"][ \t\n]{0,20},?[ \t\n]{0,20}\)(?=[ \t\r]*(?:$|;|#))"""
+)
+_PY_LOADED_MARK = "\x01"  # stands for the quoted module name once strings are blanked
+_PY_MODULE_ASSIGN = re.compile(
+    rf"{_PY_STMT_HEAD}{_PY_TARGET}{_PY_ANNOTATED_EQ}"
+    rf"({_PY_LOADED_MARK}?)({_PY_IDENT}(?:\.{_PY_IDENT}){{0,20}})(?=[ \t\r]*(?:$|;))"
+)
+_PY_USE_ATTRIBUTE = re.compile(r"[ \t]*\.|[ \t]+is\b")
+_PY_USE_NONE = re.compile(r"[ \t]*=[ \t]*None(?=[ \t\r]*(?:$|;))", re.MULTILINE)
+_PY_STATEMENT_END = re.compile(r"[ \t\r]*(?:$|;)", re.MULTILINE)
+_PY_BRACKET = re.compile(r"[()\[\]{}]")
+
+
+def _python_assigned_modules(
+    code: str, is_text: "Callable[[re.Match[str]], bool]", bound: dict[str, set[str]], modules: set[str]
+) -> list[tuple[str, str]]:
+    """`(name, module specifier)` for each assignment that safely binds a module (#10125). `bound` holds the names the
+    import statements bind and `modules` every dotted module a plain `import` makes reachable."""
+
+    def mark(m: "re.Match[str]") -> str:
+        if is_text(m):
+            return m.group()
+        # `__import__("a.b")` returns the top package `a`
+        spec = m.group(3) if m.group(2) != "__import__" else m.group(3).split(".")[0]
+        return f"{m.group()[: m.start(1) - m.start()]}{m.group(1)} = {_PY_LOADED_MARK}{spec}"
+
+    # a string leaves a mark, so `h = f"x"` is not read as `h = f`
+    text = _PY_STRING_OR_COMMENT.sub(
+        lambda m: " " if m.group().startswith("#") else "\x02", _PY_LOADER_ASSIGN.sub(mark, code)
+    ).replace("\\\n", " ")
+    at: list[int] = []
+    depths: list[int] = []
+    depth = 0
+    for m in _PY_BRACKET.finditer(text):
+        depth = depth + 1 if m.group() in "([{" else max(0, depth - 1)
+        at.append(m.start())
+        depths.append(depth)
+
+    def top(pos: int) -> bool:
+        i = bisect.bisect_left(at, pos)
+        return i == 0 or depths[i - 1] == 0
+
+    statements = [m for m in _PY_MODULE_ASSIGN.finditer(text) if top(m.start(1))]
+    targets = {m.group(1) for m in statements}
+    found: list[tuple[str, str, str]] = []  # (name, specifier, the source name of `h = m` or "")
+    spans: list[tuple[int, int]] = []
+    for m in statements:
+        name, loaded, value = m.groups()
+        head = value.split(".")[0]
+        if loaded:
+            found.append((name, value, ""))
+        elif head in targets:
+            continue  # the source is itself assigned: which module it holds depends on the order
+        elif value in modules and bound.get(head) == {head}:
+            found.append((name, value, head))
+        elif value == head and value not in modules and len(bound.get(head, ())) == 1:
+            found.append((name, next(iter(bound[head])), head))
+        else:
+            continue
+        spans.append((m.start(1), m.end()))
+    if not found:
+        return []
+
+    parts: list[str] = []
+    pos = 0
+    for a, b in spans:
+        parts += (text[pos:a], " " * (b - a))
+        pos = b
+    parts.append(text[pos:])
+    # the same length as `text`, so the bracket depths still hold
+    rest = _PY_IMPORT_STMT.sub(lambda m: " " * len(m.group()), "".join(parts))
+    watched = {n for name, _, source in found for n in (name, source) if n}
+    rebound: set[str] = set()
+    for m in _PY_BARE_NAME.finditer(rest):
+        name = m.group()
+        if name not in watched or _PY_USE_ATTRIBUTE.match(rest, m.end()):
+            continue
+        before = rest[max(0, m.start() - 12) : m.start()].rstrip(" \t")
+        if before.endswith(("return", "global")) and _PY_STATEMENT_END.match(rest, m.end()):
+            continue
+        # `h = None` as a statement; `h=None` in a parameter list binds
+        if (not before or before.endswith((";", ":", "\n"))) and top(m.start()) and _PY_USE_NONE.match(rest, m.end()):
+            continue
+        rebound.add(name)
+    # a built-in's name keeps its meaning wherever the assignment's scope does not reach
+    return [
+        (name, spec)
+        for name, spec, source in found
+        if name not in rebound and source not in rebound and not hasattr(builtins, name)
+    ]
+
+
 def _python_namespace_imports(code: str) -> dict[str, str]:
-    """`{local name: module specifier}` for a Python file's imports (relative ones keep their dots). Strings and
-    comments are blanked first; a name bound to two specifiers is dropped; a plain `import m` is not listed (the
-    resolver already matches it by the file's name) but still counts as a binding of `m`.
+    """`{local name: module specifier}` for a Python file's imports (relative ones keep their dots) and the names
+    assigned a module (#10125). Strings and comments are blanked first; a name bound to two specifiers is dropped; a
+    plain `import m` is not listed (the resolver already matches it by the file's name) but still counts as a binding.
 
     Each absolute `from M import a, b` is also recorded as `{PY_FROM_PREFIX + M: "a,b"}` (IMP-PY-006: the names that
     may be submodules of M), with `*` added when the file imports M itself too."""
     is_text = _python_text_test(code)
     whole = {m.group(1) for m in _PY_LOADER_IMPORT.finditer(code) if not is_text(m)}
     taken: dict[str, set[str]] = {}
+    written = code
     code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
     bound: dict[str, set[str]] = {}
     plain: set[str] = set()
+    modules: set[str] = set()  # what a plain `import a.b` makes reachable: `a`, `a.b`
     for stmt in _PY_IMPORT_STMT.finditer(code):
         module = stmt.group(1)
         items = stmt.group(4) if module is None else stmt.group(2) or stmt.group(3)
@@ -770,9 +878,13 @@ def _python_namespace_imports(code: str) -> dict[str, str]:
                     top = name.split(".")[0]
                     bound.setdefault(top, set()).add(top)
                     plain.add(top)
+                    parts = name.split(".")
+                    modules.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
             elif module and "." not in name:
                 spec = module + name if module.endswith(".") else f"{module}.{name}"
                 bound.setdefault(alias or name, set()).add(spec)
+    for name, spec in _python_assigned_modules(written, is_text, bound, modules):
+        bound.setdefault(name, set()).add(spec)
     found = {n: next(iter(specs)) for n, specs in bound.items() if len(specs) == 1 and not (n in plain and n in specs)}
     for module, names in taken.items():
         found[PY_FROM_PREFIX + module] = ",".join(sorted(names) + (["*"] if module in whole else []))

@@ -434,6 +434,7 @@ docs/language_status/evidence_report/est/report.json	tests/tools/test_generated_
 docs/language_status/evidence_report/estate	tests/tools/test_generated_branch.py
 docs/language_status/evidence_report/new/report.json	tests/tools/test_generated_readers.py
 docs/language_status/fact_ownership.md	tests/tools/test_progress_report.py
+docs/language_status/forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
 docs/language_status/fresh_estate_trials.md	tests/tools/trial.py
 docs/language_status/fresh_estate_trials.svg	tests/tools/trial.py
 docs/language_status/gap_prevalence.md	tests/tools/gap_prevalence.py
@@ -567,6 +568,7 @@ family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/test_fam
 family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 feed.md	tests/tools/blocker_estate_feed.py
 file.md	tests/extraction
+forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
 fresh-1.md	tests/cobol_mainframe
 fresh_estate_trials.md	tests/tools/trial.py
 fresh_estate_trials.svg	tests/tools/trial.py

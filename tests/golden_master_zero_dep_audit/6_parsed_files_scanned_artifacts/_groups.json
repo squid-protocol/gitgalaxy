@@ -3054,7 +3054,7 @@
     },
     "crystal/crystal_stdlib_http": {
       "Average Risk Exposures": {
-        "API Exposure": "10.76%",
+        "API Exposure": "10.78%",
         "Cognitive Load Exposure": "55.17%",
         "Commented Logic Exposure": "12.24%",
         "Concurrency Exposure": "5.09%",

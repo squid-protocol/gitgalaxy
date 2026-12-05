@@ -1274,7 +1274,7 @@
       "crystal/crystal_stdlib_http/server.cr": -0.102,
       "crystal/crystal_stdlib_http/server_context.cr": -0.311,
       "crystal/crystal_stdlib_http/server_handler.cr": -0.38,
-      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 1.349
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 1.366
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 0.725,
@@ -1283,12 +1283,12 @@
       "crystal/kemal_framework/kemal_config.cr": 0.66,
       "crystal/kemal_framework/kemal_dsl.cr": 0.063,
       "crystal/kemal_framework/kemal_event_stream.cr": 0.5,
-      "crystal/kemal_framework/kemal_exception_handler.cr": 2.082,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 1.942,
       "crystal/kemal_framework/kemal_ext_context.cr": 1.111,
       "crystal/kemal_framework/kemal_ext_response.cr": 2.793,
       "crystal/kemal_framework/kemal_file_upload.cr": -0.064,
-      "crystal/kemal_framework/kemal_filter_handler.cr": 0.055,
-      "crystal/kemal_framework/kemal_handler.cr": 0.827
+      "crystal/kemal_framework/kemal_filter_handler.cr": -0.129,
+      "crystal/kemal_framework/kemal_handler.cr": 0.779
     },
     "csd": {
       "csd/SOURCES.md": 0.0
@@ -4022,7 +4022,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.011,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.27,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.691,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.132,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.138,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0.665,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0.0,

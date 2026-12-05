@@ -4019,13 +4019,15 @@
         "mime/media_type"
       ],
       "crystal/crystal_stdlib_http/content.cr": [
-        "./common"
+        "./common",
+        "Content"
       ],
       "crystal/crystal_stdlib_http/cookie.cr": [
         "./common"
       ],
       "crystal/crystal_stdlib_http/cookies.cr": [
-        "./cookie"
+        "./cookie",
+        "Enumerable"
       ],
       "crystal/crystal_stdlib_http/formdata.cr": [
         "./formdata/**",
@@ -4035,6 +4037,7 @@
       "crystal/crystal_stdlib_http/formdata_parser.cr": [],
       "crystal/crystal_stdlib_http/formdata_part.cr": [],
       "crystal/crystal_stdlib_http/headers.cr": [
+        "Enumerable",
         "http/common"
       ],
       "crystal/crystal_stdlib_http/log.cr": [
@@ -4069,6 +4072,7 @@
         "./handlers/*"
       ],
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": [
+        "HTTP::Handler",
         "compress/gzip",
         "compress/zlib"
       ]
@@ -4083,19 +4087,28 @@
         "log",
         "uri"
       ],
-      "crystal/kemal_framework/kemal_base_log_handler.cr": [],
+      "crystal/kemal_framework/kemal_base_log_handler.cr": [
+        "HTTP::Handler"
+      ],
       "crystal/kemal_framework/kemal_cli.cr": [
         "option_parser"
       ],
       "crystal/kemal_framework/kemal_config.cr": [],
       "crystal/kemal_framework/kemal_dsl.cr": [],
       "crystal/kemal_framework/kemal_event_stream.cr": [],
-      "crystal/kemal_framework/kemal_exception_handler.cr": [],
+      "crystal/kemal_framework/kemal_exception_handler.cr": [
+        "HTTP::Handler"
+      ],
       "crystal/kemal_framework/kemal_ext_context.cr": [],
       "crystal/kemal_framework/kemal_ext_response.cr": [],
       "crystal/kemal_framework/kemal_file_upload.cr": [],
-      "crystal/kemal_framework/kemal_filter_handler.cr": [],
-      "crystal/kemal_framework/kemal_handler.cr": []
+      "crystal/kemal_framework/kemal_filter_handler.cr": [
+        "HTTP::Handler"
+      ],
+      "crystal/kemal_framework/kemal_handler.cr": [
+        "HTTP::Handler",
+        "HandlerInterface"
+      ]
     },
     "csd": {
       "csd/SOURCES.md": []
@@ -16432,7 +16445,6 @@
         "rubocops/extend/formula_cop"
       ],
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": [
-        "a",
         "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n\n    context",
         "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n  end\n\n  describe"
       ],

@@ -786,6 +786,8 @@ class EngineJobFlow:
     generation: str | None
     line: int
     disp_normal: str | None = None  # #3622: DISP's normal-end disposition (KEEP / CATLG / DELETE / ...)
+    disp_abnormal: str | None = None  # #4891: DISP's abnormal-end disposition, None when not coded
+    gdgbias: str | None = None  # #4891: a JOB row's GDGBIAS=, as written
     # #3710: a runner step (IKJEFT01 / DFSRRC00): the programs it runs and how (comma-joined,
     # in order: RUN PROGRAM / TSO CALL / TSO EXEC / DFSRRC00), and a SYSTSIN read from a member.
     runs: str | None = None
@@ -4751,6 +4753,8 @@ class GalaxyIR:
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for job_key, job, rows in self._jobs_of(f):
+                if job.gdgbias:  # #4891: presence-keyed, carried on the job's own entry
+                    job_key = {**job_key, "gdgbias": job.gdgbias}
                 steps = []
                 included = list(rows)  # #4891: the job's statements and those of the procedures it calls
                 for r in rows:
@@ -4921,6 +4925,9 @@ class GalaxyIR:
             if values is not None:  # #4891
                 disp = _bound_field(disp, values, _DISP_STATUS)
                 disp_normal = _bound_field(disp_normal, values, _DISP_END)
+            abnormal = r.disp_abnormal
+            if values is not None:
+                abnormal = _bound_field(abnormal, values, _DISP_END)
                 sysout = _bound_field(sysout, values, _SYSOUT_CLASS)
             unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
             if r.kind == "SYSOUT":
@@ -4935,6 +4942,7 @@ class GalaxyIR:
                     "dd": r.dd_name, "dsn": dsn, "disp": disp, "disp_normal": disp_normal, "generation": gen,
                     "line": r.line,
                     "source": f.file_path,
+                    **({"disp_abnormal": abnormal} if abnormal else {}),  # #4891: presence-keyed
                     # #4891: presence-keyed -- the name a procedure's own default would give, whatever its caller passes
                     **({"proc_default": default} if default else {}),
                     # #4268: presence-keyed -- a DD that states no record length / format keeps its shape
@@ -7300,6 +7308,9 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
         # #3451: JCL job flow. A pre-#3451 database has none.
         if _has_table(cur, "job_flow_data"):
             normal_col = "disp_normal" if _has_column(cur, "job_flow_data", "disp_normal") else "NULL"  # #3622
+            end_cols = (  # #4891
+                "disp_abnormal, gdgbias" if _has_column(cur, "job_flow_data", "disp_abnormal") else "NULL, NULL"
+            )
             runner_cols = (  # #3710
                 "runs, runs_via, systsin_member" if _has_column(cur, "job_flow_data", "runs") else "NULL, NULL, NULL"
             )
@@ -7320,7 +7331,7 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
             )
             for row in cur.execute(
                 "SELECT file_id, kind, job_name, step_ordinal, step_name, program, proc_name, cond, if_cond, in_proc, "  # noqa: S608 -- normal_col / runner_cols are literals
-                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols}, {out_cols}, {symbols_col} FROM job_flow_data "
+                f"dd_name, dsn, disp, generation, line_number, {normal_col}, {runner_cols}, {parm_col}, {instream_col}, {dcb_cols}, {chain_col}, {over_cols}, {out_cols}, {symbols_col}, {end_cols} FROM job_flow_data "
                 "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_id, line_number, id",
                 (repo_name, commit_hash),
             ):
@@ -7355,6 +7366,8 @@ def load_galaxy_ir(db_path: Path, repo_name: str | None = None) -> GalaxyIR:
                             sysout=row[26],
                             output_refs=json.loads(row[27]) if row[27] else None,
                             symbols=json.loads(row[28]) if row[28] else None,
+                            disp_abnormal=row[29],
+                            gdgbias=row[30],
                         )
                     )
         # #3455: file definitions. A pre-#3455 database has neither table.

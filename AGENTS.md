@@ -39,7 +39,7 @@ GitGalaxy enforces a zero-tolerance policy against lossy reads (enforced by `tes
 
 # PR File Cap (headless vs headed)
 
-The "at most 5 hand-written files per PR" cap is for **headless** agents only (churn workers, unattended sessions; it is data-driven from squid-bot's PR-size dashboard). If a person is working with you in the session (you are **headed**), there is **no file cap**: structure the PR for clarity. If no human has written to you, you are headless. Full rule: `.claude/rules/pr-file-cap.md`.
+The per-PR hand-written file cap (its number is in your launch prompt) is for **headless** agents only (churn workers, unattended sessions; it is data-driven from squid-bot's PR-size dashboard). If a person is working with you in the session (you are **headed**), there is **no file cap**: structure the PR for clarity. If no human has written to you, you are headless. Full rule: `.claude/rules/pr-file-cap.md`.
 
 # Formatting Pipeline
 

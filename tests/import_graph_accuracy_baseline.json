@@ -174,22 +174,17 @@
     "repos": "fortran-lang/fpm"
   },
   "fsharp": {
-    "engine_edges": 16,
-    "families": {
-      "fn:capture-missed/no-token": 1,
-      "fn:token-unresolved/dotted-module": 1,
-      "fp:truth-sees-no-import-in-file/dotted-module": 12,
-      "fp:truth-sees-no-import-in-file/no-token": 1
-    },
+    "engine_edges": 5,
+    "families": {},
     "files": 82,
-    "fn": 2,
-    "fp": 13,
-    "hub_overlap_at_10": 0.75,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.306,
+    "hub_spearman": 1.0,
     "imports": 5,
-    "precision_pct": 18.8,
-    "recall_pct": 60.0,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "fsprojects/Argu, giraffe-fsharp/Giraffe"
   },
   "go": {

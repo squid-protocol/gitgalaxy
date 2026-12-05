@@ -4409,6 +4409,133 @@ def _ts_js_def_shape(code: str, match: "re.Match[str]", bodyless: bool) -> str:
     return "binding" if _TS_JS_BINDING_KEYWORD.search(segment) else "member"
 
 
+# #10124 (CALL-JS-028): a member of a locally bound object (`const api = { run() {} }`, `api.run = () => 1`) also
+# records the object: `member:api`, or `member=>api` for an arrow, whose `this` is not the object. The resolver then
+# links `api.run()` in that file. Any doubt about what the name is bound to records no object (plain `member`).
+_TS_JS_IDENT = re.compile(r"(?<![\w$])[A-Za-z_$][\w$]*")
+_TS_JS_LITERAL_DECL = re.compile(r"(?<![.\w$])(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)\s*(?::[^=;(){}]{0,200})?=\s*\{")
+_TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
+_TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
+_TS_JS_REBINDS = re.compile(r"\s*(?:(?:[-+*/%&|^]|\*\*|\|\||&&|\?\?|<<|>>>?)?=(?!=)|=>|\+\+|--)")
+_TS_JS_MEMBER_KEY_BEFORE = re.compile(r"[{,]\s*(?:async\s+)?(?:\*\s*)?$")
+_TS_JS_ASSIGNED_TO = re.compile(r"(?<![.\w$])([A-Za-z_$][\w$]*)\s*\.\s*$")
+_TS_JS_PARAMS_FOLLOW = re.compile(r"\s{0,100}(?::[^{};=()]{0,200})?(?:=>|\{)")
+_TS_JS_CONTROL_BEFORE = re.compile(r"(?<![.\w$])(?:if|while|for|switch)\s*$")
+_TS_JS_ARROW_VALUE = re.compile(r"\s*[:=](?!\s*(?:async\s+)?function(?![\w$]))")
+
+
+class _TsJsObjectOwners:
+    """The object each member of one file belongs to. Built once per file, in linear passes."""
+
+    def __init__(self, safe: str) -> None:
+        self.safe = safe
+        self.literals = {m.end() - 1: m.group(1) for m in _TS_JS_LITERAL_DECL.finditer(safe)}
+        self.braces: list[int] = []  # every brace position, and the innermost `{` open after it
+        self.open_after: list[int] = []
+        self.closes: dict[int, int] = {}
+        params: list[tuple[int, int]] = []
+        stack: list[int] = []
+        parens: list[int] = []
+        for m in re.finditer(r"[{}()]", safe):
+            ch, at = m.group(), m.start()
+            if ch == "(":
+                parens.append(at)
+            elif ch == ")":
+                if parens:
+                    start = parens.pop()
+                    if _TS_JS_PARAMS_FOLLOW.match(safe, at + 1) and not _TS_JS_CONTROL_BEFORE.search(
+                        safe, max(0, start - 16), start
+                    ):
+                        params.append((start, at))
+            else:
+                if ch == "{":
+                    stack.append(at)
+                elif stack:
+                    self.closes[stack.pop()] = at
+                self.braces.append(at)
+                self.open_after.append(stack[-1] if stack else -1)
+        self.params: list[tuple[int, int]] = []  # outermost parameter lists, in order, disjoint
+        for start, end in sorted(params):
+            if not self.params or start > self.params[-1][1]:
+                self.params.append((start, end))
+        self.words: dict[str, list[int]] = {}
+        for m in _TS_JS_IDENT.finditer(safe):
+            self.words.setdefault(m.group(), []).append(m.start())
+        self.sound: dict[str, bool] = {}
+
+    def _enclosing(self, at: int) -> int:
+        i = bisect.bisect_left(self.braces, at) - 1
+        return self.open_after[i] if i >= 0 else -1
+
+    def _bound_once(self, name: str) -> bool:
+        """One declaration, never rebound, shadowed or used outside the block that declares it."""
+        if name not in self.sound:
+            self.sound[name] = self._check(name)
+        return self.sound[name]
+
+    def _check(self, name: str) -> bool:
+        safe = self.safe
+        declared: list[int] = []
+        uses: list[int] = []
+        for at in self.words.get(name, ()):
+            end = at + len(name)
+            head = safe[max(0, at - 200) : at]
+            if head.rstrip().endswith(".") and not head.rstrip().endswith("..."):
+                continue  # a property of something else
+            uses.append(at)
+            if _TS_JS_DECL_BEFORE.search(head):
+                declared.append(at)
+                continue
+            after = safe[end : end + 8].lstrip()[:1]
+            if _TS_JS_REBINDS.match(safe, end):
+                return False
+            if after not in (".", "(") and _TS_JS_PATTERN_BEFORE.search(head):
+                return False  # destructured or imported under this name
+            i = bisect.bisect_right(self.params, (at, len(safe))) - 1
+            if i >= 0 and at < self.params[i][1] and after in (",", ")", "]", "}", ":", "=", "?"):
+                if head.rstrip()[-1:] in ("(", ",", "{", "[", ":", "."):
+                    return False  # a parameter of the same name
+        if len(declared) != 1:
+            return False
+        block = self._enclosing(declared[0])
+        if block < 0:
+            return True
+        close = self.closes.get(block, len(safe))
+        return all(block < at < close for at in uses)
+
+    def shape(self, name_start: int, name_end: int) -> str:
+        """`member:obj`, `member=>obj` (an arrow), or plain `member` when the object is unknown."""
+        safe = self.safe
+        head_start = max(0, name_start - 200)
+        owner = None
+        assigned = _TS_JS_ASSIGNED_TO.search(safe, head_start, name_start)
+        if assigned:
+            if safe[name_end : name_end + 8].lstrip().startswith("="):
+                owner = assigned.group(1)
+        elif _TS_JS_MEMBER_KEY_BEFORE.search(safe, head_start, name_start):
+            brace = self._enclosing(name_start)
+            owner = self.literals.get(brace)
+            if owner and "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)]):
+                owner = None  # a spread may replace the member
+        if not owner or not self._bound_once(owner):
+            return "member"
+        return f"member=>{owner}" if _TS_JS_ARROW_VALUE.match(safe, name_end) else f"member:{owner}"
+
+
+def _depth_zero(body: str) -> str:
+    """`body` without anything nested in brackets."""
+    depth = 0
+    kept: list[str] = []
+    for ch in body:
+        if ch in "{([":
+            depth += 1
+        elif ch in "})]":
+            depth -= 1
+        elif not depth:
+            kept.append(ch)
+    return "".join(kept)
+
+
 # #3641: a class method named like a statement keyword (`if(a) {}`, `switch(a) {}`).
 # The javascript/typescript func_start rules exclude these names because a
 # statement has the same text; only the enclosing brace tells them apart, and no
@@ -6162,7 +6289,7 @@ class StructuralExtractor:
                     innermost_cls is not None
                     or impl_owner is not None
                     or unit_key in self._receiver_units
-                    or func.get("def_shape") == "member"
+                    or str(func.get("def_shape")).startswith("member")
                 )
                 if is_method and unit_key in self._bare_self_units:
                     # #5699: a bare `f(` in a method `f` is not the method here (it needs `self.f`):
@@ -9661,6 +9788,7 @@ class StructuralExtractor:
         # #3641: keyword-named class methods, with their own parameter lists (the
         # `args` rule excludes these names, so it cannot count them).
         keyword_params: dict[int, str] = {}  # by where the name ends
+        object_owners: _TsJsObjectOwners | None = None  # #10124: built at the first object member
         if lang_id in ("javascript", "typescript"):
             keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
             matches = _ts_js_merge_matches(matches, keyword_methods)
@@ -11037,6 +11165,12 @@ class StructuralExtractor:
                                 sum_fxn_impact += g_mag
             if lang_id in ("typescript", "javascript"):
                 sat["def_shape"] = _ts_js_def_shape(code, match, ts_bodyless)
+                # javascript's pattern captures no group: the name is the last one written in the match
+                named_at = match.group(match.lastindex or 0).rfind(name)
+                if sat["def_shape"] == "member" and named_at >= 0:
+                    object_owners = object_owners or _TsJsObjectOwners(safe_code)
+                    named_at += match.start(match.lastindex or 0)
+                    sat["def_shape"] = object_owners.shape(named_at, named_at + len(name))
             elif macro_pasted or test_named:
                 # #9327: `TEST_IMPL(kill) {` defines `run_test_kill`: the unit is named for the macro's argument, but
                 # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target.

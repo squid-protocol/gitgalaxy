@@ -942,7 +942,7 @@ class _Definition:
         self.line = line
         self.owner_key = owner_key  # the owning class's name key, None for a free function
         self.kind = kind  # 'function' | 'class'
-        # typescript/javascript (#3757): 'binding' | 'member'; None elsewhere
+        # typescript/javascript (#3757): 'binding' | 'member' (#10124: 'member:obj', 'member=>obj'); None elsewhere
         self.shape = shape
         # #3835: the declared parameter count (the detector's `args`), for choosing
         # among overloads in OVERLOAD_LANGS; None for a class
@@ -1024,13 +1024,20 @@ class _Set:
         return None
 
 
+def _object_of(shape: str | None) -> str | None:
+    """#10124: the object a TS/JS member belongs to (`member:api`, `member=>api`), else None."""
+    if shape and shape.startswith(("member:", "member=>")):
+        return shape[8:] if shape[6] == "=" else shape[7:]
+    return None
+
+
 class _Bucket:
     """Every definition of one name in one link group. The lookup sets are built
     on first use -- most names in a repository are never called by that name:
     `all`, `free` (free functions and classes -- what a bare call may reach),
     `methods` (functions with an owner -- what a receiver may reach)."""
 
-    __slots__ = ("_all", "_free", "_methods", "by_owner", "defs", "signatures")
+    __slots__ = ("_all", "_free", "_methods", "_objects", "by_owner", "defs", "signatures")
 
     def __init__(self) -> None:
         self.defs: list[_Definition] = []
@@ -1045,6 +1052,17 @@ class _Bucket:
         self._all: _Set | None = None
         self._free: _Set | None = None
         self._methods: _Set | None = None
+        self._objects: dict[tuple[str, str], list[_Definition]] | None = None
+
+    def members_of(self, path: str, obj: str) -> list[_Definition]:
+        """#10124: the definitions of this name that file `path`'s object `obj` holds."""
+        if self._objects is None:
+            self._objects = {}
+            for d in self.defs:
+                owner = _object_of(d.shape)
+                if owner:
+                    self._objects.setdefault((d.path, owner), []).append(d)
+        return self._objects.get((path, obj), [])
 
     def add(self, d: _Definition) -> None:
         self.defs.append(d)
@@ -1063,7 +1081,11 @@ class _Bucket:
             # #3758/#3759: an object-literal method or a member assignment has no
             # owning class but binds no name either -- a bare call cannot reach it
             self._free = _Set(
-                [d for d in self.defs if (d.kind == "class" or d.owner_key is None) and d.shape != "member"]
+                [
+                    d
+                    for d in self.defs
+                    if (d.kind == "class" or d.owner_key is None) and not (d.shape or "").startswith("member")
+                ]
             )
         return self._free
 
@@ -1758,6 +1780,7 @@ class _File:
         "rust",
         "shadowed",
         "super_stems",
+        "this_object",
     )
 
     def __init__(
@@ -1773,6 +1796,8 @@ class _File:
         self.super_stems: dict[str, set[str]] = {}
         # #3641 (CALL-PY-048): receiver heads the unit being resolved binds as variables (`def f(h): h.g()`)
         self.shadowed: frozenset[str] = frozenset()
+        # #10124: the object the unit being resolved is a non-arrow member of: what its `this` is
+        self.this_object: str | None = None
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -2288,6 +2313,13 @@ def _resolve_one(
         pkg_hit = _go_package_call(bucket, caller, qualifier)
         if pkg_hit is not None:
             return pkg_hit
+    if caller.lang in ("javascript", "typescript") and qualifier:
+        # #10124 (CALL-JS-028): `api.run()` where this file binds `api` to an object that holds `run`, and
+        # `this.run()` from a sibling member. The object's own member is the callee, whatever type `api` declares.
+        obj = caller.this_object if qualifier == "this" else qualifier
+        held = bucket.members_of(caller.path, obj) if obj else []
+        if len(held) == 1:
+            return "file", held[0]
     if qualifier in _SELF_RECEIVERS and not ns:
         hit = walk(lineage)
         if hit is not None:
@@ -2340,7 +2372,7 @@ def _resolve_one(
         # #8161 (T3a): an object-literal / prototype member there (zod's `set(...)` in a descriptor,
         # `toJSONSchema(params)` in a class-less object) is no module export in TypeScript. JavaScript keeps one when
         # nothing else is there: a CommonJS module's exports ARE members (`exports.f = function`).
-        exported = [d for d in via if d.shape != "member"]
+        exported = [d for d in via if not (d.shape or "").startswith("member")]
         firsts: dict[str, _Definition] = {}
         for d in exported if (exported or caller.lang == "typescript") else via:
             firsts.setdefault(d.path, d)
@@ -3170,6 +3202,8 @@ def resolve_calls(
             local_heads = frozenset(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
+            shape = str(func.get("def_shape") or "")
+            caller.this_object = _object_of(shape) if shape.startswith("member:") else None
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.

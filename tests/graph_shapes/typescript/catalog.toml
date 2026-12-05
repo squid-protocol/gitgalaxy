@@ -1391,7 +1391,7 @@ expect = []
 id = "CALL-TS-098"
 kind = "call"
 title = "namespace-qualified decorator factory"
-shape = "decorator:namespace.name+call"
+shape = "decorator:attribute+call"
 status = "supported"
 expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]"]
 [case.files]
@@ -1402,7 +1402,7 @@ expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [d
 id = "CALL-TS-099"
 kind = "call"
 title = "stacked decorators with multi-line arguments and a comment"
-shape = "decorator:stacked+multiline"
+shape = "decorator:name+call"
 status = "supported"
 expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [decorator]"]
 [case.files]
@@ -1413,7 +1413,7 @@ expect = ["app.ts:<module> -> helpers.ts:tag", "app.ts:main -> helpers.ts:tag [d
 id = "CALL-TS-100"
 kind = "call"
 title = "class decorator factory"
-shape = "decorator:class+call"
+shape = "decorator:name+call"
 status = "supported"
 expect = ["app.ts:<module> -> helpers.ts:tag"]
 [case.files]

@@ -12,7 +12,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -74,7 +74,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -122,7 +122,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -178,7 +178,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -216,7 +216,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -280,7 +280,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -344,7 +344,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -390,7 +390,7 @@
       "investigated_at": "2026-12-05",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -422,7 +422,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -454,7 +454,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -486,7 +486,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -526,7 +526,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -564,7 +564,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -602,46 +602,14 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
-      "last_seen_count": 9,
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Key",
+          "file_path": "ada/alire/alire-solver.adb",
+          "name": "Resolve -> Next",
           "readings": {
-            "gitgalaxy": 1117,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> State",
-          "readings": {
-            "gitgalaxy": 974,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Add_Link_Pin",
-          "readings": {
-            "gitgalaxy": 1131,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Element",
-          "readings": {
-            "gitgalaxy": 1118,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Name",
-          "readings": {
-            "gitgalaxy": 978,
+            "gitgalaxy": 1353,
             "tree_sitter": null
           }
         }
@@ -666,7 +634,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -728,7 +696,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -760,7 +728,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -790,7 +758,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -828,7 +796,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -868,7 +836,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -897,17 +865,17 @@
         },
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Path",
+          "name": "Generate_Configuration -> Path",
           "readings": {
-            "gitgalaxy": 946,
+            "gitgalaxy": 675,
             "tree_sitter": null
           }
         },
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Generate_Configuration -> Path",
+          "name": "Sync_Pins_From_Manifest -> Path",
           "readings": {
-            "gitgalaxy": 675,
+            "gitgalaxy": 946,
             "tree_sitter": null
           }
         }
@@ -932,7 +900,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -978,7 +946,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1008,7 +976,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1038,7 +1006,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -1076,7 +1044,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -1122,7 +1090,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1152,7 +1120,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
@@ -1214,7 +1182,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -1268,7 +1236,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1330,7 +1298,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1362,7 +1330,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 30,
       "last_seen_examples": [
         {
@@ -1391,17 +1359,17 @@
         },
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Sync_Pins_From_Manifest -> Enter",
+          "name": "Print_Nested_Crates -> Enter",
           "readings": {
-            "gitgalaxy": 946,
+            "gitgalaxy": 1238,
             "tree_sitter": null
           }
         },
         {
           "file_path": "ada/alire/alire-roots.adb",
-          "name": "Print_Nested_Crates -> Enter",
+          "name": "Generate_Configuration -> Enter",
           "readings": {
-            "gitgalaxy": 1238,
+            "gitgalaxy": 675,
             "tree_sitter": null
           }
         }
@@ -1424,7 +1392,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -1486,7 +1454,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1516,7 +1484,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -1554,7 +1522,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -1584,7 +1552,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 140,
       "last_seen_examples": [
         {
@@ -1646,7 +1614,7 @@
       "investigated_at": "2026-12-05",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -1710,7 +1678,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 52,
       "last_seen_examples": [
         {
@@ -1774,7 +1742,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ada",
-      "last_reconciled_at": "2026-12-05T16:06:38Z",
+      "last_reconciled_at": "2026-12-05T20:33:55Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34784,7 +34752,7 @@
         "fn:engine-attributes-to-another-function": 1,
         "fn:own-bounds-indexing": 8,
         "fn:receiver-qualified-call": 3,
-        "fp:nested-named-function": 11,
+        "fp:nested-named-function": 3,
         "fp:not-a-call-in-ts": 53
       },
       "apex": {

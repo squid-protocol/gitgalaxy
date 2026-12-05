@@ -490,7 +490,7 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
     return "".join(out)
 
 
-def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator["re.Match[str]"]:
+def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator[re.Match[str]]:
     """The matches of `rx` whose keyword is code. The search restarts just past a rejected keyword, not at the match's
     end: `"require "` must not consume the `require "a"` on the next line."""
     pos = 0

@@ -27,6 +27,10 @@ filter: a name the unit's header or a local declares, or a file-scope variable o
 Where the field is written, the pass also records the binding (struct type, field, name) as `fptr_bindings`, a fact
 about the text: whether the name is a function is the resolver's answer.
 
+Step S4 reads one more value position in a body: a whole argument of a call (`atexit(cleanup)`, `&cb`, `(cb_t) cb`),
+behind the same shadow filter and with no binding. The arguments of `offsetof`, `container_of`, `va_*`, a
+function-like macro of the file, and a call that takes a `struct` / `union` type (member names) are not read.
+
 Step S3 records what a dispatch call needs to be typed, in a unit's `calls_out_receiver_types` under keys no
 qualifier can spell: `@recv:<name>` (the declared type of a call's plain receiver) and `@struct:<type>` (the file
 defines it). `gitgalaxy/core/call_resolver.py` joins them to the bindings across files.
@@ -126,6 +130,12 @@ _INITIALIZED = re.compile(
 _STRUCT_TAG = re.compile(r"\b(struct|union)\s+(" + _ID + r")\s*\{")
 _CLOSING_ALIAS = re.compile(r"\}\s*(" + _ID + r")\s*;")
 _NO_VALUE = frozenset({"NULL", "nullptr", "true", "false", "TRUE", "FALSE", "sizeof"})
+# S4: a `(` after one of these opens no call, or a macro whose arguments are types and member names
+_NOT_A_CALL = _NOT_A_TYPE.union(
+    {"for", "typeof", "__typeof__", "_Alignof", "alignof", "__alignof__", "defined", "_Generic", "__attribute__"},
+    {"asm", "__asm__", "offsetof", "__builtin_offsetof", "container_of", "va_start", "va_arg", "va_copy", "va_end"},
+)
+_FUNCTION_MACRO = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(" + _ID + r")\(", re.M)
 
 
 def _blank(match: Any) -> str:
@@ -384,7 +394,71 @@ def _receiver(text: str, begin: int, at: int) -> tuple[bool, str | None]:
     return False, name
 
 
-def _body_values(text: str, begin: int, end: int) -> list[tuple[str, int, str | None, str | None]]:
+def _argument_values(
+    text: str, begin: int, end: int, macros: set[str]
+) -> list[tuple[str, int, str | None, str | None]]:
+    """(name, offset, None, None) of each name that is a whole argument of a call in `text[begin:end]` (S4):
+    `fn`, `&fn`, `(cast) fn`.
+
+    A call's `(` follows a name that is no keyword and no known macro, a `]`, or a `(*...)`: a cast, a condition and
+    a grouping open none. A list holding a `;` or never closed is not read."""
+    tokens = list(_TOKEN.finditer(text, begin, end))
+    parts = [t.group(0) for t in tokens]
+    found: list[tuple[str, int, str | None, str | None]] = []
+    # open brackets: (bracket, index of its opener, arguments seen if it is a call's `(`, else None)
+    stack: list[tuple[str, int, list[int] | None]] = []
+    casts: dict[int, int] = {}  # index of a `)` that may close a cast -> index of its `(`
+    pointer_calls: set[int] = set()  # indexes of the `)` of a `(*...)`
+    typed: set[int] = set()  # openers of lists that take a `struct` / `union` type
+    for i, part in enumerate(parts):
+        previous = parts[i - 1] if i else ""
+        if part == "(":
+            if _NAME.fullmatch(previous):
+                is_call = previous not in _NOT_A_CALL and previous not in macros
+            else:
+                is_call = previous == "]" or i - 1 in pointer_calls
+            stack.append((part, i, [] if is_call else None))
+        elif part in ("[", "{"):
+            stack.append((part, i, None))
+        elif part == ";":
+            while stack and stack[-1][0] != "{":
+                stack.pop()
+        elif part == "}":
+            while stack and stack.pop()[0] != "{":
+                pass
+        elif part in (")", "]"):
+            if not stack or stack[-1][0] != ("(" if part == ")" else "["):
+                continue
+            _, opener, arguments = stack.pop()
+            if part == "]":
+                continue
+            if parts[opener + 1] == "*":
+                pointer_calls.add(i)
+            if arguments is None and not _NAME.fullmatch(parts[opener - 1] if opener else ""):
+                casts[i] = opener
+            elif opener not in typed:
+                found.extend((parts[at], tokens[at].start(), None, None) for at in arguments or ())
+        elif stack and stack[-1][2] is not None:
+            if part in ("struct", "union"):
+                typed.add(stack[-1][1])
+            elif parts[i + 1 : i + 2] in ([","], [")"]) and _NAME.fullmatch(part):
+                at = i - 1
+                if parts[at] == "&":
+                    at -= 1
+                    # `(x) & mask` is an operand: before `&` a cast is read only when it says it is a type
+                    # (`(T *)`, `(unsigned long)`)
+                    if at in casts and parts[at - 1] != "*":
+                        words = parts[casts[at] + 1 : at]
+                        if len(words) < 2 or not all(_NAME.fullmatch(w) for w in words):
+                            continue
+                while at in casts:  # step back over `(cast)` to what introduces the argument
+                    at = casts[at] - 1
+                if at == stack[-1][1] or parts[at] == ",":
+                    stack[-1][2].append(i)
+    return found
+
+
+def _body_values(text: str, begin: int, end: int, macros: set[str]) -> list[tuple[str, int, str | None, str | None]]:
     """(name, offset, field, struct type) of every function-value position in the unit `text[begin:end]`."""
     body = text.find("{", begin, end)
     if body < 0:
@@ -409,6 +483,8 @@ def _body_values(text: str, begin: int, end: int) -> list[tuple[str, int, str | 
             found = types.get(receiver, set())
             struct_type = next(iter(found)) if len(found) == 1 else None  # two readings: unknown
         values[m.start(2)] = (m.group(2), m.start(2), m.group(1), struct_type)
+    for entry in _argument_values(text, body, end, macros):
+        values.setdefault(entry[1], entry)
     return [values[at] for at in sorted(values)]
 
 
@@ -424,13 +500,15 @@ def _bindings(text: str, entries: list[tuple[str, int, str | None, str | None]])
 
 
 def _mark_value_references(code: str, text: str, sats: list[Any]) -> None:
-    """Add to each unit the functions it assigns to a field or lists in a local initializer (S2b)."""
+    """Add to each unit the functions it assigns to a field, lists in a local initializer (S2b) or passes to a
+    call (S4)."""
     found: list[tuple[Any, int, int, list[tuple[str, int, str | None, str | None]]]] = []
+    macros = set(_FUNCTION_MACRO.findall(code))
     for sat in sats:
         start, end = sat.get("start_idx"), sat.get("end_idx")
         if not isinstance(start, int) or not isinstance(end, int):
             continue
-        values = [v for v in _body_values(text, start, end) if v[0] not in _NO_VALUE]
+        values = [v for v in _body_values(text, start, end, macros) if v[0] not in _NO_VALUE]
         if values:
             found.append((sat, start, end, values))
     if not found:
@@ -562,8 +640,8 @@ def _mark_struct_definitions(text: str, sats: list[Any]) -> None:
 
 def mark_variable_calls(code: str, sats: list[Any]) -> None:
     """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see (S1), record
-    the functions its body stores in fields and local tables (S2b), then those its file-scope tables name (S2), and
-    the types a dispatch call is read through (S3)."""
+    the functions its body stores in fields and local tables or passes to a call (S2b, S4), then those its
+    file-scope tables name (S2), and the types a dispatch call is read through (S3)."""
     wanted: list[tuple[Any, int, int, list[str]]] = []
     for sat in sats:
         start, end = sat.get("start_idx"), sat.get("end_idx")

@@ -1,7 +1,7 @@
 # C indirect calls: function pointers and dispatch tables (design, #9042)
 
-Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1, S2, S2b and S3 have landed**
-(`gitgalaxy/core/c_pointer_calls.py`; the "as landed" sections below). S4 and S5 are not implemented. The measurements
+Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1, S2, S2b, S3 and S4 have landed**
+(`gitgalaxy/core/c_pointer_calls.py`; the "as landed" sections below). S5 is not implemented. The measurements
 and the "today" column describe the engine before S1. It answers the issue's four questions with measurements, and
 splits the work into slices (last section).
 
@@ -29,7 +29,7 @@ field of it. The engine sees neither half today.
 | designated initializer | `{ .do_recv = cf_h2_recv }` | nothing | `reference` row from the file-scope unit (Q1) |
 | positional initializer | `{ "H2", CF_TYPE_MULTIPLEX, ..., cf_h2_recv, ... }` | nothing | `reference` row, field from the struct declaration's order (Q1) |
 | field assignment | `wildcard->dtor = wc_data_dtor;` | nothing (the name is not a call) | `reference` row from the enclosing function; binds (type, field) |
-| callback argument | `uv_close(h, close_cb)`, `atexit(&cleanup)` | nothing | `reference` row, scoped steps only (slice S4) |
+| callback argument | `uv_close(h, close_cb)`, `atexit(&cleanup)` | nothing | `reference` row, scoped steps only |
 
 Sibling shapes in other languages, **unverified**: C++ virtual calls (partly typed already, #9328), Go and Rust
 function values in struct fields, JavaScript object-literal handler maps. The proposal below is written for C, and
@@ -184,6 +184,37 @@ The same pass (#10144) reads function bodies.
 | libuv `9be264a4` | 15 | 11 | 0 | 4 | 272 / 15 |
 | curl `01798a0` (no `tests/`, `docs/`) | 57 | 31 | 0 | 26 | 913 / 27 |
 
+### S4 as landed
+
+The same pass reads callback arguments. A name is read when it is a whole argument of a call (`fn`, `&fn`,
+`(cast)fn`, `(cast)&fn`), including a call through a member, a pointer or an array element. It is a `reference` row
+from the calling function, behind the same shadow filter and the same resolution rule as S2b (`file`, or `import` with
+exactly one visible definer; never `unique`). No binding is recorded.
+
+- Not an argument of a call: `if`, `while`, `switch`, `for`, `return`, `sizeof`, a cast and a grouping parenthesis.
+- Macro guard (these arguments name a field or a type): `offsetof`, `container_of`, the `va_*` macros, a function-like
+  macro the file defines, and a call that has a `struct` or `union` argument. A macro of another file whose arguments
+  are only names is read as a call; the resolution rule then drops any name that is not a visible function.
+- Before `&`, a parenthesis is read as a cast only when it ends in `*` or is two or more names, so `(flags) & x` is an
+  operand and `(cb_t)&fn` is not read.
+
+Measured against libclang (`c_fptr_measure.clang_truth`), the rows this step adds:
+
+| repo | new `reference` rows (`file` / `import`) | correct | wrong | unjudged |
+|---|---|---|---|---|
+| hiredis `058ebcdf` | 97 / 0 | 57 | 0 | 40 |
+| libuv `9be264a4` | 1,201 / 0 | 1,170 | 0 | 31 |
+| curl `01798a0` (no `tests/`, `docs/`) | 212 / 21 | 100 | 0 | 133 |
+
+No `fcall_data` row is removed and no `fcall` file edge changes; function fan-in, fan-out and PageRank move. A seeded
+sample of 30 libuv and curl rows and another of 30 unjudged rows were read at the call line, all callbacks. The three
+rows the design's sample judged wrong (`&timer` in libuv `test/test-fs-event.c`, the parameter `read_cb` in
+`src/win/stream.c`, the parameter `write_cb` in curl `lib/ws.c`) are not recorded. The design's sample list was not
+kept, so these are new samples.
+
+- Not read: a scalar `cb_t h = fn;` or `fp = fn;`, ternary arguments, `(fn)` in extra parentheses, a call at file
+  scope, macro-pasted or macro-wrapped names, C++ and Objective-C.
+
 ## Q2. Member-dispatch calls: link, candidates, or nothing?
 
 **Recommendation: a new `fcall_candidates` kind `dispatch`, never a confident edge.**
@@ -288,7 +319,7 @@ Each slice is its own PR, and none needs a later one. S3 needs the bindings of S
 | S2 (landed) | C file-scope unit and `reference` rows for file-scope initializer entries | `c_pointer_calls.py`, `call_resolver.py`, record schema, tests | "S2 as landed" |
 | S2b (landed) | the rest of the original S2: field-assignment right sides, function-local initializers, the shadow filter, `fptr_binding_data` | `c_pointer_calls.py`, record schema, state rehydration, tests | "S2b as landed" |
 | S3 (landed) | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `c_pointer_calls.py`, `call_resolver.py`, `record_keeper.py`, tests | "S3 as landed" |
-| S4 | callback-argument `reference` rows (scoped steps, shadow filter) | detector C reference extraction, tests | the 30-row sample re-judged; re-bless |
+| S4 (landed) | callback-argument `reference` rows (scoped steps, shadow filter) | `c_pointer_calls.py`, tests | "S4 as landed" |
 | S5 | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the final state; new reporting lines in `call_graph_resolution.py c` (`function_call_graph.md` already covers S1 and S2) | docs, tool | - |
 
 C++ shares the parser (#9328 types its fields). Extending S2, S2b and S3 to C++ function-pointer members is a follow-on, not

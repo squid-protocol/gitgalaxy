@@ -275,6 +275,30 @@ def test_postfix_call_keeps_its_receiver():
         assert _functions(lang, code)["run"]["calls_out_qualifiers"]["two"] == ["h"], lang
 
 
+# #10124 (CALL-JS-017): the rest of the optional call's input class, in both JS and TS. Each entry is the body of
+# `main`, then every callee with the receiver it keeps ("" for a bare name).
+_OPTIONAL_CALL_CASES = {
+    "newline-after": ("run?.\n();", {"run": [""]}),
+    "newline-before": ("run\n?.();", {"run": [""]}),
+    "chain": ("a?.b?.run?.(1);", {"run": ["a.b"]}),
+    "private-member": ("this.#run?.();", {"run": ["this"]}),
+    "super-member": ("super.run?.();", {"run": ["super"]}),
+    "await": ("await run?.();", {"run": [""]}),
+    "nested-argument": ("run?.(other?.());", {"run": [""], "other": [""]}),
+    "template-hole": ("return `a ${run?.()} b`;", {"run": [""]}),
+    "string-and-comment-text": ("return 'no?.()'; // no?.()\n/* no?.() */", {}),
+    "optional-index-member-and-ternary": ("return a?.[0] || a?.b || (a ?.5 : (b));", {}),
+}
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize("body, receivers", _OPTIONAL_CALL_CASES.values(), ids=_OPTIONAL_CALL_CASES.keys())
+def test_optional_call_input_class(lang, body, receivers):
+    main = _functions(lang, f"class C extends B {{\n  async main(a) {{\n    {body}\n  }}\n}}\n")["main"]
+    assert main["calls_out_to"] == list(receivers)
+    assert main.get("calls_out_qualifiers", {}) == receivers
+
+
 def test_failable_initializer_header_is_not_a_call():
     code = "struct S {\n  init?(raw: Int) {\n    check(raw)\n  }\n}\n"
     assert [c for calls in _calls("swift", code).values() for c in calls] == ["check"]

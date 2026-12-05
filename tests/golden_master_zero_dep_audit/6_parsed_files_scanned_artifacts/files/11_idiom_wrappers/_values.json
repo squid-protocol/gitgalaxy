@@ -311,6 +311,18 @@
           "Via": "primitive"
         }
       ]
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "show",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
     }
   },
   "path": [

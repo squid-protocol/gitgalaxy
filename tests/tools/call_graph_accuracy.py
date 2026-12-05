@@ -308,6 +308,7 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
         "call",
         "function_call",
         "subscript_expression",
+        "indexing_expression",  # kotlin `xs[i](v)`, `xs[i]!!(v)`: `i` is the index, not the callee
         "indirect_access",
     ):
         return None
@@ -391,11 +392,21 @@ def _hs_is_pattern(node: Any) -> bool:
     return False
 
 
+def _dart_wraps_callee(node: Any) -> bool:
+    """A selector between the callee and its arguments: the `!` of `f!(x)`, or the `<T>` of `f<T>!(x)`."""
+    if node is None or node.type != "selector":
+        return False
+    if not node.named_children:
+        return node.text == b"!"
+    return node.named_children[0].type == "type_arguments"
+
+
 def _dart_callee(node: Any) -> str | None:
     """dart has no call node: `a.b.save(x)` is identifier, selector(.b), selector(.save), selector(argument_part).
 
     The call is the `argument_part`; its callee is the name just before it: the identifier, or the
-    selector (`.save`, `?.save`) or cascade selector (`..save`) holding one.
+    selector (`.save`, `?.save`) or cascade selector (`..save`) holding one. A null assertion (`f!(x)`) and
+    explicit type arguments before one (`f<T>!(x)`) are selectors of their own, stepped over (#10126).
     """
     if node.type != "argument_part":
         # `const Foo(1)` opens with a `const_builtin` token; `const Foo.named(1)` names `named` (the
@@ -404,6 +415,8 @@ def _dart_callee(node: Any) -> str | None:
         return _leaf_name(named[-1]) if named else None
     parent = node.parent
     prev = parent.prev_named_sibling if parent is not None and parent.type == "selector" else node.prev_named_sibling
+    while _dart_wraps_callee(prev):
+        prev = prev.prev_named_sibling
     if prev is None:
         return None
     if prev.type == "identifier":

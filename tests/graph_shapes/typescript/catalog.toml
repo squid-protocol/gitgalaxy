@@ -223,10 +223,8 @@ id = "IMP-TS-020"
 kind = "import"
 title = "import inside a string"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.ts -> types.ts"]
 [case.files]
 "app.ts" = "const s = \"import type { Shape } from './types'\";\n"
 "types.ts" = "export interface Shape {\n  n: number;\n}\n"
@@ -1542,3 +1540,25 @@ expect = []
 [case.files]
 "app.ts" = "import { tag } from './helpers';\nexport class A {\n  s = '@tag';\n  // @tag\n  main() {}\n}\n"
 "helpers.ts" = "export function tag(name?: string) {\n  return (target: any) => target;\n}\n"
+
+[[case]]
+id = "IMP-TS-030"
+kind = "import"
+title = "import inside a template literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const s = `\nimport type { Shape } from './types';\n`;\n"
+"types.ts" = "export interface Shape {\n  n: number;\n}\n"
+
+[[case]]
+id = "IMP-TS-031"
+kind = "import"
+title = "import-equals require inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const s = \"import t = require('./types')\";\n"
+"types.ts" = "export interface Shape {\n  n: number;\n}\n"

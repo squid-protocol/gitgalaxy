@@ -268,7 +268,10 @@ class BatchForge:
         for d in (sections.get("job_dds") or {}).get("facts", []):
             self.file_dds.setdefault(_unit(d), []).append(d)
         self.sysin: dict[tuple[tuple, int, str | None, str], list[str]] = {}
+        self.sysin_symbolic: set[tuple[tuple, int, str | None]] = set()  # #4890: a PROC deck holding &SYMBOLS
         for d in (sections.get("job_sysin") or {}).get("facts", []):
+            if d.get("symbolic"):
+                self.sysin_symbolic.add((_unit(d), d["ordinal"], d.get("proc_step")))
             self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
             )
@@ -342,6 +345,8 @@ class BatchForge:
                     st.refused = self._idcams_refusal(unit, s["ordinal"], st)
                 elif prog in SORTS:
                     st.refused = self._sort_refusal(unit, s["ordinal"], st)
+                if not st.refused and (unit, s["ordinal"], st.proc_step) in self.sysin_symbolic:
+                    st.refused = "has an in-stream deck inside its PROC that holds symbols (not substituted here)"
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
@@ -465,7 +470,7 @@ class BatchForge:
         """#4268: an IEBGENER / ICEGENER step is a SYSUT1 -> SYSUT2 copy only while its SYSIN is DUMMY or empty
         (`dfsort.iebgener`, proven against GnuCOBOL); a control statement, or a SYSIN dataset the engine cannot read
         here, edits or reformats records, so the step is refused by name rather than copied. A deck written inside a
-        PROC definition is not carried by `job_sysin` (it is the procedure's): that case is not seen.
+        PROC definition is carried by `job_sysin` under the procedure step (#4890).
         A DUMMY / NULLFILE SYSUT1 reads end of data at once and SYSUT2 is opened and closed (IBM Support node
         668887): it is left empty, or as it was with DISP=MOD, where the tasklet appends nothing (#10086)."""
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):

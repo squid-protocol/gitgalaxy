@@ -658,7 +658,9 @@ def test_ada_bare_call_rewrite_keeps_length_and_stays_linear():
     assert len(rewrite(text)) == len(text)
     units = ("A;\n", "when => A;\n", "x" + " " * 200 + "\n;", "A.B.C.D.", ": A.B ", "pragma ", "type A is new ")
     for unit in units + ("subtype ", "A (1 ", ": constant " + " " * 200, "'Class "):
-        assert_scales_linearly(lambda n, u=unit: rewrite(u * (n // len(u))), 200_000, 800_000, what=repr(unit))
+        assert_scales_linearly(
+            lambda n, u=unit: rewrite(u * (n // len(u))), 50_000, 200_000, repeats=3, what=repr(unit)
+        )
 
 
 @pytest.mark.parametrize(

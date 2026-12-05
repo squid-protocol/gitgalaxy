@@ -42,7 +42,9 @@ _GAP = "[ " + chr(92) + "t]"
 _PART = "|".join(["``[^`" + chr(92) + "n]+``", r"[^\W\d][\w']*"])
 _NAME = "(?:" + _PART + ")" + r"(?:\." + "(?:" + _PART + ")){0,64}"
 # attributes `[<...>]` and access words may stand between a keyword and its name
-_ATTRS = "(?:" + r"\[<[^\n]{0,400}?>\]" + _GAP + "*)*"
+# an attribute ends at its first `>]`: a body that could run past one backtracks exponentially
+_ATTR_BODY = "(?:" + "|".join([r"[^>\n]", r">(?!\])"]) + "){0,400}"
+_ATTRS = "(?:" + r"\[<" + _ATTR_BODY + r">\]" + _GAP + "*)*"
 _MODS = "(?:(?:" + "|".join(["rec", "private", "internal", "public"]) + ")" + _GAP + "+)*"
 _KINDS = "|".join(["namespace", "module", "type", "and", "open"])
 _LINE_RE = re.compile(
@@ -59,7 +61,8 @@ _LINE_RE = re.compile(
     re.M,
 )
 # `module A = B.C` abbreviates a module; it declares none.
-_ABBREVIATION_RE = re.compile(_GAP + r"*(?!(?:begin|struct|sig)\b)" + _NAME + _GAP + r"*\r?")
+# matched against the stripped right-hand side
+_ABBREVIATION_RE = re.compile(r"(?!(?:begin|struct|sig)\b)" + _NAME)
 
 
 def parse_fsharp_file(content: str) -> dict[str, Any]:
@@ -107,7 +110,7 @@ def parse_fsharp_file(content: str) -> dict[str, Any]:
         if not equals:  # the file's own top-level module
             modules.add(full)
             top, stack, in_scope = full, [], []
-        elif not _ABBREVIATION_RE.fullmatch(after):
+        elif not _ABBREVIATION_RE.fullmatch(after.strip(" \t\r")):
             modules.add(full)
             stack.append((indent, full))
     return {"modules": modules, "types": types, "namespaces": namespaces, "opens": opens}

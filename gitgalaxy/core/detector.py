@@ -2921,7 +2921,7 @@ def _python_scope_names(text: str) -> tuple[set[str], set[str]]:
 
 
 def _mark_python_shadowed_receivers(
-    code: str, satellites: list["FunctionNode"], shield: Callable[[str], str] = str
+    code: str, satellites: list[FunctionNode], shield: Callable[[str], str] = str
 ) -> None:
     """#3641 (CALL-PY-048): a call receiver whose head the unit, or a function around it, binds as a variable
     (`def main(h): h.f()`) is that variable, not the module of the same name. Recorded on the unit as

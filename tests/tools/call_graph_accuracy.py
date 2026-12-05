@@ -1581,9 +1581,8 @@ def cause_family(label: str, node: Any = None) -> str:
         fam = "no-callee-field"
     elif any(h in field for h in _RECEIVER_HINTS):
         fam = "receiver-qualified-call"
-    elif any(h in field for h in _BARE_HINTS):
-        fam = "bare-name-call"
-    elif shape.startswith("func1op_call_expression/"):  # perl: the "field" is the built-in's own token
+    # perl `func1op_call_expression`: the "field" is the built-in's own token
+    elif any(h in field for h in _BARE_HINTS) or shape.startswith("func1op_call_expression/"):
         fam = "bare-name-call"
     else:
         fam = next((f for f, pairs in _PAIR_FAMILIES.items() if shape in pairs.split()), "other-call-shape")

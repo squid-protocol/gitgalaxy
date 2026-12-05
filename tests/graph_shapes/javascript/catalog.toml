@@ -480,10 +480,8 @@ id = "CALL-JS-008"
 kind = "call"
 title = "call at module level"
 shape = "call:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:<module> -> helpers.js:run"]
-observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nrun();\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -1353,11 +1351,8 @@ id = "CALL-JS-082"
 kind = "call"
 title = "JSX component at module level"
 shape = "jsx:name"
-status = "gap"
-issue = 3641
-why = "no call at module level is drawn yet, tag or name(), see the module-level call case"
-observed = []
-expect = ["app.jsx -> view.jsx:View"]
+status = "supported"
+expect = ["app.jsx:<module> -> view.jsx:View"]
 [case.files]
 "app.jsx" = "import { View } from './view';\nrender(<View />);\n"
 "view.jsx" = "export function View() {\n  return null;\n}\n"
@@ -1495,3 +1490,58 @@ expect = []
 "app.jsx" = "import * as UI from 'ui-lib';\nexport function main() {\n  return <UI.View />;\n}\n"
 "view.jsx" = "export function View() {\n  return null;\n}\n"
 "package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+
+[[case]]
+id = "CALL-JS-095"
+kind = "call"
+title = "call in a module-level IIFE"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:<module> -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\n(function () {\n  run();\n})();\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-096"
+kind = "call"
+title = "method behind a same-line decorator is not module code"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport class A {\n  @dec() set value(v) {\n    run();\n  }\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-097"
+kind = "call"
+title = "quoted method name is not module code"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport const o = {\n  'a b'() {\n    run();\n  },\n};\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-098"
+kind = "call"
+title = "call at module level inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport const s = \"run()\";\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-099"
+kind = "call"
+title = "call at module level inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\n// run();\nexport const n = 1;\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

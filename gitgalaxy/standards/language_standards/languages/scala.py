@@ -30,7 +30,7 @@ _SCALA_CLASS_DECL = re.compile(r"\bclass[ \t]+(?P<pat>[^\W\d]\w*)")
 # #3641: `.name {` or `.name[T] {`, which `calls_out` reads as a block-argument call unless it ends a TYPE: a
 # `package a.b {` clause, a parent (`extends a.B {`, `with c.D {`, `derives`, a comma list) or a type ascription.
 _SCALA_DOTTED_BRACE = re.compile(
-    r"(?<=\.)(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*\{)"
+    r"(?<=\.)(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*(?P<brace>\{))"
 )
 _SCALA_PARENT_ARGS = re.compile(r"\([^()\n]{0,120}\)")
 _SCALA_TYPE_LEAD = re.compile(r"(?:\b(?:package|extends|with|derives)\b[^={}()]*|(?<=[\w)\]]):[ \t]*)\Z")
@@ -53,7 +53,7 @@ def _blank_scala_type_braces(text: str) -> str:
 
 # #10126: a receiver-less `name {` / `name[T] {` is a call only where an expression may start.
 _SCALA_BARE_BRACE = re.compile(
-    r"(?<![.@$`'#\w])(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*\{)"
+    r"(?<![.@$`'#\w])(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*(?P<brace>\{))"
 )
 _SCALA_OPENS = re.compile(r"(?:[{;(=]|=>|<-|(?<![.\w])(?:else|then|yield|do|try|finally|return))\Z")
 _SCALA_HEAD_CLOSED = re.compile(r"[ \t]*(?:\}[ \t]*)?(?:else[ \t]+)?(?:if|while|for)\b.*\)\Z")
@@ -92,11 +92,14 @@ def _scala_expression_starts(text: str, start: int) -> bool:
 
 
 def _blank_scala_bare_non_calls(text: str) -> str:
-    """`text` with each receiver-less `name {` outside expression position blanked, at the same length."""
+    """`text` with the `{` of each receiver-less `name {` outside expression position replaced by `;`.
+
+    The brace, never the name: blanking `match` in `log match {` would leave `log {`, a false call.
+    """
     out = list(text)
     for m in _SCALA_BARE_BRACE.finditer(text):
         if not _scala_expression_starts(text, m.start("pat")):
-            out[m.start("pat") : m.end("pat")] = " " * (m.end("pat") - m.start("pat"))
+            out[m.start("brace")] = ";"
     return "".join(out)
 
 

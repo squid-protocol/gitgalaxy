@@ -154,6 +154,20 @@ def test_declarations_types_infix_and_text_are_not_bare_calls(body, absent):
 
 
 @pytest.mark.parametrize(
+    "body, word",
+    [
+        ("log match { case _ => 1 }", "log"),  # the word before `match {` is not the call
+        ("lock synchronized { 1 }", "lock"),
+        ('xs should have { 1 }', "should"),
+        ("leader.log match { case _ => 1 }\n    x match {\n    }", "x"),
+        ('s"a" + error should { 1 }', "error"),
+    ],
+)
+def test_a_non_call_brace_does_not_hand_its_call_to_the_word_before(body, word):
+    assert word not in _unit(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
     "payload",
     ["a." * 20000, ".a[" * 20000, "extends a.b {" * 3000, "a.b[[" * 10000, "a[" * 20000, "a[b]" * 10000],
 )

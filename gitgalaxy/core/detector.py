@@ -14029,6 +14029,8 @@ class StructuralExtractor:
         elif self.primary_lang_id == "python":
             text = template_holes.expose_python_holes(text)
         elif self.primary_lang_id in template_holes.STRING_HOLE_LANGS:
+            # #10123: ruby / crystal literal text the shield would read as code is blanked first
+            text = template_holes.blank_literal_text(text, self.primary_lang_id)
             text = template_holes.expose_string_holes(text, self.primary_lang_id)
         # #6770: dead branches (`#if 0`, `#if defined(X)` of a toggle nothing defines) are no calls. Blanked BEFORE the
         # shield, which reads every directive line as a comment and drops it.

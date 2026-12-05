@@ -19,8 +19,12 @@ so `const Icon = props.icon; <Icon/>` draws nothing. Doubt means no edge.
 
 #3641: `expose_string_holes` does the same for ruby / crystal `#{...}`, swift `\\(...)` and kotlin / scala / dart /
 groovy `${...}`, keeping the line count.
+
+#10123: `blank_literal_text` runs first for ruby / crystal and blanks the literal text the shield cannot read
+(heredoc bodies, `%literals`, regexes, strings that span lines), keeping each interpolation hole's code.
 """
 
+import bisect
 import functools
 import re
 
@@ -645,9 +649,12 @@ def _quote_at(text: str, i: int, lang: str) -> str:
     return q * 3 if lang in _TRIPLE_QUOTE_LANGS and text.startswith(q * 3, i) else q
 
 
-def _literal(text: str, i: int, lang: str, holes: list[str], nesting: int = 0) -> tuple[int, int] | None:
+def _literal(
+    text: str, i: int, lang: str, holes: list[str], nesting: int = 0, multiline: bool = False
+) -> tuple[int, int] | None:
     """Walk the quoted literal at `i`; append each hole's expression to `holes`. Returns `(end_index, newlines
-    outside holes)`, or None when it does not close or holds a hole that cannot be read."""
+    outside holes)`, or None when it does not close or holds a hole that cannot be read. `multiline` lets a
+    one-character quote span lines (ruby / crystal)."""
     quote = _quote_at(text, i, lang)
     opener = _hole_opener(text, i, lang, quote)
     escapes = not (len(quote) == 3 and lang in ("kotlin", "scala"))  # their triple-quoted strings are raw
@@ -657,7 +664,7 @@ def _literal(text: str, i: int, lang: str, holes: list[str], nesting: int = 0) -
             j += 2
             continue
         if opener and text.startswith(opener, j):
-            end = _hole_close(text, j + len(opener), lang, len(quote) == 3, nesting + 1)
+            end = _hole_close(text, j + len(opener), lang, len(quote) == 3 or multiline, nesting + 1)
             if end is None:
                 return None
             holes.append(text[j + len(opener) : end])
@@ -671,7 +678,9 @@ def _literal(text: str, i: int, lang: str, holes: list[str], nesting: int = 0) -
         if text.startswith(quote, j):
             return j + len(quote), newlines
         if ch == "\n":
-            if len(quote) == 1:  # one line only: a quote left open must not pair with one further down
+            if (
+                len(quote) == 1 and not multiline
+            ):  # one line only: a quote left open must not pair with one further down
                 return None
             newlines += 1
         j += 1
@@ -692,7 +701,7 @@ def _hole_close(text: str, i: int, lang: str, multiline: bool, nesting: int) -> 
         if ch in "'\"":
             if not multiline and len(_quote_at(text, i, lang)) == 3:
                 return None
-            found = _literal(text, i, lang, [], nesting)
+            found = _literal(text, i, lang, [], nesting, multiline and lang in _HASH_COMMENT_LANGS)
             if found is None:
                 return None
             i = found[0]
@@ -798,6 +807,181 @@ def _heredoc_bodies_end(text: str, i: int, tags: list[str]) -> int:
             if line.strip() == tag:
                 break
     return min(i, len(text))
+
+
+# ----------------------------------------------------------------------------- ruby / crystal literal text (#10123)
+
+_NON_INTERPOLATING_PERCENT = frozenset("qwis")
+
+
+def _heredoc_terminators(text: str) -> dict[str, list[tuple[int, int]]]:
+    """Each stripped line of `text` -> the (start, end) of every line reading so, in order. Built once, so a
+    heredoc whose terminator is missing costs a lookup, not a scan of the rest of the text."""
+    lines: dict[str, list[tuple[int, int]]] = {}
+    start = 0
+    for line in text.split("\n"):
+        lines.setdefault(line.strip(), []).append((start, start + len(line)))
+        start += len(line) + 1
+    return lines
+
+
+def _body_holes(text: str, i: int, end: int) -> list[str]:
+    """The `#{...}` expressions of the interpolating literal text `text[i:end]`. The first hole that does not close
+    ends the search: that can only miss a call, and a run of them is not rescanned."""
+    body, holes, j = text[i:end], [], 0
+    while (j := body.find("#{", j)) >= 0:
+        k = j
+        while k and body[k - 1] == "\\":
+            k -= 1
+        if (j - k) % 2:  # `\#{` is text
+            j += 2
+            continue
+        close = _hole_close(body, j + 2, "ruby", True, 1)
+        if close is None:
+            break
+        holes.append(body[j + 2 : close])
+        j = close + 1
+    return holes
+
+
+def _slash_regex_end(text: str, i: int) -> int | None:
+    """Index after the closing `/` (and flags) of the regex opening at `i`, or None when it does not close on its
+    line. A `/` in a `[...]` class or in a hole does not close it."""
+    j, stop, in_class = i + 1, _line_end(text, i), False
+    while j < stop:
+        ch = text[j]
+        if ch == "\\":
+            j += 2
+            continue
+        if text.startswith("#{", j):
+            close = _hole_close(text, j + 2, "ruby", False, 1)
+            if close is None:
+                return None
+            j = close + 1
+            continue
+        if ch == "[":
+            in_class = True
+        elif ch == "]":
+            in_class = False
+        elif ch == "/" and not in_class:
+            j += 1
+            while j < len(text) and text[j] in "imsxo":
+                j += 1
+            return j
+        j += 1
+    return None
+
+
+def blank_literal_text(text: str, lang: str) -> str:
+    """`text` (a ruby or crystal unit; any other language is returned as is) with its literal text blanked where the
+    literal shield reads it as code (#10123): heredoc bodies, `%literals`, `/regex/` and quoted strings that span
+    lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept.
+
+    A literal that never closes (or a heredoc with no terminator line) is left as it is, so a misread opener
+    (`a <<B`, a stray `/`) cannot blank real code. Command-argument forms without parentheses (`puts %w[a]`,
+    `puts /re/`) read like operators and are left too. Linear: a failed opener is not retried."""
+    if lang not in _HASH_COMMENT_LANGS:
+        return text
+    out: list[str] = []
+    pending: list[tuple[str, bool, int]] = []  # heredocs of this line: (tag, interpolates, index of opener in `out`)
+    terminators: dict[str, list[tuple[int, int]]] | None = None
+    dead_quotes: dict[str, int] = {}
+    dead_percent: set[str] = set()
+    dead_regex = 0
+    i, n = 0, len(text)
+
+    def blanked(start: int, end: int, holes: list[str]) -> str:
+        newlines = text.count("\n", start, end) - sum(h.count("\n") for h in holes)
+        return _holes_term(holes, newlines, lambda h: blank_literal_text(h, lang))
+
+    while i < n:
+        notable = _NOTABLE_RE.search(text, i)
+        if notable is None:
+            out.append(text[i:])
+            break
+        out.append(text[i : notable.start()])
+        i = notable.start()
+        ch = text[i]
+        if ch == "\n" and pending:
+            out.append("\n")
+            i += 1
+            if terminators is None:
+                terminators = _heredoc_terminators(text)
+            for tag, interpolates, slot in pending:
+                found = terminators.get(tag, [])
+                k = bisect.bisect_left(found, (i, 0))
+                if k == len(found):
+                    break  # no terminator: this heredoc and the ones after it stay as written
+                start, end = found[k]
+                holes = _body_holes(text, i, start) if interpolates else []
+                out[slot] = '""'
+                out.extend(f"+({blank_literal_text(h, lang)})" for h in holes)
+                out.append("\n" * (text.count("\n", i, end) - sum(h.count("\n") for h in holes)))
+                i = end
+                if text.startswith("\n", i):
+                    out.append("\n")
+                    i += 1
+            pending = []
+            continue
+        if ch == "<" and (m := _HEREDOC_OPEN_RE.match(text, i)):
+            opener, end = m.group(0), m.end()
+            quote = next((q for q in "'\"`" if q in opener), "")
+            closed = not quote or opener.endswith(quote)
+            if closed and (lang == "ruby" or opener.startswith("<<-")):  # crystal heredocs are `<<-` only
+                pending.append((m.group(1), quote != "'", len(out)))
+                out.append(opener)
+                i = end
+                continue
+        if ch == "%" and (m := _PERCENT_OPEN_RE.match(text, i)) and _value_position(text, i):
+            opener = m.group(1)
+            if opener not in dead_percent:
+                end = _delimited_end(text, m.start(1), opener)
+                closer = {"(": ")", "[": "]", "{": "}", "<": ">"}.get(opener, opener)
+                if end <= n and end - 1 > m.start(1) and text[end - 1] == closer:
+                    kind = text[i + 1 : m.start(1)]
+                    holes = [] if kind in _NON_INTERPOLATING_PERCENT else _body_holes(text, m.end(), end - 1)
+                    out.append(blanked(i, end, holes))
+                    i = end
+                    continue
+                dead_percent.add(opener)
+            out.append(ch)
+            i += 1
+            continue
+        # not `:/` (the symbol), `}/` or an operator followed by a space
+        if (
+            ch == "/"
+            and i >= dead_regex
+            and text[i + 1 : i + 2] not in ("", " ", "=", "\n")
+            and text[i - 1 : i] not in (":", "}")
+            and _value_position(text, i)
+        ):
+            end = _slash_regex_end(text, i)
+            if end is None:
+                dead_regex = _line_end(text, i)
+            else:
+                out.append(blanked(i, end, _body_holes(text, i + 1, end)))
+                i = end
+                continue
+        skipped = _skip_unread(text, i, lang)
+        if skipped is not None:
+            out.append(text[i:skipped])
+            i = skipped
+            continue
+        if ch in "'\"`" and i >= dead_quotes.get(ch, 0):
+            multiline = lang == "ruby" or ch != "'"  # crystal's `'` is a one-line char literal
+            holes = []
+            found_end = _literal(text, i, lang, holes, multiline=multiline)
+            if found_end is None:
+                dead_quotes[ch] = n if multiline else _line_end(text, i)
+            else:
+                end = found_end[0]
+                # a one-line string is the shield's (and `expose_string_holes`') to read
+                out.append(blanked(i, end, holes) if "\n" in text[i:end] else text[i:end])
+                i = end
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def expose_string_holes(text: str, lang: str) -> str:

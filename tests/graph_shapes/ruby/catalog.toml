@@ -1818,3 +1818,36 @@ observed = ["app.rb:main -> greeter.rb:title"]
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  find(g).title += 1\nend\n"
 "greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-114"
+kind = "call"
+title = "call spelled in a quoted squiggly heredoc"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  q = <<~'SQL'\n    run()\n    SQL\n  q\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-115"
+kind = "call"
+title = "call spelled in a multi-line %w literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  names = %w[\n    run()\n  ]\n  names\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-116"
+kind = "call"
+title = "call spelled in a regex literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main\n  \"x\".match(/run(a|b)/)\nend\n"
+"helpers.rb" = "def run\n  1\nend\n"

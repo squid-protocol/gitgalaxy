@@ -1194,7 +1194,7 @@ def _ruby_define_method_head(line: str, safe_line: str) -> tuple[str, bool] | No
     m = _RUBY_DEFINE_METHOD_HEAD.match(line)
     if m is None:
         return None
-    return m["symbol"] or m["string"], m["block"] == "{"
+    return m.group("symbol") or m.group("string"), m.group("block") == "{"
 
 
 _NON_TERMINATING_KEYWORDS_BY_LANG: dict[str, frozenset[str]] = {

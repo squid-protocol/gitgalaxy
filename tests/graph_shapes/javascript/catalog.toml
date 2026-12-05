@@ -701,10 +701,8 @@ id = "CALL-JS-028"
 kind = "call"
 title = "method of an object literal"
 shape = "call:attribute"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:main -> app.js:run"]
-observed = []
 [case.files]
 "app.js" = "const api = {\n  run() {\n    return 1;\n  },\n};\nexport function main(x) {\n  return api.run();\n}\n"
 
@@ -1545,3 +1543,53 @@ expect = []
 [case.files]
 "app.js" = "import { run } from './helpers';\n// run();\nexport const n = 1;\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-100"
+kind = "call"
+title = "function member assigned to a local object"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> app.js:run"]
+[case.files]
+"app.js" = "const api = {};\napi.run = function () {\n  return 1;\n};\nexport function main(x) {\n  return api.run();\n}\n"
+
+[[case]]
+id = "CALL-JS-101"
+kind = "call"
+title = "this call from a sibling object-literal method"
+shape = "call:this"
+status = "supported"
+expect = ["app.js:main -> app.js:run"]
+[case.files]
+"app.js" = "export const api = {\n  run() {\n    return 1;\n  },\n  main() {\n    return this.run();\n  },\n};\n"
+
+[[case]]
+id = "CALL-JS-102"
+kind = "call"
+title = "a parameter hides the object of the same name"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const api = {\n  run() {\n    return 1;\n  },\n};\nexport function main(api) {\n  return api.run();\n}\n"
+
+[[case]]
+id = "CALL-JS-103"
+kind = "call"
+title = "the object is reassigned"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "let api = {\n  run() {\n    return 1;\n  },\n};\napi = makeApi();\nexport function main(x) {\n  return api.run();\n}\n"
+
+[[case]]
+id = "CALL-JS-104"
+kind = "call"
+title = "this inside an arrow property is not the object"
+shape = "call:this"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "export const api = {\n  run() {\n    return 1;\n  },\n  main: () => {\n    return this.run();\n  },\n};\n"

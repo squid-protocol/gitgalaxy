@@ -141,12 +141,7 @@ def test_detector_silencer_region():
     exists within the 500-character silencer radius.
     """
     opt_detector = StructuralExtractor("c", MOCK_LANG_DEFS)
-    code = (
-        "void safe_wrapper() {\n"
-        "    strcpy(dest, src);\n"
-        "    strncpy(dest, src, sizeof(dest));\n"
-        "}\n"
-    )
+    code = "void safe_wrapper() {\n    strcpy(dest, src);\n    strncpy(dest, src, sizeof(dest));\n}\n"
 
     result = opt_detector.splice(code, "")
     # The danger (strcpy) and the silencer (strncpy) sit in code: a name in a comment is not a hit
@@ -3098,7 +3093,8 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         "function over(a: string): void;\n"
         "function over(a: any) {}\n"
     )
-    expected = {"optional": "binding", "Node": "binding", "f2": "binding", "clone": "member", "parse": "member"}
+    # `clone` names the local object that holds it; `inst` is declared nowhere here, so `parse` has no owner
+    expected = {"optional": "binding", "Node": "binding", "f2": "binding", "clone": "member:o", "parse": "member"}
     for lang in ("typescript", "javascript"):
         detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
         satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
@@ -3124,6 +3120,35 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         "int f(void) {\n  return 1;\n}\n", "c", LANGUAGE_DEFINITIONS["c"]["rules"], 0, {}
     )
     assert c_sats and all("def_shape" not in s for s in c_sats)
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        # the object a member is reached through
+        ("const api = {\n  run() {\n    return 1;\n  },\n};\n", "member:api"),
+        ("const api = {\n  async run() {\n    return 1;\n  },\n};\n", "member:api"),
+        ("const api = {\n  run: function () {\n    return 1;\n  },\n};\n", "member:api"),
+        ("const api = {\n  run: () => {\n    return 1;\n  },\n};\n", "member=>api"),
+        ("const api = {};\napi.run = function () {\n  return 1;\n};\n", "member:api"),
+        ("const api = {};\napi.run = () => {\n  return 1;\n};\n", "member=>api"),
+        # any doubt about what the name holds leaves a plain member
+        ("function f(api) {\n  api.run = function () {\n    return 1;\n  };\n}\n", "member"),
+        ("let api = {\n  run() {\n    return 1;\n  },\n};\napi = other();\n", "member"),
+        ("const api = {\n  run() {\n    return 1;\n  },\n};\nfunction g(api) {}\n", "member"),
+        ("const api = {\n  ...base,\n  run() {\n    return 1;\n  },\n};\n", "member"),
+        ("const api = freeze({\n  run() {\n    return 1;\n  },\n});\n", "member"),
+        ("import api from './a';\napi.run = function () {\n  return 1;\n};\n", "member"),
+    ],
+)
+def test_detector_ts_js_member_names_its_local_object_10124(lang, code, expected):
+    """#10124: `member:<obj>` / `member=><obj>` only when this file binds `<obj>` once, to a literal it can see."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
+    satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
+    assert [s.get("def_shape") for s in satellites if s["name"] == "run"] == [expected]
 
 
 def test_detector_java_bodyless_methods_are_signatures_3836():

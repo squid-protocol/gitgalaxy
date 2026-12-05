@@ -276,10 +276,8 @@ id = "IMP-RB-025"
 kind = "import"
 title = "require spelled in a string"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.rb -> helpers.rb"]
 [case.files]
 "app.rb" = "HINT = 'require \"helpers\"'\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -289,10 +287,8 @@ id = "IMP-RB-026"
 kind = "import"
 title = "require spelled in a heredoc"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.rb -> helpers.rb"]
 [case.files]
 "app.rb" = "TEXT = <<~DOC\n  require_relative \"helpers\"\nDOC\n"
 "helpers.rb" = "def run\n  1\nend\n"
@@ -1541,6 +1537,83 @@ status = "supported"
 expect = []
 [case.files]
 "app.rb" = "# include Helpers\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-050"
+kind = "import"
+title = "require_relative spelled in a multi-line string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = \"\nrequire_relative 'helpers'\n\"\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-051"
+kind = "import"
+title = "require_relative spelled in a percent literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = %q{require_relative 'helpers'}\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-052"
+kind = "import"
+title = "require_relative spelled in a regex"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = /require_relative 'helpers'/\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-053"
+kind = "import"
+title = "include spelled in a heredoc"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "HINT = <<~RUBY\n  include Helpers\nRUBY\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-054"
+kind = "import"
+title = "require_relative after __END__"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "__END__\nrequire_relative 'helpers'\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-055"
+kind = "import"
+title = "require_relative inside an interpolation hole"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "X = \"#{require_relative 'helpers'}\"\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
+id = "IMP-RB-056"
+kind = "import"
+title = "require_relative after a literal that spells one"
+shape = "import:require-relative+bare-name"
+status = "supported"
+expect = ["app.rb -> helpers.rb"]
+[case.files]
+"app.rb" = "X = \"require_relative \"\nrequire_relative 'helpers'\n"
 "helpers.rb" = "module Helpers\nend\n"
 
 [[case]]

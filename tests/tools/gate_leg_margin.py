@@ -9,6 +9,11 @@ the wall minutes of the step named `Full Suite ...` (the job wall when that step
 (os, python, part), the worst wall against its step cap. Exit 1 when any leg is within `--min-margin` minutes of its
 cap (a leg cut at its cap has a negative margin) or when fewer than `--runs` scheduled runs had a measured leg (a leg that never ran its tests to the end is not one): the check is
 unconfirmed until the nightlies have run.
+
+The planner floors each cap at the measured worst wall plus the margin, so the run that sets a new worst is often within
+the margin of the cap it ran under although the next plan already raises it. `--replan` (the daily report) judges a
+passed step against that next cap (#10204). Still tight: a cut step, a wall the cap ceiling cannot cover, and a leg the
+planner has no floor for (too few runs at that part count and no table entry).
 """
 
 from __future__ import annotations
@@ -26,11 +31,6 @@ WORKFLOW = "full-suite-gate.yml"
 LEG = re.compile(r"^full-suite-matrix \((?P<args>[^)]*)\)$")
 STEP_PREFIX = "Full Suite ("
 CUT_SLACK_S = 60  # a step ending this close to its cap was cut by it
-# #9660: suite_shard_plan floors every leg's step cap at ceil(worst wall) + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN
-# since #9667 (merged 2026-11-30). A run completed before that day carries a cap the planner no longer writes, so under
-# `--replan` it is judged against the cap today's planner would give it. Delete this and `--replan` once the last 5
-# scheduled runs all postdate the epoch.
-PLAN_FLOOR_EPOCH = "2026-11-30"
 
 
 def parse_leg(name: str) -> dict | None:
@@ -80,14 +80,12 @@ def step_minutes(job: dict) -> float:
     return ci_rerun_stats._secs(job) / 60
 
 
-def replanned_cap(cap: int, wall: float) -> int:
-    """The step cap today's planner would write for a leg that measured `wall` minutes, never below the recorded `cap`."""
-    import math
-
+def replanned_cap(leg: dict, history: dict[tuple[str, str, int], list[float]]) -> int:
+    """The step cap the planner's next run writes at least for `leg` given `history`, never below the recorded one."""
     import suite_shard_plan as ssp  # lazy: it imports this module
 
-    floor = math.ceil(wall + ssp.GATE_MIN_MARGIN_MIN + ssp.GATE_MARGIN_SLACK_MIN)
-    return max(cap, min(floor, ssp.GATE_TIMEOUT_CEILING - ssp.STEP_MARGIN_MIN))
+    floor = ssp.step_floor(leg["os"], leg["python"], leg["splits"], history)
+    return max(leg["step_timeout"], min(floor, ssp.GATE_TIMEOUT_CEILING - ssp.STEP_MARGIN_MIN))
 
 
 def margins(
@@ -95,7 +93,13 @@ def margins(
 ) -> dict[tuple, tuple[int, float, int]]:
     """(os, python, part) -> (step cap, wall minutes of the tightest run, runs seen) over the runs' completed jobs.
 
-    `replan`: a job completed before PLAN_FLOOR_EPOCH is judged against `replanned_cap` instead of its recorded cap."""
+    `replan`: a step that passed is judged against `replanned_cap` (the next plan's cap, from these runs' walls) instead
+    of the cap it ran under; a step that was cut or failed keeps its recorded cap."""
+    history: dict[tuple[str, str, int], list[float]] = {}
+    if replan:
+        import suite_shard_plan as ssp  # lazy: it imports this module
+
+        history = ssp.leg_walls(jobs_by_run)
     rows: dict[tuple, tuple[int, float, int]] = {}
     for jobs in jobs_by_run:
         for job in jobs:
@@ -106,11 +110,9 @@ def margins(
                 continue
             key = (leg["os"], leg["python"], leg["part"])
             cap, wall, seen = rows.get(key, (leg["step_timeout"], 0.0, 0))
-            wall_min = step_minutes(job)
-            this = (leg["step_timeout"], wall_min)
-            if replan and str(job["completed_at"]) < PLAN_FLOOR_EPOCH:
-                this = (replanned_cap(this[0], wall_min), wall_min)
-            # the tightest observation, each judged against the cap of its own run (the plan moves between runs)
+            passed = full_suite_step(job).get("conclusion") == "success"
+            this = (replanned_cap(leg, history) if replan and passed else leg["step_timeout"], step_minutes(job))
+            # the tightest observation, each judged against its own cap (the plan moves between runs)
             if seen == 0 or this[0] - this[1] < cap - wall:
                 cap, wall = this
             rows[key] = (cap, wall, seen + 1)
@@ -158,16 +160,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--replan",
         action="store_true",
-        help=f"judge runs completed before {PLAN_FLOOR_EPOCH} against the cap today's planner would write (#9660)",
+        help="judge a passed step against the cap the planner's next run writes, not the one it ran under (#10204)",
     )
     args = ap.parse_args(argv)
     by_run = scheduled_jobs(args.runs, args.since)
     rows = margins(by_run, args.os, args.replan)
     flagged = set(tight(rows, args.min_margin))
+    label = "next step cap" if args.replan else "step cap"
     for key, (cap, wall, seen) in sorted(rows.items()):
         mark = "  TIGHT" if key in flagged else ""
         print(
-            f"{key[0]} {key[1]} part {key[2]}: step cap {cap} min, tightest {wall:.1f} min, margin {cap - wall:.1f} min, {seen} runs{mark}"
+            f"{key[0]} {key[1]} part {key[2]}: {label} {cap} min, tightest {wall:.1f} min, margin {cap - wall:.1f} min, {seen} runs{mark}"
         )
     used = measured_runs(by_run, args.os)
     short = used < args.runs

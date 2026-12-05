@@ -136,6 +136,21 @@ _WHERE = re.compile(
 )
 
 
+# #10069: the two length options IBM gives EXEC DLI GU / GN / GNP / ISRT (IMS 13 Application Programming APIs,
+# SC19-3647-04, those commands' "Options"), and why each is a hole: FIELDLENGTH "Specifies the length of the field value
+# in a WHERE option" (one per qualification statement); KEYLENGTH "Specifies the length of the concatenated key when you
+# use the KEYS option", optional for IBM COBOL for z/OS. REPL and DLET take neither; POS (not modelled) takes FIELDLENGTH.
+_LENGTH_HOLES = {
+    "FIELDLENGTH": "a stated length of a WHERE field value is not modelled",
+    "KEYLENGTH": "it is the length of a KEYS concatenated key, and KEYS is not modelled",
+}
+
+
+def _length_holes(names: list[str]) -> str:
+    """The reason for each length option the command states, to follow its refusal; empty when it states none."""
+    return "".join(f"; {k}: {why}" for k, why in _LENGTH_HOLES.items() if k in names)
+
+
 def _clauses(body: str) -> list[tuple[str, str]]:
     """`KEYWORD(text)` clauses of an EXEC DLI command's options, parentheses balanced (a LENGTH OF inside one is text)."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
@@ -178,7 +193,7 @@ def _get(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
     for k in names:
         if k not in ("PCB", "SEGMENT", "INTO", "WHERE", "SEGLENGTH"):
             raise Untranslatable(f"EXEC DLI {verb} {k}: only PCB, SEGMENT, WHERE and INTO are modelled, with SEGLENGTH "
-                                 "(register I5)")  # fmt: skip
+                                 f"(register I5){_length_holes(names)}")  # fmt: skip
     if names.count("PCB") != 1 or names.count("INTO") != 1 or names[0] != "PCB" or names.count("SEGLENGTH") > 1:
         raise Untranslatable(f"EXEC DLI {verb}: one PCB(n) first and one INTO(area) expected (register I5)")
     cics = _ops(gen)
@@ -346,7 +361,8 @@ def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
     allowed = ("PCB", "SEGMENT", "FROM", *{"ISRT": ("WHERE", "SEGLENGTH"), "REPL": ("SEGLENGTH",)}.get(verb, ()))
     for k in names:
         if k not in allowed:
-            raise Untranslatable(f"EXEC DLI {verb} {k}: only {', '.join(allowed)} are modelled (register I5)")
+            why = _length_holes(names) if verb == "ISRT" else ""  # IBM gives REPL and DLET neither length option
+            raise Untranslatable(f"EXEC DLI {verb} {k}: only {', '.join(allowed)} are modelled (register I5){why}")
     if names.count("PCB") != 1 or names.count("FROM") != 1 or names[0] != "PCB" or names.count("SEGLENGTH") > 1:
         raise Untranslatable(f"EXEC DLI {verb}: one PCB(n) first and one FROM(area) expected (register I5)")
     if "SEGMENT" not in names or (verb != "ISRT" and names.count("SEGMENT") != 1):

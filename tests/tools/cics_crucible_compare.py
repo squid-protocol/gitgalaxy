@@ -687,7 +687,8 @@ class _Walk:
                 self.value(where, key, exp[key], act.get(key))
         if self.pending:
             self.unsupported(self.pending)
-        events = act.get("events", [])
+        # #9630: DELAYED is the harness's end-of-task DELAY total (equivalence_cics_compare), not a crucible event
+        events = [e for e in act.get("events", []) if e.get("event") != "DELAYED"]
         for i, ev in enumerate(exp["events"]):
             self.event(f"{where} event {i + 1}", ev, events[i] if i < len(events) else None)
         if len(events) > len(exp["events"]):

@@ -85,6 +85,8 @@ DEFINITION: dict[str, Any] = {
     "reference_edges": True,
     # #3545/#3544: imports resolve by Python's own module rule (see python.py).
     "package_init_file": "__init__.py",
+    # `_dependency_capture` groups (dots, names...) of `from <dots> import a, b` (see python.py).
+    "relative_import_groups": (1, 2, 3),
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
@@ -310,7 +312,15 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(
             r"(?:^|;)[ \t]*(?:import|from)[ \t]+[\w.]+|\b__import__[ \t]*\(|\bimportlib\.import_module[ \t]*\(", re.M
         ),
-        "_dependency_capture": re.compile(r"^[ \t]*(?:import|from)\b\s+([\w.]+)", re.M),
+        # python parity: `from . import a` names the submodule a, so the dots (group 1) and the names
+        # (group 2 parenthesized, group 3 on one line) are captured together; `import a, b` keeps both.
+        # Line-start anchored, so prose and `.. directive` lines are not read.
+        "_dependency_capture": re.compile(
+            r"^[ \t]*from[ \t]+(\.{1,16})[ \t]+import\b[ \t]*(?:\(([\w \t\n,]{1,4000})\)|([A-Za-z_][\w \t,]{0,1000}))|"
+            r"^[ \t]*from[ \t]+([\w.]+)(?=[ \t]+(?:import\b|\\))|"
+            r"^[ \t]*import[ \t]+([\w.]+(?:[ \t]*,[ \t]*[\w.]+)*)",
+            re.M,
+        ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 python parity: __author__, `.. moduleauthor::`, `:author:` docinfo, keyed lines; `owner: T` annotations are not tags
         "ownership": re.compile(

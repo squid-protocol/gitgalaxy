@@ -66,7 +66,7 @@
       "ada/alire/alire-crate_configuration.adb": -0.388,
       "ada/alire/alire-dependencies-states.ads": 0.722,
       "ada/alire/alire-directories.adb": 0.238,
-      "ada/alire/alire-index_on_disk-loading.adb": -0.586,
+      "ada/alire/alire-index_on_disk-loading.adb": -0.562,
       "ada/alire/alire-origins.adb": 0.909,
       "ada/alire/alire-properties-configurations.adb": 0.091,
       "ada/alire/alire-publish.adb": 0.905,
@@ -84,9 +84,9 @@
       "ada/alire/alire-toolchains.adb": 0.121,
       "ada/alire/alire-user_pins.adb": 0.713,
       "ada/alire/alire-vcss-git.adb": -0.156,
-      "ada/alire/alr-commands-init.adb": -0.148,
-      "ada/alire/alr-commands-self_update.adb": 0.634,
-      "ada/alire/alr-commands-show.adb": 1.107,
+      "ada/alire/alr-commands-init.adb": -0.128,
+      "ada/alire/alr-commands-self_update.adb": 0.653,
+      "ada/alire/alr-commands-show.adb": 1.126,
       "ada/alire/alr-commands.adb": 0.318
     },
     "ada/functional": {
@@ -99,7 +99,7 @@
       "ada/functional/functional-scoped.adb": 2.081,
       "ada/functional/functional-scoped.ads": -0.067,
       "ada/functional/functional-try-map_to_result.adb": 0.651,
-      "ada/functional/functional-try-map_to_result.ads": 0.386,
+      "ada/functional/functional-try-map_to_result.ads": 0.352,
       "ada/functional/functional-try-map_to_result_with_param.adb": 1.489,
       "ada/functional/functional-try-map_to_result_with_param.ads": -0.058,
       "ada/functional/functional-try-to_option.adb": 2.458,
@@ -111,8 +111,8 @@
       "ada/functional/functional.ads": 0.0,
       "ada/functional/functional_tests_config.ads": -0.4,
       "ada/functional/test_framework.adb": 1.118,
-      "ada/functional/test_framework.ads": 0.474,
-      "ada/functional/test_try_map_to_result.adb": 1.311
+      "ada/functional/test_framework.ads": 0.441,
+      "ada/functional/test_try_map_to_result.adb": 1.288
     },
     "agc_assembly": {
       "agc_assembly/SOURCES.md": 0.0
@@ -207,7 +207,7 @@
     "assembly/bootos": {
       "assembly/bootos/Makefile": 3.003,
       "assembly/bootos/counter.asm": 0.511,
-      "assembly/bootos/os.asm": 1.132
+      "assembly/bootos/os.asm": 1.151
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 3.201,

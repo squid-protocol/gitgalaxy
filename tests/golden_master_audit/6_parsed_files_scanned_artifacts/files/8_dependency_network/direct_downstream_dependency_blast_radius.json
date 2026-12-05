@@ -112,7 +112,7 @@
       "ada/functional/functional_tests_config.ads": 0,
       "ada/functional/test_framework.adb": 0,
       "ada/functional/test_framework.ads": 1,
-      "ada/functional/test_try_map_to_result.adb": 12
+      "ada/functional/test_try_map_to_result.adb": 10
     },
     "agc_assembly": {
       "agc_assembly/SOURCES.md": 0

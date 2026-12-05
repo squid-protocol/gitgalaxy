@@ -15279,6 +15279,11 @@ class StructuralExtractor:
         if self.primary_lang_id == "yaml":
             return match_strip
 
+        # #10128: a Scheme identifier may hold `* ? ! = < > ->`, and func_start captures it whole; the tokenizer
+        # below recorded `set!` as `set` and `list->vector` as `vector`.
+        if self.primary_lang_id == "scheme":
+            return match_strip
+
         # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C
         # method sigil, turning `-1CHK` into `1CHK` and `-XTRANS` into a second `XTRANS`.
         if self.primary_lang_id == "agc_assembly":

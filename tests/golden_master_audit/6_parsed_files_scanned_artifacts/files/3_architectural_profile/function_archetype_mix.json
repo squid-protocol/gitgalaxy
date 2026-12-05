@@ -13701,8 +13701,8 @@
       "scheme/racket/cpnanopass.ss": {
         "Callbacks & Closures": 125,
         "Compute Cores": 20,
-        "I/O & Config Routines": 270,
-        "Many-Argument Workhorses": 5
+        "I/O & Config Routines": 271,
+        "Many-Argument Workhorses": 4
       },
       "scheme/racket/eval.c": {
         "Compute Cores": 10,
@@ -13736,9 +13736,8 @@
       "scheme/racket/schemify.rkt": {
         "Compute Cores": 6,
         "I/O & Config Routines": 5,
-        "Many-Argument Workhorses": 18,
-        "Parameter Forwarders": 1,
-        "State Mutators": 1
+        "Many-Argument Workhorses": 19,
+        "Parameter Forwarders": 1
       },
       "scheme/racket/thread.rkt": {
         "Callbacks & Closures": 4,

@@ -184,15 +184,15 @@
 </g>
 <rect class="stripe" x="16" y="242" width="1212" height="34"/>
 <text class="lang" x="22" y="263.0">crystal</text>
-<g><title>crystal imports: precision 100.0% of 215, recall 94.7% of 227; corpus crystal-ameba/ameba</title>
+<g><title>crystal imports: precision 100.0% of 401, recall 100.0% of 227; corpus crystal-ameba/ameba</title>
 <text class="pr" x="120" y="256.5">Precision</text>
 <rect class="track" x="166" y="249" width="110" height="8" rx="2"/>
 <rect x="166" y="249" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="257">100.0%</text>
 <text class="pr" x="120" y="268.5">Recall</text>
 <rect class="track" x="166" y="261" width="110" height="8" rx="2"/>
-<rect x="166" y="261" width="104.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="269">94.7%</text>
+<rect x="166" y="261" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="269">100.0%</text>
 <text class="n" x="324" y="257">n=227 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
@@ -358,15 +358,15 @@
 <text class="n" x="1240" y="393">repos=1</text>
 </g>
 <text class="lang" x="22" y="433.0">embedded_python</text>
-<g><title>embedded_python imports: precision 96.4% of 139, recall 96.5% of 142; corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
+<g><title>embedded_python imports: precision 100.0% of 140, recall 100.0% of 142; corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
 <text class="pr" x="120" y="426.5">Precision</text>
 <rect class="track" x="166" y="419" width="110" height="8" rx="2"/>
-<rect x="166" y="419" width="106.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="427">96.4%</text>
+<rect x="166" y="419" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="427">100.0%</text>
 <text class="pr" x="120" y="438.5">Recall</text>
 <rect class="track" x="166" y="431" width="110" height="8" rx="2"/>
-<rect x="166" y="431" width="106.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="439">96.5%</text>
+<rect x="166" y="431" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="439">100.0%</text>
 <text class="n" x="324" y="427">n=142 imports</text>
 <text class="n" x="324" y="439">repos 2 · files 108</text>
 </g>
@@ -383,15 +383,15 @@
 <text class="n" x="630" y="439">functions 135</text>
 </g>
 <text class="none" x="732" y="432.0">not measured</text>
-<g><title>embedded_python hubs: 100% / 0.86 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>embedded_python hubs: 100% / 1.00 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="426.5">overlap@10</text>
 <rect class="track" x="1090" y="419" width="110" height="8" rx="2"/>
 <rect x="1090" y="419" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="1205" y="427">100%</text>
 <text class="pr" x="1038" y="438.5">Spearman</text>
 <rect class="track" x="1090" y="431" width="110" height="8" rx="2"/>
-<rect x="1090" y="431" width="94.7" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="439">0.86</text>
+<rect x="1090" y="431" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="439">1.00</text>
 <text class="n" x="1240" y="427">repos=2</text>
 </g>
 <rect class="stripe" x="16" y="446" width="1212" height="34"/>
@@ -1358,17 +1358,17 @@
 <text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>
-<g><title>scheme callee names: precision 95.6% of 3,553, recall 80.3% of 4,431 (raw 95.0% / 76.2%; 1 shapes without a verdict)</title>
+<g><title>scheme callee names: precision 99.8% of 5,108, recall 89.1% of 5,934 (raw 99.4% / 85.5%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1344.5">Precision</text>
 <rect class="track" x="472" y="1337" width="110" height="8" rx="2"/>
-<rect x="472" y="1337" width="105.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1345">95.6%*</text>
+<rect x="472" y="1337" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1345">99.8%*</text>
 <text class="pr" x="426" y="1356.5">Recall</text>
 <rect class="track" x="472" y="1349" width="110" height="8" rx="2"/>
-<rect x="472" y="1349" width="88.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1357">80.3%</text>
-<text class="n" x="630" y="1345">n=4,431 calls</text>
-<text class="n" x="630" y="1357">functions 486</text>
+<rect x="472" y="1349" width="98.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1357">89.1%</text>
+<text class="n" x="630" y="1345">n=5,934 calls</text>
+<text class="n" x="630" y="1357">functions 693</text>
 </g>
 <text class="none" x="732" y="1350.0">not measured</text>
 <g><title>scheme hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>

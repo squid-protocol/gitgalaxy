@@ -192018,20 +192018,22 @@
     },
     "scheme/racket": {
       "scheme/racket/cpnanopass.ss": {
-        "$add-move@8993": [
+        "$add-move!@8993": [
           "uvar?",
           "not",
           "uvar-poison?",
           "fv?",
           "uvar-move*-set!",
           "call-with-values",
+          "uvar-move*",
           "null?",
           "values",
           "cons",
-          "eq?",
           "car",
-          "fx+",
           "cdr",
+          "eq?",
+          "fx+",
+          "f",
           "fx>"
         ],
         "$xpass@124": [
@@ -192043,82 +192045,76 @@
           "current-error-port",
           "printer"
         ],
-        "-procedure@5737": [
-          "make-list*-procedure",
-          "with-output-language",
-          "L13.5",
-          "make-info",
-          "seq",
-          "immediate",
-          "make-arg-opnd",
-          "jump",
-          "pariah",
-          "goto",
-          "alloc",
-          "make-info-alloc",
-          "constant",
-          "null?",
-          "fx-",
-          "fx*",
-          "label",
-          "fx+",
+        "->in-consume@1175": [
+          "non/none",
+          "tail"
+        ],
+        "->in-get-cont@1180": [
+          "tail"
+        ],
+        "->in-set-cont@1185": [
+          "tail"
+        ],
+        "->in-set@1170": [
+          "non/none",
+          "tail"
+        ],
+        "->name@788": [
+          "uvar?",
+          "uvar-name",
+          "string?",
+          "symbol?",
+          "pair?",
+          "cdr",
           "car",
-          "f",
-          "cdr"
+          "eq?",
+          "error"
         ],
         "Block@8375": [
+          "block-effect*",
           "null?",
           "Exit",
+          "f",
           "cdr",
           "Effect",
           "car"
         ],
-        "C-for-result@4550": [
+        "C->Scheme@4560": [
+          "constant",
+          "seq",
+          "fx>",
+          "ref-reg",
+          "receive-fp",
+          "fromC",
           "nanopass-case",
           "Ltype",
           "fp-void",
-          "toC",
-          "fp-ftd&",
-          "Scheme->C"
-        ],
-        "C@4479": [
-          "constant",
-          "build-unfix",
-          "toC",
-          "nanopass-case",
-          "Ltype",
-          "fp-scheme-object",
-          "fp-fixnum",
-          "fp-u8*",
-          "build-u*",
-          "fp-u16*",
-          "fp-u32*",
-          "fp-integer",
-          "ptr->integer",
+          "in-context",
+          "integer->ptr",
           "fp-unsigned",
+          "unsigned->ptr",
           "fp-double-float",
-          "build-float",
           "fp-single-float",
           "fp-ftd",
-          "build-fptr-ref",
+          "alloc-fptr",
           "fp-ftd&"
         ],
-        "Effect@10166": [
+        "Effect*@10166": [
           "null?",
           "safe-assert",
-          "Effect*",
           "cdr",
           "nanopass-case",
           "L15d",
           "car",
+          "live-info-live",
           "unspillable?",
+          "remq",
           "uvar-seen?",
           "printf",
           "uvar-seen!",
           "var?",
           "var-index",
           "add-us->us-conflicts!",
-          "remq",
           "add-us->s-conflicts!",
           "remove-var",
           "add-move!",
@@ -192134,22 +192130,25 @@
           "reverse",
           "Pred"
         ],
-        "Effect@10538": [
+        "Effect*@10538": [
           "null?",
           "block-effect*-set!",
           "reverse",
+          "car",
+          "cdr",
           "nanopass-case",
           "L15e",
           "overflow-check",
           "insert-check!",
-          "Effect*",
-          "cons"
+          "cons",
+          "Effect"
         ],
-        "Effect@8788": [
+        "Effect*@8788": [
           "fold-left",
           "nanopass-case",
           "L15a",
           "var-index",
+          "remove-var",
           "eq?",
           "inline",
           "primitive-pure?",
@@ -192182,6 +192181,7 @@
           "nanopass-case",
           "L15a",
           "live-info-useless",
+          "live-info-live",
           "var-index",
           "var?",
           "add-conflict!",
@@ -192189,7 +192189,6 @@
           "add-move!",
           "Rhs",
           "cons",
-          "live-info-live",
           "inline",
           "info-kill*?",
           "for-each",
@@ -192199,10 +192198,12 @@
           "nanopass-case",
           "L15b",
           "fp-offset",
+          "fx+",
           "safe-assert",
           "fx>="
         ],
         "Exit@8382": [
+          "block-label",
           "safe-assert",
           "touch-label!",
           "values",
@@ -192217,6 +192218,7 @@
           "if-block?",
           "if-block-true",
           "if-block-false",
+          "Pred",
           "if-block-pred",
           "tail-block?",
           "Tail",
@@ -192226,26 +192228,27 @@
           "sorry!"
         ],
         "LambdaBody@8355": [
-          "p-dot-graph",
-          "current-error-port",
-          "p-graph",
+          "cons",
           "car",
           "remq",
           "for-each",
+          "block-label",
           "local-label-iteration-set!",
           "local-label-func-set!",
+          "reverse",
           "null?",
           "munge",
-          "block-label",
+          "Block",
+          "make-lchunk",
+          "fx+",
           "chunk-size",
           "local-label-offset-set!",
           "fx=",
           "local-label-iteration",
           "loop",
-          "cdr",
-          "cons"
+          "cdr"
         ],
-        "Lvalue@3307": [
+        "Lvalue?@3307": [
           "nanopass-case",
           "L10"
         ],
@@ -192256,6 +192259,7 @@
           "mref"
         ],
         "Mvcall@3525": [
+          "make-info-call",
           "info-call-src",
           "info-call-sexpr",
           "car",
@@ -192277,6 +192281,7 @@
           "pariah",
           "profile",
           "goto",
+          "make-tmp",
           "rhs->type"
         ],
         "Pred@10156": [
@@ -192341,6 +192346,7 @@
         "Ref@3301": [
           "var?",
           "values",
+          "make-tmp",
           "cons",
           "Rhs"
         ],
@@ -192409,24 +192415,35 @@
           "fold-left",
           "Triv"
         ],
-        "Scheme@4560": [
-          "constant",
-          "seq",
-          "fx>",
-          "ref-reg",
-          "receive-fp",
-          "fromC",
+        "Scheme->C-for-result@4550": [
           "nanopass-case",
           "Ltype",
           "fp-void",
-          "in-context",
-          "integer->ptr",
+          "toC",
+          "fp-ftd&",
+          "Scheme->C"
+        ],
+        "Scheme->C@4479": [
+          "constant",
+          "build-unfix",
+          "toC",
+          "make-tmp",
+          "nanopass-case",
+          "Ltype",
+          "fp-scheme-object",
+          "fp-fixnum",
+          "fp-u8*",
+          "build-u*",
+          "fp-u16*",
+          "fp-u32*",
+          "fp-integer",
+          "ptr->integer",
           "fp-unsigned",
-          "unsigned->ptr",
           "fp-double-float",
+          "build-float",
           "fp-single-float",
           "fp-ftd",
-          "alloc-fptr",
+          "build-fptr-ref",
           "fp-ftd&"
         ],
         "Tail@10161": [
@@ -192464,19 +192481,13 @@
           "jump",
           "Triv"
         ],
-        "Triv@10145": [
-          "nanopass-case",
-          "L15d",
-          "mref",
-          "add-unspillable"
-        ],
-        "Triv@3312": [
+        "Triv*@3312": [
           "e*",
-          "Triv*",
           "null?",
           "build-seq*",
           "k",
           "reverse",
+          "Triv",
           "car",
           "not",
           "Lvalue?",
@@ -192487,9 +192498,16 @@
           "cons",
           "append"
         ],
-        "Triv@3329": [
+        "Triv?@3329": [
+          "Triv",
           "build-seq*",
           "k"
+        ],
+        "Triv@10145": [
+          "nanopass-case",
+          "L15d",
+          "mref",
+          "add-unspillable"
         ],
         "Triv@7997": [
           "nanopass-case",
@@ -192512,6 +192530,7 @@
         "add-caller-save-registers@642": [
           "fx=",
           "vector-length",
+          "vector-ref",
           "reg-callee-save?",
           "memq",
           "loop",
@@ -192539,7 +192558,8 @@
           "lookup-c-entry",
           "restore-scheme-state"
         ],
-        "add-conflict@9051": [
+        "add-conflict!@9051": [
+          "var-index",
           "fx<",
           "uvar-poison?",
           "tree-for-each",
@@ -192548,14 +192568,7 @@
           "var-spillable-conflict*",
           "vector-ref"
         ],
-        "add-counter@2072": [
-          "with-output-language",
-          "L7",
-          "literal",
-          "make-info-literal",
-          "constant"
-        ],
-        "add-counter@7525": [
+        "add-counter!@7525": [
           "with-output-language",
           "L15a",
           "add-instr!",
@@ -192566,6 +192579,13 @@
           "constant",
           "immediate"
         ],
+        "add-counter@2072": [
+          "with-output-language",
+          "L7",
+          "literal",
+          "make-info-literal",
+          "constant"
+        ],
         "add-cpset@5660": [
           "uvar-referenced?",
           "seq",
@@ -192575,6 +192595,7 @@
           "track-dynamic-closure-counts",
           "null?",
           "add-counter",
+          "car",
           "closure-type",
           "pair",
           "f",
@@ -192587,9 +192608,10 @@
           "fxsra",
           "closure"
         ],
-        "add-final-closures@2132": [
+        "add-final-closures!@2132": [
           "track-static-closure-counts",
           "for-each",
+          "closure-type",
           "closure-wk?",
           "constant",
           "static-closure-info-wk-empty-count-set!",
@@ -192621,25 +192643,28 @@
         ],
         "add-goto-block@6968": [
           "local-label?",
+          "make-goto-block",
           "add-label-link!",
           "values",
           "cons",
+          "make-tail-block",
           "tail-block-tail-set!",
           "with-output-language",
           "L15a",
           "goto"
         ],
-        "add-in-link@7860": [
+        "add-in-link!@7860": [
           "block-in-link*-set!",
           "cons",
           "block-in-link*"
         ],
-        "add-instr@6948": [
+        "add-instr!@6948": [
           "block-effect*-set!",
           "cons",
           "block-effect*"
         ],
-        "add-instr@7527": [
+        "add-instr!@7527": [
+          "block-effect*",
           "block-effect*-set!",
           "block-return-point?",
           "cons*",
@@ -192647,22 +192672,23 @@
           "cdr",
           "cons"
         ],
-        "add-label-link@6952": [
+        "add-label-link!@6952": [
+          "local-label-block",
           "block?",
           "setter",
           "local-label-block-set!",
           "cons"
         ],
-        "add-move-hint@10103": [
+        "add-move!@10098": [
           "var-index"
         ],
-        "add-move@10098": [
+        "add-move!@9046": [
           "var-index"
         ],
-        "add-move@9046": [
+        "add-move-hint!@10103": [
           "var-index"
         ],
-        "add-original-closures@2120": [
+        "add-original-closures!@2120": [
           "track-static-closure-counts",
           "static-closure-info-raw-closure-count-set!",
           "fold-left",
@@ -192671,13 +192697,13 @@
           "length",
           "static-closure-info-raw-closure-count"
         ],
-        "add-prefix@3155": [
+        "add-prefix!@3155": [
           "uvar?",
           "uvar-in-prefix?",
           "uvar-in-prefix!",
           "cons"
         ],
-        "add-prefix@3161": [
+        "add-prefix*!@3161": [
           "for-each"
         ],
         "add-raw-counters@2094": [
@@ -192685,6 +192711,7 @@
           "null?",
           "add-counter",
           "length",
+          "car",
           "f",
           "cdr",
           "fx+",
@@ -192696,9 +192723,13 @@
           "add-counter"
         ],
         "add-reify-cc-save@4072": [
+          "intrinsic-modify-reg*",
+          "reg-list",
+          "with-output-language",
           "L13",
           "list",
           "ref-reg",
+          "fold-left",
           "memq",
           "cons",
           "ref-tmp-reg",
@@ -192709,11 +192740,19 @@
           "safe-assert",
           "andmap",
           "not",
-          "with-output-language",
           "with-saved-ret-reg",
           "fx+"
         ],
-        "add-static-conflict@10108": [
+        "add-s->us-conflicts!@10134": [
+          "var-index",
+          "var-unspillable-conflict*",
+          "for-each",
+          "conflict-bit-set!",
+          "fx<",
+          "var-spillable-conflict*"
+        ],
+        "add-static-conflict!@10108": [
+          "var-index",
           "for-each",
           "conflict-bit-set!",
           "var-unspillable-conflict*"
@@ -192723,6 +192762,7 @@
           "trap-check"
         ],
         "add-true/false-block@6977": [
+          "make-goto-block",
           "block-label",
           "block-label-set!",
           "make-local-label",
@@ -192735,6 +192775,21 @@
           "uvar-seen?",
           "uvar-seen!",
           "cons"
+        ],
+        "add-us->s-conflicts!@10114": [
+          "var-index",
+          "var-spillable-conflict*",
+          "tree-for-each",
+          "vector-ref",
+          "var-unspillable-conflict*",
+          "fx<",
+          "conflict-bit-set!"
+        ],
+        "add-us->us-conflicts!@10125": [
+          "var-index",
+          "var-unspillable-conflict*",
+          "for-each",
+          "conflict-bit-set!"
         ],
         "adjust-return-point-offset@8560": [
           "return-point-label?",
@@ -192761,14 +192816,21 @@
           "constant",
           "build-alloc",
           "var?",
-          "build-shift-and-inc-cc-counter"
+          "build-shift-and-inc-cc-counter",
+          "make-tmp"
+        ],
+        "argcnt->max-fv@6592": [
+          "max",
+          "length"
         ],
         "asm-data-label@8568": [
+          "make-funcrel",
           "cons*",
           "aop-cons*",
           "asm"
         ],
         "asm-fixup-opnd@8255": [
+          "datum->syntax",
           "map",
           "cons",
           "caddr",
@@ -192794,20 +192856,22 @@
           "local-label?"
         ],
         "asm-rp-compact-header@8598": [
-          "asm",
+          "constant-case",
           "cons*",
+          "asm",
           "code-top-link",
           "aop-cons*"
         ],
-        "asm-size@8537": [
+        "asm-size*@8537": [
           "fold-left",
-          "fx+"
+          "fx+",
+          "asm-size"
         ],
-        "assign-frame@9166": [
+        "assign-frame!@9166": [
           "find-homes!",
           "sort-spill*"
         ],
-        "assign-new-frame@9281": [
+        "assign-new-frame!@9281": [
           "fxmax",
           "set-offsets!",
           "fx+",
@@ -192830,10 +192894,40 @@
           "f",
           "cdr"
         ],
-        "binding-well-known@2189": [
+        "binding-well-known?@2189": [
           "info-lambda-well-known?",
           "uvar-info-lambda",
           "binding-x"
+        ],
+        "block->label@7661": [
+          "block-label",
+          "make-local-label",
+          "block-label-set!"
+        ],
+        "block->label@7789": [
+          "block-label",
+          "make-local-label",
+          "block-label-set!"
+        ],
+        "block->pretty-name@7659": [
+          "format",
+          "block->label"
+        ],
+        "block->pretty-name@7787": [
+          "format",
+          "block->label"
+        ],
+        "block->pretty-string@7702": [
+          "list->string",
+          "subst",
+          "string->list",
+          "block->pretty-name"
+        ],
+        "block->pretty-string@7807": [
+          "list->string",
+          "subst",
+          "string->list",
+          "block->pretty-name"
         ],
         "block-checksum@7161": [
           "fxlogor",
@@ -192864,15 +192958,12 @@
           "current-error-port",
           "p-graph"
         ],
-        "block-printer@8436": [
-          "p-dot-graph",
-          "current-error-port",
-          "p-graph"
-        ],
         "borrow@2236": [
+          "sort-free",
           "assoc"
         ],
         "build-alloc@6745": [
+          "make-local-label",
           "meta-cond",
           "real-register?",
           "p",
@@ -192926,13 +193017,14 @@
         "build-fix@4475": [
           "in-context"
         ],
-        "build-fixnum@2512": [
+        "build-fixnum?@2512": [
           "call",
           "fx=",
           "length",
           "car"
         ],
         "build-float@4515": [
+          "make-tmp",
           "seq",
           "toC",
           "not",
@@ -192941,6 +193033,7 @@
           "constant"
         ],
         "build-fptr-ref@4525": [
+          "make-tmp",
           "seq",
           "toC",
           "in-context",
@@ -192950,6 +193043,7 @@
           "uvar-location"
         ],
         "build-free-ref@2260": [
+          "uvar-location",
           "eq?",
           "sorry!",
           "frob-expr"
@@ -192967,30 +193061,37 @@
         "build-mask@9304": [
           "fx>",
           "fixnum-width",
+          "fx+",
           "fold-left",
           "fxmax",
-          "fx+",
+          "fxdiv",
           "fx-",
+          "make-fxvector",
           "for-each",
+          "fxdiv-and-mod",
           "fxvector-set!",
           "fxlogbit1",
           "fxvector-ref",
           "fx<",
           "fx=",
+          "fxsrl",
           "logor",
           "bitwise-arithmetic-shift-left",
           "f",
           "fx*"
         ],
         "build-mem-opnd@8530": [
+          "nanopass-case",
           "L16",
           "immediate",
           "eq?",
           "index"
         ],
         "build-mv-return@4435": [
+          "get-arg-regs",
           "null?",
           "fxmax",
+          "fx+",
           "cons",
           "get-ptr-fv",
           "f",
@@ -193004,6 +193105,8 @@
           "get-ret-fv"
         ],
         "build-nontail-call-for-tail-call-with-consumers@4320": [
+          "get-arg-regs",
+          "fold-left",
           "cons",
           "make-tmp",
           "fold-right",
@@ -193011,6 +193114,7 @@
           "map",
           "make-return-point-label",
           "cdr",
+          "make-info-newframe",
           "info-call-src",
           "info-call-sexpr",
           "reverse",
@@ -193020,20 +193124,23 @@
           "seq",
           "build-return-point",
           "build-call",
+          "car",
           "build-consumer-call",
           "info-call-shift-attachment?",
           "f",
           "build-postlude",
-          "car",
           "last-pair"
         ],
         "build-nontail-call@4265": [
+          "get-arg-regs",
+          "fold-left",
           "cons",
           "make-tmp",
           "fold-right",
           "store-cp?",
           "map",
           "make-return-point-label",
+          "make-info-newframe",
           "info-call-src",
           "info-call-sexpr",
           "reverse",
@@ -193043,6 +193150,7 @@
           "seq",
           "build-return-point",
           "build-call",
+          "car",
           "build-consumer-call",
           "f",
           "build-postlude"
@@ -193056,6 +193164,7 @@
           "enter-ops",
           "link-op-set!",
           "link-counter",
+          "make-profile-counter",
           "link-counter-set!"
         ],
         "build-pinfo@7589": [
@@ -193075,11 +193184,12 @@
           "newframe-block?",
           "newframe-block-next",
           "sorry!",
+          "block-in-link*",
           "map",
           "make-op",
+          "filter-src*",
           "fold-left",
-          "make-rblock",
-          "block-in-link*"
+          "make-rblock"
         ],
         "build-return-point@4274": [
           "tail",
@@ -193093,7 +193203,10 @@
           "return-point",
           "remq"
         ],
-        "build-seq@3339": [
+        "build-seq*@3339": [
+          "fold-right"
+        ],
+        "build-seq*@769": [
           "fold-right"
         ],
         "build-seq@3341": [
@@ -193105,15 +193218,14 @@
           "seq",
           "Expr"
         ],
-        "build-seq@769": [
-          "fold-right"
-        ],
         "build-shift-and-inc-cc-counter@6780": [
+          "make-tmp",
           "build-inc-cc-counter"
         ],
         "build-shift-args@4383": [
           "with-output-language",
           "L13",
+          "make-local-label",
           "seq",
           "immediate",
           "length",
@@ -193124,14 +193236,18 @@
         ],
         "build-tail-call@4401": [
           "null?",
+          "get-arg-regs",
           "fxmax",
+          "fx+",
           "cons",
           "get-ptr-fv",
           "f",
           "cdr",
           "set-locs",
           "build-call",
+          "car",
           "last-pair",
+          "make-local-label",
           "store-cp?",
           "build-nontail-call-for-tail-call-with-consumers",
           "safe-assert",
@@ -193141,12 +193257,14 @@
           "build-shift-args",
           "build-consumer-call",
           "in-context",
+          "list-head",
           "fx-",
           "length",
           "seq",
           "build-nontail-call"
         ],
-        "build-u@4507": [
+        "build-u*@4507": [
+          "make-tmp",
           "immediate",
           "toC",
           "in-context",
@@ -193164,12 +193282,12 @@
           "dump",
           "cdr",
           "null?",
+          "car",
           "string?",
           "display",
-          "write",
-          "car"
+          "write"
         ],
-        "checks-cc@7518": [
+        "checks-cc?@7518": [
           "if-block?",
           "null?",
           "block-effect*",
@@ -193179,7 +193297,7 @@
           "inline",
           "eq?"
         ],
-        "checks-cc@9983": [
+        "checks-cc?@9983": [
           "if-block?",
           "null?",
           "block-effect*",
@@ -193203,31 +193321,30 @@
           "yes",
           "eq?"
         ],
-        "compatible-fv@547": [
-          "compatible-fv?",
+        "compatible-fv?@547": [
           "not",
           "eq?",
           "fv-type",
           "compatible-var-types?"
         ],
-        "compatible-var-types@496": [
-          "compatible-var-types?",
+        "compatible-var-types?@496": [
           "eq?",
           "not"
         ],
         "compose@161": [
+          "list",
           "null?",
           "apply",
           "loop",
           "car",
           "cdr"
         ],
-        "compress@2816": [
+        "compress!@2816": [
           "eq?",
-          "set-box!",
-          "compress!"
+          "unbox",
+          "set-box!"
         ],
-        "compute-degrees@10241": [
+        "compute-degrees!@10241": [
           "for-each",
           "uvar-degree-set!",
           "fx+",
@@ -193236,6 +193353,7 @@
           "var-unspillable-conflict*",
           "vector-for-each",
           "cset-for-each",
+          "vector-ref",
           "uvar-location",
           "uvar-degree"
         ],
@@ -193256,181 +193374,36 @@
           "tarjan"
         ],
         "compute-split@255": [
-          "fxsrl",
-          "meta-cond",
-          "fx=",
-          "optimize-level",
-          "module",
-          "make-tree-node",
-          "new",
-          "record-writer",
-          "record-type-descriptor",
-          "memq",
-          "append",
-          "_",
-          "with-implicit",
-          "k",
-          "in-context",
-          "base-in",
-          "fold-left",
-          "loop",
-          "fx+",
-          "cons",
-          "define-threaded",
-          "info-lambda-name",
-          "define-pass",
-          "ir",
-          "definitions",
-          "identifier?",
-          "for-each",
-          "CaseLambdaExpr",
-          "clause",
-          "preinfo-src",
-          "preinfo-sexpr",
-          "uvar-info-lambda-set!",
-          "Expr",
-          "extract-uvar",
-          "call",
-          "safe-assert",
-          "foreign",
-          "fcallable",
-          "seq",
-          "nanopass-case",
-          "L1",
-          "length",
-          "build-seq*",
-          "symbol?",
-          "cdr",
-          "car",
-          "eq?",
-          "primref-name",
-          "info-foreign-name-set!",
-          "info-lambda-name-set!",
-          "handle-assigned",
-          "null?",
-          "with-output-language",
-          "values",
-          "uvar-info-lambda",
-          "CaseLambdaClause",
-          "profile",
-          "pariah",
-          "Producer",
-          "mvlet",
-          "info-lambda-dcl*",
-          "insert-procedure-check",
-          "mvcall",
-          "make-info-call",
-          "info-foreign-conv*",
-          "not",
-          "foreign-call",
-          "info-foreign-arg-type*",
-          "make-tmp",
-          "list",
-          "constant",
-          "uvar-loop!",
-          "label",
-          "attachment-set",
-          "non/none",
-          "tail",
-          "build-continuation-set",
-          "L4.9375",
-          "tail/none",
-          "tail/reified",
-          "non/some",
-          "info-call->consumer-shifting-info-call",
-          "closures",
-          "reverse",
-          "with-offsets",
-          "f",
-          "record-ref!",
-          "map",
-          "uvar-location-set!",
-          "find-matching-clause",
-          "direct-call-label-referenced-set!",
-          "np-lift-well-known-closures",
-          "var-index-set!",
-          "with-level",
-          "n",
-          "L6",
-          "make-eq-hashtable",
-          "eq-hashtable-set!",
-          "rename",
-          "recur",
-          "apply",
-          "lift-info-le**",
-          "lift-info-le**-set!",
-          "find-extra-arg*",
-          "le-info-x",
-          "with-lifts",
-          "make-cpvar",
-          "LiftedCaseLambdaExpr",
-          "lift-x*",
-          "info-lambda-lift-barrier?",
-          "closure-free*",
-          "closure-name",
-          "closure-label",
-          "info-lambda-fv*-set!",
-          "info-lambda-closure-rep-set!",
-          "create-bindings",
-          "create-inits",
-          "uvar-location",
-          "closure-type",
-          "frob-expr-set!",
-          "pair",
-          "literal",
-          "make-info-literal",
-          "closure-wk?",
-          "closure-type-set!",
-          "borrow",
-          "closure-borrowed-name-set!",
-          "closure-free*-set!",
-          "deposit",
-          "make-frob",
-          "binding-x",
-          "closure-b*",
-          "add-final-closures!",
-          "with-was-closure-ref",
-          "add-raw-counters",
-          "with-raw-closure-ref-counter",
-          "frob-name",
-          "labels",
-          "define-$type-check",
-          "L7",
-          "mref",
-          "force",
-          "inline",
-          "fx1+",
-          "analyze-loops",
-          "alloc",
-          "with-fresh"
+          "fxsrl"
         ],
         "conflict-bit-count@8702": [
           "tree-bit-count",
           "cset-tree",
           "cset-size"
         ],
-        "conflict-bit-set@8688": [
+        "conflict-bit-set!@8688": [
           "cset-tree-set!",
           "tree-bit-set",
           "cset-tree",
           "cset-size"
         ],
-        "conflict-bit-set@8698": [
+        "conflict-bit-set?@8698": [
           "tree-bit-set?",
           "cset-tree",
           "cset-size"
         ],
-        "conflict-bit-unset@8693": [
+        "conflict-bit-unset!@8693": [
           "cset-tree-set!",
           "tree-bit-unset",
           "cset-tree",
           "cset-size"
         ],
-        "conflict-fv@9189": [
+        "conflict-fv?@9189": [
+          "var-spillable-conflict*",
           "conflict-bit-set?",
           "var-index"
         ],
-        "conflict@10267": [
+        "conflict?@10267": [
           "not",
           "compatible-var-types?",
           "reg-type",
@@ -193442,24 +193415,18 @@
           "var-index"
         ],
         "cons-fv@9329": [
+          "fv-offset",
           "fx=",
           "cons",
           "fx-"
         ],
-        "consumer-shifting-info-call@1198": [
-          "make-info-call",
-          "info-call-src",
-          "info-call-sexpr",
-          "info-call-check?",
-          "info-call-pariah?",
-          "info-call-error?",
-          "list"
-        ],
-        "cool@9271": [
+        "cool?@9271": [
           "null?",
           "not",
           "car",
+          "get-fv",
           "compatible-fv?",
+          "var-spillable-conflict*",
           "conflict-bit-set?",
           "var-index",
           "loop",
@@ -193474,7 +193441,7 @@
           "move-related",
           "fx+"
         ],
-        "cploc-is-cp@4160": [
+        "cploc-is-cp?@4160": [
           "meta-cond",
           "real-register?",
           "eq?",
@@ -193483,12 +193450,12 @@
         ],
         "create-bindings@1977": [
           "fold-right",
+          "closure-name",
           "fx*",
           "fx+",
           "length",
           "closure-free*",
           "constant",
-          "closure-name",
           "label-ref",
           "closure-label"
         ],
@@ -193496,6 +193463,7 @@
           "fold-right",
           "closure-type",
           "pair",
+          "closure-name",
           "map",
           "closure-free*",
           "safe-assert",
@@ -193504,34 +193472,35 @@
           "fx+",
           "length",
           "constant",
-          "closure-name",
           "label-ref",
           "closure-label",
           "add-create-and-alloc-counters"
         ],
         "create-inits@1989": [
           "fold-right",
+          "closure-free*",
+          "constant",
           "null?",
           "closure-name",
           "build-free-ref",
           "car",
           "f",
           "cdr",
-          "fx+",
-          "constant"
+          "fx+"
         ],
         "create-inits@2288": [
           "fold-right",
           "closure-type",
           "closure",
+          "closure-free*",
+          "constant",
           "null?",
           "closure-name",
           "build-free-ref",
           "car",
           "f",
           "cdr",
-          "fx+",
-          "constant"
+          "fx+"
         ],
         "cset-copy@8710": [
           "make-cset",
@@ -193543,11 +193512,11 @@
           "cset-tree",
           "cset-size"
         ],
-        "cset-full@8684": [
+        "cset-full?@8684": [
           "eq?",
           "cset-tree"
         ],
-        "cset-merge@8706": [
+        "cset-merge!@8706": [
           "cset-tree-set!",
           "tree-merge",
           "cset-tree",
@@ -193558,7 +193527,7 @@
           "sort-free",
           "closure-name"
         ],
-        "different@8849": [
+        "different?@8849": [
           "eq?",
           "not",
           "same-live?"
@@ -193572,6 +193541,7 @@
           "fx=",
           "link-weight-set!",
           "car",
+          "fxquotient",
           "fx-",
           "cdr"
         ],
@@ -193597,14 +193567,17 @@
           "ref-reg"
         ],
         "do-goto@8384": [
+          "block-label",
           "safe-assert",
           "touch-label!",
+          "asm-jump",
           "values",
           "cons",
           "fx+",
           "chunk-size"
         ],
         "do-link@7300": [
+          "make-link",
           "block-in-link*-set!",
           "cons",
           "block-in-link*",
@@ -193626,6 +193599,7 @@
           "newframe-block?",
           "newframe-block-next-set!",
           "newframe-block-next",
+          "map",
           "newframe-block-rp*",
           "newframe-block-rp",
           "start-block-link*-set!",
@@ -193635,7 +193609,7 @@
           "newframe-block-rp-set!",
           "sorry!"
         ],
-        "do-live-analysis@8735": [
+        "do-live-analysis!@8735": [
           "make-add-var",
           "make-remove-var",
           "define-who",
@@ -193644,6 +193618,8 @@
           "sorry!",
           "safe-assert",
           "eq?",
+          "remove-var",
+          "reverse",
           "block-effect*",
           "goto-block?",
           "joto-block?",
@@ -193661,17 +193637,27 @@
           "do-live!",
           "different?",
           "null?",
+          "car",
           "cdr",
+          "goto-block-next",
           "force-live-in!",
           "propagate-live!",
+          "if-block-true",
+          "if-block-false",
+          "union-live",
           "if-block-live-out",
           "if-block-live-out-set!",
+          "joto-block-next",
+          "joto-block-nfv*",
           "fx>",
           "loop",
           "fx+",
           "get-ptr-fv",
-          "car",
+          "newframe-block-next",
+          "newframe-block-rp*",
+          "newframe-block-rp",
           "for-each",
+          "newframe-block-info",
           "newframe-block-live-rp",
           "newframe-block-live-call",
           "newframe-block-live-rp-set!",
@@ -193681,7 +193667,6 @@
           "info-newframe-nfv**",
           "get-ret-fv",
           "newframe-block-live-call-set!",
-          "union-live",
           "newframe-block-live-out",
           "newframe-block-live-out-set!"
         ],
@@ -193689,29 +193674,37 @@
           "with-values",
           "Expr"
         ],
-        "ensure-not-unboxed@2822": [
+        "ensure-not-unboxed!@2822": [
           "uvar?",
           "eq?",
           "uvar-type",
           "uvar-type-set!",
+          "uvar-location",
+          "last-box",
+          "unbox",
           "set-box!",
           "for-each"
         ],
         "enter-ops@7614": [
+          "block-in-link*",
           "map",
           "not",
           "remq"
         ],
-        "everybody-home@10385": [
+        "everybody-home?@10385": [
           "safe-assert",
           "andmap"
         ],
         "extract-code@8300": [
           "null?",
+          "car",
+          "chunk-size",
+          "append",
           "chunk-code*",
           "f",
           "cdr",
           "lchunk?",
+          "lchunk-l",
           "cons",
           "label"
         ],
@@ -193723,6 +193716,8 @@
         "extract-trace-code@8280": [
           "null?",
           "values",
+          "car",
+          "f",
           "cdr",
           "record-case",
           "asm",
@@ -193731,6 +193726,7 @@
           "asm-size"
         ],
         "extract-uvar@694": [
+          "prelex-name",
           "uvar?",
           "sorry!"
         ],
@@ -193738,40 +193734,46 @@
           "goto",
           "make-Ldoargerr"
         ],
-        "filter-src@7634": [
-          "filter-src*",
+        "filter-src*@7634": [
           "eq?",
           "block-src*",
           "block-pseudo-src"
         ],
-        "find-extra-arg@1667": [
+        "find-extra-arg*@1667": [
           "lifted?",
+          "uvar-info-lambda",
           "assq"
         ],
-        "find-home@9217": [
+        "find-home!@9217": [
           "compatible-fv?",
           "uvar-type",
+          "get-fv",
           "fx+",
           "fxmax",
           "find-move-related-home",
+          "var-spillable-conflict*",
           "cset-full?",
           "f",
+          "var-index",
           "conflict-bit-set?",
           "not"
         ],
-        "find-homes@9250": [
+        "find-homes!@9250": [
           "null?",
+          "find-home!",
           "car",
-          "find-homes!",
           "cdr"
         ],
         "find-matching-clause@1437": [
+          "info-lambda-interface*",
+          "info-lambda-dcl*",
           "null?",
           "kfail",
+          "car",
           "fx<",
+          "fxlognot",
           "fx>=",
           "kvariable",
-          "car",
           "f",
           "cdr",
           "fx=",
@@ -193780,10 +193782,11 @@
         "find-matching-clause@735": [
           "null?",
           "kfail",
+          "car",
           "fx<",
+          "fxlognot",
           "fx>=",
           "kvariable",
-          "car",
           "f",
           "cdr",
           "fx=",
@@ -193805,10 +193808,13 @@
           "car",
           "cdr",
           "uvar-seen!",
+          "uvar-move*",
+          "caar",
           "loop",
           "reg?",
           "try-reg",
           "uvar?",
+          "uvar-location",
           "cons"
         ],
         "find-move-related-home@9187": [
@@ -193820,10 +193826,13 @@
           "car",
           "cdr",
           "uvar-seen!",
+          "uvar-move*",
+          "caar",
           "loop",
           "fv?",
           "try-fv",
           "uvar?",
+          "uvar-location",
           "cons"
         ],
         "finish-call@4123": [
@@ -193832,6 +193841,7 @@
           "eq?",
           "get-ret-fv",
           "reg-cons*",
+          "meta-cond",
           "real-register?",
           "cons",
           "jump"
@@ -193848,6 +193858,7 @@
           "maybe-drop-trap-check",
           "nanopass-case",
           "L11",
+          "seq",
           "with-output-language",
           "entry-point",
           "car",
@@ -193856,6 +193867,7 @@
           "values",
           "maybe-cons",
           "append",
+          "f",
           "cdr",
           "immediate"
         ],
@@ -193866,6 +193878,8 @@
           "pariah",
           "mverror-point",
           "goto",
+          "car",
+          "seq",
           "do-rest",
           "fx=",
           "cdr",
@@ -193873,9 +193887,10 @@
         ],
         "flatten-seq@140": [
           "null?",
+          "car",
           "pair?",
           "eq?",
-          "car",
+          "helper",
           "cdr",
           "cons",
           "fx=",
@@ -193883,7 +193898,7 @@
           "list?",
           "map"
         ],
-        "force-live-in@8836": [
+        "force-live-in!@8836": [
           "eq?",
           "block-live-in",
           "block-seen?",
@@ -193895,8 +193910,7 @@
           "procedure?",
           "x"
         ],
-        "fp-lvalue@10016": [
-          "fp-lvalue?",
+        "fp-lvalue?@10016": [
           "nanopass-case",
           "L15c",
           "uvar?",
@@ -193906,8 +193920,7 @@
           "reg-type",
           "mref"
         ],
-        "fp-lvalue@3335": [
-          "fp-lvalue?",
+        "fp-lvalue?@3335": [
           "nanopass-case",
           "L10",
           "uvar?",
@@ -193915,8 +193928,7 @@
           "uvar-type",
           "mref"
         ],
-        "fp-lvalue@3682": [
-          "fp-lvalue?",
+        "fp-lvalue?@3682": [
           "nanopass-case",
           "L10.5",
           "uvar?",
@@ -193924,8 +193936,7 @@
           "uvar-type",
           "mref"
         ],
-        "fp-lvalue@8350": [
-          "fp-lvalue?",
+        "fp-lvalue?@8350": [
           "nanopass-case",
           "L16",
           "uvar?",
@@ -193935,7 +193946,7 @@
           "reg-type",
           "mref"
         ],
-        "fpmem@9638": [
+        "fpmem?@9638": [
           "nanopass-case",
           "L15c",
           "mref",
@@ -193947,39 +193958,56 @@
           "fx-",
           "fixnum-width"
         ],
+        "fv->mref@9512": [
+          "fv?",
+          "with-output-language",
+          "L15c",
+          "mref",
+          "fx-",
+          "fx*",
+          "fv-offset",
+          "constant",
+          "fv-type"
+        ],
         "get-arg-regs@4047": [
           "null?",
           "values",
+          "car",
+          "f",
           "cdr",
-          "cons",
-          "car"
+          "cons"
         ],
         "get-closure-fv-names@10392": [
           "get-name",
           "ctci-closure-fv-names",
           "info-lambda-closure-rep",
           "pair",
+          "cons",
           "car",
           "info-lambda-fv*",
           "cadr",
           "ctci-closure-fv-names-set!",
           "vector",
+          "list->vector",
           "map"
         ],
         "get-fv@503": [
           "x",
+          "vector-length",
           "fx>=",
+          "make-vector",
           "fxmax",
           "fx+",
           "fx*",
           "fx=",
+          "fx-",
           "vector-set!",
           "vector-ref",
           "loop",
+          "constant-case",
           "eq?",
           "fxodd?",
           "fx<",
-          "vector-length",
           "add1",
           "not",
           "fv-type"
@@ -193996,6 +194024,7 @@
           "uvar-source"
         ],
         "get-ptr-fv@539": [
+          "get-fv",
           "safe-assert",
           "not",
           "memq",
@@ -194006,24 +194035,28 @@
           "get-ptr-fv"
         ],
         "handle-assigned@854": [
+          "partition-assigned",
           "k",
           "null?",
           "with-output-language",
-          "L4"
+          "L4",
+          "map"
         ],
         "handle-do-rest@4820": [
           "with-output-language",
           "L13",
           "null?",
+          "fx+",
           "fx*",
           "constant",
           "values",
           "in-context",
-          "fx+",
           "car",
           "cdr",
           "f",
           "fx-",
+          "make-local-label",
+          "seq",
           "goto",
           "immediate",
           "alloc",
@@ -194031,6 +194064,7 @@
           "label"
         ],
         "handle-overflow-check@9965": [
+          "handle-pred-inline",
           "list",
           "meta-cond",
           "real-register?",
@@ -194039,7 +194073,7 @@
           "overflow-check",
           "handle-effect-inline"
         ],
-        "has-no-headroom-libcall@3009": [
+        "has-no-headroom-libcall?@3009": [
           "nanopass-case",
           "L9.5",
           "literal",
@@ -194050,21 +194084,21 @@
         ],
         "helper@142": [
           "null?",
+          "car",
           "pair?",
           "eq?",
-          "car",
           "append",
           "cdr",
           "cons",
           "flatten-seq"
         ],
-        "imm0@9604": [
+        "imm0?@9604": [
           "nanopass-case",
           "L15c",
           "immediate",
           "eqv?"
         ],
-        "imm32@9609": [
+        "imm32?@9609": [
           "nanopass-case",
           "L15c",
           "immediate",
@@ -194075,7 +194109,7 @@
           "info-literal-indirect?",
           "label-ref"
         ],
-        "imm@9597": [
+        "imm?@9597": [
           "nanopass-case",
           "L15c",
           "immediate",
@@ -194084,43 +194118,51 @@
           "info-literal-indirect?",
           "label-ref"
         ],
-        "in-consume@1175": [
-          "non/none",
-          "tail"
-        ],
-        "in-get-cont@1180": [
-          "tail"
-        ],
-        "in-set-cont@1185": [
-          "tail"
-        ],
-        "in-set@1170": [
-          "non/none",
-          "tail"
-        ],
-        "increment-live-counts@9015": [
+        "increment-live-counts!@9015": [
           "tree-for-each",
+          "vector-ref",
+          "fx+",
           "uvar-live-count",
           "fx=",
           "uvar-poison!",
-          "fx+",
           "uvar-live-count-set!"
         ],
-        "info-lambda-lift-barrier@1653": [
+        "info-call->consumer-shifting-info-call@1198": [
+          "make-info-call",
+          "info-call-src",
+          "info-call-sexpr",
+          "info-call-check?",
+          "info-call-pariah?",
+          "info-call-error?",
+          "list"
+        ],
+        "info-call->shifting-info-call@1193": [
+          "make-info-call",
+          "info-call-src",
+          "info-call-sexpr",
+          "info-call-check?",
+          "info-call-pariah?",
+          "info-call-error?"
+        ],
+        "info-lambda-lift-barrier?@1653": [
           "fx=",
           "bitwise-and",
           "info-lambda-flags",
           "constant"
         ],
-        "insert-check@10515": [
+        "insert-check!@10515": [
+          "make-goto-block",
           "goto-block-next-set!",
           "block-pariah!",
+          "make-if-block",
           "if-block-pred-set!",
           "block-effect*-set!",
           "reverse",
           "subst",
+          "block-label",
           "block-label-set!",
           "local-label-block-set!",
+          "make-local-label",
           "for-each",
           "redirect-link!",
           "block-in-link*",
@@ -194141,20 +194183,25 @@
           "seq",
           "void"
         ],
-        "integer@4482": [
+        "integer->ptr@4563": [
           "fx>=",
           "constant",
-          "k",
-          "build-unfix",
-          "immediate",
-          "in-context",
           "seq",
           "inline",
           "intrinsic-info-asmlib",
           "fx>",
-          "ref-reg"
+          "make-local-label",
+          "make-tmp",
+          "goto",
+          "label",
+          "e1"
         ],
-        "invertible@10753": [
+        "interface*->mask@8551": [
+          "fold-left",
+          "logor",
+          "ash"
+        ],
+        "invertible?@10753": [
           "nanopass-case",
           "L16",
           "asm",
@@ -194172,8 +194219,7 @@
           "car",
           "current-error-port"
         ],
-        "known-flonum-result@2770": [
-          "known-flonum-result?",
+        "known-flonum-result?@2770": [
           "fx>",
           "nanopass-case",
           "L7",
@@ -194194,65 +194240,57 @@
           "local-label?",
           "local-label-offset"
         ],
-        "label@7661": [
-          "block-label-set!"
-        ],
-        "label@7789": [
-          "block-label-set!"
-        ],
         "last-box@2810": [
+          "unbox",
           "box?"
         ],
-        "libref@4064": [
+        "libref?@4064": [
           "not",
           "info-literal-indirect?",
           "eq?",
           "info-literal-type",
+          "info-literal-addr",
           "libspec?",
           "eqv?",
           "info-literal-offset"
         ],
-        "lifted@1594": [
-          "lifted?",
+        "lifted?@1594": [
           "eq?",
           "var-index"
         ],
-        "live@8641": [
+        "literal@?@9625": [
+          "nanopass-case",
+          "L15c",
+          "literal",
+          "info-literal-indirect?"
+        ],
+        "live?@8641": [
           "tree-bit-set?",
           "var-index"
         ],
-        "lmem@9630": [
+        "lmem?@9630": [
           "nanopass-case",
           "L15c",
           "mref",
           "not",
           "eq?"
         ],
-        "loc@10455": [
-          "uvar?",
-          "uvar-location",
-          "sorry!"
-        ],
-        "loc@9509": [
-          "uvar?",
-          "uvar-location"
-        ],
-        "low-degree@10317": [
+        "low-degree?@10317": [
           "fx<",
           "uvar-degree",
           "eq?",
           "uvar-type"
         ],
-        "lpred@9708": [
-          "type->lpred",
-          "mem",
-          "fpmem",
-          "ur",
+        "lvalue->ur@9643": [
           "safe-assert",
           "not",
-          "fpur?",
           "fpmem?",
-          "fpur"
+          "mem?",
+          "make-tmp",
+          "seq",
+          "mem->mem",
+          "build-set!",
+          "k"
         ],
         "make-Lcall-error@486": [
           "make-libspec-label",
@@ -194275,12 +194313,15 @@
           "reg-cons*"
         ],
         "make-add-var@8649": [
+          "var-index",
+          "tree-bit-set",
           "safe-assert",
           "eq?",
           "not",
           "tree-same?"
         ],
         "make-arg-opnd@4903": [
+          "length",
           "fx<=",
           "list-ref",
           "fx-",
@@ -194290,6 +194331,7 @@
           "constant"
         ],
         "make-arg-opnd@5717": [
+          "length",
           "fx<=",
           "list-ref",
           "fx-",
@@ -194299,6 +194341,7 @@
           "constant"
         ],
         "make-assigned-tmp@1080": [
+          "make-tmp",
           "uvar-assigned!"
         ],
         "make-bank@2226": [],
@@ -194344,7 +194387,9 @@
           "fx+",
           "fxsll",
           "nop",
+          "in-context",
           "ref-reg",
+          "make-local-label",
           "goto",
           "label",
           "make-info-condition-code",
@@ -194364,7 +194409,9 @@
           "inline",
           "make-info-load",
           "bigit-type",
+          "in-context",
           "ref-reg",
+          "make-local-label",
           "false",
           "goto",
           "fx*",
@@ -194372,9 +194419,10 @@
           "sorry!",
           "asm-return"
         ],
-        "make-dofretu@6168": [
+        "make-dofretu*@6168": [
           "with-output-language",
           "L13.5",
+          "make-local-label",
           "make-info",
           "asm-enter",
           "check-live",
@@ -194406,6 +194454,7 @@
           "inline",
           "make-info-load",
           "bigit-type",
+          "in-context",
           "ref-reg",
           "fx*",
           "sorry!",
@@ -194418,6 +194467,7 @@
           "make-cset"
         ],
         "make-funcrel@8060": [
+          "list",
           "cons"
         ],
         "make-info-call-like@3511": [
@@ -194434,6 +194484,29 @@
           "make-info-lambda",
           "constant"
         ],
+        "make-list*-procedure@5737": [
+          "with-output-language",
+          "L13.5",
+          "make-local-label",
+          "make-info",
+          "seq",
+          "immediate",
+          "make-arg-opnd",
+          "jump",
+          "pariah",
+          "goto",
+          "alloc",
+          "make-info-alloc",
+          "constant",
+          "null?",
+          "fx-",
+          "fx*",
+          "label",
+          "fx+",
+          "car",
+          "f",
+          "cdr"
+        ],
         "make-named-info-lambda@4888": [
           "make-info-lambda"
         ],
@@ -194446,6 +194519,7 @@
         ],
         "make-precolored-unspillable@9577": [
           "reg-precolored",
+          "make-restricted-unspillable",
           "remq",
           "vector->list",
           "safe-assert",
@@ -194458,15 +194532,18 @@
           "null?",
           "sorry!",
           "list",
+          "f",
           "cdr",
           "car",
           "make-clause"
         ],
         "make-push@5566": [
+          "make-tmp",
           "constant"
         ],
         "make-remove-var@8660": [
           "var-index",
+          "tree-bit-unset",
           "safe-assert",
           "eq?",
           "not",
@@ -194511,6 +194588,7 @@
         "make-tmp@9561": [
           "x",
           "only",
+          "make-unspillable",
           "cons"
         ],
         "make-tmps@1005": [
@@ -194540,22 +194618,15 @@
           "next",
           "ur",
           "ur?",
+          "make-tmp",
           "eq?",
           "build-set!",
           "aty"
         ],
-        "mask@8551": [
-          "fold-left",
-          "logor",
-          "ash"
-        ],
-        "max-fv@6592": [
-          "argcnt->max-fv",
-          "max",
-          "length"
-        ],
         "maybe-add-counter@7540": [
           "link-counter",
+          "link-from",
+          "link-to",
           "fx=",
           "length",
           "block-in-link*",
@@ -194567,10 +194638,14 @@
           "goto-block?",
           "tail-block?",
           "safe-assert",
+          "make-goto-block",
+          "make-link",
+          "block-label",
           "direct-call-label?",
           "direct-call-label-referenced",
           "block-label-set!",
           "local-label-block-set!",
+          "make-local-label",
           "link-to-set!",
           "link-mst-set!",
           "block-in-link*-set!",
@@ -194625,8 +194700,8 @@
           "rp-header",
           "rp-compact-header",
           "generate-instruction-counts",
+          "fold-left",
           "goto-block?",
-          "e*",
           "handle-effect-inline",
           "list",
           "with-output-language",
@@ -194640,23 +194715,14 @@
           "assert",
           "checks-cc?"
         ],
-        "mem@9635": [
+        "mem?@9635": [
           "lmem?",
-          "literal"
+          "literal@?"
         ],
         "mktmp@3293": [
           "only",
+          "make-tmp",
           "cons"
-        ],
-        "mref@9512": [
-          "fv?",
-          "with-output-language",
-          "L15c",
-          "fx-",
-          "fx*",
-          "fv-offset",
-          "constant",
-          "fv-type"
         ],
         "mst-in-link@7418": [
           "pqupdate",
@@ -194667,6 +194733,7 @@
           "link-to"
         ],
         "munge-pass@8179": [
+          "reverse",
           "null?",
           "constant-case",
           "values",
@@ -194676,8 +194743,11 @@
           "cons",
           "fx+",
           "chunk-size",
+          "car",
+          "cdr",
           "f",
           "lchunk?",
+          "lchunk-l",
           "aligned-label?",
           "get-local-label-offset",
           "local-label-offset-set!",
@@ -194685,10 +194755,13 @@
           "local-label-iteration",
           "list*",
           "gchunk?",
+          "gchunk-l",
           "gchunk-laddr",
           "gchunk-next-offset",
           "asm-jump",
           "cgchunk?",
+          "cgchunk-l1",
+          "cgchunk-l2",
           "libspec-label?",
           "cgchunk-laddr1",
           "cgchunk-laddr2",
@@ -194696,6 +194769,7 @@
           "asm-conditional-jump",
           "cgchunk-info",
           "rachunk?",
+          "rachunk-l",
           "rachunk-laddr",
           "rachunk-next-offset",
           "asm-return-address",
@@ -194703,17 +194777,6 @@
           "rachunk-incr-offset",
           "chunk?",
           "sorry!"
-        ],
-        "name@788": [
-          "uvar?",
-          "uvar-name",
-          "string?",
-          "symbol?",
-          "pair?",
-          "cdr",
-          "car",
-          "eq?",
-          "error"
         ],
         "next-worklist-entry@10770": [
           "null?",
@@ -194731,6 +194794,8 @@
           "cdr"
         ],
         "nodups@222": [
+          "apply",
+          "andmap",
           "not",
           "uvar-seen?",
           "uvar-seen!",
@@ -194739,6 +194804,7 @@
         "normal-call@4158": [
           "not",
           "_",
+          "seq",
           "set-cp",
           "Triv",
           "set-return-address",
@@ -194746,7 +194812,6 @@
           "finish-call",
           "in-context",
           "constant",
-          "seq",
           "ref-reg"
         ],
         "np-after-calling-conventions@10815": [
@@ -194755,11 +194820,13 @@
           "eq?"
         ],
         "np-lift-well-known-closures@1924": [
+          "np-lift",
           "np-identify-scc"
         ],
         "nuate-help@4944": [
           "with-output-language",
           "L13",
+          "make-local-label",
           "constant",
           "ref-reg",
           "literal",
@@ -194780,30 +194847,45 @@
           "goto",
           "jump",
           "meta-cond",
-          "real-register?"
+          "real-register?",
+          "get-ret-fv"
         ],
-        "okay-live@8956": [
+        "okay-live?@8956": [
           "fv?",
           "eq?",
           "meta-cond",
           "real-register?",
           "memq"
         ],
-        "outer@1585": [
+        "outer?@1585": [
           "target",
+          "var-index",
           "eq?",
-          "fx<=",
-          "outer?"
+          "fx<="
         ],
-        "p-dot-graph/profiling@7669": [],
+        "p-dot-graph/profiling@7669": [
+          "display",
+          "block->pretty-string",
+          "newline",
+          "null?",
+          "for-each",
+          "print-link",
+          "car",
+          "f",
+          "cdr",
+          "append",
+          "block-link*",
+          "block-in-link*"
+        ],
         "p-dot-graph@7797": [
           "display",
+          "car",
           "cdr",
           "newline",
           "define-who",
+          "block->pretty-string",
           "map",
           "cons",
-          "block->pretty-string",
           "goto-block?",
           "joto-block-next",
           "if-block?",
@@ -194822,7 +194904,10 @@
         "partition-assigned@843": [
           "null?",
           "values",
+          "car",
+          "cdr",
           "uvar-assigned?",
+          "make-tmp",
           "uvar-assigned!",
           "cons"
         ],
@@ -194831,7 +194916,9 @@
           "values",
           "lifted?",
           "car",
+          "partition",
           "outer?",
+          "f",
           "cdr",
           "cons",
           "make-le-info"
@@ -194846,10 +194933,11 @@
           "values",
           "proc",
           "car",
+          "f",
           "cdr",
           "cons"
         ],
-        "path-compress@10697": [
+        "path-compress!@10697": [
           "block-repeater?",
           "goto-block-next",
           "goto-block?",
@@ -194858,7 +194946,7 @@
           "block-repeater!",
           "goto-block-next-set!"
         ],
-        "path-compress@7186": [
+        "path-compress!@7186": [
           "block-repeater?",
           "goto-block-next",
           "goto-block?",
@@ -194875,6 +194963,8 @@
           "lookup-c-entry"
         ],
         "pick-potential-spill@10320": [
+          "cdr",
+          "uvar-degree",
           "car",
           "null?",
           "uvar-unspillable?",
@@ -194887,6 +194977,8 @@
         "pick-victims@10315": [
           "null?",
           "values",
+          "partition",
+          "pick-potential-spill",
           "remove-victim!",
           "list",
           "for-each",
@@ -194895,41 +194987,51 @@
         "pqdownheap@7456": [
           "fx<",
           "fx/",
+          "fx*",
           "vector-ref",
           "fx+",
-          "car",
           "link-weight",
+          "car",
           "most-negative-fixnum",
           "fx>=",
           "vector-set!",
           "block-seen!",
           "cdr"
         ],
-        "pqempty@7479": [
+        "pqempty?@7479": [
           "fx=",
           "car"
         ],
         "pqremove@7483": [
+          "fx-",
           "car",
+          "cdr",
           "set-car!",
+          "vector-ref",
           "fx+",
+          "pqdownheap",
           "link-weight",
           "vector-set!",
-          "block-seen!",
-          "cdr"
+          "block-seen!"
         ],
         "pqupdate@7496": [
+          "block-seen?",
           "eq?",
           "void",
+          "fx+",
           "car",
+          "cdr",
           "set-car!",
+          "pqupheap",
           "link-weight",
           "vector-set!",
           "cons",
           "block-seen!",
+          "vector-ref",
           "fx>"
         ],
         "pqupheap@7446": [
+          "vector-ref",
           "fx/",
           "fx>",
           "link-weight",
@@ -194947,27 +195049,7 @@
           "immediate",
           "label"
         ],
-        "pretty-name@7659": [
-          "format",
-          "block->label"
-        ],
-        "pretty-name@7787": [
-          "format",
-          "block->label"
-        ],
-        "pretty-string@7702": [
-          "list->string",
-          "subst",
-          "string->list",
-          "block->pretty-name"
-        ],
-        "pretty-string@7807": [
-          "list->string",
-          "subst",
-          "string->list",
-          "block->pretty-name"
-        ],
-        "primref-flonum-result@2833": [
+        "primref-flonum-result?@2833": [
           "eq?"
         ],
         "print-link@7671": [
@@ -194978,8 +195060,7 @@
           "block->pretty-string",
           "link-mst",
           "write-char",
-          "newline",
-          "eq?"
+          "newline"
         ],
         "print-link@7799": [
           "display",
@@ -194988,14 +195069,15 @@
           "write-char",
           "newline"
         ],
-        "process-fixnum@2510": [
+        "process-fixnum?@2510": [
           "build-fixnum?",
           "Expr"
         ],
-        "process-info-newframe@9339": [
-          "process-info-newframe!",
+        "process-info-newframe!@9339": [
           "info-newframe-frame-words",
+          "info-newframe-call-live*",
           "info-newframe-frame-words-set!",
+          "info-newframe-cnfv*",
           "fx+",
           "assign-new-frame!",
           "cons",
@@ -195008,6 +195090,7 @@
           "uvar-local-save?"
         ],
         "process-paired-predicate@2527": [
+          "primref-name",
           "eq?"
         ],
         "process-var@7988": [
@@ -195016,23 +195099,11 @@
           "fixnum",
           "uvar-ref-weight"
         ],
-        "propagate-live@8853": [
-          "different?",
-          "block-live-in",
-          "block-live-in-set!",
-          "null?",
-          "block-seen?",
-          "f",
-          "cdr",
-          "block-seen!",
-          "do-live!"
-        ],
-        "propagate@7239": [
+        "propagate!@7239": [
           "block-seen?",
           "block-seen!",
           "block-pariah!",
           "goto-block?",
-          "propagate!",
           "goto-block-next",
           "joto-block?",
           "joto-block-next",
@@ -195048,27 +195119,32 @@
           "void",
           "sorry!"
         ],
-        "ptr@4563": [
+        "propagate-live!@8853": [
+          "scan-block",
+          "different?",
+          "block-live-in",
+          "block-live-in-set!",
+          "block-in-link*",
+          "null?",
+          "car",
+          "block-seen?",
+          "f",
+          "cdr",
+          "block-seen!",
+          "do-live!"
+        ],
+        "ptr->integer@4482": [
           "fx>=",
           "constant",
+          "k",
+          "build-unfix",
+          "immediate",
+          "in-context",
           "seq",
           "inline",
           "intrinsic-info-asmlib",
           "fx>",
-          "goto",
-          "label",
-          "e1"
-        ],
-        "ptr@4597": [
-          "fx>=",
-          "constant",
-          "build-fix",
-          "seq",
-          "ref-reg",
-          "immediate",
-          "e1",
-          "goto",
-          "label"
+          "ref-reg"
         ],
         "receive-fp@4646": [
           "fromC",
@@ -195076,13 +195152,14 @@
           "with-output-language",
           "L13"
         ],
-        "record-fp-offsets@9471": [
+        "record-fp-offsets!@9471": [
           "define-who",
+          "block-fp-offset",
           "fx=",
           "sorry!",
+          "block-effect*",
           "block-fp-offset-set!",
           "goto-block?",
-          "record-fp-offsets!",
           "goto-block-next",
           "fold-left",
           "joto-block?",
@@ -195098,15 +195175,17 @@
           "newframe-block-rp*",
           "newframe-block-rp"
         ],
-        "record-inspector-info@9348": [
+        "record-inspector-info!@9348": [
           "safe-assert",
           "not",
           "info-lambda-ctci",
+          "build-mask",
           "fold-left",
           "uvar?",
           "uvar-iii",
           "eq?",
           "uvar-type",
+          "vector-ref",
           "ctci-live",
           "logbit?",
           "fx-",
@@ -195117,11 +195196,12 @@
           "make-ctrpi",
           "ctci-rpi*"
         ],
-        "record-inspector-information@10390": [
+        "record-inspector-information!@10390": [
           "unannotate",
           "uvar-source",
           "info-lambda-closure-rep",
           "pair",
+          "cons",
           "car",
           "info-lambda-fv*",
           "info-lambda-ctci",
@@ -195131,23 +195211,24 @@
           "uvar-spilled?",
           "eq?",
           "singleton",
+          "f",
           "fx+",
           "cdr",
           "uvar-iii-set!",
           "vector-set!",
-          "cons",
           "fv-offset",
           "uvar-location",
-          "f",
           "get-closure-fv-names",
           "closure",
           "uvar-type",
           "box"
         ],
-        "record-ref@1377": [
+        "record-ref!@1377": [
+          "var-index",
           "sorry!",
           "fx<",
           "clinfo-lid",
+          "clinfo-mask",
           "bitwise-bit-set?",
           "clinfo-mask-set!",
           "bitwise-copy-bit",
@@ -195174,50 +195255,66 @@
           "finish",
           "build-reify",
           "build-maybe-reify",
+          "make-local-label",
           "label",
           "goto"
         ],
-        "relevant@10354": [
+        "relevant?@10354": [
           "reg?",
           "uvar?",
           "not",
           "uvar-spilled?"
         ],
-        "relevant@9177": [
+        "relevant?@9177": [
           "fv?",
           "uvar?",
           "uvar-spilled?"
         ],
+        "remove*@563": [
+          "null?",
+          "cdr",
+          "remq",
+          "car"
+        ],
         "remove-block@7907": [
+          "block-index",
           "tree-bit-unset"
         ],
-        "remove-victim@10335": [
+        "remove-victim!@10335": [
           "cset-for-each",
           "var-spillable-conflict*",
+          "vector-ref",
           "uvar-degree-set!",
           "fx-",
           "uvar-degree",
           "var-unspillable-conflict*"
         ],
-        "remove@563": [
-          "null?",
-          "remove*",
-          "cdr",
-          "remq",
-          "car"
-        ],
         "rename@1697": [
           "rename-info",
           "assq"
         ],
-        "reset-prefix@3162": [
+        "reset-prefix*!@3162": [
           "eq?",
+          "car",
           "uvar-in-prefix!",
           "loop",
           "cdr",
           "cons"
         ],
-        "resolve-waiting-links@6959": [
+        "resolve!@10718": [
+          "get",
+          "block-repeater?",
+          "put!",
+          "goto-block-next"
+        ],
+        "resolve!@7206": [
+          "get",
+          "block-repeater?",
+          "put!",
+          "goto-block-next"
+        ],
+        "resolve-waiting-links!@6959": [
+          "local-label-block",
           "safe-assert",
           "not",
           "block?",
@@ -195229,18 +195326,8 @@
           "block-repeater?",
           "goto-block-next"
         ],
-        "resolve@10718": [
-          "block-repeater?",
-          "put!",
-          "goto-block-next"
-        ],
         "resolve@7196": [
           "block-repeater?",
-          "goto-block-next"
-        ],
-        "resolve@7206": [
-          "block-repeater?",
-          "put!",
           "goto-block-next"
         ],
         "retain@2233": [
@@ -195262,7 +195349,9 @@
           "uvar-type",
           "uvar-location-set!",
           "update-conflict!",
+          "constant-case",
           "eq?",
+          "get-fv",
           "fx+",
           "fv-offset",
           "fv-type",
@@ -195286,6 +195375,7 @@
         ],
         "rewrite-rest-body@1717": [
           "make-lift-info",
+          "fx+",
           "recur",
           "le-info-cle",
           "map",
@@ -195311,6 +195401,14 @@
           "rename",
           "uvar-set-ls"
         ],
+        "rhs->type@3517": [
+          "nanopass-case",
+          "L10.5",
+          "foreign-call",
+          "info-foreign-unboxed?",
+          "fp-type?",
+          "info-foreign-result-type"
+        ],
         "rhs-inline@3686": [
           "with-output-language",
           "L11",
@@ -195320,21 +195418,10 @@
           "not",
           "value-primitive?"
         ],
-        "s-conflicts@10114": [
-          "tree-for-each",
-          "fx<",
-          "conflict-bit-set!"
-        ],
-        "s-exp@285": [
-          "with-virgin-quasiquote",
-          "tree-node",
-          "tree-node?",
-          "tree-node->s-exp"
-        ],
-        "same-live@8637": [
+        "same-live?@8637": [
           "tree-same?"
         ],
-        "same@9654": [
+        "same?@9654": [
           "eq?",
           "nanopass-case",
           "L15c",
@@ -195342,16 +195429,16 @@
           "eqv?"
         ],
         "seqno@1939": [
+          "cdr",
           "nanopass-case",
           "L7",
           "info-lambda-seqno"
         ],
-        "seqs-and-profiles@754": [
+        "seqs-and-profiles?@754": [
           "nanopass-case",
           "L1",
           "profile",
-          "seq",
-          "seqs-and-profiles?"
+          "seq"
         ],
         "set-cp@4229": [
           "libspec-closure?",
@@ -195359,14 +195446,14 @@
           "ref-reg",
           "literal"
         ],
-        "set-formal-registers@4039": [
+        "set-formal-registers!@4039": [
           "null?",
           "uvar-location-set!",
           "car",
           "do-reg",
           "cdr"
         ],
-        "set-home@10296": [
+        "set-home!@10296": [
           "uvar-location-set!",
           "update-conflict!"
         ],
@@ -195394,25 +195481,30 @@
           "in-context",
           "seq"
         ],
-        "set-offsets@1363": [
+        "set-offsets!@1363": [
+          "cdr",
+          "fx+",
           "null?",
           "var-index-set!",
           "car"
         ],
-        "set-offsets@2244": [
+        "set-offsets!@2244": [
+          "cdr",
+          "fx+",
           "null?",
           "var-index-set!",
           "car"
         ],
-        "set-offsets@9283": [
+        "set-offsets!@9283": [
           "null?",
           "fxmax",
+          "car",
+          "get-fv",
           "uvar-type",
           "safe-assert",
           "compatible-fv?",
           "uvar-location-set!",
           "update-conflict!",
-          "set-offsets!",
           "cdr",
           "fx+"
         ],
@@ -195423,15 +195515,8 @@
           "real-register?",
           "get-ret-fv"
         ],
-        "shifting-info-call@1193": [
-          "make-info-call",
-          "info-call-src",
-          "info-call-sexpr",
-          "info-call-check?",
-          "info-call-pariah?",
-          "info-call-error?"
-        ],
         "sort-bindings@1930": [
+          "sort",
           "seqno",
           "map",
           "values"
@@ -195441,13 +195526,14 @@
           "fx<",
           "var-index"
         ],
-        "sort-spill@9168": [
+        "sort-spill*@9168": [
           "map",
           "list-sort",
           "fx>",
           "cdr",
-          "relevant?",
+          "uvar-move*",
           "car",
+          "relevant?",
           "fx+",
           "null?",
           "cons"
@@ -195457,8 +195543,9 @@
           "list-sort",
           "fx>",
           "cdr",
-          "relevant?",
+          "uvar-move*",
           "car",
+          "relevant?",
           "fx+",
           "null?",
           "cons"
@@ -195468,11 +195555,11 @@
           "fxodd?",
           "fx+"
         ],
-        "stack-aligned-first-argument@8729": [
+        "stack-aligned-first-argument?@8729": [
           "constant-case",
           "fxodd?"
         ],
-        "store-cp@4260": [
+        "store-cp?@4260": [
           "nanopass-case",
           "L12.5",
           "literal"
@@ -195481,10 +195568,11 @@
           "fold-left",
           "link-weight"
         ],
-        "symref@4056": [
+        "symref?@4056": [
           "info-literal-indirect?",
           "eq?",
           "info-literal-type",
+          "info-literal-addr",
           "symbol?",
           "eqv?",
           "info-literal-offset",
@@ -195500,12 +195588,13 @@
           "fxmin",
           "binding-link*",
           "fx=",
+          "car",
           "binding-done-set!",
           "eq?",
           "cdr",
           "f"
         ],
-        "touch-label@8347": [
+        "touch-label!@8347": [
           "libspec-label?",
           "local-label-iteration-set!"
         ],
@@ -195513,18 +195602,20 @@
           "fixnum?",
           "fxbit-count",
           "eq?",
+          "compute-split",
           "fx+",
           "tree-node-left",
           "tree-node-right",
           "fx-"
         ],
-        "tree-bit-set@352": [
+        "tree-bit-set?@352": [
           "fixnum?",
           "not",
           "eqv?",
           "fxlogtest",
           "fxsll",
           "eq?",
+          "compute-split",
           "fx<",
           "loop",
           "tree-node-left",
@@ -195535,11 +195626,15 @@
           "eq?",
           "fx<",
           "fixnum-width",
+          "fxlogbit1",
           "fx=",
           "full-fixnum",
+          "compute-split",
           "eqv?",
           "make-tree-node",
-          "fx-"
+          "fx-",
+          "tree-node-left",
+          "tree-node-right"
         ],
         "tree-bit-unset@398": [
           "fixnum?",
@@ -195549,40 +195644,51 @@
           "fx<",
           "fixnum-width",
           "full-fixnum",
+          "compute-split",
           "make-tree-node",
-          "fx-"
+          "fx-",
+          "tree-node-left",
+          "tree-node-right"
         ],
         "tree-extract@294": [
           "fixnum?",
+          "fxsrl",
+          "fx+",
           "fxodd?",
           "cons",
           "vector-ref",
           "fx=",
           "eq?",
+          "fx-",
+          "compute-split",
           "extract",
           "tree-node-right",
-          "fx-",
-          "fx+",
           "tree-node-left"
         ],
         "tree-fold-left@333": [
           "fixnum?",
+          "fxsrl",
+          "fx+",
           "fxodd?",
           "proc",
           "fx=",
           "eq?",
+          "fx-",
+          "compute-split",
           "f",
           "tree-node-left",
-          "tree-node-right",
-          "fx-",
-          "fx+"
+          "tree-node-right"
         ],
         "tree-for-each@313": [
           "fixnum?",
           "eq?",
+          "fxbit-field",
+          "fxsrl",
+          "fx+",
           "fx=",
           "fxodd?",
           "action",
+          "compute-split",
           "fx<",
           "f",
           "tree-node-left",
@@ -195590,22 +195696,31 @@
           "fx>",
           "tree-node-right",
           "fx-",
-          "fxmax",
-          "fx+"
+          "fxmax"
         ],
         "tree-merge@448": [
           "eq?",
           "fixnum?",
           "safe-assert",
+          "fxlogor",
           "fx=",
           "full-fixnum",
+          "tree-node-left",
+          "tree-node-right",
+          "compute-split",
           "fx-",
           "make-tree-node"
         ],
-        "tree-same@440": [
+        "tree-node->s-exp@285": [
+          "with-virgin-quasiquote",
+          "tree-node-left",
+          "tree-node-right",
+          "tree-node",
+          "tree-node?"
+        ],
+        "tree-same?@440": [
           "eq?",
           "tree-node?",
-          "tree-same?",
           "tree-node-left",
           "tree-node-right"
         ],
@@ -195625,30 +195740,33 @@
           "clear-seen!",
           "succ"
         ],
-        "type@3517": [
-          "rhs->type",
-          "nanopass-case",
-          "L10.5",
-          "foreign-call",
-          "info-foreign-unboxed?",
-          "fp-type?",
-          "info-foreign-result-type"
+        "type->lpred@9708": [
+          "mem",
+          "fpmem",
+          "ur",
+          "safe-assert",
+          "not",
+          "fpur?",
+          "fpmem?",
+          "fpur"
         ],
         "unannotate@204": [
           "annotation?",
           "annotation-expression"
         ],
-        "unify-boxed@2791": [
+        "unify-boxed!@2791": [
           "uvar-location",
+          "box",
           "list",
           "uvar-location-set!",
+          "last-box",
           "eq?",
           "set-box!",
           "append",
           "unbox",
           "compress!"
         ],
-        "union-extra-arg@1749": [
+        "union-extra-arg*@1749": [
           "make-uvar-set",
           "for-each",
           "uvar-set-add!",
@@ -195656,6 +195774,7 @@
           "cdr",
           "void",
           "le-info-fv*",
+          "uvar-info-lambda",
           "info-lambda-well-known?",
           "info-lambda-well-known?-set!",
           "uvar-set-ls"
@@ -195663,7 +195782,18 @@
         "union-live@8632": [
           "tree-merge"
         ],
-        "unspillable@10088": [
+        "unsigned->ptr@4597": [
+          "fx>=",
+          "constant",
+          "build-fix",
+          "seq",
+          "ref-reg",
+          "immediate",
+          "e1",
+          "goto",
+          "label"
+        ],
+        "unspillable?@10088": [
           "uvar?",
           "uvar-unspillable?"
         ],
@@ -195673,8 +195803,8 @@
           "eq?",
           "with-values",
           "pair?",
-          "cdr",
           "f",
+          "cdr",
           "car",
           "null?",
           "values",
@@ -195687,50 +195817,30 @@
           "asm",
           "fold-left"
         ],
-        "update-conflict@10298": [
+        "update-conflict!@10298": [
           "cset-merge!",
           "var-spillable-conflict*",
           "var-unspillable-conflict*"
         ],
-        "update-conflict@9154": [
+        "update-conflict!@9154": [
+          "var-spillable-conflict*",
           "cset-merge!",
           "var-spillable-conflict*-set!",
           "cset-copy",
-          "uvar-poison?",
-          "var-spillable-conflict*"
+          "uvar-poison?"
         ],
-        "update-label@2963": [
+        "update-label!@2963": [
+          "local-label-overflow-check",
+          "local-label-trap-check",
           "eq?",
           "local-label-overflow-check-set!",
           "local-label-trap-check-set!"
         ],
-        "ur@9643": [
-          "safe-assert",
-          "not",
-          "fpmem?",
-          "mem?",
-          "seq",
-          "mem->mem",
-          "build-set!",
-          "k"
-        ],
-        "us-conflicts@10125": [
-          "for-each",
-          "conflict-bit-set!",
-          "var-unspillable-conflict*"
-        ],
-        "us-conflicts@10134": [
-          "for-each",
-          "conflict-bit-set!",
-          "fx<",
-          "var-spillable-conflict*"
-        ],
-        "uvar-set-add@1629": [
+        "uvar-set-add!@1629": [
           "null?",
           "void",
           "pair?",
           "for-each",
-          "uvar-set-add!",
           "eq-hashtable-contains?",
           "uvar-set-ht",
           "eq-hashtable-set!",
@@ -195738,7 +195848,7 @@
           "cons",
           "uvar-set-ls"
         ],
-        "uvar-set-has@1625": [
+        "uvar-set-has?@1625": [
           "eq-hashtable-contains?",
           "uvar-set-ht"
         ],
@@ -195749,7 +195859,7 @@
           "uvar-ref-weight",
           "uvar-save-weight"
         ],
-        "valid-pass@177": [
+        "valid-pass?@177": [
           "memq",
           "get-passes"
         ],
@@ -195760,7 +195870,16 @@
           "pretty-print",
           "car"
         ],
-        "weight-block@7975": [
+        "var->loc@10455": [
+          "uvar?",
+          "uvar-location",
+          "sorry!"
+        ],
+        "var->loc@9509": [
+          "uvar?",
+          "uvar-location"
+        ],
+        "weight-block!@7975": [
           "not",
           "fl=",
           "flonum->fixnum",
@@ -195787,15 +195906,17 @@
           "Pred",
           "if-block-pred",
           "newframe-block?",
+          "newframe-block-info",
           "info-newframe-weight-set!",
           "info-newframe-weight",
           "tail-block?",
           "Tail",
           "tail-block-tail"
         ],
-        "weight-graph@7352": [
+        "weight-graph!@7352": [
           "fold-left",
           "define-who",
+          "link-to",
           "block-finished?",
           "block-seen?",
           "link-weight-set!",
@@ -195814,21 +195935,22 @@
           "sorry!",
           "block-finished!",
           "cons",
+          "sum-link-weights",
           "block-in-link*",
           "list",
           "tail-block-exit",
           "safe-assert",
           "not",
           "null?",
+          "partition",
           "block-pariah?",
-          "link-to",
           "divide-flow",
           "length",
           "for-each",
           "start-block-link*",
           "cons*"
         ],
-        "well-behaved-goto@2981": [
+        "well-behaved-goto?@2981": [
           "goto-oc?",
           "not",
           "local-label-overflow-check",
@@ -195837,14 +195959,14 @@
           "local-label-trap-check"
         ],
         "with-locations@1966": [
+          "constant",
           "null?",
           "Expr",
           "with-uvar-location",
           "car",
           "f",
           "cdr",
-          "fx+",
-          "constant"
+          "fx+"
         ],
         "with-locations@2311": [
           "singleton",
@@ -198315,22 +198437,25 @@
         ],
         "$block-write@5612": [
           "fx=",
+          "call-port-handler",
           "loop",
           "fx+",
-          "fx-",
-          "call-port-handler"
+          "fx-"
         ],
         "$call-with-bytevector-output-port@4664": [
+          "open-bytevector-output-port",
           "proc",
+          "extractor",
           "call-port-handler"
         ],
-        "$char-ready@5634": [
+        "$char-ready?@5634": [
           "not",
           "port-input-empty?",
           "port-flag-eof-set?",
           "call-port-handler"
         ],
         "$get-output-string@4832": [
+          "string-truncate!",
           "textual-port-output-buffer",
           "port-length",
           "set-textual-port-output-buffer!",
@@ -198338,16 +198463,19 @@
           "string-output-port-info-length-set!"
         ],
         "$get-string-all@3966": [
+          "port-handler-get-some",
+          "make-string",
+          "get-some",
           "fx-",
           "eof-object?",
           "eq?",
           "eof-object",
           "append-blocks",
+          "fx+",
           "not",
           "fx>=",
           "fxquotient",
           "loop",
-          "make-string",
           "cons"
         ],
         "$make-ready-for-input@2680": [
@@ -198379,6 +198507,7 @@
           "codec-info-iend",
           "port-handler-port-position",
           "port-handler-set-port-position!",
+          "codec-info-bp",
           "call-port-handler",
           "position-warning",
           "set-textual-port-input-size!",
@@ -198422,7 +198551,8 @@
           "make-string-output-port-info",
           "constant"
         ],
-        "$textual-port-bol@248": [
+        "$textual-port-bol?@248": [
+          "textual-port-output-index",
           "fx=",
           "constant",
           "eol-char?",
@@ -198433,6 +198563,7 @@
         "append-blocks@3811": [
           "null?",
           "bytevector-truncate!",
+          "fx-",
           "bytevector-copy!",
           "loop",
           "caar",
@@ -198442,6 +198573,7 @@
         "append-blocks@3955": [
           "null?",
           "string-truncate!",
+          "fx-",
           "string-copy!",
           "loop",
           "caar",
@@ -198464,19 +198596,24 @@
           "set-binary-port-output-size!"
         ],
         "binary-custom-port-get-some@783": [
+          "binary-port-input-count",
           "not",
           "eq?",
+          "fxmin",
+          "binary-port-input-index",
           "bytevector-copy!",
           "binary-port-input-buffer",
           "set-binary-port-input-index!",
           "fx+",
           "port-flag-eof-set?",
           "set-port-eof!",
-          "eof-object"
+          "eof-object",
+          "bv-read!"
         ],
         "binary-custom-port-get@770": [
           "not",
           "port-input-empty?",
+          "binary-port-input-index",
           "set-binary-port-input-index!",
           "fx1+",
           "bytevector-u8-ref",
@@ -198484,6 +198621,7 @@
           "port-flag-eof-set?",
           "set-port-eof!",
           "eof-object",
+          "binary-port-read!",
           "eof-object?"
         ],
         "binary-custom-port-lookahead@747": [
@@ -198494,21 +198632,25 @@
           "binary-port-input-index",
           "port-flag-eof-set?",
           "eof-object",
+          "binary-port-read!",
           "eof-object?",
           "set-port-eof!"
         ],
         "binary-custom-port-put-some@815": [
           "fx<=",
           "binary-port-output-count",
+          "binary-port-output-index",
           "bytevector-copy!",
           "binary-port-output-buffer",
           "set-binary-port-output-index!",
           "fx+",
-          "bv-write!",
-          "binary-port-output-index"
+          "bv-write!"
         ],
         "binary-custom-port-put@803": [
+          "binary-port-output-buffer",
+          "binary-port-output-index",
           "bytevector-u8-set!",
+          "fx1+",
           "port-output-full?",
           "bv-write!",
           "set-binary-port-output-index!"
@@ -198519,12 +198661,12 @@
           "eof-object?",
           "port-input-empty?",
           "set-port-eof!",
+          "binary-port-input-index",
           "eq?",
           "set-binary-port-input-index!",
           "fx1-"
         ],
-        "binary-fd-port@5685": [
-          "binary-fd-port?",
+        "binary-fd-port?@5685": [
           "constant"
         ],
         "binary-file-port-clear-input@543": [
@@ -198552,8 +198694,11 @@
           "set-binary-port-output-index!"
         ],
         "binary-file-port-get-some@513": [
+          "binary-port-input-count",
           "not",
           "eq?",
+          "fxmin",
+          "binary-port-input-index",
           "bytevector-copy!",
           "binary-port-input-buffer",
           "set-binary-port-input-index!",
@@ -198563,6 +198708,7 @@
           "eof-object",
           "fx<=",
           "bytevector-length",
+          "bytevector-read",
           "fixnum?",
           "set-binary-port-input-size!",
           "eof-object?",
@@ -198572,6 +198718,7 @@
         "binary-file-port-get@493": [
           "not",
           "port-input-empty?",
+          "binary-port-input-index",
           "set-binary-port-input-index!",
           "fx1+",
           "bytevector-u8-ref",
@@ -198579,6 +198726,7 @@
           "port-flag-eof-set?",
           "set-port-eof!",
           "eof-object",
+          "bytevector-read",
           "eq?",
           "loop",
           "fixnum?",
@@ -198595,6 +198743,7 @@
           "binary-port-input-index",
           "port-flag-eof-set?",
           "eof-object",
+          "bytevector-read",
           "eq?",
           "loop",
           "fixnum?",
@@ -198610,7 +198759,7 @@
           "bignum?",
           "port-oops"
         ],
-        "binary-file-port-port-nonblocking@697": [
+        "binary-file-port-port-nonblocking?@697": [
           "port-gz-mode",
           "boolean?",
           "port-oops"
@@ -198625,11 +198774,17 @@
           "fx-",
           "n",
           "eq?",
+          "bytevector-write",
           "write-new",
           "try-write",
-          "try-fill"
+          "try-fill",
+          "binary-port-output-size",
+          "binary-port-output-index",
+          "binary-port-output-count"
         ],
         "binary-file-port-put@547": [
+          "binary-port-output-index",
+          "binary-port-output-buffer",
           "not",
           "port-output-full?",
           "bytevector-u8-set!",
@@ -198642,10 +198797,11 @@
           "loop",
           "bytevector-flush"
         ],
-        "binary-file-port-ready@453": [
+        "binary-file-port-ready?@453": [
           "not",
           "port-input-empty?",
           "port-flag-eof-set?",
+          "bytevector-read-nb",
           "fixnum?",
           "set-binary-port-input-size!",
           "eq?",
@@ -198654,7 +198810,7 @@
           "equal?",
           "read-oops"
         ],
-        "binary-file-port-set-port-length@714": [
+        "binary-file-port-set-port-length!@714": [
           "integer?",
           "exact?",
           "expt",
@@ -198662,12 +198818,12 @@
           "eq?",
           "port-oops"
         ],
-        "binary-file-port-set-port-nonblocking@703": [
+        "binary-file-port-set-port-nonblocking!@703": [
           "port-gz-mode",
           "eq?",
           "port-oops"
         ],
-        "binary-file-port-set-port-position@690": [
+        "binary-file-port-set-port-position!@690": [
           "integer?",
           "exact?",
           "expt",
@@ -198681,6 +198837,7 @@
           "eof-object?",
           "port-input-empty?",
           "set-port-eof!",
+          "binary-port-input-index",
           "eq?",
           "set-binary-port-input-index!",
           "fx1-"
@@ -198690,21 +198847,23 @@
           "port-gz-mode",
           "gzfile-fd"
         ],
-        "binary-port-read@728": [
-          "binary-port-read!",
+        "binary-port-read!@728": [
+          "binary-port-input-buffer",
+          "bv-read!",
           "bytevector-length",
           "eq?",
           "eof-object",
           "set-binary-port-input-size!",
           "bytevector-u8-ref"
         ],
-        "bv-read@722": [
-          "bv-read!",
+        "bv-read!@722": [
+          "read!",
           "fixnum?",
           "fx<="
         ],
-        "bv-write@737": [
+        "bv-write!@737": [
           "eq?",
+          "write!",
           "fixnum?",
           "fx<=",
           "loop",
@@ -198712,6 +198871,7 @@
           "fx-"
         ],
         "bytevector-flush@438": [
+          "port-gz-mode",
           "eq?",
           "fixnum?",
           "write-oops",
@@ -198745,7 +198905,7 @@
           "p",
           "values"
         ],
-        "contains-eol-char@2724": [
+        "contains-eol-char?@2724": [
           "not",
           "fx=",
           "eol-char?",
@@ -198755,6 +198915,7 @@
         ],
         "cwif@3395": [
           "procedure?",
+          "oif",
           "call-with-values",
           "f",
           "close-input-port",
@@ -198762,6 +198923,7 @@
         ],
         "cwof@4329": [
           "procedure?",
+          "oof",
           "call-with-values",
           "f",
           "close-output-port",
@@ -198773,12 +198935,14 @@
         ],
         "do-iconv@2429": [
           "codec-info-tx",
+          "iconv-info-encode-desc",
           "memq",
           "none",
           "eqv?",
           "string-ref",
           "iconv-newline",
           "fx=",
+          "fx+",
           "cr",
           "nel",
           "ls",
@@ -198787,6 +198951,8 @@
         ],
         "encode-oops@1421": [
           "make-i/o-encoding-error",
+          "codec-info-tx",
+          "codec-name",
           "eqv?",
           "not",
           "memq",
@@ -198815,7 +198981,7 @@
           "codec-info-icr-set!",
           "decode-oops"
         ],
-        "eol-char@215": [
+        "eol-char?@215": [
           "memv"
         ],
         "err@1610": [
@@ -198861,14 +199027,20 @@
           "cdr"
         ],
         "extend-buffer@4394": [
+          "binary-port-output-size",
+          "binary-port-output-buffer",
+          "binary-port-output-index",
+          "fxmax",
           "fx*",
           "fx+",
+          "make-bytevector",
           "bytevector-copy!",
           "fxmin",
           "bytevector-length",
           "set-binary-port-output-buffer!"
         ],
         "extend-buffer@4566": [
+          "binary-port-output-buffer",
           "eqv?",
           "bv-list-op-info-bv*-set!",
           "cons",
@@ -198877,8 +199049,13 @@
           "make-bytevector"
         ],
         "extend-buffer@4707": [
+          "textual-port-output-size",
+          "textual-port-output-buffer",
+          "textual-port-output-index",
+          "fxmax",
           "fx*",
           "fx+",
+          "make-string",
           "string-copy!",
           "fxmin",
           "string-length",
@@ -198890,6 +199067,7 @@
           "file-options"
         ],
         "extractor@4509": [
+          "bytevector-truncate!",
           "binary-port-output-buffer",
           "port-length",
           "set-binary-port-output-buffer!",
@@ -198897,8 +199075,11 @@
           "bytevector-output-port-info-length-set!"
         ],
         "extractor@4642": [
+          "bytevector-truncate!",
           "binary-port-output-buffer",
           "binary-port-output-index",
+          "bv-list-op-info-bv*",
+          "fx+",
           "bytevector-length",
           "fx*",
           "length",
@@ -198910,6 +199091,8 @@
           "cons"
         ],
         "fill-from-codec@2616": [
+          "textual-port-input-buffer",
+          "read-from-codec",
           "string-length",
           "eof-object?",
           "set-textual-port-input-size!",
@@ -198917,6 +199100,7 @@
         ],
         "flush-buffer@1437": [
           "fx=",
+          "call-port-handler",
           "bytevector-copy!",
           "fx+",
           "fx-"
@@ -198926,10 +199110,13 @@
           "flush-help"
         ],
         "flush-from-bp@2675": [
+          "codec-info-bp",
           "call-port-handler"
         ],
         "flush-from-codec@2665": [
+          "codec-info-next",
           "fx=",
+          "codec-info-bp",
           "call-port-handler",
           "codec-info-bv",
           "loop",
@@ -198944,6 +199131,7 @@
           "who",
           "textual-port-output-index",
           "fx=",
+          "write-to-codec",
           "textual-port-output-buffer",
           "loop",
           "fx+",
@@ -198954,10 +199142,13 @@
         ],
         "get-bytevector-min-max@3787": [
           "eq?",
+          "port-handler-get-some",
+          "get-some",
           "eof-object?",
           "eof-object",
           "call-port-handler",
           "fx-",
+          "fx+",
           "fx<=",
           "loop"
         ],
@@ -198970,20 +199161,26 @@
         ],
         "get-string-min-max@3931": [
           "eq?",
+          "port-handler-get-some",
+          "get-some",
           "eof-object?",
           "eof-object",
           "call-port-handler",
           "fx-",
+          "fx+",
           "fx<=",
           "loop"
         ],
         "help-open-file-input-port@3207": [
+          "open-binary-file-input-port",
           "transcoded-port"
         ],
         "help-open-file-input/output-port@5158": [
+          "open-binary-file-input/output-port",
           "transcoded-port"
         ],
         "help-open-file-output-port@4172": [
+          "open-binary-file-output-port",
           "transcoded-port"
         ],
         "iconv-close@2496": [
@@ -199153,6 +199350,7 @@
           "buffered",
           "exclusive",
           "mode",
+          "cadr",
           "fixnum?",
           "fx>=",
           "cddr"
@@ -199180,6 +199378,7 @@
           "buffered",
           "exclusive",
           "mode",
+          "cadr",
           "fixnum?",
           "fx>=",
           "cddr"
@@ -199236,6 +199435,7 @@
           "enum-set-subset?",
           "buffer-mode?",
           "file-options",
+          "critical-section",
           "pair?",
           "open-oops",
           "box?",
@@ -199243,6 +199443,7 @@
           "unbox"
         ],
         "open-binary-file-input/output-port@5126": [
+          "enum-set-subset?",
           "file-options",
           "when-feature",
           "unless-feature",
@@ -199250,6 +199451,7 @@
           "file-exists?",
           "collect",
           "collect-maximum-generation",
+          "critical-section",
           "fxior",
           "constant",
           "pair?",
@@ -199257,6 +199459,7 @@
           "open-binary-fd-input/output-port"
         ],
         "open-binary-file-output-port@4140": [
+          "enum-set-subset?",
           "file-options",
           "when-feature",
           "unless-feature",
@@ -199264,6 +199467,7 @@
           "file-exists?",
           "collect",
           "collect-maximum-generation",
+          "critical-section",
           "fxior",
           "constant",
           "pair?",
@@ -199281,6 +199485,7 @@
           "make-fd"
         ],
         "open-oops@197": [
+          "car",
           "eqv?",
           "constant",
           "make-i/o-file-protection-error",
@@ -199294,10 +199499,16 @@
           "constant"
         ],
         "port-length@4405": [
+          "binary-port-output-index",
+          "bytevector-output-port-info-index",
+          "bytevector-output-port-info-length",
           "eq?",
           "max"
         ],
         "port-length@4718": [
+          "textual-port-output-index",
+          "string-output-port-info-index",
+          "string-output-port-info-length",
           "eq?",
           "max"
         ],
@@ -199329,18 +199540,20 @@
           "eq-hashtable-set!",
           "file-guardian"
         ],
-        "registered-open-file@354": [
+        "registered-open-file?@354": [
           "with-tc-mutex",
           "eq-hashtable-contains?"
         ],
         "return-count@2337": [
           "codec-info-tx",
           "eq?",
+          "fx+",
+          "codec-info-icr",
           "fx=",
           "return/cr",
           "fx-",
+          "string-ref",
           "loop",
-          "fx+",
           "string-set!"
         ],
         "return/cr@2362": [
@@ -199401,22 +199614,23 @@
         "slurp-input@5943": [
           "with-xscript-info",
           "p",
+          "reverse",
           "c",
           "void",
           "call-port-handler",
           "eof-object?",
           "call-xp-handler",
           "cons",
-          "loop",
-          "reverse"
+          "loop"
         ],
-        "str-read@865": [
-          "str-read!",
+        "str-read!@865": [
+          "read!",
           "fixnum?",
           "fx<="
         ],
-        "str-write@880": [
+        "str-write!@880": [
           "fx=",
+          "write!",
           "fixnum?",
           "fx<=",
           "loop",
@@ -199425,6 +199639,7 @@
         ],
         "subprocess-port@3274": [
           "buffer-mode?",
+          "format",
           "eq?",
           "open-binary-fd-output-port",
           "make-fd",
@@ -199447,7 +199662,9 @@
           "set-textual-port-output-size!"
         ],
         "textual-custom-port-flush@977": [
+          "textual-port-output-index",
           "fx=",
+          "textual-port-output-buffer",
           "str-write!",
           "set-port-bol!",
           "eol-char?",
@@ -199456,8 +199673,11 @@
           "set-textual-port-output-index!"
         ],
         "textual-custom-port-get-some@926": [
+          "textual-port-input-count",
           "not",
           "fx=",
+          "fxmin",
+          "textual-port-input-index",
           "string-copy!",
           "textual-port-input-buffer",
           "set-textual-port-input-index!",
@@ -199465,11 +199685,13 @@
           "port-flag-eof-set?",
           "set-port-eof!",
           "eof-object",
+          "str-read!",
           "eq?"
         ],
         "textual-custom-port-get@913": [
           "not",
           "port-input-empty?",
+          "textual-port-input-index",
           "set-textual-port-input-index!",
           "fx1+",
           "string-ref",
@@ -199477,6 +199699,7 @@
           "port-flag-eof-set?",
           "set-port-eof!",
           "eof-object",
+          "textual-port-read!",
           "eof-object?"
         ],
         "textual-custom-port-lookahead@889": [
@@ -199487,25 +199710,29 @@
           "textual-port-input-index",
           "port-flag-eof-set?",
           "eof-object",
+          "textual-port-read!",
           "eof-object?",
           "set-port-eof!"
         ],
         "textual-custom-port-put-some@959": [
           "fx<=",
           "textual-port-output-count",
+          "textual-port-output-index",
           "string-copy!",
           "textual-port-output-buffer",
           "set-textual-port-output-index!",
           "fx+",
           "str-write!",
-          "textual-port-output-index",
           "set-port-bol!",
           "eol-char?",
           "string-ref",
           "fx-"
         ],
         "textual-custom-port-put@946": [
+          "textual-port-output-buffer",
+          "textual-port-output-index",
           "string-set!",
+          "fx1+",
           "port-output-full?",
           "str-write!",
           "set-port-bol!",
@@ -199519,12 +199746,14 @@
           "eof-object?",
           "port-input-empty?",
           "set-port-eof!",
+          "textual-port-input-index",
           "eq?",
           "set-textual-port-input-index!",
           "fx1-"
         ],
-        "textual-port-read@871": [
-          "textual-port-read!",
+        "textual-port-read!@871": [
+          "textual-port-input-buffer",
+          "str-read!",
           "string-length",
           "fx=",
           "eof-object",
@@ -199541,6 +199770,8 @@
         ],
         "tp@3129": [
           "output-port?",
+          "port-handler-set-port-length!",
+          "port-handler-set-port-position!",
           "set-len!",
           "set-pos!"
         ],
@@ -199552,6 +199783,7 @@
           "codec-info-next-set!",
           "codec-info-iend-set!",
           "codec-info-icr-set!",
+          "codec-info-bp",
           "call-port-handler"
         ],
         "transcoded-port-clear-output@2866": [
@@ -199560,6 +199792,7 @@
           "set-textual-port-output-size!",
           "set-textual-port-output-index!",
           "codec-info-next-set!",
+          "codec-info-bp",
           "call-port-handler"
         ],
         "transcoded-port-close-port@2878": [
@@ -199590,8 +199823,11 @@
         "transcoded-port-get-some@2782": [
           "assert-not-closed",
           "make-ready-for-input",
+          "textual-port-input-count",
           "not",
           "fx=",
+          "fxmin",
+          "textual-port-input-index",
           "string-copy!",
           "textual-port-input-buffer",
           "set-textual-port-input-index!",
@@ -199606,6 +199842,7 @@
           "make-ready-for-input",
           "not",
           "port-input-empty?",
+          "textual-port-input-index",
           "set-textual-port-input-index!",
           "fx1+",
           "string-ref",
@@ -199613,6 +199850,7 @@
           "port-flag-eof-set?",
           "set-port-eof!",
           "eof-object",
+          "fill-from-codec",
           "eq?",
           "loop",
           "eof-object?"
@@ -199627,6 +199865,7 @@
           "textual-port-input-index",
           "port-flag-eof-set?",
           "eof-object",
+          "fill-from-codec",
           "eq?",
           "loop",
           "eof-object?"
@@ -199636,9 +199875,10 @@
           "constant",
           "flush-to-codec",
           "flush-from-codec",
+          "codec-info-bp",
           "call-port-handler"
         ],
-        "transcoded-port-port-nonblocking@2965": [
+        "transcoded-port-port-nonblocking?@2965": [
           "assert-not-closed",
           "port-nonblocking?",
           "codec-info-bp"
@@ -199648,11 +199888,11 @@
           "constant",
           "call-port-handler",
           "codec-info-bp",
+          "fx-",
           "codec-info-iend",
           "codec-info-next",
           "port-input-empty?",
           "codec-info-ioffsets",
-          "fx-",
           "fx+",
           "codec-info-ibytes",
           "fxvector-ref",
@@ -199669,24 +199909,28 @@
           "fx+",
           "flush-to-codec",
           "fx=",
+          "write-to-codec",
           "loop",
           "fx-",
           "flush-from-codec",
           "flush-from-bp",
+          "textual-port-output-buffer",
+          "textual-port-output-index",
           "fx<=",
           "fx<",
           "string-length",
           "string-copy!",
           "set-textual-port-output-size!",
           "set-textual-port-output-index!",
-          "try-flush-to-codec",
-          "write-to-codec"
+          "try-flush-to-codec"
         ],
         "transcoded-port-put@2809": [
           "assert-not-closed",
           "make-ready-for-output",
+          "textual-port-output-index",
           "string-set!",
           "textual-port-output-buffer",
+          "fx+",
           "not",
           "port-output-full?",
           "set-textual-port-output-index!",
@@ -199701,7 +199945,7 @@
           "string-length",
           "set-textual-port-output-size!"
         ],
-        "transcoded-port-ready@2730": [
+        "transcoded-port-ready?@2730": [
           "assert-not-closed",
           "make-ready-for-input",
           "not",
@@ -199710,19 +199954,20 @@
           "eq?",
           "fill-from-codec"
         ],
-        "transcoded-port-set-port-length@2957": [
+        "transcoded-port-set-port-length!@2957": [
           "assert-not-closed",
           "constant",
           "flush-to-codec",
           "flush-from-codec",
+          "codec-info-bp",
           "call-port-handler"
         ],
-        "transcoded-port-set-port-nonblocking@2969": [
+        "transcoded-port-set-port-nonblocking!@2969": [
           "assert-not-closed",
           "set-port-nonblocking!",
           "codec-info-bp"
         ],
-        "transcoded-port-set-port-position@2930": [
+        "transcoded-port-set-port-position!@2930": [
           "assert-not-closed",
           "constant",
           "set-textual-port-input-size!",
@@ -199732,6 +199977,7 @@
           "codec-info-icr-set!",
           "flush-to-codec",
           "flush-from-codec",
+          "codec-info-bp",
           "call-port-handler",
           "eq?",
           "codec-info-zbom"
@@ -199744,12 +199990,16 @@
           "eof-object?",
           "port-input-empty?",
           "set-port-eof!",
+          "textual-port-input-index",
           "fx=",
           "set-textual-port-input-index!",
           "fx-"
         ],
         "try-flush-to-codec@2644": [
+          "textual-port-output-index",
           "fx=",
+          "textual-port-output-buffer",
+          "write-to-codec",
           "constant",
           "set-textual-port-output-size!",
           "set-textual-port-output-index!",
@@ -199765,6 +200015,7 @@
         ],
         "wiff@3410": [
           "procedure?",
+          "oif",
           "call-with-values",
           "f",
           "close-input-port",
@@ -199772,6 +200023,7 @@
         ],
         "wotf@4346": [
           "procedure?",
+          "oof",
           "call-with-values",
           "f",
           "close-output-port",
@@ -199813,7 +200065,7 @@
           "fx+",
           "fxlogand"
         ],
-        "xscript-port@6074": [
+        "xscript-port?@6074": [
           "eq?"
         ]
       },
@@ -199929,6 +200181,7 @@
         "inline-rator@888": [
           "unwrap",
           "symbol?",
+          "find-known+import",
           "known-procedure/can-inline?",
           "aim?",
           "not",
@@ -200022,8 +200275,7 @@
           "simple/can-copy?",
           "deterministic-gensym"
         ],
-        "merely-a-copy@562": [
-          "merely-a-copy?",
+        "merely-a-copy?@562": [
           "known-copy?",
           "known-literal?",
           "known-foreign-inline?",
@@ -200031,21 +200283,7 @@
           "hash-ref",
           "unwrap"
         ],
-        "schemify-body@1117": [
-          "null?",
-          "cdr",
-          "list",
-          "schemify",
-          "car",
-          "cons"
-        ],
-        "schemify-body@200": [
-          "with-deterministic-gensym",
-          "new-body",
-          "schemify-body*"
-        ],
-        "schemify-body@210": [
-          "schemify-body*",
+        "schemify-body*@210": [
           "make-hasheq",
           "add-extra-variables",
           "append",
@@ -200061,10 +200299,22 @@
           "match",
           "simple?",
           "length",
-          "id",
-          "values",
           "values-loop",
-          "finish-definition"
+          "finish-definition",
+          "values"
+        ],
+        "schemify-body@1117": [
+          "null?",
+          "cdr",
+          "list",
+          "schemify",
+          "car",
+          "cons"
+        ],
+        "schemify-body@200": [
+          "with-deterministic-gensym",
+          "new-body",
+          "schemify-body*"
         ],
         "schemify-linklet@83": [
           "with-deterministic-gensym",
@@ -200086,6 +200336,7 @@
           "length",
           "import-group-key",
           "import-group-lookup-ready?",
+          "import-group-lookup",
           "known-constant?",
           "known-procedure?",
           "known-struct-type?",
@@ -200160,19 +200411,21 @@
         ]
       },
       "scheme/racket/thread.rkt": {
-        "add-custodian-to-thread@752": [
-          "add-custodian-to-thread!",
+        "add-custodian-to-thread!@752": [
           "assert-atomic-mode",
+          "thread-custodian-references",
           "null?",
           "custodian-register-thread",
           "not",
           "cons",
           "set-thread-custodian-references!",
+          "thread-dead-evt",
           "dead-evt?",
           "lock-custodians",
           "custodian-register-also",
           "unlock-custodians",
           "set-dead-evt-custodian-references!",
+          "thread-suspended-evt",
           "suspend-evt?",
           "suspend-resume-evt-sema",
           "suspend-semaphore?",
@@ -200185,15 +200438,14 @@
           "loop",
           "cdr"
         ],
-        "add-to-sleeping-threads@582": [
-          "add-to-sleeping-threads!",
+        "add-to-sleeping-threads!@582": [
           "assert-atomic-mode",
           "sandman-add-sleeping-thread!",
           "set-thread-sleeping!"
         ],
-        "add-transitive-resume-to-thread@802": [
-          "add-transitive-resume-to-thread!",
+        "add-transitive-resume-to-thread!@802": [
           "assert-atomic-mode",
+          "thread-transitive-resumes",
           "null?",
           "set-thread-suspended?!",
           "thread-suspended?",
@@ -200201,6 +200453,7 @@
           "transitive-resume",
           "make-weak-box",
           "thread-suspended-box",
+          "weak-box-value",
           "transitive-resume-weak-box",
           "car",
           "not",
@@ -200211,8 +200464,7 @@
           "cons",
           "set-thread-transitive-resumes!"
         ],
-        "add-wakeup-callback@1276": [
-          "add-wakeup-callback!",
+        "add-wakeup-callback!@1276": [
           "thread-mailbox-wakeup",
           "set-thread-mailbox-wakeup!",
           "wakeup",
@@ -200229,8 +200481,7 @@
           "not",
           "break>?"
         ],
-        "break@1123": [
-          "break>?",
+        "break>?@1123": [
           "eq?",
           "not"
         ],
@@ -200283,8 +200534,7 @@
           "future-barrier",
           "current-thread/in-racket"
         ],
-        "dequeue-mail@1181": [
-          "dequeue-mail!",
+        "dequeue-mail!@1181": [
           "assert-atomic-mode",
           "thread-mailbox",
           "queue-empty?",
@@ -200345,8 +200595,7 @@
           "transitive-resume-weak-box",
           "do-thread-resume"
         ],
-        "do-thread-deschedule@595": [
-          "do-thread-deschedule!",
+        "do-thread-deschedule!@595": [
           "assert-atomic-mode",
           "thread-descheduled?",
           "eq?",
@@ -200407,21 +200656,22 @@
           "do-thread-deschedule!",
           "remove-from-sleeping-threads!"
         ],
-        "enqueue-mail@1176": [
-          "enqueue-mail!",
+        "enqueue-mail!@1176": [
           "assert-atomic-mode",
           "queue-add!",
           "thread-mailbox"
         ],
-        "future-swapping-out@1301": [],
-        "is-mail@1191": [
-          "is-mail?",
+        "future->thread@1300": [],
+        "future-swapping-out?@1301": [],
+        "is-mail?@1191": [
           "assert-atomic-mode",
           "not",
           "queue-empty?",
           "thread-mailbox"
         ],
-        "make-initial-thread@275": [],
+        "make-initial-thread@275": [
+          "do-make-thread"
+        ],
         "no-results-on-abort-handler@293": [
           "abort-thunk",
           "check",
@@ -200432,8 +200682,7 @@
           "default-continuation-prompt-tag",
           "apply"
         ],
-        "push-mail@1196": [
-          "push-mail!",
+        "push-mail!@1196": [
           "assert-atomic-mode",
           "queue-add-front!",
           "thread-mailbox"
@@ -200448,8 +200697,7 @@
           "null?",
           "semaphore-post-all"
         ],
-        "remove-from-sleeping-threads@574": [
-          "remove-from-sleeping-threads!",
+        "remove-from-sleeping-threads!@574": [
           "assert-atomic-mode",
           "thread-sleeping",
           "set-thread-sleeping!",
@@ -200477,21 +200725,6 @@
           "do-thread-suspend",
           "do-kill-thread"
         ],
-        "resume-callbacks@833": [
-          "thread-push-suspend+resume-callbacks!",
-          "current-thread/in-racket",
-          "set-thread-suspend+resume-callbacks!",
-          "cons",
-          "thread-suspend+resume-callbacks"
-        ],
-        "resume-callbacks@838": [
-          "thread-pop-suspend+resume-callbacks!",
-          "assert-atomic-mode",
-          "current-thread/in-racket",
-          "set-thread-suspend+resume-callbacks!",
-          "cdr",
-          "thread-suspend+resume-callbacks"
-        ],
         "run-interrupt-callback@850": [
           "assert-atomic-mode",
           "thread-interrupt-callback",
@@ -200499,8 +200732,7 @@
           "set-thread-interrupt-callback!",
           "interrupt-callback"
         ],
-        "run-kill-callbacks@485": [
-          "run-kill-callbacks!",
+        "run-kill-callbacks!@485": [
           "assert-atomic-mode",
           "thread-kill-callbacks",
           "vector?",
@@ -200515,32 +200747,27 @@
           "thread-suspend+resume-callbacks",
           "sel"
         ],
-        "set-force-atomic-timeout-callback@588": [
-          "set-force-atomic-timeout-callback!"
-        ],
-        "set-thread-suspended@322": [
-          "set-thread-suspended?!",
+        "set-force-atomic-timeout-callback!@588": [],
+        "set-future->thread!@1303": [],
+        "set-thread-suspended?!@322": [
           "assert-atomic-mode",
           "thread-suspended-box",
+          "box",
           "set-thread-suspended-box!",
           "set-box!"
         ],
-        "thread-dead-evt@543": [
-          "thread-dead-evt?",
-          "dead-evt?",
-          "dead-evt/suspend-to-kill?"
-        ],
-        "thread-dead@345": [
-          "thread-dead!",
+        "thread-dead!@345": [
           "assert-atomic-mode",
           "set-thread-engine!",
           "run-interrupt-callback",
+          "thread-dead-evt",
           "semaphore-post-all",
           "dead-evt?",
           "in-list",
           "dead-evt-custodian-references",
           "unsafe-custodian-unregister",
           "set-dead-evt-custodian-references!",
+          "thread-suspended-evt",
           "suspend-evt?",
           "suspend-resume-evt-sema",
           "suspend-semaphore?",
@@ -200559,8 +200786,11 @@
           "set-thread-mailbox!",
           "set-thread-mailbox-wakeup!"
         ],
-        "thread-deschedule@633": [
-          "thread-deschedule!",
+        "thread-dead-evt?@543": [
+          "dead-evt?",
+          "dead-evt/suspend-to-kill?"
+        ],
+        "thread-deschedule!@633": [
           "atomically/no-barrier-exit",
           "set-thread-interrupt-callback!",
           "eq?",
@@ -200573,53 +200803,46 @@
           "finish",
           "retry-callback"
         ],
-        "thread-did-work@978": [
-          "thread-did-work!"
-        ],
+        "thread-did-work!@978": [],
         "thread-engine-block@182": [
           "future-barrier",
           "engine-block",
           "future-barrier-exit"
         ],
-        "thread-ignore-break-cell@1141": [
-          "thread-ignore-break-cell?",
+        "thread-ignore-break-cell!@1149": [
           "assert-atomic-mode",
-          "eq?",
-          "hash?",
-          "hash-ref"
-        ],
-        "thread-ignore-break-cell@1149": [
-          "thread-ignore-break-cell!",
-          "assert-atomic-mode",
+          "thread-ignore-break-cells",
           "set-thread-ignore-break-cells!",
           "not",
           "hash?",
           "hash-set",
           "hasheq"
         ],
-        "thread-init-kill-callback@380": [
-          "thread-init-kill-callback!",
+        "thread-ignore-break-cell?@1141": [
+          "assert-atomic-mode",
+          "thread-ignore-break-cells",
+          "eq?",
+          "hash?",
+          "hash-ref"
+        ],
+        "thread-init-kill-callback!@380": [
           "set-thread-kill-callbacks!",
           "vector"
         ],
-        "thread-maybe-set-results@307": [
-          "thread-maybe-set-results!",
+        "thread-maybe-set-results!@307": [
           "thread-results",
           "set-thread-results!",
           "eq?",
           "list",
           "void"
         ],
-        "thread-poll-done@970": [
-          "thread-poll-done!",
+        "thread-poll-done!@970": [
           "hash-set"
         ],
-        "thread-poll-not-done@973": [
-          "thread-poll-not-done!",
+        "thread-poll-not-done!@973": [
           "hash-remove"
         ],
-        "thread-pop-kill-callback@397": [
-          "thread-pop-kill-callback!",
+        "thread-pop-kill-callback!@397": [
           "current-thread",
           "thread-kill-callbacks",
           "vector?",
@@ -200629,8 +200852,14 @@
           "loop",
           "set-thread-kill-callbacks!"
         ],
-        "thread-push-kill-callback@384": [
-          "thread-push-kill-callback!",
+        "thread-pop-suspend+resume-callbacks!@838": [
+          "assert-atomic-mode",
+          "current-thread/in-racket",
+          "set-thread-suspend+resume-callbacks!",
+          "cdr",
+          "thread-suspend+resume-callbacks"
+        ],
+        "thread-push-kill-callback!@384": [
           "current-thread",
           "thread-kill-callbacks",
           "vector?",
@@ -200639,6 +200868,12 @@
           "cons",
           "loop",
           "set-thread-kill-callbacks!"
+        ],
+        "thread-push-suspend+resume-callbacks!@833": [
+          "current-thread/in-racket",
+          "set-thread-suspend+resume-callbacks!",
+          "cons",
+          "thread-suspend+resume-callbacks"
         ],
         "thread-receive@1218": [
           "atomically/no-barrier-exit",
@@ -200651,10 +200886,10 @@
           "thread-deschedule!",
           "do-yield"
         ],
-        "thread-remove-ignored-break-cell@1163": [
-          "thread-remove-ignored-break-cell!",
+        "thread-remove-ignored-break-cell!@1163": [
           "atomically",
           "thread-ignore-break-cell?",
+          "thread-ignore-break-cells",
           "set-thread-ignore-break-cells!",
           "eq?",
           "hash-remove",
@@ -200668,8 +200903,7 @@
           "car",
           "end-uninterruptible"
         ],
-        "thread-reschedule@659": [
-          "thread-reschedule!",
+        "thread-reschedule!@659": [
           "assert-atomic-mode",
           "is-thread-dead?",
           "internal-error",
@@ -200682,8 +200916,7 @@
           "thread-group-add!",
           "thread-parent"
         ],
-        "thread-suspended@317": [
-          "thread-suspended?",
+        "thread-suspended?@317": [
           "thread-suspended-box",
           "unbox"
         ],
@@ -200693,8 +200926,7 @@
           "is-mail?",
           "dequeue-mail!"
         ],
-        "thread-unscheduled-for-work-tracking@981": [
-          "thread-unscheduled-for-work-tracking!",
+        "thread-unscheduled-for-work-tracking!@981": [
           "hash-remove"
         ],
         "thread-yield@927": [
@@ -200708,10 +200940,6 @@
           "engine-block",
           "thread-engine-block"
         ],
-        "thread@1300": [],
-        "thread@1303": [
-          "set-future->thread!"
-        ],
         "unsafe-thread-at-root@281": [
           "current-thread/in-racket",
           "thunk",
@@ -200721,12 +200949,25 @@
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": {
-        "read-syntax@14": [],
-        "read@5": [
+        "*read-syntax@14": [],
+        "*read@5": [
+          "module",
+          "with-output-to-file",
+          "build-path",
+          "find-system-path",
+          "printf",
+          "read",
           "getenv"
         ]
       },
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": {
+        "id->msg@312": [
+          "fx=?",
+          "optimize-level",
+          "syntax->source-info",
+          "format",
+          "syntax->datum"
+        ],
         "lookup-meta-parser@25": [
           "assq",
           "syntax-violation",
@@ -200744,6 +200985,7 @@
           "map",
           "syntax-violation",
           "make-nano-unquote",
+          "separate-syn",
           "ntspec-alts",
           "identifier?",
           "make-term-clause",
@@ -200756,10 +200998,13 @@
           "make-nano-quote"
         ],
         "make-meta-parser@19": [
+          "language-name",
+          "language-ntspecs",
+          "language-tspecs",
+          "map",
           "make-ntspec-meta-parser-assoc",
           "syntax-violation",
           "format",
-          "map",
           "define-who",
           "ntspec-id",
           "parse-name",
@@ -200807,8 +201052,7 @@
           "_",
           "output-records->syntax",
           "ometa-parser",
-          "syntax->datum",
-          "trace-let"
+          "syntax->datum"
         ],
         "make-term-clause@65": [
           "memq",
@@ -200830,12 +201074,9 @@
           "syntax-violation",
           "make-nano-quote"
         ],
-        "msg@312": [
-          "fx=?",
-          "optimize-level",
-          "syntax->source-info",
-          "format",
-          "syntax->datum"
+        "output-records->syntax@310": [
+          "process-nano-elt",
+          "nonterm-id->ntspec"
         ],
         "parse-cata@195": [
           "s0",
@@ -200854,6 +201095,7 @@
           "format"
         ],
         "process-nano-dots@327": [
+          "process-nano-elt",
           "nano-dots-x",
           "null?",
           "syntax-violation",
@@ -200871,6 +201113,7 @@
           "list?",
           "values",
           "cdr",
+          "car",
           "eq?"
         ],
         "process-nano-elt@384": [
@@ -200880,8 +201123,10 @@
           "nano-meta-alt",
           "process-nano-meta",
           "nano-quote?",
+          "nano-quote-x",
           "values",
           "nano-unquote?",
+          "nano-unquote-x",
           "ntspec?",
           "datum->syntax",
           "make-quasiquote-transformer",
@@ -200897,6 +201142,7 @@
         "process-nano-fields@319": [
           "null?",
           "values",
+          "process-nano-elt",
           "car",
           "cdr",
           "cons",
@@ -200905,12 +201151,17 @@
         "process-nano-list@352": [
           "null?",
           "values",
+          "car",
+          "cdr",
           "nano-dots?",
           "process-nano-dots",
+          "f",
           "cons",
           "bound-id-union"
         ],
         "process-nano-meta@374": [
+          "nano-meta-alt",
+          "process-nano-fields",
           "nano-meta-fields",
           "map",
           "find-spec",
@@ -200972,6 +201223,7 @@
           "null?",
           "values",
           "reverse",
+          "car",
           "nonterminal-alt?",
           "has-implicit-alt?",
           "nonterminal-alt-ntspec",
@@ -200983,9 +201235,6 @@
         ],
         "serror@198": [
           "syntax-violation"
-        ],
-        "syntax@310": [
-          "nonterm-id->ntspec"
         ]
       },
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": {

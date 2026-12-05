@@ -1642,10 +1642,10 @@
       "scala/kafka/SocketServer.scala": "33 instances"
     },
     "scheme/racket": {
-      "scheme/racket/cpnanopass.ss": "262 instances",
+      "scheme/racket/cpnanopass.ss": "263 instances",
       "scheme/racket/eval.c": "753 instances",
       "scheme/racket/fun.c": "1932 instances",
-      "scheme/racket/io.ss": "85 instances",
+      "scheme/racket/io.ss": "84 instances",
       "scheme/racket/schemify.rkt": "2 instances",
       "scheme/racket/thread.rkt": "1 instances"
     },

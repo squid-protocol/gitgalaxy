@@ -230,6 +230,21 @@ def test_a_use_of_itself_or_of_a_called_name_adds_no_reference():
     assert [(b[2], b[3]) for b in _bindings(code)] == [("cb", "on_open"), ("self", "run")]
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "  x();\n}\n",
+        "#ifdef A\n  if (a) {\n#else\n  if (b) {\n#endif\n    x();\n  }\n}\n",  # the depth never returns to 0
+    ],
+)
+def test_what_follows_the_body_is_not_the_functions(body):
+    code = "void run(void) {\n" + body + "const struct ops o = {\n  .open = on_open,\n};\ncb_t t[] = { on_open };\n"
+    unit = {"name": "run", "start_idx": 0, "end_idx": len(code), "start_line": 1, "calls_out_to": []}
+    sats = [unit]
+    mark_variable_calls(code, sats)
+    assert "references_to" not in unit and "fptr_bindings" not in unit
+
+
 def test_a_stored_name_resolves_like_a_table_entry():
     caller = _file("a.c", '#include "h.h"\n' + _run("s->cb = on_open;"))
     one = [caller, _file("h.h", FN), _file("other.c", FN)]
@@ -265,17 +280,18 @@ def test_the_binding_says_the_type_only_when_the_text_does():
 
 
 def test_bindings_persist_and_rehydrate(tmp_path):
-    code = FN + "static struct ops o = { .open = on_open };\n" + _run("s->cb = on_open;")
+    code = FN + "static struct ops o = { .open = on_open };\n" + _run("s->cb = on_open;\n  s->state = IDLE;")
     files = [_file("a.c", code)]
     sites, stats = resolve_calls(files, [])
     session = {"target": "R", "git_audit": {"commit_hash": "c9042", "latest_commit_date": "2026-12-04T00:00:00Z"}}
     db = str(tmp_path / "s.db")
     RecordKeeper().record_mission(files, [], {}, session, db, fcall_sites=sites, call_resolution=stats)
     conn = sqlite3.connect(db)
-    query = "SELECT unit_name, struct_type, field, implementation, line FROM fptr_binding_data ORDER BY line"
-    assert conn.execute(query).fetchall() == [
-        (UNIT, "struct ops", "open", "on_open", 4),
-        ("run", "struct s", "cb", "on_open", 6),
+    query = "SELECT unit_name, struct_type, field, implementation, line, names_function FROM fptr_binding_data"
+    assert conn.execute(query + " ORDER BY line").fetchall() == [
+        (UNIT, "struct ops", "open", "on_open", 4, 1),
+        ("run", "struct s", "cb", "on_open", 6, 1),
+        ("run", "struct s", "state", "IDLE", 7, 0),
     ]
     (node,) = StateRehydrator(db).load_state("R")["ram_cache"].values()
     restored = {u["name"]: u.get("fptr_bindings") for u in node["functions"]}

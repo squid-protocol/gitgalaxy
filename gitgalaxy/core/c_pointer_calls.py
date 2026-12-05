@@ -110,7 +110,12 @@ _TYPED_NAME = re.compile(
 )
 # the declarator an initializer's `=` follows: type, name, array brackets
 _INITIALIZED = re.compile(
-    "(?<![" + ID_CONTINUE + "])((?:struct|union)\\s+)?(" + _ID + r")(?:\s*\*[\s*]*|\s+)" + _ID
+    "(?<!["
+    + ID_CONTINUE
+    + "])((?:struct|union)\\s+)?("
+    + _ID
+    + r")(?:\s*\*[\s*]*|\s+)"
+    + _ID
     + r"\s*((?:\[[^\[\]\n]{0,80}\]\s*){0,4})$"
 )
 _NO_VALUE = frozenset({"NULL", "nullptr", "true", "false", "TRUE", "FALSE", "sizeof"})
@@ -340,6 +345,19 @@ def _body_initializers(text: str, begin: int, end: int) -> list[tuple[int, int]]
     return spans
 
 
+def _body_end(text: str, opening: int, end: int) -> int:
+    """Where the body opening at `text[opening]` closes: its matching brace, or the first `}` in column 0.
+
+    A unit's `end_idx` can run past its function (braces split by `#if` leave the depth unbalanced), and what
+    follows is not the function's: a file-scope table there would become its false references."""
+    depth = 0
+    for brace in _BRACE.finditer(text, opening, end):
+        depth += 1 if brace.group(0) == "{" else -1
+        if brace.group(0) == "}" and (not depth or text[brace.start() - 1] == "\n"):
+            return brace.end()
+    return end
+
+
 def _receiver(text: str, begin: int, at: int) -> tuple[bool, str | None]:
     """For the `.` / `->` at `text[at]`: (it is a designator `{ .f` / `, .f`, the receiver's simple name)."""
     i = at - 1
@@ -364,6 +382,7 @@ def _body_values(text: str, begin: int, end: int) -> list[tuple[str, int, str | 
     body = text.find("{", begin, end)
     if body < 0:
         return []
+    end = _body_end(text, body, end)
     values: dict[int, tuple[str, int, str | None, str | None]] = {}
     for opening, close in _body_initializers(text, body + 1, end):
         values.update((entry[1], entry) for entry in _entry_names(text, opening, close))

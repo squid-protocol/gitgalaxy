@@ -1189,7 +1189,8 @@ class RecordKeeper:
             ["calls_out_arities TEXT", "references_to TEXT", "references_qualifiers TEXT"],
         )
         # #9042 (S2b): a C function name written into a struct field (`s->cb = f;`, `{.cb = f}`), as the text says
-        # it: whether `implementation` is a function is what an fcall_data row of the same file says.
+        # it. Most values stored in fields are constants: `names_function` is 1 when some unit of the repo has that
+        # name, and which one (if any) is what an fcall_data `reference` row of the same file says.
         # (unit_name, unit_start_line) is the unit that wrote it, so a delta scan hands the row back to it.
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS fptr_binding_data (
@@ -1203,6 +1204,7 @@ class RecordKeeper:
                 field TEXT,
                 implementation TEXT,
                 line INTEGER,
+                names_function INTEGER,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
@@ -2557,6 +2559,7 @@ class RecordKeeper:
         )
 
         # #9042 (S2b): the field bindings each unit wrote -- per-file.
+        unit_names = {u.get("name") for f in parsed_files for u in f.get("functions", []) or []}
         _insert_per_file_child(
             cursor,
             [
@@ -2574,7 +2577,7 @@ class RecordKeeper:
             repo_name,
             commit_hash,
             "fptr_binding_data",
-            ("unit_name", "unit_start_line", "struct_type", "field", "implementation", "line"),
+            ("unit_name", "unit_start_line", "struct_type", "field", "implementation", "line", "names_function"),
             "fptr_bindings",
             lambda b: (
                 str(b.get("unit_name") or "")[:255],
@@ -2583,6 +2586,7 @@ class RecordKeeper:
                 b["field"],
                 b["implementation"],
                 int(b.get("line", 0) or 0),
+                int(b["implementation"] in unit_names),
             ),
         )
 

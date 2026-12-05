@@ -139,11 +139,12 @@ def test_a_real_scan_reaches_job_sysin(scanned):
     got = [(r["job"], r["step"], r["program"], r["proc_step"], r["dd"], r["line"], r["lines"])
            for r in load_galaxy_ir(scanned).job_sysin()]  # fmt: skip
     assert got == [
+        ("PROCJOB", "R1", None, "P1", "SYSIN", 4, 1),  # #4890: the procedure's deck, under the calling step
         ("SORTJOB", "S1", "SORT", None, "SYMNAMES", 4, 1),
         ("SORTJOB", "S1", "SORT", None, "SYSIN", 7, 3),
         ("SORTJOB", "S2", "ICEMAN", None, "SYSIN", 13, 2),
         ("SORTJOB", "S3", None, "SORT1", "SORTCNTL", 18, 1),
-    ]  # PROCJOB's deck belongs to the procedure, not to a job step
+    ]
     body = next(r["body"] for r in load_galaxy_ir(scanned).job_sysin() if r["dd"] == "SYSIN" and r["line"] == 7)
     assert body == "  SORT FIELDS=(KEY,A)\n  INCLUDE COND=(1,3,CH,EQ,C'A//B')\n  OPTION COPY"
 

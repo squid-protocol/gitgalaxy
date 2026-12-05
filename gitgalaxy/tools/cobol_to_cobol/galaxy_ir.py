@@ -4854,17 +4854,39 @@ class GalaxyIR:
         `DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL or DFSPARM (a DFSORT / utility step's control
         statements, core/job_flow.py), with `file`, `job`, `step` (the job step the DD follows), `ordinal`,
         `program` (EXEC PGM=, None for a PROC call), `proc_step` (the procedure step of a `//PROCSTEP.SYSIN`
-        override, else None), `dd`, `line`, `body` (as written) and `lines`. A deck inside a PROC definition
-        is the procedure's, not a job step's: not listed."""
-        out = []
+        override, else None), `dd`, `line`, `body` (as written) and `lines`. A deck inside a PROC definition (#4890)
+        is listed under the job step that calls the procedure, with `proc_step` the procedure step it follows and
+        `in_proc` the procedure; a job-level `//PROCSTEP.DD *` override of the same DD replaces it. `symbolic` (only
+        when true) marks a procedure deck that holds `&NAME`: IBM substitutes symbols in it, which is not applied here.
+        Nested procedures are not listed (job_dds does not flatten them as one level)."""
+        out: list[dict] = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for key, job, rows in self._jobs_of(f):
                 step = None
+                job_start = len(out)
                 for r in rows:
                     if r.in_proc:
                         continue
                     if r.kind == "STEP":
                         step = r
+                        if r.proc:  # #4890: the procedure's own in-stream decks, per procedure step
+                            where, inner = self._proc_steps(f, r.proc, rows)
+                            pf = self.files.get(where or "")
+                            if pf is None:
+                                continue
+                            for ps in inner:
+                                if ps.proc:
+                                    continue
+                                for d in (x for x in (rows if pf is f else pf.job_flow)
+                                          if x.kind == "INSTREAM" and (x.in_proc or "").upper() == (ps.in_proc or "").upper()
+                                          and (x.step_name or "").upper() == (ps.step_name or "").upper()):  # fmt: skip
+                                    body = d.instream or ""
+                                    out.append({"file": f.file_path, "job": job.name, **key, "step": r.step_name,
+                                                "ordinal": r.step_ordinal, "program": r.program,
+                                                "proc_step": ps.step_name, "dd": d.dd_name, "line": d.line,
+                                                "body": body, "lines": len(body.splitlines()),
+                                                "in_proc": ps.in_proc,
+                                                **({"symbolic": True} if "&" in body else {})})  # fmt: skip
                     elif r.kind == "INSTREAM" and step is not None:
                         own = (r.step_name or "").upper() == (step.step_name or "").upper()
                         body = r.instream or ""
@@ -4872,6 +4894,10 @@ class GalaxyIR:
                                     "ordinal": step.step_ordinal, "program": step.program,
                                     "proc_step": None if own else r.step_name, "dd": r.dd_name, "line": r.line,
                                     "body": body, "lines": len(body.splitlines())})  # fmt: skip
+                over = {(d["ordinal"], (d["proc_step"] or "").upper(), (d["dd"] or "").upper())
+                        for d in out[job_start:] if "in_proc" not in d and d["proc_step"]}  # fmt: skip
+                out[job_start:] = [d for d in out[job_start:]
+                                   if "in_proc" not in d or (d["ordinal"], d["proc_step"].upper(), (d["dd"] or "").upper()) not in over]  # fmt: skip
         return out
 
     def job_dds(self) -> list:

@@ -34,8 +34,8 @@ import os
 import re
 from typing import Any
 
+from gitgalaxy.core import literal_shields
 from gitgalaxy.core.csharp_namespaces import _is_test_path
-from gitgalaxy.core.literal_shields import shield_literals
 from gitgalaxy.core.source_text import read_source
 
 _GAP = "[ " + chr(92) + "t]"
@@ -79,7 +79,7 @@ def parse_fsharp_file(content: str) -> dict[str, Any]:
     top = ""
     stack: list[tuple[int, str]] = []  # the nested modules around the line: (indent, full name)
     in_scope: list[tuple[int, int]] = []  # (indent, index into `opens`)
-    for m in _LINE_RE.finditer(shield_literals(content, "fsharp")):
+    for m in _LINE_RE.finditer(literal_shields.shield_literals(content, "fsharp")):
         indent, kind = len(m.group("indent")), m.group("kind")
         name = m.group("name").replace("`", "")
         rest = m.group("rest")

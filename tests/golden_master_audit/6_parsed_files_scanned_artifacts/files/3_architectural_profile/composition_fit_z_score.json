@@ -133,7 +133,7 @@
     },
     "agc_assembly/apollo-11_comanche055_cm": {
       "agc_assembly/apollo-11_comanche055_cm/CONIC_SUBROUTINES.agc": 2.638,
-      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": -0.062,
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": -0.042,
       "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": 0.366,
       "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": 1.422,
       "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": 0.592,
@@ -142,7 +142,7 @@
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
       "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
-      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.138
     },
     "agc_assembly/apollo-11_luminary099_lm": {
       "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": 1.98,
@@ -695,7 +695,7 @@
       "cobol/aws-mainframe-modernization-carddemo/CSUTLDWY.cpy": -0.368,
       "cobol/aws-mainframe-modernization-carddemo/CUSTREC.cpy": -0.527,
       "cobol/aws-mainframe-modernization-carddemo/CVACT01Y.cpy": -0.036,
-      "cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy": 0.195,
+      "cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy": 0.226,
       "cobol/aws-mainframe-modernization-carddemo/CVACT03Y.cpy": 0.0,
       "cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy": -0.445,
       "cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy": -0.269,
@@ -1191,7 +1191,7 @@
       "cobol/zopeneditor-sample/DATETIME.cpy": -0.033,
       "cobol/zopeneditor-sample/REPTTOTL.cpy": -0.265,
       "cobol/zopeneditor-sample/SAM1.cbl": 2.655,
-      "cobol/zopeneditor-sample/SAM2.cbl": 2.4,
+      "cobol/zopeneditor-sample/SAM2.cbl": 2.428,
       "cobol/zopeneditor-sample/SAM2PAR5.cpy": 0.0,
       "cobol/zopeneditor-sample/SAM2PARM.cpy": 0.0,
       "cobol/zopeneditor-sample/TRANREC.cpy": -0.332
@@ -1273,17 +1273,17 @@
       "crystal/crystal_stdlib_http/request.cr": -0.457,
       "crystal/crystal_stdlib_http/server.cr": -0.102,
       "crystal/crystal_stdlib_http/server_context.cr": -0.311,
-      "crystal/crystal_stdlib_http/server_handler.cr": -0.38,
+      "crystal/crystal_stdlib_http/server_handler.cr": -0.067,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 1.366
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 0.725,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0.0,
       "crystal/kemal_framework/kemal_cli.cr": 0.965,
-      "crystal/kemal_framework/kemal_config.cr": 0.66,
+      "crystal/kemal_framework/kemal_config.cr": 0.612,
       "crystal/kemal_framework/kemal_dsl.cr": 0.063,
       "crystal/kemal_framework/kemal_event_stream.cr": 0.5,
-      "crystal/kemal_framework/kemal_exception_handler.cr": 1.942,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 1.888,
       "crystal/kemal_framework/kemal_ext_context.cr": 1.111,
       "crystal/kemal_framework/kemal_ext_response.cr": 2.793,
       "crystal/kemal_framework/kemal_file_upload.cr": -0.064,
@@ -2148,7 +2148,7 @@
       "haskell/pandoc/Options.hs": 0.421,
       "haskell/pandoc/Pandoc.hs": 0.444,
       "haskell/pandoc/Parsing.hs": 0.53,
-      "haskell/pandoc/Shared.hs": 0.76
+      "haskell/pandoc/Shared.hs": 0.789
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0.0,
@@ -3827,7 +3827,7 @@
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 3.219,
       "python/fastapi/tests/test_ws_dependencies.py": 0.67,
       "python/fastapi/tests/test_ws_router.py": -0.016,
-      "python/fastapi/tests/utils.py": -0.304
+      "python/fastapi/tests/utils.py": -0.268
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0.0,
@@ -4778,10 +4778,10 @@
       "tcl/macports_registry/common.tcl": -0.328,
       "tcl/macports_registry/depends.tcl": 3.188,
       "tcl/macports_registry/entry.tcl": 3.148,
-      "tcl/macports_registry/portimage.tcl": 1.17,
-      "tcl/macports_registry/portuninstall.tcl": 2.076,
-      "tcl/macports_registry/receipt_flat.tcl": 0.6,
-      "tcl/macports_registry/receipt_sqlite.tcl": 0.388,
+      "tcl/macports_registry/portimage.tcl": 1.189,
+      "tcl/macports_registry/portuninstall.tcl": 2.092,
+      "tcl/macports_registry/receipt_flat.tcl": 0.618,
+      "tcl/macports_registry/receipt_sqlite.tcl": 0.407,
       "tcl/macports_registry/registry.tcl": 1.665,
       "tcl/macports_registry/registry_util.tcl": 2.385
     },

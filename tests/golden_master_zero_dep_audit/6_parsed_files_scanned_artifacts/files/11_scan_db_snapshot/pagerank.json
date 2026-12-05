@@ -21096,7 +21096,7 @@
         "initialize@41": 9e-06
       },
       "crystal/crystal_stdlib_http/server_handler.cr": {
-        "call_next@28": 9e-06
+        "call_next@28": 2.2e-05
       },
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": {
         "call@13": 9e-06,
@@ -21133,7 +21133,7 @@
         "add_handler@177": 9e-06,
         "add_handler@181": 9e-06,
         "clear@144": 9e-06,
-        "config@277": 0.000128,
+        "config@277": 0.000126,
         "config@281": 9e-06,
         "error_handlers@190": 9e-06,
         "exception_handlers@200": 9e-06,
@@ -21182,11 +21182,11 @@
       "crystal/kemal_framework/kemal_exception_handler.cr": {
         "call@7": 2.5e-05,
         "call_default_exception@107": 1.6e-05,
-        "call_exception_with_exception@53": 1.3e-05,
-        "call_exception_with_status_code@67": 2e-05,
-        "call_fixed_status@97": 2.4e-05,
-        "call_method_not_allowed@81": 1.3e-05,
-        "end_connection_if_sent?@141": 3.2e-05
+        "call_exception_with_exception@53": 1.2e-05,
+        "call_exception_with_status_code@67": 1.9e-05,
+        "call_fixed_status@97": 2.3e-05,
+        "call_method_not_allowed@81": 1.2e-05,
+        "end_connection_if_sent?@141": 3.1e-05
       },
       "crystal/kemal_framework/kemal_ext_context.cr": {
         "effective_route_method@89": 9e-06,
@@ -21229,9 +21229,9 @@
         "before@174": 9e-06,
         "call@295": 9e-06,
         "call@72": 9e-06,
-        "call_block_for_path_type@228": 1.2e-05,
+        "call_block_for_path_type@228": 1.1e-05,
         "filter_key@281": 2.2e-05,
-        "halted?@272": 2.2e-05,
+        "halted?@272": 2.1e-05,
         "initialize@291": 2.5e-05,
         "initialize@62": 9e-06,
         "radix_path@276": 2.2e-05,
@@ -21240,7 +21240,7 @@
         "run_filters@265": 1.2e-05,
         "tree=@53": 9e-06,
         "tree@49": 9e-06,
-        "unrouted_filters@202": 1.2e-05
+        "unrouted_filters@202": 1.1e-05
       },
       "crystal/kemal_framework/kemal_handler.cr": {
         "__add_handler_routes@77": 2.5e-05,
@@ -43748,7 +43748,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": {
         "__call__@1160": 9e-06,
-        "__init__@61": 0.000915,
+        "__init__@61": 0.000914,
         "add_api_route@1165": 1.2e-05,
         "add_api_websocket_route@1282": 0.000121,
         "api_route@1222": 2.8e-05,
@@ -52464,7 +52464,7 @@
         "clone_repo@290": 1.1e-05,
         "clone_repo@962": 9e-06,
         "combined_mirrors@773": 9e-06,
-        "command!@181": 0.000133,
+        "command!@181": 0.000129,
         "command_output_options@191": 9e-06,
         "commit_outdated?@1292": 9e-06,
         "commit_outdated?@262": 9e-06,
@@ -52521,12 +52521,12 @@
         "last_commit@277": 9e-06,
         "last_commit@903": 9e-06,
         "mirrors@766": 9e-06,
-        "ohai@164": 2.5e-05,
+        "ohai@164": 2.9e-05,
         "parse_basename@389": 4.7e-05,
         "partial_clone_sparse_checkout?@1081": 3e-05,
         "puts@171": 1.4e-05,
         "quiet!@92": 9e-06,
-        "quiet?@97": 6.5e-05,
+        "quiet?@97": 6.9e-05,
         "quiet_flag@1388": 9e-06,
         "ref?@1059": 1.2e-05,
         "refspec@1105": 9e-06,
@@ -60677,7 +60677,7 @@
         "visitNode@10246": 2e-05,
         "visitNode@10505": 9e-06,
         "visitNode@443": 0.000761,
-        "visitNodes@447": 0.000362,
+        "visitNodes@447": 0.000361,
         "walkTreeForImportMeta@490": 3.8e-05,
         "withJSDoc@1847": 7e-05
       },

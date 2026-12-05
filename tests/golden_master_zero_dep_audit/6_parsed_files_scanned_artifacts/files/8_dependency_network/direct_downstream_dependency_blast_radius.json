@@ -1273,7 +1273,7 @@
       "crystal/crystal_stdlib_http/request.cr": 4,
       "crystal/crystal_stdlib_http/server.cr": 1,
       "crystal/crystal_stdlib_http/server_context.cr": 0,
-      "crystal/crystal_stdlib_http/server_handler.cr": 0,
+      "crystal/crystal_stdlib_http/server_handler.cr": 3,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
     },
     "crystal/kemal_framework": {

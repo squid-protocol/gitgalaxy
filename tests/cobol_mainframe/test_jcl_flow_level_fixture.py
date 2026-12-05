@@ -183,7 +183,6 @@ def test_another_abend_is_still_an_ordinary_one(code):
     assert _actions(jcl, {"A": {"abend": code}, "B": {"rc": 0}}) == {"A": "run", "B": "run"}
 
 
-
 # --- #10025: duplicate stepnames and IF nesting past 15, refused by name by jcl_flow and the forged job alike ---
 
 _HEAD = "//J JOB (A)\n//A EXEC PGM=X\n"
@@ -298,6 +297,70 @@ def test_a_repeated_procedure_step_or_a_call_name_shared_with_a_step_is_not_uniq
         {"step": "C", **call}, {"step": "C", **call}, {"step": "Z", "program": "Z", "cond": "(0,NE,C.P)"}
     )
     assert all("names C.P," in st.job_refused for st in steps)
+
+
+def _expanded_refusal(jcl):
+    """The reason jcl_flow refuses `jcl` once its procedure calls are spliced in (no outcome is owed)."""
+    from gitgalaxy.core.jcl_flow import JclFlow, JclFlowRefused
+    from gitgalaxy.core.jcl_proc import expand_flow_rows
+
+    rows = expand_flow_rows(job_flow.jcl_job_flow(jcl), "J", jcl, {})
+    with pytest.raises(JclFlowRefused) as e:
+        JclFlow(rows).run("J", {})
+    return str(e.value)
+
+
+_PROC = "//J JOB (A)\n//PR PROC\n//P EXEC PGM=Y\n{more}// PEND\n"
+
+
+@pytest.mark.parametrize(
+    ("more", "body", "name"),
+    [
+        ("//P EXEC PGM=Z\n", "//C EXEC PR\n//D EXEC PGM=W,COND=(0,NE,C.P)\n", "C.P"),
+        ("", "//C EXEC PR\n//C EXEC PR\n//D EXEC PGM=W,COND=(0,NE,C.P)\n", "C.P"),
+        ("", "//C EXEC PR\n//C EXEC PR\n// IF (C.P.RC = 0) THEN\n//D EXEC PGM=W\n// ENDIF\n", "C.P"),
+        ("", "//C EXEC PGM=X\n//C EXEC PR\n//D EXEC PGM=W,COND=(0,NE,C)\n", "C"),
+        ("//P EXEC PGM=Z\n//Q EXEC PGM=Z,COND=(0,NE,P)\n", "//C EXEC PR\n", "C.P"),
+    ],
+    ids=["twice-in-proc", "call-twice-cond", "call-twice-if", "call-shares-step-name", "proc-step-cond"],
+)
+def test_a_reference_to_a_repeated_stepname_is_refused_after_expansion(more, body, name):
+    assert f"names {name}, which is not a unique stepname" in _expanded_refusal(_PROC.format(more=more) + body)
+
+
+def test_a_spliced_steps_cond_text_is_checked_before_any_step_runs():
+    jcl = _PROC.format(more="//Q EXEC PGM=Z,COND=(4096,LT)\n") + "//C EXEC PR\n"
+    assert "step C.Q: COND test not understood" in _expanded_refusal(jcl)
+
+
+def test_if_nesting_around_a_procedure_call_is_refused_past_15_after_expansion():
+    from gitgalaxy.core.jcl_flow import JclFlow
+    from gitgalaxy.core.jcl_proc import expand_flow_rows
+
+    def nest(depth):
+        opening = "// IF (A.RC = 0) THEN\n" * depth
+        return _PROC.format(more="") + "//A EXEC PGM=X\n" + opening + "//C EXEC PR\n" + "// ENDIF\n" * depth
+
+    rows = expand_flow_rows(job_flow.jcl_job_flow(nest(15)), "J", nest(15), {})
+    ran = JclFlow(rows).run("J", {"A": {"rc": 0}, "C.P": {"rc": 0}})
+    assert ran.actions == {"A": "run", "C.P": "run"}
+    assert "nested 16 levels" in _expanded_refusal(nest(16))
+
+
+def test_each_unnamed_call_of_a_procedure_reads_its_own_steps():
+    jcl = _PROC.format(more="//Q EXEC PGM=Z,COND=(7,LT,P)\n") + "// EXEC PR\n// EXEC PR\n"
+    from gitgalaxy.core.jcl_flow import JclFlow
+    from gitgalaxy.core.jcl_proc import expand_flow_rows
+
+    rows = expand_flow_rows(job_flow.jcl_job_flow(jcl), "J")
+    given = {"1UNNAMED.P": {"rc": 8}, "2UNNAMED.P": {"rc": 0}, "2UNNAMED.Q": {"rc": 0}}
+    got = JclFlow(rows).run("J", given)
+    assert {k: v.action for k, v in got.steps.items()} == {
+        "1UNNAMED.P": "run",
+        "1UNNAMED.Q": "bypass",
+        "2UNNAMED.P": "run",
+        "2UNNAMED.Q": "run",
+    }
 
 
 def test_a_repeated_stepname_nothing_names_keeps_every_outcome():

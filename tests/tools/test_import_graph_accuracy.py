@@ -1240,6 +1240,36 @@ def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):
     assert iga.crystal_imports(b'require "./a"\n', "src/gem/a.cr", g) == [set()]
 
 
+def test_crystal_mixins_resolve_by_lexical_lookup_to_every_reopening_file(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "src/util.cr": "module Util\nend\n",
+            "src/ast/util.cr": "module App::AST::Util\n  extend self\nend\n",
+            "src/ast/util/more.cr": "module App::AST\n  module Util\n  end\nend\n",
+            "src/config.cr": "class App::Config\n  private module Rule(T)\n  end\nend\n",
+            "spec/only.cr": "module OnlySpec\nend\n",
+        },
+    )
+    src = (
+        b"module App::AST::Style\n  class Check < Base\n    include Util\n    include(::Util)\n"
+        b"    include Config::Rule(String)\n    include Comparable(T)\n    include OnlySpec\n    extend self\n"
+        b"    include Util.build\n    # include Util\n    doc = <<-X\n      include Util\n      X\n  end\nend\n"
+        b"include AST::Util\n"
+    )
+    both = {"src/ast/util.cr", "src/ast/util/more.cr"}
+    # the last statement is outside `module App`, where `AST::Util` names nothing
+    assert iga.crystal_imports(src, "src/style.cr", g) == [
+        both,
+        {"src/util.cr"},
+        {"src/config.cr"},
+        set(),
+        set(),
+        set(),
+    ]
+    assert iga.crystal_imports(b"include OnlySpec\n", "spec/a_spec.cr", g) == [{"spec/only.cr"}]
+
+
 def test_css_imports_resolve_sass_partials_less_and_skip_urls(tmp_path):
     g = _group(
         tmp_path,

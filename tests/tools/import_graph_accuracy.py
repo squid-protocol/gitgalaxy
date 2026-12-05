@@ -243,6 +243,11 @@ RESOLUTION RULES (the language's, never the engine's)
          `x/x.cr`; a trailing `/*` is every `.cr` of the directory, `/**` of the tree.
          Any other name is a shard: this repo's own (the `name:` in a `shard.yml`)
          resolves under its `src/`; every other one is external.
+         `include M` / `extend M` (read line by line: the grammar loses the nesting) name a module by Crystal's
+         lexical lookup, the innermost enclosing namespace first; every file that
+         declares or reopens that `module` is a right target. A name no scanned file
+         declares is external. Outside spec/, declarations under spec/ are not seen.
+         Ancestors' constants are not searched.
   css    `@import` (string or url(), comma lists, Less options) and Sass `@use` /
          `@forward`, from the importer's directory. A .scss / .sass target without a
          suffix also tries the partial `_x` and the directory's index; a .less one
@@ -2937,6 +2942,88 @@ def _crystal_files(group: Group, path: str) -> set[str]:
     )
 
 
+_CRYSTAL_HEADER = re.compile(
+    r"([ \t]*)(?:(?:private|abstract)[ \t]+)*(module|class|struct)[ \t]+((?:::)?[A-Z]\w*(?:::[A-Z]\w*)*)"
+)
+_CRYSTAL_MIXIN = re.compile(
+    r"[ \t]*(?:include|extend)(?:[ \t]+|[ \t]*\([ \t]*)((?:::)?[A-Z]\w*(?:::[A-Z]\w*)*)(?![.\[:\w])"
+)
+_CRYSTAL_HEREDOC = re.compile(r"<<-'?([A-Za-z_]\w*)")
+
+
+def _crystal_lines(src: bytes) -> Iterable[tuple[str, tuple[str, ...], str | None]]:
+    """(line, the namespace written around it, the qualified module it opens), heredoc bodies and comments skipped.
+    Nesting is read from the formatter's indentation (`end` sits under its header): tree-sitter's Crystal grammar
+    fails on too many real files to give it."""
+    stack: list[tuple[int, tuple[str, ...]]] = []
+    heredocs: list[str] = []
+    for line in src.decode("utf-8", "replace").splitlines():
+        if heredocs:
+            if line.strip().startswith(heredocs[0]):
+                heredocs.pop(0)
+            continue
+        text = line.strip()
+        if text.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        scope = stack[-1][1] if stack else ()
+        opened = None
+        header = _CRYSTAL_HEADER.match(line)
+        if header:
+            name = header.group(3)
+            inner = (() if name.startswith("::") else scope) + tuple(name.removeprefix("::").split("::"))
+            if header.group(2) == "module":
+                opened = "::".join(inner)
+            if not re.search(r";[ \t]*end\b", line):
+                stack.append((indent, inner))
+        elif stack and indent == stack[-1][0] and re.match(r"end\b", text):
+            stack.pop()
+        heredocs.extend(_CRYSTAL_HEREDOC.findall(line))
+        yield line, scope, opened
+
+
+def _crystal_spec(path: str) -> bool:
+    return "/spec/" in "/" + path
+
+
+def _crystal_modules(group: Group) -> dict[str, set[str]]:
+    """Qualified module name -> the files that declare or reopen it."""
+    if "crystal_modules" not in group._cache:
+        modules: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files):
+            if not f.endswith(".cr") or group.root is None:
+                continue
+            try:
+                src = (group.root / f).read_bytes()
+            except OSError:
+                continue
+            for _, _, opened in _crystal_lines(src):
+                if opened:
+                    modules[opened].add(f)
+        group._cache["crystal_modules"] = modules
+    return group._cache["crystal_modules"]
+
+
+def _crystal_mixins(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    """One set per `include` / `extend` of a named module (`extend self` names none)."""
+    out = []
+    for line, scope, _ in _crystal_lines(src):
+        mixin = _CRYSTAL_MIXIN.match(line)
+        if mixin is None:
+            continue
+        name = mixin.group(1)
+        if name.startswith("::"):
+            scope, name = (), name[2:]
+        found: set[str] = set()
+        for depth in range(len(scope), -1, -1):
+            declared = _crystal_modules(group).get("::".join((*scope[:depth], name)), set())
+            found = {f for f in declared if _crystal_spec(rel) or not _crystal_spec(f)}
+            if found:
+                break
+        out.append(found - {rel})
+    return out
+
+
 def crystal_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     base = posixpath.dirname(rel)
     out = []
@@ -2953,7 +3040,7 @@ def crystal_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
                 if rest and not found:
                     found = _crystal_files(group, posixpath.join(root, spec))
         out.append(found - {rel})
-    return out
+    return out + _crystal_mixins(src, rel, group)
 
 
 _CSS_COMMENT = re.compile(r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|url\([^)\n]*\)|/\*.*?\*/|//[^\n]*", re.S)

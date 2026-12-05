@@ -77,8 +77,8 @@ Grouped by the phase headers `language_standards.py` uses for CSS. Description i
 | `globals` | Line-start global-scope selectors `:root`, `html`, `body`, `*` |
 | `scientific` | Trig / math functions with an argument list — `sin cos tan asin acos atan atan2 hypot abs sign mod rem round pow sqrt exp log` — with the one-level-nesting fix `args` also carried before #2893 retired it (#737 / #955) |
 | `reflection_metaprogramming` | Catastrophic-specificity / recursive-logic shapes: repeated `&&&` nesting, `:has()/:is()/:not()` chains nested into another such pseudo, and `calc(...)` recursively containing another `calc(` |
-| `import` | `@import` |
-| `_dependency_capture` | Extracts the exact target path from `@import url(...)` or `@import "..."` (feeds the dependency DAG) |
+| `import` | `@import`, and Sass `@use` / `@forward` with a quoted target (#10126) |
+| `_dependency_capture` | Extracts the exact target path from `@import url(...)`, `@import "..."`, `@use "..."` or `@forward "..."` (feeds the dependency DAG). From a `.scss` / `.sass` file the target resolves by Sass's lookup: `x` or the partial `_x`, then the directory's `_index` / `index`; `sass:` modules, URLs and `~` / `@scope` packages draw no edge. Not read: unquoted `.sass` imports, comma lists past the first target, `meta.load-css()` |
 | `ownership` | `/* @author ... */`, `Author:`, `Created by`, `Maintainer`, `Copyright` in a block comment |
 
 **Specialized subsystems (Phase 4)**

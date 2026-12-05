@@ -302,6 +302,11 @@ public class CicsTask {
     private int children;                                   // #4270: the RUN TRANSID children it attached
     private final List<Child> kids = new ArrayList<>();     // #4950: those children, in RUN order (the root's)
     private long waited;                                    // #4950 (X18): the scheduler's clock, ms of waits (root's)
+
+    /** #9630 (X4, X18): the root task's total DELAY time, ms (the equivalence harness compares it at task end). */
+    public long waitedMillis() {
+        return root().waited;
+    }
     private boolean dispatched;                             // #4950: a child its parent's wait dispatched (root's)
     private int depth;                                      // #5089: 0 for a task, its parent's + 1 for a RUN child (root's)
     private int replies;                                    // #4950: the reply channels FETCH CHANNEL named (root's)

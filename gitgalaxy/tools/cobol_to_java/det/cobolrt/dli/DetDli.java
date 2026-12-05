@@ -1038,7 +1038,7 @@ public final class DetDli {
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
      *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
-     *  GU, which starts from the first twin); L on a GU, GN or GNP only as the last SSA; qualified (a GU only) or on a GN / GNP, only below the root (IBM disregards L at the root level: APIs, "L command code")
+     *  GU, which starts from the first twin); L on a GU, GN or GNP only as the last SSA; qualified or on a GN / GNP, only below the root (IBM disregards L at the root level: APIs, "L command code")
      *  and in a call with no U or V. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
@@ -1087,12 +1087,12 @@ public final class DetDli {
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
             }
-            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root
-            // #4893: an unqualified L on a GN / GNP takes the last twin of the first one found going forward
+            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root
+            // #4893: on a GN / GNP it is the first one found going forward
             if (s[i].last && (!(gu || isrt || gn || gnp) || i != s.length - 1
                     || (gn || gnp) && (current || SEGS.get(s[i].seg).parent < 0)
-                    || s[i].fld >= 0 && (!gu || current || SEGS.get(s[i].seg).parent < 0))) {
-                throw refuse("the command code L other than on the last SSA of a GU or ISRT (qualified only below the root of a GU without U or V) or of a GN or GNP (unqualified, below the root, without U or V)");
+                    || s[i].fld >= 0 && (isrt || current || SEGS.get(s[i].seg).parent < 0))) {
+                throw refuse("the command code L other than on the last SSA of a GU or ISRT (below the root, without U or V; qualified only on a get) or of a GN or GNP (below the root, without U or V)");
             }
         }
     }

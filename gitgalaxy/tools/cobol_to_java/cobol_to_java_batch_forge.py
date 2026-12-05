@@ -941,8 +941,8 @@ class BatchForge:
                 out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
             dsn, status = d.get("dsn"), d.get("disp")
-            if kind == "TEMP":  # a temporary of this step and DD alone; its DISP is not recorded, so NEW
-                dsn, status = f"&&SYS{len(out)}.{st.name}.{name}", "NEW"
+            if kind == "TEMP":  # a temporary of this step and DD alone; no DISP coded is NEW (#10086: else as coded)
+                dsn, status = f"&&SYS{len(out)}.{st.name}.{name}", d.get("disp") or "NEW"
             abnormal = f".onAbend({_jstr(d['disp_abnormal'])})" if d.get("disp_abnormal") else ""
             out.append(
                 f"new Dd({_jstr(name)}, {_jstr(dsn)}, {_jstr(status)}, "

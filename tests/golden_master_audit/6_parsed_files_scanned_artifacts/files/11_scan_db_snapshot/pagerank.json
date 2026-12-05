@@ -2163,7 +2163,7 @@
         "GAMCOMP@214": 1.5e-05,
         "KEPPREP@42": 1.3e-05,
         "NBRANCH@478": 2.4e-05,
-        "ORIGCHNG@583": 2.7e-05,
+        "ORIGCHNG@583": 2.8e-05,
         "RECTIFY@620": 4.5e-05
       },
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": {
@@ -5707,7 +5707,7 @@
         "_PyType_LookupByVersion@1347": 9e-06,
         "_PyType_LookupRef@6261": 2.9e-05,
         "_PyType_LookupRefAndVersion@6153": 5.7e-05,
-        "_PyType_LookupStackRefAndVersion@6175": 0.000157,
+        "_PyType_LookupStackRefAndVersion@6175": 0.000158,
         "_PyType_LookupSubclasses@747": 9e-06,
         "_PyType_Name@1510": 2.9e-05,
         "_PyType_NewManagedObject@2495": 9e-06,
@@ -17344,7 +17344,7 @@
         "output_dynamic_field_function_id_pointers@1945": 9e-06,
         "output_ebcdic_to_ascii_table@2639": 1.1e-05,
         "output_ec_condition_for_handler@7716": 1.1e-05,
-        "output_emit_field@2230": 2.7e-05,
+        "output_emit_field@2230": 2.8e-05,
         "output_entry_function@12168": 1.1e-05,
         "output_error_handler@10239": 9e-06,
         "output_ferror_stmt@7503": 1.1e-05,
@@ -43748,7 +43748,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": {
         "__call__@1160": 9e-06,
-        "__init__@61": 0.000915,
+        "__init__@61": 0.000914,
         "add_api_route@1165": 1.2e-05,
         "add_api_websocket_route@1282": 0.000121,
         "api_route@1222": 2.8e-05,
@@ -66178,7 +66178,7 @@
         "maxBranchQuota@2368": 1e-05,
         "maxStrict@6403": 8.9e-05,
         "min@6412": 5.3e-05,
-        "minStrict@6418": 5.3e-05,
+        "minStrict@6418": 5.4e-05,
         "mutateVarInit@11050": 9e-06,
         "nameIndex@2068": 9e-06,
         "nameIndex@3686": 9e-06,

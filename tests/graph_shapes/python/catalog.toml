@@ -968,7 +968,7 @@ expect = []
 id = "IMP-PY-037"
 kind = "import"
 title = "from pkg import submodule on a one-line compound statement"
-shape = "import:from"
+shape = "import:from+in-try"
 status = "supported"
 expect = ["app.py -> pkg/mod.py"]
 [case.files]

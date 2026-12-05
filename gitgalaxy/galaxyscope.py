@@ -691,7 +691,7 @@ _PY_STRING_OR_COMMENT = re.compile(
 # A statement starts a line, or follows `;` or a compound header's `:` (`try: from pkg import mod`). Strings and
 # comments are blanked before this runs, so `: from` / `: import` can only be a statement.
 _PY_IMPORT_STMT = re.compile(
-    r"(?m)(?:^|[;:])[ \t]*(?:from[ \t]+(\.{0,20}(?:[A-Za-z_][\w.]{0,300})?)[ \t]*\bimport\b[ \t]*"
+    r"(?m)(?:^|[;:])[ \t]*(?:from[ \t]+(\.{1,20}(?:[A-Za-z_][\w.]{0,300})?|[A-Za-z_][\w.]{0,300})[ \t]*\bimport\b[ \t]*"
     r"(?:\(([^()]{0,5000})\)|([^\n;()]{1,1000}))"
     r"|import[ \t]+([^\n;()]{1,1000}))"
 )

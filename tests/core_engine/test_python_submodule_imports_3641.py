@@ -190,7 +190,16 @@ def test_a_submodule_that_imports_a_sibling_draws_no_self_edge():
 
 
 @pytest.mark.parametrize(
-    "unit", [":" + " " * 40, ": import ", ": from a ", ";:" * 20, "__import__" + " " * 30, "import_module(\n"]
+    "unit",
+    [
+        ":" + " " * 40,
+        ": import ",
+        ": from a ",
+        ";:" * 20,
+        ":from" + "\t" * 40,
+        "__import__" + " " * 30,
+        "import_module(\n",
+    ],
 )
 def test_reader_is_linear_on_hostile_input(unit):
     assert_scales_linearly(

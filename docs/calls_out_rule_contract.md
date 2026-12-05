@@ -64,6 +64,15 @@ calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion t
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+A JSX / TSX element naming a component is a call to it (#10124, decided by Joe 2026-12-04, CALL-JS-030 /
+CALL-TS-015): `<Foo />`, `<Foo>…</Foo>` and `<UI.Button />` call `Foo` / `Button`. A lowercase intrinsic tag
+(`<div>`, `<motion.div>`) and a fragment are not calls. The engine draws it only on positive evidence from the file
+(`template_holes.jsx_component_names`): the name (for a dotted tag, its head) is imported or declared as a function,
+class or component value, and nothing in the file also binds it as a parameter, destructured target or other
+variable, so `const Icon = props.icon; <Icon />` draws nothing. A dotted tag of a non-relative import draws nothing;
+a bare tag imported from a declared package or `node:` resolves like a bare call (#10145). Known misses: a name
+shadowed anywhere in the file, a tag after `//`, `/*` or a backtick in JSX text, and an opening tag over 2000
+characters.
 Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
 resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
 so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an

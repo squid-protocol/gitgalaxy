@@ -59,7 +59,7 @@ from gitgalaxy.core.scheme_imports import scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
-from gitgalaxy.core.template_holes import import_view
+from gitgalaxy.core.template_holes import blank_import_text, import_view
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -929,6 +929,7 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _python_namespace_imports(code) if "import" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
+    code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
     found: dict[str, str] = {}
     clash: set[str] = set()
     for m in _NAMESPACE_IMPORT.finditer(code):
@@ -1555,6 +1556,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 try:
                     use_raw_imports = is_inert or bool(lang_defs.get(lang_id, {}).get("import_capture_raw"))
                     import_source = content_buffer if use_raw_imports else refraction.get("code_stream", content_buffer)
+                    if lang_id in _NAMESPACE_IMPORT_LANGS:  # #10124: JS / TS import text in a literal is no import
+                        import_source = blank_import_text(cast(str, import_source))
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )

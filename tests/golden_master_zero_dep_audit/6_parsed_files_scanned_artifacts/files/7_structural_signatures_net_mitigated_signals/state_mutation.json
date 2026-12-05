@@ -4179,7 +4179,7 @@
       "scheme/racket/cpnanopass.ss": 692,
       "scheme/racket/eval.c": 941,
       "scheme/racket/fun.c": 2253,
-      "scheme/racket/io.ss": 145,
+      "scheme/racket/io.ss": 141,
       "scheme/racket/schemify.rkt": 5,
       "scheme/racket/thread.rkt": 11
     },
@@ -4187,7 +4187,7 @@
       "scheme/racket_scheme/LICENSE.txt": 0,
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 0,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 0,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 1,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 2,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 3,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0,

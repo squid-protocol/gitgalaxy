@@ -4802,7 +4802,7 @@ class GalaxyIR:
             if proc_step and dsn and (f.file_path, r.line) in defaulted:
                 default, dsn = dsn, r.dsn
             if values is not None and r.kind == "DD" and r.dsn and "&" in r.dsn:
-                bound = _substituted(r.dsn, values, _PLAIN_VALUE).upper()
+                bound = (_substituted(r.dsn, values, _PLAIN_VALUE) or "").upper()
                 if _DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
                     default, dsn = None, bound
             unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}

@@ -27,6 +27,111 @@ NESTED_FAMILIES = (
     "recursive_block_fsharp",
 )
 
+# Scheme reader tokens that can hide or open a `#;` datum comment (#10128): a string, a `#\x` character, a `|bar|`
+# symbol, a line comment, a block-comment opener and the datum comment itself. Leftmost wins, so `#;` beats `;`.
+_SCHEME_TOKEN = re.compile(
+    "|".join(
+        (
+            r'"(?:\\.|[^"\\])*"?',
+            r"#\\.",
+            r"\|(?:\\.|[^|\\])*\|?",
+            r";[^\n]*",
+            r"#\|",
+            r"#;",
+        )
+    ),
+    re.S,
+)
+_SCHEME_BLOCK_EDGE = re.compile("|".join((re.escape("#|"), re.escape("|#"))))
+_SCHEME_PREFIX = re.compile("|".join(("#,@", "#[',`]", ",@", "[',`]")))
+_SCHEME_ATOM_REST = re.compile("[^" + r"\s" + re.escape('()[]{}";') + "]*")
+
+
+def _scheme_block_end(text: str, i: int) -> int:
+    """Index past the nested `#| ... |#` opening at `i`, or -1 when it never closes."""
+    depth = 0
+    for edge in _SCHEME_BLOCK_EDGE.finditer(text, i):
+        depth += 1 if edge.group(0) == "#|" else -1
+        if depth == 0:
+            return edge.end()
+    return -1
+
+
+def _scheme_datum_end(text: str, i: int) -> int | None:
+    """Index past the datum a `#;` ending at `i` comments out (`#;#;a b` takes two).
+
+    None when a closer comes first (there is no datum); -1 when the text ends inside it."""
+    depth, wanted, n = 0, 1, len(text)
+    while i < n:
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if text.startswith("#|", i):
+            i = _scheme_block_end(text, i)
+            if i < 0:
+                return -1
+            continue
+        if text.startswith("#;", i):
+            wanted += depth == 0
+            i += 2
+            continue
+        prefix = _SCHEME_PREFIX.match(text, i)
+        if prefix:
+            i = prefix.end()
+            continue
+        if ch in "([{":
+            depth += 1
+            i += 1
+            continue
+        if ch in ")]}":
+            if depth == 0:
+                return None
+            depth -= 1
+            i += 1
+        elif ch in '";|':
+            token = _SCHEME_TOKEN.match(text, i)
+            i = token.end() if token else n
+            if ch == ";":
+                continue
+        else:
+            start = i
+            i = _SCHEME_ATOM_REST.match(text, i + 3 if text.startswith("#\\", i) else i).end()  # type: ignore[union-attr]
+            if text[start] == "#" and text[i : i + 1] == "(":
+                continue  # `#(`, `#vu8(`: the vector's list follows
+        if depth == 0:
+            wanted -= 1
+            if wanted == 0:
+                return i
+    return -1
+
+
+def _scheme_datum_comment_spans(text: str) -> list[tuple[int, int]]:
+    """`(start, end)` of every `#;` datum comment, from its `#` to the end of the datum (#10128).
+
+    Read as a `;` line comment, `#;(if a b))` took the enclosing form's closers with it, and a datum spanning lines
+    lost only its first one; both broke the paren balance every function slice depends on. One linear pass: a datum
+    the text ends inside stops it (the rest keeps the line-comment reading)."""
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    while True:
+        token = _SCHEME_TOKEN.search(text, pos)
+        if not token:
+            return spans
+        pos = token.end()
+        if token.group(0) == "#|":
+            pos = _scheme_block_end(text, token.start())
+            if pos < 0:
+                return spans
+        elif token.group(0) == "#;":
+            end = _scheme_datum_end(text, pos)
+            if end is None:
+                continue
+            if end < 0:
+                return spans
+            spans.append((token.start(), end))
+            pos = end
+
 
 class NestedComments:
     """Nested-comment stripping of the Prism (both streams)."""
@@ -73,11 +178,12 @@ class NestedComments:
         # Same construction as _strip_nested_comments -- see that method's
         # own comment for why each alternative exists, why lisp's char
         # literal must be tried first, and why rexx swaps the quote branches.
-        lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
         if family == "recursive_block_fsharp":
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_lisp":
+            combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
             combined_pattern = re.compile(
                 r'"(?:""|[^"\n]){0,500}"'
@@ -86,8 +192,7 @@ class NestedComments:
             )
         else:
             combined_pattern = re.compile(
-                lisp_char_literal
-                + r'(?<!\\)"(?:\\.|[^"\\])*"'
+                r'(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
                 + rf"|{re.escape(s_line)}[^\n]*",
@@ -104,7 +209,13 @@ class NestedComments:
                 keep_spans.append((m.start(), m.end()))
             return _neutralize(m.group(0))
 
-        search_view = combined_pattern.sub(_combined_replacer, text)
+        source = text
+        if family == "recursive_block_lisp" and "#;" in text:
+            # Kept from its `;`, as the line-comment reading kept it; neutralized so nothing inside is re-read.
+            for a, b in _scheme_datum_comment_spans(text):
+                keep_spans.append((a + 1, b))
+                source = source[:a] + _neutralize(source[a:b]) + source[b:]
+        search_view = combined_pattern.sub(_combined_replacer, source)
 
         safety = 0
         while b_start in search_view and safety < self.NESTED_PEEL_LIMIT:
@@ -139,6 +250,20 @@ class NestedComments:
             pos = b
         out.append(self._blank_preserve_newlines(text[pos:]))
         return "".join(out)
+
+    @staticmethod
+    def _lisp_combined_pattern(s_line: str) -> "re.Pattern[str]":
+        """Literal shield for Scheme: a char literal, a string, then the line comment.
+
+        #2674: `#\\;` / `#\\"` / `#\\(` are legal char literals (cpnanopass.ss: `(write-char #\\; p)`); with `;`
+        the line-comment token, the comment branch ate the rest of the line, closing parens included. Claim them
+        first, bounded like detector.py's _LISP_SCOPE_TOKEN. #10128: `'` and the backtick quote a datum here and
+        never open a string; paired as one, a backtick swallowed the `;` of the next comment."""
+        return re.compile(
+            r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])"
+            r'|(?<!\\)"(?:\\.|[^"\\])*"' + rf"|{re.escape(s_line)}[^\n]*",
+            re.S | re.M,
+        )
 
     @staticmethod
     def _fsharp_combined_pattern(s_line: str) -> "re.Pattern[str]":
@@ -189,6 +314,15 @@ class NestedComments:
         # recursive_block_ml (OCaml) has no line-comment token: delimiters are the block pair only.
         s_line, b_start, b_end = ("", delims[0], delims[1]) if len(delims) == 2 else (delims[0], delims[1], delims[2])
         lits = []
+        if family == "recursive_block_lisp" and "#;" in text:
+            # #10128: a datum comment leaves with exactly its datum; code after it on the line stays.
+            kept: list[str] = []
+            pos = 0
+            for a, b in _scheme_datum_comment_spans(text):
+                lits.append(text[a:b].strip())
+                kept.append(text[pos:a] + " " + "\n" * text.count("\n", a, b))
+                pos = b
+            text = "".join(kept) + text[pos:]
 
         # 1. Protect Strings AND single-line comments via ONE atomic pass.
         # Masking prevents the `.rfind` mathematical loop from tearing apart string literals.
@@ -229,15 +363,6 @@ class NestedComments:
         # match start -- claims the entire line before the scanner ever reaches an
         # apostrophe/backtick inside it, regardless of how far away an unrelated
         # real quote/backtick happens to sit.
-        # #2674: Scheme's char literals are `#\x` -- and `#\;` / `#\"` / `#\(` are
-        # all legal (cpnanopass.ss: `(write-char #\; p)`). With `;` as the family's
-        # line-comment token, the comment branch below claimed `#\;` and ate the rest
-        # of the line INCLUDING its closing parens, so every paren-balanced scan
-        # downstream (the Mode-B function slicer, the #2674 scope filter) was one
-        # level deep for the rest of the file. Claim the literal atomically first;
-        # it goes through the same mask/unmask path as a string so the code stream
-        # keeps it verbatim. Bounded exactly like detector.py's _LISP_SCOPE_TOKEN.
-        lisp_char_literal = r"#\\(?:[a-zA-Z0-9][a-zA-Z0-9-]{0,31}|[^\s])|" if family == "recursive_block_lisp" else ""
         # #2504: REXX strings double their quote to escape (`'don''t'`), never
         # backslash, and cannot span lines -- the default single-quote branch
         # here is char-literal-shaped (its lookahead guard rejects any real
@@ -251,6 +376,8 @@ class NestedComments:
             combined_pattern = self._fsharp_combined_pattern(s_line)
         elif family == "recursive_block_ml":
             combined_pattern = self._ml_combined_pattern()
+        elif family == "recursive_block_lisp":
+            combined_pattern = self._lisp_combined_pattern(s_line)
         elif family == "recursive_block_rexx":
             combined_pattern = re.compile(
                 r'"(?:""|[^"\n]){0,500}"'
@@ -264,7 +391,6 @@ class NestedComments:
             pragma = r"\{-#(?:(?!-\})[\s\S]){0,500}?#-\}|" if keep_pragmas else ""
             combined_pattern = re.compile(
                 pragma
-                + lisp_char_literal
                 + r'(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"

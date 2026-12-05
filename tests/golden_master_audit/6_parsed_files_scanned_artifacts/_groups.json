@@ -12301,20 +12301,20 @@
     "scheme/racket": {
       "Average Risk Exposures": {
         "API Exposure": "1.52%",
-        "Cognitive Load Exposure": "37.01%",
-        "Commented Logic Exposure": "2.81%",
+        "Cognitive Load Exposure": "35.27%",
+        "Commented Logic Exposure": "2.08%",
         "Concurrency Exposure": "1.95%",
         "Documentation Exposure": "85.48%",
-        "Error & Exception Exposure": "53.8%",
+        "Error & Exception Exposure": "53.81%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "42.86%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "51.88%",
-        "Tech Debt Exposure": "15.01%",
+        "State Flux Exposure": "51.87%",
+        "Tech Debt Exposure": "14.9%",
         "Testing Exposure": "68.57%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 23062.82,
+      "Directory Group Magnitude": 22371.86,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "14.3%",
         "file_cluster_10": "42.9%",
@@ -12335,20 +12335,20 @@
     "scheme/racket_scheme": {
       "Average Risk Exposures": {
         "API Exposure": "0.21%",
-        "Cognitive Load Exposure": "11.7%",
-        "Commented Logic Exposure": "9.46%",
+        "Cognitive Load Exposure": "11.71%",
+        "Commented Logic Exposure": "8.93%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "45.45%",
-        "Error & Exception Exposure": "26.25%",
+        "Error & Exception Exposure": "21.72%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "45.45%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "11.09%",
-        "Tech Debt Exposure": "20.67%",
+        "State Flux Exposure": "10.25%",
+        "Tech Debt Exposure": "20.81%",
         "Testing Exposure": "9.19%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 290.34,
+      "Directory Group Magnitude": 288.86,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "9.1%",
         "file_cluster_10": "63.6%",

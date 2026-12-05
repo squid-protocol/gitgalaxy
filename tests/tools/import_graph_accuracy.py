@@ -123,7 +123,8 @@ RESOLUTION RULES (the language's, never the engine's)
   haskell     `import A.B.C` -> a file ending in A/B/C.hs (.lhs, .hsc).
   shell       `source p` / `. p`: relative to the file, else by suffix; a path
               behind a variable (`"$DIR/lib/x.sh"`) keeps its literal tail and
-              matches by suffix.
+              matches by suffix; the script's own directory (`$(dirname "$0")/x.sh`,
+              `${0%/*}/x.sh`) is that file only.
   solidity    `./`/`../` relative to the file; `@scope/pkg/x.sol` through a
               package.json in the repo named @scope/pkg (npm remapping); else
               from the project root; otherwise a dependency.
@@ -1673,12 +1674,28 @@ def haskell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
 
 
 _SHELL_EXPANSIONS = ("simple_expansion", "expansion", "command_substitution")
+_SHELL_SELF_NAMES = ("$0", "${0}", "$BASH_SOURCE", "${BASH_SOURCE}", "${BASH_SOURCE[0]}")
+
+
+def _shell_is_script_dir(node: Any, src: bytes) -> bool:
+    """`$(dirname "$0")` or `${0%/*}` (also of BASH_SOURCE): the script's own directory."""
+    text = _text(node, src)
+    if node.type == "expansion":
+        return text in {n[:-1] + "%/*}" for n in _SHELL_SELF_NAMES if n.endswith("}")}
+    if node.type != "command_substitution":
+        return False
+    words = text.strip("`").removeprefix("$(").removesuffix(")").split()
+    if words[1:2] == ["--"]:
+        del words[1]
+    return len(words) == 2 and words[0] == "dirname" and words[1].strip("\"'") in _SHELL_SELF_NAMES
 
 
 def shell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     """`source p` / `. p`: a literal path relative to the file's directory, else
     any file ending in it. A path behind a variable (`"$DIR/lib/x.sh"`) keeps its
-    literal tail and matches by suffix -- the variable is configuration."""
+    literal tail and matches by suffix -- the variable is configuration. Text inside
+    an expansion is not part of the path. A path that starts with the script's own
+    directory (`$(dirname "$0")/x.sh`, `${0%/*}/x.sh`) is exactly that file."""
     out = []
     for n in _walk(_ts_tree("bash", src)):
         if n.type != "command":
@@ -1689,9 +1706,22 @@ def shell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         arg = next((c for c in n.children if c.type != "command_name"), None)
         if arg is None:
             continue
-        leaves = list(_walk(arg))
-        if any(x.type in _SHELL_EXPANSIONS for x in leaves):
-            literal = "".join(_text(x, src) for x in leaves if x.type in ("string_content", "word") and x is not arg)
+        expansions = [x for x in _walk(arg) if x.type in _SHELL_EXPANSIONS]
+        if expansions:
+            literals = [
+                x
+                for x in _walk(arg)
+                if x.type in ("string_content", "word")
+                and x is not arg
+                and not any(e.start_byte <= x.start_byte < e.end_byte for e in expansions)
+            ]
+            literal = "".join(_text(x, src) for x in literals)
+            first = expansions[0]
+            if _shell_is_script_dir(first, src) and not src[arg.start_byte : first.start_byte].strip(b"\"'"):
+                if all(e.end_byte <= first.end_byte for e in expansions):  # no second variable in the path
+                    if literal.startswith("/"):
+                        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.lstrip("/"))))
+                    continue
             tail = literal.strip("/").lstrip("./")
             if "/" in literal and tail:
                 out.append(group.suffix(tail))

@@ -13701,11 +13701,10 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": {},
       "scheme/racket/cpnanopass.ss": {
-        "Callbacks & Closures": 51,
-        "Compute Cores": 10,
-        "I/O & Config Routines": 64,
-        "Many-Argument Workhorses": 13,
-        "State Mutators": 1
+        "Callbacks & Closures": 125,
+        "Compute Cores": 20,
+        "I/O & Config Routines": 270,
+        "Many-Argument Workhorses": 5
       },
       "scheme/racket/eval.c": {
         "Compute Cores": 10,
@@ -13729,22 +13728,26 @@
         "Type Conversions": 1
       },
       "scheme/racket/io.ss": {
-        "Callbacks & Closures": 9,
-        "Compute Cores": 3,
-        "I/O & Config Routines": 27,
-        "Many-Argument Workhorses": 11,
-        "State Mutators": 8
+        "Callbacks & Closures": 25,
+        "Compute Cores": 10,
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 90,
+        "Many-Argument Workhorses": 39,
+        "State Mutators": 11
       },
       "scheme/racket/schemify.rkt": {
-        "Callbacks & Closures": 1,
-        "Compute Cores": 5,
-        "I/O & Config Routines": 3,
-        "Many-Argument Workhorses": 5
+        "Compute Cores": 6,
+        "I/O & Config Routines": 5,
+        "Many-Argument Workhorses": 18,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
       },
       "scheme/racket/thread.rkt": {
-        "Callbacks & Closures": 1,
-        "I/O & Config Routines": 4,
-        "Many-Argument Workhorses": 1
+        "Callbacks & Closures": 4,
+        "Compute Cores": 11,
+        "I/O & Config Routines": 32,
+        "Many-Argument Workhorses": 7,
+        "State Mutators": 7
       }
     },
     "scheme/racket_scheme": {
@@ -13755,21 +13758,22 @@
       },
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": {},
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": {
-        "Callbacks & Closures": 2,
-        "I/O & Config Routines": 4,
-        "Many-Argument Workhorses": 1,
+        "Callbacks & Closures": 3,
+        "I/O & Config Routines": 22,
+        "Many-Argument Workhorses": 2,
         "State Mutators": 1
       },
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": {},
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": {},
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": {},
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": {
-        "I/O & Config Routines": 1
+        "I/O & Config Routines": 2
       },
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": {
         "Callbacks & Closures": 1
       },
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": {
+        "Defensive Guards": 1,
         "Many-Argument Workhorses": 3
       },
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": {}

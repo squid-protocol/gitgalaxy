@@ -134,6 +134,18 @@ def merge(results: dict[str, dict[str, Any]], symbol_type: str, ledger_path: Pat
     tl.save_ledger(ledger, ledger_path)
 
 
+def merge_resolution_families(rows: dict[str, dict[str, Any]], ledger_path: Path = LEDGER) -> None:
+    """Level 2 (#10127): `rows` are call_graph_resolution's baseline-shaped rows, keyed `<lang>` or
+    `<lang> (<lane>)`. Their `families` go in `families["call_resolution"]`; a row without them keeps
+    what the ledger had. Level 2 has no shapes, so `entries` and the Level 1 families are untouched."""
+    import tri_comparison_ledger as tl
+
+    ledger = tl.load_ledger(ledger_path)
+    families = ledger.setdefault("families", {}).setdefault("call_resolution", {})
+    families.update({label: dict(row["families"]) for label, row in rows.items() if "families" in row})
+    tl.save_ledger(ledger, ledger_path)
+
+
 def render_causes(results: dict[str, dict[str, Any]], counts: tuple[str, str, str, str], limit: int = 12) -> str:
     """Per language, each disagreement cause with its share of that side (FP or FN)."""
     out = []

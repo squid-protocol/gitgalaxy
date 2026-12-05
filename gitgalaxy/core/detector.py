@@ -8698,6 +8698,10 @@ class StructuralExtractor:
         length as `code` (shielding preserves newlines) so every index
         computed against it stays valid against the original.
         """
+        if lang_id == "scheme":
+            # #10128: in a lisp `'` is quote, `` ` `` quasiquote, and `//` / `/*` are identifier characters. The
+            # C-like default below paired them as strings and comments, hiding `define`s and unbalancing parens.
+            return literal_shields.shield_literals(code, lang_id)
 
         def fast_shield(m):
             text = m.group(0)

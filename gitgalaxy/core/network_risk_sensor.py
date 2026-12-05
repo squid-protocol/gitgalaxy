@@ -12,6 +12,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from gitgalaxy.core.copy_libraries import (
     CopyLibraries,
@@ -209,6 +210,10 @@ NON_IMPORTABLE_LANGS = frozenset({"yaml", "json", "markdown", "plaintext", "csv"
 
 # #10126: the importer suffixes Sass compiles, and the load targets that name no file of the repo.
 _SASS_SUFFIXES = (".scss", ".sass")
+# #10126: a URL with a scheme (`https:`, `data:`, `mailto:`) names no file of the repo; neither does one a
+# template engine fills in (`{{x}}`, `<%= x %>`, `$root`, `@Url...`; capture has already dropped any braces).
+_URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]{0,63}:")
+_URL_TEMPLATE = re.compile(r"\A[%$@{]|[<{]")
 _SASS_EXTERNAL = re.compile(r"[/~@]|[A-Za-z][\w+.-]{0,63}:")
 
 _ELIXIR_ACRONYM_EDGE = re.compile(r"([A-Z]+)([A-Z][a-z])")
@@ -546,6 +551,9 @@ class NetworkRiskSensor:
             if "." not in target_token:
                 return None
             return self._resolve_swift_scoped(target_token, resolution_map, curr_path, file_facts)
+        # #10126: a URL reference names one file by its path, whatever that file is (`manifest.json?v=2`).
+        if LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("imports_are_url_references"):
+            return self._resolve_url_reference(target_token, curr_path, resolution_map)
         hit = self._resolve_target_unguarded(
             target_token, resolution_map, curr_path, folded_maps, fold_lang, src_lang, file_facts
         )
@@ -1107,6 +1115,35 @@ class NetworkRiskSensor:
             f"files {candidates}; skipping edge from '{curr_path}'."
         )
         return None
+
+    def _resolve_url_reference(self, url: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
+        """#10126: the file a page's `src` / `href` URL names, or None. Never the name search.
+
+        The query and fragment are dropped, `\\` reads as `/` and `%xx` is decoded. A relative
+        reference is exactly that path from the page's directory. A root-absolute `/x` (Razor `~/x`)
+        is `x` at the scan root, else under the page's nearest ancestor holding it, else the one
+        path ending in it (a served `public/` or `static/` root). Scheme and `//host` URLs, template
+        expressions, directory references and paths leaving the scan root draw no edge.
+        """
+        url = url.strip().replace("\\", "/")
+        if url.startswith("//") or _URL_SCHEME.match(url) or _URL_TEMPLATE.search(url):
+            return None
+        path = nfc(unquote(url.split("#", 1)[0].split("?", 1)[0]))
+        if path.rsplit("/", 1)[-1] in ("", ".", ".."):
+            return None
+        rooted = path.startswith(("/", "~/"))
+        path = posixpath.normpath(path.removeprefix("~").lstrip("/") if rooted else path)
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        if not rooted:
+            return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, path)))
+        if path == ".." or path.startswith("../"):
+            return None
+        parts = here.split("/") if here else []
+        for depth in (0, *range(len(parts), 0, -1)):
+            hit = self._by_norm_path.get(posixpath.join(*parts[:depth], path))
+            if hit is not None:
+                return hit
+        return self._resolve_path_tail(path, resolution_map)
 
     def _resolve_sass(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
         """#10126: the file a Sass `@use` / `@forward` / `@import` target loads, or None.

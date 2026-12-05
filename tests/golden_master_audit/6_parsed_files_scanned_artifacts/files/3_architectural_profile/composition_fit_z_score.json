@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -650,7 +650,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COACTVW.CPY": 0.254,
       "cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl": 3.145,
       "cobol/aws-mainframe-modernization-carddemo/COADM01.CPY": 0.011,
-      "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": 2.722,
+      "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": 2.748,
       "cobol/aws-mainframe-modernization-carddemo/COADM02Y.cpy": -0.255,
       "cobol/aws-mainframe-modernization-carddemo/COBIL00.CPY": -0.31,
       "cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl": 2.402,
@@ -1273,17 +1273,17 @@
       "crystal/crystal_stdlib_http/request.cr": -0.457,
       "crystal/crystal_stdlib_http/server.cr": -0.102,
       "crystal/crystal_stdlib_http/server_context.cr": -0.311,
-      "crystal/crystal_stdlib_http/server_handler.cr": -0.067,
+      "crystal/crystal_stdlib_http/server_handler.cr": -0.38,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 1.366
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 0.725,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0.0,
       "crystal/kemal_framework/kemal_cli.cr": 0.965,
-      "crystal/kemal_framework/kemal_config.cr": 0.612,
+      "crystal/kemal_framework/kemal_config.cr": 0.66,
       "crystal/kemal_framework/kemal_dsl.cr": 0.063,
       "crystal/kemal_framework/kemal_event_stream.cr": 0.5,
-      "crystal/kemal_framework/kemal_exception_handler.cr": 1.888,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 1.942,
       "crystal/kemal_framework/kemal_ext_context.cr": 1.111,
       "crystal/kemal_framework/kemal_ext_response.cr": 2.793,
       "crystal/kemal_framework/kemal_file_upload.cr": -0.064,
@@ -1374,9 +1374,9 @@
       "css/bootstrap_dist/bootstrap.rtl.css": 2.58
     },
     "css/cytoscape_docs": {
-      "css/cytoscape_docs/reset.css": 0.932,
+      "css/cytoscape_docs/reset.css": 0.891,
       "css/cytoscape_docs/solarized_dark.css": -0.47,
-      "css/cytoscape_docs/style.css": 3.024
+      "css/cytoscape_docs/style.css": 2.79
     },
     "css/element": {
       "css/element/common.css": 2.893,
@@ -2390,8 +2390,8 @@
       "javascript/jquery/LICENSE.txt": 0.0,
       "javascript/jquery/ajax.js": 0.184,
       "javascript/jquery/buildFragment.js": -0.97,
-      "javascript/jquery/core.js": -0.351,
-      "javascript/jquery/css.js": 0.292,
+      "javascript/jquery/core.js": -0.41,
+      "javascript/jquery/css.js": -0.066,
       "javascript/jquery/deferred.js": -0.689,
       "javascript/jquery/event.js": -0.541,
       "javascript/jquery/tokenize.js": -1.06
@@ -2947,7 +2947,7 @@
       "lua/redis/readonly.lua": -0.238,
       "lua/redis/sieve.lua": 0.642,
       "lua/redis/sort.lua": 1.035,
-      "lua/redis/strict.lua": 1.149,
+      "lua/redis/strict.lua": 1.177,
       "lua/redis/table.lua": 0.243,
       "lua/redis/trace-calls.lua": -0.758,
       "lua/redis/trace-globals.lua": -0.196,
@@ -3605,7 +3605,7 @@
       "python/fastapi/fastapi/cli.py": 0.107,
       "python/fastapi/fastapi/concurrency.py": 1.656,
       "python/fastapi/fastapi/datastructures.py": 1.26,
-      "python/fastapi/fastapi/encoders.py": -0.038,
+      "python/fastapi/fastapi/encoders.py": -0.012,
       "python/fastapi/fastapi/exception_handlers.py": -0.046,
       "python/fastapi/fastapi/exceptions.py": -0.004,
       "python/fastapi/fastapi/logger.py": 0.0,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.146
+      "rust/tokio_util_rand/rand.rs": -1.12
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,
@@ -4246,7 +4246,7 @@
       "shell/curl/ech_tests.sh": 2.34,
       "shell/curl/firefox-db2pem.sh": 0.469,
       "shell/curl/gnv_curl_configure.sh": 0.276,
-      "shell/curl/initscript.sh": 0.497,
+      "shell/curl/initscript.sh": 0.521,
       "shell/curl/make-docs.sh": 0.208,
       "shell/curl/make-include.sh": -0.015,
       "shell/curl/make-lib.sh": 0.567,

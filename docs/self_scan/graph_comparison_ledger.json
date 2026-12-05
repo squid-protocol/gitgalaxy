@@ -15274,7 +15274,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T09:50:33Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -15288,7 +15288,7 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy is wrong. javascript/apis/video-audio/start/index.html:28 names custom-player.js, which start/ does not have; the engine drew the edge to finished/custom-player.js."
     },
@@ -15306,7 +15306,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "html",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T09:50:33Z",
       "last_seen_count": 58,
       "last_seen_examples": [
         {
@@ -15352,7 +15352,7 @@
       ],
       "metric": "token-unresolved",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed them. All are bare relative src/href to a sibling file that exists, left unresolved because the basename repeats elsewhere in the repo (accessibility/aria/form-validation-updated.html src=\"validation.js\")."
     },
@@ -35298,10 +35298,7 @@
       "hcl": {
         "fn:truth-names-several-files/no-token": 30
       },
-      "html": {
-        "fn:token-unresolved/dotted-module": 58,
-        "fp:target-not-imported/dotted-module": 1
-      },
+      "html": {},
       "java": {},
       "javascript": {},
       "julia": {

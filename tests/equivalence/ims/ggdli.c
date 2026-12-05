@@ -1228,6 +1228,8 @@ static int do_call(P *args, int n) {
     if (!known) {
         for (int i = 0; OTHER[i]; i++)
             if (!strcmp(fn, OTHER[i])) refuse("a DL/I call other than GU GHU GN GHN GNP GHNP ISRT REPL DLET");
+        /* #10046: GSAM's own calls, not an unknown code */
+        if (p->gsam && (!strcmp(fn, "OPEN") || !strcmp(fn, "CLSE"))) refuse("a GSAM OPEN or CLSE call");
         status(p, "AD");
         return 0;
     }

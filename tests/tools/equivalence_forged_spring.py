@@ -283,7 +283,7 @@ def forge_estate(
     files = {f"jcl/{m}" for m in jcl_members.values()}
     steps = [f for f in ir.job_steps() if f["file"] in files]
     dds = [d for d in ir.job_dds() if d["file"] in files]
-    sysin = [d for d in ir.job_sysin() if d["file"] in files]
+    sysin = ir.job_sysin()  # the whole estate's, as the controller reads it: other jobs DEFINE a GDG's LIMIT (#4891)
     dds += dcb_facts(jcl_members, datasets or {})
     progs = sorted(p.stem.upper() for p in (corpus / cbl_dir).iterdir() if p.suffix.lower() == ".cbl")
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}

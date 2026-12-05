@@ -993,15 +993,21 @@ class BatchForge:
             ]
         return chain
 
+    def _changes_catalog(self, d: dict) -> bool:
+        dsn, generation = d.get("dsn"), str(d.get("generation") or "")
+        if not dsn:
+            return False
+        if generation and not generation.startswith("-") and generation.lstrip("+0"):
+            return True  # a relative number above zero: a generation this job creates, or refers to again
+        return d.get("disp_normal") in ("DELETE", "UNCATLG") and bool(generation or dsn in self.gdg_bases)
+
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
         # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends.
-        # One naming a generation, or deleting a GDG base, has its dispositions applied (a step that is not run has none)
-        gdg = not run.startswith("steps.utility(") and any(
-            d.get("dsn") and (d.get("generation") or (d.get("disp_normal") == "DELETE" and d["dsn"] in self.gdg_bases))
-            for d in st.dds
-        )
+        # One that makes a generation, or deletes or uncatalogs one or a base, has its dispositions applied (a step that
+        # is not run has none); reading an existing generation changes no catalog entry
+        gdg = not run.startswith("steps.utility(") and any(self._changes_catalog(d) for d in st.dds)
         if gdg or any((d.get("dsn") or "").startswith("&&") for d in st.dds):
             return f"steps.dropping({run}, {consts})"
         return run

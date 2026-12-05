@@ -269,9 +269,12 @@ def test_a_define_gdg_deck_gives_the_limit_and_roll_off_options():
         ({"dsn": "A.B", "generation": None, "disp_normal": "DELETE"}, True),  # a whole group
         ({"dsn": "A.C", "generation": None, "disp_normal": "DELETE"}, False),
         ({"dsn": "A.C", "generation": None, "disp_normal": "CATLG"}, False),
+        ({"dsn": "A.B", "generation": "0", "disp_normal": None}, False),  # a read changes no catalog entry
+        ({"dsn": "A.B", "generation": "-1", "disp_normal": "DELETE"}, True),
     ],
 )
 def test_a_step_naming_a_generation_has_its_dispositions_applied(dd, wrapped):
     built = SimpleNamespace(_const=str, _run_tasklet=lambda *_: "steps.program()", gdg_bases={"A.B"})
+    built._changes_catalog = lambda d: forge.BatchForge._changes_catalog(built, d)
     tasklet = forge.BatchForge._tasklet(built, None, SimpleNamespace(name="S", dds=[dd]))
     assert tasklet == ("steps.dropping(steps.program(), DDS_S)" if wrapped else "steps.program()")

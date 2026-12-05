@@ -17,7 +17,7 @@ TREE = (
     "src/app/b.cr",
     "src/app/sub/c.cr",
     "src/app/sub/deeper/d.cr",
-    "src/app/notes.md",
+    "src/app/notes.txt",
     "src/app/native.c",
     "src/apple/e.cr",
     "spec/spec_helper.cr",

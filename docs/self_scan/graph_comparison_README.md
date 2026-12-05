@@ -121,7 +121,7 @@ statements. Import causes name the LAYER that disagrees:
 
 | cause | layer | meaning |
 |---|---|---|
-| `fn:capture-missed` / `fn:capture-none-in-file` | capture | no engine token for the import (none at all in the file) |
+| `fn:capture-missed` / `fn:capture-none-in-file` | capture | no engine token names the target's file or declaration (none at all in the file). `capture-missed` is also the fallback for a captured token that spells something else, such as an R package name: read `raw_imports` |
 | `fn:token-unresolved` | resolution | a token names the target file, but no edge |
 | `fn:declaration-unresolved` | resolution | a dotted token names a declaration in the target's package |
 | `fn:truth-names-several-files` | truth side | the parser's answer is several files (wildcard, package, duplicate) |

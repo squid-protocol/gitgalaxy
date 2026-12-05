@@ -1659,6 +1659,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -1669,13 +1670,17 @@ import java.util.regex.Pattern;
  *   (its tests are false) and is recorded with its completion code (#8886): after it a step is bypassed unless
  *   its COND names EVEN or ONLY, or its IF names ABEND / ABENDCC (startsAfterAbend, IBM's default). ONLY
  *   bypasses while no step has abended.
- *   IF (expression) THEN: RC, step.RC, relational operators, AND / & / OR / | / NOT; RC alone is the
+ *   IF (expression) THEN: RC, step.RC, relational operators, AND / & / OR / | / NOT / \\u00ac; RC alone is the
  *   highest return code so far. step.RUN is true when the step ran (a return code or an abend); ABEND is true
  *   once any step abended, step.ABEND once that step did, step.ABENDCC = code when its completion code is
- *   `code` (false for a step that did not abend). Each reads and drops its own `= value`. A step.RC, step.ABEND
+ *   `code` (false for a step that did not abend). A bare ABEND or step.RUN means `= TRUE`. A step.RC, step.ABEND
  *   or step.ABENDCC relation on a step that did not execute is false. Text the engine refuses (jcl_flow's
- *   flow_refusal) never reaches this class: such a job's steps fail by name. Called directly, ABENDCC refuses
- *   (IllegalArgumentException) any operator but = / NE and any value but Sxxx (3 hex) or Uxxxx (4 digits).
+ *   flow_refusal) never reaches this class: such a job's steps fail by name. Called directly, `holds` refuses
+ *   (IllegalArgumentException) the same text (#10025): a character or operator IBM's table does not have (so ^=
+ *   and !=; == and <> are the engine's extras), an unknown keyword, RC against anything but 0 through 4095, ABEND
+ *   / RUN against anything but TRUE / FALSE with = / NE, RUN with no stepname, ABENDCC with any operator but
+ *   = / NE or any value but Sxxx (3 hex) or Uxxxx (4 digits), AND and OR mixed without parentheses (one priority
+ *   in IBM's table), an unclosed parenthesis, a relation that ends early, and text left after the expression.
  */
 public final class JclConditions {
 
@@ -1687,6 +1692,17 @@ public final class JclConditions {
 
     private static final Pattern NAMES_ABEND = Pattern.compile(
             "(?<![A-Z0-9#@$])(?:[A-Z0-9#@$]+\\\\.)*ABEND(?:CC)?(?![A-Z0-9#@$])");
+
+    /** An IF expression's tokens, as jcl_flow's `_TOKEN` reads them. */
+    private static final Pattern TOKEN = Pattern.compile("\\\\s*(\\\\(|\\\\)|\\\\||&|\\u00ac[=<>]|\\u00ac|<>|>=|<=|==|=|<|>"
+            + "|[A-Za-z0-9@#$.]+)");
+
+    private static final Set<String> EQUAL = Set.of("=", "==", "EQ");
+
+    private static final Set<String> NOT_EQUAL = Set.of("NE", "\\u00ac=", "<>");
+
+    private static final Set<String> ORDERING = Set.of("GT", ">", "GE", ">=", "LT", "<", "LE", "<=", "NG", "NL",
+            "\\u00ac>", "\\u00ac<");
 
     private JclConditions() {
     }
@@ -1790,7 +1806,7 @@ public final class JclConditions {
             case "EQ", "=", "==" -> left == right;
             case "LT", "<" -> left < right;
             case "LE", "<=", "NG", "\\u00ac>" -> left <= right;  // NG: not greater than
-            case "NE", "\\u00ac=", "^=", "<>" -> left != right;
+            case "NE", "\\u00ac=", "<>" -> left != right;
             default -> throw new IllegalArgumentException("unknown operator " + op);
         };
     }
@@ -1805,19 +1821,28 @@ public final class JclConditions {
         if (expression == null || expression.isBlank()) {
             return true;
         }
-        return new Parser(tokens(expression), rcs, abends).or();
+        return new Parser(tokens(expression), rcs, abends).whole();
     }
 
+    /** Every character belongs to a token, or the expression is refused. */
     private static List<String> tokens(String text) {
-        Matcher m = Pattern.compile("[A-Z0-9#@$]+(?:\\\\.[A-Z0-9#@$]+)*|>=|<=|<>|==|\\u00ac[=<>]|\\\\^=|[=<>()&|\\u00ac]")
-                .matcher(text.toUpperCase(Locale.ROOT));
+        String stripped = text.strip();
+        Matcher m = TOKEN.matcher(stripped);
         List<String> out = new ArrayList<>();
-        while (m.find()) {
-            out.add(m.group());
+        for (int pos = 0; pos < stripped.length(); pos = m.end()) {
+            if (!m.region(pos, stripped.length()).lookingAt()) {
+                throw refused("IF expression not understood: " + text);
+            }
+            out.add(m.group(1).toUpperCase(Locale.ROOT));
         }
         return out;
     }
 
+    private static IllegalArgumentException refused(String why) {
+        return new IllegalArgumentException(why);
+    }
+
+    /** jcl_flow's `_walk_if` and `_check_relation` are the twin: every relation is read and checked. */
     private static final class Parser {
         private final List<String> t;
         private final Map<String, Integer> rcs;
@@ -1830,103 +1855,135 @@ public final class JclConditions {
             this.abends = abends;
         }
 
+        boolean whole() {
+            boolean v = chain();
+            if (i != t.size()) {
+                throw refused("IF expression not understood: " + String.join(" ", t));
+            }
+            return v;
+        }
+
         private String peek() {
             return i < t.size() ? t.get(i) : "";
         }
 
-        boolean or() {
-            boolean v = and();
-            while (peek().equals("OR") || peek().equals("|")) {
-                i++;
-                v = and() || v;
+        private String take() {
+            if (i >= t.size()) {
+                throw refused("IF expression ends early: " + String.join(" ", t));
             }
-            return v;
+            return t.get(i++);
         }
 
-        boolean and() {
-            boolean v = not();
-            while (peek().equals("AND") || peek().equals("&")) {
-                i++;
-                v = not() && v;
-            }
-            return v;
+        private static boolean isAnd(String token) {
+            return token.equals("AND") || token.equals("&");
         }
 
-        boolean not() {
-            if (peek().equals("NOT") || peek().equals("\\u00ac")) {
-                i++;
-                return !not();
+        private static boolean isOr(String token) {
+            return token.equals("OR") || token.equals("|");
+        }
+
+        private boolean chain() {
+            boolean all = primary();
+            boolean any = all;
+            boolean and = false;
+            boolean or = false;
+            while (isAnd(peek()) || isOr(peek())) {
+                if (isAnd(take())) {
+                    and = true;
+                } else {
+                    or = true;
+                }
+                boolean v = primary();
+                all &= v;
+                any |= v;
             }
-            if (peek().equals("(")) {
-                i++;
-                boolean v = or();
-                if (peek().equals(")")) {
-                    i++;
+            if (and && or) {
+                throw refused("AND and OR mixed in one IF without parentheses: IBM gives them one priority");
+            }
+            return or ? any : all;
+        }
+
+        private boolean primary() {
+            String token = take();
+            if (token.equals("NOT") || token.equals("\\u00ac")) {
+                return !primary();
+            }
+            if (token.equals("(")) {
+                boolean v = chain();
+                if (!take().equals(")")) {
+                    throw refused("IF parenthesis not closed: " + String.join(" ", t));
                 }
                 return v;
             }
-            return relation();
+            return relation(token);
         }
 
-        boolean relation() {
-            String left = t.get(i++);
-            if (left.endsWith("ABENDCC")) {
-                return abendCode(left.length() > 7 ? left.substring(0, left.length() - 8) : "");
-            }
-            if (!left.endsWith("RC")) {
-                String step = left.contains(".") ? left.substring(0, left.lastIndexOf('.')) : "";
-                boolean ran = rcs.containsKey(step) || abends.containsKey(step);
-                if (left.endsWith("RUN")) {
-                    return operand(ran);
+        private boolean relation(String left) {
+            int dot = left.lastIndexOf('.');
+            String step = dot < 0 ? "" : left.substring(0, dot);
+            String key = left.substring(dot + 1);
+            boolean flag = key.equals("ABEND") || key.equals("RUN");
+            String next = peek();
+            String op = "=";
+            String want = "TRUE";
+            // IF ABEND THEN and IF stepname.RUN THEN mean "= TRUE"
+            if (!(flag && (next.isEmpty() || next.equals(")") || isAnd(next) || isOr(next)))) {
+                op = take();
+                if (!(EQUAL.contains(op) || NOT_EQUAL.contains(op) || ORDERING.contains(op))) {
+                    throw refused("IF operator not understood: " + left + " " + op);
                 }
-                boolean v = operand(step.isEmpty() ? !abends.isEmpty() : abends.containsKey(step));
-                return (step.isEmpty() || ran) && v;  // a step that did not execute: the relation is false
+                want = take();
             }
-            String op = t.get(i++);
-            int right = Integer.parseInt(t.get(i++));
-            String step = left.equals("RC") ? "" : left.substring(0, left.length() - 3);
-            if (left.equals("RC")) {
+            String text = left + " " + op + " " + want;
+            if (key.equals("RC")) {
+                return returnCode(step, op, want, text);
+            }
+            if (flag) {
+                return flag(step, key, op, want, text);
+            }
+            if (key.equals("ABENDCC")) {
+                return abendCode(step, op, want);
+            }
+            throw refused("IF relation not understood: " + text);
+        }
+
+        private boolean returnCode(String step, String op, String want, String text) {
+            if (!want.matches("0*[0-9]{1,4}") || Integer.parseInt(want) > 4095) {
+                throw refused("RC is compared with a number from 0 through 4095: " + text);
+            }
+            int right = Integer.parseInt(want);
+            if (step.isEmpty()) {
                 return compare(rcs.values().stream().mapToInt(Integer::intValue).max().orElse(0), op, right);
             }
             Integer rc = rcs.get(step);  // none: the step abended or did not execute, so the relation is false
             return rc != null && compare(rc, op, right);
         }
 
-        /** `[step.]ABENDCC = code` (or NE, in any spelling): the step's completion code, else the latest abend's; none abended is false. */
-        private boolean abendCode(String step) {
-            String op = peek();
-            i++;
-            String want = peek();
-            i++;
-            if (!(isEqual(op) || isNotEqual(op)) || !want.matches("S[0-9A-F]{3}|U[0-9]{4}")) {
-                throw new IllegalArgumentException("ABENDCC takes = / NE and Sxxx or Uxxxx, not " + op + " " + want);
+        private boolean flag(String step, String key, String op, String want, String text) {
+            if (!(want.equals("TRUE") || want.equals("FALSE")) || ORDERING.contains(op)) {
+                throw refused(key + " is tested against TRUE or FALSE with = / NE: " + text);
+            }
+            if (key.equals("RUN") && step.isEmpty()) {
+                throw refused("RUN needs a stepname");
+            }
+            boolean truth = want.equals("TRUE") == EQUAL.contains(op);
+            boolean ran = rcs.containsKey(step) || abends.containsKey(step);
+            if (key.equals("RUN")) {
+                return ran == truth;
+            }
+            if (step.isEmpty()) {
+                return !abends.isEmpty() == truth;
+            }
+            return ran && abends.containsKey(step) == truth;  // a step that did not execute: the relation is false
+        }
+
+        /** `[step.]ABENDCC = code` (or NE): the step's completion code, else the latest abend's; none abended is false. */
+        private boolean abendCode(String step, String op, String want) {
+            if (ORDERING.contains(op) || !want.matches("S[0-9A-F]{3}|U[0-9]{4}")) {
+                throw refused("ABENDCC takes = / NE and Sxxx or Uxxxx, not " + op + " " + want);
             }
             String have = step.isEmpty() ? abends.values().stream().reduce((a, b) -> b).orElse(null) : abends.get(step);
-            if (have == null) {
-                return false;
-            }
-            return isEqual(op) == have.equals(want);
-        }
-
-        private static boolean isEqual(String op) {
-            return op.equals("=") || op.equals("==") || op.equals("EQ");
-        }
-
-        private static boolean isNotEqual(String op) {
-            return op.equals("NE") || op.equals("<>") || op.equals("\\u00ac=") || op.equals("^=");
-        }
-
-        /** `value`, after reading the `= TRUE|FALSE` that follows a flag; none leaves it as is. */
-        private boolean operand(boolean value) {
-            String op = peek();
-            if (!(isEqual(op) || isNotEqual(op))) {
-                return value;
-            }
-            i++;
-            String operand = peek();
-            i++;
-            boolean same = operand.equals("TRUE") == value;
-            return isEqual(op) ? same : !same;
+            return have != null && EQUAL.contains(op) == have.equals(want);
         }
     }
 }

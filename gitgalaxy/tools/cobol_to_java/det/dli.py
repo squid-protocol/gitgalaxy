@@ -155,6 +155,18 @@ def _length_holes(names: list[str]) -> str:
     return "".join(f"; {k}: {why}" for k, why in _LENGTH_HOLES.items() if k in names)
 
 
+def path_refusal(verb: str, names: list[str]) -> str:
+    """#10069: why a command that states INTO, FROM or SEGLENGTH on a parent SEGMENT level (ahead of the last SEGMENT)
+    is refused, else empty. That is a path command, which moves the parent's data too: not modelled, and read without
+    the option's position the area would receive (or give) the lowest segment instead."""
+    last = max((i for i, k in enumerate(names) if k == "SEGMENT"), default=0)
+    if names.count("SEGMENT") < 2:
+        return ""
+    option = next((k for k in names[:last] if k in ("INTO", "FROM", "SEGLENGTH")), "")
+    return option and (f"EXEC DLI {verb}: {option} ahead of the last SEGMENT: a path command ({option} on a parent "
+                       "SEGMENT level) is not modelled (register I5)")  # fmt: skip
+
+
 def _clauses(body: str) -> list[tuple[str, str]]:
     """`KEYWORD(text)` clauses of an EXEC DLI command's options, parentheses balanced (a LENGTH OF inside one is text)."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
@@ -198,6 +210,8 @@ def _get(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
         if k not in ("PCB", "SEGMENT", "INTO", "WHERE", "SEGLENGTH"):
             raise Untranslatable(f"EXEC DLI {verb} {k}: only PCB, SEGMENT, WHERE and INTO are modelled, with SEGLENGTH "
                                  f"(register I5){_length_holes(names)}")  # fmt: skip
+    if why := path_refusal(verb, names):
+        raise Untranslatable(why)
     if names.count("PCB") != 1 or names.count("INTO") != 1 or names[0] != "PCB" or names.count("SEGLENGTH") > 1:
         raise Untranslatable(f"EXEC DLI {verb}: one PCB(n) first and one INTO(area) expected (register I5)")
     cics = _ops(gen)
@@ -367,6 +381,8 @@ def _put(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
         if k not in allowed:
             why = _length_holes(names) if verb == "ISRT" else ""  # IBM gives REPL and DLET neither length option
             raise Untranslatable(f"EXEC DLI {verb} {k}: only {', '.join(allowed)} are modelled (register I5){why}")
+    if why := path_refusal(verb, names):
+        raise Untranslatable(why)
     if names.count("PCB") != 1 or names.count("FROM") != 1 or names[0] != "PCB" or names.count("SEGLENGTH") > 1:
         raise Untranslatable(f"EXEC DLI {verb}: one PCB(n) first and one FROM(area) expected (register I5)")
     if "SEGMENT" not in names or (verb != "ISRT" and names.count("SEGMENT") != 1):

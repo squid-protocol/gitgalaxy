@@ -772,7 +772,10 @@ def translate_dli(body: str) -> list[str]:
     if verb == "REPL":
         allowed |= {"SEGLENGTH"}
     area = "INTO" if get else "FROM"
-    if (bad := [k for k in names if k not in allowed]) or names[:1] != ["PCB"] or names.count(area) != 1:
+    bad = [k for k in names if k not in allowed]
+    if not bad and (why := dli.path_refusal(verb, names)):  # #10069: as the port
+        raise Unsupported(why, ["EXEC DLI"])
+    if bad or names[:1] != ["PCB"] or names.count(area) != 1:
         raise Unsupported(f"EXEC DLI {verb} {bad[0] if bad else ''}: PCB(n) first and one {area}(area); only "
                           f"{', '.join(sorted(allowed))} are modelled", ["EXEC DLI"])  # fmt: skip
     ssas: list[tuple[str, str, str, str]] = []  # (segment, field, operator, value text)

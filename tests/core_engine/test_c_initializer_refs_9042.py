@@ -1,0 +1,162 @@
+"""#9042 (step S2): a function named as an entry of a file-scope C aggregate initializer is a use of it
+(`reference` rows), kept only for a function of the same file or of the one visible file that defines the name.
+Everything else about the entry (a variable, a macro, a field, a tag, an operand) is no row."""
+
+import sqlite3
+
+import pytest
+from _timing import assert_scales_linearly
+
+from gitgalaxy.core.c_pointer_calls import mark_variable_calls
+from gitgalaxy.core.call_resolver import resolve_calls
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.state_rehydrator import StateRehydrator
+from gitgalaxy.recorders.record_keeper import RecordKeeper
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+FN = "void on_open(int x) {\n  use(x);\n}\n"
+UNIT = "__global_context__"
+
+
+def _file(path: str, code: str, lang: str = "c"):
+    units = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    return {"path": path, "lang_id": lang, "functions": units, "classes": [], "raw_imports": []}
+
+
+def _edges(*pairs):
+    return [{"src": s, "dst": d, "edge_kind": "import", "weight": 1.0, "import_statements": 1} for s, d in pairs]
+
+
+def _references(files, edges=()):
+    sites, _ = resolve_calls(files, list(edges))
+    return sorted((s["src_path"], s["callee"], s["step"], s["dst_path"]) for s in sites if s.get("kind") == "reference")
+
+
+def _names(code: str) -> list[str]:
+    return [n for u in _file("a.c", code)["functions"] if u["name"] == UNIT for n in u["references_to"]]
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        "static const struct ops o = { .open = on_open };\n",
+        "static const struct ops o = {\n  1, on_open,\n};\n",
+        "struct ops o = { { .open = on_open }, 0 };\n",
+        "static handler_t table[] = { on_open };\n",
+        "static void (*table[])(int) = { 0, on_open };\n",
+        "static handler_t table[] = { [CMD_OPEN] = on_open };\n",
+        "static struct ops o = { .open = &on_open };\n",
+        "static struct ops o = { .open = (open_cb)on_open };\n",
+        "static struct ops o = { (void *) on_open, (cb_t) &on_open };\n",
+        'static struct cmd cmds[] = {\n  { "open", on_open, 1 }, /* one */\n};\n',
+        "struct ops o = {\n#ifdef HAVE_OPEN\n  .open = on_open,\n#else\n  0,\n#endif\n};\n",
+        '#ifdef __cplusplus\nextern "C" {\n#endif\nstatic cb_t t[] = { on_open };\n#ifdef __cplusplus\n}\n#endif\n',
+    ],
+)
+def test_a_table_entry_is_a_use_of_the_function(table):
+    assert _references([_file("a.c", FN + table)]) == [("a.c", "on_open", "file", "a.c")]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "static struct ops o = { .on_open = 0 };\n",  # a field designator
+        "static struct ops o = { o.on_open, p->on_open };\n",  # a member
+        "static struct ops o = { sizeof(struct on_open), offsetof(T, on_open) };\n",  # a tag, a member
+        "static cb_t t[] = { WRAP(on_open), PASTE(x, on_open) };\n",  # a macro's argument
+        "static int t[] = { on_open(1), on_open + 1, a | on_open, !on_open, a & on_open };\n",  # an operand
+        "static int t[] = { [on_open] = 1 };\n",  # an index
+        "enum e { on_open, other };\n",  # an enumerator
+        "static cb_t h = on_open;\n",  # a scalar (a later slice)
+        "void run(void) {\n  cb_t t[] = { on_open };\n}\n",  # a local table (a later slice)
+        'static const char *s[] = { "on_open", /* on_open, */ };\n',
+        "#define TABLE = { on_open }\n",
+        "void on_open(int x);\n",
+        "static cb_t on_open;\nstatic cb_t t[] = { on_open };\n",  # the file's variable of that name
+        "#define on_open other_fn\nstatic cb_t t[] = { on_open };\n",  # the file's macro of that name
+        "static cb_t t[] = { on_open; };\n",  # no initializer
+        "static cb_t t[] = { on_open,\n",  # unclosed
+        "}\nstatic cb_t t[] = { on_open };\n",  # a stray brace: the depth cannot be trusted
+    ],
+)
+def test_what_is_not_a_table_entry_is_not_recorded(code):
+    assert "on_open" not in _names(code)
+
+
+def test_the_import_step_needs_exactly_one_visible_definer():
+    caller = _file("a.c", '#include "h.h"\nstatic cb_t t[] = { on_open };\n')
+    one = [caller, _file("h.h", FN), _file("other.c", FN)]
+    assert _references(one, _edges(("a.c", "h.h"))) == [("a.c", "on_open", "import", "h.h")]
+    two = [caller, _file("h.h", FN), _file("i.h", FN)]
+    assert _references(two, _edges(("a.c", "h.h"), ("a.c", "i.h"))) == []
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        # the repo's one function of that name, which the file cannot see (`unique` is not enough)
+        [("other.c", FN)],
+        # another file's static
+        [("other.c", "static " + FN)],
+        # the same file defines it twice under `#if`
+        [],
+        # nothing defines it
+        [("other.c", "void else_(void) {\n  x();\n}\n")],
+    ],
+)
+def test_no_row_without_a_certain_definition(files):
+    table = "static cb_t t[] = { on_open };\n"
+    if not files:
+        table = "#ifdef A\n" + FN + "#else\n" + FN + "#endif\n" + table
+    assert _references([_file("a.c", table), *(_file(p, c) for p, c in files)]) == []
+
+
+def test_the_unit_exists_only_for_a_table_and_has_no_weight():
+    assert [u["name"] for u in _file("a.c", FN)["functions"]] == ["on_open"]
+    units = _file("a.c", FN + "static cb_t t[] = { on_open, on_open };\n")["functions"]
+    (unit,) = [u for u in units if u["name"] == UNIT]
+    assert unit["references_to"] == ["on_open"]
+    assert unit["calls_only"] and unit["is_synthetic_slice"]
+    assert (unit["mag"], unit["impact"], unit["loc"], unit["start_line"], unit["calls_out_to"]) == (0, 0, 0, 0, [])
+
+
+def test_cpp_is_not_read():
+    units = _file("a.cpp", FN + "static cb_t t[] = { on_open };\n", "cpp")["functions"]
+    assert UNIT not in [u["name"] for u in units]
+
+
+def test_uses_persist_and_rehydrate(tmp_path):
+    files = [_file("a.c", FN + "static cb_t t[] = { on_open };\n")]
+    sites, stats = resolve_calls(files, [])
+    session = {"target": "R", "git_audit": {"commit_hash": "c9042", "latest_commit_date": "2026-12-04T00:00:00Z"}}
+    db = str(tmp_path / "s.db")
+    RecordKeeper().record_mission(files, [], {}, session, db, fcall_sites=sites, call_resolution=stats)
+    conn = sqlite3.connect(db)
+    assert conn.execute("SELECT unit_name, references_to FROM synthetic_unit_data").fetchall() == [
+        (UNIT, '["on_open"]')
+    ]
+    assert conn.execute("SELECT COUNT(*) FROM fcall_data WHERE kind = 'reference'").fetchone() == (1,)
+    restored = [{"path": p, **n} for p, n in StateRehydrator(db).load_state("R")["ram_cache"].items()]
+    assert _references(restored) == _references(files) == [("a.c", "on_open", "file", "a.c")]
+
+    # a baseline written before the columns existed still restores everything else
+    conn.execute("ALTER TABLE synthetic_unit_data DROP COLUMN references_to")
+    conn.execute("ALTER TABLE synthetic_unit_data DROP COLUMN references_qualifiers")
+    conn.commit()
+    conn.close()
+    (node,) = StateRehydrator(db).load_state("R")["ram_cache"].values()
+    assert sorted(f["name"] for f in node["functions"]) == [UNIT, "on_open"]
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda n: "static cb_t t[] = {\n" + "  on_open,\n" * n + "};\n",
+        lambda n: "static cb_t t[] = { " + "(" * n + ")" * n + " on_open };\n",
+        lambda n: "static cb_t t[] = { 0 };\n" * (n // 4),
+        lambda n: "static cb_t t[] = " + "{" * n + "on_open" + "}" * n + ";\n",
+        lambda n: " " * (n * 20) + "= {" * n,
+    ],
+)
+def test_the_pass_is_linear(build):
+    assert_scales_linearly(lambda n: mark_variable_calls(build(n), []), 4000, 16000, what="initializer pass")

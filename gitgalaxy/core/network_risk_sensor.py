@@ -130,6 +130,42 @@ IMPORTER_DIR_FIRST_LANGS = frozenset(
     if definition.get("imports_resolve_from_importer_dir")
 )
 
+# #3641: the shell spellings of "the directory this script is in": `${BASH_SOURCE%/*}`,
+# `$(dirname "$0")` and `$(cd "$(dirname "$0")/.." && pwd)` (`up` holds the `/..`s). The
+# braces are optional because the extractor drops them from a token. Every repetition is
+# bounded: linear.
+_SHELL_SELF = r"""["']?\$\{?(?:0|BASH_SOURCE(?:\[0\])?)\}?["']?"""
+_SHELL_DIRNAME = (
+    rf"""(?:\$\(\s{{0,8}}dirname\s{{1,8}}(?:--\s{{1,8}})?{_SHELL_SELF}\s{{0,8}}\)"""
+    rf"""|`dirname\s{{1,8}}(?:--\s{{1,8}})?{_SHELL_SELF}`)"""
+)
+_SHELL_SCRIPT_DIR = re.compile(
+    r"\$\{?(?:0|BASH_SOURCE(?:\[0\])?)%/\*\}?"
+    rf"|{_SHELL_DIRNAME}"
+    rf"""|\$\(\s{{0,8}}cd\s{{1,8}}(?:(?:-P|--)\s{{1,8}}){{0,2}}["']?{_SHELL_DIRNAME}(?P<up>(?:/\.\.){{0,16}})/?["']?"""
+    r"(?:\s{1,8}(?:[12&]?>\s{0,8}/dev/null|2>&1)){0,3}\s{0,8}(?:&&|;)\s{0,8}pwd(?:\s{1,8}-P)?\s{0,8}\)"
+)
+# The pieces that open, close or are a shell expansion.
+_SHELL_EXPANSION = re.compile(r"\$[({]|[(){}]|\$|`[^`]*`")
+
+
+def _after_last_expansion(token: str) -> str | None:
+    """#3641: what follows a shell token's last outermost expansion, or None when one
+    is left open. A `/` inside `${...}` or `$(...)` is not part of the path."""
+    depth = start = 0
+    for m in _SHELL_EXPANSION.finditer(token):
+        piece = m.group()
+        if piece in ("$(", "${", "(", "{"):
+            depth += 1
+        elif piece in (")", "}"):
+            depth -= 1
+            if depth == 0:
+                start = m.end()
+        elif depth == 0:
+            start = m.end()
+    return token[start:] if depth == 0 else None
+
+
 # #3545: a Python module token as the import statement spells it -- `a.b`,
 # `.a`, `..`, never a path. Bounded, linear: no nested quantifiers.
 _DOTTED_MODULE = re.compile(r"\.{0,16}(?:[A-Za-z_]\w{0,255}(?:\.[A-Za-z_]\w{0,255}){0,64})?")
@@ -603,7 +639,9 @@ class NetworkRiskSensor:
 
         # #3598: `source "$DIR/lib/x.sh"` -- only the literal path after the last
         # variable names the file; `~/...` is the user's home directory.
-        if src_def.get("import_path_may_start_with_variable") and (target_token.startswith("~") or "$" in target_token):
+        if src_def.get("import_path_may_start_with_variable") and (
+            target_token.startswith("~") or "$" in target_token or "`" in target_token
+        ):
             return self._resolve_variable_path(target_token, curr_path, resolution_map)
 
         # #3595: a Scala wildcard (`io.circe.syntax._`) of a package object is
@@ -1285,20 +1323,42 @@ class NetworkRiskSensor:
         first `/` is literal: a bare name is tried beside the importing file (the
         common `$DIR` = the script's own directory), and any tail must be a whole
         path tail of one file. The stem alone never decides -- `$rvm_path/scripts/
-        completion` is not lib/completion.bash."""
+        completion` is not lib/completion.bash.
+
+        #3641: a spelled-out script directory (`_SHELL_SCRIPT_DIR`) names one location
+        and nothing else. A `$DIR/../x` is tried from the importing file's directory;
+        failing that, only a tail that still names a directory is searched. Any other
+        command substitution is not assumed to be the script's directory."""
         if target_token.startswith("~"):
             return None
-        tail = target_token[target_token.rfind("$") :]
-        slash = tail.find("/")
-        if slash == -1:
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        script_dir = _SHELL_SCRIPT_DIR.match(target_token)
+        if script_dir:
+            rest = target_token[script_dir.end() :].replace('"', "").replace("'", "")
+            if not rest.startswith("/"):
+                return None
+            up = (script_dir.group("up") or "").lstrip("/")
+            return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, up, rest.lstrip("/"))))
+        literal = _after_last_expansion(target_token)
+        if literal is None or "/" not in literal:
             return None
-        tail = tail[slash + 1 :].strip("/\"' ")
-        if not tail:
+        tail = literal[literal.find("/") + 1 :].strip("/\"' ")
+        # a `*` is a glob or an operator's pattern (`${DIR%/*}`): not a path to collapse
+        if not tail or "*" in tail:
             return None
-        if "/" not in tail:
-            beside = self._by_norm_path.get(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), tail))
-            if beside is not None:
-                return beside
+        tail = posixpath.normpath(tail)
+        if tail in (".", ".."):
+            return None
+        substituted = "$(" in target_token or "`" in target_token
+        climbs = tail.startswith("../")
+        if climbs or "/" not in tail:
+            if not substituted:
+                beside = self._by_norm_path.get(posixpath.normpath(posixpath.join(here, tail)))
+                if beside is not None:
+                    return beside
+            tail = LEADING_RELATIVE_MARKER.sub("", tail)
+            if (climbs or substituted) and "/" not in tail:
+                return None
         return self._resolve_path_tail(tail, resolution_map)
 
     def _resolve_swift_scoped(

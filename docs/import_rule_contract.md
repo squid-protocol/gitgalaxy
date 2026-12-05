@@ -129,6 +129,15 @@ Mod.Name` is scored, against the files of Mod declaring Name; the engine no long
 engine's edge already lands inside the package and nothing disagrees, keep the "any file of the
 package" scoring.
 
+**Exception, R and HCL only** (#3799, owner decision 2026-12-04; principle: capture every real call and
+dependency, never at the cost of false edges). In R and HCL a package or module *is* its folder, so every
+file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
+package held in the repository depend on those files, and there is no one package file to point at. No other
+language gets this exception. The graph comparison scores both that way. The engine today draws no edge
+where such an import names several files, which is a recall miss. It also draws none where the package
+holds one R file (a package's own test runner calling `library()`): the name is captured but not resolved
+to the folder. The #3799 ledger records this under its `r/import/capture-missed` shape, judged a recall miss.
+
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds
 (`scala-2/` and `scala-3/`, `jvm/` and `js/`, a symlinked `include/` copy of `Core/`), the

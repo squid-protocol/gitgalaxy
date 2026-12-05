@@ -53,7 +53,9 @@ edges' verdicts with recall with and without them.
 Each strict-precision miss (`fp:`) and recall miss (`fn:`) is also rolled into
 a SHAPE FAMILY by how the call is written (`shape_family`), never by the callee's
 name (#3641 step 1). The baselines hold the family counts and --ci fails a family
-that grew (graph_ledger.family_regressions).
+that grew (graph_ledger.family_regressions). --regenerate also copies them into
+docs/self_scan/graph_comparison_ledger.json; --sync-ledger does only that copy,
+from the committed baselines, with no scan and no reference tool (#10127).
 
 Disagreements are leads to check against source (CLAUDE.md's
 comparative-correctness rule), not verdicts.
@@ -842,6 +844,23 @@ def render_kinds(full: dict[str, Any], label: str) -> str:
     return "\n".join(lines)
 
 
+def _ledger_families(lang: str, row: dict[str, Any]) -> None:
+    """The language's families, and each lane's, into the graph comparison ledger."""
+    gl.merge_resolution_families({label: cur for label, cur, _ in _sections(row, row, lang)}, gl.LEDGER)
+
+
+def _sync_ledger(mode: str) -> int:
+    for lang in sorted(REFERENCES):
+        if mode not in (lang, "all"):
+            continue
+        if not BASELINES[lang].exists():
+            print(f"call_graph_resolution: FAIL -- no {lang} baseline; run --regenerate")
+            return 1
+        _ledger_families(lang, json.loads(BASELINES[lang].read_text()))
+        print(f"call_graph_resolution: {lang} shape families copied into the ledger")
+    return 0
+
+
 def _gate(
     lang: str,
     current: dict[str, Any],
@@ -875,6 +894,7 @@ def _gate(
     if a.regenerate:
         baseline_path.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
         print(f"call_graph_resolution: baseline rewritten -> {baseline_path.relative_to(REPO_ROOT)}")
+        _ledger_families(lang, current)
         return 0
     if a.ci:
         if not baseline_path.exists():
@@ -895,14 +915,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", metavar="PATH")
     ap.add_argument("--ci", action="store_true", help="fail on a drop beyond the baseline tolerance")
     ap.add_argument("--regenerate", action="store_true", help="rewrite the committed baseline(s)")
+    ap.add_argument("--sync-ledger", action="store_true", help="copy the baselines' families into the ledger; no scan")
     ap.add_argument("--no-cache", action="store_true", help="rebuild the reference graphs (callgraph_refs cache)")
     ap.add_argument("--summary", metavar="PATH", help="append the tables here (e.g. $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args(argv)
-    if (a.ci or a.regenerate) and a.mode == "cobol":
+    if (a.ci or a.regenerate or a.sync_ledger) and a.mode == "cobol":
         print(
-            "call_graph_resolution: --ci/--regenerate gate the reference languages (cobol is gated by the ground-truth ledger)"
+            "call_graph_resolution: --ci/--regenerate/--sync-ledger take the reference languages "
+            "(cobol is gated by the ground-truth ledger)"
         )
         return 2
+    if a.sync_ledger:
+        if a.ci or a.regenerate:
+            ap.error("--sync-ledger measures nothing; run it without --ci / --regenerate")
+        return _sync_ledger(a.mode)
     result: dict[str, Any] = {}
     for lang in sorted(REFERENCES):
         if a.mode in (lang, "all"):

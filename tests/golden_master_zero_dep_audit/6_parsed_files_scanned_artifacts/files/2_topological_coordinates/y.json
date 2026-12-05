@@ -4176,25 +4176,25 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": -151.86,
-      "scheme/racket/cpnanopass.ss": -87.32,
-      "scheme/racket/eval.c": -99.95,
+      "scheme/racket/cpnanopass.ss": -79.9,
+      "scheme/racket/eval.c": -107.55,
       "scheme/racket/fun.c": -107.76,
-      "scheme/racket/io.ss": -166.23,
-      "scheme/racket/schemify.rkt": -110.59,
-      "scheme/racket/thread.rkt": -157.87
+      "scheme/racket/io.ss": -166.47,
+      "scheme/racket/schemify.rkt": -110.36,
+      "scheme/racket/thread.rkt": -157.71
     },
     "scheme/racket_scheme": {
-      "scheme/racket_scheme/LICENSE.txt": 128.88,
-      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 170.13,
-      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 141.8,
+      "scheme/racket_scheme/LICENSE.txt": 190.77,
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 161.45,
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 141.78,
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 217.82,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 188.51,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 199.52,
-      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 187.49,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 242.77,
-      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 193.6,
-      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 168.27,
-      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 258.42
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 188.47,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 199.54,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 187.48,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 269.0,
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 114.25,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 168.26,
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 258.45
     },
     "shell": {
       "shell/SOURCES.md": -152.29

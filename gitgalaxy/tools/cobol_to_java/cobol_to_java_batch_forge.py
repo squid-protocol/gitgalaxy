@@ -222,6 +222,15 @@ def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
     return out, None
 
 
+def _referback_refusal(st: Step) -> str | None:
+    """#4891: `DSN=*.stepname.ddname` names the dataset of an earlier DD (JCL Reference, DSNAME, backward reference).
+    The facts keep the reference as written, so binding it would give the step a dataset of that literal name."""
+    for d in st.dds:
+        if str(d.get("dsn") or "").startswith("*."):
+            return f"names the dataset of DD {d.get('dd')} by the backward reference {d['dsn']}, which is not resolved"
+    return None
+
+
 class BatchForge:
     """Plans every JCL job: classified, and the application ones as Spring Batch jobs."""
 
@@ -337,6 +346,7 @@ class BatchForge:
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
                     st.symbol_refused = self._symbol_refusal(st, ps.get("parm"))
+                st.symbol_refused = st.symbol_refused or _referback_refusal(st)
                 steps.append(st)
             if inner is not None and (why := self._call_refusal(s, inner, steps[first:])):
                 for st in steps[first:]:

@@ -115,3 +115,50 @@ paths:
 * **After a rerun of a cancelled `full-suite part N`, `suite time budget` can fail `expected 5 parts' test times`:** the
   part's times upload runs `if: always()`, so the cancelled attempt can leave a partial `test-times-part-N`. A new head
   gets a clean run (#10057).
+
+## Tools, gates and engine traps
+
+* **Tests and `tests/tools` text are read by gates.** A literal `.md` glob or `docs/` path (docstrings too) makes
+  `change_classifier` list the file as a doc reader: build it from parts, then `change_classifier.py --write`
+  (#6891, #6984, #7684). Naming a test file in a module the ground-truth tests reach fails
+  `test_ground_truth_plan.py` (#9979). `test_source_reads` rejects `errors="ignore"` and `"replace"` (box scripts too:
+  use `backslashreplace`; corpus files: `source_text.read_source(path).text`) (#7077, #8457). doc-refs wants a script's
+  full repo path.
+* **COBOL / JCL test text past column 72 is cut silently:** a SORT line fails as `expecting ORDER`, a `sed` edit can leave
+  a stale binary running, and an over-long substituted qualifier (over 8 characters) reads as an unsubstituted symbol in
+  a refusal (#7033, #7035, #10162).
+* **`call_graph_accuracy.py --regenerate --ledger` rewrites other languages' baseline rows** and reorders examples:
+  scope both files to your language before committing (#6550).
+* **An oracle can lag or mislead.** A new engine resolution rule can drop `import_graph_accuracy` precision until the
+  oracle models it: extend it in the same PR (#8722). Oracle and engine can agree only by accident of include
+  visibility: measure engine-only rows before changing either (#6895).
+* **clang tools run with the selfscan venv python** (system python has no `clang`); count fatal-error files apart, never
+  drop them from a comparison (#6766).
+* **Engine:** Mode B takes the first `{` from the match start as a cpp body, so a `func_start` head that can contain `{`
+  needs a detector fix too (#6754); restrict tree-sitter `declaration` macro-fusion to all-caps names (vexing parse)
+  (#6808). `prism.split_streams` keeps string literals in `code_stream` for standard_block languages (#8650). A family
+  with no line comment must keep an empty `s_line` out of shared `startswith` checks (#9419). A regex continuation
+  alternative cannot see line context: test union exclusions with 3+ members (#9717). An import-time side effect goes in
+  the module that needs it, not after `galaxyscope.py`'s E402 import block (#8628). A bare JCL DD operand (DUMMY, `*`,
+  DATA) comes out of `job_flow._split` as `(None, value)` (#8563). Gate an extension that is also on the denied list on a
+  content sniff (#8416).
+* **SecurityLens:** a second pass over armored long lines covers `HIDDEN_TEXT_SIGNATURES` (raw_only) as well as
+  `THREAT_SIGNATURES`; probe with a full scan, since the aperture may exclude the file first (#10017, #10031).
+* **A module-scoped scan shared by a parametrized grid is billed to the first case:** bound each scan (#9988).
+* **Environment gaps.** `feature_inventory.py` without `jsonschema` raises a bare ValueError (`pip install --target`
+  scratch) (#8569). Some `tests/security_auditing` files need `yaml`, which the sfs-venv lacks (#10017). A corpus with
+  `.git` but no commit does not skip its excerpt test: point `GITGALAXY_MAINFRAME_CORPORA` at scratch (#8464).
+  `mainframe_corpus.py fetch` stopping on `Repository not found` means the upstream repo is gone (ibm/example-health-apis);
+  repoint the pin, setup is fine (#8416, #9134).
+* **Generators.** `fidelity_table.py` writes no trailing comma after `"signals"`: add it or `ruff format` fails (#6738).
+  `crucible_pins.py bump estate` does not mention `levels.json`, and the levels-members test skips without a clone at the
+  new tag: run it with `ESTATE_CRUCIBLE_PATH` on one (#9980). Writing `\uXXXX` through a heredoc can leave raw invisible
+  characters (ruff RUF001): rewrite with Python (#8207).
+* **`git diff` shows golden JSON as binary:** use `git diff --text` (#9717).
+* **A strict test for a rule a sibling PR adds fails until that PR merges:** check `merged_at` (#8650).
+* **WebFetch cannot read large ibm.com/docs JCL topic pages:** ask for a local excerpt instead of retrying.
+
+## GitHub Actions lookups
+
+* `actions/runs` rows mostly have empty `pull_requests`: resolve with `pulls?head=squid-protocol:<branch>` (#6984).
+* `gh` cannot download an `actions/cache` entry: a workflow to be inspected must also upload an artifact (#7029).

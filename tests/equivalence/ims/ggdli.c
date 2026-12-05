@@ -599,7 +599,6 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
-    int ps = 0;
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
             if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
@@ -629,10 +628,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
             refuse(what);
         }
-        if (s[i].par && (!(gu || gn) || ++ps > 1)) {
+        if (s[i].par && !(gu || gn)) {
             char what[40];
-            if (gu || gn)
-                refuse("the command code P on more than one SSA");
             snprintf(what, sizeof what, "the command code P on a %.4s", fn);
             refuse(what);
         }
@@ -922,7 +919,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     if (!gnp) {
         p->par = PAR_AT;
         p->parentage = n;
-        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU or GN) */
+        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU or GN); with several, the lowest wins */
             if (s[i].par) p->parentage = ancestor_of_type(n, s[i].seg);
     }
     if (hold) {

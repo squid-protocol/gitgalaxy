@@ -289,12 +289,10 @@ id = "IMP-PY-025"
 kind = "import"
 title = "import statement in a string literal"
 decoy = "string"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.py -> helpers.py"]
 [case.files]
-"app.py" = "CODE = \"\"\"\nimport helpers\nfrom helpers import run\n\"\"\"\nHINT = 'import helpers'\n"
+"app.py" = "CODE = \"\"\"\nimport helpers\nfrom helpers import run\n\"\"\"\nHINT = 'import helpers'\nSNIPPET = \"__import__('helpers')\"\nMESSAGE = f\"{HINT}: import it from helpers\"\n"
 "helpers.py" = "def run():\n    return 1\n"
 
 [[case]]
@@ -985,4 +983,227 @@ status = "supported"
 expect = ["app.py:main -> helpers.py:fetch_rows"]
 [case.files]
 "app.py" = "try: import helpers as h\nexcept ImportError: h = None\n\n\ndef main():\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-050"
+kind = "call"
+title = "module alias .Class() construction"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:__init__"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return h.Client()\n"
+"helpers.py" = "class Client:\n    def __init__(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-051"
+kind = "call"
+title = "module alias .Class.method()"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:make"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return h.Client.make()\n"
+"helpers.py" = "class Client:\n    @staticmethod\n    def make():\n        return 1\n"
+
+[[case]]
+id = "CALL-PY-052"
+kind = "call"
+title = "await module alias .function()"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\nasync def main():\n    return await h.fetch_rows()\n"
+"helpers.py" = "async def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-053"
+kind = "call"
+title = "decorator factory through a module alias"
+shape = "decorator:attribute+call"
+status = "supported"
+expect = ["app.py:<module> -> helpers.py:route", "app.py:main -> helpers.py:route [decorator]"]
+[case.files]
+"app.py" = "import helpers as h\n\n\n@h.route(\"/\")\ndef main():\n    return 1\n"
+"helpers.py" = "def route(path):\n    return lambda f: f\n"
+
+[[case]]
+id = "CALL-PY-054"
+kind = "call"
+title = "module alias call split across lines"
+shape = "call:attribute+multiline"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return h.fetch_rows(\n    )\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-055"
+kind = "call"
+title = "module alias call in a comprehension"
+shape = "call:attribute+in-comprehension"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return [h.fetch_rows() for _ in range(2)]\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-056"
+kind = "call"
+title = "module alias call in an f-string hole"
+shape = "call:attribute+in-fstring"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return f\"{h.fetch_rows()}\"\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-057"
+kind = "call"
+title = "module alias call from a method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:run -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\nclass Job:\n    def run(self):\n        return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-058"
+kind = "call"
+title = "module alias imported inside the function"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "def main():\n    import helpers as h\n\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-059"
+kind = "call"
+title = "module alias imported under TYPE_CHECKING else"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-060"
+kind = "call"
+title = "module alias imported in try with a None fallback"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "try:\n    import helpers as h\nexcept ImportError:\n    h = None\n\n\ndef main():\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-061"
+kind = "call"
+title = "module-level call through a module alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:<module> -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\nh.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-062"
+kind = "call"
+title = "external module alias next to a same-named repo function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import numpy as np\n\n\ndef main():\n    return np.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-063"
+kind = "call"
+title = "bare decorator through a module alias"
+shape = "decorator:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:deco [decorator]"]
+[case.files]
+"app.py" = "import helpers as h\n\n\n@h.deco\ndef main():\n    return 1\n"
+"helpers.py" = "def deco(f):\n    return f\n"
+
+[[case]]
+id = "CALL-PY-064"
+kind = "call"
+title = "module alias construction, then a method on the instance"
+shape = "call:chained"
+status = "supported"
+expect = ["app.py:main -> helpers.py:Client"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return h.Client().fetch_rows()\n"
+"helpers.py" = "class Client:\n    pass\n\n\ndef fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-065"
+kind = "call"
+title = "namespace package module alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> ns/helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import ns.helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"ns/helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-066"
+kind = "call"
+title = "module alias call in a parameter default"
+shape = "call:attribute+in-default"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main(rows=h.fetch_rows()):\n    return rows\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-067"
+kind = "call"
+title = "alias spelled like another file's name"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+"h.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-068"
+kind = "call"
+title = "attribute of an object spelled like a module alias"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main(job):\n    return job.h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-069"
+kind = "call"
+title = "local assignment that shadows a module alias"
+decoy = "name"
+status = "gap"
+issue = 10125
+observed = ["app.py:main -> helpers.py:fetch_rows"]
+expect = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    h = object()\n    return h.fetch_rows()\n"
 "helpers.py" = "def fetch_rows():\n    return []\n"

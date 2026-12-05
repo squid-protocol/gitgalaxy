@@ -3565,7 +3565,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 40,
+      "python/airflow/dag.py": 39,
       "python/airflow/s3.py": 35,
       "python/airflow/scheduler_job_runner.py": 76
     },
@@ -4022,7 +4022,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 3,
-      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 3,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 2,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 2,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 1,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,

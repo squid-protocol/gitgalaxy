@@ -11,11 +11,11 @@
     "Defensive Guards": "8.1% (5012)",
     "Encapsulated Accessors": "4.5% (2809)",
     "Generic / Templated Code": "5.3% (3246)",
-    "I/O & Config Routines": "15.3% (9459)",
+    "I/O & Config Routines": "15.3% (9460)",
     "Interface Declarations": "15.4% (9511)",
     "Many-Argument Workhorses": "6.6% (4072)",
     "Parameter Forwarders": "12.9% (7944)",
-    "State Mutators": "8.6% (5290)",
+    "State Mutators": "8.6% (5289)",
     "Stateful Encapsulated Methods": "4.2% (2568)",
     "Type Conversions": "3.2% (1977)"
   }

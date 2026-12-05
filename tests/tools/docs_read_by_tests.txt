@@ -170,7 +170,7 @@
 /locked.dat	tests/security_auditing
 /logo.png	tests/core_engine,tests/security_auditing
 /m.c	tests/tools/test_callgraph_oracle.py
-/main.c	tests/core_engine
+/main.c	tests/core_engine,tests/tools/test_call_graph_resolution_gate.py
 /main.go	tests/security_auditing
 /main.py	tests/core_engine,tests/security_auditing
 /main.rs	tests/security_auditing
@@ -181,6 +181,7 @@
 /new.py	tests/core_engine
 /openapi.json	tests/security_auditing
 /openapi.yaml	tests/security_auditing
+/ops.h	tests/tools/test_call_graph_resolution_gate.py
 /ord	tests/cobol_mainframe
 /other	tests/cobol_mainframe
 /other.py	tests/core_engine

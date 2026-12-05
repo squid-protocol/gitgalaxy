@@ -92,6 +92,36 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
 - Check main first (`git fetch`, `git log HEAD..origin/main`) before redoing a slice a handoff calls "never pushed": #7955's redo duplicated #8007.
 - A derived pattern like `s_{storage}` is vacuous when the captured storage name already starts with `s_`; detector test snippets need `public` methods, else a private uncalled method settles as `no-entry-path` first (#7955).
 
+## Traps
+
+**`try` inputs.** One refused input refuses the whole batch: read `attacks/<ts>/baseline.log` (and the `bg-job.sh` log).
+- A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
+  cannot be killed.
+- A fault's command is hyphenated (`RECEIVE-MAP`) and needs `map`; it takes no MAPFAIL. A fault needs an IBM RESP2 value,
+  and a command with no RESP cannot be faulted (#7692, #9255).
+- A fault fires only if its command is reached (RETURN IMMEDIATE with a terminal never runs WRITEQ TS): use a no-terminal
+  scenario and check `faults fired` before reading `port-differs` (#9093).
+- One input that breaks the java-facade leg shows every mutant as `port-differs` (#9098).
+- A CICS program with no named COMMAREA field refuses typed inputs: use a non-empty `commarea_hex` (#9110). A
+  `commarea_length` above the layout or the COMMAREA is refused too: `commarea_hex` for long areas (#9615, #9669).
+- Avoid 0x85 bytes in link-area inputs while `DetCics.commareaIn` does not round-trip them (#9666).
+- `survivor_attack.py screen` fails the baseline Java build on the cruc-pc estate: use `try` (#9255).
+
+**Ledgers.**
+- `det_mutation.py refresh` requires `--work DIR`. A translator line move or a stale ledger leaves survivor ids wrong
+  (`facts` then raises IndexError in `dead_after_throw`): `refresh --run-moved` first, and before trusting an L5, since
+  the table and `stale-check` can read clean (#7767, #9481, #9666).
+- A committed ledger can predate the generator: `det_mutation.py run CASE --sample 0` before taking ids from it (#9098).
+- After hand-dropping killed entries, `det_mutation.survivors_sha` renews the survivors fingerprint without a ~2 h
+  refresh (#8306). A new survivors JSON must be `git add`ed before `check` passes (#9494).
+- A `sibling` run counts a timeout as a kill: read the verdict mix in `<work>/<sib>/mutation.json`; re-apply with
+  `apply_sibling` if timeouts hit dead code (#9523).
+- `prove-mutant`: read the case kind in `case.json` before choosing the case (#7782).
+- A reason that mentions tests, the harness or scenarios is refused, and so is "not exercised" on a fully covered
+  program: cite the runtime fact, or name the output the proof does not compare (#9093, #9485).
+- `facts` gets the solver without touching the venv: `pip install --target <scratch>/z3pkg z3-solver` and append it to
+  `PYTHONPATH` (#9350).
+
 ## Batch cases
 
 A batch case is one job step, so `try` changes that step instead of adding scenarios. `packet` prints the input

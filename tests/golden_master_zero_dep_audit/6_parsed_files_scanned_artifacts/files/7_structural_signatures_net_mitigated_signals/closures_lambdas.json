@@ -4176,10 +4176,10 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
-      "scheme/racket/cpnanopass.ss": 947,
+      "scheme/racket/cpnanopass.ss": 946,
       "scheme/racket/eval.c": 0,
       "scheme/racket/fun.c": 0,
-      "scheme/racket/io.ss": 455,
+      "scheme/racket/io.ss": 440,
       "scheme/racket/schemify.rkt": 25,
       "scheme/racket/thread.rkt": 45
     },

@@ -231,10 +231,8 @@ id = "IMP-RB-021"
 kind = "import"
 title = "include a module"
 shape = "import:include"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> boot.rb", "app.rb -> helpers.rb"]
-observed = ["app.rb -> boot.rb"]
 [case.files]
 "app.rb" = "require_relative \"boot\"\n\nclass App\n  include Helpers\nend\n"
 "boot.rb" = "X = 1\n"
@@ -245,10 +243,8 @@ id = "IMP-RB-022"
 kind = "import"
 title = "extend a module"
 shape = "import:extend"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "class App\n  extend Helpers\nend\n"
 "helpers.rb" = "module Helpers\nend\n"
@@ -258,10 +254,8 @@ id = "IMP-RB-023"
 kind = "import"
 title = "prepend a module"
 shape = "import:prepend"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "class App\n  prepend Helpers\nend\n"
 "helpers.rb" = "module Helpers\nend\n"
@@ -271,10 +265,8 @@ id = "IMP-RB-024"
 kind = "import"
 title = "include a namespaced module"
 shape = "import:include+scoped"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> util/helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "class App\n  include Util::Helpers\nend\n"
 "util/helpers.rb" = "module Util\n  module Helpers\n  end\nend\n"
@@ -702,10 +694,8 @@ id = "CALL-RB-032"
 kind = "call"
 title = "attribute writer calls name="
 shape = "call:writer"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:title="]
-observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title = 1\nend\n"
 "greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\nend\n"
@@ -1498,6 +1488,62 @@ expect = []
 "helpers.rb" = "def run\n  1\nend\n"
 
 [[case]]
+id = "IMP-RB-045"
+kind = "import"
+title = "include a comma list"
+shape = "import:include"
+status = "supported"
+expect = ["app.rb -> helpers.rb", "app.rb -> logging.rb"]
+[case.files]
+"app.rb" = "class App\n  include Helpers, Logging\nend\n"
+"helpers.rb" = "module Helpers\nend\n"
+"logging.rb" = "module Logging\nend\n"
+
+[[case]]
+id = "IMP-RB-046"
+kind = "import"
+title = "include a module whose file is snake-cased"
+shape = "import:include"
+status = "supported"
+expect = ["app.rb -> http_helpers.rb"]
+[case.files]
+"app.rb" = "class App\n  include HTTPHelpers\nend\n"
+"http_helpers.rb" = "module HTTPHelpers\nend\n"
+
+[[case]]
+id = "IMP-RB-047"
+kind = "import"
+title = "String#prepend of a constant"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "def label(str)\n  str.prepend(Prefix)\nend\n"
+"prefix.rb" = "module Prefix\nend\n"
+
+[[case]]
+id = "IMP-RB-048"
+kind = "import"
+title = "core module with an unrelated file of its name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "class App\n  include Comparable\nend\n"
+"comparable.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-049"
+kind = "import"
+title = "include spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "# include Helpers\n"
+"helpers.rb" = "module Helpers\nend\n"
+
+[[case]]
 id = "CALL-RB-090"
 kind = "call"
 title = "constructor written Cls::new"
@@ -1636,3 +1682,139 @@ observed = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter&.new\nend\n"
 "greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-102"
+kind = "call"
+title = "attribute write with no spaces"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title=1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-103"
+kind = "call"
+title = "safe-navigation attribute write"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g&.title = 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-104"
+kind = "call"
+title = "or-assign calls the reader and the writer"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title", "app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title ||= 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-105"
+kind = "call"
+title = "operator-assign calls the reader and the writer"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title", "app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title += 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-106"
+kind = "call"
+title = "attribute write inside a block"
+shape = "call:writer+in-block"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  [1].each do |i|\n    g.title = i\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-107"
+kind = "call"
+title = "attribute write through a chain"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.owner.title = 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-108"
+kind = "call"
+title = "comparisons are not writes"
+decoy = "name"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title == 1\n  g.title != 1\n  g.title <= 1\n  g.title =~ /x/\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-109"
+kind = "call"
+title = "attribute write in a string or comment"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  puts \"g.title = 1\" # g.title = 2\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-110"
+kind = "call"
+title = "a local assignment is not a writer call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  title = 1\n  title\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-111"
+kind = "call"
+title = "an endless method head is not a write"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\nclass App\n  def self.title = 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-112"
+kind = "call"
+title = "multiple assignment writes every target"
+shape = "call:local+no-parens"
+status = "gap"
+issue = 10123
+expect = ["app.rb:main -> greeter.rb:title="]
+observed = ["app.rb:main -> greeter.rb:title"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title, g.name = 1, 2\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-113"
+kind = "call"
+title = "compound write on a call-result receiver"
+shape = "call:writer"
+status = "gap"
+issue = 10123
+expect = ["app.rb:main -> greeter.rb:title", "app.rb:main -> greeter.rb:title="]
+observed = ["app.rb:main -> greeter.rb:title"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  find(g).title += 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"

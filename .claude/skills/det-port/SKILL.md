@@ -268,3 +268,47 @@ A translator fix is never a hand edit of a port.
 - **`churn selfcheck` counts a regenerated committed port (`tests/equivalence/*/port/`) as hand-written,** so a runtime
   signature change that moves ports can read as over the 5-file cap (#10101).
 - **An all-case `det_port.py check` can outlast the tool time limit:** pass the affected case names as arguments (#10108).
+
+**Running proofs**
+- `equivalence.py run` takes `--keep DIR`, not `--work` (check `--help` before queuing for a slot). With no committed port
+  it ends `refuted`: time det ports with `det_port.py run --translate-only`, then `--port DIR/CASE/port` (#9988, #10001).
+- `det_port.py run` takes program case dirs under `tests/equivalence/` only; a job step name raises FileNotFoundError (#9088).
+- Behind main, `det_port.py check --base-ref $(git merge-base HEAD origin/main)`, or sibling merges read as your moves (#10154).
+- FILLER-only differences show as `outputs.<DD>.filler_differs` in the step report; raw byte equality hides them (#9396).
+- A step the chain never reached is absent from `report.json` steps: derive "ran" from the case's steps minus
+  `ibm_stop.not_reached` (#9081). `//STEP.PROCSTEP.DD` overrides are not in `galaxy_ir.job_dds`; `job_flow` files them
+  under the PROC step name.
+- A change to what the golden manifest carries must reach `_run_ports` (project, prove-mutant) and `_export_case` (#8283).
+- Before speeding up a step in `tests/tools/equivalence*.py`, check `evidence.HARNESS`: an edit there stales proof
+  records and mutation scores (#9992). Any byte of `tests/equivalence/ims/ggdli.c`, a comment included, stales IMS
+  records (#10011).
+- A conflicted `case.json` is rebuilt with `json.dumps(obj, indent=2, ensure_ascii=True) + "\n"`, which round-trips the
+  committed file, not hand-merged (#7140).
+- A new family-U entry in `infeasible_outcomes` also goes in the pinned set of
+  `tests/cobol_mainframe/test_zecs_ttl_path_6839.py` (#9996).
+
+**Runtime and spec**
+- A new method in a catalogued `cobolrt` family file (`DetFiles.java` plumbing included) or in the batch forge's
+  `_RUNTIME` classes needs its rules / visibility entry: run `python tests/tools/cobolrt_api.py generate`,
+  `test_cobolrt_api.py` and `test_cobolrt_rules.py`. Grepping tests for the forge's name does not select them
+  (#7035, #10053, #10132).
+- Dropping a `required(...)` group from a CICS command spec raises KeyError in `equivalence_cics.py` `_rule`: grep
+  `_rule(key, "required"` first (#7137).
+- Offline Maven: surefire 3.1.2 is cached (3.2.x fails to resolve); compiler plugin 3.1 needs
+  `maven.compiler.source` / `target`, not `release` (#8284).
+
+**Oracle and fixtures**
+- GnuCOBOL does not reset SORT-RETURN after a good sort and ignores a 16: measure before modelling IBM's register (#7018).
+- cobc: REDEFINES directly follows its base item; `SD` is a reserved word; `FUNCTION ORD` is a det-port hole (compare with
+  a hex literal) (#8668). An underscore in PROGRAM-ID silently drops data types in the det parser (#8929).
+- Keep a second runtime copy of an oracle model honest with a row-for-row parity test over one scenario list (C driver +
+  Java probe). Agreement between twins built from one unquoted description is not evidence about IBM: quote the manual
+  before writing expected output (#9668, #10049). IBM IMS manuals are on the owner's box as text in
+  `/home/joe/gitgalaxy/ibm-manuals/` (lines wrap: collapse whitespace before grep).
+- A `ggdli.c` struct or stack change can expose an uninitialised read: compile with
+  `cobc -A -ftrivial-auto-var-init=pattern` to make it repeatable (#10080).
+- A fixture JSON in `tests/equivalence/jcl/*/` with a `scenarios` key is read by `capability_ledger.jcl_answer_sets` and
+  needs `given`; non-engine cases use another key, and new answer kinds go inside `scenarios` with a marker key
+  (#8847, #8851). Never `mv expected.txt` in `tests/equivalence/vsam/fixture/`: RRDLVL's file lives there (#8849).
+- COTRTLIC: filter-not-OK, filter-changed with a selection and count-failed leave WS-INFO-MSG blank at 2500 (X8): spend no
+  scenarios there; PF10 / PF7 with an unchanged `U` row meets `WS-RETURN-MSG-OFF false` with no input error (#6560).

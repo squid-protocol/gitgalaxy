@@ -313,3 +313,38 @@ def test_postfix_patterns_are_redos_immune(pattern):
     assert pattern in QUALIFIED_CALLS_OUT_PATTERNS
     for payload in ("a" + " " * 100_000, "a?." + " " * 100_000, "a" + "!" * 100_000, "a?" * 50_000):
         assert_redos_immune(pattern, payload, timeout_sec=3.0)
+
+
+# #10124: a postfix operator beside the type arguments. Checked against TypeScript 6.0.2's parser: `?.` after the
+# list is a call; `!` after it is not (`run<T>!(x)` is `(run < T) > !x`, `run<T>!()` a syntax error).
+_TYPE_ARGUMENT_POSTFIX_CASES = {
+    "bare": ("run<T>?.();", {"run": [""]}),
+    "member": ("o.run<T>?.(1);", {"run": ["o"]}),
+    "optional-member": ("o?.run<T>?.();", {"run": ["o"]}),
+    "nested-arguments": ("run<A<B>, C>?.();", {"run": [""]}),
+    "blank-before": ("run<T> ?.();", {"run": [""]}),
+    "newline-before": ("run<T>\n?.();", {"run": [""]}),
+    "newline-after": ("run<T>?.\n(a);", {"run": [""]}),
+    "non-null-before-list": ("run!<T>?.();", {"run": [""]}),
+    "non-null-after-list": ("run<T>!(a); o.run<T>!(a); run<T>!!(a);", {}),
+    "string-and-comment-text": ("return 'no<T>?.()'; // no<T>?.()\n/* no<T>?.() */", {}),
+    "comparison-and-ternary": ("return a<b>?.5:(c) || d > e?.[0];", {}),
+}
+
+
+@pytest.mark.parametrize(
+    "body, receivers", _TYPE_ARGUMENT_POSTFIX_CASES.values(), ids=_TYPE_ARGUMENT_POSTFIX_CASES.keys()
+)
+def test_type_argument_postfix_input_class(body, receivers):
+    main = _functions("typescript", f"class C {{\n  main(a) {{\n    {body}\n  }}\n}}\n")["main"]
+    assert main["calls_out_to"] == list(receivers)
+    assert main.get("calls_out_qualifiers", {}) == receivers
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["a<b>" + " " * 100_000, "a<b>?." + " " * 100_000, "a<b>" + "\n" * 100_000, "a<b>?" * 20_000],
+    ids=["blanks", "optional-blanks", "newlines", "repeated"],
+)
+def test_type_argument_postfix_is_redos_immune(payload):
+    assert_redos_immune(CALLS_OUT_TYPESCRIPT, payload, timeout_sec=3.0)

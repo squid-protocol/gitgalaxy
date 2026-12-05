@@ -2380,7 +2380,7 @@
       "javascript/SOURCES.md": 0.0
     },
     "javascript/cesium_particle_emitters": {
-      "javascript/cesium_particle_emitters/CircleEmitter.js": 6.989,
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 7.221,
       "javascript/cesium_particle_emitters/LICENSE.md": 0.0
     },
     "javascript/javascript_algorithms_bits": {
@@ -2388,13 +2388,13 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.933,
+      "javascript/jquery/ajax.js": 6.91,
       "javascript/jquery/buildFragment.js": 4.438,
-      "javascript/jquery/core.js": 8.372,
-      "javascript/jquery/css.js": 7.832,
-      "javascript/jquery/deferred.js": 8.373,
-      "javascript/jquery/event.js": 7.656,
-      "javascript/jquery/tokenize.js": 4.364
+      "javascript/jquery/core.js": 8.389,
+      "javascript/jquery/css.js": 7.793,
+      "javascript/jquery/deferred.js": 8.409,
+      "javascript/jquery/event.js": 7.639,
+      "javascript/jquery/tokenize.js": 5.308
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.417,
@@ -2407,22 +2407,22 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 7.2,
-      "javascript/react/ReactFiberBeginWork.js": 5.019,
-      "javascript/react/ReactFiberWorkLoop.js": 6.662,
-      "javascript/react/ReactFlightServer.js": 8.178,
-      "javascript/react/ReactSymbols.js": 5.871,
-      "javascript/react/build.js": 5.834
+      "javascript/react/ReactFiberBeginWork.js": 4.937,
+      "javascript/react/ReactFiberWorkLoop.js": 6.667,
+      "javascript/react/ReactFlightServer.js": 8.181,
+      "javascript/react/ReactSymbols.js": 6.442,
+      "javascript/react/build.js": 5.881
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 7.105
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 5.312,
-      "javascript/threejs/Editor.js": 7.704,
-      "javascript/threejs/GLTFLoader.js": 6.227,
-      "javascript/threejs/Matrix4.js": 5.219,
+      "javascript/threejs/BufferGeometry.js": 5.319,
+      "javascript/threejs/Editor.js": 7.718,
+      "javascript/threejs/GLTFLoader.js": 6.234,
+      "javascript/threejs/Matrix4.js": 5.247,
       "javascript/threejs/Nodes.js": 6.469,
-      "javascript/threejs/WebGLProgram.js": 7.18,
+      "javascript/threejs/WebGLProgram.js": 7.203,
       "javascript/threejs/WebGLRenderer.js": 8.334
     },
     "jcl": {
@@ -4176,23 +4176,23 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
-      "scheme/racket/cpnanopass.ss": 13.289,
+      "scheme/racket/cpnanopass.ss": 8.077,
       "scheme/racket/eval.c": 8.821,
       "scheme/racket/fun.c": 8.031,
-      "scheme/racket/io.ss": 7.624,
-      "scheme/racket/schemify.rkt": 6.125,
+      "scheme/racket/io.ss": 7.623,
+      "scheme/racket/schemify.rkt": 6.135,
       "scheme/racket/thread.rkt": 7.337
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": 0.0,
-      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 7.206,
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 7.235,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 8.344,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8.5,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8.543,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.626,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.333,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 4.591,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.884,
-      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.322,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.792,
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.333,
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.365,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 3.743
     },
@@ -4836,36 +4836,36 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 1.993,
-      "typescript/assemblyscript/ast.ts": 7.832,
-      "typescript/assemblyscript/builtins.ts": 7.938,
-      "typescript/assemblyscript/compiler.ts": 6.272,
+      "typescript/assemblyscript/ast.ts": 7.8,
+      "typescript/assemblyscript/builtins.ts": 7.921,
+      "typescript/assemblyscript/compiler.ts": 6.273,
       "typescript/assemblyscript/package.json": 0.0,
-      "typescript/assemblyscript/parser.ts": 5.799
+      "typescript/assemblyscript/parser.ts": 5.742
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 6.263
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 6.686
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0.0,
-      "typescript/excalibur_math/collision_colliders_separating-axis.ts": 5.323,
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": 5.696,
       "typescript/excalibur_math/math_ray.ts": 4.863
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.265
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.332
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 9.665,
+      "typescript/fp-ts/Either.ts": 9.676,
       "typescript/fp-ts/HKT.ts": 12.422,
-      "typescript/fp-ts/TaskEither.ts": 9.644,
+      "typescript/fp-ts/TaskEither.ts": 9.675,
       "typescript/fp-ts/package.json": 0.0,
-      "typescript/fp-ts/pipeable.ts": 11.825
+      "typescript/fp-ts/pipeable.ts": 11.821
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 6.742,
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 6.901
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 7.893
+      "typescript/pixijs_examples/events_dragging.ts": 7.949
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0.0,
@@ -4873,32 +4873,32 @@
       "typescript/playwright/SECURITY.md": 0.0,
       "typescript/playwright/SUPPORT.md": 0.0,
       "typescript/playwright/api.ts": 6.273,
-      "typescript/playwright/bidiConnection.ts": 9.239,
-      "typescript/playwright/connection.ts": 9.22,
-      "typescript/playwright/crConnection.ts": 7.317,
-      "typescript/playwright/dispatcher.ts": 8.083,
-      "typescript/playwright/frames.ts": 8.503,
+      "typescript/playwright/bidiConnection.ts": 9.296,
+      "typescript/playwright/connection.ts": 9.159,
+      "typescript/playwright/crConnection.ts": 7.329,
+      "typescript/playwright/dispatcher.ts": 8.105,
+      "typescript/playwright/frames.ts": 8.487,
       "typescript/playwright/protocol.ts": 3.375
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": 7.385,
+      "typescript/typescript_compiler/binder.ts": 7.39,
       "typescript/typescript_compiler/checker.ts": 21.136,
       "typescript/typescript_compiler/emitter.ts": 11.399,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 13.307,
+      "typescript/typescript_compiler/parser.ts": 13.306,
       "typescript/typescript_compiler/types.ts": 8.8
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": 8.754,
-      "typescript/vscode/codeEditorWidget.ts": 8.015,
+      "typescript/vscode/async.ts": 8.761,
+      "typescript/vscode/codeEditorWidget.ts": 8.016,
       "typescript/vscode/eslint.config.js": 2.717,
       "typescript/vscode/extHost.api.impl.ts": 11.38,
-      "typescript/vscode/gulpfile.vscode.ts": 7.853,
-      "typescript/vscode/instantiationService.ts": 7.452,
-      "typescript/vscode/ipc.ts": 6.523,
-      "typescript/vscode/lifecycle.ts": 7.886,
+      "typescript/vscode/gulpfile.vscode.ts": 7.894,
+      "typescript/vscode/instantiationService.ts": 7.488,
+      "typescript/vscode/ipc.ts": 6.546,
+      "typescript/vscode/lifecycle.ts": 7.906,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 9.234
     },

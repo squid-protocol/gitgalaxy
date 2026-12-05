@@ -729,9 +729,27 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 if lang == "haskell" and node.type == "apply" and _hs_is_pattern(node):
                     name = None
                 if name and name not in non_calls and not _is_own_leaf_call(node, name, owner):
-                    calls.add(name)
+                    if lang == "ruby":
+                        calls.update(n for n in _ruby_write_names(node, name) if n != owner)
+                    else:
+                        calls.add(name)
         stack.extend((child, owners) for child in reversed(node.children))
     return out
+
+
+def _ruby_write_names(node: Any, name: str) -> list[str]:
+    """What a Ruby `call` node calls (#10123): an assigned `a.x` calls `x=`; `a.x += v` calls `x` and `x=`."""
+    parent = node.parent
+    if node.type != "call" or parent is None or node.child_by_field_name("receiver") is None:
+        return [name]
+    if parent.type == "left_assignment_list":  # `a.x, b.y = ...`
+        return [name + "="]
+    left = parent.child_by_field_name("left")
+    if left is None or left.id != node.id:
+        return [name]
+    if parent.type == "assignment":
+        return [name + "="]
+    return [name, name + "="] if parent.type == "operator_assignment" else [name]
 
 
 # ----------------------------------------------------------------------------- engine side

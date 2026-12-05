@@ -321,6 +321,8 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
 # #3641 (CALL-TS-006): TypeScript is CALLS_OUT_C_STYLE_GENERIC plus the two postfix operators a call may carry,
 # `run!()` (non-null assertion) and `run?.()`, in that order (`run!?.<T>()`). The `!` touches the name. A keyword
 # before `!(` is a negation (`return!(x)`), never a callee; after a dot the same word is a property (`m.delete!(k)`).
+# #10124: `run<T>?.()` is a call too. `run<T>!()` is none (TypeScript reads `(run < T) > !()`), so no `!` follows
+# the list. The outer `\s*` reads the blanks after `>`: a second run beside it would be quadratic.
 _TS_NEGATION_PREFIXES = "await|case|delete|do|else|in|instanceof|new|of|return|throw|typeof|void|yield"
 CALLS_OUT_TYPESCRIPT = re.compile(
     rf"\b(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}][{ID_CONTINUE}]*)"
@@ -333,7 +335,7 @@ CALLS_OUT_TYPESCRIPT = re.compile(
     + _GENERIC_FNPTR
     + r"|"
     + _GENERIC_OPERAND
-    + r"){0,200}>[ \t]*)?"
+    + r"){0,200}>(?:\s*\?\.)?)?"
     r"\s*\("
 )
 
@@ -437,9 +439,40 @@ CALLS_OUT_RUBY = re.compile(
     + r"]*[ \t]+do(?!["
     + ID_CONTINUE
     + r"?!:])))"
-    r"(" + _RUBY_CALLEE + r")",
+    # #10123: `name=` only where `ruby_open_writers` marked an attribute write; no other source carries the mark
+    r"(" + _RUBY_CALLEE + r"(?:=(?=\x01))?)",
     re.M,
 )
+
+# #10123: `recv.name = v` calls `name=`; `recv.name ||= v` (and `+=` ...) calls `name`, then `name=`.
+_RUBY_ATTR = rf"[{ID_START}][{ID_CONTINUE}]*"
+_RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
+# The compound form repeats the receiver, so only a plain chain (`a`, `@a`, `self`, `a.b`, `A::B.c`) is taken.
+_RUBY_COMPOUND_WRITE = re.compile(
+    rf"(?<![{ID_CONTINUE}@$.:)\]}}])"
+    rf"((?:@@?|\$)?{_RUBY_ATTR}(?:(?:&?\.|::){_RUBY_ATTR})*?)(&?\.)({_RUBY_ATTR})"
+    r"[ \t]*(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])="
+)
+# `def self.name = expr` is an endless method's head, not a write.
+_RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
+
+
+def ruby_open_writers(text: str) -> str:
+    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`.
+
+    Runs on shielded text. Lines are never added or removed; a line may grow, and Ruby reads no offset
+    from the text before the rewrite. `==`, `=~`, `=>`, `<=`, `>=` and `!=` are not writes.
+    """
+
+    def plain(m: re.Match[str]) -> str:
+        line_start = text.rfind("\n", 0, m.start()) + 1
+        if _RUBY_DEF_HEAD.search(text, max(line_start, m.start() - 120), m.start()):
+            return m.group(0)
+        return f".{m.group(1)}=\x01{m.group(2)}"
+
+    text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
+    return _RUBY_PLAIN_WRITE.sub(plain, text)
+
 
 # #6433: Perl calls without parentheses. `name(` alone missed `$obj->method`, `shift`,
 # `blessed $x`, `delete $h->{k}` and `plan tests => 4`. Group 1 is the callee, so
@@ -702,7 +735,8 @@ CALLS_OUT_CALL_VERB = re.compile(r"(?i)\bCALL\s+['\"]?((?:[^\W\d]|[$#@])[\w$#@-]
 # #3814: the letters and digits are UAX #31's (`probe-नाम`), the punctuation stays.
 # #5640: `/ . : ~ $ % & ^` too, the set scheme's func_start already names with (`bytevector-copy/range` was read
 # as the call `bytevector-copy`).
-CALLS_OUT_LISP_FAMILY = re.compile(r"\(\s*([" + ID_START + r"][" + ID_CONTINUE + r"!?*<>=+/.:~$%&^-]*)")
+# #10128: `@` is a subsequent too (R7RS 7.1.1): `literal@?` was read as the call `literal`.
+CALLS_OUT_LISP_FAMILY = re.compile(r"\(\s*([" + ID_START + r"][" + ID_CONTINUE + r"!?*<>=+/.:~$%&^@-]*)")
 
 # Command-position family (tcl, powershell, livecode): the callee is the first
 # word on a statement line. Charset covers tcl `ns::proc` interior colons and

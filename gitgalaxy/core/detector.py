@@ -3571,6 +3571,142 @@ def _blank_nested_units(
 
 _NON_NEWLINE = re.compile(r"[^\n]")
 
+# #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
+_JS_MODULE_LANGS = ("javascript", "typescript")
+_JS_WORD = r"[$" + ID_START + r"][$" + ID_CONTINUE + r"]{0,127}"
+_JS_DECORATOR = re.compile(r"@" + _JS_WORD + r"(?:\." + _JS_WORD + r"){0,8}")
+_JS_CONSTRUCTOR = re.compile(r"(?<![.$" + ID_CONTINUE + r"])constructor[ \t]{0,8}\(")
+_JS_DECLARE_BLOCK = re.compile(
+    r"(?<![.$"
+    + ID_CONTINUE
+    + r"])declare[ \t]{1,8}(?:abstract[ \t]{1,8})?(?:class|namespace|module|global)\b[^{;]{0,200}\{"
+)
+_JS_SIGNATURE_MODIFIERS = frozenset(
+    {"public", "private", "protected", "static", "abstract", "readonly", "override", "async", "get", "set"}
+)
+_JS_LAST_WORD = re.compile(r"[#$" + ID_CONTINUE + r"]{1,128}$")
+# A `word (...) {` that is a statement or an expression, not a definition. An anonymous `function () {}` runs where
+# it is written (an IIFE, a callback), so it stays module code.
+_JS_NOT_A_DEFINITION = frozenset(
+    {
+        "if",
+        "for",
+        "while",
+        "switch",
+        "with",
+        "catch",
+        "function",
+        "return",
+        "typeof",
+        "await",
+        "async",
+        "yield",
+        "else",
+        "do",
+        "try",
+        "void",
+        "delete",
+        "in",
+        "of",
+        "case",
+        "throw",
+        "new",
+        "super",
+    }
+)
+_JS_TYPE_SCAN = 300
+
+
+def _js_back(text: str, i: int) -> int:
+    """The index of the last non-space character before `i` (bounded), else -1."""
+    low = max(0, i - 200)
+    i -= 1
+    while i >= low and text[i].isspace():
+        i -= 1
+    return i if i >= low else -1
+
+
+def _js_body_brace(safe: str, i: int, pairs: dict[int, int]) -> int | None:
+    """The `{` opening the body after a parameter list closing before `i`, across a TS return type; else None."""
+    end = min(len(safe), i + _JS_TYPE_SCAN)
+    typed, last = False, ")"
+    while i < end:
+        ch = safe[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if ch == "{" and (not typed or last not in ":|&=<,"):
+            return i if i in pairs else None
+        if not typed:
+            if ch != ":":
+                return None
+            typed = True
+        elif ch in ";,)]}" or (ch == "=" and safe[i + 1 : i + 2] != ">"):
+            return None
+        if ch in "([{":
+            if i not in pairs:
+                return None
+            i, last = pairs[i] + 1, "]"
+            continue
+        i, last = i + 1, ch
+    return None
+
+
+def _js_is_signature(safe: str, opener: int, closer: int) -> bool:
+    """Is the bodiless `name(...)` at `opener` a signature: `abstract f()`, or a `f(): T` that starts a member?"""
+    j = _js_back(safe, opener)
+    word = _JS_LAST_WORD.search(safe[max(0, j - 128) : j + 1]) if j >= 0 else None
+    if word is None or word.group(0) in _JS_NOT_A_DEFINITION:
+        return False
+    start = j + 1 - len(word.group(0))
+    before = _js_back(safe, start)
+    previous = _JS_LAST_WORD.search(safe[max(0, before - 32) : before + 1]) if before >= 0 else None
+    if previous is not None and previous.group(0) == "abstract":
+        return True
+    if safe[closer + 1 : closer + 9].lstrip()[:1] != ":":
+        return False
+    # statement position: `c ? f() : g` and `case f():` are not
+    if before < 0 or safe[before] in "{};,":
+        return True
+    if previous is not None and previous.group(0) in _JS_SIGNATURE_MODIFIERS:
+        return True
+    return (
+        "\n" in safe[before:start]
+        and safe[before] not in "?:=&|+-*/(<>!."
+        and not (previous is not None and previous.group(0) == "case")
+    )
+
+
+def _js_definition_start(text: str, safe: str, opener: int) -> int | None:
+    """Where the method or named function whose parameter list opens at `opener` starts; None for anything else."""
+    j = _js_back(text, opener)
+    if j < 0:
+        return None
+    if text[j] == ">":  # type parameters: `name<T>(`
+        depth, low = 0, max(0, j - 200)
+        while j >= low:
+            depth += (text[j] == ">") - (text[j] == "<")
+            if not depth:
+                break
+            j -= 1
+        j = _js_back(text, j)
+        if j < 0:
+            return None
+    if text[j] in "'\"" and safe[j] == " ":  # a quoted method name, blank in the shielded copy
+        start = text.rfind(text[j], max(0, j - 200), j)
+        return start if start >= 0 else None
+    if safe[j] == "]":  # a computed method name
+        start = safe.rfind("[", max(0, j - 200), j)
+        return start if start >= 0 else None
+    word = _JS_LAST_WORD.search(safe[max(0, j - 128) : j + 1])
+    if word is None or word.group(0) in _JS_NOT_A_DEFINITION:
+        return None
+    start = j + 1 - len(word.group(0))
+    before = _js_back(safe, start)
+    if before >= 0 and (safe[before] == "." or safe[max(0, before - 6) : before + 1].endswith(("new", "extends"))):
+        return None
+    return start
+
 
 # #5634: words in the global set above that are keywords in SOME languages but ordinary names in
 # others -- a rust `fn def(..)` or go `func Class(..)` called by its name was dropped. Per language,
@@ -8126,6 +8262,12 @@ class StructuralExtractor:
                     else:
                         mode_name = "Mode_B_Braces"
                         sats, impact = self._slice_by_braces(code, lang_id, rules, offset, spatial_map)
+                        # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
+                        # text filter reads their syntax.
+                        if lang_id in _JS_MODULE_LANGS and self.primary_lang_id in _JS_MODULE_LANGS:
+                            module_sat = self._module_level_unit(code, sats, rules, offset)
+                            if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
+                                sats.append(module_sat)
                 # else: no func_start rule for this language at all -- sats stays [],
                 # and the dampener correlation below falls back to flat behavior for
                 # this segment (see apply_dampener_correlations()).
@@ -11292,7 +11434,7 @@ class StructuralExtractor:
     def _module_level_unit(
         self, code: str, satellites: list[FunctionNode], rules: dict[str, Any], offset: int
     ) -> FunctionNode | None:
-        """The code a module runs at import, as Mode D's `__global_context__` bucket.
+        """The code a module runs at import, as the `__global_context__` calls-only bucket.
 
         Every sliced unit's span is blanked out (newlines kept) and so is each
         `class Name` header's name, so what is left is the module- and
@@ -11302,6 +11444,8 @@ class StructuralExtractor:
         route registration and wiring with them. None when nothing is left.
         """
         text = self._module_text(code, satellites)
+        if self.primary_lang_id in _JS_MODULE_LANGS:
+            text = self._js_module_text(text)
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())
@@ -11503,6 +11647,46 @@ class StructuralExtractor:
             prev = b
         parts.append(code[prev:])
         return _MODULE_CLASS_HEADER.sub(lambda m: m.group(1) + " " * len(m.group(2)), "".join(parts))
+
+    def _js_module_text(self, text: str) -> str:
+        """JS/TS module text without what no slicer took as a unit but is not module code either (#10124).
+
+        Blanked, so no call in them is credited to the module (C8: dropped, never given a wrong caller): an unsliced
+        method or named function (`@Input() set v(x) {`, `'a b'() {`), header and body; a decorator; a `declare`
+        block (ambient: no code runs); a bodiless signature (`constructor(x);`, `abstract f();`, `f(): T;`).
+        One pass over an index-aligned literal-shielded copy, each look-around bounded.
+        """
+        safe = self._build_brace_safe_stream(text, self.primary_lang_id)
+        pairs = template_holes._js_bracket_pairs(safe)
+        spans: list[tuple[int, int]] = []
+        for m in _JS_DECORATOR.finditer(safe):
+            end = m.end()
+            spans.append((m.start(), pairs.get(end, end - 1) + 1 if safe[end : end + 1] == "(" else end))
+        spans.extend(
+            (m.start(), pairs.get(m.end() - 1, m.end() - 1) + 1)
+            for pattern in (_JS_CONSTRUCTOR, _JS_DECLARE_BLOCK)
+            for m in pattern.finditer(safe)
+        )
+        for opener, closer in pairs.items():
+            if safe[opener] != "(":
+                continue
+            body = _js_body_brace(safe, closer + 1, pairs)
+            if body is None and not _js_is_signature(safe, opener, closer):
+                continue
+            start = _js_definition_start(text, safe, opener)
+            if start is not None:
+                spans.append((start, (closer if body is None else pairs[body]) + 1))
+        parts: list[str] = []
+        prev = 0
+        for a, b in sorted(spans):
+            if b <= prev:
+                continue
+            a = max(a, prev)
+            parts.append(text[prev:a])
+            parts.append(_NON_NEWLINE.sub(" ", text[a:b]))
+            prev = b
+        parts.append(text[prev:])
+        return "".join(parts)
 
     def _slice_by_keywords(
         self,
@@ -14933,7 +15117,10 @@ class StructuralExtractor:
             if chains:
                 sat["calls_out_expr_chains"] = chains
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("calls_out_receiver_types"):
-            ret_type = extract_return_type(self.primary_lang_id, receiver_text)
+            # #10124: a module bucket returns nothing, and a whole file is too long for the signature regex
+            ret_type = (
+                None if name == "__global_context__" else extract_return_type(self.primary_lang_id, receiver_text)
+            )
             if ret_type:
                 sat["return_type"] = ret_type
             receivers = {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q and q != "<expr>"}
@@ -15277,6 +15464,11 @@ class StructuralExtractor:
         # what the rule captured IS the whole name. An unnamed step captures the
         # bare keyword (`run`) instead and passes through this branch unchanged.
         if self.primary_lang_id == "yaml":
+            return match_strip
+
+        # #10128: a Scheme identifier may hold `* ? ! = < > ->`, and func_start captures it whole; the tokenizer
+        # below recorded `set!` as `set` and `list->vector` as `vector`.
+        if self.primary_lang_id == "scheme":
             return match_strip
 
         # #9965: an AGC label is the whole column-1 token. The tokenizer below strips the Objective-C

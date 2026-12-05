@@ -1107,11 +1107,8 @@ id = "CALL-TS-072"
 kind = "call"
 title = "JSX component at module level"
 shape = "jsx:name"
-status = "gap"
-issue = 3641
-why = "no call at module level is drawn yet, tag or name(), see the module-level call case"
-observed = []
-expect = ["app.tsx -> view.tsx:View"]
+status = "supported"
+expect = ["app.tsx:<module> -> view.tsx:View"]
 [case.files]
 "app.tsx" = "import { View } from './view';\nrender(<View />);\n"
 "view.tsx" = "export function View() {\n  return null;\n}\n"
@@ -1260,3 +1257,135 @@ expect = []
 "app.tsx" = "import * as UI from 'ui-lib';\nexport function main() {\n  return <UI.View />;\n}\n"
 "view.tsx" = "export function View() {\n  return null;\n}\n"
 "package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+
+[[case]]
+id = "CALL-TS-086"
+kind = "call"
+title = "type arguments then optional call"
+shape = "call:expression-attribute+optional"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run<string>?.();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-087"
+kind = "call"
+title = "member type arguments then optional call"
+shape = "call:expression-attribute+optional"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run<string>?.();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-088"
+kind = "call"
+title = "non-null after type arguments is two comparisons"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run<string>!(x);\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-089"
+kind = "call"
+title = "optional call with type arguments inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return \"run<T>?.()\";\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-090"
+kind = "call"
+title = "optional call with type arguments inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  // run<T>?.();\n  return x;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-091"
+kind = "call"
+title = "call at module level"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nrun();\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-092"
+kind = "call"
+title = "call in a module-level IIFE"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:<module> -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\n(function () {\n  run();\n})();\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-093"
+kind = "call"
+title = "method behind a same-line decorator is not module code"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport class A {\n  @dec() set value(v) {\n    run();\n  }\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-094"
+kind = "call"
+title = "quoted method name is not module code"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport const o = {\n  'a b'() {\n    run();\n  },\n};\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-095"
+kind = "call"
+title = "call at module level inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport const s = \"run()\";\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-096"
+kind = "call"
+title = "call at module level inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\n// run();\nexport const n = 1;\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-097"
+kind = "call"
+title = "ambient and abstract signatures are not calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\ndeclare class K {\n  run(a: number): void;\n}\nexport abstract class Z {\n  abstract run(): void;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"

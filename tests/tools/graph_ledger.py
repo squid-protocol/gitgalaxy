@@ -193,7 +193,7 @@ def render_families(results: dict[str, dict[str, Any]], counts: tuple[str, str, 
     return "\n".join(out)
 
 
-# A family may grow by this much (or by TOLERANCE_PP of its side's total, whichever is larger) before
+# A family may grow by this much (or by TOLERANCE_PP of the BASELINE side's total, whichever is larger) before
 # the --ci gate calls it a regression: one or two occurrences are scan noise, a shift is not.
 FAMILY_FLOOR = 3
 
@@ -216,7 +216,9 @@ def family_regressions(
     tolerance_pp: float,
 ) -> list[str]:
     """`results` are the baseline-shaped rows (`families` from `family_baseline`). Shape families that grew past the baseline. A family absent from the baseline grows from 0; a
-    language whose baseline has no `families` (written before the gate) is skipped, never failed."""
+    language whose baseline has no `families` (written before the gate) is skipped, never failed.
+    The allowance scales with the baseline side total; the printed share is of the CURRENT side total,
+    the run the count comes from (#10127), and is left out when the row has no such total."""
     out = []
     for lang, base in baseline.items():
         fams, cur = base.get("families"), results.get(lang)
@@ -224,10 +226,11 @@ def family_regressions(
         if fams is None or now is None:
             continue
         for cause, n in sorted(now.items()):
-            total = int(base.get(counts[1] if cause.startswith("fp:") else counts[3], 0))
-            allowed = max(FAMILY_FLOOR, total * tolerance_pp / 100.0)
+            key = counts[1] if cause.startswith("fp:") else counts[3]
+            allowed = max(FAMILY_FLOOR, int(base.get(key, 0)) * tolerance_pp / 100.0)
             was = int(fams.get(cause, 0))
             if n - was > allowed:
+                total = int(cur.get(key, 0))
                 share = f" ({100 * n / total:.0f}% of the side)" if total else ""
                 out.append(f"{lang}: shape family {cause} {was} -> {n}{share}")
     return out

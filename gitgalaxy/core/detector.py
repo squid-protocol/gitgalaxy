@@ -20,7 +20,7 @@ import logging
 import math
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from keyword import kwlist
 from typing import Any, ClassVar, TypedDict, cast
 
@@ -79,6 +79,7 @@ from gitgalaxy.core.spatial_correlation import (
 from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
+from gitgalaxy.core.template_holes import import_view
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -1677,27 +1678,82 @@ def _php_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
 
 
 _RUBY_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
-# `include A`, `include(A, B)`, `prepend A::B`; a list may continue on the next line after its comma. The lookahead
-# refuses an expression that only starts with a constant (`include Foo.build`, `include Foo[1]`).
-_RUBY_MIXIN = re.compile(
-    r"(?P<verb>include|prepend)(?:[ \t]*+\([ \t]*+|[ \t]++)"
+# `include A`, `include(A, B)`, `prepend A::B`, `send(:include, A)`; a list may continue on the next line after its
+# comma. The lookahead refuses an expression that only starts with a constant (`include Foo.build`, `include Foo[1]`).
+_RUBY_MIXIN_CALL = (
+    r"(?:(?:send|public_send|__send__)(?:[ \t]*+\([ \t]*+|[ \t]++):(?P<sent>include|prepend)[ \t]*+,\s{0,200}+"
+    r"|(?P<verb>include|prepend)(?:[ \t]*+\([ \t]*+|[ \t]++))"
     r"(?P<mods>" + _RUBY_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RUBY_CONSTANT + r"){0,31}+)"
     r"(?![.\[:" + ID_CONTINUE + r"])"
 )
+_RUBY_MIXIN = re.compile(r"(?:self\.)?" + _RUBY_MIXIN_CALL)
+# #10123: `App.include(M)`, `App.send(:include, M)`: a mixin written outside the class it changes
+_RUBY_OUTSIDE_MIXIN = re.compile(r"(?P<target>" + _RUBY_CONSTANT + r")\." + _RUBY_MIXIN_CALL)
+# A statement after which the rest of its line belongs to a nested body, not to the one being read
+_RUBY_OPENS_BODY = re.compile(
+    r"\A(?:def|class|module|if|unless|case|while|until|for|begin)(?![?!:" + ID_CONTINUE + r"])"
+    r"|(?<![.:" + ID_CONTINUE + r"])do(?![?!:" + ID_CONTINUE + r"])"
+)
+_RUBY_END = re.compile(r"end(?![?!:" + ID_CONTINUE + r"])")
+
+
+def _ruby_statements(stream: str, start: int, line_end: int) -> Iterator[tuple[int, str]]:
+    """#10123: (offset, text) of each `;`-separated statement of `stream[start:line_end]`, a stretch of one line, up
+    to and including the first that opens a nested body."""
+    pos = start
+    while pos < line_end:
+        semi = stream.find(";", pos, line_end)
+        stop = line_end if semi < 0 else semi
+        segment = stream[pos:stop]
+        code = segment.lstrip()
+        if code:
+            yield stop - len(code), code
+            if _RUBY_OPENS_BODY.search(code) or code.count("{") > code.count("}"):
+                return
+        pos = stop + 1
+
+
+def _ruby_mixin_statement(m: re.Match[str]) -> tuple[str, list[str]]:
+    """(verb, modules) of a mixin match."""
+    return m.group("verb") or m.group("sent"), [x.strip().removeprefix("::") for x in m.group("mods").split(",")]
+
+
+def _ruby_mixin_order(statements: list[tuple[int, str, list[str]]], verbs: tuple[str, ...]) -> list[str]:
+    """Ruby's lookup order of (offset, verb, modules) statements: by verb, a later statement before an earlier one, a
+    statement's modules left to right."""
+    in_source = sorted(statements, key=lambda s: s[0])
+    return list(dict.fromkeys(mod for verb in verbs for s in reversed(in_source) if s[1] == verb for mod in s[2]))
 
 
 def _ruby_class_mixins(
-    stream: str, name_start: int, body_end: int, verbs: tuple[str, ...] = ("prepend", "include")
+    stream: str,
+    name_start: int,
+    body_end: int,
+    verbs: tuple[str, ...] = ("prepend", "include"),
+    outside: Iterable[tuple[int, str, list[str]]] = (),
 ) -> list[str]:
     """#3641 (CALL-RB-021): the modules a Ruby class or module body `include`s or `prepend`s, whose methods are its
     own, in Ruby's lookup order: prepended before included, a later statement before an earlier one, a statement's
     modules left to right. Only statements at the body's own indent count (not one inside a method, a nested class or
-    `class << self`). `stream` is the string- and comment-shielded text. #10123: Crystal shares it with
-    `verbs=("include",)`, as it has no `prepend`."""
+    `class << self`), and (#10123) those after a `;` on them or on the header's line. `outside` holds the statements
+    written outside the body that name this class. `stream` is the string- and comment-shielded text. #10123: Crystal
+    shares it with `verbs=("include",)`, as it has no `prepend`."""
+    found = list(outside)
+
+    def read(at: int) -> None:
+        m = _RUBY_MIXIN.match(stream, at, body_end)
+        if m is not None:
+            found.append((at, *_ruby_mixin_statement(m)))
+
     head_end = stream.find("\n", name_start, body_end)
     if head_end < 0:
-        return []
-    found: dict[str, list[list[str]]] = {"prepend": [], "include": []}
+        head_end = body_end
+    semi = stream.find(";", name_start, head_end)
+    if semi >= 0:
+        for at, code in _ruby_statements(stream, semi + 1, head_end):
+            if _RUBY_END.match(code):
+                return _ruby_mixin_order(found, verbs)  # a one-line body
+            read(at)
     body_indent = -1
     pos = head_end + 1
     while pos < body_end:
@@ -1710,12 +1766,34 @@ def _ruby_class_mixins(
             if body_indent < 0:
                 body_indent = indent
             if indent == body_indent:
-                m = _RUBY_MIXIN.match(stream, pos + indent, body_end)
-                if m is not None:
-                    found[m.group("verb")].append([x.strip().removeprefix("::") for x in m.group("mods").split(",")])
+                for at, _ in _ruby_statements(stream, pos + indent, line_end):
+                    read(at)
         pos = line_end + 1
-    ordered = (mod for verb in verbs for stmt in reversed(found[verb]) for mod in stmt)
-    return list(dict.fromkeys(ordered))
+    return _ruby_mixin_order(found, verbs)
+
+
+def _ruby_column0_mixins(stream: str) -> list[tuple[int, str, str, list[str]]]:
+    """#10123: (offset, target class or "", verb, modules) of each mixin statement on an unindented line."""
+    found: list[tuple[int, str, str, list[str]]] = []
+    pos = 0
+    for line in stream.split("\n"):
+        if line[:1].strip() and ("include" in line or "prepend" in line):
+            for at, _ in _ruby_statements(stream, pos, pos + len(line)):
+                outer = _RUBY_OUTSIDE_MIXIN.match(stream, at)
+                m = outer or _RUBY_MIXIN.match(stream, at)
+                if m is not None:
+                    found.append((at, outer.group("target") if outer else "", *_ruby_mixin_statement(m)))
+        pos += len(line) + 1
+    return found
+
+
+def _ruby_target_is(target: str, name: str, stream: str) -> bool:
+    """#10123: True when `App.include`'s `target` names the class recorded as `name` in this file: the same leaf, and
+    each enclosing name of a scoped target declared here."""
+    *outers, leaf = target.removeprefix("::").split("::")
+    return leaf == name.rsplit("::", 1)[-1] and all(
+        re.search(r"(?:class|module)[ \t]+(?:\w+::){0,15}" + re.escape(o) + r"(?!\w)", stream) for o in outers
+    )
 
 
 # #10123: `< Parent` after a Crystal class or struct name, past the name's own type parameters. The parent's type
@@ -6168,6 +6246,13 @@ class StructuralExtractor:
             def _line_at(idx: int) -> int:
                 return bisect.bisect_left(_nl_offsets, idx) + 1
 
+            column0 = (
+                _ruby_column0_mixins(class_safe_stream) if self.primary_lang_id in ("ruby", "crystal") else []
+            )  # #10123
+            if column0:  # a heredoc or `%` literal line is text, not a statement
+                _, in_literal = import_view(code_stream, self.primary_lang_id)
+                column0 = [s for s in column0 if not in_literal(s[0])]
+
             class_body_spans: dict[int, tuple[int, int]] = {}
             define_spans = _c_directive_spans(code_stream) if self.primary_lang_id in ("c", "cpp") else []
             for i, match in enumerate(class_matches):
@@ -6293,7 +6378,12 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _php_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "ruby" and not name.startswith("<<"):
                     # #3641: mixed-in modules come before the superclass, as Ruby looks them up
-                    classes[-1]["inheritance"] = _ruby_class_mixins(class_safe_stream, start_idx, end_idx) + inheritance
+                    outside = [
+                        (at, v, mods) for at, t, v, mods in column0 if t and _ruby_target_is(t, name, class_safe_stream)
+                    ]
+                    classes[-1]["inheritance"] = (
+                        _ruby_class_mixins(class_safe_stream, start_idx, end_idx, outside=outside) + inheritance
+                    )
                 elif self.primary_lang_id == "crystal":
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
@@ -6331,6 +6421,15 @@ class StructuralExtractor:
             # count toward every enclosing outer class too, not just the nested
             # class itself.
             class_methods_by_id: dict[int, list[FunctionNode]] = {id(cls): [] for cls in classes}
+            # #10123: a top-level `include M` mixes M into `main`: the file's unowned code reaches M's methods
+            main_mixins = _ruby_mixin_order(
+                [
+                    (at, verb, mods)
+                    for at, target, verb, mods in column0
+                    if not target and not any(c["_start_line"] <= _line_at(at) <= c["_end_line"] for c in classes)
+                ],
+                ("include",),
+            )
             member_names: dict[tuple[int, int], frozenset[str]] = {}
             for func in functions:
                 func_line = func.get("start_line", 0)
@@ -6377,6 +6476,8 @@ class StructuralExtractor:
                         func.setdefault("calls_out_arg_types", {})[func["name"]] = self_types
                 if impl_owner is not None:
                     func["parent_class_name"] = impl_owner
+                if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
+                    func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
                 if innermost_cls is not None:
                     func["parent_class_name"] = innermost_cls["name"]
                     if self.primary_lang_id == "php":

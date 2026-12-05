@@ -1,8 +1,9 @@
 """
 #3641 (calls_out contract C3, docs/calls_out_rule_contract.md): a Scala method whose argument is a block needs no
-parentheses. `xs.foreach { .. }`, `x.map[T] { case .. }` never reached `calls_out_to`.
+parentheses. `xs.foreach { .. }`, `x.map[T] { case .. }` never reached `calls_out_to`; nor did the receiver-less
+form, `synchronized { .. }`, `intercept[E] { .. }` (#10126).
 
-A dotted name before `{` also ends a TYPE (`package a.b {`, `extends a.B {`), which is not a call.
+A name before `{` also ends a TYPE or a declaration (`extends a.B {`, `object A {`), which is not a call.
 
 Driven through `StructuralExtractor.splice()`, the path a scan takes.
 """
@@ -79,7 +80,97 @@ def test_types_keywords_and_text_are_not_calls(body, absent):
     assert absent not in _unit(body)["calls_out_to"]
 
 
-@pytest.mark.parametrize("payload", ["a." * 20000, ".a[" * 20000, "extends a.b {" * 3000, "a.b[[" * 10000])
+@pytest.mark.parametrize(
+    "body, callees",
+    [
+        ("synchronized { xs }", {"synchronized"}),
+        ("synchronized{ xs }", {"synchronized"}),
+        ("intercept[IllegalArgumentException] { xs }", {"intercept"}),
+        ("assertThrows[java.lang.Error] { xs }", {"assertThrows"}),
+        ("val ex = intercept[Error] {\n      xs\n    }", {"intercept"}),
+        ("val n: Int = synchronized { 1 }", {"synchronized"}),
+        ("before { xs }", {"before"}),
+        ("val f = Future { 1 }", {"Future"}),
+        ("{ synchronized { 1 } }", {"synchronized"}),
+        ("xs.foreach { x => synchronized { x } }", {"foreach", "synchronized"}),
+        ("for (x <- xs) synchronized { x }", {"synchronized"}),
+        ("if (xs.isEmpty) synchronized { 1 }", {"synchronized"}),
+        ("if (xs.isEmpty)\n      synchronized { 1 }", {"synchronized"}),
+        ("if (xs.isEmpty) 1 else synchronized { 2 }", {"synchronized"}),
+        ("try intercept[Error] { 1 } finally cleanup { 2 }", {"intercept", "cleanup"}),
+        ("register(first, synchronized { 1 }); locked { 2 }", {"locked"}),
+        ("wrap(synchronized { 1 })", {"wrap", "synchronized"}),
+        ("val a = 1\n    synchronized { a }", {"synchronized"}),
+        ("xs.foreach { x =>\n      x\n    }\n    synchronized { 1 }", {"synchronized"}),
+        ("val s = xs\n      .mkString\n    synchronized { s }", {"synchronized"}),
+        ("val s = \"a\"\n\n    // note\n    synchronized { s }", {"synchronized"}),
+        ("object Inner:\n      before { 1 }", {"before"}),
+        ("new Base { }", {"Base"}),
+        ("new Base[Int] { }", {"Base"}),
+    ],
+)
+def test_bare_block_argument_calls_are_recorded(body, callees):
+    assert callees <= set(_unit(body)["calls_out_to"])
+
+
+def test_bare_block_argument_call_has_no_qualifier():
+    assert _unit("intercept[Error] { 1 }")["calls_out_qualifiers"]["intercept"] == [""]
+
+
+@pytest.mark.parametrize(
+    "body, absent",
+    [
+        ("class Local {\n    }", "Local"),
+        ("object Local {\n    }", "Local"),
+        ("trait Local {\n    }", "Local"),
+        ("enum Local {\n    }", "Local"),
+        ("def local {\n    }", "local"),
+        ("def local[T] {\n    }", "local"),
+        ("class A extends Base {\n    }", "Base"),
+        ("class A extends Root with Mixin {\n    }", "Mixin"),
+        ("class A extends Root, Mixin {\n    }", "Mixin"),
+        ("class A\n      extends Root with\n      Mixin {\n    }", "Mixin"),
+        ("class A extends Root,\n      Mixin {\n    }", "Mixin"),
+        ("def f(): Shape {\n    }", "Shape"),
+        ("def f():\n      Shape {\n    }", "Shape"),
+        ("val x: AnyRef { def a: Int } = null", "AnyRef"),
+        ("type T = AnyRef { def a: Int }", "AnyRef"),
+        ("type T =\n      AnyRef { def a: Int }", "AnyRef"),
+        ("try { 1 } finally { 2 }", "try"),
+        ("try { 1 } finally { 2 }", "finally"),
+        ("val y = for (x <- xs) yield { x }", "yield"),
+        ("xs.head match { case x => x }", "match"),
+        ('"a list" in { 1 }', "in"),
+        ('s"a ${xs}" should { 1 }', "should"),
+        ('"a long name" +\n      "and more"\n        should { 1 }', "should"),
+        ("lock synchronized { 1 }", "synchronized"),  # infix: its own #10126 line
+        ("// synchronized { 1 }", "synchronized"),
+        ('val s = "synchronized { 1 }"', "synchronized"),
+        ("@volatile { }", "volatile"),
+    ],
+)
+def test_declarations_types_infix_and_text_are_not_bare_calls(body, absent):
+    assert absent not in _unit(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body, word",
+    [
+        ("log match { case _ => 1 }", "log"),  # the word before `match {` is not the call
+        ("lock synchronized { 1 }", "lock"),
+        ('xs should have { 1 }', "should"),
+        ("leader.log match { case _ => 1 }\n    x match {\n    }", "x"),
+        ('s"a" + error should { 1 }', "error"),
+    ],
+)
+def test_a_non_call_brace_does_not_hand_its_call_to_the_word_before(body, word):
+    assert word not in _unit(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["a." * 20000, ".a[" * 20000, "extends a.b {" * 3000, "a.b[[" * 10000, "a[" * 20000, "a[b]" * 10000],
+)
 def test_pattern_and_rewrite_are_redos_immune(payload):
     assert_redos_immune(_RULES["calls_out"], payload)
 
@@ -87,3 +178,9 @@ def test_pattern_and_rewrite_are_redos_immune(payload):
 def test_rewrite_scales_linearly():
     rewrite = _RULES["_calls_out_rewrite"]
     assert_scales_linearly(lambda n: rewrite("x extends a.b { y.f { " * n), 4000, 16000, what="scala rewrite")
+
+
+@pytest.mark.parametrize("unit", ["a b { c { ", "x\n  f {\n", "\n\n\n\nf {"])
+def test_bare_brace_rewrite_scales_linearly(unit):
+    rewrite = _RULES["_calls_out_rewrite"]
+    assert_scales_linearly(lambda n: rewrite(unit * n), 4000, 16000, what="scala bare brace rewrite")

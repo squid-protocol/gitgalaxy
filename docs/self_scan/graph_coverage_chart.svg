@@ -1360,17 +1360,17 @@
 <text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>
-<g><title>scheme callee names: precision 95.6% of 3,553, recall 80.3% of 4,431 (raw 95.0% / 76.2%; 1 shapes without a verdict)</title>
+<g><title>scheme callee names: precision 99.8% of 5,108, recall 89.1% of 5,934 (raw 99.4% / 85.5%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1344.5">Precision</text>
 <rect class="track" x="472" y="1337" width="110" height="8" rx="2"/>
-<rect x="472" y="1337" width="105.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1345">95.6%*</text>
+<rect x="472" y="1337" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1345">99.8%*</text>
 <text class="pr" x="426" y="1356.5">Recall</text>
 <rect class="track" x="472" y="1349" width="110" height="8" rx="2"/>
-<rect x="472" y="1349" width="88.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1357">80.3%</text>
-<text class="n" x="630" y="1345">n=4,431 calls</text>
-<text class="n" x="630" y="1357">functions 486</text>
+<rect x="472" y="1349" width="98.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1357">89.1%</text>
+<text class="n" x="630" y="1345">n=5,934 calls</text>
+<text class="n" x="630" y="1357">functions 693</text>
 </g>
 <text class="none" x="732" y="1350.0">not measured</text>
 <g><title>scheme hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>

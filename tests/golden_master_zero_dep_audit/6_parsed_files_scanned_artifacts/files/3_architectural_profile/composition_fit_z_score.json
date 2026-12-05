@@ -3565,7 +3565,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": -0.119,
+      "python/airflow/dag.py": -0.128,
       "python/airflow/s3.py": -0.437,
       "python/airflow/scheduler_job_runner.py": 1.483
     },

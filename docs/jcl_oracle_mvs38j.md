@@ -347,6 +347,20 @@ and S806 abend steps as the COND probe. Results: `tests/equivalence/jcl/carddemo
 Run 2026-11-22: **34 of 34 agree three ways** (manual / engine / box), 8 jobs, `unparsed_ief` 0, no JCL error. Not observed: what a CardDemo step does,
 the one-row PROC call of `TRANBKP` (assumption A5) and `TYPRUN=SCAN` on `CREADB21` (dropped, as the answers assume). Internal only (Q16).
 
+## Traps when driving the box
+
+- Never send MVS console lines back to back: the 3215 buffer overruns (`HHC02913E`) and the console closes. Sleep between them.
+- Docker's port proxy accepts a connection before Hercules listens: wait for `HHC01024I`.
+- A stale `$MVS38J_WORK/box.pid` makes `mvs38j.sh status` say `box ready` and blocks `start`: check the pid with
+  `kill -0`, delete the file, then start under `bg-job.sh`.
+- A permanent data set cataloged in the master catalog waits on `IEC301A` (SYSPROG password) and holds the initiator:
+  name data sets under `PUB001.`.
+- A warm IPL does not clear a held job: move `ipl.done` aside once, IPL, put it back.
+- A PROC call's `IEF142I` / `IEF236I` lines read `job procstep step` (procedure step first, calling step second). An
+  unreferenced symbolic gives `IEF657I`; `IEF237I` / `IEF285I` per step show DD resolution without running real programs.
+- An `IEF237I` with unit `DMY` (dummy) or `JES2` (SYSOUT) has no matching `IEF285I`: skip those units when pairing
+  ddnames with data set lines.
+
 ## What this tier cannot test
 
 IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL and CICS do not exist in MVS 3.8J.

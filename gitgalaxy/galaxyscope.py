@@ -10,6 +10,7 @@
 
 # galaxyscope:ignore sec_high_risk_execution, sec_hardcoded_secrets, sec_io, safety_bypasses
 
+import bisect
 import concurrent.futures
 import functools
 import importlib.util
@@ -24,6 +25,7 @@ import tempfile
 import time
 import zipfile
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -496,7 +498,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `.a` -- the submodule it names when one exists (network_risk_sensor.py falls
     back to the package when it does not). A language's
     `local_module_capture_group` (1-based; Rust `mod name;`, #3554) declares a
-    LOCAL module, recorded as `./name`: never an external package.
+    LOCAL module, recorded as `./name`: never an external package. With
+    `imports_skip_string_literals` (Python) a match that starts inside a string
+    literal is text, not an import (IMP-PY-025).
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -530,7 +534,12 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
     inline_spans = inline_module_spans(content) if lang_def.get("inline_module_scopes") else []
+    # IMP-PY-025: single-quoted literals stay in the code stream (a loader call's argument is one), so the
+    # match's position is tested instead of blanking them.
+    is_text = _python_text_test(content) if lang_def.get("imports_skip_string_literals") else None
     for match in import_regex.finditer(content):
+        if is_text and is_text(match):
+            continue
         # #4544: a module whose FILE the source names (Rust `#[path = "x.rs"] mod m;`),
         # relative to the declaring file's directory: `./x.rs`, or `../x.rs` as written.
         if path_group and match.group(path_group):
@@ -700,6 +709,29 @@ _PY_LOADER_IMPORT = re.compile(
     r"""\b(?:__import__|importlib\.import_module)[ \t\n]{0,20}\([ \t\n]{0,20}['"]([\w.]{1,300})['"]"""
 )
 _PY_IMPORT_ITEM = re.compile(r"([A-Za-z_][\w.]{0,300})(?:\s+as\s+([A-Za-z_]\w{0,300}))?")
+# the prefix, just before the opening quote, of a literal whose `{...}` holes are code (f / t strings)
+_PY_HOLE_PREFIX = re.compile(r"(?<!\w)(?:[ft]r?|r[ft])\Z", re.IGNORECASE)
+
+
+def _python_text_test(content: str) -> "Callable[[re.Match[str]], bool]":
+    """A test for an import match over Python `content`: True when it starts inside a string literal or a comment,
+    so it is text. A loader call (`__import__`, `import_module`) in an f-string's `{...}` hole runs, so it is kept."""
+    spans = [m.span() for m in _PY_STRING_OR_COMMENT.finditer(content)]
+    starts = [start for start, _ in spans]
+
+    def is_text(match: "re.Match[str]") -> bool:
+        i = bisect.bisect_right(starts, match.start()) - 1
+        if i < 0 or match.start() >= spans[i][1]:
+            return False
+        quote = starts[i]
+        if not match.group().startswith(("__import__", "importlib")):
+            return True
+        if not _PY_HOLE_PREFIX.search(content, max(0, quote - 3), quote):
+            return True
+        before = content[quote : match.start()].replace("{{", "")
+        return before.count("{") <= before.count("}")
+
+    return is_text
 
 
 def _python_namespace_imports(code: str) -> dict[str, str]:
@@ -709,7 +741,8 @@ def _python_namespace_imports(code: str) -> dict[str, str]:
 
     Each absolute `from M import a, b` is also recorded as `{PY_FROM_PREFIX + M: "a,b"}` (IMP-PY-006: the names that
     may be submodules of M), with `*` added when the file imports M itself too."""
-    whole = {m.group(1) for m in _PY_LOADER_IMPORT.finditer(code)}
+    is_text = _python_text_test(code)
+    whole = {m.group(1) for m in _PY_LOADER_IMPORT.finditer(code) if not is_text(m)}
     taken: dict[str, set[str]] = {}
     code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
     bound: dict[str, set[str]] = {}

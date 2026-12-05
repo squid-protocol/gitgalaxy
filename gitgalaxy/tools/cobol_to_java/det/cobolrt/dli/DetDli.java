@@ -1036,13 +1036,12 @@ public final class DetDli {
     }
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
-     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN (a unique sequence field: no effect on ISRT, and F none on
+     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN, on any number of SSAs (the lowest one sets parentage: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
      *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
         boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
-        int ps = 0;
         if (s.length > 1 && s[0].cat != null) {
             for (Ssa x : s) {
                 if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
@@ -1072,8 +1071,8 @@ public final class DetDli {
             if ((s[i].up || s[i].vee) && (fn.charAt(0) != 'G' || s[i].cat != null)) {
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + (s[i].cat != null ? " beside C" : " on a " + fn.trim()));
             }
-            if (s[i].par && (!(gu || gn) || ++ps > 1)) {
-                throw refuse(gu || gn ? "the command code P on more than one SSA" : "the command code P on a " + fn.trim());
+            if (s[i].par && !(gu || gn)) {
+                throw refuse("the command code P on a " + fn.trim());
             }
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
@@ -1401,7 +1400,7 @@ public final class DetDli {
             p.parentage = n;
             for (Ssa x : s) {
                 if (x.par) {
-                    // #5233: command code P sets parentage at the level of its SSA (a GU or GN, checkCodes)
+                    // #5233: command code P sets parentage at the level of its SSA (a GU or GN, checkCodes); with several, the lowest wins
                     p.parentage = ancestorOfType(n, x.seg);
                 }
             }

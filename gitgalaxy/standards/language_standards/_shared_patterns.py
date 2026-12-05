@@ -321,6 +321,8 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
 # #3641 (CALL-TS-006): TypeScript is CALLS_OUT_C_STYLE_GENERIC plus the two postfix operators a call may carry,
 # `run!()` (non-null assertion) and `run?.()`, in that order (`run!?.<T>()`). The `!` touches the name. A keyword
 # before `!(` is a negation (`return!(x)`), never a callee; after a dot the same word is a property (`m.delete!(k)`).
+# #10124: `run<T>?.()` is a call too. `run<T>!()` is none (TypeScript reads `(run < T) > !()`), so no `!` follows
+# the list. The outer `\s*` reads the blanks after `>`: a second run beside it would be quadratic.
 _TS_NEGATION_PREFIXES = "await|case|delete|do|else|in|instanceof|new|of|return|throw|typeof|void|yield"
 CALLS_OUT_TYPESCRIPT = re.compile(
     rf"\b(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}][{ID_CONTINUE}]*)"
@@ -333,7 +335,7 @@ CALLS_OUT_TYPESCRIPT = re.compile(
     + _GENERIC_FNPTR
     + r"|"
     + _GENERIC_OPERAND
-    + r"){0,200}>[ \t]*)?"
+    + r"){0,200}>(?:\s*\?\.)?)?"
     r"\s*\("
 )
 

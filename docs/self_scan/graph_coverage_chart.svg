@@ -358,15 +358,15 @@
 <text class="n" x="1240" y="393">repos=1</text>
 </g>
 <text class="lang" x="22" y="433.0">embedded_python</text>
-<g><title>embedded_python imports: precision 96.4% of 139, recall 96.5% of 142; corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
+<g><title>embedded_python imports: precision 100.0% of 140, recall 100.0% of 142; corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
 <text class="pr" x="120" y="426.5">Precision</text>
 <rect class="track" x="166" y="419" width="110" height="8" rx="2"/>
-<rect x="166" y="419" width="106.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="427">96.4%</text>
+<rect x="166" y="419" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="427">100.0%</text>
 <text class="pr" x="120" y="438.5">Recall</text>
 <rect class="track" x="166" y="431" width="110" height="8" rx="2"/>
-<rect x="166" y="431" width="106.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="439">96.5%</text>
+<rect x="166" y="431" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="439">100.0%</text>
 <text class="n" x="324" y="427">n=142 imports</text>
 <text class="n" x="324" y="439">repos 2 · files 108</text>
 </g>
@@ -383,15 +383,15 @@
 <text class="n" x="630" y="439">functions 135</text>
 </g>
 <text class="none" x="732" y="432.0">not measured</text>
-<g><title>embedded_python hubs: 100% / 0.86 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>embedded_python hubs: 100% / 1.00 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="426.5">overlap@10</text>
 <rect class="track" x="1090" y="419" width="110" height="8" rx="2"/>
 <rect x="1090" y="419" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="1205" y="427">100%</text>
 <text class="pr" x="1038" y="438.5">Spearman</text>
 <rect class="track" x="1090" y="431" width="110" height="8" rx="2"/>
-<rect x="1090" y="431" width="94.7" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="439">0.86</text>
+<rect x="1090" y="431" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="439">1.00</text>
 <text class="n" x="1240" y="427">repos=2</text>
 </g>
 <rect class="stripe" x="16" y="446" width="1212" height="34"/>

@@ -120,16 +120,16 @@
   "dart": {
     "families": {
       "fn:no-callee-field": 3,
-      "fp:not-a-call-in-ts": 46,
+      "fp:not-a-call-in-ts": 29,
       "fp:outside-ts-function": 13
     },
     "fn": 3,
-    "fp": 59,
+    "fp": 42,
     "matched_functions": 1906,
     "parse_failures": 0,
-    "precision_pct": 98.0,
+    "precision_pct": 98.6,
     "recall_pct": 99.9,
-    "tp": 2910
+    "tp": 2927
   },
   "embedded_python": {
     "families": {

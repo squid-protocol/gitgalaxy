@@ -10,8 +10,12 @@ on:
 # with --require-hashes (v2.11.0 from PyPI), so no step installs unpinned. No release tag ships the lockfiles yet
 # (v2.11.0 predates them); move to that tag when one exists. Re-stamp with tests/tools/stamp_template_pins.py
 # run on main after the lockfiles change, never on a PR branch (a squash merge leaves that commit off main).
-# An explicit `version:` input of a release older than the `full` extra drops the ML engines (pip warns "does not
-# provide the extra 'full'" and the scan runs in Zero-Dependency Mode).
+# An explicit `version:` input of a release older than the `full` extra drops the optional engines (pip warns "does
+# not provide the extra 'full'" and the scan runs in Zero-Dependency Mode).
+#
+# WARNING, the import gate checks nothing at this pin: v2.11.0 names the command `supply-chain-firewall` (the
+# `import-policy-gate` name is unreleased) and its standalone CLI always passes, even on a blacklisted import
+# (#8428, fixed after v2.11.0). Do not rely on that job to block anything until the pin moves to a fixed release.
 jobs:
   vault-sentinel:
     name: Vault Sentinel
@@ -34,14 +38,15 @@ jobs:
           target: '.'
 
   import-policy-gate:
-    name: Import Policy Gate
+    name: Import Policy Gate (checks nothing at this pin)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: squid-protocol/gitgalaxy@f674bfffe73180187bc5a3f18b5fd3f2652b1557 # main 2026-10-24, hash-pinned v2.11.0
         with:
-          tool: 'import-policy-gate'
+          tool: 'supply-chain-firewall'  # v2.11.0's name for import-policy-gate
           target: '.'
+      - run: echo "::warning::The v2.11.0 import gate never blocks (#8428). A green job is not a passed check."
 
   galaxyscope-report:
     name: GalaxyScope Reporting (SARIF Reporting)

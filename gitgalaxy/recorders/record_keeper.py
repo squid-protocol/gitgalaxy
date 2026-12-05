@@ -25,6 +25,7 @@ from typing import Any, TypedDict, cast
 from gitgalaxy.core.call_resolver import encode_qualifiers, resolution_rates
 from gitgalaxy.core.fact_channels import CALL_SITE_CHANNEL, CHANNELS, TRANSACTION_CHANNEL, create_channel_table
 from gitgalaxy.core.function_population import population_functions
+from gitgalaxy.core.state_rehydrator import FACT_VERSIONS
 from gitgalaxy.metrics import archetype_classifier
 from gitgalaxy.metrics.archetype_parity import WITHHELD_LABEL
 from gitgalaxy.standards.analysis_lens import (
@@ -713,6 +714,8 @@ class RecordKeeper:
             else:
                 raise
         _ensure_columns(cursor, "repo_data", ["missing_dependencies TEXT"])
+        # #10125: which version of the per-file facts this snapshot holds (state_rehydrator.FACT_VERSIONS)
+        _ensure_columns(cursor, "repo_data", ["fact_versions TEXT"])
 
         # gitgalaxy#2985: repo_data's half of the hit_cols heal (see file_data's
         # below for why the INSERTs make this mandatory, not merely tidy).
@@ -2772,6 +2775,11 @@ class RecordKeeper:
             ) VALUES ({repo_placeholders})
         """,  # noqa: S608 -- SHORT_KEY_MAP/SIGNAL_SCHEMA are internal constants, values go through repo_placeholders/`?`
             repo_row_data,
+        )
+        # #10125: a delta writes the current version too: it scanned every older file again
+        cursor.execute(
+            "UPDATE repo_data SET fact_versions = ? WHERE repo_name = ? AND commit_hash = ?",
+            (json.dumps(FACT_VERSIONS, sort_keys=True), repo_name, commit_hash),
         )
         # #4421: the COPY-library reports. Present in the summary only when --copy-libraries declared
         # libraries (an empty list is a real answer then); absent -> NULL, never a fake "no collisions".

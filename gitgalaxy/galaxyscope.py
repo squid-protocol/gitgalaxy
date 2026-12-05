@@ -5127,6 +5127,12 @@ def main():
                     logging.info(
                         f"📊 Delta extraction: {len(added)} Added, {len(modified)} Modified, {len(deleted)} Deleted"
                     )
+                    # #10125: a baseline saved by an older engine lacks facts this one reads, so those files are
+                    # scanned again, as if modified
+                    stale = baseline_state.get("stale_paths")
+                    if stale:
+                        logging.info(f"♻️ {len(stale)} saved file(s) predate the current facts: scanning them again")
+                        modified.extend(stale)
                     # #4483: `git diff <commit>` compares the WORKING TREE to the baseline, so staged
                     # and unstaged edits to tracked files (and `git add`ed new files) are re-scanned.
                     # An untracked file is not: a full scan's census is `git ls-files` and never sees

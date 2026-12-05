@@ -13911,13 +13911,13 @@
       "typescript/playwright/dispatcher.ts": "a4590cced3dc",
       "typescript/playwright/frames.ts": "c820ba390451",
       "typescript/typescript_compiler/binder.ts": "1199ee600ee9",
-      "typescript/typescript_compiler/checker.ts": "84ba8fb90f36",
+      "typescript/typescript_compiler/checker.ts": "996324dfb074",
       "typescript/typescript_compiler/emitter.ts": "1199ee600ee9",
       "typescript/typescript_compiler/parser.ts": "1199ee600ee9",
       "typescript/typescript_compiler/types.ts": "af0fcd2b4f62",
       "typescript/vscode/async.ts": "b850ce4b98da",
       "typescript/vscode/codeEditorWidget.ts": "b8bb9539e54c",
-      "typescript/vscode/eslint.config.js": "38a7396de0f7",
+      "typescript/vscode/eslint.config.js": "4788207d5ca5",
       "typescript/vscode/extHost.api.impl.ts": "b2f95d1fd8f3",
       "typescript/vscode/gulpfile.vscode.ts": "d32ba3fac65f",
       "typescript/vscode/instantiationService.ts": "d246bdf800d1",
@@ -14016,7 +14016,7 @@
       "Directory Groups": 447,
       "Functions": 66481,
       "Inbound Dependencies": 972,
-      "Outbound Dependencies": 13902
+      "Outbound Dependencies": 13900
     }
   }
 }

@@ -287,19 +287,18 @@
   },
   "lua": {
     "families": {
-      "fn:bare-name-call": 8,
-      "fn:engine-attributes-to-another-function": 12,
-      "fn:receiver-qualified-call": 5,
+      "fn:bare-name-call": 2,
+      "fn:engine-attributes-to-another-function": 7,
       "fp:nested-named-function": 23,
       "fp:not-a-call-in-ts": 11
     },
-    "fn": 25,
+    "fn": 9,
     "fp": 34,
     "matched_functions": 623,
     "parse_failures": 0,
     "precision_pct": 97.5,
-    "recall_pct": 98.2,
-    "tp": 1331
+    "recall_pct": 99.3,
+    "tp": 1347
   },
   "matlab": {
     "families": {},

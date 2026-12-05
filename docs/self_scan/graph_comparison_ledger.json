@@ -34857,7 +34857,7 @@
         "fn:compiler-directive-read-as-call": 1,
         "fn:engine-attributes-to-another-function": 10,
         "fp:availability-annotation": 12,
-        "fp:not-a-call-in-ts": 186,
+        "fp:not-a-call-in-ts": 141,
         "fp:outside-ts-function": 2,
         "fp:selector-keyword": 1,
         "fp:ts-parse-error": 72

@@ -62,7 +62,7 @@
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0.0,
-      "ada/alire/alire-conditional_trees.adb": 0.746,
+      "ada/alire/alire-conditional_trees.adb": 0.725,
       "ada/alire/alire-crate_configuration.adb": -0.388,
       "ada/alire/alire-dependencies-states.ads": 0.722,
       "ada/alire/alire-directories.adb": 0.238,
@@ -71,9 +71,9 @@
       "ada/alire/alire-properties-configurations.adb": 0.091,
       "ada/alire/alire-publish.adb": 0.905,
       "ada/alire/alire-releases.adb": 0.656,
-      "ada/alire/alire-releases.ads": 0.362,
+      "ada/alire/alire-releases.ads": 0.386,
       "ada/alire/alire-roots-editable.adb": 0.233,
-      "ada/alire/alire-roots.adb": 0.593,
+      "ada/alire/alire-roots.adb": 0.614,
       "ada/alire/alire-roots.ads": 0.16,
       "ada/alire/alire-solutions-diffs.adb": 0.492,
       "ada/alire/alire-solutions.adb": 1.759,
@@ -695,7 +695,7 @@
       "cobol/aws-mainframe-modernization-carddemo/CSUTLDWY.cpy": -0.368,
       "cobol/aws-mainframe-modernization-carddemo/CUSTREC.cpy": -0.527,
       "cobol/aws-mainframe-modernization-carddemo/CVACT01Y.cpy": -0.036,
-      "cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy": 0.195,
+      "cobol/aws-mainframe-modernization-carddemo/CVACT02Y.cpy": 0.226,
       "cobol/aws-mainframe-modernization-carddemo/CVACT03Y.cpy": 0.0,
       "cobol/aws-mainframe-modernization-carddemo/CVCRD01Y.cpy": -0.445,
       "cobol/aws-mainframe-modernization-carddemo/CVCUS01Y.cpy": -0.269,
@@ -1273,17 +1273,17 @@
       "crystal/crystal_stdlib_http/request.cr": -0.457,
       "crystal/crystal_stdlib_http/server.cr": -0.102,
       "crystal/crystal_stdlib_http/server_context.cr": -0.311,
-      "crystal/crystal_stdlib_http/server_handler.cr": -0.38,
+      "crystal/crystal_stdlib_http/server_handler.cr": -0.067,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 1.366
     },
     "crystal/kemal_framework": {
       "crystal/kemal_framework/kemal.cr": 0.725,
       "crystal/kemal_framework/kemal_base_log_handler.cr": 0.0,
       "crystal/kemal_framework/kemal_cli.cr": 0.965,
-      "crystal/kemal_framework/kemal_config.cr": 0.66,
+      "crystal/kemal_framework/kemal_config.cr": 0.612,
       "crystal/kemal_framework/kemal_dsl.cr": 0.063,
       "crystal/kemal_framework/kemal_event_stream.cr": 0.5,
-      "crystal/kemal_framework/kemal_exception_handler.cr": 1.942,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 1.888,
       "crystal/kemal_framework/kemal_ext_context.cr": 1.111,
       "crystal/kemal_framework/kemal_ext_response.cr": 2.793,
       "crystal/kemal_framework/kemal_file_upload.cr": -0.064,
@@ -1734,7 +1734,7 @@
       "fsharp/giraffe_web/Preconditional.fs": 0.031,
       "fsharp/giraffe_web/RequestLimitation.fs": 0.415,
       "fsharp/giraffe_web/ResponseCaching.fs": 1.553,
-      "fsharp/giraffe_web/Routing.fs": 0.483,
+      "fsharp/giraffe_web/Routing.fs": 0.516,
       "fsharp/giraffe_web/ShortGuid.fs": 0.262,
       "fsharp/giraffe_web/Streaming.fs": 0.426,
       "fsharp/giraffe_web/Xml.fs": -0.66
@@ -3304,7 +3304,7 @@
       "php/magento2/Interceptor.php": 1.502,
       "php/magento2/LICENSE.txt": 0.0,
       "php/magento2/Mysql.php": -0.428,
-      "php/magento2/ObjectManager.php": 0.754
+      "php/magento2/ObjectManager.php": 0.779
     },
     "php/symfony": {
       "php/symfony/Application.php": 0.068,
@@ -4778,10 +4778,10 @@
       "tcl/macports_registry/common.tcl": -0.328,
       "tcl/macports_registry/depends.tcl": 3.188,
       "tcl/macports_registry/entry.tcl": 3.148,
-      "tcl/macports_registry/portimage.tcl": 1.17,
-      "tcl/macports_registry/portuninstall.tcl": 2.076,
-      "tcl/macports_registry/receipt_flat.tcl": 0.6,
-      "tcl/macports_registry/receipt_sqlite.tcl": 0.388,
+      "tcl/macports_registry/portimage.tcl": 1.189,
+      "tcl/macports_registry/portuninstall.tcl": 2.092,
+      "tcl/macports_registry/receipt_flat.tcl": 0.618,
+      "tcl/macports_registry/receipt_sqlite.tcl": 0.407,
       "tcl/macports_registry/registry.tcl": 1.665,
       "tcl/macports_registry/registry_util.tcl": 2.385
     },
@@ -5093,7 +5093,7 @@
       "zig/zig/Sema.zig": 0.237,
       "zig/zig/Type.zig": 0.458,
       "zig/zig/Zcu.zig": 0.805,
-      "zig/zig/main.zig": 0.025
+      "zig/zig/main.zig": 0.055
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 1.763

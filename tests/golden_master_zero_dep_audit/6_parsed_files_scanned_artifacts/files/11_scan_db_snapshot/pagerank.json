@@ -600,7 +600,7 @@
         "Is_Default_Profile@157": 9e-06,
         "Is_Reserved_Name@169": 1.3e-05,
         "Is_Valid@598": 3e-05,
-        "Key@785": 2.9e-05,
+        "Key@785": 2.1e-05,
         "Last_Build_Profiles@954": 9e-06,
         "Load@323": 9e-06,
         "Load_Definitions@825": 9e-06,
@@ -717,18 +717,18 @@
         "Actually_Add@201": 1.1e-05,
         "Add@58": 1.8e-05,
         "Add_Or_Reset_Community@188": 9e-06,
-        "Adjust_Priorities@70": 1.4e-05,
+        "Adjust_Priorities@70": 1.3e-05,
         "Check_One@310": 9e-06,
         "Default_Path@259": 9e-06,
         "Drop_Index_Cache@250": 9e-06,
-        "Find_All@297": 4.4e-05,
+        "Find_All@297": 4.3e-05,
         "Index_Available@385": 9e-06,
-        "Invalidate_Providers@608": 1.4e-05,
+        "Invalidate_Providers@608": 1.3e-05,
         "Load@399": 9e-06,
         "Load_All@495": 1.4e-05,
         "Load_Index_Metadata@549": 1.7e-05,
         "Load_Providers@567": 1.2e-05,
-        "Providers_File@42": 3.8e-05,
+        "Providers_File@42": 3.7e-05,
         "Save_Providers@624": 1.3e-05,
         "Setup@266": 1.6e-05
       },
@@ -740,7 +740,7 @@
         "Archive_Name@172": 9e-06,
         "Archive_URL@163": 9e-06,
         "Binary_From_TOML@543": 9e-06,
-        "Commit@143": 1.4e-05,
+        "Commit@143": 2.9e-05,
         "Explicit_URL@130": 9e-06,
         "From_TOML@446": 3.9e-05,
         "From_TOML@559": 9e-06,
@@ -925,7 +925,7 @@
         "Name_Str@114": 9e-06,
         "No_TOML_Value@403": 9e-06,
         "Notes@468": 9e-06,
-        "Origin@511": 9e-06,
+        "Origin@511": 1.3e-05,
         "Pins@579": 9e-06,
         "Properties@508": 9e-06,
         "Provides@479": 9e-06,
@@ -1002,12 +1002,12 @@
         "New_Root@1413": 9e-06,
         "Nonabstract_Crates@1438": 1.3e-05,
         "Nonabstract_Releases@1454": 1.3e-05,
-        "Path@1472": 9.6e-05,
+        "Path@1472": 0.0001,
         "Pins_Dir@1647": 1e-05,
         "Print_Nested_Crates@1233": 1.4e-05,
         "Project_Paths@1311": 9e-06,
         "Release@1478": 9e-06,
-        "Release@1485": 0.000106,
+        "Release@1485": 0.000102,
         "Release_Base@1533": 1.3e-05,
         "Release_Manifest@1570": 1.3e-05,
         "Release_Parent@1508": 9e-06,
@@ -21096,7 +21096,7 @@
         "initialize@41": 9e-06
       },
       "crystal/crystal_stdlib_http/server_handler.cr": {
-        "call_next@28": 9e-06
+        "call_next@28": 2.2e-05
       },
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": {
         "call@13": 9e-06,
@@ -21133,7 +21133,7 @@
         "add_handler@177": 9e-06,
         "add_handler@181": 9e-06,
         "clear@144": 9e-06,
-        "config@277": 0.000128,
+        "config@277": 0.000126,
         "config@281": 9e-06,
         "error_handlers@190": 9e-06,
         "exception_handlers@200": 9e-06,
@@ -21182,11 +21182,11 @@
       "crystal/kemal_framework/kemal_exception_handler.cr": {
         "call@7": 2.5e-05,
         "call_default_exception@107": 1.6e-05,
-        "call_exception_with_exception@53": 1.3e-05,
-        "call_exception_with_status_code@67": 2e-05,
-        "call_fixed_status@97": 2.4e-05,
-        "call_method_not_allowed@81": 1.3e-05,
-        "end_connection_if_sent?@141": 3.2e-05
+        "call_exception_with_exception@53": 1.2e-05,
+        "call_exception_with_status_code@67": 1.9e-05,
+        "call_fixed_status@97": 2.3e-05,
+        "call_method_not_allowed@81": 1.2e-05,
+        "end_connection_if_sent?@141": 3.1e-05
       },
       "crystal/kemal_framework/kemal_ext_context.cr": {
         "effective_route_method@89": 9e-06,
@@ -21229,9 +21229,9 @@
         "before@174": 9e-06,
         "call@295": 9e-06,
         "call@72": 9e-06,
-        "call_block_for_path_type@228": 1.2e-05,
+        "call_block_for_path_type@228": 1.1e-05,
         "filter_key@281": 2.2e-05,
-        "halted?@272": 2.2e-05,
+        "halted?@272": 2.1e-05,
         "initialize@291": 2.5e-05,
         "initialize@62": 9e-06,
         "radix_path@276": 2.2e-05,
@@ -21240,7 +21240,7 @@
         "run_filters@265": 1.2e-05,
         "tree=@53": 9e-06,
         "tree@49": 9e-06,
-        "unrouted_filters@202": 1.2e-05
+        "unrouted_filters@202": 1.1e-05
       },
       "crystal/kemal_framework/kemal_handler.cr": {
         "__add_handler_routes@77": 2.5e-05,
@@ -43748,7 +43748,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/applications.py": {
         "__call__@1160": 9e-06,
-        "__init__@61": 0.000915,
+        "__init__@61": 0.000914,
         "add_api_route@1165": 1.2e-05,
         "add_api_websocket_route@1282": 0.000121,
         "api_route@1222": 2.8e-05,
@@ -60677,7 +60677,7 @@
         "visitNode@10246": 2e-05,
         "visitNode@10505": 9e-06,
         "visitNode@443": 0.000761,
-        "visitNodes@447": 0.000362,
+        "visitNodes@447": 0.000361,
         "walkTreeForImportMeta@490": 3.8e-05,
         "withJSDoc@1847": 7e-05
       },

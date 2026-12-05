@@ -66,7 +66,7 @@
       "ada/alire/alire-crate_configuration.adb": 6.318,
       "ada/alire/alire-dependencies-states.ads": 5.171,
       "ada/alire/alire-directories.adb": 5.162,
-      "ada/alire/alire-index_on_disk-loading.adb": 5.707,
+      "ada/alire/alire-index_on_disk-loading.adb": 5.692,
       "ada/alire/alire-origins.adb": 6.504,
       "ada/alire/alire-properties-configurations.adb": 6.739,
       "ada/alire/alire-publish.adb": 5.174,
@@ -1283,12 +1283,12 @@
       "crystal/kemal_framework/kemal_config.cr": 7.55,
       "crystal/kemal_framework/kemal_dsl.cr": 9.137,
       "crystal/kemal_framework/kemal_event_stream.cr": 7.911,
-      "crystal/kemal_framework/kemal_exception_handler.cr": 7.549,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 7.539,
       "crystal/kemal_framework/kemal_ext_context.cr": 6.21,
       "crystal/kemal_framework/kemal_ext_response.cr": 6.148,
       "crystal/kemal_framework/kemal_file_upload.cr": 7.609,
-      "crystal/kemal_framework/kemal_filter_handler.cr": 7.84,
-      "crystal/kemal_framework/kemal_handler.cr": 8.791
+      "crystal/kemal_framework/kemal_filter_handler.cr": 7.821,
+      "crystal/kemal_framework/kemal_handler.cr": 8.745
     },
     "csd": {
       "csd/SOURCES.md": 0.0

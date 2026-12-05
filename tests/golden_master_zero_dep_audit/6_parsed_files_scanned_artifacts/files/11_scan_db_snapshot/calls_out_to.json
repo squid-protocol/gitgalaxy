@@ -866,8 +866,6 @@
         ],
         "Save_Last_Build_Profiles@1045": [
           "Append",
-          "Key",
-          "Element",
           "Set_Locally",
           "Flatten"
         ],
@@ -1287,6 +1285,7 @@
         ],
         "Add@58": [
           "Find_All",
+          "Origin",
           "Outcome_Failure",
           "Adjust_Priorities",
           "New_Handler",
@@ -1545,7 +1544,9 @@
           "String",
           "Element"
         ],
-        "Short_Commit@854": [],
+        "Short_Commit@854": [
+          "Commit"
+        ],
         "Short_Unique_Id@863": [
           "Short_Commit",
           "Tail",
@@ -1629,7 +1630,9 @@
           "To_String",
           "Unset"
         ],
-        "Image@104": [],
+        "Image@104": [
+          "Ret"
+        ],
         "Image@136": [
           "Raise_Checked_Error",
           "To_Lower_Case",
@@ -1642,7 +1645,9 @@
         "Image@275": [
           "Append"
         ],
-        "Image@90": [],
+        "Image@90": [
+          "Ret"
+        ],
         "Name@429": [],
         "String_Typedef@940": [],
         "To_Ada_Declaration@436": [
@@ -2226,7 +2231,8 @@
         "To_YAML@1308": [
           "To_YAML",
           "YAML_Stringify",
-          "Props_To_YAML"
+          "Props_To_YAML",
+          "Deps"
         ],
         "Upgrading@543": [],
         "Version@1349": [],
@@ -2748,7 +2754,8 @@
           "Release",
           "Include",
           "Release_Base",
-          "State"
+          "State",
+          "Path"
         ],
         "Release@1478": [],
         "Release@1485": [
@@ -4171,6 +4178,7 @@
           "Full_Name",
           "Simple_Name",
           "Containing_Directory",
+          "Shelf_Name",
           "Extension",
           "Raise_Checked_Error",
           "Contains",
@@ -4190,7 +4198,8 @@
         ],
         "Manifest_File@571": [],
         "Manifest_Path@583": [
-          "Portable_Path"
+          "Portable_Path",
+          "Name"
         ],
         "Set_Error@86": [
           "To_Unbounded_String"
@@ -4589,7 +4598,8 @@
           "Flatten",
           "Contains",
           "Has_Prefix",
-          "Include"
+          "Include",
+          "Line"
         ],
         "Discard_Uncommitted@299": [
           "Enter",
@@ -4638,6 +4648,7 @@
           "Remote_Commit",
           "Run_Git_And_Capture",
           "Repo_URL",
+          "Ref",
           "Has_Suffix",
           "Head",
           "Raise_Checked_Error",
@@ -4887,6 +4898,7 @@
           "Image",
           "Detail",
           "Warning",
+          "Tag_Name",
           "Info",
           "Reportaise_Command_Failed"
         ],
@@ -5000,7 +5012,8 @@
         "Validate@433": [
           "Reportaise_Wrong_Arguments",
           "Requires_Workspace",
-          "Count_True"
+          "Count_True",
+          "Dependents"
         ]
       },
       "ada/alire/alr-commands.adb": {
@@ -5130,6 +5143,7 @@
         "To_Boolean@853": [
           "Is_Boolean",
           "Value",
+          "Image",
           "Reportaise_Wrong_Arguments"
         ]
       }
@@ -5474,7 +5488,7 @@
         "Is_Error@42": [],
         "Is_Ok@41": [],
         "Make_Error@51": [
-          "Min"
+          "Message"
         ],
         "Ok@48": [],
         "Raise_Constraint_Error@139": [

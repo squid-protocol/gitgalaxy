@@ -20,6 +20,7 @@ import logging
 import math
 import re
 import time
+from collections.abc import Callable
 from keyword import iskeyword
 from typing import Any, ClassVar, TypedDict, cast
 
@@ -2835,23 +2836,157 @@ def _python_locals(text: str) -> set[str]:
     parameters of every def (a nested function's too)."""
     local = _python_bindings(text)
     for a, b in _python_signatures(text):
-        depth = 0
-        part: list[str] = []
-        for ch in text[a:b] + ",":
-            if ch in "([{":
-                depth += 1
-            elif ch in ")]}":
-                depth -= 1
-            if ch == "," and depth == 0:
-                pm = _REF_PARAM_NAME.match("".join(part))
-                if pm:
-                    local.add(pm.group(1))
-                part = []
-            else:
-                part.append(ch)
+        for part in _python_param_parts(text[a:b]):
+            pm = _REF_PARAM_NAME.match(part)
+            if pm:
+                local.add(pm.group(1))
     for m in _REF_IMPORT_AS.finditer(text):
         local.update(_PY_NAME_RE.findall(m.group(1)))
     return local
+
+
+def _python_param_parts(signature: str) -> list[str]:
+    """A parameter list's text split on its top-level commas."""
+    parts: list[str] = []
+    depth = start = 0
+    for i, ch in enumerate(signature):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(signature[start:i])
+            start = i + 1
+    parts.append(signature[start:])
+    return parts
+
+
+# #3641 (CALL-PY-048): what makes a name a function's own, so `name.f()` is not the module of that name
+_SHADOW_BRACKET = re.compile(r"[()\[\]{}]")
+_SHADOW_FOR = re.compile(r"(?m)^[ \t]*(?:async[ \t]+)?for\b([^\n]{1,200}?)\bin\b")
+_SHADOW_WITH = re.compile(r"(?m)^[ \t]*(?:async[ \t]+)?with\b([^\n]{1,500})")
+_SHADOW_AS = re.compile(r"\bas[ \t]+(" + _PY_NAME + r")")
+_SHADOW_TARGET = re.compile(_PY_NOT_AFTER + r"(" + _PY_NAME + r")(?![ \t]*[.\[(])")
+# a name that is still the module: imported in the function, loaded by name, or declared `global`
+_SHADOW_IMPORT = re.compile(r"\bimport\b[ \t]*(\([^()]{0,5000}\)|[^\n]{0,1000})")
+_SHADOW_LOADED = re.compile(r"(?m)^[ \t]*(" + _PY_NAME + r")[ \t]*=[^\n]{0,200}?\b(?:import_module|__import__)[ \t]*\(")
+_SHADOW_GLOBAL = re.compile(r"\bglobal[ \t]+([^\n;]{1,500})")
+
+
+def _python_scope_names(text: str) -> tuple[set[str], set[str]]:
+    """(names one function's own scope binds as variables, names that stay modules there). `text` is the unit's
+    shielded block with nested units blanked. A keyword argument, a comprehension target and anything else inside
+    brackets binds nothing in this scope (a walrus does)."""
+    at: list[int] = []
+    depths: list[int] = []
+    depth = 0
+    for m in _SHADOW_BRACKET.finditer(text):
+        depth = depth + 1 if m.group() in "([{" else max(0, depth - 1)
+        at.append(m.start())
+        depths.append(depth)
+
+    def top(pos: int) -> bool:
+        i = bisect.bisect_left(at, pos)
+        return i == 0 or depths[i - 1] == 0
+
+    bound = set(_REF_WALRUS.findall(text))
+    bound.update(_REF_EXCEPT_AS.findall(text))
+    for m in _RECV_ASSIGN.finditer(text):
+        if top(m.start()):
+            bound.add(m.group(1))
+    for pattern in (_REF_TUPLE_TARGET, _SHADOW_FOR):
+        for m in pattern.finditer(text):
+            if top(m.start()):
+                bound.update(_SHADOW_TARGET.findall(m.group(1)))
+    for m in _SHADOW_WITH.finditer(text):
+        if top(m.start()):
+            bound.update(_SHADOW_AS.findall(m.group(1)))
+    module = set(_SHADOW_LOADED.findall(text))
+    for m in _SHADOW_IMPORT.finditer(text):
+        module.update(_PY_NAME_RE.findall(m.group(1)))
+    for m in _SHADOW_GLOBAL.finditer(text):
+        module.update(_PY_NAME_RE.findall(m.group(1)))
+    # the unit's own parameters; `h=h` hands the module itself on
+    for a, b in _python_signatures(text)[:1]:
+        for part in _python_param_parts(text[a:b]):
+            pm = _REF_PARAM_NAME.match(part)
+            if not pm:
+                continue
+            name = pm.group(1)
+            if part.rpartition("=")[1] and part.rpartition("=")[2].strip() == name:
+                module.add(name)
+            else:
+                bound.add(name)
+    return bound, module
+
+
+def _mark_python_shadowed_receivers(
+    code: str, satellites: list["FunctionNode"], shield: Callable[[str], str] = str
+) -> None:
+    """#3641 (CALL-PY-048): a call receiver whose head the unit, or a function around it, binds as a variable
+    (`def main(h): h.f()`) is that variable, not the module of the same name. Recorded on the unit as
+    `calls_out_receiver_types["@local:<head>"]` (an `@` key is a fact, not a receiver's type), so it persists and a
+    delta scan resolves like a fresh one. `shield` blanks literals; it moves offsets, so a scope is cut from `code` first.
+
+    Only a name the file imports outside every function can be shadowed. A file that imports it only inside a
+    function (`def load(): import m as d; return d`, then `d = load()` or a `d` parameter) has no module-level `d`,
+    and those variables usually carry the module."""
+    units = sorted(
+        (s for s in satellites if isinstance(s.get("start_idx"), int) and isinstance(s.get("end_idx"), int)),
+        key=lambda s: (s["start_idx"], -s["end_idx"]),
+    )
+    parent: list[int | None] = []
+    children: list[list[int]] = [[] for _ in units]
+    stack: list[int] = []
+    for i, s in enumerate(units):
+        while stack and units[stack[-1]]["end_idx"] < s["end_idx"]:
+            stack.pop()
+        parent.append(stack[-1] if stack else None)
+        if stack:
+            children[stack[-1]].append(i)
+        stack.append(i)
+
+    def without(a: int, b: int, inner: list[int]) -> str:
+        parts: list[str] = []
+        pos = a
+        for c in inner:
+            parts += (code[pos : units[c]["start_idx"]], "\n")
+            pos = max(pos, units[c]["end_idx"])
+        parts.append(code[pos:b])
+        return shield("".join(parts))
+
+    heads_of = [
+        {
+            q.partition(".")[0]
+            for quals in (s.get("calls_out_qualifiers") or {}).values()
+            for q in quals
+            if q and q != "<expr>"
+        }
+        - {"self", "cls", "super"}
+        for s in units
+    ]
+    if not any(heads_of):
+        return
+    outside = without(0, len(code), [i for i, p in enumerate(parent) if p is None])
+    imported = {n for m in _SHADOW_IMPORT.finditer(outside) for n in _PY_NAME_RE.findall(m.group(1))}
+    scopes: dict[int, tuple[set[str], set[str]]] = {}
+
+    def scope(i: int) -> tuple[set[str], set[str]]:
+        if i not in scopes:
+            scopes[i] = _python_scope_names(without(units[i]["start_idx"], units[i]["end_idx"], children[i]))
+        return scopes[i]
+
+    for i, s in enumerate(units):
+        for head in sorted(heads_of[i] & imported):
+            at: int | None = i
+            while at is not None:
+                bound, module = scope(at)
+                if head in module:
+                    break
+                if head in bound:
+                    s.setdefault("calls_out_receiver_types", {})[f"@local:{head}"] = ""
+                    break
+                at = parent[at]
 
 
 _PY_NON_REFERENCES = frozenset(
@@ -11392,6 +11527,9 @@ class StructuralExtractor:
 
             if lang_id == "haskell":
                 haskell_group_stack.append((name, end_idx))
+
+        if lang_id in ("python", "embedded_python") and satellites:
+            _mark_python_shadowed_receivers(code, satellites, self._call_scan_shield)
 
         if lang_id and self.languages.get(lang_id, {}).get("reference_edges") and satellites:
             # A name the module binds as a variable (`app = FastAPI()`) is that

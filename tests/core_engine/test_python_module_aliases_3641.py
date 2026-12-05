@@ -2,7 +2,8 @@
 #3641 step 5 (shape CALL-PY-004): `import helpers as h; h.fetch_rows()` drew no call edge. The resolver matched a
 qualifier only against the stems and directories of imported files. A Python file now records the module each imported
 name stands for (`namespace_imports`, the map JS/TS and Go already fill). The end-to-end shapes are in
-tests/graph_shapes/python/catalog.toml (CALL-PY-004, 037-069); this file pins the reader and the resolution guards.
+tests/graph_shapes/python/catalog.toml (CALL-PY-004, 037-078); this file pins the reader, the resolution guards and
+which function-local names hide a module (CALL-PY-048).
 """
 
 import sys
@@ -10,7 +11,9 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import _mark_python_shadowed_receivers, _python_scope_names
 from gitgalaxy.core.network_risk_sensor import PY_FROM_PREFIX, NetworkRiskSensor
+from gitgalaxy.core.state_rehydrator import _json_dict
 from gitgalaxy.galaxyscope import extract_namespace_imports
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -120,4 +123,108 @@ def test_reader_is_linear_on_hostile_input(unit):
         80_000,
         repeats=3,
         what=f"python alias reader on {unit!r}",
+    )
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "def f(h):\n",
+        "def f(a, h: int):\n",
+        "def f(a, h=None):\n",
+        "def f(*h):\n",
+        "def f(**h):\n",
+        "def f(a, *, h):\n",
+        "async def f(\n    a,\n    h,\n):\n",
+        "def f():\n    h = 1\n",
+        "def f():\n    h: int = 1\n",
+        "def f():\n    h, b = 1, 2\n",
+        "def f():\n    (b, h) = 1, 2\n",
+        "def f():\n    for h in x:\n        pass\n",
+        "def f():\n    async for b, h in x:\n        pass\n",
+        "def f():\n    with a() as b, c() as h:\n        pass\n",
+        "def f():\n    try:\n        pass\n    except E as h:\n        pass\n",
+        "def f():\n    if (h := a()):\n        pass\n",
+    ],
+)
+def test_name_the_function_binds_hides_the_module(unit):
+    bound, module = _python_scope_names(unit + "    h.go()\n")
+    assert "h" in bound - module
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "def f(a):\n    build(\n        h=1,\n    )\n",
+        "def f(a):\n    x = [h for h in a]\n",
+        "def f(a):\n    x = [\n        h\n        for h in a\n    ]\n",
+        "def f(h=h):\n",
+        "def f(a=h):\n",
+        "def f():\n    global h\n    h = None\n",
+        "def f():\n    try:\n        import helpers as h\n    except ImportError:\n        h = None\n",
+        "def f():\n    from pkg import (\n        a,\n        h,\n    )\n    h = h\n",
+        "def f():\n    h = importlib.import_module('helpers')\n",
+        "def f():\n    h = __import__('helpers')\n",
+        "def f():\n    self.h = 1\n    h[0] = 2\n    h.x = 3\n",
+        "def f():\n    for h.x in a:\n        pass\n",
+        "@h.route\ndef f(a):\n",
+    ],
+)
+def test_name_that_stays_the_module(unit):
+    bound, module = _python_scope_names(unit + "    h.go()\n")
+    assert "h" not in bound - module
+
+
+def _units(code, *names):
+    units = []
+    for name in names:
+        start = code.index(f"def {name}(")
+        indent = start - (code.rfind("\n", 0, start) + 1)
+        end = start
+        for line in code[start:].splitlines(keepends=True):
+            if end > start and line.strip() and len(line) - len(line.lstrip()) <= indent:
+                break
+            end += len(line)
+        units.append({"name": name, "start_idx": start, "end_idx": end, "calls_out_qualifiers": {"go": ["h.sub"]}})
+    return units
+
+
+def test_marker_follows_the_enclosing_scopes_only_and_survives_the_db():
+    code = (
+        "import helpers as h\n\n"
+        "def outer(h):\n    def closure():\n        h.sub.go()\n\n"
+        "def holder():\n    def sibling(h):\n        pass\n    h.sub.go()\n\n"
+        "def declared(h):\n    def inner():\n        global h\n        h.sub.go()\n"
+    )
+    units = _units(code, "outer", "closure", "holder", "sibling", "declared", "inner")
+    _mark_python_shadowed_receivers(code, units)
+    marked = {u["name"] for u in units if "@local:h" in u.get("calls_out_receiver_types", {})}
+    assert marked == {"outer", "closure", "sibling", "declared"}
+    # with no module-level `h`, a variable of that name shadows nothing (it usually carries the lazy import)
+    units = _units(
+        "def load():\n    import helpers as h\n    return h\n\ndef user(h):\n    h.sub.go()\n", "load", "user"
+    )
+    _mark_python_shadowed_receivers(
+        "def load():\n    import helpers as h\n    return h\n\ndef user(h):\n    h.sub.go()\n", units
+    )
+    assert not any("calls_out_receiver_types" in u for u in units)
+    # literals before a unit move the shield's offsets, not the unit's
+    code = 'import helpers as h\nX = "' + "x" * 200 + '"\n\ndef user(h):\n    h.sub.go()\n'
+    units = _units(code, "user")
+    _mark_python_shadowed_receivers(code, units, lambda text: text.replace("x" * 200, ""))
+    assert "@local:h" in units[0]["calls_out_receiver_types"]
+    # a delta scan reads the marker back from the saved state
+    assert _json_dict('{"@local:h":""}') == {"@local:h": ""}
+
+
+@pytest.mark.parametrize(
+    "line", ["    h = (\n", "    for h in\n", "    with (((\n", "    import (\n", "    global h,\n"]
+)
+def test_scope_reader_is_linear_on_hostile_input(line):
+    assert_scales_linearly(
+        lambda n: _python_scope_names("def f(h):\n" + line * (n // len(line))),
+        20_000,
+        80_000,
+        repeats=3,
+        what=f"python scope reader on {line!r}",
     )

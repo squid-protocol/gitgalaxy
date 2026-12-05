@@ -191305,6 +191305,7 @@
           "notifyAll"
         ],
         "addListeners@281": [
+          "synchronized",
           "RuntimeException",
           "info",
           "foreach",
@@ -191315,6 +191316,7 @@
           "start"
         ],
         "addProcessors@725": [
+          "synchronized",
           "normalised",
           "ArrayBuffer",
           "newProcessor",
@@ -191334,6 +191336,7 @@
           "beginShutdown",
           "getAndSet",
           "wakeup",
+          "synchronized",
           "foreach"
         ],
         "boundPort@264": [
@@ -191385,6 +191388,7 @@
           "beginShutdown",
           "join",
           "closeAll",
+          "synchronized",
           "foreach"
         ],
         "closeAll@1190": [
@@ -191473,6 +191477,7 @@
           "DataPlaneAcceptor"
         ],
         "createDataPlaneAcceptorAndProcessors@213": [
+          "synchronized",
           "RuntimeException",
           "normalised",
           "valuesFromThisConfigWithPrefixOverride",
@@ -191755,6 +191760,7 @@
           "removeReconfigurable"
         ],
         "removeListeners@301": [
+          "synchronized",
           "info",
           "foreach",
           "removeListener",
@@ -191765,6 +191771,7 @@
           "removeReconfigurable"
         ],
         "removeProcessors@539": [
+          "synchronized",
           "takeRight",
           "remove",
           "foreach",
@@ -191819,6 +191826,7 @@
         ],
         "start@510": [
           "start",
+          "synchronized",
           "get",
           "ClosedChannelException",
           "openServerSocket",
@@ -191831,6 +191839,7 @@
           "RuntimeException"
         ],
         "stopProcessingRequests@237": [
+          "synchronized",
           "info",
           "foreach",
           "beginShutdown",
@@ -191860,9 +191869,9 @@
           "info"
         ],
         "updateIpConnectionRateQuota@1340": [
+          "synchronized",
           "isIpConnectionRateMetric",
           "shouldUpdateQuota",
-          "synchronized",
           "info",
           "put",
           "remove",

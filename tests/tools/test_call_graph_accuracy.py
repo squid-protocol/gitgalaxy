@@ -459,6 +459,7 @@ def test_cause_family_reads_each_grammars_callee_shapes(shape, family):
         ),
         ("haskell", "run x = compileTemplate x 1\n", "compileTemplate", "bare-name-call"),
         ("haskell", "run x = T.replace x x x\n", "replace", "receiver-qualified-call"),
+        ("haskell", "run x = RawInline x x\n", "RawInline", "constructor-call"),
     ],
 )
 def test_a_missed_call_gets_its_family_from_a_real_parse(lang, src, callee, family):

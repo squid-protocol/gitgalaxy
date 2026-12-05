@@ -11,7 +11,7 @@
       "fn:engine-attributes-loop-element-indexed": 1,
       "fn:engine-attributes-statement-call": 16,
       "fn:engine-attributes-to-another-function": 11,
-      "fn:other-call-shape": 111,
+      "fn:receiver-qualified-call": 111,
       "fp:class-wide-conversion": 3,
       "fp:nested-named-function": 33,
       "fp:not-a-call-in-ts": 147,
@@ -28,8 +28,8 @@
   "apex": {
     "families": {
       "fn:bare-name-call": 1,
+      "fn:constructor-call+generic": 25,
       "fn:engine-attributes-to-another-function": 1,
-      "fn:other-call-shape+generic": 25,
       "fp:not-a-call-in-ts": 11,
       "fp:outside-ts-function": 4
     },
@@ -44,8 +44,8 @@
   "c": {
     "families": {
       "fn:bare-name-call": 201,
+      "fn:computed-callee-call": 48,
       "fn:engine-attributes-to-another-function": 201,
-      "fn:other-call-shape": 48,
       "fn:receiver-qualified-call": 1,
       "fp:nested-named-function": 1,
       "fp:not-a-call-in-ts": 63,
@@ -64,9 +64,10 @@
   "cpp": {
     "families": {
       "fn:bare-name-call": 17,
+      "fn:bare-name-call+generic": 1,
+      "fn:computed-callee-call": 2,
+      "fn:computed-callee-call+generic": 1,
       "fn:engine-attributes-to-another-function": 111,
-      "fn:other-call-shape": 2,
-      "fn:other-call-shape+generic": 2,
       "fn:receiver-qualified-call": 44,
       "fn:receiver-qualified-call+generic": 4,
       "fp:callee-from-macro-body": 1,
@@ -225,12 +226,13 @@
   "haskell": {
     "families": {
       "fn:?": 5,
+      "fn:bare-name-call": 4,
+      "fn:constructor-call": 3,
       "fn:engine-attributes-to-another-function": 33,
       "fn:no-callee-field": 5,
       "fn:no-callee-field+generic": 5,
-      "fn:other-call-shape": 9,
-      "fn:other-call-shape+generic": 1,
-      "fn:receiver-qualified-call": 2,
+      "fn:receiver-qualified-call": 4,
+      "fn:receiver-qualified-call+generic": 1,
       "fp:callback-attribution": 5,
       "fp:not-a-call-in-ts": 81,
       "fp:outside-ts-function": 52,
@@ -257,10 +259,10 @@
   "javascript": {
     "families": {
       "fn:bare-name-call": 4,
+      "fn:computed-callee-call": 10,
       "fn:engine-attributes-to-another-function": 27,
       "fn:keyword-read-as-call": 3,
       "fn:load-form-read-as-call": 1,
-      "fn:other-call-shape": 10,
       "fp:not-a-call-in-ts": 3,
       "fp:ts-parse-error": 43
     },
@@ -292,8 +294,7 @@
     "families": {
       "fn:bare-name-call": 8,
       "fn:engine-attributes-to-another-function": 12,
-      "fn:other-call-shape": 1,
-      "fn:receiver-qualified-call": 4,
+      "fn:receiver-qualified-call": 5,
       "fp:nested-named-function": 23,
       "fp:not-a-call-in-ts": 11
     },
@@ -336,8 +337,9 @@
   },
   "perl": {
     "families": {
+      "fn:bare-name-call": 22,
       "fn:engine-attributes-to-another-function": 61,
-      "fn:other-call-shape": 38,
+      "fn:receiver-qualified-call": 16,
       "fp:not-a-call-in-ts": 210,
       "fp:outside-ts-function": 63
     },
@@ -352,8 +354,8 @@
   "php": {
     "families": {
       "fn:bare-name-call": 7,
+      "fn:computed-callee-call": 2,
       "fn:engine-attributes-to-another-function": 5,
-      "fn:other-call-shape": 2,
       "fp:not-a-call-in-ts": 7,
       "fp:outside-ts-function": 1
     },
@@ -392,8 +394,8 @@
   "python": {
     "families": {
       "fn:bare-name-call": 10,
-      "fn:engine-attributes-to-another-function": 3,
-      "fn:other-call-shape": 8
+      "fn:computed-callee-call": 8,
+      "fn:engine-attributes-to-another-function": 3
     },
     "fn": 21,
     "fp": 0,
@@ -492,7 +494,7 @@
   },
   "solidity": {
     "families": {
-      "fn:other-call-shape": 1,
+      "fn:bare-name-call": 1,
       "fp:not-a-call-in-ts": 2
     },
     "fn": 1,
@@ -537,9 +539,9 @@
   "typescript": {
     "families": {
       "fn:bare-name-call": 4,
+      "fn:computed-callee-call": 5,
+      "fn:computed-callee-call+generic": 1,
       "fn:engine-attributes-to-another-function": 42,
-      "fn:other-call-shape": 5,
-      "fn:other-call-shape+generic": 1,
       "fn:receiver-qualified-call": 13,
       "fp:callback-attribution": 10,
       "fp:nested-named-function": 5,

@@ -1533,7 +1533,10 @@ _PAIR_FAMILIES = {
         "call_expression/template_function "  # c++ `f<T>()`
         "apply/variable"  # haskell
     ),
-    "constructor-call": "object_creation_expression/generic_type",  # apex `new List<T>()`
+    "constructor-call": (
+        "object_creation_expression/generic_type "  # apex `new List<T>()`
+        "apply/constructor"  # haskell, the head of a curried `Con a b`
+    ),
     "computed-callee-call": (  # the callee is an expression's value, not a written name
         "call/subscript call/parenthesized_expression "  # python
         "call_expression/parenthesized_expression new_expression/parenthesized_expression "  # c, c++, js, ts

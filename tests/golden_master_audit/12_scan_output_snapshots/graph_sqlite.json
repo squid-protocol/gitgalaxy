@@ -9360,7 +9360,7 @@
       "cobol/gnucobol/numeric-display.cob": "064768d8b4fb",
       "cobol/gnucobol/numeric-dump.cob": "161ecd2a1d72",
       "cobol/gnucobol/tutorial.cob": "d9a2b8cc2b32",
-      "cobol/gnucobol_internals/codegen.c": "a8996c2da3b1",
+      "cobol/gnucobol_internals/codegen.c": "19e583b6723e",
       "cobol/gnucobol_internals/fileio.c": "3570553667aa",
       "cobol/gnucobol_internals/numeric.c": "f3a78ce6361f",
       "cobol/gnucobol_internals/parser.y": "e58e0ab49cad",
@@ -14004,7 +14004,7 @@
       "Artifacts": 4214,
       "DNA Hits": 55125,
       "Directory Groups": 447,
-      "Functions": 66429,
+      "Functions": 66428,
       "Inbound Dependencies": 972,
       "Outbound Dependencies": 13898
     }

@@ -599,6 +599,8 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
     int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
+    int current = 0; /* U or V somewhere in the call */
+    for (int i = 0; i < k; i++) current |= s[i].up || s[i].vee;
     if (k > 1 && s[0].cat)
         for (int i = 0; i < k; i++)
             if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
@@ -638,8 +640,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code F on a %.4s", fn);
             refuse(what);
         }
-        if (s[i].last && (!(gu || is) || i != k - 1 || s[i].fld >= 0))
-            refuse("the command code L other than on the last, unqualified SSA of a GU or ISRT");
+        /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root */
+        if (s[i].last && (!(gu || is) || i != k - 1 || (s[i].fld >= 0 && (!gu || current || segs[s[i].seg].parent < 0))))
+            refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
     }
 }
 
@@ -849,10 +852,10 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             break;
         }
     }
-    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found */
+    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies) */
         Node *l = n;
         for (Node *c = n->next; c; c = c->next)
-            if (c->seg == n->seg) l = c;
+            if (c->seg == n->seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) l = c;
         n = l;
     }
     if (!n) {

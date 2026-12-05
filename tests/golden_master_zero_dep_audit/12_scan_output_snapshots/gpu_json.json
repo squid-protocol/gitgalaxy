@@ -5,7 +5,7 @@
   ],
   "value": {
     "Galaxy Column Digests": {
-      "a_dists": "be2689748a22",
+      "a_dists": "14412a95ca00",
       "a_ids": "da69682a790b",
       "author_distribution": "344d9a362c37",
       "c_ids": "218024e42e1c",
@@ -28,7 +28,7 @@
       "tel_cfr": "37d65f8e7454",
       "tel_lt": "1faed64d9ea1",
       "tel_pid": "fbc982b16ee9",
-      "tel_pop": "28979f75187d",
+      "tel_pop": "3274ea9c454c",
       "tel_purp": "f712ca77b30a"
     },
     "Galaxy Files": {
@@ -85,12 +85,12 @@
       "ada/alire/alire-crate_configuration.adb": "5d46af0b7b18",
       "ada/alire/alire-dependencies-states.ads": "d45c281ed15b",
       "ada/alire/alire-directories.adb": "c5e67ae05ed2",
-      "ada/alire/alire-index_on_disk-loading.adb": "6a19e937d138",
+      "ada/alire/alire-index_on_disk-loading.adb": "4a4b8405c96d",
       "ada/alire/alire-origins.adb": "7f0140af898c",
       "ada/alire/alire-properties-configurations.adb": "427114a7218f",
       "ada/alire/alire-publish.adb": "fc192e49b449",
       "ada/alire/alire-releases.adb": "96bcaf2061c2",
-      "ada/alire/alire-releases.ads": "a921576c81d0",
+      "ada/alire/alire-releases.ads": "5846b7381086",
       "ada/alire/alire-roots-editable.adb": "af1a767182b5",
       "ada/alire/alire-roots.adb": "6ea7f60b0aa3",
       "ada/alire/alire-roots.ads": "fdc7ab344e0b",
@@ -4261,7 +4261,7 @@
       "ecosystem_audits": "b7e93b90c60a",
       "ecosystem_fingerprint": "5472db93e24f",
       "health": "0c449a38dda9",
-      "network_macro": "407972843fac",
+      "network_macro": "e709cb685613",
       "repo_macro_species": "2bd4f962ad9c",
       "summary": "d8b15749a007",
       "typosquat_hits": "5feceb66ffc8",

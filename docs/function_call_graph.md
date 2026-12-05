@@ -80,7 +80,7 @@ rather than no edge or one guess (`docs/calls_out_rule_contract.md`, "Edge kinds
 | `call` | caller -> callee | every C-style language, and the per-language paradigms | the callee runs when the caller does |
 | `transfer` | paragraph -> paragraph | COBOL `GO TO` (#3362) | control reaches the target without returning |
 | `decorator` | decorated function -> decorator | Python (`decorated_by`) | the decorator's wrapper runs around every call to the function (`@retry(3)`, `@provide_bucket_name`), or registers it (`@app.post(...)`) |
-| `reference` | function -> function it uses as a value | Python (`references_to`) | a callback the framework or caller will invoke: `Depends(get_db)`, `key=sort_key`, `callback=self.on_done`, `return wrapper` |
+| `reference` | function -> function it uses as a value | Python (`references_to`); C file-scope initializer tables (#9042) | a callback the framework or caller will invoke: `Depends(get_db)`, `key=sort_key`, `callback=self.on_done`, `return wrapper`, `{.open = my_open}` |
 | `ctor` | function -> the constructor it runs | C++ (`ctor_forms`, #8161 P3) | a construction the text does not write as a call: `T x;`, `T x{a, b};`, `T x = "lit";`, `std::make_unique<T>(a)`; only a repository class with a constructor of its own, chosen by argument count. A written one (`T x(a)`, `T(a)`, `new T(a)`) stays a `call` (C3) |
 
 A `reference` row exists only when the name reaches a function through a scoped step
@@ -94,9 +94,12 @@ Python also records the code a module runs at import (`app = FastAPI()`,
 `__global_context__` unit: a synthetic caller with no weight, persisted in
 `synthetic_unit_data` so a delta scan resolves it like a fresh scan.
 
-C has neither a file-scope unit nor `reference` rows, so calls through function pointers and the dispatch tables that
-fill them leave no edge. The proposed design (file-scope `reference` rows, `dispatch` candidates, a pointer-variable
-guard) is `docs/c_indirect_calls_design.md` (#9042).
+C gets the same kind of unit for one thing: a function named as a whole entry of a file-scope aggregate initializer
+(a dispatch or vtable table) is a `reference` row from the file's `__global_context__`. It is kept on the `file` step,
+or on `import` only when exactly one visible file defines the name. A bare C call through a parameter or variable of
+the same name stays external. Calls through a table's field (`x->f()`), field assignments (`x->f = func;`) and
+callback arguments still leave no edge. `docs/c_indirect_calls_design.md` (#9042) has the exact entry shapes, the
+measurements and the remaining slices.
 
 ## What the call graph adds to a parser
 

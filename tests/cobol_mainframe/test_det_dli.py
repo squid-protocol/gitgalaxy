@@ -657,6 +657,43 @@ def test_a_gnp_after_a_gn_with_p_that_found_nothing_is_refused_by_both_runtimes(
     assert why in e.value.stderr.decode("utf-8")
 
 
+# #4893: command code P on more than one SSA of a GU / GHU / GN / GHN. IBM IMS 15.4 Application Programming APIs, "P
+# command code" (p. 208): "If you mistakenly use P in multiple levels of a call, IMS sets parentage at the lowest level of
+# the call that includes P." Written from that text before either runtime ran it; each GNP answers differently if
+# parentage were at the higher P's level.
+P_MULTI_STEPS = [
+    # GU, DEPT*P, EMP*P, SKILL: parentage at E001, not D100, so after S2 comes GE and not E002
+    ("GU", "C-DP C-EP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # GHU, the lowest P on the segment returned
+    ("GHU", "C-DP C-EP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # GN beside a qualification: parentage at E003, not D200, so E004 is outside it
+    ("GN", "C-DQP C-EP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1DB2"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # GHN from D100
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-DP C-EP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+]
+P_MULTI_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(P_MULTI_STEPS, 83)]
+
+
+@E2E
+def test_command_code_p_on_several_ssas_sets_parentage_at_the_lowest_on_both_runtimes(tmp_path):
+    edit = _appended(P_MULTI_STEPS)
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + P_MULTI_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + P_MULTI_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: command code C alone on a GN / GHN, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
 # Application Programming APIs, "C command code" (pp. 202-203) and Table 57, before either runtime ran it: "You can use
 # the C command code for all Get calls", and the key "is the equivalent of giving all the SSA in the path to the segment
@@ -1001,7 +1038,6 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DP"),
          "the command code P on a GNP"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
-        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DP C-EP C-SKL"), "the command code P on more than one SSA"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
          "the command code C other than"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C

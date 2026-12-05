@@ -7264,7 +7264,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     documentation change says the RSA "can be returned on GN and ISRT calls". So z/OS does not leave the area X'00' after a
     load-mode ISRT. Both runtimes do: the RSA is the record's disk address, which no oracle here has, so no bytes are made
     up. **Assumed:** no program reads the area after an ISRT (DBUNLDGS only displays it when an ISRT fails). A program that
-    reads it would differ from z/OS without a refusal. The optional RSA argument of an ISRT is refused by name (register I5).
+    reads it would differ from z/OS without a refusal. The assumption is pinned (`test_gsam_burned_5233.py`): DBUNLDGS's two reads of the area are DISPLAYs inside the
+    status-not-blank branch, so none sits on a success path. The optional RSA argument of an ISRT is refused by name (register I5).
   - **Still ASSUMED (RT-DLI-FEEDBACK).** IBM is silent on the mask after GB, REPL, DLET and II (the "as they were" and
     "parent of the segment ISRT tried to insert" choices), and on GNP's GE feedback. Application Programming "Position
     after an unsuccessful retrieval or ISRT call": the key feedback area "reflects the positions that IMS has at the

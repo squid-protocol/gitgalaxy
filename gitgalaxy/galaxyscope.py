@@ -43,6 +43,7 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    JS_IMPORT_NAME_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
@@ -614,6 +615,28 @@ _NAMESPACE_IMPORT = re.compile(
 )
 
 
+# #10124: the other ways a JS/TS file binds a bare NAME to a module -- `import D, { a, b as c } from "x"` and
+# `const { a, b: c } = require("x")`. A name from a package outside the repo is never a repo function.
+_JS_NAMED_IMPORT = re.compile(r"""\bimport\b([^;'"()=]{1,2000}?)\bfrom\s*(['"])([^'"\n]{1,300})\2""")
+_JS_NAMED_REQUIRE = re.compile(
+    r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
+)
+_JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+def _js_imported_names(code: str) -> list[tuple[str, str]]:
+    """`(local name, specifier)` for each name a default or named import, or a `require`, binds."""
+    out: list[tuple[str, str]] = []
+    for m in _JS_NAMED_IMPORT.finditer(code):
+        default, _, braced = m.group(1).strip().removeprefix("type ").partition("{")
+        items = [default.split(",")[0], *braced.partition("}")[0].split(",")]
+        out.extend((words[-1], m.group(3)) for words in (i.split() for i in items) if words)
+    for m in _JS_NAMED_REQUIRE.finditer(code):
+        items = m.group(1).strip("{}").split(",")
+        out.extend((item.partition("=")[0].rpartition(":")[2].strip(), m.group(3)) for item in items)
+    return [(name, spec) for name, spec in out if _JS_NAME.fullmatch(name)]
+
+
 # #8161 (G3): a Go dot import `. "example.com/m/pkg"` (alone or in an import block) puts that package's names in scope
 # for BARE calls; the call resolver reaches them after the caller's own package. #8161 (G1): every other import binds
 # a NAME to its package (`aa "pkg"`, else the path's last element), and `name.F()` reaches only that package.
@@ -735,7 +758,7 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         return _go_namespace_imports(code) if "import" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
-    if lang_id not in _NAMESPACE_IMPORT_LANGS or ("as" not in code and "require" not in code and "export" not in code):
+    if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     found: dict[str, str] = {}
     clash: set[str] = set()
@@ -745,6 +768,14 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         if found.setdefault(alias, spec) != spec:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
+    # #10124: the names bound from a bare specifier; a name bound to two specifiers is dropped
+    names: dict[str, set[str]] = {}
+    for name, spec in _js_imported_names(code):
+        names.setdefault(name, set()).add(spec)
+    for name, specs in names.items():
+        spec = next(iter(specs))
+        if len(specs) == 1 and not spec.startswith((".", "/")):
+            out[JS_IMPORT_NAME_PREFIX + name] = spec
     for m in _STAR_EXPORT.finditer(code):
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out

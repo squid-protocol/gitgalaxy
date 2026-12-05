@@ -1909,6 +1909,9 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
 
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
+# #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
+# (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
+_JS_IMPORT_NAME_PREFIX = "import name "
 
 
 def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -2226,6 +2229,17 @@ def _resolve_one(
         and not (caller.lang == "go" and any(d.pkg == caller.pkg for d in bucket.free.defs))
     ):
         return "none", None  # the built-in (#3401), external like any library call
+    if (
+        (qualifier is None or qualifier == "")
+        and caller.aliases
+        and bucket.defs
+        and _JS_IMPORT_NAME_PREFIX + _leaf(bucket.defs[0].name)[0] in caller.aliases
+        and not any(d.path == caller.path for d in bucket.defs)
+    ):
+        return (
+            "none",
+            None,
+        )  # #10124: `Button()` imported from an outside package is that package's, not a repo `Button`
     if caller.lang == "php" and qualifier == "static":
         qualifier = "self"  # #8161 (PR 5): `static::m()` is the class's own (late-bound) method, as `self::m()`
     if qualifier is None or qualifier == "":

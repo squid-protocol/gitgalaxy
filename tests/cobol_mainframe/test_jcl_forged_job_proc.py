@@ -10,9 +10,9 @@ the forged job holds one step for the call, which names the procedure and cannot
 test fails if one starts to expand, so the list is the measurement.
 
 Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
-refused by name. This path applies no symbolic parameters, splices no INCLUDE group, does not search JCLLIB ORDER,
-expands no nested procedure and carries no DD override that names no dataset: `RESOLVE_REFUSED` pins which answers that
-costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
+refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM
+and DSN, but splices no INCLUDE group, does not search JCLLIB ORDER, expands no nested procedure and carries no DD
+override that names no dataset: `RESOLVE_REFUSED` pins which answers that costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
 
 from __future__ import annotations
@@ -44,14 +44,9 @@ REFUSED = {("LIFJOB", "T1"): "PRC4", ("LIBJOB", "X1"): "PRC1", ("LIBJOB2", "Y1")
 
 # resolve id -> a piece of the refusal the forged job states for it
 _INCLUDE, _NESTED = "uses INCLUDE MEMBER=", "(a nested procedure call)"
-_SYMBOL, _NO_DSN = "unsubstituted in", "with a statement that names none"
+_NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    (
-        _SYMBOL,
-        """sym-defaults sym-exec-overrides-default sym-one-of-three set-loses-to-proc-default
-        exec-value-and-nullified-symbol dup-proc-default-first-wins dup-exec-first-wins""",
-    ),
     # LIBJOB / LIBJOB2 include a group of DD statements, so the whole job is refused, whichever library a call searches
     (
         _INCLUDE,
@@ -253,27 +248,44 @@ def test_every_resolve_answer_agrees_or_is_refused_by_name(facts, dds, sc):
     assert all(reason in why for why in refused), refused
 
 
-def test_a_refused_call_never_launches_its_program(facts, dds):
+def test_every_call_of_the_symbol_job_runs_its_program(facts, dds):
     forge, planned = _plan(facts["SYMJOB"], dds)
-    called = [s for s in planned.steps if "." in s.jcl]
-    assert called and all(s.call_refused and "not run" in forge._step_todo(s) for s in called)
-    assert not any(s.call_refused for s in planned.steps if "." not in s.jcl)  # SET symbols on plain steps resolve
+    assert any("." in s.jcl for s in planned.steps)
+    assert not any(s.call_refused or s.symbol_refused for s in planned.steps)
     (cfg,) = (t for src in forge.sources().values() for k, t in src.items() if k.endswith("JobConfig"))
-    assert "unsubstituted in" in cfg
-    assert cfg.count("steps.program(") == len(planned.steps) - len(called)  # only the plain steps run a program
+    assert "unsubstituted" not in cfg and cfg.count("steps.program(") == len(planned.steps)
 
 
-def test_a_default_the_caller_overrides_is_not_bound(tmp_path):
+# #4891: one call of the library procedure CAT each. case -> (the job's lines, the procedure's lines after PROC,
+# the (PARM, DSN) the program gets, or None when the call must be refused)
+_ECHO = ["//C        EXEC PGM=PGMC,PARM='&HLQ'", "//IN       DD DSN=&HLQ..IN,DISP=SHR"]
+CALLS = {
+    "exec_over_default": (["//S1 EXEC CAT,HLQ=CALLER"], "HLQ=DFLT", _ECHO, ("CALLER", "CALLER.IN")),
+    "default_over_set": (["// SET HLQ=FROMSET", "//S1 EXEC CAT"], "HLQ=DFLT", _ECHO, ("DFLT", "DFLT.IN")),
+    "set_when_no_default": (["// SET HLQ=FROMSET", "//S1 EXEC CAT"], "", _ECHO, ("FROMSET", "FROMSET.IN")),
+    # nothing below may fall back to a lower layer, or run a name this path cannot form
+    "unassigned_exec_value": (["//S1 EXEC CAT,HLQ=&NOPE"], "HLQ=DFLT", _ECHO, None),
+    "value_with_a_blank": (["//S1 EXEC CAT,HLQ='A B'"], "HLQ=DFLT", _ECHO, None),
+    "qualifier_too_long": (["//S1 EXEC CAT,HLQ=NINECHARS"], "HLQ=DFLT", _ECHO, None),
+    "set_in_the_procedure": (["//S1 EXEC CAT"], "HLQ=DFLT", ["//         SET HLQ=INNER", *_ECHO], None),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", CALLS)
+def test_a_call_binds_its_symbols_or_is_refused(tmp_path, case):
+    job, defaults, body, want = CALLS[case]
     repo = tmp_path / "repo"
-    _write(repo / "jcl/J.jcl", ["//J        JOB 1", "//S1       EXEC CAT,HLQ=CALLER"])
-    _write(
-        repo / "proc/CAT.prc", ["//CAT      PROC HLQ=DFLT", "//C        EXEC PGM=PGMC", "//IN       DD DSN=&HLQ..IN"]
-    )
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", *job])
+    _write(repo / "proc/CAT.prc", [f"//CAT      PROC {defaults}".rstrip(), *body])
     ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
     (fact,) = (j for j in ir.job_steps() if j["file"].startswith("jcl/"))
-    _, planned = _plan(fact, ir.job_dds())
+    forge, planned = _plan(fact, ir.job_dds())
     (st,) = planned.steps
-    assert "binds &HLQ..IN in S1.C from the default of procedure CAT" in st.call_refused
+    why = st.call_refused or st.symbol_refused or st.refused
+    if want is None:
+        assert why and why in forge._step_todo(st), case
+    else:
+        assert (why, st.parm, [d["dsn"] for d in st.dds]) == (None, want[0], [want[1]])
 
 
 # #10065: plain steps. step -> (its JCL after EXEC, the symbol and place refused, or None when it runs)
@@ -424,6 +436,7 @@ def defaulted(tmp_path_factory):
     _write(
         repo / "jcl/J.jcl",
         ["//J        JOB 1", "//S1       EXEC CAT,HLQ=CALLER",
+         "//S2       EXEC CAT,HLQ=&NOPE",
          "//W        EXEC PGM=PGMW", "//OUT      DD DSN=DFLT.IN,DISP=(NEW,CATLG)",
          "//LIT      DD DSN=LIT.OUT,DISP=(NEW,CATLG)",
          "//Y        EXEC PGM=PGMR", "//IN       DD DSN=LIT.OUT,DISP=SHR"],
@@ -439,12 +452,21 @@ def defaulted(tmp_path_factory):
 
 def test_a_defaulted_row_names_the_dataset_as_written(defaulted):
     rows = {(d["file"], d["dd"]): d for d in defaulted.job_dds()}
-    got = {
-        d["dd"]: (d["dsn"], d["generation"], d.get("proc_default"))
-        for d in defaulted.job_dds()
-        if d["source"] == "proc/CAT.prc"
+
+    def named(step):
+        return {
+            d["dd"]: (d["dsn"], d["generation"], d.get("proc_default"))
+            for d in defaulted.job_dds()
+            if d["source"] == "proc/CAT.prc" and d["step"] == step
+        }
+
+    # the caller's value is bound; a value nothing assigns leaves the name as written, never the default
+    assert named("S1") == {
+        "IN": ("CALLER.IN", None, None),
+        "LIB": ("CALLER.CTL(DECK)", None, None),
+        "GEN": ("CALLER.GDG", "+1", None),
     }
-    assert got == {
+    assert named("S2") == {
         "IN": ("&HLQ..IN", None, "DFLT.IN"),
         "LIB": ("&HLQ..CTL(DECK)", None, "DFLT.CTL(DECK)"),
         "GEN": ("&HLQ..GDG", "+1", "DFLT.GDG"),

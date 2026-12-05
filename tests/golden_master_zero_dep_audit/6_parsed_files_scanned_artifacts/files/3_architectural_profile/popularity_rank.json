@@ -1374,9 +1374,9 @@
       "css/bootstrap_dist/bootstrap.rtl.css": 0
     },
     "css/cytoscape_docs": {
-      "css/cytoscape_docs/reset.css": 1,
+      "css/cytoscape_docs/reset.css": 0,
       "css/cytoscape_docs/solarized_dark.css": 0,
-      "css/cytoscape_docs/style.css": 2
+      "css/cytoscape_docs/style.css": 0
     },
     "css/element": {
       "css/element/common.css": 0,
@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 0,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 6,
-      "javascript/jquery/css.js": 18,
+      "javascript/jquery/css.js": 1,
       "javascript/jquery/deferred.js": 1,
       "javascript/jquery/event.js": 5,
       "javascript/jquery/tokenize.js": 0

@@ -3119,7 +3119,8 @@ def resolve_calls(
         # every function of the file that does not bind that name itself.
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
-            if unit.get("calls_only"):
+            # #10124: not JS/TS, which records no shadowing: a module binding's type stays with the module unit.
+            if unit.get("calls_only") and lang not in ("javascript", "typescript"):
                 # `@...` keys are C type facts (#9042), no receiver of anything
                 held = unit.get("calls_out_receiver_types") or {}
                 module_types.update({q: c for q, c in held.items() if not q.startswith("@")})

@@ -40,8 +40,9 @@ pipelines:
                 pip install --require-hashes -r /tmp/gg-requirements.txt
               - xray-inspector .
 
+        # At this pin (v2.11.0) the gate is named supply-chain-firewall and always passes (#8428, fixed later).
         - step:
-            name: 'Import Policy Gate'
+            name: 'Import Policy Gate (checks nothing at this pin)'
             caches:
               - pip
             script:
@@ -51,7 +52,8 @@ pipelines:
                 python -c "import sys,urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2])" "https://raw.githubusercontent.com/squid-protocol/gitgalaxy/${GG_REF}/templates/requirements/core.txt" /tmp/gg-requirements.txt
                 echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
                 pip install --require-hashes -r /tmp/gg-requirements.txt
-              - import-policy-gate .
+              - supply-chain-firewall .
+              - 'echo "WARNING: the v2.11.0 import gate never blocks (#8428). A green step is not a passed check."'
 
         - step:
             name: 'GalaxyScope Reporting (SARIF Reporting)'

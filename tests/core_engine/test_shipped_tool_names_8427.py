@@ -1,0 +1,102 @@
+"""#8427: every tool name a shipped template or Action passes exists at the version that surface installs.
+
+A template installs the hash-pinned release in templates/requirements/, not this checkout, so a command renamed on main
+is "command not found" for users until a release carries the new name.
+"""
+
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# [project.scripts] of each release the lockfiles may pin. Recorded here because a CI checkout has no tags;
+# test_recorded_scripts_match_the_tag checks it wherever the tag exists. Add the new release when the pin moves.
+RELEASED_SCRIPTS = {
+    "2.11.0": frozenset(
+        """galaxyscope blast vault-sentinel supply-chain-firewall xray-inspector pii-leak-hunter
+        terabyte-log-scanner api-network-map cobol-refractor cobol-to-java batch-test-harness cobol-compiler-forge
+        cobol-dag-architect cobol-etl-unpacker cobol-graveyard-finder cobol-jcl-forge cobol-microservice-slicer
+        cobol-schema-forge cobol-system-limits""".split()
+    ),
+}
+
+# Surfaces that install the pinned release.
+PINNED = [
+    "templates/scan.yml",
+    "templates/github/gitgalaxy-pipeline.yml",
+    "templates/gitlab/scan.yml",
+    "templates/azure/azure-pipelines.yml",
+    "templates/bitbucket/bitbucket-pipelines.yml",
+]
+# Runs the Action with `version: local`, so it gets this checkout's commands.
+LOCAL = ".github/workflows/gitgalaxy.yml"
+
+PIN = re.compile(r"^gitgalaxy==(\S+)", re.M)
+ACTION_TOOL = re.compile(r"^[ \t]*tool:[ \t]*['\"]?([a-z][a-z0-9-]*)", re.M)
+GITLAB_DEFAULT_TOOL = re.compile(r"^\s*tool:\n(?:\s*description:.*\n)?\s*default:\s*['\"]([a-z0-9-]+)", re.M)
+
+
+def _local_scripts():
+    return frozenset(tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"])
+
+
+def _pinned_version():
+    versions = {
+        PIN.search((ROOT / "templates/requirements" / f"{n}.txt").read_text())[1] for n in ("core", "yaml", "full")
+    }
+    assert len(versions) == 1, versions
+    return versions.pop()
+
+
+def _tool_names(text):
+    """Tool names a surface passes: Action `tool:` values, the GitLab input default, and shell command lines."""
+    known = _local_scripts().union(*RELEASED_SCRIPTS.values())
+    # a command line: optionally "- " and/or "script: ", then a console-script name followed by its arguments
+    command = re.compile(
+        r"^\s*(?:-\s+)?(?:script:\s+)?(" + "|".join(map(re.escape, sorted(known))) + r")(?=\s+[.$\-\"'])", re.M
+    )
+    return set(ACTION_TOOL.findall(text)) | set(GITLAB_DEFAULT_TOOL.findall(text)) | set(command.findall(text))
+
+
+@pytest.mark.parametrize("rel", PINNED)
+def test_template_tools_exist_at_the_pinned_release(rel):
+    version = _pinned_version()
+    assert version in RELEASED_SCRIPTS, f"record the [project.scripts] of v{version} in RELEASED_SCRIPTS"
+    names = _tool_names((ROOT / rel).read_text(encoding="utf-8"))
+    assert names, f"{rel}: no tool name found; the patterns no longer match this file"
+    missing = names - RELEASED_SCRIPTS[version]
+    assert not missing, f"{rel} passes {sorted(missing)}, which the pinned v{version} does not install"
+
+
+def test_the_patterns_see_every_way_a_template_names_a_tool():
+    text = "  tool: 'a-b'\n    - script: import-policy-gate .\n      - supply-chain-firewall .\n  galaxyscope . --x\n"
+    assert _tool_names(text) == {"a-b", "import-policy-gate", "supply-chain-firewall", "galaxyscope"}
+
+
+def test_action_default_tool_exists_at_the_pinned_release():
+    text = (ROOT / "action.yml").read_text(encoding="utf-8")
+    default = re.search(r"^  tool:\n(?:    .*\n)*?    default: '([a-z0-9-]+)'", text, re.M)[1]
+    assert default in RELEASED_SCRIPTS[_pinned_version()]
+
+
+def test_local_workflow_tools_exist_in_this_checkout():
+    names = set(ACTION_TOOL.findall((ROOT / LOCAL).read_text(encoding="utf-8")))
+    assert names and names <= _local_scripts(), names - _local_scripts()
+
+
+@pytest.mark.parametrize("version", sorted(RELEASED_SCRIPTS))
+def test_recorded_scripts_match_the_tag(version):
+    shown = subprocess.run(  # noqa: S603
+        ["git", "show", f"v{version}:pyproject.toml"],  # noqa: S607
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if shown.returncode:
+        pytest.skip(f"tag v{version} is not in this checkout")
+    assert frozenset(tomllib.loads(shown.stdout)["project"]["scripts"]) == RELEASED_SCRIPTS[version]

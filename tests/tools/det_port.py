@@ -67,7 +67,7 @@ def estate(corpus: Path, work: Path) -> Path:
 
     (work / "estate").mkdir(parents=True, exist_ok=True)
     clean = equivalence_cache.refactor(corpus, work / "estate", scan=True)  # (once per corpus and engine)
-    project = jtm.generate(clean, "h2", jtm.MATRIX["h2"], work / "estate")
+    project = equivalence_cache.generate(corpus, clean, "h2", jtm.MATRIX["h2"], work / "estate", scan=True)
     done.write_text(str(project) + "\n", encoding="utf-8")
     return project
 

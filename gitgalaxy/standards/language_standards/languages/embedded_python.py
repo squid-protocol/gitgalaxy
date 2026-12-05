@@ -20,6 +20,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
+# One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
+_NAME = r"[A-Za-z_]\w*"
+_TARGET = r"\*?" + _NAME + r"(?:\." + _NAME + r"|\[[^\]\n]{0,80}\])*"
+_WRAPPED = r"[(\[][ \t]*" + _TARGET + r"(?:[ \t]*,[ \t]*" + _TARGET + r"){0,40}(?:[ \t]*,)?[ \t]*[)\]]"
+_ITEM = r"(?:" + _TARGET + r"|" + _WRAPPED + r")"
+_UNPACK_LVALUE = (
+    r"(?:" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r"){1,40}(?:[ \t]*,)?|" + _WRAPPED + r"|" + _ITEM + r"[ \t]*,)"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Embedded Python (MicroPython / CircuitPython / Bare-Metal)",
@@ -75,6 +85,10 @@ DEFINITION: dict[str, Any] = {
     "reference_edges": True,
     # #3545/#3544: imports resolve by Python's own module rule (see python.py).
     "package_init_file": "__init__.py",
+    # `_dependency_capture` groups (dots, names...) of `from <dots> import a, b` (see python.py).
+    "relative_import_groups": (1, 2, 3),
+    # IMP-PY-025: import syntax inside a string literal is text, never an edge.
+    "imports_skip_string_literals": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
@@ -198,7 +212,9 @@ DEFINITION: dict[str, Any] = {
             #     read as a mutation.
             # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
             # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
-            r"(?:^|;)[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=)(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
+            r"(?:^|;)[ \t]*(?:"
+            + _UNPACK_LVALUE
+            + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
             r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,
@@ -298,7 +314,15 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(
             r"(?:^|;)[ \t]*(?:import|from)[ \t]+[\w.]+|\b__import__[ \t]*\(|\bimportlib\.import_module[ \t]*\(", re.M
         ),
-        "_dependency_capture": re.compile(r"^[ \t]*(?:import|from)\b\s+([\w.]+)", re.M),
+        # python parity: `from . import a` names the submodule a, so the dots (group 1) and the names
+        # (group 2 parenthesized, group 3 on one line) are captured together; `import a, b` keeps both.
+        # Line-start anchored, so prose and `.. directive` lines are not read.
+        "_dependency_capture": re.compile(
+            r"^[ \t]*from[ \t]+(\.{1,16})[ \t]+import\b[ \t]*(?:\(([\w \t\n,]{1,4000})\)|([A-Za-z_][\w \t,]{0,1000}))|"
+            r"^[ \t]*from[ \t]+([\w.]+)(?=[ \t]+(?:import\b|\\))|"
+            r"^[ \t]*import[ \t]+([\w.]+(?:[ \t]*,[ \t]*[\w.]+)*)",
+            re.M,
+        ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 python parity: __author__, `.. moduleauthor::`, `:author:` docinfo, keyed lines; `owner: T` annotations are not tags
         "ownership": re.compile(

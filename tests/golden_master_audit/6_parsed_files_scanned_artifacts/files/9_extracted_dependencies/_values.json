@@ -101,6 +101,7 @@
         "TOML"
       ],
       "ada/alire/alire-dependencies-states.ads": [
+        "AAA.Containers.Indefinite_Holders",
         "Alire.Releases.Containers",
         "Alire.TOML_Adapters",
         "Alire.User_Pins"
@@ -151,8 +152,7 @@
         "Alire.URI",
         "Alire.Utils.TTY",
         "Alire.VFS",
-        "Semantic_Versioning",
-        "null"
+        "Semantic_Versioning"
       ],
       "ada/alire/alire-properties-configurations.adb": [
         "AAA.Enum_Tools",
@@ -235,6 +235,7 @@
         "Alire.Interfaces",
         "Alire.Manifest",
         "Alire.Milestones",
+        "Alire.OS_Lib",
         "Alire.Origins.Mirrors",
         "Alire.Platforms.Current",
         "Alire.Properties.Actions",
@@ -246,9 +247,10 @@
         "Alire.TOML_Keys",
         "Alire.User_Pins.Maps",
         "Alire.Utils",
+        "Alire.Utils.TTY",
+        "CLIC.TTY",
         "Semantic_Versioning",
-        "TOML",
-        "record"
+        "TOML"
       ],
       "ada/alire/alire-roots-editable.adb": [
         "Ada.Directories",
@@ -295,18 +297,22 @@
         "Unreferenced"
       ],
       "ada/alire/alire-roots.ads": [
+        "AAA.Caches.Files",
         "AAA.Strings",
+        "Ada.Finalization",
         "Alire.Builds",
+        "Alire.Builds.Hashes",
         "Alire.Containers",
         "Alire.Crate_Configuration",
         "Alire.Dependencies.States",
         "Alire.Directories",
+        "Alire.Environment",
+        "Alire.Lockfiles",
         "Alire.Paths",
         "Alire.Properties",
         "Alire.Releases.Containers",
         "Alire.Solutions",
-        "Alire.Solver",
-        "Type_Invariant"
+        "Alire.Solver"
       ],
       "ada/alire/alire-solutions-diffs.adb": [
         "AAA.Strings",
@@ -340,6 +346,8 @@
         "Alire.Optional",
         "Alire.Properties",
         "Alire.Releases.Containers",
+        "Alire.Roots",
+        "Alire.Solutions.Diffs",
         "Alire.TOML_Adapters",
         "Semantic_Versioning",
         "TOML"
@@ -453,8 +461,7 @@
         "Alire.Utils.User_Input.Query_Config",
         "Alire.VFS",
         "GNAT.Source_Info",
-        "Unreferenced",
-        "null"
+        "Unreferenced"
       ],
       "ada/alire/alr-commands-init.adb": [
         "AAA.Text_IO",
@@ -566,56 +573,36 @@
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": [],
-      "ada/functional/functional-either.ads": [
-        "function"
-      ],
+      "ada/functional/functional-either.ads": [],
       "ada/functional/functional-option.adb": [],
-      "ada/functional/functional-option.ads": [
-        "function",
-        "procedure"
-      ],
+      "ada/functional/functional-option.ads": [],
       "ada/functional/functional-result.adb": [],
-      "ada/functional/functional-result.ads": [
-        "function",
-        "procedure"
-      ],
+      "ada/functional/functional-result.ads": [],
       "ada/functional/functional-scoped.adb": [],
       "ada/functional/functional-scoped.ads": [
-        "Ada.Finalization",
-        "function",
-        "procedure"
+        "Ada.Finalization"
       ],
       "ada/functional/functional-try-map_to_result.adb": [],
       "ada/functional/functional-try-map_to_result.ads": [
-        "Ada.Exceptions",
-        "function"
+        "Ada.Exceptions"
       ],
       "ada/functional/functional-try-map_to_result_with_param.adb": [
         "Ada.Exceptions"
       ],
       "ada/functional/functional-try-map_to_result_with_param.ads": [
-        "Ada.Exceptions",
-        "function"
+        "Ada.Exceptions"
       ],
       "ada/functional/functional-try-to_option.adb": [],
-      "ada/functional/functional-try-to_option.ads": [
-        "function",
-        "package"
-      ],
+      "ada/functional/functional-try-to_option.ads": [],
       "ada/functional/functional-try-to_result.adb": [],
       "ada/functional/functional-try-to_result.ads": [
-        "Ada.Exceptions",
-        "function",
-        "package"
+        "Ada.Exceptions"
       ],
       "ada/functional/functional-try.adb": [],
       "ada/functional/functional-try.ads": [
         "Ada.Exceptions",
         "Functional.Option",
-        "Functional.Result",
-        "Obsolescent",
-        "function",
-        "package"
+        "Functional.Result"
       ],
       "ada/functional/functional.ads": [],
       "ada/functional/functional_tests_config.ads": [],
@@ -4032,13 +4019,15 @@
         "mime/media_type"
       ],
       "crystal/crystal_stdlib_http/content.cr": [
-        "./common"
+        "./common",
+        "Content"
       ],
       "crystal/crystal_stdlib_http/cookie.cr": [
         "./common"
       ],
       "crystal/crystal_stdlib_http/cookies.cr": [
-        "./cookie"
+        "./cookie",
+        "Enumerable"
       ],
       "crystal/crystal_stdlib_http/formdata.cr": [
         "./formdata/**",
@@ -4048,6 +4037,7 @@
       "crystal/crystal_stdlib_http/formdata_parser.cr": [],
       "crystal/crystal_stdlib_http/formdata_part.cr": [],
       "crystal/crystal_stdlib_http/headers.cr": [
+        "Enumerable",
         "http/common"
       ],
       "crystal/crystal_stdlib_http/log.cr": [
@@ -4082,6 +4072,7 @@
         "./handlers/*"
       ],
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": [
+        "HTTP::Handler",
         "compress/gzip",
         "compress/zlib"
       ]
@@ -4096,19 +4087,28 @@
         "log",
         "uri"
       ],
-      "crystal/kemal_framework/kemal_base_log_handler.cr": [],
+      "crystal/kemal_framework/kemal_base_log_handler.cr": [
+        "HTTP::Handler"
+      ],
       "crystal/kemal_framework/kemal_cli.cr": [
         "option_parser"
       ],
       "crystal/kemal_framework/kemal_config.cr": [],
       "crystal/kemal_framework/kemal_dsl.cr": [],
       "crystal/kemal_framework/kemal_event_stream.cr": [],
-      "crystal/kemal_framework/kemal_exception_handler.cr": [],
+      "crystal/kemal_framework/kemal_exception_handler.cr": [
+        "HTTP::Handler"
+      ],
       "crystal/kemal_framework/kemal_ext_context.cr": [],
       "crystal/kemal_framework/kemal_ext_response.cr": [],
       "crystal/kemal_framework/kemal_file_upload.cr": [],
-      "crystal/kemal_framework/kemal_filter_handler.cr": [],
-      "crystal/kemal_framework/kemal_handler.cr": []
+      "crystal/kemal_framework/kemal_filter_handler.cr": [
+        "HTTP::Handler"
+      ],
+      "crystal/kemal_framework/kemal_handler.cr": [
+        "HTTP::Handler",
+        "HandlerInterface"
+      ]
     },
     "csd": {
       "csd/SOURCES.md": []
@@ -9558,6 +9558,11 @@
         "./ajax/var/nonce.js",
         "./ajax/var/rquery.js",
         "./core.js",
+        "./core/init.js",
+        "./core/parseXML.js",
+        "./deferred.js",
+        "./event/trigger.js",
+        "./serialize.js",
         "./var/createElement.js",
         "./var/rnothtmlwhite.js"
       ],
@@ -9592,7 +9597,9 @@
       "javascript/jquery/css.js": [
         "./core.js",
         "./core/access.js",
+        "./core/init.js",
         "./core/nodeName.js",
+        "./core/ready.js",
         "./css/adjustCSS.js",
         "./css/cssCamelCase.js",
         "./css/curCSS.js",
@@ -9608,14 +9615,17 @@
         "./var/rcssNum.js"
       ],
       "javascript/jquery/deferred.js": [
+        "./callbacks.js",
         "./core.js",
         "./var/slice.js"
       ],
       "javascript/jquery/event.js": [
         "./core.js",
+        "./core/init.js",
         "./core/nodeName.js",
         "./data/var/acceptData.js",
         "./data/var/dataPriv.js",
+        "./selector.js",
         "./var/documentElement.js",
         "./var/isIE.js",
         "./var/rcheckableType.js",
@@ -14100,7 +14110,6 @@
         "collections.abc",
         "datetime",
         "dateutil.relativedelta",
-        "it",
         "pendulum",
         "sqlalchemy",
         "sqlalchemy.ext.associationproxy",
@@ -16435,7 +16444,6 @@
         "rubocops/extend/formula_cop"
       ],
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": [
-        "a",
         "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n\n    context",
         "do\n        expect  cask .to raise_error(Cask::CaskInvalidError)\n      end\n    end\n  end\n\n  describe"
       ],
@@ -18238,12 +18246,14 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": [],
       "scheme/racket/cpnanopass.ss": [
-        "asm-enter",
+        "./np-help.ss",
+        "./np-info.ss",
+        "./np-languages.ss",
+        "./np-register.ss",
+        "./types.ss",
         "asm-module",
-        "make-restricted-unspillable",
-        "make-tmp",
-        "make-unspillable",
-        "nanopass"
+        "nanopass",
+        "np-languages"
       ],
       "scheme/racket/eval.c": [
         "Memory.h",
@@ -18272,21 +18282,81 @@
         "schpriv.h",
         "schrktio.h"
       ],
-      "scheme/racket/io.ss": [],
-      "scheme/racket/schemify.rkt": [],
-      "scheme/racket/thread.rkt": []
+      "scheme/racket/io.ss": [
+        "./io-types.ss"
+      ],
+      "scheme/racket/schemify.rkt": [
+        "./aim.rkt",
+        "./authentic.rkt",
+        "./equal.rkt",
+        "./export.rkt",
+        "./find-definition.rkt",
+        "./find-known.rkt",
+        "./gensym.rkt",
+        "./id-to-var.rkt",
+        "./import.rkt",
+        "./infer-known.rkt",
+        "./infer-name.rkt",
+        "./inline.rkt",
+        "./known.rkt",
+        "./left-to-right.rkt",
+        "./letrec.rkt",
+        "./literal.rkt",
+        "./match.rkt",
+        "./maybe-unsafe.rkt",
+        "./mutated-state.rkt",
+        "./mutated.rkt",
+        "./optimize.rkt",
+        "./ptr-ref-set.rkt",
+        "./simple.rkt",
+        "./single-valued.rkt",
+        "./source-sym.rkt",
+        "./struct-convert.rkt",
+        "./unnest-let.rkt",
+        "./wrap.rkt",
+        "ext-id",
+        "grp",
+        "id",
+        "int-id"
+      ],
+      "scheme/racket/thread.rkt": [
+        "../common/queue.rkt",
+        "./atomic.rkt",
+        "./check.rkt",
+        "./custodian-object.rkt",
+        "./custodian.rkt",
+        "./error.rkt",
+        "./evt.rkt",
+        "./exit.rkt",
+        "./host.rkt",
+        "./internal-error.rkt",
+        "./parameter.rkt",
+        "./place-local.rkt",
+        "./sandman.rkt",
+        "./schedule-info.rkt",
+        "./semaphore.rkt",
+        "./sink.rkt",
+        "./thread-group.rkt",
+        "./waiter.rkt"
+      ]
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": [],
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": [
+        "nanopass/helpers",
+        "nanopass/meta-syntax-dispatch",
+        "nanopass/records",
+        "nanopass/syntaxconvert",
         "rnrs"
       ],
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": [],
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": [],
       "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
+        "expander",
+        "io",
         "rumble"
       ],
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": [],
@@ -19728,36 +19798,18 @@
       ],
       "typescript/typescript_compiler/checker.ts": [
         "$moduleSpecifier",
-        ")",
-        ");\n                    \n                \n                if (!specifier) \n                    specifier = getSpecifierForModuleSymbol(chain[0]",
         "./_namespaces/ts.js",
         "./_namespaces/ts.moduleSpecifiers.js",
-        "./_namespaces/ts.performance.js",
-        ":",
-        "])",
-        "context);\n                \n                if (!(context.flags & NodeBuilderFlags.AllowNodeModulesRelativePaths) && getEmitModuleResolutionKind(compilerOptions) !== ModuleResolutionKind.Classic && specifier.includes("
+        "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/emitter.ts": [
-        ");\n        writePunctuation(",
         "./_namespaces/ts.js",
-        "./_namespaces/ts.performance.js",
-        ":"
+        "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/package.json": [],
       "typescript/typescript_compiler/parser.ts": [
-        ") \n        return ModuleKind.ESNext;\n    \n    if (mode ===",
         "./_namespaces/ts.js",
-        "./_namespaces/ts.performance.js",
-        ":\n                        tag = parseImportTag(start",
-        "end: number",
-        "indentText);\n                        break;\n                \n                return tag;\n            \n\n            function parseTrailingTagComments(pos: number",
-        "indentText);\n                        break;\n                    default:\n                        tag = parseUnknownTag(start",
-        "indentText.slice(margin));\n            \n\n            function parseTagComments(indent: number",
-        "indentText: string) \n                \n                if (!indentText) \n                    margin += end - pos;\n                \n                return parseTagComments(margin",
-        "initialMargin?: string): string | NodeArray<JSDocComment> | undefined \n                const commentsPos = getNodePos();\n                let comments: string[] = [];\n                const parts: JSDocComment[] = [];\n                let linkEnd;\n                let state = JSDocState.BeginningOfLine;\n                let margin: number | undefined;\n                function pushComment(text: string) \n                    if (!margin) \n                        margin = indent;\n                    \n                    comments.push(text);\n                    indent += text.length;\n                \n                if (initialMargin !== undefined) \n                    \n                    if (initialMargin !==",
-        "margin",
-        "margin: number",
-        "tagName"
+        "./_namespaces/ts.performance.js"
       ],
       "typescript/typescript_compiler/types.ts": [
         "./_namespaces/ts.js"
@@ -19995,7 +20047,6 @@
         "crypto",
         "event-stream",
         "fs",
-        "function () \n\tconst options = minimist(process.argv.slice(2)",
         "glob",
         "gulp",
         "gulp-filter",
@@ -20005,7 +20056,6 @@
         "minimist",
         "path",
         "rcedit",
-        "string:",
         "util",
         "vinyl-fs"
       ],

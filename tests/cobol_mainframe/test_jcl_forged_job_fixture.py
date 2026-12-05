@@ -98,9 +98,9 @@ needs_javac = pytest.mark.skipif(shutil.which("javac") is None or shutil.which("
 KNOWN_DIFFERENCES: dict[tuple[str, str], str] = {}
 
 
-def _jobs(member: str) -> dict[str, tuple[dict, list[dict]]]:
+def _jobs(member: str, folder: Path = FIXTURE) -> dict[str, tuple[dict, list[dict]]]:
     """job -> (JOB row, the job_steps `steps` list): a PROC call carries `expands_to` its procedure's steps."""
-    rows = job_flow.jcl_job_flow((FIXTURE / member).read_text(encoding="utf-8"))
+    rows = job_flow.jcl_job_flow((folder / member).read_text(encoding="utf-8"))
     out: dict[str, tuple[dict, list[dict]]] = {}
     current: list[dict] = []
     for r in rows:
@@ -130,10 +130,10 @@ def _jobs(member: str) -> dict[str, tuple[dict, list[dict]]]:
     return result
 
 
-def _forged() -> dict[str, list[dict]]:
+def _forged(members: list[str] | None = None, folder: Path = FIXTURE) -> dict[str, list[dict]]:
     out = {}
-    for member, _ in SETS:
-        for name, (job, steps) in _jobs(member).items():
+    for member in members or [m for m, _ in SETS]:
+        for name, (job, steps) in _jobs(member, folder).items():
             for s in steps:  # every program gets an empty skeleton so the forge plans the job (slice 1)
                 s["program"] = (s["program"] or s["proc"] or "STUB").upper()
                 for p in s.get("expands_to", []):
@@ -155,15 +155,16 @@ def _forged() -> dict[str, list[dict]]:
                     r'steps\.ifChain\("[^"]*", (?P<step>"[^"]*"), new String\[\]\[\] \{(?P<rows>.*)\}\);', cfg
                 )
             }
-            for st in steps_out:
+            tasklets = re.findall(r"\.tasklet\((.*), tx\)\.build\(\)\)", cfg)  # in chain order, as steps_out is
+            for st, tasklet in zip(steps_out, tasklets, strict=True):
                 st["if_chain"] = chains.get(st["name"], [])
+                st["tasklet"] = tasklet
             out[name] = steps_out
     return out
 
 
-@pytest.fixture(scope="module")
-def decided(tmp_path_factory) -> dict[str, dict[str, str]]:
-    d = tmp_path_factory.mktemp("jclfix")
+def _decide(d: Path, forged: dict, scenarios: list[tuple[str, dict]]) -> dict[str, dict[str, str]]:
+    """Compile the forge's `JclConditions` with the driver under `d` and ask it each scenario's steps."""
     pkg_dir = d / "src" / "com" / "gitgalaxy" / "batch"
     pkg_dir.mkdir(parents=True)
     (pkg_dir / "JclConditions.java").write_text(
@@ -179,9 +180,13 @@ def decided(tmp_path_factory) -> dict[str, dict[str, str]]:
         encoding="utf-8",
     )
     assert r.returncode == 0, r.stderr
-    forged = _forged()
-    lines = [_line(sc["id"], forged[sc["job"]], sc["given"]) for _, sc in _scenarios()]
+    lines = [_line(sc["id"], forged[sc["job"]], sc["given"]) for _, sc in scenarios]
     return {row[0]: dict(c.split("=") for c in row[1:]) for row in slice1._drive(classes, lines)}
+
+
+@pytest.fixture(scope="module")
+def decided(tmp_path_factory) -> dict[str, dict[str, str]]:
+    return _decide(tmp_path_factory.mktemp("jclfix"), _forged(), _scenarios())
 
 
 def _scenarios() -> list[tuple[str, dict]]:

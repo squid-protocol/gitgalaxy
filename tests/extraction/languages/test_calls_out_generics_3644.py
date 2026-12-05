@@ -23,6 +23,11 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._shared_patterns import (
     CALLS_OUT_C_STYLE,
     CALLS_OUT_C_STYLE_GENERIC,
+    CALLS_OUT_DART,
+    CALLS_OUT_JAVASCRIPT,
+    CALLS_OUT_KOTLIN,
+    CALLS_OUT_SWIFT,
+    CALLS_OUT_TYPESCRIPT,
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
 
@@ -51,10 +56,11 @@ def _callees(text: str) -> list[str]:
 
 def test_generic_pattern_is_registered_and_used():
     assert CALLS_OUT_C_STYLE_GENERIC in QUALIFIED_CALLS_OUT_PATTERNS
-    for lang in ("cpp", "typescript", "csharp"):
+    assert CALLS_OUT_TYPESCRIPT in QUALIFIED_CALLS_OUT_PATTERNS
+    assert LANGUAGE_DEFINITIONS["typescript"]["rules"]["calls_out"] is CALLS_OUT_TYPESCRIPT
+    for lang in ("cpp", "csharp"):  # typescript adds postfix operators (#3641)
         assert LANGUAGE_DEFINITIONS[lang]["rules"]["calls_out"] is CALLS_OUT_C_STYLE_GENERIC
-    for lang in ("c", "javascript"):  # go (#3645) and python have their own
-        assert LANGUAGE_DEFINITIONS[lang]["rules"]["calls_out"] is CALLS_OUT_C_STYLE
+    assert LANGUAGE_DEFINITIONS["c"]["rules"]["calls_out"] is CALLS_OUT_C_STYLE  # go (#3645) and python have their own
 
 
 @pytest.mark.parametrize(
@@ -237,3 +243,108 @@ def test_declarator_rewrite_is_cpp_only():
     assert not LANGUAGE_DEFINITIONS["csharp"].get("calls_out_declarator_constructs")
     assert not LANGUAGE_DEFINITIONS["typescript"].get("calls_out_declarator_constructs")
     assert "calls_out_declarator_constructs" not in LANGUAGE_DEFINITIONS["cpp"]["rules"]
+
+
+# ----------------------------------------------------------------------------- postfix operators (#3641)
+
+# (language, source, callees of `run` in source order). TypeScript's `run!()` / `run?.()` are pinned in #9998's tests.
+_POSTFIX_CASES = [
+    ("javascript", "function run(h) {\n  one?.();\n  h.two?.(1);\n  three ?. (2);\n}\n", ["one", "two", "three"]),
+    ("javascript", "function run(a) {\n  return one?.5:(a) || a?.[0] || a!=(2);\n}\n", []),
+    ("dart", "void run(h) {\n  one!(1);\n  h.two!(2);\n  three!<int>(3);\n}\n", ["one", "two", "three"]),
+    ("dart", "bool run(a) {\n  if (a is!(int,)) return!(a);\n  return a!=(2);\n}\n", []),
+    ("swift", "func run(h: H) {\n  one?(1)\n  h.two!(2)\n  three?(3)\n}\n", ["one", "two", "three"]),
+    ("swift", "func run(a: Bool) {\n  let x = a ? (1) : (2)\n  let y = try?(load)\n  let z = x as!(Int)\n}\n", []),
+    ("kotlin", "fun run(h: H) {\n  one!!(1)\n  h.two!!(2)\n}\n", ["one", "two"]),
+    ("kotlin", "fun run(a: Boolean, b: Int?) {\n  if (b != (1)) return!!(a)\n  val c = b!!.inc\n}\n", []),
+]
+
+
+@pytest.mark.parametrize("lang, code, callees", _POSTFIX_CASES)
+def test_postfix_operator_call(lang, code, callees):
+    assert _calls(lang, code)["run"] == callees
+
+
+def test_postfix_call_keeps_its_receiver():
+    for lang, code in (
+        ("javascript", "function run(h) {\n  h.two?.();\n}\n"),
+        ("dart", "void run(h) {\n  h.two!();\n}\n"),
+        ("swift", "func run(h: H) {\n  h.two?()\n}\n"),
+        ("kotlin", "fun run(h: H) {\n  h.two!!()\n}\n"),
+    ):
+        assert _functions(lang, code)["run"]["calls_out_qualifiers"]["two"] == ["h"], lang
+
+
+# #10124 (CALL-JS-017): the rest of the optional call's input class, in both JS and TS. Each entry is the body of
+# `main`, then every callee with the receiver it keeps ("" for a bare name).
+_OPTIONAL_CALL_CASES = {
+    "newline-after": ("run?.\n();", {"run": [""]}),
+    "newline-before": ("run\n?.();", {"run": [""]}),
+    "chain": ("a?.b?.run?.(1);", {"run": ["a.b"]}),
+    "private-member": ("this.#run?.();", {"run": ["this"]}),
+    "super-member": ("super.run?.();", {"run": ["super"]}),
+    "await": ("await run?.();", {"run": [""]}),
+    "nested-argument": ("run?.(other?.());", {"run": [""], "other": [""]}),
+    "template-hole": ("return `a ${run?.()} b`;", {"run": [""]}),
+    "string-and-comment-text": ("return 'no?.()'; // no?.()\n/* no?.() */", {}),
+    "optional-index-member-and-ternary": ("return a?.[0] || a?.b || (a ?.5 : (b));", {}),
+}
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize("body, receivers", _OPTIONAL_CALL_CASES.values(), ids=_OPTIONAL_CALL_CASES.keys())
+def test_optional_call_input_class(lang, body, receivers):
+    main = _functions(lang, f"class C extends B {{\n  async main(a) {{\n    {body}\n  }}\n}}\n")["main"]
+    assert main["calls_out_to"] == list(receivers)
+    assert main.get("calls_out_qualifiers", {}) == receivers
+
+
+def test_failable_initializer_header_is_not_a_call():
+    code = "struct S {\n  init?(raw: Int) {\n    check(raw)\n  }\n}\n"
+    assert [c for calls in _calls("swift", code).values() for c in calls] == ["check"]
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [CALLS_OUT_JAVASCRIPT, CALLS_OUT_DART, CALLS_OUT_SWIFT, CALLS_OUT_KOTLIN],
+    ids=["js", "dart", "swift", "kotlin"],
+)
+def test_postfix_patterns_are_redos_immune(pattern):
+    assert pattern in QUALIFIED_CALLS_OUT_PATTERNS
+    for payload in ("a" + " " * 100_000, "a?." + " " * 100_000, "a" + "!" * 100_000, "a?" * 50_000):
+        assert_redos_immune(pattern, payload, timeout_sec=3.0)
+
+
+# #10124: a postfix operator beside the type arguments. Checked against TypeScript 6.0.2's parser: `?.` after the
+# list is a call; `!` after it is not (`run<T>!(x)` is `(run < T) > !x`, `run<T>!()` a syntax error).
+_TYPE_ARGUMENT_POSTFIX_CASES = {
+    "bare": ("run<T>?.();", {"run": [""]}),
+    "member": ("o.run<T>?.(1);", {"run": ["o"]}),
+    "optional-member": ("o?.run<T>?.();", {"run": ["o"]}),
+    "nested-arguments": ("run<A<B>, C>?.();", {"run": [""]}),
+    "blank-before": ("run<T> ?.();", {"run": [""]}),
+    "newline-before": ("run<T>\n?.();", {"run": [""]}),
+    "newline-after": ("run<T>?.\n(a);", {"run": [""]}),
+    "non-null-before-list": ("run!<T>?.();", {"run": [""]}),
+    "non-null-after-list": ("run<T>!(a); o.run<T>!(a); run<T>!!(a);", {}),
+    "string-and-comment-text": ("return 'no<T>?.()'; // no<T>?.()\n/* no<T>?.() */", {}),
+    "comparison-and-ternary": ("return a<b>?.5:(c) || d > e?.[0];", {}),
+}
+
+
+@pytest.mark.parametrize(
+    "body, receivers", _TYPE_ARGUMENT_POSTFIX_CASES.values(), ids=_TYPE_ARGUMENT_POSTFIX_CASES.keys()
+)
+def test_type_argument_postfix_input_class(body, receivers):
+    main = _functions("typescript", f"class C {{\n  main(a) {{\n    {body}\n  }}\n}}\n")["main"]
+    assert main["calls_out_to"] == list(receivers)
+    assert main.get("calls_out_qualifiers", {}) == receivers
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["a<b>" + " " * 100_000, "a<b>?." + " " * 100_000, "a<b>" + "\n" * 100_000, "a<b>?" * 20_000],
+    ids=["blanks", "optional-blanks", "newlines", "repeated"],
+)
+def test_type_argument_postfix_is_redos_immune(payload):
+    assert_redos_immune(CALLS_OUT_TYPESCRIPT, payload, timeout_sec=3.0)

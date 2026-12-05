@@ -21,21 +21,24 @@ _LITERAL_DATUM = r"(?:[+-]?[0-9][0-9a-zA-Z.#/+-]*|#\\[^\s()\[\]]+|#[tf]|\"[^\"\n
 
 # #5909: a binder is a name, not a call. Every `let`-family form binds with `((name init) ...)`, which a
 # fixed-width lookbehind reaches only for the first binding of a plain `let`. Walked with balanced parens.
+# #10128: `[ ]` is the same list as `( )` (R6RS / Racket: `(let ([name init]) ...)`).
 _BINDING_FORMS = ("let", "let*", "letrec", "letrec*", "fluid-let", "do")
 _VALUES_FORMS = ("let-values", "let*-values")
-_ATOM_END = " \t\r\n()"
+_ATOM_END = " \t\r\n()[]"
+_OPENERS = ("(", "[")
+_CLOSERS = (")", "]")
 
 
 def _skip_group(text: str, i: int) -> int:
-    """Index just past the balanced `(...)` opening at `i` (`#\\(` is a character, not a paren)."""
+    """Index just past the balanced `(...)` / `[...]` opening at `i` (`#\\(` is a character, not a paren)."""
     depth, n = 0, len(text)
     while i < n:
         ch = text[i]
         if ch == "#" and text[i + 1 : i + 2] == "\\":
             i += 3
             continue
-        depth += ch == "("
-        depth -= ch == ")"
+        depth += ch in _OPENERS
+        depth -= ch in _CLOSERS
         i += 1
         if depth == 0:
             break
@@ -69,22 +72,22 @@ def _blank_let_binders(text: str) -> str:
         if form not in _BINDING_FORMS and form not in _VALUES_FORMS:
             continue
         i = _skip_ws(text, end)
-        if form == "let" and i < len(text) and text[i] not in "()":
+        if form == "let" and i < len(text) and text[i] not in "()[]":
             i = _skip_ws(text, _skip_atom(text, i))  # the name of a named let
-        if text[i : i + 1] != "(":
+        if text[i : i + 1] not in _OPENERS:
             continue
         i = _skip_ws(text, i + 1)
-        while i < len(text) and text[i] != ")":
-            if text[i] != "(":
+        while i < len(text) and text[i] not in _CLOSERS:
+            if text[i] not in _OPENERS:
                 i = _skip_ws(text, _skip_atom(text, i))
                 continue
             j = _skip_ws(text, i + 1)
-            if form in _VALUES_FORMS and text[j : j + 1] == "(":
+            if form in _VALUES_FORMS and text[j : j + 1] in _OPENERS:
                 blank_to = _skip_group(text, j)
             else:
                 blank_to = _skip_atom(text, j)
                 init = _skip_ws(text, blank_to)
-                if text[init : init + 1] not in ("(", ")", ""):  # `(a b)`: the bare init `b` is no call either
+                if text[init : init + 1] not in (*_OPENERS, *_CLOSERS, ""):  # `(a b)`: a bare init is no call
                     blank_to = _skip_atom(text, init)
             for q in range(i, blank_to):
                 if out[q] not in "\n":
@@ -122,6 +125,17 @@ DEFINITION: dict[str, Any] = {
     # iterative-peel algorithm recursive_block_haskell already uses for
     # {- -}, just with Scheme's own ; / #| / |# tokens.
     "lexical_family": "recursive_block_lisp",
+    # #3641: imports are read from the load forms themselves (core/scheme_imports.py): a
+    # library `(a b)` is the token `a/b`, which only a file ending in a/b satisfies, and a
+    # path string is exactly the file beside the importer. `_dependency_capture` switches
+    # the phase on and feeds the signal tests; it no longer chooses the tokens.
+    "imports_follow_scheme_forms": True,
+    "import_path_mirrors_module_path": True,
+    "relative_imports_are_exact": True,
+    # A library name never means the same-named C source or stub beside it, and where a
+    # `.sld` declaration and the `.scm` body it includes share a name, it means the `.sld`.
+    "import_target_extensions": [".scm", ".ss", ".rkt", ".sch", ".sld", ".sls", ".sps"],
+    "import_preferred_ext": ".sld",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #5640: the family pattern, minus the formals list of a `(lambda (y) ...)` / `(named-lambda (f y) ...)`,
@@ -257,9 +271,9 @@ DEFINITION: dict[str, Any] = {
             # =====================================================================
             # #5640: `(define name (lambda ...))` (also case-lambda / named-lambda) is a procedure definition
             # too. The second alternative is a lookahead only, so the single name group is shared.
-            r"^[ \t\n]*\([ \t\n]*define[ \t\n]+(?:\([ \t\n]*|(?=[" + ID_CONTINUE + r"!?*+/<>=.~$%^&:-]+[ \t\n]+"
+            r"^[ \t\n]*\([ \t\n]*define[ \t\n]+(?:\([ \t\n]*|(?=[" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+[ \t\n]+"
             r"\([ \t\n]*(?:lambda|case-lambda|named-lambda)[ \t\n)]))"
-            r"([" + ID_CONTINUE + r"!?*+/<>=.~$%^&:-]+)(?![^ \t\n)\]\r])",
+            r"([" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+)(?![^ \t\n)\]\r])",
             re.M,
         ),
         # 5. class_start (Object / Entity Declarations)
@@ -270,7 +284,7 @@ DEFINITION: dict[str, Any] = {
         "class_start": re.compile(
             r"^[ \t\n]*\([ \t\n]*define-record-type[ \t\n]+(?:\([ \t\n]*)?(["
             + ID_CONTINUE
-            + r"!?*+/<>=.~$%^&:-]+)(?![^ \t\n)\]\r])",
+            + r"!?*+/<>=.~$%^&@:-]+)(?![^ \t\n)\]\r])",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
@@ -352,7 +366,7 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: same identifier-class defect as func_start/class_start --
         # a top-level binding using the "X->Y" convention (e.g.
         # `default->value`) failed to match at all.
-        "globals": re.compile(r"^[ \t]*\([ \t]*define\s+[" + ID_CONTINUE + r"!?*+/<>=.~$%^&:-]+\s+[^(\s]", re.M),
+        "globals": re.compile(r"^[ \t]*\([ \t]*define\s+[" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+\s+[^(\s]", re.M),
         # #2674: the regex above matches BOTH a module-level `(define x v)` (a
         # real global) and an internal define inside a lambda/let/procedure
         # body (a local binding, R7RS 5.3.2) -- and in Scheme indentation
@@ -400,8 +414,8 @@ DEFINITION: dict[str, Any] = {
         # keep this ReDoS-safe (no nested unbounded quantifiers).
         "_dependency_capture": re.compile(
             r"^[ \t]*\([ \t\n]*(?:import|use-modules|require)[ \t\n]+"
-            r"\(?[ \t\n]*(?:[" + ID_CONTINUE + r"!?*+/<>=.~$%^&:-]+[ \t\n]+){0,6}"
-            r"([" + ID_CONTINUE + r"!?*+/<>=.~$%^&:-]+)[ \t\n]*\)?[ \t\n]*\)",
+            r"\(?[ \t\n]*(?:[" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+[ \t\n]+){0,6}"
+            r"([" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+)[ \t\n]*\)?[ \t\n]*\)",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

@@ -13,13 +13,17 @@
 #   STEP  step_ordinal (1-based within its job or PROC), step_name, program
 #         (EXEC PGM=), proc (EXEC PROC=P / EXEC P), cond (EXEC COND=, as written),
 #         parm (the text EXEC PARM= passes the program, #3624),
+#         symbols (presence-keyed, #4891: {"call": the symbol values this EXEC assigns to a procedure, "defaults": the
+#         PROC statement's values, on each step of that procedure}),
 #         if_cond (the enclosing IF conditions: `(RC = 0)`, `NOT (RC = 0)` in an
 #         ELSE, nested ones joined by ` AND `), in_proc (the PROC it belongs to)
 #         if_chain (presence-keyed, #8413): the enclosing IF constructs outermost first, each [line of its IF statement,
 #         its condition as written, true when the step is in its ELSE clause]; jcl_flow evaluates a construct once
 #         #7065, presence-keyed: rd (EXEC RD=), parm_overrides / cond_overrides (EXEC PARM.procstep= /
 #         COND.procstep= on a procedure call, [{step, parm|cond}] in coded order); on a JOB row restart
-#         (the RESTART= step) and restart_checkid (its checkid); a JOB row also carries gdgbias (JOB / STEP) when coded
+#         (the RESTART= step) and restart_checkid (its checkid); a JOB row also carries gdgbias (JOB / STEP) when coded,
+#         and typrun (TYPRUN= upper-cased) when coded: IBM runs no step of a SCAN or COPY job and only delays a HOLD or
+#         JCLHOLD one. Recorded only: nothing here, in jcl_flow or in the facts database acts on it
 #   SET   #7065: one row per `// SET NAME=value` operand: name (the symbol), parm (its value, quotes removed),
 #         in_proc, line. OUTPUT (#7065): name, step_name (the step above it, none at job level), in_proc, line,
 #         output_params (the keyword names it codes); a SYSOUT row also carries output_refs (its OUTPUT= references).
@@ -43,6 +47,9 @@
 #   - Only DDs that name a DSN are DD rows. A `SYSOUT=` DD is a SYSOUT row (step_name, dd_name, in_proc, line, and
 #     `sysout`, the class, when coded); a DD DUMMY / DSN=NULLFILE is a DUMMY row (#7065). Neither has a dsn.
 #     In-stream `*` DDs are not DD rows.
+#     #4891: in a concatenation where some member is a DD / DUMMY / SYSOUT / TEMP row, each member that is none of
+#     those (`DD *` / `DD DATA`, PATH=, SUBSYS=, any other form naming no dataset) is also an UNCARRIED row
+#     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept. SYSTSIN's commands
@@ -65,6 +72,7 @@ _STATEMENT_LIMIT = 4000
 # JCL operand names (not dict keys): named so the dead-key audit does not read them as payload keys
 _KW_RESTART = "RESTART"
 _KW_GDGBIAS = "GDGBIAS"
+_KW_TYPRUN = "TYPRUN"
 _KW_GDGORDER = "GDGORDER"
 _KW_RD = "RD"
 _KW_MEMBER = "MEMBER"
@@ -243,12 +251,13 @@ _NORMAL_ENDS = ("KEEP", "CATLG", "DELETE", "PASS", "UNCATLG")
 
 
 def _disp_normal(value: str | None) -> str | None:
-    """#3622: DISP's normal-end disposition -- `(MOD,DELETE,DELETE)` -> DELETE -- or None."""
+    """#3622: DISP's normal-end disposition -- `(MOD,DELETE,DELETE)` -> DELETE -- or None. A `&symbol` there is kept as
+    written (#10065): dropping it would read as "none coded", which has a meaning of its own."""
     if value is None:
         return None
     parts = value.strip("()").split(",")
     end = parts[1].strip().upper() if len(parts) > 1 else ""
-    return end if end in _NORMAL_ENDS else None
+    return end if end in _NORMAL_ENDS or "&" in end else None
 
 
 def _disp_abnormal(value: str | None) -> str | None:
@@ -365,6 +374,23 @@ def _parm(value: str | None, sublist: bool = True) -> str | None:
     return _unquote(v)
 
 
+# EXEC keywords that are parameters of the statement, not symbolic parameters of the procedure it calls
+_EXEC_KEYWORDS = frozenset(
+    {"PROC", "PGM", "PARM", "COND", "RD", "ACCT", "TIME", "REGION", "ADDRSPC", "DYNAMNBR", "CCSID"}
+)
+
+
+def _symbol_values(operands: list[tuple[str | None, str]]) -> dict[str, str]:
+    """#4891: the `NAME=value` symbol assignments of a PROC statement or an EXEC that calls a procedure, as written
+    apart from the enclosing apostrophes; `NAME=` is a null value, and the first of a duplicated name is kept
+    (JCL Reference, duplicate symbols on EXEC / PROC)."""
+    out: dict[str, str] = {}
+    for k, v in operands:
+        if k and "." not in k and k not in _EXEC_KEYWORDS and k not in out:
+            out[k] = _parm(v, sublist=False) or ""
+    return out
+
+
 def _restart(value: str | None) -> tuple[str | None, str | None]:
     """#7065: JOB `RESTART=stepname` or `RESTART=(stepname,checkid)` as (step, checkid); checkid None when omitted."""
     if not value:
@@ -432,6 +458,21 @@ def jcl_assembler_instream(code_stream: str) -> str:
     return "\n".join(out)
 
 
+def _mark_uncarried(rows: list[dict[str, Any]], concats: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """#4891: `rows` plus an UNCARRIED row, in line order, for each member of a concatenation that has no row naming
+    what it binds while another member has one. A DD_DISP row is a procedure override, not such a member."""
+    carried = {r["line"] for r in rows if r["kind"] in ("DD", "DUMMY", "SYSOUT", "TEMP")}
+    overrides = {r["line"] for r in rows if r["kind"] == "DD_DISP"}
+    marks = [
+        m
+        for group in concats
+        if len(group) > 1 and any(m["line"] in carried for m in group)
+        for m in group
+        if m["dd_name"] and m["line"] not in carried and m["line"] not in overrides
+    ]
+    return sorted([*rows, *marks], key=lambda r: r["line"]) if marks else rows
+
+
 def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
     """The job flow of one JCL file (see the module header)."""
     if not code_stream or "//" not in code_stream:
@@ -454,6 +495,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
         "line": 0,
     }
     in_proc: str | None = None
+    defaults: dict[str, str] = {}  # #4891: the open PROC statement's symbol defaults
     ordinal = 0
     step: str | None = None
     last_dd: str | None = None
@@ -461,6 +503,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
     ifs: list[str] = []
     if_meta: list[list[Any]] = []  # per open IF construct: [its line, the condition as written, in its ELSE clause]
     bodies = _instream_scan(code_stream)
+    concats: list[list[dict[str, Any]]] = []  # one per named DD: the mark each of its statements would need
     for line, name, op, field in _statements(code_stream):
         if op == "JOB":
             job_ops = dict(_split(field))
@@ -475,13 +518,17 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"restart": restart_step} if restart_step else {}),
                     **({"restart_checkid": restart_checkid} if restart_checkid else {}),
                     **({"gdgbias": job_ops[_KW_GDGBIAS].upper()} if job_ops.get(_KW_GDGBIAS) else {}),
+                    **({"typrun": job_ops[_KW_TYPRUN].upper()} if job_ops.get(_KW_TYPRUN) else {}),
                 )
             )
-            in_proc, ordinal, step = None, 0, None
+            in_proc, ordinal, step, defaults = None, 0, None, {}
+            # #10008: nothing of the job above reaches this one: no open IF, no DD to concatenate onto
+            last_dd, last_dd_step, ifs, if_meta = None, None, [], []
         elif op == "PROC":
             in_proc, ordinal, step = (name or "PROC"), 0, None
+            defaults = _symbol_values(_split(field))
         elif op == "PEND":
-            in_proc, ordinal, step = None, 0, None
+            in_proc, ordinal, step, defaults = None, 0, None, {}
         elif op == "IF":
             ifs.append(field)
             if_meta.append([line, field, False])
@@ -526,6 +573,11 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             )
             ordinal += 1
             step = name or None
+            # #4891: presence-keyed -- what a procedure call assigns, and what the enclosing PROC statement defaults
+            symbols = {
+                **({"call": c} if proc and (c := _symbol_values(exec_ops)) else {}),
+                **({"defaults": defaults} if in_proc and defaults else {}),
+            }
             last_dd = None
             last_dd_step = None
             rows.append(
@@ -545,6 +597,7 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"if_chain": [list(m) for m in if_meta]} if if_meta else {}),
                     **({"rd": keyed[_KW_RD].strip()} if keyed.get(_KW_RD) else {}),
                     **_step_overrides(keyed),
+                    **({"symbols": symbols} if symbols else {}),
                 )
             )
         elif op == "DD":
@@ -558,6 +611,11 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 # qualified) step, so a continuation of `//PRE.SYSIN` is PRE's, not the EXEC step's.
                 dd_name = last_dd or ""
                 dd_step = last_dd_step or dd_step
+            if name or not concats:
+                concats.append([])
+            concats[-1].append(
+                dict(blank, kind="UNCARRIED", step_name=dd_step, dd_name=dd_name or None, in_proc=in_proc, line=line)
+            )
             if line in bodies:  # #4268: presence-keyed kind; no existing reader looks at it
                 rows.append(
                     dict(
@@ -652,4 +710,4 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                     **({"gdgorder": keyed[_KW_GDGORDER].upper()} if keyed.get(_KW_GDGORDER) else {}),
                 )
             )
-    return rows
+    return _mark_uncarried(rows, concats)

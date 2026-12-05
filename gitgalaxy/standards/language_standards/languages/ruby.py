@@ -18,6 +18,41 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
+    ruby_open_writers,
+)
+
+# #3641: the Ruby static loads. `require` and friends, bare or on `Kernel.` (any other receiver
+# is a different method), not a local being assigned.
+_RB_KEYWORD_GUARD = r"(?:(?<!\.)|(?<=\bKernel\.))\b"
+# `autoload :Const, <path>` (or `'Const'`): Module#autoload, so any receiver. The path is the SECOND argument.
+_RB_AUTOLOAD_NAME = r"(?::[A-Za-z_]\w{0,255}|['\"][A-Za-z_]\w{0,255}['\"])"
+_RB_LOAD_CALL = (
+    r"(?:\bautoload\b[ \t\n(]*" + _RB_AUTOLOAD_NAME + r"[ \t\n]*,[ \t\n]*"
+    r"|" + _RB_KEYWORD_GUARD + r"(?:require|require_relative|load|autoload(?![ \t(]{0,8}['\"]\w{1,256}['\"][ \t]*,))\b"
+    r"(?![ \t]*=(?![=~>]))[ \t\n(]*)"
+)
+# A path built from the loading file's own directory around ONE literal. Every prefix ends before that literal,
+# so one group holds it (`module_path_capture_group`: recorded as `./x` / `../x`). The lookaheads require the
+# rest of the expression: a further `File.join` segment or `+` would make the literal only part of the path.
+_RB_OWN_DIR = r"(?:__dir__|File\.dirname\([ \t]*__FILE__[ \t]*\))"
+_RB_PART = r"[^'\"\n#]{1,300}['\"]"
+_RB_DIR_PREFIX = (
+    r"(?:(?:::)?File\.join[ \t]*\([ \t\n]*" + _RB_OWN_DIR + r"[ \t]*,[ \t\n]*['\"]/?"
+    r"(?=" + _RB_PART + r"[ \t\n]*\))"
+    r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"](?=" + _RB_PART + r"[ \t]*,[ \t\n]*" + _RB_OWN_DIR + r"[ \t\n]*\))"
+    # against `__FILE__` itself the first `../` only steps from the file to its directory
+    r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"]\.\./(?=" + _RB_PART + r"[ \t]*,[ \t\n]*__FILE__[ \t\n]*\))"
+    r"|" + _RB_OWN_DIR + r"[ \t]*\+[ \t]*['\"]/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<)))"
+    r"|\"#\{[ \t]*" + _RB_OWN_DIR + r"[ \t]*\}/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<))))"
+)
+# #10123: the modules `include` / `extend` / `prepend` name, as a constant or a comma list of constants. The lookahead
+# refuses an expression that only starts with one (`include Foo.build`). `prepend` is also a String and Array method,
+# so it counts only as a statement of its own.
+_RB_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
+_RB_MIXIN_CAPTURE = (
+    r"(?:\b(?:include|extend)\b|(?:^|;)[ \t]*prepend\b)[ \t\n(]{1,64}+"
+    r"(" + _RB_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RB_CONSTANT + r"){0,31}+)"
+    r"(?![.\[:" + ID_CONTINUE + r"])"
 )
 
 DEFINITION: dict[str, Any] = {
@@ -74,9 +109,16 @@ DEFINITION: dict[str, Any] = {
     # require vs require_relative apart; a bare `require 'x'` only resolves this way when an
     # x.rb sits beside the requirer.
     "imports_resolve_from_importer_dir": True,
+    # #3641: group 1 of `_dependency_capture` is a path from the loading file's own directory
+    # (`File.join(__dir__, "x")`), recorded as `./x`. A `./` or `../` token is never a gem.
+    "module_path_capture_group": 1,
+    "local_import_prefixes": ("./", "../"),
+    # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
+    "imports_name_modules_by_constant": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUBY,  # #3377: paren-less and `?`/`!` calls
+        "_calls_out_rewrite": ruby_open_writers,  # #10123: `a.x = v` calls `x=`
         "_calls_out_ignore": frozenset(
             {
                 "elsif",
@@ -337,7 +379,7 @@ DEFINITION: dict[str, Any] = {
         # 24. import (Dependency Inclusions)
         "import": re.compile(
             # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
-            r"(?<!\.)\b(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
+            _RB_KEYWORD_GUARD + r"(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
             re.M,
         ),
         "_dependency_capture": re.compile(
@@ -357,16 +399,15 @@ DEFINITION: dict[str, Any] = {
             #
             # [ THE OPTIONAL PARENTHESIS & AUTOLOAD SHIELD ]
             # Ruby methods do not require parentheses (e.g., `require 'json'` vs `require('json')`).
-            # Additionally, `autoload` takes a symbol before the path (e.g., `autoload :MyMod, 'path'`).
-            # By injecting `[^'\"]*` between the keyword and the string delimiter, the engine
-            # safely bridges across optional parentheses, whitespace, and `autoload` symbol arguments
-            # to securely capture the target string.
+            # `autoload` takes a constant name before the path (`autoload :MyMod, 'path'`); only the path
+            # is captured. Group 1: a path from the file's own directory. Group 2 / 3: a written literal. Group 4: mixins.
             # =====================================================================
-            r"(?<!\.)\b(?:require|require_relative|load|autoload)\b(?![ \t]*=(?![=~>]))[ \t\n(]*(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|\b(?:include|extend)\b[ \t\n(]+([^\W\d]["
-            + ID_CONTINUE
-            + r"]*(?:::[^\W\d]["
-            + ID_CONTINUE
-            + r"]*)*)",
+            _RB_LOAD_CALL
+            + _RB_DIR_PREFIX
+            + r"([^'\"\n#]{1,300})['\"]|"
+            + _RB_LOAD_CALL
+            + r"(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|"
+            + _RB_MIXIN_CAPTURE,
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

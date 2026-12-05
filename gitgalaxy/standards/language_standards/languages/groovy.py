@@ -43,6 +43,11 @@ DEFINITION: dict[str, Any] = {
     "shebangs": ["groovy"],
     # LEXICAL FAMILY
     "lexical_family": "standard_block",
+    # #3641: group 2 of `_dependency_capture` is a `.groovy` path a script loads from its own
+    # directory (`loadScript(new File("${scriptDir}/x.groovy"))`), recorded as `./x.groovy`. A `./`
+    # or `../` token is never a package.
+    "module_path_capture_group": 2,
+    "local_import_prefixes": ("./", "../"),
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -490,7 +495,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(invokeMethod|getProperty|setProperty|methodMissing|propertyMissing|ExpandoMetaClass|metaClass)\b"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?", re.M),
+        # #3641: C1, a loader call is the statement: `loadScript(new File(..))` / `runScript(f)`.
+        # `def loadScript(f)` and a typed parameter list are declarations, not loads.
+        "import": re.compile(
+            r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?"
+            r"|(?<![\w$.])(?<!def )(?:loadScript|runScript)[ \t]*\([ \t]*"
+            r"(?:new[ \t]+File\b|[A-Za-z_]\w{0,128}[ \t]*[),.])",
+            re.M,
+        ),
         # BUG FIX: this key was entirely absent (not `None`), so Groovy
         # imports never fed the dependency graph at all -- unlike every
         # other JVM-family language here (e.g. java), which pairs
@@ -502,7 +514,16 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"*]+(?:[ \t\n]*\.[ \t\n]*["
             + ID_CONTINUE
-            + r"*]+)*)[ \t]*;?",
+            + r"*]+)*)[ \t]*;?"
+            # #3641: group 2, a script loaded by its file path (DBB build scripts): a literal
+            # `new File(..)` handed to loadScript / runScript / evaluate, or kept in a `File x =`
+            # for a later load. `scriptDir` is the loading script's own directory; a path built
+            # from any other variable (a `$` left in it) is not resolvable and draws nothing.
+            r"|(?:\b(?:loadScript|runScript|evaluate)(?:[ \t]*\([ \t]*|[ \t]+)"
+            r"|\bFile[ \t]+\w{1,128}[ \t]*=[ \t]*)"
+            r"new[ \t]+File[ \t]*\([ \t]*(?:scriptDir[ \t]*,[ \t]*)?"
+            r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?"
+            r"([^\"'$\n]{1,300}?\.groovy)[\"'][ \t]*\)",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

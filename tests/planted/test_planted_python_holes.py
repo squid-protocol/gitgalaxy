@@ -31,28 +31,12 @@ LANGUAGE = "python"
 CASES: dict[str, list[tuple[str, str, int, str]]] = {}
 ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {
-    ("state_mutation", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9597",
-    ("listeners", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    ("listeners", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    (
-        "listeners",
-        "p4",
-    ): "https://github.com/squid-protocol/gitgalaxy/issues/9604; https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    ("listeners", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    ("listeners", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    ("listeners", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
     ("test", "p2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "p3"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
-    ("test", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
+    # m1 counts `unittest.TestCase` twice (#9623) on top of its `self.assertEqual` site (#9606).
+    ("test", "m1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
     ("test", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("test", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9606",
-    ("safety_bypasses", "p4"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
-    ("safety_bypasses", "p5"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
-    ("safety_bypasses", "p6"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
     ("test", "a1"): "https://github.com/squid-protocol/gitgalaxy/issues/9623",
-    ("listeners", "m3"): "https://github.com/squid-protocol/gitgalaxy/issues/9605",
-    ("safety_bypasses", "m2"): "https://github.com/squid-protocol/gitgalaxy/issues/9607",
 }
 
 # ---------------------------------------------------------------------------------------------------------------------

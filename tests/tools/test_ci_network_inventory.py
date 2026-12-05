@@ -48,6 +48,38 @@ def test_every_kind_is_recognised_and_bare_by_default(script, kind):
     assert (kind, "bare") in _run(script)
 
 
+@pytest.mark.parametrize(
+    "script",
+    [
+        "mvn -v",
+        "mvn --version",
+        "gradle -version",
+        "/opt/gradle/bin/gradle --version",
+        'got="$(gradle --version | sed -n 1p)"',
+        "mvn -v 2>&1",
+        "echo a; gradle -v; echo b",
+    ],
+)
+def test_a_version_query_is_not_a_fetch(script):
+    assert "maven-gradle" not in {k for k, _ in inv.classify_step({"run": script})}
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        "mvn -V -q compile",
+        "mvn -v compile",
+        "gradle --version-catalog-update",
+        "./gradlew --version",
+        "./mvnw -v",
+        "gradle -v && gradle build",
+        'got="$(gradle dependencies)"',
+    ],
+)
+def test_a_build_beside_or_behind_a_version_flag_is_still_a_fetch(script):
+    assert ("maven-gradle", "bare") in inv.classify_step({"run": script})
+
+
 def test_ci_retry_wraps_the_command_including_across_a_quoted_block():
     assert _run(RETRY + "pip install foo") == [("pip", "wrapped")]
     multi = RETRY + "bash -c '\n  pip install foo\n  pip install bar\n'"

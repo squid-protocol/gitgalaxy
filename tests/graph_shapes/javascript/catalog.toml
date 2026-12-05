@@ -64,10 +64,8 @@ id = "IMP-JS-006"
 kind = "import"
 title = "import for side effect"
 shape = "import:static+relative+side-effect"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js -> helpers.js"]
-observed = []
 [case.files]
 "app.js" = "import './helpers';\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -242,10 +240,8 @@ id = "IMP-JS-022"
 kind = "import"
 title = "import() of a constant template"
 shape = "import:dynamic+template"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js -> helpers.js"]
-observed = []
 [case.files]
 "app.js" = "const h = import(`./helpers`);\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -484,10 +480,8 @@ id = "CALL-JS-008"
 kind = "call"
 title = "call at module level"
 shape = "call:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:<module> -> helpers.js:run"]
-observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nrun();\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -586,10 +580,8 @@ id = "CALL-JS-017"
 kind = "call"
 title = "optional call"
 shape = "call:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:main -> helpers.js:run"]
-observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.();\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -610,10 +602,8 @@ id = "CALL-JS-019"
 kind = "call"
 title = "tagged template"
 shape = "tagged:name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js:main -> helpers.js:run"]
-observed = []
 [case.files]
 "app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run`a ${x}`;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
@@ -735,11 +725,8 @@ id = "CALL-JS-030"
 kind = "call"
 title = "JSX component"
 shape = "jsx:name"
-status = "gap"
-issue = 3641
-why = "the contract does not say whether a JSX element is a call or a reference; today it draws neither"
+status = "supported"
 expect = ["app.jsx:main -> view.jsx:View"]
-observed = []
 [case.files]
 "app.jsx" = "import { View } from './view';\nexport function main() {\n  return <View />;\n}\n"
 "view.jsx" = "export function View() {\n  return null;\n}\n"
@@ -821,3 +808,740 @@ expect = []
 "app.js" = "export function main(x) {\n  function run() {}\n  return x;\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
 "other.js" = "export function go() {\n  return 1;\n}\n"
+
+# ---------------------------------------- frequent shapes from the miner report
+
+[[case]]
+id = "CALL-JS-038"
+kind = "call"
+title = "namespace .function() inside a callback"
+shape = "call:attribute+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(() => h.run());\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-039"
+kind = "call"
+title = "multi-line call inside a callback"
+shape = "call:name+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return x.map(() => run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-040"
+kind = "call"
+title = "method on a call result inside a callback"
+shape = "call:chained+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:make", "app.js:main -> helpers.js:go", "helpers.js:make -> helpers.js:Parser"]
+[case.files]
+"app.js" = "import { make } from './helpers';\nexport function main(x) {\n  return x.map(() => make().go());\n}\n"
+"helpers.js" = "export class Parser {\n  go(a) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-JS-041"
+kind = "call"
+title = "bare call inside a callback"
+shape = "call:name+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return x.map(() => run());\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-042"
+kind = "call"
+title = "namespace .function(value) inside a callback"
+shape = "call:attribute+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map((v) => h.run(v));\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-043"
+kind = "call"
+title = "call passing a variable"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run(x);\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-044"
+kind = "call"
+title = "multi-line namespace .function() inside a callback"
+shape = "call:attribute+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(() => h.run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-045"
+kind = "call"
+title = "method(value) on a call result inside a callback"
+shape = "call:chained+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:make", "app.js:main -> helpers.js:go", "helpers.js:make -> helpers.js:Parser"]
+[case.files]
+"app.js" = "import { make } from './helpers';\nexport function main(x) {\n  return x.map(() => make().go(x));\n}\n"
+"helpers.js" = "export class Parser {\n  go(a) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-JS-046"
+kind = "call"
+title = "awaited namespace .function() inside a callback"
+shape = "call:attribute+await+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(async () => await h.run());\n}\n"
+"helpers.js" = "export async function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-047"
+kind = "call"
+title = "constructor inside a callback"
+shape = "new:name+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Box"]
+[case.files]
+"app.js" = "import { Box } from './helpers';\nexport function main(x) {\n  return x.map(() => new Box());\n}\n"
+"helpers.js" = "export class Box {\n  size() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-048"
+kind = "call"
+title = "awaited multi-line namespace .function() inside a callback"
+shape = "call:attribute+await+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(async () => await h.run(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export async function run(a, b) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-049"
+kind = "call"
+title = "awaited call passing a variable inside a callback"
+shape = "call:name+await+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x, y) {\n  return x.map(async () => await run(y));\n}\n"
+"helpers.js" = "export async function run(a) {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-050"
+kind = "call"
+title = "optional call of a namespace member"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run?.();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-051"
+kind = "call"
+title = "optional call inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return 'run?.()';\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-052"
+kind = "call"
+title = "optional call inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  // run?.()\n  return x;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-053"
+kind = "call"
+title = "ternary on a decimal is not an optional call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run?.5:(x);\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-054"
+kind = "call"
+title = "tagged template on a namespace member"
+shape = "tagged:attribute"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run`a`;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-055"
+kind = "call"
+title = "tagged template inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return 'run`a`';\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-056"
+kind = "call"
+title = "tagged template in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  // run`a`\n  return x;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-057"
+kind = "call"
+title = "tag spaced from its template"
+shape = "tagged:name"
+status = "gap"
+issue = 3641
+expect = ["app.js:main -> helpers.js:run"]
+observed = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport function main(x) {\n  return run `a`;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-058"
+kind = "call"
+title = "member call named like a keyword"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-059"
+kind = "call"
+title = "optional member call named catch, on its own line"
+shape = "call:attribute+name-argument+optional"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:catch"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c\n    ?.catch(x);\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-060"
+kind = "call"
+title = "keyword statements are not member calls"
+decoy = "name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  try {\n    if (x) {\n      return x;\n    }\n  } catch (e) {\n    return e;\n  }\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-061"
+kind = "call"
+title = "keyword member call inside a string"
+decoy = "string"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return 'c.catch(x)';\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-062"
+kind = "call"
+title = "keyword member call in a comment"
+decoy = "comment"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  // c.if(x)\n  return x;\n}\n"
+"helpers.js" = "export class Chain {\n  catch = (a) => a;\n  if = (a) => a;\n}\n"
+
+[[case]]
+id = "CALL-JS-063"
+kind = "call"
+title = "class method named if is a unit"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:if"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.js" = "export class Chain {\n  if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-064"
+kind = "call"
+title = "async class method named catch"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:catch"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.catch(x);\n}\n"
+"helpers.js" = "export class Chain {\n  async catch(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-065"
+kind = "call"
+title = "a call inside a method named switch belongs to that method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:switch", "helpers.js:switch -> helpers.js:run"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.switch(x);\n}\n"
+"helpers.js" = "function run(a) {\n  return a;\n}\n\nexport class Chain {\n  switch(a) {\n    return run(a);\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-066"
+kind = "call"
+title = "statements in class members are not methods named if"
+decoy = "name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:constructor", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  constructor(a) {\n    if (a) {\n      this.a = a;\n    }\n  }\n  static {\n    if (Chain) {\n    }\n  }\n  go(a) {\n    const o = {\n      n: () => {\n        while (a) {\n          a = 0;\n        }\n      },\n    };\n    switch (a) {\n    }\n    return o;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-067"
+kind = "call"
+title = "a keyword method written in a string or comment"
+decoy = "string"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    // if(a) {}\n    return 'class X { if(a) {} }';\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-068"
+kind = "call"
+title = "a brace in a regex literal does not move a later if into the class body"
+decoy = "name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    const r = /}/;\n    if (r.test(a)) {\n      return a;\n    }\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-069"
+kind = "call"
+title = "of in a for-of head is the operator, not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for (const e of (x.list)) {\n    x = e;\n  }\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-070"
+kind = "call"
+title = "of in for await, destructuring and member targets"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for await (const [a, b] of (x)) {}\n  for (const { c } of(x)) {}\n  for (x.last of (x.list)) {}\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-071"
+kind = "call"
+title = "a real call to of in a three-part for head"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:of"]
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for (let i = 0; of(i); i++) {}\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-072"
+kind = "call"
+title = "the second of in for (x of of(y)) is a call"
+shape = "call:name+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:of"]
+[case.files]
+"app.js" = "import { of } from './helpers';\nexport function main(x) {\n  for (const e of of(x)) {}\n  return x;\n}\n"
+"helpers.js" = "export function of(a) {\n  return a;\n}\n"
+
+[[case]]
+id = "CALL-JS-073"
+kind = "call"
+title = "private method calls named like keywords"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go", "helpers.js:go -> helpers.js:if", "helpers.js:go -> helpers.js:catch"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    return this.#if(a) && this?.#catch(a);\n  }\n  #if(a) {\n    return a;\n  }\n  #catch(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-074"
+kind = "call"
+title = "a private keyword call written in a string or comment"
+decoy = "string"
+status = "supported"
+expect = ["app.js:main -> helpers.js:Chain", "app.js:main -> helpers.js:go"]
+[case.files]
+"app.js" = "import { Chain } from './helpers';\nexport function main(x) {\n  const c = new Chain();\n  return c.go(x);\n}\n"
+"helpers.js" = "export class Chain {\n  go(a) {\n    // this.#if(a)\n    if (a) {\n      return 'this.#if(a)';\n    }\n    return a;\n  }\n  #if(a) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "IMP-JS-036"
+kind = "import"
+title = "side-effect import before a named one, no semicolons"
+shape = "import:static+relative+side-effect"
+status = "supported"
+expect = ["app.js -> helpers.js", "app.js -> other.js"]
+[case.files]
+"app.js" = "import './helpers'\nimport { go } from './other'\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+"other.js" = "export function go() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-JS-037"
+kind = "import"
+title = "side-effect import after an export, no semicolons"
+shape = "import:static+relative+side-effect"
+status = "supported"
+expect = ["app.js -> helpers.js", "app.js -> other.js"]
+[case.files]
+"app.js" = "export const a = 1\nimport './helpers'\nimport { go } from './other'\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+"other.js" = "export function go() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-JS-038"
+kind = "import"
+title = "the words import and export as list strings"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const words = ['import', './helpers', 'export'];\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-039"
+kind = "import"
+title = "import() of a template with a substitution"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "export const load = (n) => import(`./helpers${n}`);\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-075"
+kind = "call"
+title = "named import from a declared package, same name as a repo function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+"app.js" = "import { run } from 'ui-lib';\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-076"
+kind = "call"
+title = "default import from a declared package subpath"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+"app.js" = "import run from 'ui-lib/run';\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-077"
+kind = "call"
+title = "destructured require of a node: builtin"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const { run } = require('node:test');\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-078"
+kind = "call"
+title = "import by a path alias no manifest declares as a dependency"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> helpers.js:run"]
+[case.files]
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+"app.js" = "import { run } from '@app/shared';\nexport function main() {\n  return run();\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-079"
+kind = "call"
+title = "JSX paired tag over several lines, nested in intrinsic tags"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(props) {\n  return (\n    <div className=\"a\">\n      <View\n        a={1} /* note */\n        b=\"x\"\n      >\n        text\n      </View>\n    </div>\n  );\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-080"
+kind = "call"
+title = "JSX dotted component of a relative namespace import"
+shape = "jsx:attribute"
+status = "supported"
+expect = ["app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import * as UI from './view';\nexport function main(props) {\n  return <UI.View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-081"
+kind = "call"
+title = "JSX component in &&, ternary and map"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(props) {\n  return props.on && (props.n ? <View /> : props.xs.map((v) => <View key={v} />));\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-082"
+kind = "call"
+title = "JSX component at module level"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:<module> -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nrender(<View />);\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-083"
+kind = "call"
+title = "JSX component declared in the same file"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> app.jsx:View"]
+[case.files]
+"app.jsx" = "const View = () => <div />;\nexport function main() {\n  return <View />;\n}\n"
+
+[[case]]
+id = "CALL-JS-084"
+kind = "call"
+title = "call inside a JSX attribute of a component"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> helpers.js:run", "app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nimport { run } from './helpers';\nexport function main(props) {\n  return <View a={run()} />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-085"
+kind = "call"
+title = "intrinsic lowercase tag"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "export function main() {\n  return <view />;\n}\n"
+"view.jsx" = "export function view() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-086"
+kind = "call"
+title = "lowercase member tag"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { motion } from './view';\nexport function main() {\n  return <motion.div />;\n}\n"
+"view.jsx" = "export const motion = {};\nexport function div() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-087"
+kind = "call"
+title = "component tag in a string, a comment and a regex"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main() {\n  // <View />\n  /* <View></View> */\n  const re = /<View\\/>/;\n  return '<View />';\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-088"
+kind = "call"
+title = "generic type argument and comparison"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(a) {\n  const x: Array<View> = [];\n  return a < View && a > 1;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-089"
+kind = "call"
+title = "component name taken from a prop"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(props) {\n  const View = props.view;\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-090"
+kind = "call"
+title = "component name destructured from a parameter"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main({ icon: View }) {\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-091"
+kind = "call"
+title = "component name bound by an outer parameter"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function outer(View) {\n  return function main() {\n    return <View />;\n  };\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-092"
+kind = "call"
+title = "module-level binding that is no component"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "const View = pick();\nexport function main() {\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-093"
+kind = "call"
+title = "component imported from a declared package"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from 'ui-lib';\nexport function main() {\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+
+[[case]]
+id = "CALL-JS-094"
+kind = "call"
+title = "dotted tag of a package namespace"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import * as UI from 'ui-lib';\nexport function main() {\n  return <UI.View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+
+[[case]]
+id = "CALL-JS-095"
+kind = "call"
+title = "call in a module-level IIFE"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:<module> -> helpers.js:run"]
+[case.files]
+"app.js" = "import { run } from './helpers';\n(function () {\n  run();\n})();\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-096"
+kind = "call"
+title = "method behind a same-line decorator is not module code"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport class A {\n  @dec() set value(v) {\n    run();\n  }\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-097"
+kind = "call"
+title = "quoted method name is not module code"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport const o = {\n  'a b'() {\n    run();\n  },\n};\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-098"
+kind = "call"
+title = "call at module level inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\nexport const s = \"run()\";\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-099"
+kind = "call"
+title = "call at module level inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { run } from './helpers';\n// run();\nexport const n = 1;\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

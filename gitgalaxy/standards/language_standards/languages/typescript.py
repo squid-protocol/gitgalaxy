@@ -14,7 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
-    CALLS_OUT_C_STYLE_GENERIC,
+    CALLS_OUT_TYPESCRIPT,
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
@@ -78,7 +78,7 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
-        "calls_out": CALLS_OUT_C_STYLE_GENERIC,
+        "calls_out": CALLS_OUT_TYPESCRIPT,
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {
@@ -818,7 +818,11 @@ DEFINITION: dict[str, Any] = {
         # 24. import (Dependency Inclusions)
         "import": re.compile(
             # #2875: bounded lazy scan (see javascript); no crucible change.
-            r"\b(?:import(?:\s+type)?|export(?:\s+type)?)\b[^;]{0,2000}?\bfrom\b|\brequire\s*\(|\bimport\s*\(",
+            # #3641: side-effect `import "x";` is its own statement (see javascript).
+            r"(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"][^'\"\s]+['\"]"
+            r"|\b(?:import(?:\s+type)?|export(?:\s+type)?)\b"
+            r"(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;]){0,2000}?\bfrom\b"
+            r"|\brequire\s*\(|\bimport\s*\(",
             re.M,
         ),
         "_dependency_capture": re.compile(
@@ -847,8 +851,18 @@ DEFINITION: dict[str, Any] = {
             # polyfill imports) have no `from` keyword and no parens at
             # all -- neither of the two alternatives above matched them.
             # Added a third alternative for bare `import "path";`.
+            #
+            # #3641: that alternative is read only at a statement position (line start, or after
+            # `;` `{` `}`): unanchored it read `, ` out of `['import', 'export']`. The scan to
+            # `from` neither starts on a side-effect import nor crosses a line that opens one
+            # (semicolon-free code lost it). A constant template, `import(`x`)` / `require(`x`)`
+            # (no `${`, closed by `)` or `,`), is a static specifier too.
             # =====================================================================
-            r"\b(?:import(?:[ \t\n]+type)?|export(?:[ \t\n]+type)?)\b[^;]*?\bfrom[ \t\n]*['\"]([^'\"]+)['\"]|\b(?:require|import)[ \t\n]*\([ \t\n]*['\"]([^'\"]+)['\"]|\bimport[ \t\n]*['\"]([^'\"]+)['\"]",
+            r"\b(?:import(?![ \t\n]{0,200}['\"])(?:[ \t\n]+type)?|export(?:[ \t\n]+type)?)\b"
+            r"(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;])*?\bfrom[ \t\n]*['\"]([^'\"]+)['\"]"
+            r"|\b(?:require|import)[ \t\n]*\([ \t\n]*['\"]([^'\"]+)['\"]"
+            r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
+            r"|\b(?:require|import)[ \t\n]{0,200}\([ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]",
             re.M,
         ),
         "_named_token_capture": re.compile(

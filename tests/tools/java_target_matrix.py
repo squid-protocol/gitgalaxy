@@ -293,20 +293,19 @@ _ERROR_MARKERS = ("ERROR", "error:", "FAILURE:", "What went wrong", "Could not "
 
 def build_errors(output: str) -> str:
     """The lines that say why a build failed. Gradle's failure text carries neither ERROR nor
-    `error:`, so it is matched by its own markers (and the indented detail under "What went
-    wrong"); output with no marker falls back to its last lines, never an empty cause (#8090)."""
+    `error:`, so it is matched by its own markers; output with no marker falls back to its last
+    lines, never an empty cause (#8090). A "What went wrong" block is kept whole, up to Gradle's
+    next `* ` header: the `> cause` follows a line that carries a marker itself (#10056)."""
     lines = output.splitlines()
     keep: list[str] = []
-    after_wrong = False
+    in_wrong = False
     for ln in lines:
-        if any(m in ln for m in _ERROR_MARKERS):
+        if "What went wrong" in ln:
+            in_wrong = True
+        elif ln.startswith("* "):
+            in_wrong = False
+        if any(m in ln for m in _ERROR_MARKERS) or (in_wrong and ln.strip()):
             keep.append(ln)
-            after_wrong = "What went wrong" in ln
-        elif after_wrong and ln.strip():
-            keep.append(ln)
-            after_wrong = ln.startswith((" ", ">"))
-        else:
-            after_wrong = False
     if not keep:
         keep = [ln for ln in lines if ln.strip()][-8:]
     return "\n".join(keep[:12])

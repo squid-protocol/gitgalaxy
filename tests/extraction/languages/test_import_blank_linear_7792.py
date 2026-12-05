@@ -21,6 +21,7 @@ def _imports(lang: str, src: str) -> set[str]:
     ("lang", "unit"),
     [
         ("java", 'String s = "x";\n'),
+        ("csharp", 'string s = "x";\n'),
         ("kotlin", 'val s = "x"\n'),
         ("scala", 'val s = "x"\n'),
         ("go", "x := `a\nb\n"),
@@ -30,7 +31,7 @@ def _imports(lang: str, src: str) -> set[str]:
     ],
 )
 def test_unterminated_openers_scale_linearly(lang, unit):
-    opener = {"java": '"""\n', "kotlin": '"""\n', "scala": '"""\n'}.get(lang, "")
+    opener = {"java": '"""\n', "csharp": '"""\n', "kotlin": '"""\n', "scala": '"""\n'}.get(lang, "")
     assert_linear(lambda s: _imports(lang, s + opener), unit * 2000, unit * 4000)
 
 

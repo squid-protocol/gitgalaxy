@@ -33,47 +33,49 @@
 <text class="panel-sub" x="1038" y="97">top-10 PageRank files, vs parser truth</text>
 <rect class="stripe" x="16" y="106" width="1212" height="34"/>
 <text class="lang" x="22" y="127.0">ada</text>
-<g><title>ada imports: precision - of 0, recall 0.0% of 1,903 (raw - / 0.0%; 1 shapes without a verdict); corpus AdaCore/Ada_Drivers_Library</title>
+<g><title>ada imports: precision 100.0% of 1,498, recall 100.0% of 1,903; corpus AdaCore/Ada_Drivers_Library</title>
 <text class="pr" x="120" y="120.5">Precision</text>
 <rect class="track" x="166" y="113" width="110" height="8" rx="2"/>
-<text class="val" x="281" y="121">-</text>
+<rect x="166" y="113" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="121">100.0%</text>
 <text class="pr" x="120" y="132.5">Recall</text>
 <rect class="track" x="166" y="125" width="110" height="8" rx="2"/>
-<rect x="166" y="125" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="133">0.0%*</text>
+<rect x="166" y="125" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="133">100.0%</text>
 <text class="n" x="324" y="121">n=1,903 imports</text>
 <text class="n" x="324" y="133">repos 1 · files 1,027</text>
 </g>
-<g><title>ada callee names: precision 90.8% of 3,080, recall 90.9% of 3,034 (raw 89.5% / 90.9%; 5 shapes without a verdict)</title>
+<g><title>ada callee names: precision 99.4% of 3,069, recall 99.3% of 3,034</title>
 <text class="pr" x="426" y="120.5">Precision</text>
 <rect class="track" x="472" y="113" width="110" height="8" rx="2"/>
-<rect x="472" y="113" width="99.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="121">90.8%*</text>
+<rect x="472" y="113" width="109.3" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="121">99.4%</text>
 <text class="pr" x="426" y="132.5">Recall</text>
 <rect class="track" x="472" y="125" width="110" height="8" rx="2"/>
-<rect x="472" y="125" width="100.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="133">90.9%*</text>
+<rect x="472" y="125" width="109.2" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="133">99.3%</text>
 <text class="n" x="630" y="121">n=3,034 calls</text>
 <text class="n" x="630" y="133">functions 928</text>
 </g>
 <text class="none" x="732" y="126.0">not measured</text>
-<g><title>ada hubs: 0% / - (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>ada hubs: 70% / 0.09 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="120.5">overlap@10</text>
 <rect class="track" x="1090" y="113" width="110" height="8" rx="2"/>
-<rect x="1090" y="113" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="121">0%</text>
+<rect x="1090" y="113" width="77.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="121">70%</text>
 <text class="pr" x="1038" y="132.5">Spearman</text>
 <rect class="track" x="1090" y="125" width="110" height="8" rx="2"/>
-<text class="val" x="1205" y="133">-</text>
+<rect x="1090" y="125" width="9.9" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="133">0.09</text>
 <text class="n" x="1240" y="121">repos=1</text>
 </g>
 <text class="lang" x="22" y="161.0">apex</text>
 <text class="none" x="120" y="160.0">not measured</text>
-<g><title>apex callee names: precision 98.4% of 506, recall 94.8% of 518 (raw 97.0% / 94.8%; 1 shapes without a verdict)</title>
+<g><title>apex callee names: precision 98.4% of 506, recall 94.8% of 518</title>
 <text class="pr" x="426" y="154.5">Precision</text>
 <rect class="track" x="472" y="147" width="110" height="8" rx="2"/>
 <rect x="472" y="147" width="108.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="155">98.4%*</text>
+<text class="val" x="587" y="155">98.4%</text>
 <text class="pr" x="426" y="166.5">Recall</text>
 <rect class="track" x="472" y="159" width="110" height="8" rx="2"/>
 <rect x="472" y="159" width="104.3" height="8" rx="2" fill="#eda100"/>
@@ -97,11 +99,11 @@
 <text class="n" x="324" y="189">n=843 imports</text>
 <text class="n" x="324" y="201">repos 2 · files 418</text>
 </g>
-<g><title>c callee names: precision 99.8% of 12,910, recall 96.5% of 13,051 (raw 97.6% / 96.5%; 1 shapes without a verdict)</title>
+<g><title>c callee names: precision 99.8% of 12,910, recall 96.5% of 13,051</title>
 <text class="pr" x="426" y="188.5">Precision</text>
 <rect class="track" x="472" y="181" width="110" height="8" rx="2"/>
 <rect x="472" y="181" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="189">99.8%*</text>
+<text class="val" x="587" y="189">99.8%</text>
 <text class="pr" x="426" y="200.5">Recall</text>
 <rect class="track" x="472" y="193" width="110" height="8" rx="2"/>
 <rect x="472" y="193" width="106.2" height="8" rx="2" fill="#eda100"/>
@@ -145,11 +147,11 @@
 <text class="n" x="324" y="223">n=171 imports</text>
 <text class="n" x="324" y="235">repos 1 · files 73</text>
 </g>
-<g><title>cpp callee names: precision 99.6% of 7,741, recall 97.7% of 7,755 (raw 97.9% / 97.7%; 1 shapes without a verdict)</title>
+<g><title>cpp callee names: precision 99.7% of 7,741, recall 97.7% of 7,755</title>
 <text class="pr" x="426" y="222.5">Precision</text>
 <rect class="track" x="472" y="215" width="110" height="8" rx="2"/>
-<rect x="472" y="215" width="109.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="223">99.6%*</text>
+<rect x="472" y="215" width="109.7" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="223">99.7%</text>
 <text class="pr" x="426" y="234.5">Recall</text>
 <rect class="track" x="472" y="227" width="110" height="8" rx="2"/>
 <rect x="472" y="227" width="107.5" height="8" rx="2" fill="#eda100"/>
@@ -182,27 +184,27 @@
 </g>
 <rect class="stripe" x="16" y="242" width="1212" height="34"/>
 <text class="lang" x="22" y="263.0">crystal</text>
-<g><title>crystal imports: precision 100.0% of 215, recall 94.7% of 227 (raw 100.0% / 94.7%; 1 shapes without a verdict); corpus crystal-ameba/ameba</title>
+<g><title>crystal imports: precision 100.0% of 401, recall 100.0% of 227; corpus crystal-ameba/ameba</title>
 <text class="pr" x="120" y="256.5">Precision</text>
 <rect class="track" x="166" y="249" width="110" height="8" rx="2"/>
 <rect x="166" y="249" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="257">100.0%</text>
 <text class="pr" x="120" y="268.5">Recall</text>
 <rect class="track" x="166" y="261" width="110" height="8" rx="2"/>
-<rect x="166" y="261" width="104.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="269">94.7%*</text>
+<rect x="166" y="261" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="269">100.0%</text>
 <text class="n" x="324" y="257">n=227 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
-<g><title>crystal callee names: precision 88.3% of 1,013, recall 89.6% of 1,003 (raw 87.8% / 88.6%; 2 shapes without a verdict)</title>
+<g><title>crystal callee names: precision 88.5% of 1,036, recall 92.5% of 1,003</title>
 <text class="pr" x="426" y="256.5">Precision</text>
 <rect class="track" x="472" y="249" width="110" height="8" rx="2"/>
-<rect x="472" y="249" width="97.1" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="257">88.3%*</text>
+<rect x="472" y="249" width="97.3" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="257">88.5%</text>
 <text class="pr" x="426" y="268.5">Recall</text>
 <rect class="track" x="472" y="261" width="110" height="8" rx="2"/>
-<rect x="472" y="261" width="98.6" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="269">89.6%*</text>
+<rect x="472" y="261" width="101.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="269">92.5%</text>
 <text class="n" x="630" y="257">n=1,003 calls</text>
 <text class="n" x="630" y="269">functions 393</text>
 </g>
@@ -219,16 +221,16 @@
 <text class="n" x="1240" y="257">repos=1</text>
 </g>
 <text class="lang" x="22" y="297.0">csharp</text>
-<g><title>csharp imports: precision 97.9% of 143, recall 66.7% of 39 (raw 17.5% / 66.7%; 1 shapes without a verdict); corpus JamesNK/Newtonsoft.Json, xunit/xunit; small n</title>
+<g><title>csharp imports: precision 100.0% of 354, recall 100.0% of 348; corpus JamesNK/Newtonsoft.Json, xunit/xunit</title>
 <text class="pr" x="120" y="290.5">Precision</text>
 <rect class="track" x="166" y="283" width="110" height="8" rx="2"/>
-<rect x="166" y="283" width="107.7" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="291">97.9%*</text>
+<rect x="166" y="283" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="291">100.0%</text>
 <text class="pr" x="120" y="302.5">Recall</text>
 <rect class="track" x="166" y="295" width="110" height="8" rx="2"/>
-<rect x="166" y="295" width="73.4" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="303">66.7%</text>
-<text class="n" x="324" y="291">n=39 imports</text>
+<rect x="166" y="295" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="303">100.0%</text>
+<text class="n" x="324" y="291">n=348 imports</text>
 <text class="n" x="324" y="303">repos 2 · files 2,496</text>
 </g>
 <g><title>csharp callee names: precision 99.8% of 3,215, recall 99.9% of 3,214</title>
@@ -255,40 +257,42 @@
 <text class="n" x="936" y="291">n=4,727 edges</text>
 <text class="n" x="936" y="303">vs scip-dotnet 0.2.16</text>
 </g>
-<g><title>csharp hubs: 50% / 0.10 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>csharp hubs: 100% / 1.00 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="290.5">overlap@10</text>
 <rect class="track" x="1090" y="283" width="110" height="8" rx="2"/>
-<rect x="1090" y="283" width="55.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="1205" y="291">50%</text>
+<rect x="1090" y="283" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="1205" y="291">100%</text>
 <text class="pr" x="1038" y="302.5">Spearman</text>
 <rect class="track" x="1090" y="295" width="110" height="8" rx="2"/>
-<rect x="1090" y="295" width="11.4" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="303">0.10</text>
+<rect x="1090" y="295" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="303">1.00</text>
 <text class="n" x="1240" y="291">repos=2</text>
 </g>
 <rect class="stripe" x="16" y="310" width="1212" height="34"/>
 <text class="lang" x="22" y="331.0">css</text>
-<g><title>css imports: precision - of 0, recall 0.0% of 468; corpus twbs/bootstrap</title>
+<g><title>css imports: precision 100.0% of 469, recall 100.0% of 471; corpus twbs/bootstrap</title>
 <text class="pr" x="120" y="324.5">Precision</text>
 <rect class="track" x="166" y="317" width="110" height="8" rx="2"/>
-<text class="val" x="281" y="325">-</text>
+<rect x="166" y="317" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="325">100.0%</text>
 <text class="pr" x="120" y="336.5">Recall</text>
 <rect class="track" x="166" y="329" width="110" height="8" rx="2"/>
-<rect x="166" y="329" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="337">0.0%</text>
-<text class="n" x="324" y="325">n=468 imports</text>
-<text class="n" x="324" y="337">repos 1 · files 164</text>
+<rect x="166" y="329" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="337">100.0%</text>
+<text class="n" x="324" y="325">n=471 imports</text>
+<text class="n" x="324" y="337">repos 1 · files 165</text>
 </g>
 <text class="none" x="426" y="330.0">not measured</text>
 <text class="none" x="732" y="330.0">not measured</text>
-<g><title>css hubs: 0% / - (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>css hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="324.5">overlap@10</text>
 <rect class="track" x="1090" y="317" width="110" height="8" rx="2"/>
-<rect x="1090" y="317" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="325">0%</text>
+<rect x="1090" y="317" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="325">100%</text>
 <text class="pr" x="1038" y="336.5">Spearman</text>
 <rect class="track" x="1090" y="329" width="110" height="8" rx="2"/>
-<text class="val" x="1205" y="337">-</text>
+<rect x="1090" y="329" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="337">1.00</text>
 <text class="n" x="1240" y="325">repos=1</text>
 </g>
 <text class="lang" x="22" y="365.0">dart</text>
@@ -304,15 +308,15 @@
 <text class="n" x="324" y="359">n=748 imports</text>
 <text class="n" x="324" y="371">repos 1 · files 333</text>
 </g>
-<g><title>dart callee names: precision 99.1% of 2,924, recall 98.9% of 2,913</title>
+<g><title>dart callee names: precision 98.7% of 2,969, recall 99.9% of 2,913</title>
 <text class="pr" x="426" y="358.5">Precision</text>
 <rect class="track" x="472" y="351" width="110" height="8" rx="2"/>
-<rect x="472" y="351" width="109.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="359">99.1%</text>
+<rect x="472" y="351" width="108.6" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="359">98.7%</text>
 <text class="pr" x="426" y="370.5">Recall</text>
 <rect class="track" x="472" y="363" width="110" height="8" rx="2"/>
-<rect x="472" y="363" width="108.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="371">98.9%</text>
+<rect x="472" y="363" width="109.9" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="371">99.9%</text>
 <text class="n" x="630" y="359">n=2,913 calls</text>
 <text class="n" x="630" y="371">functions 1,906</text>
 </g>
@@ -356,15 +360,15 @@
 <text class="n" x="1240" y="393">repos=1</text>
 </g>
 <text class="lang" x="22" y="433.0">embedded_python</text>
-<g><title>embedded_python imports: precision 96.4% of 139, recall 96.5% of 142 (raw 96.4% / 96.5%; 2 shapes without a verdict); corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
+<g><title>embedded_python imports: precision 100.0% of 140, recall 100.0% of 142; corpus adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async</title>
 <text class="pr" x="120" y="426.5">Precision</text>
 <rect class="track" x="166" y="419" width="110" height="8" rx="2"/>
-<rect x="166" y="419" width="106.0" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="427">96.4%*</text>
+<rect x="166" y="419" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="427">100.0%</text>
 <text class="pr" x="120" y="438.5">Recall</text>
 <rect class="track" x="166" y="431" width="110" height="8" rx="2"/>
-<rect x="166" y="431" width="106.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="439">96.5%*</text>
+<rect x="166" y="431" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="439">100.0%</text>
 <text class="n" x="324" y="427">n=142 imports</text>
 <text class="n" x="324" y="439">repos 2 · files 108</text>
 </g>
@@ -381,15 +385,15 @@
 <text class="n" x="630" y="439">functions 135</text>
 </g>
 <text class="none" x="732" y="432.0">not measured</text>
-<g><title>embedded_python hubs: 100% / 0.86 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>embedded_python hubs: 100% / 1.00 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="426.5">overlap@10</text>
 <rect class="track" x="1090" y="419" width="110" height="8" rx="2"/>
 <rect x="1090" y="419" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="1205" y="427">100%</text>
 <text class="pr" x="1038" y="438.5">Spearman</text>
 <rect class="track" x="1090" y="431" width="110" height="8" rx="2"/>
-<rect x="1090" y="431" width="94.7" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="439">0.86</text>
+<rect x="1090" y="431" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="439">1.00</text>
 <text class="n" x="1240" y="427">repos=2</text>
 </g>
 <rect class="stripe" x="16" y="446" width="1212" height="34"/>
@@ -432,15 +436,15 @@
 <text class="n" x="324" y="495">n=635 imports</text>
 <text class="n" x="324" y="507">repos 1 · files 222</text>
 </g>
-<g><title>fortran callee names: precision 75.2% of 436, recall 70.7% of 396 (raw 64.2% / 70.7%; 5 shapes without a verdict)</title>
+<g><title>fortran callee names: precision 85.8% of 436, recall 96.9% of 396</title>
 <text class="pr" x="426" y="494.5">Precision</text>
 <rect class="track" x="472" y="487" width="110" height="8" rx="2"/>
-<rect x="472" y="487" width="82.7" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="495">75.2%*</text>
+<rect x="472" y="487" width="94.4" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="495">85.8%</text>
 <text class="pr" x="426" y="506.5">Recall</text>
 <rect class="track" x="472" y="499" width="110" height="8" rx="2"/>
-<rect x="472" y="499" width="77.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="507">70.7%*</text>
+<rect x="472" y="499" width="106.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="507">96.9%</text>
 <text class="n" x="630" y="495">n=396 calls</text>
 <text class="n" x="630" y="507">functions 199</text>
 </g>
@@ -458,11 +462,11 @@
 </g>
 <rect class="stripe" x="16" y="514" width="1212" height="34"/>
 <text class="lang" x="22" y="535.0">fsharp</text>
-<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5 (raw 18.8% / 60.0%; 1 shapes without a verdict); corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
+<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5; corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
 <text class="pr" x="120" y="528.5">Precision</text>
 <rect class="track" x="166" y="521" width="110" height="8" rx="2"/>
 <rect x="166" y="521" width="20.7" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="529">18.8%*</text>
+<text class="val" x="281" y="529">18.8%</text>
 <text class="pr" x="120" y="540.5">Recall</text>
 <rect class="track" x="166" y="533" width="110" height="8" rx="2"/>
 <rect x="166" y="533" width="66.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
@@ -556,15 +560,15 @@
 <text class="n" x="324" y="597">n=1,233 imports</text>
 <text class="n" x="324" y="609">repos 1 · files 635</text>
 </g>
-<g><title>groovy callee names: precision 99.2% of 779, recall 95.4% of 737 (raw 90.1% / 95.3%; 3 shapes without a verdict)</title>
+<g><title>groovy callee names: precision 99.9% of 787, recall 96.9% of 737</title>
 <text class="pr" x="426" y="596.5">Precision</text>
 <rect class="track" x="472" y="589" width="110" height="8" rx="2"/>
-<rect x="472" y="589" width="109.1" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="597">99.2%*</text>
+<rect x="472" y="589" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="597">99.9%</text>
 <text class="pr" x="426" y="608.5">Recall</text>
 <rect class="track" x="472" y="601" width="110" height="8" rx="2"/>
-<rect x="472" y="601" width="104.9" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="609">95.4%*</text>
+<rect x="472" y="601" width="106.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="609">96.9%</text>
 <text class="n" x="630" y="597">n=737 calls</text>
 <text class="n" x="630" y="609">functions 355</text>
 </g>
@@ -593,11 +597,11 @@
 <text class="n" x="324" y="631">n=139 imports</text>
 <text class="n" x="324" y="643">repos 1 · files 31</text>
 </g>
-<g><title>haskell callee names: precision 94.7% of 2,532, recall 97.6% of 2,452 (raw 94.5% / 97.6%; 1 shapes without a verdict)</title>
+<g><title>haskell callee names: precision 94.7% of 2,532, recall 97.6% of 2,452</title>
 <text class="pr" x="426" y="630.5">Precision</text>
 <rect class="track" x="472" y="623" width="110" height="8" rx="2"/>
 <rect x="472" y="623" width="104.2" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="631">94.7%*</text>
+<text class="val" x="587" y="631">94.7%</text>
 <text class="pr" x="426" y="642.5">Recall</text>
 <rect class="track" x="472" y="635" width="110" height="8" rx="2"/>
 <rect x="472" y="635" width="107.4" height="8" rx="2" fill="#eda100"/>
@@ -619,14 +623,14 @@
 </g>
 <rect class="stripe" x="16" y="650" width="1212" height="34"/>
 <text class="lang" x="22" y="671.0">hcl</text>
-<g><title>hcl imports: precision - of 0, recall 0.0% of 30 (raw - / 0.0%; 1 shapes without a verdict); corpus terraform-aws-modules/terraform-aws-eks; small n</title>
+<g><title>hcl imports: precision - of 0, recall 0.0% of 30; corpus terraform-aws-modules/terraform-aws-eks; small n</title>
 <text class="pr" x="120" y="664.5">Precision</text>
 <rect class="track" x="166" y="657" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="665">-</text>
 <text class="pr" x="120" y="676.5">Recall</text>
 <rect class="track" x="166" y="669" width="110" height="8" rx="2"/>
 <rect x="166" y="669" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="677">0.0%*</text>
+<text class="val" x="281" y="677">0.0%</text>
 <text class="n" x="324" y="665">n=30 imports</text>
 <text class="n" x="324" y="677">repos 1 · files 89</text>
 </g>
@@ -708,27 +712,27 @@
 <text class="n" x="1240" y="733">repos=1</text>
 </g>
 <text class="lang" x="22" y="773.0">javascript</text>
-<g><title>javascript imports: precision 100.0% of 427, recall 99.8% of 435; corpus axios/axios, expressjs/express</title>
+<g><title>javascript imports: precision 100.0% of 428, recall 100.0% of 435; corpus axios/axios, expressjs/express</title>
 <text class="pr" x="120" y="766.5">Precision</text>
 <rect class="track" x="166" y="759" width="110" height="8" rx="2"/>
 <rect x="166" y="759" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="767">100.0%</text>
 <text class="pr" x="120" y="778.5">Recall</text>
 <rect class="track" x="166" y="771" width="110" height="8" rx="2"/>
-<rect x="166" y="771" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="779">99.8%</text>
+<rect x="166" y="771" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="779">100.0%</text>
 <text class="n" x="324" y="767">n=435 imports</text>
 <text class="n" x="324" y="779">repos 2 · files 380</text>
 </g>
-<g><title>javascript callee names: precision 100.0% of 2,389, recall 99.5% of 2,392 (raw 98.1% / 98.0%; 1 shapes without a verdict)</title>
+<g><title>javascript callee names: precision 100.0% of 2,393, recall 99.8% of 2,392</title>
 <text class="pr" x="426" y="766.5">Precision</text>
 <rect class="track" x="472" y="759" width="110" height="8" rx="2"/>
 <rect x="472" y="759" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="767">100.0%</text>
 <text class="pr" x="426" y="778.5">Recall</text>
 <rect class="track" x="472" y="771" width="110" height="8" rx="2"/>
-<rect x="472" y="771" width="109.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="779">99.5%*</text>
+<rect x="472" y="771" width="109.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="779">99.8%</text>
 <text class="n" x="630" y="767">n=2,392 calls</text>
 <text class="n" x="630" y="779">functions 626</text>
 </g>
@@ -795,7 +799,7 @@
 <text class="n" x="324" y="835">n=377 imports</text>
 <text class="n" x="324" y="847">repos 1 · files 131</text>
 </g>
-<g><title>kotlin callee names: precision 98.9% of 710, recall 92.5% of 758 (raw 98.7% / 92.5%; 1 shapes without a verdict)</title>
+<g><title>kotlin callee names: precision 98.9% of 710, recall 92.5% of 758</title>
 <text class="pr" x="426" y="834.5">Precision</text>
 <rect class="track" x="472" y="827" width="110" height="8" rx="2"/>
 <rect x="472" y="827" width="108.8" height="8" rx="2" fill="#4a3aa7"/>
@@ -803,7 +807,7 @@
 <text class="pr" x="426" y="846.5">Recall</text>
 <rect class="track" x="472" y="839" width="110" height="8" rx="2"/>
 <rect x="472" y="839" width="101.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="847">92.5%*</text>
+<text class="val" x="587" y="847">92.5%</text>
 <text class="n" x="630" y="835">n=758 calls</text>
 <text class="n" x="630" y="847">functions 194</text>
 </g>
@@ -972,15 +976,15 @@
 <text class="n" x="324" y="1005">n=2,767 imports</text>
 <text class="n" x="324" y="1017">repos 2 · files 1,105</text>
 </g>
-<g><title>objective-c callee names: precision 86.7% of 1,787, recall 95.6% of 1,583 (raw 84.7% / 95.6%; 5 shapes without a verdict)</title>
+<g><title>objective-c callee names: precision 94.1% of 1,787, recall 95.7% of 1,583</title>
 <text class="pr" x="426" y="1004.5">Precision</text>
 <rect class="track" x="472" y="997" width="110" height="8" rx="2"/>
-<rect x="472" y="997" width="95.4" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1005">86.7%*</text>
+<rect x="472" y="997" width="103.5" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1005">94.1%</text>
 <text class="pr" x="426" y="1016.5">Recall</text>
 <rect class="track" x="472" y="1009" width="110" height="8" rx="2"/>
-<rect x="472" y="1009" width="105.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1017">95.6%*</text>
+<rect x="472" y="1009" width="105.3" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1017">95.7%</text>
 <text class="n" x="630" y="1005">n=1,583 calls</text>
 <text class="n" x="630" y="1017">functions 619</text>
 </g>
@@ -1036,15 +1040,15 @@
 <text class="n" x="324" y="1073">n=397 imports</text>
 <text class="n" x="324" y="1085">repos 2 · files 269</text>
 </g>
-<g><title>perl callee names: precision 98.6% of 4,695, recall 97.7% of 4,524</title>
+<g><title>perl callee names: precision 98.6% of 4,698, recall 97.8% of 4,524</title>
 <text class="pr" x="426" y="1072.5">Precision</text>
 <rect class="track" x="472" y="1065" width="110" height="8" rx="2"/>
 <rect x="472" y="1065" width="108.5" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1073">98.6%</text>
 <text class="pr" x="426" y="1084.5">Recall</text>
 <rect class="track" x="472" y="1077" width="110" height="8" rx="2"/>
-<rect x="472" y="1077" width="107.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1085">97.7%</text>
+<rect x="472" y="1077" width="107.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1085">97.8%</text>
 <text class="n" x="630" y="1073">n=4,524 calls</text>
 <text class="n" x="630" y="1085">functions 943</text>
 </g>
@@ -1073,7 +1077,7 @@
 <text class="n" x="324" y="1107">n=390 imports</text>
 <text class="n" x="324" y="1119">repos 1 · files 136</text>
 </g>
-<g><title>php callee names: precision 99.9% of 6,306, recall 99.9% of 6,313</title>
+<g><title>php callee names: precision 99.9% of 6,307, recall 99.9% of 6,313</title>
 <text class="pr" x="426" y="1106.5">Precision</text>
 <rect class="track" x="472" y="1099" width="110" height="8" rx="2"/>
 <rect x="472" y="1099" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
@@ -1122,15 +1126,15 @@
 <text class="n" x="324" y="1141">n=84 imports</text>
 <text class="n" x="324" y="1153">repos 1 · files 264</text>
 </g>
-<g><title>powershell callee names: precision 98.1% of 2,722, recall 96.5% of 2,747 (raw 97.4% / 96.5%; 2 shapes without a verdict)</title>
+<g><title>powershell callee names: precision 98.3% of 2,722, recall 96.9% of 2,747</title>
 <text class="pr" x="426" y="1140.5">Precision</text>
 <rect class="track" x="472" y="1133" width="110" height="8" rx="2"/>
-<rect x="472" y="1133" width="107.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1141">98.1%*</text>
+<rect x="472" y="1133" width="108.1" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1141">98.3%</text>
 <text class="pr" x="426" y="1152.5">Recall</text>
 <rect class="track" x="472" y="1145" width="110" height="8" rx="2"/>
-<rect x="472" y="1145" width="106.2" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1153">96.5%</text>
+<rect x="472" y="1145" width="106.6" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1153">96.9%</text>
 <text class="n" x="630" y="1141">n=2,747 calls</text>
 <text class="n" x="630" y="1153">functions 492</text>
 </g>
@@ -1147,19 +1151,19 @@
 <text class="n" x="1240" y="1141">repos=1</text>
 </g>
 <text class="lang" x="22" y="1181.0">python</text>
-<g><title>python imports: precision 99.9% of 1,916, recall 100.0% of 2,101 (raw 99.9% / 100.0%; 2 shapes without a verdict); corpus encode/httpx, fastapi/fastapi, pallets/flask</title>
+<g><title>python imports: precision 100.0% of 1,917, recall 100.0% of 2,101; corpus encode/httpx, fastapi/fastapi, pallets/flask</title>
 <text class="pr" x="120" y="1174.5">Precision</text>
 <rect class="track" x="166" y="1167" width="110" height="8" rx="2"/>
-<rect x="166" y="1167" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="281" y="1175">99.9%*</text>
+<rect x="166" y="1167" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="1175">100.0%</text>
 <text class="pr" x="120" y="1186.5">Recall</text>
 <rect class="track" x="166" y="1179" width="110" height="8" rx="2"/>
 <rect x="166" y="1179" width="110.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1187">100.0%*</text>
+<text class="val" x="281" y="1187">100.0%</text>
 <text class="n" x="324" y="1175">n=2,101 imports</text>
 <text class="n" x="324" y="1187">repos 3 · files 1,277</text>
 </g>
-<g><title>python callee names: precision 100.0% of 11,562, recall 99.9% of 11,583 (raw 100.0% / 99.8%; 1 shapes without a verdict)</title>
+<g><title>python callee names: precision 100.0% of 11,562, recall 99.9% of 11,583</title>
 <text class="pr" x="426" y="1174.5">Precision</text>
 <rect class="track" x="472" y="1167" width="110" height="8" rx="2"/>
 <rect x="472" y="1167" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1167,7 +1171,7 @@
 <text class="pr" x="426" y="1186.5">Recall</text>
 <rect class="track" x="472" y="1179" width="110" height="8" rx="2"/>
 <rect x="472" y="1179" width="109.9" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1187">99.9%*</text>
+<text class="val" x="587" y="1187">99.9%</text>
 <text class="n" x="630" y="1175">n=11,583 calls</text>
 <text class="n" x="630" y="1187">functions 4,210</text>
 </g>
@@ -1183,28 +1187,28 @@
 <text class="n" x="936" y="1175">n=3,565 edges</text>
 <text class="n" x="936" y="1187">vs pyan3 2.9.0</text>
 </g>
-<g><title>python hubs: 100% / 0.98 (repos=3) (overlap@10 / Spearman)</title>
+<g><title>python hubs: 100% / 0.99 (repos=3) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1174.5">overlap@10</text>
 <rect class="track" x="1090" y="1167" width="110" height="8" rx="2"/>
 <rect x="1090" y="1167" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="1205" y="1175">100%</text>
 <text class="pr" x="1038" y="1186.5">Spearman</text>
 <rect class="track" x="1090" y="1179" width="110" height="8" rx="2"/>
-<rect x="1090" y="1179" width="107.4" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="1187">0.98</text>
+<rect x="1090" y="1179" width="108.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="1187">0.99</text>
 <text class="n" x="1240" y="1175">repos=3</text>
 </g>
 <rect class="stripe" x="16" y="1194" width="1212" height="34"/>
 <text class="lang" x="22" y="1215.0">r</text>
-<g><title>r imports: precision - of 0, recall 0.0% of 20 (raw - / 0.0%; 2 shapes without a verdict); corpus r-lib/testthat; small n</title>
+<g><title>r imports: precision - of 0, recall 0.0% of 15; corpus r-lib/testthat; small n</title>
 <text class="pr" x="120" y="1208.5">Precision</text>
 <rect class="track" x="166" y="1201" width="110" height="8" rx="2"/>
 <text class="val" x="281" y="1209">-</text>
 <text class="pr" x="120" y="1220.5">Recall</text>
 <rect class="track" x="166" y="1213" width="110" height="8" rx="2"/>
 <rect x="166" y="1213" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="1221">0.0%*</text>
-<text class="n" x="324" y="1209">n=20 imports</text>
+<text class="val" x="281" y="1221">0.0%</text>
+<text class="n" x="324" y="1209">n=15 imports</text>
 <text class="n" x="324" y="1221">repos 1 · files 265</text>
 </g>
 <text class="none" x="426" y="1214.0">not measured</text>
@@ -1220,7 +1224,7 @@
 <text class="n" x="1240" y="1209">repos=1</text>
 </g>
 <text class="lang" x="22" y="1249.0">ruby</text>
-<g><title>ruby imports: precision 100.0% of 238, recall 99.6% of 239; corpus rack/rack</title>
+<g><title>ruby imports: precision 100.0% of 279, recall 99.6% of 281; corpus rack/rack</title>
 <text class="pr" x="120" y="1242.5">Precision</text>
 <rect class="track" x="166" y="1235" width="110" height="8" rx="2"/>
 <rect x="166" y="1235" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1229,31 +1233,31 @@
 <rect class="track" x="166" y="1247" width="110" height="8" rx="2"/>
 <rect x="166" y="1247" width="109.6" height="8" rx="2" fill="#eda100"/>
 <text class="val" x="281" y="1255">99.6%</text>
-<text class="n" x="324" y="1243">n=239 imports</text>
+<text class="n" x="324" y="1243">n=281 imports</text>
 <text class="n" x="324" y="1255">repos 1 · files 106</text>
 </g>
-<g><title>ruby callee names: precision 95.4% of 1,249, recall 93.9% of 1,269</title>
+<g><title>ruby callee names: precision 95.5% of 1,276, recall 96.1% of 1,269</title>
 <text class="pr" x="426" y="1242.5">Precision</text>
 <rect class="track" x="472" y="1235" width="110" height="8" rx="2"/>
-<rect x="472" y="1235" width="104.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1243">95.4%</text>
+<rect x="472" y="1235" width="105.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1243">95.5%</text>
 <text class="pr" x="426" y="1254.5">Recall</text>
 <rect class="track" x="472" y="1247" width="110" height="8" rx="2"/>
-<rect x="472" y="1247" width="103.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1255">93.9%</text>
+<rect x="472" y="1247" width="105.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1255">96.1%</text>
 <text class="n" x="630" y="1243">n=1,269 calls</text>
 <text class="n" x="630" y="1255">functions 441</text>
 </g>
 <text class="none" x="732" y="1248.0">not measured</text>
-<g><title>ruby hubs: 100% / 0.98 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>ruby hubs: 100% / 0.99 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1242.5">overlap@10</text>
 <rect class="track" x="1090" y="1235" width="110" height="8" rx="2"/>
 <rect x="1090" y="1235" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
 <text class="val" x="1205" y="1243">100%</text>
 <text class="pr" x="1038" y="1254.5">Spearman</text>
 <rect class="track" x="1090" y="1247" width="110" height="8" rx="2"/>
-<rect x="1090" y="1247" width="107.4" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="1255">0.98</text>
+<rect x="1090" y="1247" width="108.7" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="1255">0.99</text>
 <text class="n" x="1240" y="1243">repos=1</text>
 </g>
 <rect class="stripe" x="16" y="1262" width="1212" height="34"/>
@@ -1318,15 +1322,15 @@
 <text class="n" x="324" y="1311">n=529 imports</text>
 <text class="n" x="324" y="1323">repos 1 · files 234</text>
 </g>
-<g><title>scala callee names: precision 98.9% of 3,274, recall 93.5% of 3,466 (raw 98.9% / 93.5%; 4 shapes without a verdict)</title>
+<g><title>scala callee names: precision 99.1% of 3,490, recall 99.7% of 3,466</title>
 <text class="pr" x="426" y="1310.5">Precision</text>
 <rect class="track" x="472" y="1303" width="110" height="8" rx="2"/>
-<rect x="472" y="1303" width="108.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1311">98.9%*</text>
+<rect x="472" y="1303" width="109.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1311">99.1%</text>
 <text class="pr" x="426" y="1322.5">Recall</text>
 <rect class="track" x="472" y="1315" width="110" height="8" rx="2"/>
-<rect x="472" y="1315" width="102.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1323">93.5%*</text>
+<rect x="472" y="1315" width="109.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1323">99.7%</text>
 <text class="n" x="630" y="1311">n=3,466 calls</text>
 <text class="n" x="630" y="1323">functions 575</text>
 </g>
@@ -1344,40 +1348,40 @@
 </g>
 <rect class="stripe" x="16" y="1330" width="1212" height="34"/>
 <text class="lang" x="22" y="1351.0">scheme</text>
-<g><title>scheme imports: precision 100.0% of 22, recall 1.2% of 1,825; corpus ashinn/chibi-scheme</title>
+<g><title>scheme imports: precision 100.0% of 1,816, recall 99.8% of 1,825; corpus ashinn/chibi-scheme</title>
 <text class="pr" x="120" y="1344.5">Precision</text>
 <rect class="track" x="166" y="1337" width="110" height="8" rx="2"/>
 <rect x="166" y="1337" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="1345">100.0%</text>
 <text class="pr" x="120" y="1356.5">Recall</text>
 <rect class="track" x="166" y="1349" width="110" height="8" rx="2"/>
-<rect x="166" y="1349" width="2.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1357">1.2%</text>
+<rect x="166" y="1349" width="109.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="1357">99.8%</text>
 <text class="n" x="324" y="1345">n=1,825 imports</text>
 <text class="n" x="324" y="1357">repos 1 · files 662</text>
 </g>
-<g><title>scheme callee names: precision 35.7% of 2,856, recall 72.3% of 1,411 (raw 35.7% / 72.3%; 5 shapes without a verdict)</title>
+<g><title>scheme callee names: precision 99.8% of 5,108, recall 89.1% of 5,934 (raw 99.4% / 85.5%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1344.5">Precision</text>
 <rect class="track" x="472" y="1337" width="110" height="8" rx="2"/>
-<rect x="472" y="1337" width="39.3" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1345">35.7%*</text>
+<rect x="472" y="1337" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1345">99.8%*</text>
 <text class="pr" x="426" y="1356.5">Recall</text>
 <rect class="track" x="472" y="1349" width="110" height="8" rx="2"/>
-<rect x="472" y="1349" width="79.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1357">72.3%*</text>
-<text class="n" x="630" y="1345">n=1,411 calls</text>
-<text class="n" x="630" y="1357">functions 160</text>
+<rect x="472" y="1349" width="98.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1357">89.1%</text>
+<text class="n" x="630" y="1345">n=5,934 calls</text>
+<text class="n" x="630" y="1357">functions 693</text>
 </g>
 <text class="none" x="732" y="1350.0">not measured</text>
-<g><title>scheme hubs: 0% / -0.64 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>scheme hubs: 100% / 1.00 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="1344.5">overlap@10</text>
 <rect class="track" x="1090" y="1337" width="110" height="8" rx="2"/>
-<rect x="1090" y="1337" width="2.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="1345">0%</text>
+<rect x="1090" y="1337" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="1345">100%</text>
 <text class="pr" x="1038" y="1356.5">Spearman</text>
 <rect class="track" x="1090" y="1349" width="110" height="8" rx="2"/>
-<rect x="1090" y="1349" width="2.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="1357">-0.64</text>
+<rect x="1090" y="1349" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="1357">1.00</text>
 <text class="n" x="1240" y="1345">repos=1</text>
 </g>
 <text class="lang" x="22" y="1385.0">shell</text>
@@ -1393,15 +1397,15 @@
 <text class="n" x="324" y="1379">n=100 imports</text>
 <text class="n" x="324" y="1391">repos 4 · files 940</text>
 </g>
-<g><title>shell callee names: precision 98.6% of 1,740, recall 98.2% of 1,743 (raw 98.3% / 98.2%; 3 shapes without a verdict)</title>
+<g><title>shell callee names: precision 98.8% of 1,740, recall 98.6% of 1,743</title>
 <text class="pr" x="426" y="1378.5">Precision</text>
 <rect class="track" x="472" y="1371" width="110" height="8" rx="2"/>
-<rect x="472" y="1371" width="108.5" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1379">98.6%*</text>
+<rect x="472" y="1371" width="108.7" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1379">98.8%</text>
 <text class="pr" x="426" y="1390.5">Recall</text>
 <rect class="track" x="472" y="1383" width="110" height="8" rx="2"/>
-<rect x="472" y="1383" width="108.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1391">98.2%*</text>
+<rect x="472" y="1383" width="108.5" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1391">98.6%</text>
 <text class="n" x="630" y="1379">n=1,743 calls</text>
 <text class="n" x="630" y="1391">functions 819</text>
 </g>
@@ -1431,7 +1435,7 @@
 <text class="n" x="324" y="1413">n=870 imports</text>
 <text class="n" x="324" y="1425">repos 1 · files 419</text>
 </g>
-<g><title>solidity callee names: precision 100.0% of 338, recall 99.7% of 337 (raw 99.4% / 99.7%; 1 shapes without a verdict)</title>
+<g><title>solidity callee names: precision 100.0% of 338, recall 99.7% of 337</title>
 <text class="pr" x="426" y="1412.5">Precision</text>
 <rect class="track" x="472" y="1405" width="110" height="8" rx="2"/>
 <rect x="472" y="1405" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
@@ -1439,7 +1443,7 @@
 <text class="pr" x="426" y="1424.5">Recall</text>
 <rect class="track" x="472" y="1417" width="110" height="8" rx="2"/>
 <rect x="472" y="1417" width="109.7" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1425">99.7%*</text>
+<text class="val" x="587" y="1425">99.7%</text>
 <text class="n" x="630" y="1413">n=337 calls</text>
 <text class="n" x="630" y="1425">functions 350</text>
 </g>
@@ -1495,15 +1499,15 @@
 <text class="n" x="324" y="1481">n=510 imports</text>
 <text class="n" x="324" y="1493">repos 2 · files 2,019</text>
 </g>
-<g><title>swift callee names: precision 99.3% of 889, recall 96.2% of 918</title>
+<g><title>swift callee names: precision 99.3% of 909, recall 98.4% of 918</title>
 <text class="pr" x="426" y="1480.5">Precision</text>
 <rect class="track" x="472" y="1473" width="110" height="8" rx="2"/>
 <rect x="472" y="1473" width="109.2" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1481">99.3%</text>
 <text class="pr" x="426" y="1492.5">Recall</text>
 <rect class="track" x="472" y="1485" width="110" height="8" rx="2"/>
-<rect x="472" y="1485" width="105.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1493">96.2%</text>
+<rect x="472" y="1485" width="108.2" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1493">98.4%</text>
 <text class="n" x="630" y="1481">n=918 calls</text>
 <text class="n" x="630" y="1493">functions 340</text>
 </g>
@@ -1570,15 +1574,15 @@
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>
-<g><title>typescript callee names: precision 99.8% of 27,434, recall 99.5% of 27,530</title>
+<g><title>typescript callee names: precision 99.8% of 27,516, recall 99.8% of 27,530</title>
 <text class="pr" x="426" y="1548.5">Precision</text>
 <rect class="track" x="472" y="1541" width="110" height="8" rx="2"/>
 <rect x="472" y="1541" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1549">99.8%</text>
 <text class="pr" x="426" y="1560.5">Recall</text>
 <rect class="track" x="472" y="1553" width="110" height="8" rx="2"/>
-<rect x="472" y="1553" width="109.5" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1561">99.5%</text>
+<rect x="472" y="1553" width="109.8" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1561">99.8%</text>
 <text class="n" x="630" y="1549">n=27,530 calls</text>
 <text class="n" x="630" y="1561">functions 8,473</text>
 </g>
@@ -1618,7 +1622,7 @@
 <text class="n" x="324" y="1583">n=272 imports</text>
 <text class="n" x="324" y="1595">repos 1 · files 91</text>
 </g>
-<g><title>zig callee names: precision 99.9% of 20,984, recall 99.9% of 20,686</title>
+<g><title>zig callee names: precision 99.9% of 20,993, recall 99.9% of 20,686</title>
 <text class="pr" x="426" y="1582.5">Precision</text>
 <rect class="track" x="472" y="1575" width="110" height="8" rx="2"/>
 <rect x="472" y="1575" width="109.9" height="8" rx="2" fill="#4a3aa7"/>

@@ -27,20 +27,69 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
 
 - **Graph-ledger counts go stale.** `last_seen_count` in `docs/self_scan/graph_comparison_ledger.json` can be far
   off (nim: 135 recorded, 10 live): run the accuracy tool and read the current instances before sizing a slice (#9895).
+  `still_reproduces` can be false for most of a round's open shapes: count the reproducing ones first (#10077).
+- **Before judging graph-ledger shapes, read "Left open (needs an owner ruling)" in the earlier #3799 PR bodies:** a later
+  round re-judged shapes that were held on an unanswered question (#10077).
+- **A "zero wrong links" measurement needs a planted positive control:** one caught a script that read the wrong column
+  (the `fcall_data` bullet below) and so counted no links (#10079).
+- **Before calling a C/C++ callee that the unit never writes an engine error, look for a function-like macro it invokes:**
+  the unit gets the macro body's callees on purpose (#6770, #10089).
+- **A unit the slicer adds outside `func_start` (the JS/TS keyword-named class methods) must also be merged into the
+  rule-loop count, and needs its own argument count:** the `args` rule excludes the same names (#10100).
+- **The shape miner reads Ruby `autoload` only with no receiver or `Kernel`:** a catalog case with another receiver can't
+  carry an `import:autoload` shape (#10104).
+- **`graph_shapes.py <lang>` passes with a wrong catalog `shape` key:** run `tests/tools/test_graph_shapes.py` after
+  editing a catalog (#10107).
 - **Match CI's parser pack.** A local venv's `tree-sitter-language-pack` can trail the pin (1.21.0 vs 1.24.0), which
   shows as a failing tree-sitter step (php, powershell) that is not drift. Measure and regenerate graph baselines with
   `ci/requirements/treesitter.txt` in a private venv, or in a scratch `pip --target` dir first on `PYTHONPATH`
-  (`heavy-run.sh` resets `PYTHONPATH`) (#9896, #9902).
+  (`heavy-run.sh` keeps your `PYTHONPATH`; `pr_gates.py` replaces it with its own checkout) (#9896, #9902).
 - **C++: local libclang can score slightly differently from CI.** Fill a call-resolution baseline from a dispatched
   Graph Accuracy Audit log, not a local run (#9900).
 - **PHP on a box without PHP:** put `php` / `composer` wrappers on `PATH` that `docker run` an image of php:8.4-cli
   plus composer:2, mounting `/tmp` and the scip-php cache (#9909).
 - **`import_graph_accuracy.py --ledger` rewrites every language's entries.** For a new language merge only its own
   results: `graph_ledger.merge(iga.measure(iga.CORPUS, (lang,), 1, 0, graph_ledger.LEDGER_EXAMPLES), "import")` (#9905).
+  The CLI refuses a language list with `--ledger` or `--regenerate`; `--ci` accepts one (#9957). After a hand change to
+  a baseline `families` block, run that merge for the language too (#10068). `--regenerate` therefore writes every
+  language: another language's drift fails `test_graph_ledger.py`, so keep only your language's baseline entry, or
+  refresh the ledger too (#10104).
+- **A regenerated `call_graph_accuracy.py` baseline needs `--ledger` too,** or `test_graph_ledger` fails: the ledger's
+  `families` must match the baseline's. `--ledger` rewrites timestamps and examples across the whole ledger, so when
+  another open PR touches it, copy over only your changed entries (#10057, #10059).
+- **A label split changes the baseline's `families` counts, or `--ci` fails.** When main already drifts from the
+  baseline, edit only the affected families: `--regenerate` carries the drift into your PR (#10063).
+- **A new `_declaration_capture` rule must be allowed in that language's strict-suite schema test,** which rejects a
+  rules key outside its baseline schema (`test_<lang>_strict.py`) (#10068).
+- **Read every new resolver edge on the real corpus, not only the golden counts:** a module recorded as a class made a
+  false edge that every unit test missed (#10044).
+- **A graph-shape catalog case without `decoy = "string"|"comment"|"name"` needs a `shape`,** and it must be a key the
+  miner reports for the case's own files (#10044).
 - **A committed baseline's `families` block can be stale while the gate passes.** Before blaming your diff for a family
   change, measure `origin/main` in a detached scratch worktree (set `IMPORT_GRAPH_CORPUS_PATH`) (#9907).
 - **To attribute drift in a call-resolution row,** run today's `tests/tools` against `git archive <sha> gitgalaxy`
   unpacked in a scratch tree; the cached reference is reused (#9909).
+- **A file the scan excludes can push an import-truth extractor to the wrong fallback target.** Check the disk before
+  taking a second candidate (#9914).
+- **A truth fix that moves instances between shape families trips the per-family baseline.** Regenerate the whole
+  baseline and check that only the expected rows moved (#9914).
+- **`callgraph_check.py --regenerate` writes nothing when any step fails,** including a miss family that grew only
+  because the reference grew. Run `call_graph_resolution.py <lang> --regenerate` and say why in the PR (#9961).
+- **Python's gate needs `pyan3==2.9.0`, which the selfscan venv lacks:** `pip install --target <scratch> pyan3==2.9.0`
+  and add it to `PYTHONPATH`. A control worktree also needs the sibling import-graph corpus path (#10028).
+- **Self-scan DB call links are in `fcall_data`,** where `src_func_name` is kept only for a synthetic top-level slice
+  (`src_func_id` NULL). Get the caller by joining `function_data.id` to `src_func_id` (#9954).
+- **A graph-comparison example's line is where the callee name first appears in the function,** not the line the engine
+  matched: find the matched position before judging (#9983).
+- **A cause label in `call_graph_accuracy.py` tests call nodes with `_is_call_node`,** as `ts_functions` does, not bare
+  `CALL_NODE_TYPES`: otherwise language-specific call nodes are labelled `?` (#9983).
+- **tree-sitter-tcl is not a reliable truth reader:** `package require X;  # comment` or any parse error silently drops
+  commands (#9957).
+- **`tags.scm`:** the JavaScript query captures a member call's `arguments` child (a `template_string` for a tagged
+  template), so step up by the parent's `arguments` field, not by node type. The pack's TypeScript query only adds to the
+  JavaScript one: concatenate both, as `graph_shape_miner.TAGS_QUERIES` does (#9991).
+- **C++: do not map every parameter alias to its target class** (`wstring_view` / `format_string` lose meaning); map
+  only where an argument is exactly the target (#9978).
 
 ## 2. Pick one bucket
 

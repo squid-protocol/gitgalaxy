@@ -1,20 +1,19 @@
 {
   "ada": {
-    "engine_edges": 0,
+    "engine_edges": 1498,
     "families": {
-      "fn:capture-missed/no-token": 714,
-      "fn:token-unresolved/bare-name": 635,
-      "fn:truth-names-several-files/bare-name": 84,
-      "fn:truth-names-several-files/no-token": 470
+      "fn:several-files-no-path-pick/bare-name": 55,
+      "fn:several-files-no-path-pick/no-token": 350
     },
     "files": 1027,
-    "fn": 1903,
+    "fn": 405,
     "fp": 0,
-    "hub_overlap_at_10": 0.0,
+    "hub_overlap_at_10": 0.7,
     "hub_repos": 1,
+    "hub_spearman": 0.09,
     "imports": 1903,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "precision_pct": 100.0,
+    "recall_pct": 78.7,
     "repos": "AdaCore/Ada_Drivers_Library"
   },
   "c": {
@@ -48,53 +47,48 @@
     "repos": "fmtlib/fmt"
   },
   "crystal": {
-    "engine_edges": 215,
+    "engine_edges": 481,
     "families": {
-      "fn:truth-names-several-files/no-token": 12
+      "fn:token-unresolved/bare-name": 1,
+      "fn:truth-names-several-files/bare-name": 1
     },
     "files": 361,
-    "fn": 12,
+    "fn": 2,
+    "fp": 0,
+    "hub_overlap_at_10": 0.9,
+    "hub_repos": 1,
+    "hub_spearman": 0.923,
+    "imports": 328,
+    "precision_pct": 100.0,
+    "recall_pct": 99.4,
+    "repos": "crystal-ameba/ameba"
+  },
+  "csharp": {
+    "engine_edges": 354,
+    "families": {},
+    "files": 2496,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
+    "hub_repos": 2,
+    "hub_spearman": 1.0,
+    "imports": 348,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
+    "repos": "JamesNK/Newtonsoft.Json, xunit/xunit"
+  },
+  "css": {
+    "engine_edges": 469,
+    "families": {},
+    "files": 165,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
-    "imports": 227,
+    "imports": 471,
     "precision_pct": 100.0,
-    "recall_pct": 94.7,
-    "repos": "crystal-ameba/ameba"
-  },
-  "csharp": {
-    "engine_edges": 143,
-    "families": {
-      "fn:capture-missed/no-token": 5,
-      "fn:token-unresolved/dotted-module": 8,
-      "fp:target-not-imported/dotted-module": 3,
-      "fp:truth-sees-no-import-in-file/dotted-module": 115
-    },
-    "files": 2496,
-    "fn": 13,
-    "fp": 118,
-    "hub_overlap_at_10": 0.5,
-    "hub_repos": 2,
-    "hub_spearman": 0.104,
-    "imports": 39,
-    "precision_pct": 17.5,
-    "recall_pct": 66.7,
-    "repos": "JamesNK/Newtonsoft.Json, xunit/xunit"
-  },
-  "css": {
-    "engine_edges": 0,
-    "families": {
-      "fn:capture-none-in-file/no-token": 468
-    },
-    "files": 164,
-    "fn": 468,
-    "fp": 0,
-    "hub_overlap_at_10": 0.0,
-    "hub_repos": 1,
-    "imports": 468,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "recall_pct": 100.0,
     "repos": "twbs/bootstrap"
   },
   "dart": {
@@ -131,20 +125,17 @@
     "repos": "elixir-plug/plug"
   },
   "embedded_python": {
-    "engine_edges": 139,
-    "families": {
-      "fn:capture-missed/no-token": 5,
-      "fp:target-not-imported/no-token": 5
-    },
+    "engine_edges": 140,
+    "families": {},
     "files": 108,
-    "fn": 5,
-    "fp": 5,
+    "fn": 0,
+    "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.861,
+    "hub_spearman": 1.0,
     "imports": 142,
-    "precision_pct": 96.4,
-    "recall_pct": 96.5,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async"
   },
   "erlang": {
@@ -263,17 +254,14 @@
     "repos": "terraform-aws-modules/terraform-aws-eks"
   },
   "html": {
-    "engine_edges": 36,
-    "families": {
-      "fn:token-unresolved/dotted-module": 58,
-      "fp:target-not-imported/dotted-module": 1
-    },
+    "engine_edges": 93,
+    "families": {},
     "files": 140,
-    "fn": 58,
-    "fp": 1,
+    "fn": 0,
+    "fp": 0,
     "imports": 93,
-    "precision_pct": 97.2,
-    "recall_pct": 37.6,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "mdn/learning-area"
   },
   "java": {
@@ -291,19 +279,17 @@
     "repos": "google/gson"
   },
   "javascript": {
-    "engine_edges": 427,
-    "families": {
-      "fn:capture-missed/no-token": 1
-    },
+    "engine_edges": 428,
+    "families": {},
     "files": 380,
-    "fn": 1,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
     "hub_spearman": 1.0,
     "imports": 435,
     "precision_pct": 100.0,
-    "recall_pct": 99.8,
+    "recall_pct": 100.0,
     "repos": "axios/axios, expressjs/express"
   },
   "julia": {
@@ -479,17 +465,16 @@
     "repos": "pester/Pester"
   },
   "python": {
-    "engine_edges": 1916,
+    "engine_edges": 1917,
     "families": {
-      "fn:capture-missed/no-token": 1,
       "fp:target-not-imported/dotted-module": 1
     },
     "files": 1277,
-    "fn": 1,
+    "fn": 0,
     "fp": 1,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 3,
-    "hub_spearman": 0.976,
+    "hub_spearman": 0.988,
     "imports": 2101,
     "precision_pct": 99.9,
     "recall_pct": 100.0,
@@ -498,21 +483,21 @@
   "r": {
     "engine_edges": 0,
     "families": {
-      "fn:capture-missed/no-token": 7,
+      "fn:capture-missed/no-token": 2,
       "fn:truth-names-several-files/no-token": 13
     },
     "files": 265,
-    "fn": 20,
+    "fn": 15,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "imports": 20,
+    "imports": 15,
     "precision_pct": null,
     "recall_pct": 0.0,
     "repos": "r-lib/testthat"
   },
   "ruby": {
-    "engine_edges": 238,
+    "engine_edges": 279,
     "families": {
       "fn:token-unresolved/bare-name": 1
     },
@@ -521,8 +506,8 @@
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.976,
-    "imports": 239,
+    "hub_spearman": 0.988,
+    "imports": 281,
     "precision_pct": 100.0,
     "recall_pct": 99.6,
     "repos": "rack/rack"
@@ -561,22 +546,20 @@
     "repos": "circe/circe"
   },
   "scheme": {
-    "engine_edges": 22,
+    "engine_edges": 1816,
     "families": {
-      "fn:capture-missed/no-token": 1358,
-      "fn:capture-none-in-file/no-token": 162,
-      "fn:token-unresolved/bare-name": 281,
-      "fn:truth-names-several-files/no-token": 2
+      "fn:token-unresolved/path-with-dirs": 1,
+      "fn:truth-names-several-files/path-with-dirs": 2
     },
     "files": 662,
-    "fn": 1803,
+    "fn": 3,
     "fp": 0,
-    "hub_overlap_at_10": 0.0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": -0.635,
+    "hub_spearman": 1.0,
     "imports": 1825,
     "precision_pct": 100.0,
-    "recall_pct": 1.2,
+    "recall_pct": 99.8,
     "repos": "ashinn/chibi-scheme"
   },
   "shell": {

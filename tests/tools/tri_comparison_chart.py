@@ -420,6 +420,37 @@ def run_pipeline(languages: list[str], verbose: bool = True) -> dict[str, Langua
     return out
 
 
+def _tool_versions() -> str:
+    """The exact readers this chart compares, for its header (counsel 2026-10-20: every comparison
+    names the tested versions and corpus, so a cell reads as a measurement of these tools on this
+    corpus, never as a general claim about a tool). Missing tools read "not installed"."""
+    import shutil
+    import subprocess
+    from importlib import metadata
+
+    try:
+        pack = metadata.version("tree-sitter-language-pack")
+    except metadata.PackageNotFoundError:
+        pack = "not installed"
+    ctags = "not installed"
+    ctags_bin = shutil.which("ctags")
+    if ctags_bin:
+        try:
+            out = subprocess.run([ctags_bin, "--version"], capture_output=True, text=True, timeout=10).stdout  # noqa: S603 -- fixed argv
+            ctags = (out.splitlines() or ["unknown"])[0].split(",")[0].strip() or "unknown"
+        except (OSError, subprocess.SubprocessError):
+            ctags = "unknown"
+    crucible = "unknown"
+    pins = Path(__file__).resolve().parents[1] / "crucible_pins.toml"
+    try:
+        import tomllib
+
+        crucible = tomllib.loads(pins.read_text(encoding="utf-8"))["language"]["ref"]
+    except (OSError, KeyError, ValueError):
+        pass
+    return f"tree-sitter-language-pack {pack} &#183; {ctags} &#183; language-crucible {crucible}"
+
+
 def _disputed(lang: str, symbol_type: str, ledger_metric: str) -> bool:
     return ledger_mod.has_open_question(lang, symbol_type, ledger_metric, path=ledger_mod.LEDGER_PATH)
 
@@ -692,7 +723,7 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
         f'<text class="title" x="{left_margin}" y="20">GitGalaxy Structural Extraction: Tri-Comparison '
         + f"vs. Tree-sitter and ctags</text>",
         f'<text class="subtitle" x="{left_margin}" y="36">{datetime.now(timezone.utc).strftime("%Y-%m-%d")} '
-        + f"&#183; source: tests/tools/tri_comparison_chart.py &#183; "
+        + f"&#183; {_tool_versions()} &#183; source: tests/tools/tri_comparison_chart.py &#183; "
         + f"ledger: docs/self_scan/tri_comparison_ledger.json</text>",
         f'<text class="scope-note" x="{left_margin}" y="52">No tool is ground truth. Found-count panels '
         + f'are unranked raw counts (no badge) -- a shared "how many are real" denominator turned out '
@@ -706,7 +737,8 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
         + f"the tool that scored strictly highest on a RANKED, UN-disputed panel (blank on a tie, a "
         + f"disputed cell, or a found-count panel).</text>",
         f'<text class="scope-note" x="{left_margin}" y="88">See docs/self_scan/how_to_investigate_a_discrepancy.md '
-        + f"for what `*` is asking for.</text>",
+        + f"for what `*` is asking for. Every number describes these tool versions on this pinned corpus only, "
+        + f"not the tools in general.</text>",
     ]
 
     legend_y = 108

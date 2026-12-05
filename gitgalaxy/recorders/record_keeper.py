@@ -25,6 +25,7 @@ from typing import Any, TypedDict, cast
 from gitgalaxy.core.call_resolver import encode_qualifiers, resolution_rates
 from gitgalaxy.core.fact_channels import CALL_SITE_CHANNEL, CHANNELS, TRANSACTION_CHANNEL, create_channel_table
 from gitgalaxy.core.function_population import population_functions
+from gitgalaxy.core.state_rehydrator import FACT_VERSIONS
 from gitgalaxy.metrics import archetype_classifier
 from gitgalaxy.metrics.archetype_parity import WITHHELD_LABEL
 from gitgalaxy.standards.analysis_lens import (
@@ -713,6 +714,8 @@ class RecordKeeper:
             else:
                 raise
         _ensure_columns(cursor, "repo_data", ["missing_dependencies TEXT"])
+        # #10125: which version of the per-file facts this snapshot holds (state_rehydrator.FACT_VERSIONS)
+        _ensure_columns(cursor, "repo_data", ["fact_versions TEXT"])
 
         # gitgalaxy#2985: repo_data's half of the hit_cols heal (see file_data's
         # below for why the INSERTs make this mandatory, not merely tidy).
@@ -1175,12 +1178,40 @@ class RecordKeeper:
                 calls_out_arities TEXT,
                 transfers_to TEXT,
                 calls_only INTEGER,
+                references_to TEXT,
+                references_qualifiers TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_synthetic_unit_file_id ON synthetic_unit_data(file_id);")
         # #3835: a pre-#3835 DB gains the synthetic units' call-site argument counts
-        _ensure_columns(cursor, "synthetic_unit_data", ["calls_out_arities TEXT"])
+        # #9042: and a pre-S2 DB the names a file's initializer tables use
+        _ensure_columns(
+            cursor,
+            "synthetic_unit_data",
+            ["calls_out_arities TEXT", "references_to TEXT", "references_qualifiers TEXT"],
+        )
+        # #9042 (S2b): a C function name written into a struct field (`s->cb = f;`, `{.cb = f}`), as the text says
+        # it. Most values stored in fields are constants: `names_function` is 1 when some unit of the repo has that
+        # name, and which one (if any) is what an fcall_data `reference` row of the same file says.
+        # (unit_name, unit_start_line) is the unit that wrote it, so a delta scan hands the row back to it.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fptr_binding_data (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                repo_name TEXT,
+                commit_hash TEXT,
+                file_id INTEGER,
+                unit_name TEXT,
+                unit_start_line INTEGER,
+                struct_type TEXT,
+                field TEXT,
+                implementation TEXT,
+                line INTEGER,
+                names_function INTEGER,
+                FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fptr_binding_file_id ON fptr_binding_data(file_id);")
 
         # #3211-followup: the CICS transaction map -- which 4-char transaction id a
         # user submits and which program CICS routes it to. Extracted from the CSD
@@ -1331,6 +1362,24 @@ class RecordKeeper:
             )
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_fcand_src_file ON fcall_candidates(src_file_id);")
+        # #9042 (S3): the `dispatch` candidates of a C call through a struct member (`x->f()`): every function a
+        # table or assignment binds to (type of `x`, `f`), with where it was bound. Candidates of a runtime value:
+        # the call keeps its own fcall_data / fcall_external row, and nothing here is an edge.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fcall_dispatch_candidates (
+                id INTEGER PRIMARY KEY,
+                src_file_id INTEGER,
+                src_func_id INTEGER,
+                callee TEXT,
+                struct_type TEXT,
+                dst_file_id INTEGER,
+                dst_func_id INTEGER,
+                binding_file_id INTEGER,
+                binding_line INTEGER,
+                FOREIGN KEY(src_file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fdispatch_src_file ON fcall_dispatch_candidates(src_file_id);")
         # External calls, aggregated: one row per (calling file, callee name) for every call the resolver could not
         # tie to a definition in the repository (standard library, macros, third-party packages, built-ins). They are
         # not fcall_data rows (that would roughly double the table: curl has about as many external caller-callee
@@ -1589,6 +1638,11 @@ class RecordKeeper:
             (repo_name, commit_hash),
         )
         cursor.execute(
+            "DELETE FROM fcall_dispatch_candidates WHERE src_file_id IN "
+            "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
+            (repo_name, commit_hash),
+        )
+        cursor.execute(
             "DELETE FROM fcall_external WHERE src_file_id IN "
             "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
             (repo_name, commit_hash),
@@ -1775,6 +1829,8 @@ class RecordKeeper:
             elif self._file_brain and float(file_data.get("coding_loc", 0) or 0) > 0:
                 _mix: dict[int, int] = {}
                 for _f in file_data.get("functions", []) or []:
+                    if _f.get("calls_only") and _f.get("references_to"):
+                        continue  # #9042: a C file's initializer-table uses are no function of its mix
                     _idx = self._func_name_to_idx.get(_f.get("archetype"))
                     if _idx is not None:
                         _mix[_idx] = _mix.get(_idx, 0) + 1
@@ -2365,8 +2421,27 @@ class RecordKeeper:
         if fcall_sites:
             fcall_rows = []
             variant_rows = []
+            dispatch_rows = []
             external: dict[tuple[int, str], set[tuple[str, int]]] = {}
             for site in fcall_sites:
+                # #9042: before the external `continue`: most dispatch calls have no definition by their field's name
+                dispatch_id = path_to_file_id.get(str(site.get("src_path") or ""))
+                for d in (site.get("dispatch") or ()) if dispatch_id is not None else ():
+                    d_path = str(d.get("dst_path") or "")
+                    dispatch_rows.append(
+                        (
+                            dispatch_id,
+                            func_key_to_id.get(
+                                (str(site["src_path"]), str(site["src_name"]), int(site.get("src_line") or 0))
+                            ),
+                            str(site.get("callee") or "")[:255],
+                            d.get("struct_type"),
+                            path_to_file_id.get(d_path),
+                            func_key_to_id.get((d_path, str(d.get("dst_name") or ""), int(d.get("dst_line") or 0))),
+                            path_to_file_id.get(str(d.get("binding_path") or "")),
+                            int(d.get("binding_line") or 0),
+                        )
+                    )
                 if site.get("step") == "none":
                     # an external call (no definition in the repository): aggregated per (file, callee), never a fcall_data row
                     ext_id = path_to_file_id.get(str(site.get("src_path") or ""))
@@ -2444,6 +2519,16 @@ class RecordKeeper:
                 """,
                     variant_rows,
                 )
+            if dispatch_rows:
+                cursor.executemany(
+                    """
+                    INSERT INTO fcall_dispatch_candidates (
+                        src_file_id, src_func_id, callee, struct_type, dst_file_id, dst_func_id,
+                        binding_file_id, binding_line
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    dispatch_rows,
+                )
 
         # #3331: the resolution-class counts, per language and for the repository.
         rate_rows = [
@@ -2508,6 +2593,8 @@ class RecordKeeper:
                 "calls_out_arities",
                 "transfers_to",
                 "calls_only",
+                "references_to",
+                "references_qualifiers",
             ),
             "synthetic_units",
             lambda u: (
@@ -2521,6 +2608,40 @@ class RecordKeeper:
                 _arities_json(u),
                 json.dumps(u["transfers_to"]) if u.get("transfers_to") else None,
                 int(bool(u.get("calls_only"))),
+                json.dumps(u["references_to"]) if u.get("references_to") else None,
+                _aligned_json(u, "references_to", "references_qualifiers"),
+            ),
+        )
+
+        # #9042 (S2b): the field bindings each unit wrote -- per-file.
+        unit_names = {u.get("name") for f in parsed_files for u in f.get("functions", []) or []}
+        _insert_per_file_child(
+            cursor,
+            [
+                {
+                    "path": f.get("path", ""),
+                    "fptr_bindings": [
+                        {**b, "unit_name": u.get("name"), "unit_start_line": u.get("start_line")}
+                        for u in f.get("functions", []) or []
+                        for b in u.get("fptr_bindings") or []
+                    ],
+                }
+                for f in parsed_files
+            ],
+            path_to_file_id,
+            repo_name,
+            commit_hash,
+            "fptr_binding_data",
+            ("unit_name", "unit_start_line", "struct_type", "field", "implementation", "line", "names_function"),
+            "fptr_bindings",
+            lambda b: (
+                str(b.get("unit_name") or "")[:255],
+                int(b.get("unit_start_line", 0) or 0),
+                b.get("struct_type"),
+                b["field"],
+                b["implementation"],
+                int(b.get("line", 0) or 0),
+                int(b["implementation"] in unit_names),
             ),
         )
 
@@ -2654,6 +2775,11 @@ class RecordKeeper:
             ) VALUES ({repo_placeholders})
         """,  # noqa: S608 -- SHORT_KEY_MAP/SIGNAL_SCHEMA are internal constants, values go through repo_placeholders/`?`
             repo_row_data,
+        )
+        # #10125: a delta writes the current version too: it scanned every older file again
+        cursor.execute(
+            "UPDATE repo_data SET fact_versions = ? WHERE repo_name = ? AND commit_hash = ?",
+            (json.dumps(FACT_VERSIONS, sort_keys=True), repo_name, commit_hash),
         )
         # #4421: the COPY-library reports. Present in the summary only when --copy-libraries declared
         # libraries (an empty list is a real answer then); absent -> NULL, never a fake "no collisions".

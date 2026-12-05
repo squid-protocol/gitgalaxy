@@ -13,6 +13,9 @@ name: Small Audits
 # for its pinned corpus tag), signal-contract-audit (contract roadmap Phase 1),
 # and golden-master-guard (#330; non-blocking summary only).
 #
+# Added since: redos-recheck (#3641 step 6), static ReDoS analysis of the regex patterns a PR changes. It joins this
+# job rather than taking a runner slot of its own, and does nothing on a PR that changes no engine Python.
+#
 # Triggers are the union of the four: dead-key / ast / golden-master ran on
 # main PRs and golden-master on v6-dev too, so the job runs on both branches
 # and on every PR (no paths filter; golden-master had none, and signal-contract's
@@ -107,6 +110,21 @@ jobs:
       - name: doc-refs-audit -- baseline-gated stale-reference check
         if: ${{ always() }}
         run: python3 tests/doc_refs_audit.py --ci
+
+      # #3641 step 6: static ReDoS analysis (recheck, pinned in ci/recheck/) of only the regex patterns this PR
+      # adds or changes under gitgalaxy/. The tool runs a canary first, so a missing analyser fails the step.
+      # --ignore-scripts: no install script of the dependency (or of what it pulls in) runs on the runner.
+      - name: redos-recheck -- static ReDoS analysis of changed regex patterns (#3641)
+        if: ${{ always() && steps.plan.outputs.mode != 'none' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --quiet "origin/${BASE_REF}...HEAD" -- 'gitgalaxy/*.py' tests/tools/redos_recheck.py ci/recheck; then
+            echo "No engine Python or analyser change in this PR."
+            exit 0
+          fi
+          tests/tools/ci_retry.sh 4 10 -- npm ci --ignore-scripts --prefix ci/recheck
+          python tests/tools/redos_recheck.py --base "origin/${BASE_REF}"
 
       # Non-blocking (#330): flags any PR that modifies a golden-crucible fixture
       # so it's never invisible in a large diff, without stopping legitimate

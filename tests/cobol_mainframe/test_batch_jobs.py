@@ -168,5 +168,8 @@ def test_job_dds_read_a_proc_call_override_dd_8886(tmp_path):
     assert got == [
         ("CP", "GEN", "SYSUT1", "APP.OTHER.IN", "jcl/OVR.jcl"),  # replaced where the PROC had it
         ("CP", "GEN", "SYSUT2", "APP.TRANS.BACKUP", "proc/COPYP.prc"),
+        ("CP", "GEN", "SYSPRINT", None, "proc/COPYP.prc"),  # #4891: a DD naming no dataset is a row too
+        ("CP", "GEN", "SYSIN", None, "proc/COPYP.prc"),
         ("CP", "GEN", "EXTRA", "APP.EXTRA", "jcl/OVR.jcl"),  # added
     ]
+    assert [r.get("kind") for r in rows] == [None, None, "SYSOUT", "DUMMY", None]

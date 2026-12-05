@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
+from gitgalaxy.galaxyscope import extract_raw_imports
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -915,3 +917,91 @@ def test_groovy_branch_ignores_safe_navigation_8912(src, branch_hits):
 )
 def test_groovy_bitwise_ops_excludes_regex_operators_8912(src, hits):
     assert len(GROOVY_RULES["bitwise_ops"].findall(src)) == hits
+
+
+# ---------------------------------------------------------------------------
+# #3641: scripts loaded by their file path (DBB build scripts)
+# ---------------------------------------------------------------------------
+
+GROOVY_SCRIPT_LOADS = [
+    ('def t = loadScript(new File("$scriptDir/tools.groovy"))', "tools.groovy"),
+    ('@Field def u = loadScript(new File("${scriptDir}/utilities/U.groovy"))', "utilities/U.groovy"),
+    ("loadScript(new File('utilities/U.groovy'))", "utilities/U.groovy"),
+    ('File helpers = new File("${scriptDir}/../../Pipeline/H.groovy")', "../../Pipeline/H.groovy"),
+    ('loadScript( new File( scriptDir, "U.groovy" ) )', "U.groovy"),
+    ('loadScript new File("U.groovy")', "U.groovy"),
+    ('\trunScript(new File("${scriptDir}/Build.groovy"), args)', "Build.groovy"),
+    ('\trunScript(new File("${scriptDir}/Build.groovy"))', "Build.groovy"),
+    ('evaluate(new File("./U.groovy"))', "./U.groovy"),
+]
+
+GROOVY_NOT_SCRIPT_LOADS = [
+    'loadScript(new File("${props.zAppBuildDir}/U.groovy"))',
+    'loadScript(new File("${scriptDir}/${name}.groovy"))',
+    'loadScript(new File(otherDir, "U.groovy"))',
+    'loadScript(new File("/u/build/U.groovy"))',
+    'File config = new File("${scriptDir}/build.properties")',
+    'def source = new File("U.groovy")',
+    'println(new File("U.groovy").text)',
+    "loadScript(helperFile)",
+]
+
+
+def _groovy_tokens(source: str) -> set[str]:
+    return extract_raw_imports(GROOVY_RULES["_dependency_capture"], source, LANGUAGE_DEFINITIONS["groovy"])
+
+
+@pytest.mark.parametrize("source,path", GROOVY_SCRIPT_LOADS)
+def test_groovy_script_load_by_path_is_a_dependency(source, path):
+    expected = path if path.startswith(("./", "../")) else "./" + path
+    assert _groovy_tokens(source) == {expected}
+
+
+@pytest.mark.parametrize("source", GROOVY_NOT_SCRIPT_LOADS)
+def test_groovy_unresolvable_or_unloaded_file_is_not_a_dependency(source):
+    assert _groovy_tokens(source) == set()
+
+
+def test_groovy_plain_import_token_is_unchanged():
+    assert _groovy_tokens("import static a.b.C.m\n") == {"a.b.C.m"}
+
+
+def test_groovy_import_counts_loader_calls_not_declarations():
+    rule = GROOVY_RULES["import"]
+    for hit in ('loadScript(new File("U.groovy"))', "x = loadScript(helperFile)", "runScript(buildFile, args)"):
+        assert len(rule.findall(hit)) == 1, hit
+    for miss in (
+        "def loadScript(f) {",
+        "Object loadScript(File f) {",
+        "tools.loadScript(f)",
+        "preloadScript(f)",
+        'File f = new File("U.groovy")',
+    ):
+        assert not rule.search(miss), miss
+
+
+def test_groovy_script_load_patterns_are_redos_immune():
+    for rule in ("_dependency_capture", "import"):
+        for payload in (
+            "loadScript(" + " " * 20000 + "x",
+            "File " + "a" * 20000,
+            'loadScript(new File("' + "a" * 20000,
+            'loadScript(new File("' + ".groovy" * 4000,
+            "loadScript(" * 3000,
+        ):
+            assert_redos_immune(GROOVY_RULES[rule], payload)
+
+
+def test_groovy_script_load_draws_a_graph_edge():
+    source = 'def u = loadScript(new File("${scriptDir}/utilities/U.groovy"))'
+    files = [
+        {"path": path, "lang_id": "groovy", "raw_imports": list(imports)}
+        for path, imports in (
+            ("p/Run.groovy", _groovy_tokens(source)),
+            ("p/utilities/U.groovy", ()),
+            ("other/utilities/U.groovy", ()),
+        )
+    ]
+    sensor = NetworkRiskSensor()
+    sensor.build_dependency_graph(files)
+    assert [(e["src"], e["dst"]) for e in sensor.dependency_edges] == [("p/Run.groovy", "p/utilities/U.groovy")]

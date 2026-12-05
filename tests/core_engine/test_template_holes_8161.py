@@ -1,9 +1,10 @@
 """#8161 (X6): calls inside JS/TS template-literal holes and Python f-string holes are calls, and a JS/TS
-regex literal holding a quote or backtick no longer pairs with a later one and hides the units between."""
+regex literal holding a quote or backtick no longer pairs with a later one and hides the units between.
+#3641 (CALL-JS-019): a tagged template calls its tag."""
 
 import pytest
 
-from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.detector import StructuralExtractor, _call_arity
 from gitgalaxy.core.template_holes import expose_js_holes, expose_python_holes
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
@@ -93,3 +94,67 @@ def test_expose_js_holes(src, expected):
 )
 def test_expose_python_holes(src, expected):
     assert expose_python_holes(src) == expected
+
+
+def _calls_in_main(lang: str, body: str) -> list[str]:
+    return sorted(_units(lang, "function main(x) {\n  " + body + ";\n}\n")["main"])
+
+
+@pytest.mark.parametrize("lang", ["typescript", "javascript"])
+@pytest.mark.parametrize(
+    "body,calls",
+    [
+        ("return run`a ${x}`", ["run"]),
+        ("return run`no holes`", ["run"]),
+        ("return h.run`x`", ["run"]),
+        ("return this.#run`x`", ["run"]),
+        ("return m.of`x`", ["of"]),  # a keyword after a dot is a property
+        ("return run`a\n  b ${g()}\n`", ["g", "run"]),
+        ("return `${run`x`}`", ["run"]),  # inside an untagged hole
+        ("return run`${g`y`}`", ["g", "run"]),
+        ("return run`\\``", ["run"]),  # an escaped backtick does not close it
+        # not tags
+        ("return`x`", []),
+        ("return typeof`x`", []),
+        ("return [...await`x`]", []),
+        ("return 'run`x`'", []),
+        ("// run`x`\n  return 1", []),
+        ("/* run`x` */ return 1", []),
+        ("return /run`x`/", []),
+        ("return x=>`a`", []),
+        ("return run`open", []),  # unclosed
+        ("return <p>Run `npm` now</p>", []),  # JSX prose
+        ("return <code>`x`</code>", []),
+        # open: no name touches the backtick
+        ("return run `x`", []),
+        ("return tags[0]`x`", []),
+        ("return make()`x`", ["make"]),
+    ],
+)
+def test_tagged_templates(lang, body, calls):
+    assert _calls_in_main(lang, body) == calls
+
+
+@pytest.mark.parametrize("body", ["return run<T>`x`", "return run!`x`", "return h.run<Array<T>>`x ${1}`"])
+def test_tagged_templates_with_typescript_syntax(body):
+    assert _calls_in_main("typescript", body) == ["run"]
+
+
+@pytest.mark.parametrize("body", ["type A = `a-${string}`", "let y: x extends `a${infer B}` ? B : never"])
+def test_template_literal_types_call_nothing(body):
+    assert _calls_in_main("typescript", body) == []
+
+
+@pytest.mark.parametrize(
+    "src,expected",
+    [
+        ("run`a`", "run(0)"),
+        ("run`a ${x} b ${f(y)}`", "run(0,(x),(f(y)))"),
+        ("run`a\nb`", "run(0\n)"),
+    ],
+)
+def test_expose_tagged_templates(src, expected):
+    out = expose_js_holes(src)
+    assert out == expected
+    # the strings array and then one argument per substitution
+    assert _call_arity(out, len("run")) == 1 + src.count("${")

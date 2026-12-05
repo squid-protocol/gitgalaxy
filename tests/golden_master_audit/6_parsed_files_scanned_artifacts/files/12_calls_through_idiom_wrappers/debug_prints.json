@@ -134,6 +134,12 @@
         "Wrapped Sites": 1
       }
     },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": {
+        "Literal Sites": 2,
+        "Wrapped Sites": 1
+      }
+    },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": {
         "Literal Sites": 5,

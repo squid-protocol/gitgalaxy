@@ -2,6 +2,7 @@
 # GitGalaxy
 # Copyright (c) 2026 Joe Esquibel
 # ==============================================================================
+import json
 import logging
 import math
 import os
@@ -11,6 +12,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from gitgalaxy.core.copy_libraries import (
     CopyLibraries,
@@ -20,6 +22,7 @@ from gitgalaxy.core.copy_libraries import (
     jcl_syslib_orders,
     named_library_dirs,
 )
+from gitgalaxy.core.csharp_namespaces import CSharpNamespaces
 from gitgalaxy.core.go_modules import GoModules
 from gitgalaxy.core.graph_engine import (
     GraphIndex,
@@ -44,6 +47,7 @@ from gitgalaxy.core.package_self_reference import (
 )
 from gitgalaxy.core.path_proximity import proximity_rank
 from gitgalaxy.core.rust_modules import RustModules
+from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -54,6 +58,17 @@ STAR_EXPORT_PREFIX = "export * from "
 # #8161 (G3): a Go dot import (`import . "pkg"`) in a file's namespace_imports, as `{GO_DOT_IMPORT_PREFIX + path: path}`;
 # every other Go import as `{name: path}` (#8161 G1), and a name whose package is outside the scan aliases `""`
 GO_DOT_IMPORT_PREFIX = ". "
+# #3641 (IMP-PY-006): a Python file's absolute `from M import a, b` rides there as `{PY_FROM_PREFIX + M: "a,b"}`, so an
+# import of M can reach its submodules; `*` among the names means M itself is imported as well
+PY_FROM_PREFIX = "from "
+# the Python dialects: one import system, so the same from-names and module aliases
+PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
+# #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
+# stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
+JS_IMPORT_NAME_PREFIX = "import name "
+_DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
+_LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
+_MAX_MANIFEST_BYTES = 1_000_000
 
 # #2540: languages whose import/module references resolve case-insensitively
 # (fortran `USE A` binds a.f90, cobol `COPY A.` binds a.cpy, haskell's
@@ -118,6 +133,42 @@ IMPORTER_DIR_FIRST_LANGS = frozenset(
     if definition.get("imports_resolve_from_importer_dir")
 )
 
+# #3641: the shell spellings of "the directory this script is in": `${BASH_SOURCE%/*}`,
+# `$(dirname "$0")` and `$(cd "$(dirname "$0")/.." && pwd)` (`up` holds the `/..`s). The
+# braces are optional because the extractor drops them from a token. Every repetition is
+# bounded: linear.
+_SHELL_SELF = r"""["']?\$\{?(?:0|BASH_SOURCE(?:\[0\])?)\}?["']?"""
+_SHELL_DIRNAME = (
+    rf"""(?:\$\(\s{{0,8}}dirname\s{{1,8}}(?:--\s{{1,8}})?{_SHELL_SELF}\s{{0,8}}\)"""
+    rf"""|`dirname\s{{1,8}}(?:--\s{{1,8}})?{_SHELL_SELF}`)"""
+)
+_SHELL_SCRIPT_DIR = re.compile(
+    r"\$\{?(?:0|BASH_SOURCE(?:\[0\])?)%/\*\}?"
+    rf"|{_SHELL_DIRNAME}"
+    rf"""|\$\(\s{{0,8}}cd\s{{1,8}}(?:(?:-P|--)\s{{1,8}}){{0,2}}["']?{_SHELL_DIRNAME}(?P<up>(?:/\.\.){{0,16}})/?["']?"""
+    r"(?:\s{1,8}(?:[12&]?>\s{0,8}/dev/null|2>&1)){0,3}\s{0,8}(?:&&|;)\s{0,8}pwd(?:\s{1,8}-P)?\s{0,8}\)"
+)
+# The pieces that open, close or are a shell expansion.
+_SHELL_EXPANSION = re.compile(r"\$[({]|[(){}]|\$|`[^`]*`")
+
+
+def _after_last_expansion(token: str) -> str | None:
+    """#3641: what follows a shell token's last outermost expansion, or None when one
+    is left open. A `/` inside `${...}` or `$(...)` is not part of the path."""
+    depth = start = 0
+    for m in _SHELL_EXPANSION.finditer(token):
+        piece = m.group()
+        if piece in ("$(", "${", "(", "{"):
+            depth += 1
+        elif piece in (")", "}"):
+            depth -= 1
+            if depth == 0:
+                start = m.end()
+        elif depth == 0:
+            start = m.end()
+    return token[start:] if depth == 0 else None
+
+
 # #3545: a Python module token as the import statement spells it -- `a.b`,
 # `.a`, `..`, never a path. Bounded, linear: no nested quantifiers.
 _DOTTED_MODULE = re.compile(r"\.{0,16}(?:[A-Za-z_]\w{0,255}(?:\.[A-Za-z_]\w{0,255}){0,64})?")
@@ -136,6 +187,11 @@ GO_MODULE_LANGS = frozenset(
 MATLAB_PACKAGE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_matlab_packages")
 )
+CSHARP_NAMESPACE_LANGS = frozenset(
+    lang_id
+    for lang_id, definition in LANGUAGE_DEFINITIONS.items()
+    if definition.get("imports_follow_csharp_namespaces")
+)
 _CRATE_ROOT_DIRS = frozenset({"tests", "examples", "benches"})
 # #8161: languages whose system-header includes (`<errno.h>`, `<sys/time.h>`) resolve only on the repo's include
 # path: an include root is the repo root, an `include/` or `inc/` directory, or a directory a multi-segment include
@@ -151,6 +207,14 @@ _ESM_SOURCE_EXTS = (".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs
 # #4943: languages whose files are configuration, data or prose -- never the module an
 # import names. `_resolve_target` accepts one only when the token spells its extension.
 NON_IMPORTABLE_LANGS = frozenset({"yaml", "json", "markdown", "plaintext", "csv", "pbtxt"})
+
+# #10126: the importer suffixes Sass compiles, and the load targets that name no file of the repo.
+_SASS_SUFFIXES = (".scss", ".sass")
+# #10126: a URL with a scheme (`https:`, `data:`, `mailto:`) names no file of the repo; neither does one a
+# template engine fills in (`{{x}}`, `<%= x %>`, `$root`, `@Url...`; capture has already dropped any braces).
+_URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]{0,63}:")
+_URL_TEMPLATE = re.compile(r"\A[%$@{]|[<{]")
+_SASS_EXTERNAL = re.compile(r"[/~@]|[A-Za-z][\w+.-]{0,63}:")
 
 _ELIXIR_ACRONYM_EDGE = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _ELIXIR_WORD_EDGE = re.compile(r"([a-z\d])([A-Z])")
@@ -181,6 +245,14 @@ _JS_ALIAS_PREFIX = re.compile(r"^(?:@/|~/|#)")
 DECLARATION_IMPORT_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_may_name_declaration")
 )
+
+# #10123: languages whose mixin statement names a module by constant ("imports_name_modules_by_constant").
+CONSTANT_IMPORT_LANGS = frozenset(
+    lang_id
+    for lang_id, definition in LANGUAGE_DEFINITIONS.items()
+    if definition.get("imports_name_modules_by_constant")
+)
+_CONSTANT_PATH = re.compile(r"(?:::)?[A-Z]\w{0,255}(?:::[A-Z]\w{0,255}){0,15}")
 
 # #3597: a URI scheme a language resolves as a package (`dart:io`, `package:`);
 # the scheme name alone, anchored and bounded.
@@ -261,6 +333,8 @@ class NetworkRiskSensor:
         self._c_by_basename: dict[str, list[str]] | None = None
         # #3596: declared name -> the files declaring it (DECLARATION_IMPORT_LANGS).
         self._declared_in: dict[str, list[str]] = defaultdict(list)
+        # #10123: path -> the leaf names of the classes and modules it declares (CONSTANT_IMPORT_LANGS).
+        self._constants_in: dict[str, set[str]] = {}
         # #4128: every trailing run of directory names (`circe/pointer`, `pointer`)
         # of the scanned files, built on first use -- does a dotted name spell a
         # package directory of this repo?
@@ -270,6 +344,7 @@ class NetworkRiskSensor:
         # #3798: the Go module resolver of the latest _build_resolution_map, or None.
         self._go: GoModules | None = None
         self._matlab: MatlabPackages | None = None
+        self._csharp: CSharpNamespaces | None = None
         # #3665: the scanned directory, when the caller has one (galaxyscope sets
         # it). Only used to tell two same-named candidates apart as ONE file: a
         # symlinked header (`include/X.h -> ../Core/X.h`) is scanned at both paths.
@@ -277,6 +352,8 @@ class NetworkRiskSensor:
         # #3789: scan-relative directory -> the package.json that owns it (None: none does)
         self._packages: dict[str, Package | None] = {}
         self._workspace_pkgs: dict[str, Package] | None = None
+        # #10124: scan-relative directory -> the dependencies its package.json declares
+        self._dependencies: dict[str, frozenset[str]] = {}
         # #4265: the estate's declared COPY libraries (galaxyscope --copy-libraries), or None: the
         # default resolver. `copy_collisions` lists the members a program's search order finds in
         # more than one library (the first wins, as on z/OS) from the latest _resolve_edges pass.
@@ -311,14 +388,20 @@ class NetworkRiskSensor:
         }
         self._packages = {}
         self._workspace_pkgs = None
+        self._dependencies = {}
         self._declared_in = defaultdict(list)
         self._flat_decl_langs = set()
         self._dir_tails = None
+        self._constants_in = {}
         for f in files:
             path = f.get("path", "")
             if not path:
                 continue
             self._by_norm_path.setdefault(path.replace("\\", "/"), path)
+            if str(f.get("lang_id", "")).lower() in CONSTANT_IMPORT_LANGS:
+                self._constants_in[path] = {
+                    str(c.get("name") or "").split("(", 1)[0].rsplit("::", 1)[-1] for c in f.get("classes") or []
+                }
             # #3596: where each declaration lives, for languages whose import
             # names a declaration rather than a file (Kotlin top-level functions,
             # Fortran modules, Tcl `package provide`).
@@ -367,6 +450,11 @@ class NetworkRiskSensor:
         self._matlab = (
             MatlabPackages(files)
             if any(str(f.get("lang_id", "")).lower() in MATLAB_PACKAGE_LANGS for f in files)
+            else None
+        )
+        self._csharp = (
+            CSharpNamespaces(files, self.root)
+            if any(str(f.get("lang_id", "")).lower() in CSHARP_NAMESPACE_LANGS for f in files)
             else None
         )
         return resolution_map
@@ -463,6 +551,9 @@ class NetworkRiskSensor:
             if "." not in target_token:
                 return None
             return self._resolve_swift_scoped(target_token, resolution_map, curr_path, file_facts)
+        # #10126: a URL reference names one file by its path, whatever that file is (`manifest.json?v=2`).
+        if LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("imports_are_url_references"):
+            return self._resolve_url_reference(target_token, curr_path, resolution_map)
         hit = self._resolve_target_unguarded(
             target_token, resolution_map, curr_path, folded_maps, fold_lang, src_lang, file_facts
         )
@@ -504,6 +595,17 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
+        if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
+            return self._resolve_sass(target_token, curr_path, resolution_map)
+        # #10123: a mixed-in constant names the file mirroring it; a miss keeps the name search below.
+        if src_def.get("imports_name_modules_by_constant") and _CONSTANT_PATH.fullmatch(target_token):
+            claimed, hit = self._resolve_constant_module(target_token, curr_path, resolution_map, src_lang, file_facts)
+            if claimed:
+                return hit
+        # #3641: Ada -- a token names a unit; no file-name lookup, dotted or not.
+        if src_def.get("imports_name_only_declarations"):
+            return self._resolve_unit(target_token, curr_path, file_facts, src_lang)
         # #3554: a language whose module separator is not `.` (perl
         # `HTTP::Headers` -> HTTP/Headers.pm) spells the path with it.
         separator = src_def.get("import_path_separator")
@@ -550,6 +652,9 @@ class NetworkRiskSensor:
         if src_def.get("imports_follow_matlab_packages"):
             return self._matlab.resolve(target_token, curr_path) if self._matlab is not None else None
 
+        if src_def.get("imports_follow_csharp_namespaces"):
+            return self._csharp.resolve_token(target_token, curr_path) if self._csharp is not None else None
+
         # #6572: an Elixir module name (`MyApp.Accounts.User`) is the file lib/my_app/accounts/user.ex (Macro.underscore
         # per segment); stdlib / dependency modules have no such file and draw no edge.
         if src_def.get("import_module_names_snake_path"):
@@ -571,7 +676,9 @@ class NetworkRiskSensor:
 
         # #3598: `source "$DIR/lib/x.sh"` -- only the literal path after the last
         # variable names the file; `~/...` is the user's home directory.
-        if src_def.get("import_path_may_start_with_variable") and (target_token.startswith("~") or "$" in target_token):
+        if src_def.get("import_path_may_start_with_variable") and (
+            target_token.startswith("~") or "$" in target_token or "`" in target_token
+        ):
             return self._resolve_variable_path(target_token, curr_path, resolution_map)
 
         # #3595: a Scala wildcard (`io.circe.syntax._`) of a package object is
@@ -937,6 +1044,12 @@ class NetworkRiskSensor:
             path_matches = [c for c in candidates if self._stem_path(c).lower().endswith(cmp_token)]
         else:
             path_matches = [c for c in candidates if self._stem_path(c).endswith(cmp_token)]
+        # #3641: the preferred extension again, once the path context has left one stem
+        # (`chibi/test` among every `test.*`: test.sld, not the test.scm it includes).
+        if preferred_ext and len(path_matches) > 1 and len({self._stem_path(c) for c in path_matches}) == 1:
+            path_matches = [
+                c for c in path_matches if posixpath.splitext(c)[1].lower() == preferred_ext
+            ] or path_matches
         if len(path_matches) == 1:
             return path_matches[0]
 
@@ -1001,6 +1114,81 @@ class NetworkRiskSensor:
             f"Ambiguous import token '{target_token}' matches {len(candidates)} "
             f"files {candidates}; skipping edge from '{curr_path}'."
         )
+        return None
+
+    def _resolve_url_reference(self, url: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
+        """#10126: the file a page's `src` / `href` URL names, or None. Never the name search.
+
+        The query and fragment are dropped, `\\` reads as `/` and `%xx` is decoded. A relative
+        reference is exactly that path from the page's directory. A root-absolute `/x` (Razor `~/x`)
+        is `x` at the scan root, else under the page's nearest ancestor holding it, else the one
+        path ending in it (a served `public/` or `static/` root). Scheme and `//host` URLs, template
+        expressions, directory references and paths leaving the scan root draw no edge.
+        """
+        url = url.strip().replace("\\", "/")
+        if url.startswith("//") or _URL_SCHEME.match(url) or _URL_TEMPLATE.search(url):
+            return None
+        path = nfc(unquote(url.split("#", 1)[0].split("?", 1)[0]))
+        if path.rsplit("/", 1)[-1] in ("", ".", ".."):
+            return None
+        rooted = path.startswith(("/", "~/"))
+        path = posixpath.normpath(path.removeprefix("~").lstrip("/") if rooted else path)
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        if not rooted:
+            return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, path)))
+        if path == ".." or path.startswith("../"):
+            return None
+        parts = here.split("/") if here else []
+        for depth in (0, *range(len(parts), 0, -1)):
+            hit = self._by_norm_path.get(posixpath.join(*parts[:depth], path))
+            if hit is not None:
+                return hit
+        return self._resolve_path_tail(path, resolution_map)
+
+    def _resolve_sass(self, spec: str, curr_path: str, resolution_map: dict[str, list[str]]) -> str | None:
+        """#10126: the file a Sass `@use` / `@forward` / `@import` target loads, or None.
+
+        From the importer's directory: `x` or its partial `_x` as `.scss` / `.sass`, then as
+        `.css`, then the directory's `_index` / `index`. A written extension tries only that
+        name and its partial. The first tier with a file wins; two files in it are ambiguous
+        (Sass rejects that) and draw no edge. A miss that is not `./` / `../` may sit on a
+        load path: only a multi-segment target with one matching path tail is claimed.
+        `sass:` modules, URLs, `~` / `@scope` packages and interpolations draw no edge.
+        """
+        spec = spec.replace("\\", "/")
+        if not spec or "#{" in spec or _SASS_EXTERNAL.match(spec):
+            return None
+        head, name = posixpath.split(spec.rstrip("/"))
+        if name in ("", ".", ".."):
+            tiers = [[posixpath.join(spec, i + e) for i in ("_index", "index") for e in _SASS_SUFFIXES]]
+        elif name.lower().endswith((*_SASS_SUFFIXES, ".css")):
+            tiers = [[spec, posixpath.join(head, "_" + name)]]
+        else:
+            tiers = [
+                [posixpath.join(head, p + name + e) for p in ("", "_") for e in exts]
+                for exts in (_SASS_SUFFIXES, (".css",))
+            ]
+            tiers.append([posixpath.join(spec, i + e) for i in ("_index", "index") for e in _SASS_SUFFIXES])
+
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        for tier in tiers:
+            paths = (posixpath.normpath(posixpath.join(here, t)) for t in tier)
+            hits = {self._by_norm_path[p] for p in paths if p in self._by_norm_path}
+            if hits:
+                return hits.pop() if len(hits) == 1 else None
+
+        if spec.startswith(".") or "/" not in spec.rstrip("/"):
+            return None
+        for tier in tiers:
+            tails = [posixpath.normpath(t) for t in tier]
+            hits = {
+                c
+                for tail in tails
+                for c in resolution_map.get(posixpath.basename(tail), ())
+                if self._path_ends_with(c, tail)
+            }
+            if hits:
+                return hits.pop() if len(hits) == 1 else None
         return None
 
     def _resolve_from_importer_dir(
@@ -1115,6 +1303,46 @@ class NetworkRiskSensor:
                 return hit
         return None
 
+    def _is_declared_dependency(self, specifier: str, curr_path: str) -> bool:
+        """#10124: `specifier` names a package outside the repo on the manifests' own word: `node:x`, or a dependency a
+        package.json at or above the importer declares that is no workspace sibling and no local `file:` / `link:`
+        path. Anything else (a tsconfig alias, a baseUrl path, an undeclared name) is not known to be external."""
+        if specifier.startswith("node:"):
+            return True
+        if self.root is None:
+            return False
+        if self._workspace_pkgs is None:
+            self._workspace_pkgs = workspace_packages(self.root)
+        name = split_specifier(specifier)[0]
+        if name in self._workspace_pkgs:
+            return False
+        directory = posixpath.dirname(curr_path.replace("\\", "/")).strip("/")
+        while True:
+            if name in self._manifest_dependencies(directory):
+                return True
+            if not directory:
+                return False
+            directory = posixpath.dirname(directory)
+
+    def _manifest_dependencies(self, directory: str) -> frozenset[str]:
+        """The registry packages `<directory>/package.json` depends on (empty with no readable manifest)."""
+        if directory not in self._dependencies:
+            names: set[str] = set()
+            manifest = os.path.join(self.root or "", directory, "package.json")
+            try:
+                if os.path.isfile(manifest) and os.path.getsize(manifest) <= _MAX_MANIFEST_BYTES:
+                    data = json.loads(read_source(manifest).text)
+                    for field in _DEPENDENCY_FIELDS:
+                        table = data.get(field) if isinstance(data, dict) else None
+                        if isinstance(table, dict):
+                            names.update(
+                                k for k, v in table.items() if not str(v).startswith(_LOCAL_DEPENDENCY_PREFIXES)
+                            )
+            except (OSError, ValueError):
+                logging.debug("Unreadable package.json in '%s': no dependencies read.", directory, exc_info=True)
+            self._dependencies[directory] = frozenset(names)
+        return self._dependencies[directory]
+
     def _declared_file(self, package_dir: str, target: str) -> str | None:
         """The scanned file a package.json target (`./src/index.ts`, `./v4/index.js`) names:
         exactly that file, its emitted-spelling source (`.js` -> `.ts`), or, for an
@@ -1207,20 +1435,42 @@ class NetworkRiskSensor:
         first `/` is literal: a bare name is tried beside the importing file (the
         common `$DIR` = the script's own directory), and any tail must be a whole
         path tail of one file. The stem alone never decides -- `$rvm_path/scripts/
-        completion` is not lib/completion.bash."""
+        completion` is not lib/completion.bash.
+
+        #3641: a spelled-out script directory (`_SHELL_SCRIPT_DIR`) names one location
+        and nothing else. A `$DIR/../x` is tried from the importing file's directory;
+        failing that, only a tail that still names a directory is searched. Any other
+        command substitution is not assumed to be the script's directory."""
         if target_token.startswith("~"):
             return None
-        tail = target_token[target_token.rfind("$") :]
-        slash = tail.find("/")
-        if slash == -1:
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        script_dir = _SHELL_SCRIPT_DIR.match(target_token)
+        if script_dir:
+            rest = target_token[script_dir.end() :].replace('"', "").replace("'", "")
+            if not rest.startswith("/"):
+                return None
+            up = (script_dir.group("up") or "").lstrip("/")
+            return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, up, rest.lstrip("/"))))
+        literal = _after_last_expansion(target_token)
+        if literal is None or "/" not in literal:
             return None
-        tail = tail[slash + 1 :].strip("/\"' ")
-        if not tail:
+        tail = literal[literal.find("/") + 1 :].strip("/\"' ")
+        # a `*` is a glob or an operator's pattern (`${DIR%/*}`): not a path to collapse
+        if not tail or "*" in tail:
             return None
-        if "/" not in tail:
-            beside = self._by_norm_path.get(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), tail))
-            if beside is not None:
-                return beside
+        tail = posixpath.normpath(tail)
+        if tail in (".", ".."):
+            return None
+        substituted = "$(" in target_token or "`" in target_token
+        climbs = tail.startswith("../")
+        if climbs or "/" not in tail:
+            if not substituted:
+                beside = self._by_norm_path.get(posixpath.normpath(posixpath.join(here, tail)))
+                if beside is not None:
+                    return beside
+            tail = LEADING_RELATIVE_MARKER.sub("", tail)
+            if (climbs or substituted) and "/" not in tail:
+                return None
         return self._resolve_path_tail(tail, resolution_map)
 
     def _resolve_swift_scoped(
@@ -1310,6 +1560,37 @@ class NetworkRiskSensor:
             hits = [c for c in hits if not _is_test_path(c)]
         return hits
 
+    def _resolve_unit(
+        self,
+        target_token: str,
+        curr_path: str,
+        file_facts: dict[str, tuple[str, bool]] | None,
+        src_lang: str | None,
+    ) -> str | None:
+        """#3641: the one file declaring the compilation unit `target_token`, or None.
+
+        A spec (`.ads`) stands for its unit over the body. Several remaining declarers are picked
+        by the path only: the importer's own directory, else its parallel tree (contract C8).
+        No nearest-tree guess: alternative sources for one unit are chosen by a build file (#261).
+        """
+        key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
+        hits = [
+            c
+            for c in dict.fromkeys(self._declared_in.get(key, ()))
+            if not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang
+        ]
+        if not _is_test_path(curr_path):
+            hits = [c for c in hits if not _is_test_path(c)] or hits
+        hits = [c for c in hits if not c.lower().endswith(".adb")] or hits
+        hits = self._collapse_same_file([c for c in hits if c != curr_path])
+        if len(hits) <= 1:
+            return hits[0] if hits else None
+        here = posixpath.dirname(curr_path.replace("\\", "/"))
+        beside = [c for c in hits if posixpath.dirname(c.replace("\\", "/")) == here]
+        if beside:
+            return beside[0] if len(beside) == 1 else None
+        return self._build_variant(hits, curr_path, named=False)
+
     def _resolve_declaration(
         self,
         target_token: str,
@@ -1380,6 +1661,58 @@ class NetworkRiskSensor:
         """`path` is `tail`, or ends with `/tail` (whole segments only)."""
         path = path.replace("\\", "/")
         return path == tail or path.endswith("/" + tail)
+
+    def _resolve_constant_module(
+        self,
+        target_token: str,
+        curr_path: str,
+        resolution_map: dict[str, list[str]],
+        src_lang: str | None,
+        file_facts: dict[str, tuple[str, bool]] | None,
+    ) -> tuple[bool, str | None]:
+        """#10123: `include Util::Helpers` -> (True, the file `util/helpers.<ext>` that declares `Helpers`).
+
+        The file must mirror the constant's snake-cased path, be of the importer's language and declare the leaf
+        name. Of several, the one the importer's own namespace directories reach first, else none (True, None).
+        (False, None): no such file, so the caller's name search decides.
+        """
+        segments = target_token.removeprefix("::").split("::")
+        leaf = segments[-1]
+        # A bare name the importing file declares is that declaration, not another file's.
+        if len(segments) == 1 and leaf in self._constants_in.get(curr_path, ()):
+            return True, None
+        extension = posixpath.splitext(curr_path)[1]
+        if extension not in LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("extensions", ()):
+            extension = LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("extensions", [""])[0]
+        tail = "/".join(_elixir_underscore(seg) for seg in segments) + extension
+        hits = [
+            c
+            for c in dict.fromkeys(resolution_map.get(tail.rsplit("/", 1)[-1], ()))
+            if c != curr_path
+            and self._path_ends_with(c, tail)
+            and leaf in self._constants_in.get(c, ())
+            and (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
+        ]
+        if not hits:
+            return False, None
+
+        # Product code never mixes in a test's module: declared only by tests, it is claimed and draws nothing.
+        # `spec/` is the test directory of both languages.
+        def is_test(path: str) -> bool:
+            return _is_test_path(path) or "/spec/" in "/" + path.replace("\\", "/")
+
+        if not is_test(curr_path):
+            hits = [c for c in hits if not is_test(c)]
+        hits = self._collapse_same_file(hits)
+        if len(hits) == 1:
+            return True, hits[0]
+        by_path = {c.replace("\\", "/"): c for c in hits}
+        scope = posixpath.splitext(curr_path.replace("\\", "/"))[0]
+        while scope:
+            if f"{scope}/{tail}" in by_path:
+                return True, by_path[f"{scope}/{tail}"]
+            scope = posixpath.dirname(scope)
+        return True, by_path.get(tail)
 
     def _resolve_package_module(
         self,
@@ -1456,7 +1789,7 @@ class NetworkRiskSensor:
             return candidates
 
     @staticmethod
-    def _build_variant(candidates: list[str], curr_path: str) -> str | None:
+    def _build_variant(candidates: list[str], curr_path: str, named: bool = True) -> str | None:
         """#3665 (import contract C8): the candidate in the importer's own build variant, or None.
 
         Only for parallel source trees: every candidate has the same depth and
@@ -1466,7 +1799,7 @@ class NetworkRiskSensor:
         segment of the importer's own directory is the copy its build compiles.
         Anything else (different depths, several differing segments, the
         importer in none or several variants) is not this shape and stays
-        ambiguous.
+        ambiguous. `named=False` (Ada units, #3641) accepts any directory name there.
         """
         split = [c.replace("\\", "/").split("/") for c in candidates]
         if len({len(parts) for parts in split}) != 1:
@@ -1475,7 +1808,7 @@ class NetworkRiskSensor:
         if len(differing) != 1:
             return None
         at = differing[0]
-        if not all(_BUILD_VARIANT_DIR.fullmatch(parts[at]) for parts in split):
+        if named and not all(_BUILD_VARIANT_DIR.fullmatch(parts[at]) for parts in split):
             return None
         importer_dirs = set(curr_path.replace("\\", "/").split("/")[:-1])
         hits = [c for c, parts in zip(candidates, split, strict=True) if parts[at] in importer_dirs]
@@ -1534,6 +1867,35 @@ class NetworkRiskSensor:
             return ranked[0]
         return None
 
+    def _glob_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
+        """#10123 (import contract C9): the files a file-glob import names, or None when `token` is no glob.
+
+        `./d/*` is the language's scanned files directly in `d`, `./d/**` those of the whole tree, never
+        the importer itself. Only a glob relative to the importer expands: any other names a search path
+        outside the scan (stdlib, a shard), so it is [] and never falls back to a name search.
+        """
+        definition = LANGUAGE_DEFINITIONS.get(src_lang, {})
+        if not definition.get("imports_expand_globs") or not isinstance(token, str):
+            return None
+        head, _, last = nfc(token).rpartition("/")
+        if last not in ("*", "**"):
+            return None
+        if head.split("/", 1)[0] not in (".", ".."):
+            return []
+        base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), head))
+        if base == ".." or base.startswith("../"):
+            return []
+        prefix = "" if base == "." else base + "/"
+        extensions = tuple(definition.get("extensions", ()))
+        return sorted(
+            path
+            for norm, path in self._by_norm_path.items()
+            if norm.startswith(prefix)
+            and norm.endswith(extensions)
+            and (last == "**" or "/" not in norm[len(prefix) :])
+            and path != curr_path
+        )
+
     @staticmethod
     def _fold_lang(f: dict[str, Any]) -> str | None:
         """#2540: the file's language id if it resolves import targets case-insensitively, else None."""
@@ -1565,21 +1927,35 @@ class NetworkRiskSensor:
                 continue
 
             # Identify which production files this test file imports
+            src_lang = str(f.get("lang_id", "")).lower()
             target_paths = set()
-            for imp in f.get("raw_imports", []):
-                target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
-                target_path = self._resolve_target(
-                    target_token,
-                    resolution_map,
-                    path,
-                    folded_maps=folded_maps,
-                    fold_lang=self._fold_lang(f),
-                    src_lang=str(f.get("lang_id", "")).lower(),
-                    file_facts=file_facts,
-                )
+            if src_lang in CSHARP_NAMESPACE_LANGS and self._csharp is not None and self._csharp.has_source(path):
+                for resolved_group in self._csharp.resolve_file_imports(path):
+                    for resolved_path in resolved_group:
+                        if resolved_path and resolved_path != path:
+                            target_paths.add(resolved_path)
+            else:
+                for imp in f.get("raw_imports", []):
+                    target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
+                    globbed = self._glob_targets(target_token, path, src_lang)
+                    if globbed is not None:
+                        target_paths.update(globbed)
+                        continue
+                    target_path = self._resolve_target(
+                        target_token,
+                        resolution_map,
+                        path,
+                        folded_maps=folded_maps,
+                        fold_lang=self._fold_lang(f),
+                        src_lang=src_lang,
+                        file_facts=file_facts,
+                    )
 
-                if target_path and target_path != path:
-                    target_paths.add(target_path)
+                    for hit in self._python_from_targets(f, target_token, target_path, resolution_map) or (
+                        [target_path] if target_path else []
+                    ):
+                        if hit and hit != path:
+                            target_paths.add(hit)
 
             if not target_paths:
                 continue
@@ -1609,6 +1985,31 @@ class NetworkRiskSensor:
                         coverage_map[target_path][called_func_name].append(test_payload)
 
         return coverage_map
+
+    def _python_from_targets(
+        self, f: dict[str, Any], token: Any, resolved: str | None, resolution_map: dict[str, list[str]]
+    ) -> list[str] | None:
+        """#3641 (IMP-PY-006/013/014): the files `from <token> import a, b` reaches when `token` is a package.
+
+        Each imported name that is a module or subpackage inside the package is its own target. The package's
+        `__init__.py` stays one only when some name is no submodule, or the package is imported another way.
+        None: nothing to change (not Python, not a package, or no name is a submodule).
+        """
+        lang = str(f.get("lang_id", "")).lower()
+        if lang not in PY_IMPORT_LANGS or not resolved or not isinstance(token, str):
+            return None
+        names = (f.get("namespace_imports") or {}).get(PY_FROM_PREFIX + token)
+        init_file = LANGUAGE_DEFINITIONS.get(lang, {}).get("package_init_file")
+        if not names or not init_file or posixpath.basename(resolved.replace("\\", "/")) != init_file:
+            return None
+        hits = [
+            self._resolve_package_module("." + name, resolved, resolution_map, init_file) if name != "*" else None
+            for name in names.split(",")
+        ]
+        found = [hit for hit in hits if hit]
+        if not found:
+            return None
+        return found if len(found) == len(hits) else [*found, resolved]
 
     def _resolve_edges(self, parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:
         """
@@ -1644,6 +2045,15 @@ class NetworkRiskSensor:
             fold_lang = self._fold_lang(f)
             src_lang = str(f.get("lang_id", "")).lower()
             for alias, spec in (f.get("namespace_imports") or {}).items():
+                if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
+                    continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
+                if alias.startswith(JS_IMPORT_NAME_PREFIX):
+                    local = self._resolve_target(
+                        spec, resolution_map, curr_path, src_lang=src_lang, file_facts=file_facts
+                    )
+                    if not local and self._is_declared_dependency(spec, curr_path):
+                        self.namespace_aliases.setdefault(curr_path, {})[alias] = ""
+                    continue
                 aliased = self._resolve_target(
                     spec,
                     resolution_map,
@@ -1653,6 +2063,16 @@ class NetworkRiskSensor:
                     src_lang=src_lang,
                     file_facts=file_facts,
                 )
+                # #3641: `from . import name` falls back to the package's __init__.py when `name` is no module
+                # there; `name` is then an object of the package, and `name.f()` is not the package's function.
+                if (
+                    src_lang in PY_IMPORT_LANGS
+                    and aliased
+                    and spec.startswith(".")
+                    and posixpath.basename(aliased) == "__init__.py"
+                    and posixpath.basename(posixpath.dirname(aliased)) != spec.rsplit(".", 1)[-1]
+                ):
+                    continue
                 if aliased and aliased != curr_path:
                     if alias.startswith(STAR_EXPORT_PREFIX):
                         self.star_exports.setdefault(curr_path, set()).add(aliased)
@@ -1663,6 +2083,20 @@ class NetworkRiskSensor:
                     # so the call resolver knows `errors.New()` names that package and no repo function
                     self.namespace_aliases.setdefault(curr_path, {})[alias] = ""
 
+            if src_lang in CSHARP_NAMESPACE_LANGS and self._csharp is not None and self._csharp.has_source(curr_path):
+                for resolved_targets in self._csharp.resolve_file_imports(curr_path):
+                    seen_targets: set[str] = set()
+                    for target_path in resolved_targets:
+                        if not isinstance(target_path, str) or target_path == curr_path or target_path in seen_targets:
+                            continue
+                        seen_targets.add(target_path)
+                        edge = edges.setdefault(
+                            (curr_path, target_path), {"weight": 0.0, "import_statements": 0, "entity_imports": 0}
+                        )
+                        edge["weight"] += 1.0
+                        edge["import_statements"] += 1
+                continue
+
             for imp in f.get("raw_imports", []):
                 # Check if it's a Level 2 Tuple (Entity Import) or Level 1 String
                 if isinstance(imp, tuple) and len(imp) == 2:
@@ -1672,7 +2106,10 @@ class NetworkRiskSensor:
                     entity = None
 
                 targets: list[Any] = []
-                if (
+                globbed = self._glob_targets(target_token, curr_path, src_lang)
+                if globbed is not None:
+                    targets = list(globbed)
+                elif (
                     src_lang == "swift"
                     and isinstance(target_token, str)
                     and "/" not in target_token
@@ -1698,7 +2135,7 @@ class NetworkRiskSensor:
                         or _NO_DECLARATION
                         for lib in (f.get("import_libraries") or {}).get(target_token.upper(), [""])
                     ]
-                if not targets or _NO_DECLARATION in targets:
+                if globbed is None and (not targets or _NO_DECLARATION in targets):
                     default = self._resolve_target(
                         target_token,
                         resolution_map,
@@ -1724,6 +2161,7 @@ class NetworkRiskSensor:
                             targets = multi
                     if not targets or _NO_DECLARATION in targets:
                         targets = [default if t is _NO_DECLARATION else t for t in targets] or [default]
+                    targets = self._python_from_targets(f, target_token, default, resolution_map) or targets
                 forms = (f.get("import_libraries") or {}).get(target_token.upper(), [""]) if members else []
                 for n, target_path in enumerate(targets):
                     if not isinstance(target_path, str) or target_path == curr_path:

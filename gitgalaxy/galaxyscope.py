@@ -10,6 +10,8 @@
 
 # galaxyscope:ignore sec_high_risk_execution, sec_hardcoded_secrets, sec_io, safety_bypasses
 
+import bisect
+import builtins
 import concurrent.futures
 import functools
 import importlib.util
@@ -24,6 +26,7 @@ import tempfile
 import time
 import zipfile
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -31,6 +34,7 @@ from typing import Any, cast
 from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, InaccessibleArtifactError
 from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
 from gitgalaxy.core.copy_libraries import load_copy_libraries
+from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
@@ -42,12 +46,16 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    JS_IMPORT_NAME_PREFIX,
+    PY_FROM_PREFIX,
+    PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
+from gitgalaxy.core.scheme_imports import scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
@@ -82,12 +90,14 @@ from gitgalaxy.standards.language_standards import (
     LANGUAGE_DEFINITIONS,
     PROJECT_OVERRIDES,
 )
-from gitgalaxy.standards.language_standards.identifiers import NATIONAL
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, NATIONAL
 from gitgalaxy.standards.stdlib_modules import is_no_registry_language, is_stdlib_module, same_jvm_package
 from gitgalaxy.standards.system_headers import HEADER_EXTENSIONS, is_system_header
 from gitgalaxy.tools.network_auditing.full_api_network_map import run_api_audit
 from gitgalaxy.tools.supply_chain_security.binary_anomaly_detector import run_xray_audit
 from gitgalaxy.tools.supply_chain_security.import_policy_gate import (
+    GATE_MANIFEST_NAMES,
+    build_scan_alias_map,
     run_import_gate_audit,
 )
 
@@ -489,11 +499,19 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `.a` -- the submodule it names when one exists (network_risk_sensor.py falls
     back to the package when it does not). A language's
     `local_module_capture_group` (1-based; Rust `mod name;`, #3554) declares a
-    LOCAL module, recorded as `./name`: never an external package.
+    LOCAL module, recorded as `./name`: never an external package. With
+    `imports_skip_string_literals` (Python) a match that starts inside a string
+    literal is text, not an import (IMP-PY-025).
     """
+    # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
+    # so its forms are read whole instead of one capture per form.
+    if lang_def.get("imports_follow_scheme_forms"):
+        return scheme_import_tokens(content)
     tokens: set[str] = set()
     if lang_def.get("imports_follow_matlab_packages"):
         content = blank_matlab_for_imports(content)
+    if lang_def.get("imports_follow_csharp_namespaces"):
+        content = blank_csharp_for_imports(content)
     # #3600: a language whose import path is never a string literal blanks the
     # literals it names here (Kotlin/Scala/Java `"""` blocks: test fixtures full
     # of example source), newlines kept.
@@ -517,7 +535,12 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
     inline_spans = inline_module_spans(content) if lang_def.get("inline_module_scopes") else []
+    # IMP-PY-025: single-quoted literals stay in the code stream (a loader call's argument is one), so the
+    # match's position is tested instead of blanking them.
+    is_text = _python_text_test(content) if lang_def.get("imports_skip_string_literals") else None
     for match in import_regex.finditer(content):
+        if is_text and is_text(match):
+            continue
         # #4544: a module whose FILE the source names (Rust `#[path = "x.rs"] mod m;`),
         # relative to the declaring file's directory: `./x.rs`, or `../x.rs` as written.
         if path_group and match.group(path_group):
@@ -602,6 +625,28 @@ _NAMESPACE_IMPORT = re.compile(
 )
 
 
+# #10124: the other ways a JS/TS file binds a bare NAME to a module -- `import D, { a, b as c } from "x"` and
+# `const { a, b: c } = require("x")`. A name from a package outside the repo is never a repo function.
+_JS_NAMED_IMPORT = re.compile(r"""\bimport\b([^;'"()=]{1,2000}?)\bfrom\s*(['"])([^'"\n]{1,300})\2""")
+_JS_NAMED_REQUIRE = re.compile(
+    r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
+)
+_JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+def _js_imported_names(code: str) -> list[tuple[str, str]]:
+    """`(local name, specifier)` for each name a default or named import, or a `require`, binds."""
+    out: list[tuple[str, str]] = []
+    for m in _JS_NAMED_IMPORT.finditer(code):
+        default, _, braced = m.group(1).strip().removeprefix("type ").partition("{")
+        items = [default.split(",")[0], *braced.partition("}")[0].split(",")]
+        out.extend((words[-1], m.group(3)) for words in (i.split() for i in items) if words)
+    for m in _JS_NAMED_REQUIRE.finditer(code):
+        items = m.group(1).strip("{}").split(",")
+        out.extend((item.partition("=")[0].rpartition(":")[2].strip(), m.group(3)) for item in items)
+    return [(name, spec) for name, spec in out if _JS_NAME.fullmatch(name)]
+
+
 # #8161 (G3): a Go dot import `. "example.com/m/pkg"` (alone or in an import block) puts that package's names in scope
 # for BARE calls; the call resolver reaches them after the caller's own package. #8161 (G1): every other import binds
 # a NAME to its package (`aa "pkg"`, else the path's last element), and `name.F()` reaches only that package.
@@ -642,8 +687,213 @@ def _go_namespace_imports(code: str) -> dict[str, str]:
 _STAR_EXPORT = re.compile(r"""\bexport\s+(?:type\s+)?\*\s*from\s*(['"])([^'"\n]{1,300})\1""")
 
 
+# #3641 (CALL-PY-004): a Python import can bind a local name to a MODULE the call site's qualifier does not spell --
+# `import a.b.m as h`, `from pkg import m [as h]`, `from . import m` -- so `h.f()` needs name -> module specifier.
+# `from a import x` is read as the specifier `a.x`: it reaches a file only when `x` is a submodule.
+_PY_STRING_OR_COMMENT = re.compile(
+    r'''"""[^"\\]*(?:(?:\\.|"(?!""))[^"\\]*)*(?:"""|\Z)'''
+    r"""|'''[^'\\]*(?:(?:\\.|'(?!''))[^'\\]*)*(?:'''|\Z)"""
+    r"""|"[^"\\\n]*(?:\\.[^"\\\n]*)*"?"""
+    r"""|'[^'\\\n]*(?:\\.[^'\\\n]*)*'?"""
+    r"|#[^\n]*",
+    re.DOTALL,
+)
+# A statement starts a line, or follows `;` or a compound header's `:` (`try: from pkg import mod`). Strings and
+# comments are blanked before this runs, so `: from` / `: import` can only be a statement.
+_PY_IMPORT_STMT = re.compile(
+    r"(?m)(?:^|[;:])[ \t]*(?:from[ \t]+(\.{1,20}(?:[A-Za-z_][\w.]{0,300})?|[A-Za-z_][\w.]{0,300})[ \t]*\bimport\b[ \t]*"
+    r"(?:\(([^()]{0,5000})\)|([^\n;()]{1,1000}))"
+    r"|import[ \t]+([^\n;()]{1,1000}))"
+)
+# the other way a file imports a package itself: the loader calls
+_PY_LOADER_IMPORT = re.compile(
+    r"""\b(?:__import__|importlib\.import_module)[ \t\n]{0,20}\([ \t\n]{0,20}['"]([\w.]{1,300})['"]"""
+)
+_PY_IMPORT_ITEM = re.compile(r"([A-Za-z_][\w.]{0,300})(?:\s+as\s+([A-Za-z_]\w{0,300}))?")
+# the prefix, just before the opening quote, of a literal whose `{...}` holes are code (f / t strings)
+_PY_HOLE_PREFIX = re.compile(r"(?<!\w)(?:[ft]r?|r[ft])\Z", re.IGNORECASE)
+
+
+def _python_text_test(content: str) -> "Callable[[re.Match[str]], bool]":
+    """A test for an import match over Python `content`: True when it starts inside a string literal or a comment,
+    so it is text. A loader call (`__import__`, `import_module`) in an f-string's `{...}` hole runs, so it is kept."""
+    spans = [m.span() for m in _PY_STRING_OR_COMMENT.finditer(content)]
+    starts = [start for start, _ in spans]
+
+    def is_text(match: "re.Match[str]") -> bool:
+        i = bisect.bisect_right(starts, match.start()) - 1
+        if i < 0 or match.start() >= spans[i][1]:
+            return False
+        quote = starts[i]
+        if not match.group().startswith(("__import__", "importlib")):
+            return True
+        if not _PY_HOLE_PREFIX.search(content, max(0, quote - 3), quote):
+            return True
+        before = content[quote : match.start()].replace("{{", "")
+        return before.count("{") <= before.count("}")
+
+    return is_text
+
+
+# #10125: a module bound by assignment (`h = importlib.import_module("m")`, `h = __import__("m")`, `h = m`). The map
+# is file-wide, so such a name is read only when every bare use of it (and of `m`) is on an allow-list that cannot
+# rebind it: `h.x`, `h = None`, `return h`, `global h`, `h is None`. A parameter, loop, `with`, lambda, comprehension,
+# `match`, tuple or chained target, def, or the module passed as a value rejects it, with no list of binding forms.
+_PY_IDENT = rf"[{ID_START}][{ID_CONTINUE}]{{0,63}}"
+_PY_BARE_NAME = re.compile(rf"(?<![{ID_CONTINUE}.]){_PY_IDENT}(?![{ID_CONTINUE}])")
+_PY_STMT_HEAD = r"(?m)(?:^|;|\b(?:try|else|finally)[ \t]{0,8}:)[ \t]*"
+# the assigned name: never the keyword of a `try: h = ...` line, which reads like an annotated target
+_PY_TARGET = rf"(?!(?:try|else|finally|except|class|def|if|elif|while|with|for)(?![{ID_CONTINUE}]))({_PY_IDENT})"
+_PY_ANNOTATED_EQ = r"[ \t]*(?::[ \t]*[\w.]{1,100}[ \t]*)?=[ \t]*"
+# a whole statement: nothing after the `)`, and an absolute literal name
+_PY_LOADER_ASSIGN = re.compile(
+    rf"{_PY_STMT_HEAD}{_PY_TARGET}{_PY_ANNOTATED_EQ}(importlib\.import_module|__import__)[ \t]*\([ \t\n]{{0,20}}"
+    r"""['"]([A-Za-z_][\w.]{0,300})['"][ \t\n]{0,20},?[ \t\n]{0,20}\)(?=[ \t\r]*(?:$|;|#))"""
+)
+_PY_LOADED_MARK = "\x01"  # stands for the quoted module name once strings are blanked
+_PY_MODULE_ASSIGN = re.compile(
+    rf"{_PY_STMT_HEAD}{_PY_TARGET}{_PY_ANNOTATED_EQ}"
+    rf"({_PY_LOADED_MARK}?)({_PY_IDENT}(?:\.{_PY_IDENT}){{0,20}})(?=[ \t\r]*(?:$|;))"
+)
+_PY_USE_ATTRIBUTE = re.compile(r"[ \t]*\.|[ \t]+is\b")
+_PY_USE_NONE = re.compile(r"[ \t]*=[ \t]*None(?=[ \t\r]*(?:$|;))", re.MULTILINE)
+_PY_STATEMENT_END = re.compile(r"[ \t\r]*(?:$|;)", re.MULTILINE)
+_PY_BRACKET = re.compile(r"[()\[\]{}]")
+
+
+def _python_assigned_modules(
+    code: str, is_text: "Callable[[re.Match[str]], bool]", bound: dict[str, set[str]], modules: set[str]
+) -> list[tuple[str, str]]:
+    """`(name, module specifier)` for each assignment that safely binds a module (#10125). `bound` holds the names the
+    import statements bind and `modules` every dotted module a plain `import` makes reachable."""
+
+    def mark(m: "re.Match[str]") -> str:
+        if is_text(m):
+            return m.group()
+        # `__import__("a.b")` returns the top package `a`
+        spec = m.group(3) if m.group(2) != "__import__" else m.group(3).split(".")[0]
+        return f"{m.group()[: m.start(1) - m.start()]}{m.group(1)} = {_PY_LOADED_MARK}{spec}"
+
+    # a string leaves a mark, so `h = f"x"` is not read as `h = f`
+    text = _PY_STRING_OR_COMMENT.sub(
+        lambda m: " " if m.group().startswith("#") else "\x02", _PY_LOADER_ASSIGN.sub(mark, code)
+    ).replace("\\\n", " ")
+    at: list[int] = []
+    depths: list[int] = []
+    depth = 0
+    for m in _PY_BRACKET.finditer(text):
+        depth = depth + 1 if m.group() in "([{" else max(0, depth - 1)
+        at.append(m.start())
+        depths.append(depth)
+
+    def top(pos: int) -> bool:
+        i = bisect.bisect_left(at, pos)
+        return i == 0 or depths[i - 1] == 0
+
+    statements = [m for m in _PY_MODULE_ASSIGN.finditer(text) if top(m.start(1))]
+    targets = {m.group(1) for m in statements}
+    found: list[tuple[str, str, str]] = []  # (name, specifier, the source name of `h = m` or "")
+    spans: list[tuple[int, int]] = []
+    for m in statements:
+        name, loaded, value = m.groups()
+        head = value.split(".")[0]
+        if loaded:
+            found.append((name, value, ""))
+        elif head in targets:
+            continue  # the source is itself assigned: which module it holds depends on the order
+        elif value in modules and bound.get(head) == {head}:
+            found.append((name, value, head))
+        elif value == head and value not in modules and len(bound.get(head, ())) == 1:
+            found.append((name, next(iter(bound[head])), head))
+        else:
+            continue
+        spans.append((m.start(1), m.end()))
+    if not found:
+        return []
+
+    parts: list[str] = []
+    pos = 0
+    for a, b in spans:
+        parts += (text[pos:a], " " * (b - a))
+        pos = b
+    parts.append(text[pos:])
+    # the same length as `text`, so the bracket depths still hold
+    rest = _PY_IMPORT_STMT.sub(lambda m: " " * len(m.group()), "".join(parts))
+    watched = {n for name, _, source in found for n in (name, source) if n}
+    rebound: set[str] = set()
+    for m in _PY_BARE_NAME.finditer(rest):
+        name = m.group()
+        if name not in watched or _PY_USE_ATTRIBUTE.match(rest, m.end()):
+            continue
+        before = rest[max(0, m.start() - 12) : m.start()].rstrip(" \t")
+        if before.endswith(("return", "global")) and _PY_STATEMENT_END.match(rest, m.end()):
+            continue
+        # `h = None` as a statement; `h=None` in a parameter list binds
+        if (not before or before.endswith((";", ":", "\n"))) and top(m.start()) and _PY_USE_NONE.match(rest, m.end()):
+            continue
+        rebound.add(name)
+    # a built-in's name keeps its meaning wherever the assignment's scope does not reach
+    return [
+        (name, spec)
+        for name, spec, source in found
+        if name not in rebound and source not in rebound and not hasattr(builtins, name)
+    ]
+
+
+def _python_namespace_imports(code: str) -> dict[str, str]:
+    """`{local name: module specifier}` for a Python file's imports (relative ones keep their dots) and the names
+    assigned a module (#10125). Strings and comments are blanked first; a name bound to two specifiers is dropped; a
+    plain `import m` is not listed (the resolver already matches it by the file's name) but still counts as a binding.
+
+    Each absolute `from M import a, b` is also recorded as `{PY_FROM_PREFIX + M: "a,b"}` (IMP-PY-006: the names that
+    may be submodules of M), with `*` added when the file imports M itself too."""
+    is_text = _python_text_test(code)
+    whole = {m.group(1) for m in _PY_LOADER_IMPORT.finditer(code) if not is_text(m)}
+    taken: dict[str, set[str]] = {}
+    written = code
+    code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
+    bound: dict[str, set[str]] = {}
+    plain: set[str] = set()
+    modules: set[str] = set()  # what a plain `import a.b` makes reachable: `a`, `a.b`
+    for stmt in _PY_IMPORT_STMT.finditer(code):
+        module = stmt.group(1)
+        items = stmt.group(4) if module is None else stmt.group(2) or stmt.group(3)
+        for item in items.split(","):
+            m = _PY_IMPORT_ITEM.fullmatch(item.strip())
+            if module is None:
+                if m:
+                    whole.add(m.group(1))
+            elif module and not module.startswith("."):
+                if m and "." not in m.group(1):
+                    taken.setdefault(module, set()).add(m.group(1))
+                elif item.strip() == "*":
+                    whole.add(module)
+            if not m:
+                continue
+            name, alias = m.group(1), m.group(2)
+            if module is None:
+                if alias:
+                    bound.setdefault(alias, set()).add(name)
+                else:
+                    top = name.split(".")[0]
+                    bound.setdefault(top, set()).add(top)
+                    plain.add(top)
+                    parts = name.split(".")
+                    modules.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
+            elif module and "." not in name:
+                spec = module + name if module.endswith(".") else f"{module}.{name}"
+                bound.setdefault(alias or name, set()).add(spec)
+    for name, spec in _python_assigned_modules(written, is_text, bound, modules):
+        bound.setdefault(name, set()).add(spec)
+    found = {n: next(iter(specs)) for n, specs in bound.items() if len(specs) == 1 and not (n in plain and n in specs)}
+    for module, names in taken.items():
+        found[PY_FROM_PREFIX + module] = ",".join(sorted(names) + (["*"] if module in whole else []))
+    return found
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
-    """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names).
+    """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
+    a Python file's imported names).
 
     An alias bound twice to different modules is dropped (the call site cannot say which one
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
@@ -651,7 +901,9 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
-    if lang_id not in _NAMESPACE_IMPORT_LANGS or ("as" not in code and "require" not in code and "export" not in code):
+    if lang_id in PY_IMPORT_LANGS:
+        return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
     found: dict[str, str] = {}
     clash: set[str] = set()
@@ -661,6 +913,14 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         if found.setdefault(alias, spec) != spec:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
+    # #10124: the names bound from a bare specifier; a name bound to two specifiers is dropped
+    names: dict[str, set[str]] = {}
+    for name, spec in _js_imported_names(code):
+        names.setdefault(name, set()).add(spec)
+    for name, specs in names.items():
+        spec = next(iter(specs))
+        if len(specs) == 1 and not spec.startswith((".", "/")):
+            out[JS_IMPORT_NAME_PREFIX + name] = spec
     for m in _STAR_EXPORT.finditer(code):
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out
@@ -1704,6 +1964,7 @@ class Orchestrator:
         self.fcall_sites: list[dict[str, Any]] = []
         self.fcall_stats: dict[str, Any] = {}
         self.unparsable_files: list[dict[str, Any]] = []
+        self.gate_manifests: set[str] = set()  # manifests the Import Policy Gate reads, scanned or not
         self.anomalies: list[dict[str, str]] = []
         self.popularity_scores: dict[str, int] = {}
         self.ext_tally: dict[str, int] = {}
@@ -1771,8 +2032,12 @@ class Orchestrator:
             if Path(rel_path).name in target_manifests or Path(rel_path).suffix in SUPPORTED_MANIFEST_SUFFIXES
         ]
 
-        # 2. Build the global translation map
-        alias_map = ManifestParser(parent_logger=logger).build_resolution_map(manifest_paths)
+        # 2. Build the global translation map. Its own list: the census noted every manifest the gate
+        # can read, including those the scan excludes from parsing (the SBOM keeps `manifest_paths`).
+        alias_map = build_scan_alias_map(
+            [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
+            ManifestParser(parent_logger=logger),
+        )
 
         audits = {
             "api_mapper": run_api_audit(self.root),
@@ -2444,6 +2709,21 @@ class Orchestrator:
             self.disk_paths.pop(rel_path, None)  # the stored file is this one, not an excluded twin
         return rel_path, is_valid, reason
 
+    def _note_gate_manifest(self, rel_path: str) -> None:
+        """Records a manifest for the Import Policy Gate, even one the census then excludes.
+
+        The gate cannot judge a file it never reads: pyproject.toml, yarn.lock and pip.conf are not
+        parsed as source, and .pypirc is routed to the secrets radar. A manifest in an ignored
+        directory (node_modules, vendor, hidden) stays out, and so does a symlink or a non-file."""
+        parent, _, name = rel_path.rpartition("/")
+        if name.lower() not in GATE_MANIFEST_NAMES:
+            return
+        if parent and self.filter._ignore_verdict(parent, is_dir=True):
+            return
+        full = self.root / self.disk_paths.get(rel_path, rel_path)
+        if full.is_file() and not full.is_symlink():
+            self.gate_manifests.add(rel_path)
+
     def _build_file_census(self):
         """Phase 0: Building the Census via Git Authority with Fallback."""
         try:
@@ -2495,6 +2775,7 @@ class Orchestrator:
                 # ------------------------------------------------
                 # #3815: the census, and everything after it, keys a file by its NFC path.
                 rel_path, is_valid, reason = self._stored_path(disk_rel, is_valid, reason)
+                self._note_gate_manifest(rel_path)
 
                 if is_valid:
                     stem = Path(rel_path).stem.lower()
@@ -2572,6 +2853,7 @@ class Orchestrator:
                 rel_p = full_p.relative_to(self.root).as_posix()
                 # #3815: the census, and everything after it, keys a file by its NFC path.
                 rel_p, is_valid, reason = self._stored_path(rel_p, is_valid, reason)
+                self._note_gate_manifest(rel_p)
 
                 if is_valid:
                     stem = Path(rel_p).stem.lower()
@@ -4845,6 +5127,12 @@ def main():
                     logging.info(
                         f"📊 Delta extraction: {len(added)} Added, {len(modified)} Modified, {len(deleted)} Deleted"
                     )
+                    # #10125: a baseline saved by an older engine lacks facts this one reads, so those files are
+                    # scanned again, as if modified
+                    stale = baseline_state.get("stale_paths")
+                    if stale:
+                        logging.info(f"♻️ {len(stale)} saved file(s) predate the current facts: scanning them again")
+                        modified.extend(stale)
                     # #4483: `git diff <commit>` compares the WORKING TREE to the baseline, so staged
                     # and unstaged edits to tracked files (and `git add`ed new files) are re-scanned.
                     # An untracked file is not: a full scan's census is `git ls-files` and never sees

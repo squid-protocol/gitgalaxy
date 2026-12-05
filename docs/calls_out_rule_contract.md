@@ -52,7 +52,10 @@ zig's `@intFromEnum(`. A load form that the `import` contract owns (`require(`, 
 `include`) is `import`'s, not a second signal here (COUNT_CONTRACT corollary 4). Keywords are per
 language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw("...")`, matlab's
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
-the global set (#3645).
+the global set (#3645). A keyword written as a member name is a call:
+`p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641). In javascript and typescript the
+`#` of a private name belongs to that member access (`this.#if(a)` calls `if`, receiver `this`), and
+`in`, `instanceof` and the `of` of a `for (x of (y))` head are operators (`of(a)` elsewhere is a call).
 
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all
@@ -61,6 +64,21 @@ calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion t
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+A JSX / TSX element naming a component is a call to it (#10124, decided by Joe 2026-12-04, CALL-JS-030 /
+CALL-TS-015): `<Foo />`, `<Foo>…</Foo>` and `<UI.Button />` call `Foo` / `Button`. A lowercase intrinsic tag
+(`<div>`, `<motion.div>`) and a fragment are not calls. The engine draws it only on positive evidence from the file
+(`template_holes.jsx_component_names`): the name (for a dotted tag, its head) is imported or declared as a function,
+class or component value, and nothing in the file also binds it as a parameter, destructured target or other
+variable, so `const Icon = props.icon; <Icon />` draws nothing. A dotted tag of a non-relative import draws nothing;
+a bare tag imported from a declared package or `node:` resolves like a bare call (#10145). Known misses: a name
+shadowed anywhere in the file, a tag after `//`, `/*` or a backtick in JSX text, and an opening tag over 2000
+characters.
+Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
+resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
+so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
+unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
+classes of one name it cannot tell apart; a class's own
+`def self.new` keeps the call.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -74,6 +92,11 @@ is a pattern too, though its last alternative is followed by the macro's `)`: ru
 blanks it (its `mask` group, #6454). The macro name, a guard's calls and a first operand's calls stay; the
 first operand may hold calls, `[..]` arrays and `{}` closure bodies (balanced groups, two deep), and the pattern is
 still masked.
+
+Scala writes a call whose argument is a block without parentheses (#3641): `xs.foreach { .. }` and
+`x.map[T] { case .. }` call `foreach` / `map`. The dotted form with the `{` on the name's line is read, standard
+library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
+(`package a.b {`, `extends a.B {`) is not a call. Bare `name {`, infix `xs map {..}` and `xs.map:` are not read.
 
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
@@ -100,6 +123,9 @@ with a leading `::` (`::std`, `::Store`; #3784, #8161 R1), so `Store::save()` is
 A Go method's own receiver variable is recorded as `self` (`s.store.Get()` in `func (s *S) f` is
 `self.store`; #8161 G1), its receiver type being the method's owner. Positional-invocation languages (jcl, #3292) are the
 one exception to self-removal: a step that runs a program of its own name is not recursion.
+A Python receiver whose first name the file imports outside every function, and the function (or a function around it)
+binds as a variable, is that variable, not the module of the same name: `def f(h): h.g()` draws no module edge (CALL-PY-048). A name the function
+imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module. A plain assignment also binds a module: `h = importlib.import_module("a.b")`, `h = __import__("a.b")` (the top package) or `h = m` / `h = pkg.mod` for an imported module (CALL-PY-079 to 084). It is read only when no other bare use of `h` (or `m`) in the file could rebind it: anything but `h.x`, `h = None`, `return h`, `global h` or `h is None` leaves the call unlinked (CALL-PY-085 to 093).
 
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string
@@ -118,6 +144,20 @@ empty list, never a heuristic.
   is never a unit of its own, and its body is part of the body it is written in.
 - Comparisons follow the same rule: `call_graph_accuracy.py` gives an anonymous function's
   calls to its enclosing named function, never drops them.
+
+## Rulings on call forms (#3799, owner decision 2026-12-04)
+
+Principle: **capture every real call and dependency, never at the cost of false edges.** These say what the
+sentence at the top means for five forms. They are the contract; "engine today" is where the rules still
+differ, observed on small fixtures and in the graph comparison.
+
+| # | ruling | engine today |
+|---|---|---|
+| R1 | A Crystal setter assignment `obj.x = v` is a call to `x=`. | Records `x`, the wrong name. |
+| R2 | Behind a shell wrapper prefix (`sudo`, `exec`, `nohup`, `time`, `env`, `xargs`, ...) the wrapped command is the call. The wrapper word is also a call only where it is a real command. | After `sudo`, `exec`, `nohup` and `time` it records the wrapped command only. For `env`, `xargs` and `command` followed by a bare command it records the wrapper only. |
+| R3 | Python `(f)(x)` is a call to `f`. | Records nothing, nor for a conditional callee `(A if c else B)(x)`. |
+| R4 | In Scheme `((f a) b)`, `f` is called; the outer application has no named callee. | Records `f`. |
+| R5 | Scheme quasiquote and `syntax-rules` template text is data where it is written, not a call. | Records some template heads. |
 
 ## Edge kinds: every edge has a kind and a confidence (#8161)
 
@@ -151,12 +191,19 @@ C3 is unchanged: a constructor, conversion or macro *written by name* (`new Foo(
 `Py_DECREF(o)`) is a `call` to the name written. The kinds above cover the calls whose callee the text does
 not write.
 
+## Delta scans and saved facts (#10125)
+
+An incremental scan reads an unchanged file's calls, imports and import names from the baseline DB, not from its
+text. The save records the version of those facts by language (`repo_data.fact_versions`,
+`state_rehydrator.FACT_VERSIONS`), and a delta scans a file saved at an older version again, once. A change to what
+the engine extracts into a persisted per-file fact bumps that language's number, or delta no longer equals full.
+
 ## Fallback families
 
 | family | pattern | languages |
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
-| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`); never a bare word (#3377) | ruby |
+| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641); never any other bare word (#3377) | ruby |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
 | lisp | `CALLS_OUT_LISP_FAMILY` | scheme |

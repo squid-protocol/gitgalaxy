@@ -159,10 +159,11 @@
 /gitgalaxy	tests/cobol_mainframe,tests/core_engine,tests/dead_key_audit.py,tests/mypy_audit.py,tests/ruff_audit.py,tests/test_source_reads.py,tests/tools/equivalence_cache.py,tests/tools/equivalence_env.py,tests/tools/test_det_unmask.py
 /gnucobol-db2.Dockerfile	tests/cobol_mainframe
 /gnucobol.Dockerfile	tests/cobol_mainframe
+/gone.py	tests/core_engine
 /hidden_exe.jpg	tests/security_auditing
 /icon.gif	tests/core_engine
 /inc	tests/cobol_mainframe
-/include	tests/cobol_mainframe
+/include	tests/cobol_mainframe,tests/tools/c_fptr_measure.py
 /java-21-openjdk-amd64	tests/tools/test_equivalence_env.py
 /jcl	tests/cobol_mainframe,tests/tools/test_estate_size.py
 /lib	tests/cobol_mainframe,tests/core_engine
@@ -170,7 +171,7 @@
 /locked.dat	tests/security_auditing
 /logo.png	tests/core_engine,tests/security_auditing
 /m.c	tests/tools/test_callgraph_oracle.py
-/main.c	tests/core_engine
+/main.c	tests/core_engine,tests/tools/test_call_graph_resolution_gate.py
 /main.go	tests/security_auditing
 /main.py	tests/core_engine,tests/security_auditing
 /main.rs	tests/security_auditing
@@ -178,9 +179,11 @@
 /mem.cbl	tests/tools/test_cics_preflight.py
 /missing.json	tests/security_auditing
 /mock_keys	tests/security_auditing
+/native.c	tests/core_engine
 /new.py	tests/core_engine
 /openapi.json	tests/security_auditing
 /openapi.yaml	tests/security_auditing
+/ops.h	tests/tools/test_call_graph_resolution_gate.py
 /ord	tests/cobol_mainframe
 /other	tests/cobol_mainframe
 /other.py	tests/core_engine
@@ -655,7 +658,7 @@ stray.md	tests/tools/test_evidence_report.py
 strengthen.md	tests/tools/strengthen.py
 subsystem_distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_subsystem_distribution.py
 sum.md	tests/tools/test_assess_summary_md.py
-summary.md	tests/tools/test_assess_summary_md.py,tests/tools/test_audit_runners_refuse_empty.py,tests/tools/test_ci_critical_path_split.py,tests/tools/test_ci_job_summary.py,tests/tools/test_codeql_new_alerts.py,tests/tools/test_gate_controls_release.py,tests/tools/test_time_ratchet.py
+summary.md	tests/tools/test_assess_summary_md.py,tests/tools/test_audit_runners_refuse_empty.py,tests/tools/test_ci_critical_path_split.py,tests/tools/test_ci_job_summary.py,tests/tools/test_codeql_new_alerts.py,tests/tools/test_gate_controls_release.py,tests/tools/test_redos_recheck.py,tests/tools/test_time_ratchet.py
 survey.md	tests/tools/det_survey.py
 tests/README.md	tests/tools/test_post_merge_dispatch.py,tests/tools/test_progress_report.py,tests/tools/test_readme_hand_counts.py
 tests/equivalence/det_mutation/notes.md	tests/tools/test_docs_only_required_checks.py

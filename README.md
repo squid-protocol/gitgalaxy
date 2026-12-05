@@ -165,6 +165,7 @@ Every language has a sheet with the method, the reference tool and a note on wha
 <summary><strong>Function extraction: the numbers</strong></summary>
 
 **Functions.** On the pinned Language Crucible, GitGalaxy is benchmarked against Tree-sitter and Universal Ctags.
+  The chart header names the exact tool versions and corpus release; the numbers describe that setup, not the tools in general.
 - Validated function precision is 100% across the 31 languages Tree-sitter can compare (audit of 2026-08-30).
 - Every disagreement is checked against the real source, with a verdict: 200 of 201 logged shapes are validated
   ([ledger](docs/self_scan/tri_comparison_ledger.json)).

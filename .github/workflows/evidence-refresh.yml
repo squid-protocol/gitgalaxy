@@ -341,11 +341,28 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: evidence-m2-${{ hashFiles('gitgalaxy/gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: evidence-db2-m2-${{ hashFiles('gitgalaxy/gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'gitgalaxy/tests/tools/equivalence_db2.py') }}
           restore-keys: |
+            evidence-db2-m2-
             evidence-m2-
             cics-crucible-m2-
             java-compile-m2-
+
+      # #10034: IBM's jcc driver the Db2 ports add; a throttled Central (429) fails a proof mid-run. Fetched only when the
+      # restored repository lacks it, retried with backoff, and kept under this job's own key (a key shared with jobs that
+      # build no Db2 port can be saved without it).
+      - name: Fetch the Db2 JDBC driver, retried (#10034)
+        run: |
+          cd gitgalaxy
+          find ~/.m2/repository \( -name '*.lastUpdated' -o -name '_remote.repositories' \) -delete 2>/dev/null || true
+          jcc=$(sed -n 's/^JCC = ("\([^"]*\)", "\([^"]*\)", "\([^"]*\)")$/\1:\2:\3/p' tests/tools/equivalence_db2.py)
+          if [ -z "$jcc" ]; then echo "::error::could not read the jcc version"; exit 1; fi
+          IFS=: read -r jg ja jv <<< "$jcc"
+          driver=~/.m2/repository/${jg//.//}/${ja}/${jv}/${ja}-${jv}.jar
+          if [ ! -f "$driver" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=${jcc}"
+          fi
+          ls -l "$driver"
 
       - name: Cache the pinned corpora
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

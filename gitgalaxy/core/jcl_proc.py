@@ -8,7 +8,7 @@
 # `jcl_flow.JclFlow` can answer `IF (CALLSTEP.PROCSTEP.RC = 0)`.
 #
 # Procedure search (JCL Reference, "Using a procedure", p. 26): the job's in-stream procedure first, then the JCLLIB ORDER
-# libraries in the order coded ("JCLLIB", ORDER=); an INCLUDE group is searched the same way ("Considerations for using
+# libraries in the order coded ("JCLLIB", ORDER=, apostrophes removed and earlier SET symbols substituted); an INCLUDE group is searched the same way ("Considerations for using
 # INCLUDE groups", p. 376). Duplicate symbols (p. 36-37): the first on an EXEC or a PROC statement wins, the last on a SET.
 # Unqualified EXEC PARM= goes to the first procedure step only (the others' PARM are nullified); unqualified COND= to every step.
 # A4: a nested procedure's steps are keyed CALLSTEP.PROCSTEP naming the PGM step itself (levels flattened, as the manual's
@@ -27,7 +27,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from gitgalaxy.core.job_flow import _parm, _split, _statements, jcl_job_flow
+from gitgalaxy.core.job_flow import _parm, _split, _statements, _unquote, jcl_job_flow
 
 
 class JclProcRefused(ValueError):
@@ -35,6 +35,7 @@ class JclProcRefused(ValueError):
 
 
 _SYMBOLIC = re.compile(r"&([A-Z@#$][A-Z0-9@#$]{0,7})\.?", re.I)
+_AMPERSANDS = re.compile(rf"&&|{_SYMBOLIC.pattern}", re.I)
 _COND_STEP = re.compile(r"(\(\s*\d+\s*,\s*[A-Z]{2}\s*,\s*)([A-Z@#$][A-Z0-9@#$]*)(\s*\))", re.I)
 
 
@@ -53,11 +54,14 @@ def _keyword(field: str, key: str) -> str:
 
 
 def _substitute(text: str | None, values: Mapping[str, str]) -> str | None:
-    """`&NAME.` -> value (the period ends the name and is consumed); `&NAME` followed by anything else -> value."""
+    """`&NAME.` -> value (the period ends the name and is consumed); `&NAME` followed by anything else -> value. `&&`
+    is taken first and left as written (a temporary dataset's `&&NAME`, or a PARM's literal ampersand: `_passed`)."""
     if text is None:
         return None
 
     def sub(m: re.Match[str]) -> str:
+        if m.group(1) is None:
+            return m.group(0)
         name = m.group(1).upper()
         if name not in values:
             raise JclProcRefused(
@@ -65,7 +69,31 @@ def _substitute(text: str | None, values: Mapping[str, str]) -> str | None:
             )
         return values[name]
 
-    return _SYMBOLIC.sub(sub, text)
+    return _AMPERSANDS.sub(sub, text)
+
+
+def _passed(parm: str | None, values: Mapping[str, str]) -> str | None:
+    """The text a step's PARM passes the program: symbols substituted, apostrophes and parentheses taken off, then each
+    `&&` made one `&` (JCL Reference, "Character sets": "The system treats double ampersands as a single character")."""
+    text = _parm(_substitute(parm, values))
+    return text if text is None else text.replace("&&", "&")
+
+
+def _jcllib_order(stmts: list[tuple[int, str, str, str]]) -> list[str]:
+    """The libraries a job's JCLLIB ORDER names, in order: each SET symbol assigned before the statement substituted and
+    a library name's apostrophes removed (JCL Reference, JCLLIB ORDER: "Library names can be enclosed in apostrophes").
+    ASSUMED: JCL symbols are substituted in ORDER as in any later statement (the JCLLIB pages re-read for this do not
+    say). A symbol no earlier SET assigns, or a SET value that itself holds a symbol, is refused by name."""
+    values: dict[str, str] = {}
+    for _line, _name, op, field in stmts:
+        if op == "SET":
+            values.update({k.upper(): _parm(v, sublist=False) or "" for k, v in _split(field) if k})
+        elif op == "JCLLIB":
+            raw = _substitute(_keyword(field, "ORDER"), values) or ""
+            if "&" in raw:
+                raise JclProcRefused("a SET value holding a symbol, used in JCLLIB ORDER, is not answered")
+            return [_unquote(x.strip()).upper() for x in raw.strip("()").split(",") if x.strip()]
+    return []
 
 
 def _find(member: str, order: list[str], libraries: Mapping[str, Mapping[str, str]]) -> str:
@@ -132,7 +160,7 @@ def _apply_sets(text: str | None, local: Mapping[str, str]) -> str | None:
     """Substitute only the symbols a SET inside the procedure has assigned so far; any other symbol is left for the call."""
     if text is None or not local:
         return text
-    return _SYMBOLIC.sub(lambda m: local.get(m.group(1).upper(), m.group(0)), text)
+    return _AMPERSANDS.sub(lambda m: local.get((m.group(1) or "").upper(), m.group(0)), text)
 
 
 def _splice_includes(
@@ -145,7 +173,7 @@ def _splice_includes(
     in_proc = False
     for st in stmts:
         if st[2] == "JCLLIB":
-            order = [x.strip().upper() for x in _keyword(st[3], "ORDER").strip("()").split(",") if x.strip()]
+            order = _jcllib_order(stmts)
         elif st[2] == "PROC":
             in_proc = True
         elif st[2] == "PEND":
@@ -318,7 +346,7 @@ def _expand_call(
                 )  # an added DD lands after the procedure's own; a DSN replaces in place
         out[key] = {
             "pgm": ps["pgm"],
-            "parm": _parm(_substitute(parm, values)),
+            "parm": _passed(parm, values),
             "cond": _substitute(cond, values),
             "dd": {k: v for k, v in dds.items() if v is not None},
         }
@@ -333,10 +361,9 @@ def resolve_job(text: str, libraries: Mapping[str, Mapping[str, str]], job: str)
     main: list[tuple[int, str, str, str]] = []
     i = 0
     while i < len(stmts):
-        _line, name, op, field = stmts[i]
+        _line, name, op, _field = stmts[i]
         if op == "JCLLIB":
-            raw = _keyword(field, "ORDER")
-            order = [x.strip().upper() for x in raw.strip("()").split(",") if x.strip()]
+            order = _jcllib_order(stmts)
         elif op == "PROC":
             j = i + 1
             while j < len(stmts) and stmts[j][2] != "PEND":
@@ -366,18 +393,11 @@ def resolve_job(text: str, libraries: Mapping[str, Mapping[str, str]], job: str)
             values = in_force
             out[call["name"]] = {
                 "pgm": call["pgm"],
-                "parm": _parm(_substitute(call["parm"], values)),
+                "parm": _passed(call["parm"], values),
                 "cond": _substitute(call["cond"], values),
                 "dd": {k: v for k, v in ((n, _dd_dsn(d, values)) for n, d in call["dd"]) if v},
             }
     return out
-
-
-def _library_order(text: str, job: str) -> list[str]:
-    for _line, _name, op, field in _job_statements(text, job):
-        if op == "JCLLIB":
-            return [x.strip().upper() for x in _keyword(field, "ORDER").strip("()").split(",") if x.strip()]
-    return []
 
 
 def _flat_steps(
@@ -394,7 +414,7 @@ def _flat_steps(
     if name not in procs:
         if text is None or libraries is None:
             raise JclProcRefused(f"procedure {name} is not in-stream and no libraries were given")
-        member = _find(name, _library_order(text, job), libraries)
+        member = _find(name, _jcllib_order(_job_statements(text, job)), libraries)
         read = jcl_job_flow(member)
         procs[name] = [m for m in read if m["kind"] == "STEP" and m["in_proc"]]
         # the member's DDs, as an in-stream procedure's are among the job's rows: a DD reader (GDG) finds them there
@@ -469,7 +489,8 @@ def expand_flow_rows(
     libraries: Mapping[str, Mapping[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     """The rows of `job` (JOB row first) with each procedure call replaced by its steps `CALLSTEP.PROCSTEP` (the call's
-    IF condition kept, COND tests inside the procedure re-pointed at the qualified names, `COND.procstep=` applied).
+    IF condition kept, COND tests inside the procedure re-pointed at the qualified names, `COND.procstep=` applied). A
+    call on an unnamed EXEC is qualified `<n>UNNAMED`, n counting the job's unnamed calls.
     An in-stream procedure is used first (p. 26); otherwise, given the job's `text` and the `libraries`, the member is
     searched along the job's JCLLIB ORDER (first library wins, JCLLIB ORDER) and its steps are read as the in-stream ones are."""
     mine: list[dict[str, Any]] = []
@@ -490,6 +511,7 @@ def expand_flow_rows(
     for r in rows:
         if r["kind"] == "STEP" and not r["in_proc"] and r["proc"]:
             calls_of[r["proc"]] = calls_of.get(r["proc"], 0) + 1
+    unnamed = 0
     for r in rows:
         if r["kind"] != "STEP" or r["in_proc"]:
             if r["kind"] == "STEP":
@@ -503,6 +525,10 @@ def expand_flow_rows(
             call_steps = {}
             out.append(r)
             continue
+        call = r["step_name"]
+        if not call:  # an unnamed EXEC: each such call needs its own qualifier, one no JCL name can spell (digit first)
+            unnamed += 1
+            call = f"{unnamed}UNNAMED"
         steps = _flat_steps(r["proc"], procs, out, job, text, libraries, 1)
         call_steps = {ps["step_name"]: ps for ps in steps}
         over = {o["step"]: o["cond"] for o in r.get("cond_overrides", [])}
@@ -510,13 +536,12 @@ def expand_flow_rows(
             raise JclProcRefused(
                 "EXEC COND= / COND.procstep= on a call of a procedure that calls procedures is not answered"
             )
-        call = r["step_name"]
         for ps in steps:
             if ps.get("if_cond"):
                 # the procedure's own IF/THEN/ELSE: its relations name procedure steps, which the call renames; silently
                 # dropping the IF would run a bypassed step, so it is refused by name
                 raise JclProcRefused(
-                    f"{r['step_name']}.{ps['step_name']}: an IF/THEN/ELSE construct inside a procedure is not answered here"
+                    f"{call}.{ps['step_name']}: an IF/THEN/ELSE construct inside a procedure is not answered here"
                 )
             cond = over.get(ps["step_name"], ps["cond"])
             if cond:
@@ -528,7 +553,7 @@ def expand_flow_rows(
                         "an unqualified COND= together with COND.procstep= on one call is not answered"
                     )
                 cond = r["cond"]
-            row = dict(ps, step_name=f"{r['step_name']}.{ps['step_name']}", cond=cond, if_cond=r["if_cond"])
+            row = dict(ps, step_name=f"{call}.{ps['step_name']}", cond=cond, if_cond=r["if_cond"])
             row.pop("if_chain", None)
             if r.get("if_chain"):
                 row["if_chain"] = r["if_chain"]

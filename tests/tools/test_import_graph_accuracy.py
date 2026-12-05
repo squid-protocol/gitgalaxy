@@ -288,6 +288,17 @@ def test_haskell_shell_and_solidity_rules(tmp_path):
     ]
     sh = b'source "${BASH_IT?}/themes/powerline/powerline.base.bash"\n. ./lib/helpers.bash\nsource "$HOME/.rvm/scripts/rvm"\n'
     assert iga.shell_imports(sh, "x.bash", g) == [{"themes/powerline/powerline.base.bash"}, {"lib/helpers.bash"}, set()]
+    # #3641: text inside a substitution is not path text, and the script's directory is exact
+    own = (
+        b'source "$(dirname "${0}")/helpers.bash"\n. "${BASH_SOURCE%/*}/../themes/powerline/powerline.base.bash"\n'
+        b'source "$(dirname $0)/absent.bash"\nsource "$(git rev-parse --show-toplevel)/lib/helpers.bash"\n'
+    )
+    assert iga.shell_imports(own, "lib/x.bash", g) == [
+        {"lib/helpers.bash"},
+        {"themes/powerline/powerline.base.bash"},
+        set(),
+        {"lib/helpers.bash"},
+    ]
     sol = b'import "../utils/Context.sol";\nimport {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";\nimport "forge-std/Test.sol";\n'
     assert iga.solidity_imports(sol, "contracts/access/Foo.sol", g) == [
         {"contracts/utils/Context.sol"},
@@ -308,6 +319,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
             "src/Wrapped.cs": "#if NET\n#region r\nnamespace Acme.Wrapped\n{\n    public interface IThing { }\n}\n#endregion\n#endif\n",
             "src/Partial1.cs": "namespace Acme.Util { public partial class Split { } }\n",
             "src/Partial2.cs": "namespace Acme.Util { public partial class Split { } }\n",
+            "src/SharedPartial.cs": "#if RUNNER\nnamespace Acme.Runner;\n#else\nnamespace Acme.Core;\n#endif\npublic partial class Msg { }\n",
+            "src/SplitHeader.cs": "namespace Acme.Tests\n{\n    public class XAssert { }\n    public class Base\n    {\n#if A\n        protected Base()\n#else\n        protected void Setup()\n#endif\n        { }\n    }\n}\n",
         },
     )
     src = (
@@ -318,6 +331,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
         b"using Pair = Acme.Scoped.Pair;\n"
         b"using Ns = Acme.Wrapped;\n"  # an alias of a namespace is a namespace
         b"global using static Acme.Util.Split;\n"
+        b"using M = Acme.Runner.Msg;\n"
+        b"using Assert = Acme.Tests.XAssert;\n"
         b"using static Missing.Thing;\n"
         b"namespace Acme.Util { using Scoped; using static Helper; class C { void M() { using (var x = new D()) { } } } }\n"
     )
@@ -329,6 +344,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
         {"src/Scoped.cs"},
         set(),
         {"src/Partial1.cs", "src/Partial2.cs"},  # a partial type is several files
+        {"src/SharedPartial.cs"},
+        {"src/SplitHeader.cs"},
         set(),
         set(),  # relative `using Scoped;` under Acme.Util is no namespace of the repo
         {"src/Misc/Odd.cs"},  # `using static Helper;` under the enclosing Acme.Util
@@ -550,6 +567,30 @@ def test_tcl_source_literal_tail_and_package_provide(tmp_path):
         {"tm/baz-1.2.tm"},
         set(),
         set(),
+    ]
+
+
+def test_groovy_script_loads_resolve_by_path_from_the_loaders_directory(tmp_path):
+    g = _group(
+        tmp_path,
+        {"p/run.groovy": "", "p/u/a.groovy": "", "p/b.groovy": "", "c.groovy": "", "p/d.groovy": ""},
+    )
+    src = (
+        b'def a = loadScript(new File("${scriptDir}/u/a.groovy"))\n'
+        b"File f = new File(scriptDir, 'b.groovy')\n"
+        b'runScript new File("$scriptDir/../c.groovy")\n'
+        b'evaluate(new File("d.groovy"))\n'
+        b'// loadScript(new File("b.groovy"))\n'
+        b'/* loadScript(new File("b.groovy")) */\n'
+        b'loadScript(new File("${props.dir}/b.groovy"))\n'
+        b'loadScript(new File(otherDir, "b.groovy"))\n'
+        b'def x = new File("b.groovy")\n'
+    )
+    assert iga.groovy_imports(src, "p/run.groovy", g) == [
+        {"p/u/a.groovy"},
+        {"p/b.groovy"},
+        {"c.groovy"},
+        {"p/d.groovy"},
     ]
 
 
@@ -1130,7 +1171,37 @@ def test_r_duplicate_package_name_means_the_importers_own_package(tmp_path):
     )
     assert iga.r_imports(b"library(ok)\n", "fx/one/t.R", g) == [{"fx/one/R/f.R"}]
     assert iga.r_imports(b"library(ok)\n", "fx/two/t.R", g) == [set()]  # its own package has no R/
-    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [{"fx/one/R/f.R"}]
+    # no declaring package holds the importer: nothing picks one, even though only one has R/ files
+    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [set()]
+
+
+@pytest.mark.parametrize(
+    "call",
+    ["library(ok)", 'library("ok")', "require(ok)", 'requireNamespace("ok")', "loadNamespace('ok')"],
+)
+def test_r_duplicate_package_name_in_every_package_spelling(tmp_path, call):
+    g = _group(
+        tmp_path,
+        {
+            "DESCRIPTION": "Package: top\n",
+            "R/top.R": "",
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/a.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/R/b.R": "",
+            "fx/two/in/DESCRIPTION": "Package: ok\n",
+            "fx/two/in/R/c.R": "",
+            "solo/DESCRIPTION": "Package: solo\n",
+            "solo/R/s.R": "",
+        },
+    )
+    src = (call + "\n").encode()
+    assert iga.r_imports(src, "fx/two/t.R", g) == [{"fx/two/R/b.R"}]
+    assert iga.r_imports(src, "fx/two/in/t.R", g) == [{"fx/two/in/R/c.R"}]  # nearest holding package
+    assert iga.r_imports(src, "fx/other/t.R", g) == [set()]
+    # a name only one package declares, and the repo-root package, are named from anywhere
+    assert iga.r_imports(src.replace(b"ok", b"solo"), "fx/other/t.R", g) == [{"solo/R/s.R"}]
+    assert iga.r_imports(src.replace(b"ok", b"top"), "fx/other/t.R", g) == [{"R/top.R"}]
 
 
 def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):
@@ -1167,6 +1238,36 @@ def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):
     assert iga.crystal_imports(shard, "spec/helper.cr", g) == [{"src/gem.cr"}, {"src/gem/a.cr"}, {"src/gem.cr"}]
     # the importing file is never its own target
     assert iga.crystal_imports(b'require "./a"\n', "src/gem/a.cr", g) == [set()]
+
+
+def test_crystal_mixins_resolve_by_lexical_lookup_to_every_reopening_file(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "src/util.cr": "module Util\nend\n",
+            "src/ast/util.cr": "module App::AST::Util\n  extend self\nend\n",
+            "src/ast/util/more.cr": "module App::AST\n  module Util\n  end\nend\n",
+            "src/config.cr": "class App::Config\n  private module Rule(T)\n  end\nend\n",
+            "spec/only.cr": "module OnlySpec\nend\n",
+        },
+    )
+    src = (
+        b"module App::AST::Style\n  class Check < Base\n    include Util\n    include(::Util)\n"
+        b"    include Config::Rule(String)\n    include Comparable(T)\n    include OnlySpec\n    extend self\n"
+        b"    include Util.build\n    # include Util\n    doc = <<-X\n      include Util\n      X\n  end\nend\n"
+        b"include AST::Util\n"
+    )
+    both = {"src/ast/util.cr", "src/ast/util/more.cr"}
+    # the last statement is outside `module App`, where `AST::Util` names nothing
+    assert iga.crystal_imports(src, "src/style.cr", g) == [
+        both,
+        {"src/util.cr"},
+        {"src/config.cr"},
+        set(),
+        set(),
+        set(),
+    ]
+    assert iga.crystal_imports(b"include OnlySpec\n", "spec/a_spec.cr", g) == [{"spec/only.cr"}]
 
 
 def test_css_imports_resolve_sass_partials_less_and_skip_urls(tmp_path):
@@ -1452,3 +1553,38 @@ def test_lua_require_does_not_fall_back_to_init_past_an_unscanned_module(tmp_pat
     scanned = iga.Group({"main.lua", "lr/cmd/init.lua"}, tmp_path)
     assert iga.lua_imports(b'require("lr.cmd")', "main.lua", scanned) == [set()]
     assert iga.lua_imports(b'require("lr.cmd.init")', "main.lua", scanned) == [{"lr/cmd/init.lua"}]
+
+
+@pytest.mark.parametrize(
+    "importer,truth,picks",
+    [
+        # one candidate sits beside the importer
+        ("drivers/nrf51/adc.adb", {"drivers/nrf51/tasks.ads", "drivers/nrf52/tasks.ads"}, True),
+        # parallel trees differing in one directory, whose name is on the importer's path
+        ("devices/nrf52/dev.ads", {"svd/nrf51/rtc.ads", "svd/nrf52/rtc.ads"}, True),
+        # a shared tree: no candidate's variant is on the path
+        ("boards/common/sd.adb", {"svd/f40x/rcc.ads", "svd/f429x/rcc.ads"}, False),
+        # the importer's path names both variants
+        ("nrf51/nrf52/x.adb", {"svd/nrf51/rtc.ads", "svd/nrf52/rtc.ads"}, False),
+        # trees differing in two directories, or in depth, are not C8's shape
+        ("a/x/main.adb", {"a/p/q/u.ads", "b/r/q/u.ads"}, False),
+        ("a/main.adb", {"a/p/u.ads", "b/u.ads"}, False),
+        # two candidates beside the importer pick nothing
+        ("p/main.adb", {"p/u.ads", "p/u2.ads"}, False),
+        # a directory the candidates share (`src`) is not a pick
+        ("demo/src/main.adb", {"one/src/board.ads", "two/src/board.ads"}, False),
+    ],
+)
+def test_ada_several_files_cause_splits_on_what_the_importer_path_picks(importer, truth, picks):
+    want = "fn:several-files-path-picks-one" if picks else "fn:several-files-no-path-pick"
+    assert iga.ada_several_files_cause(importer, truth) == want
+
+
+@pytest.mark.parametrize(
+    "lang,name", [("ada", "fn:several-files-no-path-pick"), ("hcl", "fn:truth-names-several-files")]
+)
+def test_only_ada_splits_a_several_file_miss(tmp_path, monkeypatch, lang, name):
+    (tmp_path / "m").write_text("")
+    monkeypatch.setitem(iga.EXTRACTORS, lang, lambda src, rel, group: [{"x/u", "y/u"}])
+    r = iga.score_group(tmp_path, {"m": lang}, set(), (lang,))[lang]
+    assert [c for c, _, _ in r["causes"]] == [name]

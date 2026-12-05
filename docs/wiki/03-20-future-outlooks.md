@@ -161,20 +161,20 @@ The cybersecurity industry’s current approach to malicious package inspection 
 
 GitGalaxy fundamentally reconceptualizes this process by operating as an X-ray machine. By relying on structural DNA (regex-based heuristics) rather than semantic signatures, we map the underlying "physics" of the code.
 
-The Genomic Advantage Against Zero-Days
-The algorithms underpinning GitGalaxy are descended from bioinformatics—tools originally designed to detect heavily mutated fragments of a flu virus within the sequenced genome of an extinct ape. These algorithms are mathematically built to handle extreme permutations, mutations, and noise.
+An Untested Hypothesis: Structural Shapes and New Attacks
+The algorithms underpinning GitGalaxy are descended from bioinformatics tools designed to find mutated fragments of a sequence. The idea carried over is that an attacker can rename variables or move servers, but the code still has to execute, decode or send something, and those operations have recognizable shapes.
 
-This makes the system uniquely suited to detect zero-day attack vectors. An attacker can obfuscate their variables, encrypt their payloads, and constantly shift their command-and-control servers to evade traditional scanners. However, they cannot escape the structural physics of what their code must do to execute the attack.
+This is a hypothesis, not a measured capability. GitGalaxy has no labelled benchmark of malicious and benign code, so no recall or precision is known, and nothing here shows that it detects zero-day or obfuscated attacks. A payload built from constructs the regexes do not list is not seen.
 
-Just as every cold virus must possess specific genes to breach a cell and replicate, every digital attack vector has inescapable structural markers:
+Shapes the security lens does count, each a reason to look rather than proof of an attack:
 
-The Glassworm: To hide a payload, an attacker must use high-entropy strings, base64 encoding, or invisible Unicode characters, paired with dynamic execution (eval, exec).
+Hidden payloads: high-entropy strings, base64 decoding, invisible Unicode characters, dynamic execution (eval, exec).
 
-The Trojan: To bypass environments, it must actively suppress safety nets, alter runtime configurations, or suppress errors.
+Disabled safety: suppressed safety nets, altered runtime configuration.
 
-The Exfiltration Vector: To steal data or pull down a secondary payload, it must utilize network I/O boundaries.
+Network use: I/O calls that could fetch or send data.
 
-The Supply Chain attack: When a payload is snuck into a random file on the outskirts of a project, its structural composition changes entirely. A simple differential scan during a pull request will immediately flag the sudden spike in regex hits and the deviation from its expected Archetype. Regardless of who made the change, manual review could be required with human verification before the mutated architecture is accepted. Even if the change was slowly dripped in over the course of days, one could easily employ a weekly or monthly diff analysis to look for outliers.
+Change over time: comparing two scans can show a rise in these counts in one file for a person to review.
 
 <br><br>
 

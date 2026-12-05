@@ -214,8 +214,8 @@ def test_the_jobs_final_datasets_are_set_against_what_the_chain_catalogued(res):
     """#8886 slice 17: the chain's report records each generation a step catalogued (size and SHA-256, `gdg_created`);
     the harness reads the same from the Spring run's datasets directory and compares. All three differ, and each says
     why: the Spring jobs run on seeded fixtures (BKUP 100 records, SYSTRAN/BKUP for COMBTRAN 50), not the bytes the
-    chain's earlier steps wrote (BKUP 264 records, COMBINED 314), and INTCALC's program step is a stub that writes no
-    SYSTRAN. None is rounded to equal; slice 18 seeds a run from the chain's own bytes where the chain exports them (below)."""
+    chain's earlier steps wrote (BKUP 264 records, COMBINED 314), and INTCALC's program step is a stub that writes nothing
+    into its SYSTRAN generation. None is rounded to equal; slice 18 seeds a run from the chain's own bytes where the chain exports them (below)."""
     prog = {(f["case"], f["dataset"]) for f in SPEC.get("program_outputs", ())}  # slice 25's rows: own test file
     rows = {d["dataset"]: d for d in res["datasets"] if (d["case"], d["dataset"]) not in prog}
     assert set(rows) == {
@@ -227,7 +227,8 @@ def test_the_jobs_final_datasets_are_set_against_what_the_chain_catalogued(res):
         ksds = rows["AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"]["modes"][mode]
         assert ksds["status"] == "differs" and "exported no" in ksds["issue"]
         assert rows["AWS.M2.CARDDEMO.SYSTRAN"]["modes"][mode]["status"] == "differs"
-        assert "wrote no new generation" in rows["AWS.M2.CARDDEMO.SYSTRAN"]["modes"][mode]["issue"]
+        # #4891: (NEW,CATLG) catalogues the generation the stubbed step was allocated, though it writes nothing into it
+        assert rows["AWS.M2.CARDDEMO.SYSTRAN"]["modes"][mode]["got"]["size"] == 0
         bkup = rows["AWS.M2.CARDDEMO.TRANSACT.BKUP"]["modes"][mode]
         assert (bkup["status"], bkup["got"]["size"], bkup["generation"]) == (
             "differs", 100 * 350, "AWS.M2.CARDDEMO.TRANSACT.BKUP(G0002V00)",

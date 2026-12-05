@@ -340,11 +340,22 @@ def test_embedded_python_import_dependency_capture():
     dep_pattern = EP_RULES["_dependency_capture"]
     m = dep_pattern.search("from machine import Pin")
     assert m is not None
-    assert m.group(1) == "machine"
+    assert m.group(4) == "machine"
 
-    m2 = dep_pattern.search("import network")
+    m2 = dep_pattern.search("import network, ujson")
     assert m2 is not None
-    assert m2.group(1) == "network"
+    assert m2.group(5) == "network, ujson"
+
+    m3 = dep_pattern.search("    from .. import core, queue")
+    assert m3 is not None
+    assert m3.group(1, 3) == ("..", "core, queue")
+
+    m4 = dep_pattern.search("from . import (\n    core,\n)")
+    assert m4 is not None
+    assert m4.group(1) == "."
+    assert m4.group(2).split() == ["core,"]
+
+    assert not dep_pattern.search("from the sensor we read a value")
 
 
 def test_embedded_python_structural_boundaries_and_args():
@@ -566,3 +577,52 @@ def test_embedded_python_state_mutation_ignores_non_assignments_beside_augmented
 
 def test_embedded_python_state_mutation_augmented_redos_immunity_9596():
     assert_redos_immune(EP_RULES["state_mutation"], "x" + "[a" * 200 + " +")
+
+
+# #9597: tuple / list unpacking is one assignment statement, so one write.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "a, b = b, a",
+        "    a, b = b, a",
+        "a,b = pair",
+        "a, *rest = items",
+        "*head, tail = items",
+        "(a, b) = pair",
+        "[a, b] = pair",
+        "a, (b, c) = tree",
+        "value, = row",
+        "self.x, self.y = 1, 2",
+        "d[0], d[1] = d[1], d[0]",
+        "a, b = c, d = pair",
+        "a, b = [",
+    ],
+)
+def test_embedded_python_state_mutation_counts_unpacking_assignment_9597(src):
+    rule = EP_RULES["state_mutation"]
+    assert len(rule.findall(src)) == 1, src
+    assert len(rule.findall(f"y = 0; {src.strip()}")) == 2, src  # after `;`
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x, y == z",
+        "(a, b) == pair",
+        "return a, b",
+        "print(a, b)",
+        "foo(a, b=1)",
+        "def f(a, b=1):\n    pass",
+        "for a, b in items:\n    pass",
+        "assert a, b",
+        "x, y: int",
+        "foo(\n    a, b = 1,\n)",
+    ],
+)
+def test_embedded_python_state_mutation_ignores_non_unpacking_commas_9597(src):
+    assert not EP_RULES["state_mutation"].search(src), src
+
+
+@pytest.mark.parametrize("evil", ["a" + ", a" * 5000, "(a" + " " * 5000, "a," + " " * 5000, "(" + "a, " * 5000])
+def test_embedded_python_state_mutation_unpacking_redos_immunity_9597(evil):
+    assert_redos_immune(EP_RULES["state_mutation"], evil)

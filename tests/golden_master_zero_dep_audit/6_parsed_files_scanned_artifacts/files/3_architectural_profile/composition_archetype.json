@@ -76,8 +76,8 @@
       "ada/alire/alire-roots.adb": "Large Core Modules (3)",
       "ada/alire/alire-roots.ads": "Parameter Forwarders Files",
       "ada/alire/alire-solutions-diffs.adb": "Large Core Modules (3)",
-      "ada/alire/alire-solutions.adb": "Large Core Modules (3)",
-      "ada/alire/alire-solutions.ads": "Parameter Forwarders Files",
+      "ada/alire/alire-solutions.adb": "Compute Cores Files",
+      "ada/alire/alire-solutions.ads": "Large Core Modules (3)",
       "ada/alire/alire-solver.adb": "Large Core Modules (3)",
       "ada/alire/alire-test-runner.adb": "Large Core Modules (3)",
       "ada/alire/alire-toml_index.adb": "Large Core Modules (3)",
@@ -4180,7 +4180,7 @@
       "scheme/racket/eval.c": "Large Core Modules (3)",
       "scheme/racket/fun.c": "Large Core Modules (3)",
       "scheme/racket/io.ss": "Large Core Modules",
-      "scheme/racket/schemify.rkt": "Large Core Modules (3)",
+      "scheme/racket/schemify.rkt": "Many-Argument Workhorses Files",
       "scheme/racket/thread.rkt": "Large Core Modules"
     },
     "scheme/racket_scheme": {

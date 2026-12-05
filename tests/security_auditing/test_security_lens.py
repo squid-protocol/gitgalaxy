@@ -1049,6 +1049,36 @@ def test_a_poison_long_line_stays_bounded_for_each_signature_8429(lens, key):
     assert_cpu_below(lambda: lens.scan_content(poison + "\n"), 5, what=f"poisoned long line ({key})")
 
 
+# --- #8427: the hidden-text (invisible Unicode) half reads a long line too --------------------------------
+_HIDDEN_ON_A_LINE = {
+    "bidi": "// check ‮ ⁦ admin",
+    "zero_width": "a​​ = 1",
+    "zwj_without_virama": "ab‍c = 1",
+    "unpaired_interlinear": "s = '￹x'",
+}
+_LEGIT_ON_A_LINE = {
+    "zwj_after_virama": "s = 'क्‍ष'",
+    "paired_interlinear": "s = '￹a￺b￻'",
+}
+
+
+@pytest.mark.parametrize("name", sorted(_HIDDEN_ON_A_LINE) + sorted(_LEGIT_ON_A_LINE))
+@pytest.mark.parametrize("lead", [0, 113, 117, 300])  # 113 / 117 put the text across the 120-char piece edge
+def test_hidden_unicode_on_a_long_line_matches_its_short_line_count_8427(lens, name, lead):
+    text = {**_HIDDEN_ON_A_LINE, **_LEGIT_ON_A_LINE}[name]
+    short = lens.scan_content(_SHORT_BODY + text + "\n")["counts"]["reflection_metaprogramming"]
+    assert (short >= 1) == (name in _HIDDEN_ON_A_LINE)
+    line = "q" * lead + " " + text + " " + "y" * 300
+    result = lens.scan_content(_SHORT_BODY + line + "\n")
+    assert result["counts"]["reflection_metaprogramming"] == short
+    assert result["positions"].get("reflection_metaprogramming", []) == [41] * short
+
+
+def test_a_poison_long_line_of_hidden_marks_stays_bounded_8427(lens):
+    poison = "￹" + ("a" * 600 + "￺") * 200 + "\n"
+    assert_cpu_below(lambda: lens.scan_content(poison), 5, what="poisoned long line (hidden text)")
+
+
 # --- #8429 slice 3: a high-entropy string literal on a line of 250+ characters is measured -----------------
 def _entropic(n: int) -> str:
     import base64

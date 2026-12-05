@@ -53,7 +53,9 @@ edges' verdicts with recall with and without them.
 Each strict-precision miss (`fp:`) and recall miss (`fn:`) is also rolled into
 a SHAPE FAMILY by how the call is written (`shape_family`), never by the callee's
 name (#3641 step 1). The baselines hold the family counts and --ci fails a family
-that grew (graph_ledger.family_regressions).
+that grew (graph_ledger.family_regressions). --regenerate also copies them into
+docs/self_scan/graph_comparison_ledger.json; --sync-ledger does only that copy,
+from the committed baselines, with no scan and no reference tool (#10127).
 
 Disagreements are leads to check against source (CLAUDE.md's
 comparative-correctness rule), not verdicts.
@@ -181,6 +183,66 @@ def _variants(db: Path) -> list[tuple]:
         return conn.execute(_VARIANTS_SQL).fetchall()
     finally:
         conn.close()
+
+
+# #9042: the C function-pointer rows. A file-scope table's row has no caller function (only src_func_name),
+# so _LINKS_SQL's caller join never returns it.
+_POINTER_SQL = {
+    "reference": """
+SELECT sfd.file_path, dfd.file_path, c.src_func_name IS NOT NULL, c.step
+FROM fcall_data c
+JOIN file_data sfd ON sfd.id = c.src_file_id
+JOIN file_data dfd ON dfd.id = c.dst_file_id
+WHERE c.kind = 'reference' AND sfd.language = 'c'
+""",
+    "binding": """
+SELECT fd.file_path, b.names_function
+FROM fptr_binding_data b JOIN file_data fd ON fd.id = b.file_id
+WHERE fd.language = 'c'
+""",
+    "dispatch": """
+SELECT sfd.file_path, dfd.file_path, d.src_func_id, d.callee
+FROM fcall_dispatch_candidates d
+JOIN file_data sfd ON sfd.id = d.src_file_id
+JOIN file_data dfd ON dfd.id = d.dst_file_id
+WHERE sfd.language = 'c'
+""",
+}
+_POINTER_KEYS = (
+    "table_file",
+    "table_import",
+    "body_file",
+    "body_import",
+    "bindings",
+    "bindings_naming_function",
+    "dispatch_pairs",
+    "dispatch_rows",
+)
+
+
+def _pointer_rows(db: Path, ref: RefGraph) -> collections.Counter:
+    """#9042: one C scan's function-pointer rows, for the report; no reference scores them. A row with
+    an end in a file `ref` does not score is left out, as an engine link is."""
+    conn = sqlite3.connect(db)
+    try:
+        rows = {name: conn.execute(sql).fetchall() for name, sql in _POINTER_SQL.items()}
+    finally:
+        conn.close()
+    out = collections.Counter(dict.fromkeys(_POINTER_KEYS, 0))
+    for sp, dp, from_table, step in rows["reference"]:
+        if not (ref.is_vendored(sp) or ref.is_vendored(dp)):
+            out[f"{'table' if from_table else 'body'}_{step}"] += 1
+    for path, names_function in rows["binding"]:
+        if not ref.is_vendored(path):
+            out["bindings"] += 1
+            out["bindings_naming_function"] += int(bool(names_function))
+    pairs = set()
+    for sp, dp, src_func_id, callee in rows["dispatch"]:
+        if not (ref.is_vendored(sp) or ref.is_vendored(dp)):
+            out["dispatch_rows"] += 1
+            pairs.add((sp, src_func_id, callee))
+    out["dispatch_pairs"] = len(pairs)
+    return out
 
 
 # ----------------------------------------------------------------------------- shape families (#3641 step 1)
@@ -584,14 +646,21 @@ def score_language(lang: str, samples: int = 0, use_cache: bool = True, corpus: 
     `import_graph` lane: flask as the repo it is, its package imports intact, #8161)."""
     ref = REFERENCES[lang]
     versions: set[str] = set()
+    pointers: collections.Counter = collections.Counter()
 
     def repos():
         for name, path in corpus_repos(lang, corpus):
             graph, version = reference_graph(lang, path, use_cache)
             versions.add(version)
-            yield name, graph, _scan(path), path
+            db = _scan(path)
+            if lang == "c":
+                # Counter.update adds and keeps a zero count; `+=` would drop it
+                pointers.update(_pointer_rows(db, graph))
+            yield name, graph, db, path
 
     result = _score(ref.tool, repos(), samples)
+    if lang == "c":
+        result["c_pointer_rows"] = dict(pointers)
     result["reference_version"] = ", ".join(sorted(versions))
     result["lang"] = lang
     if corpus is None:
@@ -839,7 +908,33 @@ def render_kinds(full: dict[str, Any], label: str) -> str:
                 for k, m in rk.items()
             ),
         ]
+    p = full.get("c_pointer_rows")
+    if p:
+        lines.append(
+            f"\nC function-pointer rows (report only; libclang's call graph does not score them): `reference` rows "
+            f"from file-scope tables {p['table_file']} `file` / {p['table_import']} `import`, from functions "
+            f"{p['body_file']} `file` / {p['body_import']} `import`; field bindings {p['bindings']} "
+            f"({p['bindings_naming_function']} naming a function); dispatch candidates {p['dispatch_rows']} rows "
+            f"for {p['dispatch_pairs']} caller/callee pairs"
+        )
     return "\n".join(lines)
+
+
+def _ledger_families(lang: str, row: dict[str, Any]) -> None:
+    """The language's families, and each lane's, into the graph comparison ledger."""
+    gl.merge_resolution_families({label: cur for label, cur, _ in _sections(row, row, lang)}, gl.LEDGER)
+
+
+def _sync_ledger(mode: str) -> int:
+    for lang in sorted(REFERENCES):
+        if mode not in (lang, "all"):
+            continue
+        if not BASELINES[lang].exists():
+            print(f"call_graph_resolution: FAIL -- no {lang} baseline; run --regenerate")
+            return 1
+        _ledger_families(lang, json.loads(BASELINES[lang].read_text()))
+        print(f"call_graph_resolution: {lang} shape families copied into the ledger")
+    return 0
 
 
 def _gate(
@@ -875,6 +970,7 @@ def _gate(
     if a.regenerate:
         baseline_path.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
         print(f"call_graph_resolution: baseline rewritten -> {baseline_path.relative_to(REPO_ROOT)}")
+        _ledger_families(lang, current)
         return 0
     if a.ci:
         if not baseline_path.exists():
@@ -895,14 +991,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", metavar="PATH")
     ap.add_argument("--ci", action="store_true", help="fail on a drop beyond the baseline tolerance")
     ap.add_argument("--regenerate", action="store_true", help="rewrite the committed baseline(s)")
+    ap.add_argument("--sync-ledger", action="store_true", help="copy the baselines' families into the ledger; no scan")
     ap.add_argument("--no-cache", action="store_true", help="rebuild the reference graphs (callgraph_refs cache)")
     ap.add_argument("--summary", metavar="PATH", help="append the tables here (e.g. $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args(argv)
-    if (a.ci or a.regenerate) and a.mode == "cobol":
+    if (a.ci or a.regenerate or a.sync_ledger) and a.mode == "cobol":
         print(
-            "call_graph_resolution: --ci/--regenerate gate the reference languages (cobol is gated by the ground-truth ledger)"
+            "call_graph_resolution: --ci/--regenerate/--sync-ledger take the reference languages "
+            "(cobol is gated by the ground-truth ledger)"
         )
         return 2
+    if a.sync_ledger:
+        if a.ci or a.regenerate:
+            ap.error("--sync-ledger measures nothing; run it without --ci / --regenerate")
+        return _sync_ledger(a.mode)
     result: dict[str, Any] = {}
     for lang in sorted(REFERENCES):
         if a.mode in (lang, "all"):

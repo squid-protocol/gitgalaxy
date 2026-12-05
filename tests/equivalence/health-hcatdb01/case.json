@@ -77,7 +77,7 @@
     "CA-REQUEST-SPECIFIC": "0000000120140/90              "
    },
    "commarea_length": 17,
-   "why": "one byte under the 18-byte header: HCATDB01 MOVEs CA-PATIENT-ID (bytes 9-18) before the length check, so the reference runs past the 17 bytes passed and both sides stop there with the same events (the '98' branch at line 130 is reachable only by reading past the area: not driven, see the PR's sibling gaps)"
+   "why": "one byte under the 18-byte header: HCATDB01 MOVEs CA-PATIENT-ID (bytes 9-18) before the length check, so the reference runs past the 17 bytes passed and both sides stop there with the same events (every EIBCALEN under 18 reads past the area there, so the '98' branch at line 130 is stated in infeasible_outcomes/health-hcatdb01.json, X23)"
   },
   {
    "name": "duplicate-patient",

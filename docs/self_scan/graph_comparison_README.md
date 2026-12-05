@@ -77,6 +77,9 @@ and a language with any open shape carries a `*`: its number is not a claim. Whe
   harness counts go `type_conversion_expression` and names a generic call by its function, not its
   type argument (`collect::<Vec<_>>()` is `collect`).
 
+Verdicts on setter assignments, shell wrapper prefixes, parenthesized callees, Scheme nested applications and
+Scheme templates follow that contract's "Rulings on call forms" (#3799).
+
 A mechanical harness bug is fixed in code; a judgment about which reader is right is a ledger
 verdict, never a hard-coded exclusion.
 
@@ -101,6 +104,12 @@ writes it (replacing only the languages that run measured; the other symbol type
 test pins it to the `families` in the committed baselines (`call_graph_accuracy_baseline.json`,
 `import_graph_accuracy_baseline.json`), which the `--ci` family gate ratchets.
 
+Level 2 (call resolution) has a third key, `families.call_resolution`, with one row per reference language
+and one per extra corpus (`python (import_graph)`). `call_graph_resolution.py <lang> --regenerate` writes it
+with the baseline (`call_graph_resolution*_baseline.json`). After a merge that leaves the two apart,
+`call_graph_resolution.py all --sync-ledger` copies the committed baselines' families, with no scan or
+reference tool. A test pins the block to those baselines.
+
 The ledger lives here, not in a sibling repo: an engine fix and the verdicts it retires land in
 one PR, and the contract, issues, tool and gate it references are all in this repo. Bulk
 per-occurrence evidence, if ever needed, belongs in `gitgalaxy-raw-output`.
@@ -118,16 +127,20 @@ statements. Import causes name the LAYER that disagrees:
 
 | cause | layer | meaning |
 |---|---|---|
-| `fn:capture-missed` / `fn:capture-none-in-file` | capture | no engine token for the import (none at all in the file) |
+| `fn:capture-missed` / `fn:capture-none-in-file` | capture | no engine token names the target's file or declaration (none at all in the file). `capture-missed` is also the fallback for a captured token that spells something else, such as an R package name: read `raw_imports` |
 | `fn:token-unresolved` | resolution | a token names the target file, but no edge |
 | `fn:declaration-unresolved` | resolution | a dotted token names a declaration in the target's package |
 | `fn:truth-names-several-files` | truth side | the parser's answer is several files (wildcard, package, duplicate) |
+| `fn:several-files-path-picks-one` | resolution | Ada only, instead of the row above: one unit declared in several directories, and the importer's own directory or its build-variant name picks one |
+| `fn:several-files-no-path-pick` | build config | Ada only: the importer's path picks none (a shared tree; the project file decides, so C8 owes no single edge) |
 | `fp:same-name-other-path` | resolution | the engine linked a same-named file at another path |
 | `fp:truth-sees-no-import-in-file` | capture / truth | the parser resolves no import in this file at all |
 | `fp:target-is-test-file` / `fp:target-not-imported` | resolution | the target is not among the importer's real imports |
 
 The truth side follows `docs/import_rule_contract.md`: a whole-package wildcard expects its
 package object's edge or none (C7), and a build-variant copy is the importer's own variant (C8).
+R and HCL are the one exception to C7: a package or module is its folder, so every file in it is a correct
+target, and an engine that draws no edge there has missed it.
 Two scala truth-side bugs fixed with C7 held most of scala's old 51.6% recall: every top-level
 `import_declaration` was indexed as a declaration of its first name, and member imports cut back
 into the enclosing package -- together 410 "missed" imports that were never GitGalaxy's.

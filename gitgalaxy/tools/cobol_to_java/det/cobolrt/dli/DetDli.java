@@ -36,6 +36,7 @@ public final class DetDli {
         int bytes;
         int level;
         int key = -1;
+        int fields; // how many FIELDs the DBD states on it
     }
 
     private static final class Fld {
@@ -71,6 +72,7 @@ public final class DetDli {
         int par = PAR_NONE;
         Node parentage;
         Node hold;
+        boolean holdStale; // a hold IBM does not state: the next REPL / DLET is refused by name
         List<Node> holdPath; // #5233: the segments a D-coded get-hold returned, in I/O area order (null: only the held one)
         boolean[] holdSkip; // #5233: command code N, per holdPath entry: left out of the REPL
         boolean prevknown;
@@ -78,6 +80,7 @@ public final class DetDli {
         Node loadLast; // the segment the last successful load ISRT inserted
         boolean gsam; // #5233: a GSAM PCB (load mode): db is -1, out collects the records ISRT appended
         int reclen;
+        boolean large; // #10046: a GSAM PCB on a large format data set
         String dbname;
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
     }
@@ -171,6 +174,18 @@ public final class DetDli {
         n.parent = parent;
     }
 
+    // IBM: "a maximum of 255 segment types" in a database (#10081)
+    private static final int MAX_SEGS = 255;
+    // IBM: at most 255 fields on a segment type and 1000 in a database (#10081)
+    private static final int MAX_FIELDS = 255;
+    private static final int MAX_DB_FIELDS = 1000;
+    // IBM: at most 32767 databases defined in a system, the DMB number being a halfword (APAR PK40245, #10081)
+    private static final int MAX_DBS = 32767;
+    // IBM: at most 2500 database PCBs in a PSB (PSBGEN, #10081)
+    private static final int MAX_PCBS = 2500;
+    // GnuCOBOL's, not IBM's: cobc takes at most 192 arguments on a CALL, so the COBOL side of a proof can bind no more
+    private static final int MAX_AREAS = 192;
+
     // [rule RT-DLI-STATE]
     private static void load() throws IOException {
         SEGS.clear();
@@ -178,14 +193,24 @@ public final class DetDli {
         DBS.clear();
         ROOTS.clear();
         PCBS.clear();
+        int dbSegs = 0; // the segment types of the DBD being read
+        int dbFields = 0; // and its fields
         for (String line : Files.readAllLines(dir().resolve("dbd.cfg"), StandardCharsets.ISO_8859_1)) {
             String[] w = line.trim().split("\\s+");
             if (w[0].equals("DBD")) {
+                dbSegs = 0;
+                dbFields = 0;
+                if (DBS.size() == MAX_DBS) {
+                    throw refuse("more than " + MAX_DBS + " databases");
+                }
                 DBS.add(w[1]);
                 Node root = new Node();
                 root.seg = -1;
                 ROOTS.add(root);
             } else if (w[0].equals("SEGM")) {
+                if (dbSegs++ == MAX_SEGS) {
+                    throw refuse("more than " + MAX_SEGS + " segment types in a database");
+                }
                 Segm s = new Segm();
                 s.db = DBS.size() - 1;
                 s.name = w[2];
@@ -196,6 +221,15 @@ public final class DetDli {
             } else if (w[0].equals("FIELD")) {
                 Fld f = new Fld();
                 f.seg = findSeg(DBS.size() - 1, w[2]);
+                if (f.seg < 0) {
+                    throw refuse("a FIELD on a segment the DBD does not define");
+                }
+                if (SEGS.get(f.seg).fields++ == MAX_FIELDS) {
+                    throw refuse("more than " + MAX_FIELDS + " fields in a segment type");
+                }
+                if (dbFields++ == MAX_DB_FIELDS) {
+                    throw refuse("more than " + MAX_DB_FIELDS + " fields in a database");
+                }
                 f.name = w[3];
                 f.start = Integer.parseInt(w[4]);
                 f.bytes = Integer.parseInt(w[5]);
@@ -284,14 +318,24 @@ public final class DetDli {
             if (!gsam && !w[0].equals("PCB")) {
                 continue;
             }
+            if (PCBS.size() == MAX_PCBS) {
+                throw refuse("more than " + MAX_PCBS + " database PCBs in a PSB");
+            }
             Pcb p = new Pcb();
             p.procopt = w[2].length() > 4 ? w[2].substring(0, 4) : w[2];
-            if (gsam) { // GSAM <dbd> <procopt> <record length> (tests/tools/equivalence_ims.py)
+            if (gsam) { // GSAM <dbd> <procopt> <record length> [LARGE] (tests/tools/equivalence_ims.py)
+                if (!p.procopt.equals("LS")) { // a read puts an RSA in the mask's key feedback area: not modelled
+                    throw refuse("a GSAM PCB with PROCOPT " + p.procopt + " (only LS, load mode)");
+                }
                 for (Pcb o : PCBS) {
                     if (o.gsam && o.dbname.equals(w[1])) {
                         throw refuse("two GSAM PCBs on one database");
                     }
                 }
+                if (w.length > 4 && !(w.length == 5 && w[4].equals("LARGE"))) {
+                    throw refuse("a GSAM data set format other than LARGE");
+                }
+                p.large = w.length == 5;
                 p.gsam = true;
                 p.db = -1;
                 p.dbname = w[1];
@@ -450,7 +494,7 @@ public final class DetDli {
     /**
      * The batch entry (ENTRY 'DLITCBL' USING pcb ...): the stated databases loaded, each DB PCB of the PSB (in order)
      * bound to the area passed, its mask filled -- DBD name, level '00', status blank, PROCOPT, the number of
-     * sensitive segments, key feedback length 0 (register I4).
+     * sensitive segments, key feedback length 0, for a GSAM PCB 12, or 16 on a large format data set (register I4).
      */
     // [rule RT-DLI-ENTRY]
     public static void enter(Field... areas) {
@@ -466,6 +510,9 @@ public final class DetDli {
             buildPcbs();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+        if (PCBS.size() + (bmp ? 1 : 0) > MAX_AREAS) { // a BMP's I/O PCB is one of them
+            throw refuse("an entry of more than " + MAX_AREAS + " PCB areas");
         }
         if (areas.length != PCBS.size()) {
             throw refuse("an entry whose USING does not list one area per PCB of the PSB");
@@ -518,23 +565,27 @@ public final class DetDli {
             p.par = PAR_NONE;
             p.parentage = null;
             p.hold = null;
+            p.holdStale = false;
             p.prevknown = false;
         }
         return "  ";
     }
 
-    /** A PCB mask at its start: DBD name, level '00', status blank, PROCOPT, sensitive segments, key feedback zero. */
+    /** A PCB mask at its start: DBD name, level '00', status blank, PROCOPT, sensitive segments, key feedback zero
+     *  (a GSAM PCB's key feedback length is 12, large format 16, register I4; its area is zero too). */
     private static void initMask(Pcb p) {
         byte[] b = p.mask.storage().bytes;
         int o = p.mask.offset();
         Arrays.fill(b, o, o + 36, (byte) ' ');
         text(p.mask, 0, 8, p.gsam ? p.dbname : DBS.get(p.db));
-        if (!p.gsam) { // a GSAM PCB has no segment level: blank (ASSUMED, register I5)
+        if (p.gsam) { // at scheduling the segment name is the database type (register I4); the level stays blank (I5)
+            text(p.mask, 20, 8, "GSAM");
+        } else {
             text(p.mask, 8, 2, "00");
         }
         text(p.mask, 12, 4, p.procopt);
         fullword(p.mask, 16, 0);
-        fullword(p.mask, 28, 0);
+        fullword(p.mask, 28, p.gsam ? p.large ? 16 : 12 : 0); // GSAM: 12, a large format data set 16
         fullword(p.mask, 32, p.sensegs);
         // the key feedback area, and the bytes past it the program's mask may name: X'00' (register I4)
         Arrays.fill(b, o + 36, o + p.mask.length(), (byte) 0);
@@ -598,6 +649,34 @@ public final class DetDli {
         return new String(p.mask.storage().bytes, p.mask.offset() + 10, 2, StandardCharsets.ISO_8859_1);
     }
 
+    /**
+     * EXEC DLI GU / GN / GNP ... INTO(area) SEGLENGTH(n) (register I5): the get above, with the stated length. IBM (APIs,
+     * GU / GN / GNP commands): SEGLENGTH "must be greater than or equal to the length of the longest segment that can be
+     * processed by this call": the last SEGMENT's, else the longest of the PCB's database. A longer one changes nothing
+     * (fixed length); a shorter one, any negative value included, stops the run by name before the get.
+     */
+    // [rule RT-DLI-EXEC-GET]
+    public static String get(String verb, int pcbNum, Field into, int seglen, Field... ssas) {
+        Pcb p = execPcb(pcbNum);
+        int longest = 0; // a GSAM PCB has no segment (db -1): only a negative length is short, the call answers AM
+        if (ssas.length > 0) {
+            String[] st = new String[1];
+            Ssa[] s = parseSsas(p.db, ssas, st);
+            // SSAs that name no segment: nothing is retrieved, the call answers their status
+            longest = st[0] == null ? SEGS.get(s[s.length - 1].seg).bytes : Integer.MIN_VALUE;
+        } else {
+            for (Segm segm : SEGS) {
+                if (segm.db == p.db) {
+                    longest = Math.max(longest, segm.bytes);
+                }
+            }
+        }
+        if (longest > seglen) {
+            throw refuse("an EXEC DLI get whose SEGLENGTH is shorter than the longest segment it can process");
+        }
+        return get(verb, pcbNum, into, ssas);
+    }
+
     private static Pcb execPcb(int pcbNum) {
         if (!scheduled) {
             throw refuse("an EXEC DLI command with no PSB scheduled");
@@ -619,18 +698,29 @@ public final class DetDli {
     }
 
     /**
-     * EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE(..)] ... SEGMENT(t) FROM(area) [SEGLENGTH(n)] under CICS (register
-     * I5): the CBLTDLI ISRT of the same SSAs, the last one unqualified. Segments are fixed length (the DBD's): a
-     * SEGLENGTH (seglen, -1 where absent) that differs from it stops the run by name.
+     * EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE(..)] ... SEGMENT(t) FROM(area) under CICS (register I5): the CBLTDLI
+     * ISRT of the same SSAs, the last one unqualified. Segments are fixed length (the DBD's): the segment stored is that
+     * many bytes of FROM.
+     */
+    // [rule RT-DLI-EXEC-ISRT]
+    public static String execIsrt(int pcbNum, Field from, Field... ssas) {
+        return execCall("ISRT", execPcb(pcbNum), from, ssas);
+    }
+
+    /**
+     * EXEC DLI ISRT ... FROM(area) SEGLENGTH(n) (register I5): the ISRT above, with the stated length. IBM (APIs, ISRT
+     * command): SEGLENGTH "must be greater than or equal to the length of the longest segment that can be processed by
+     * this call": here the inserted segment. A longer one changes nothing; a shorter one, any negative value included,
+     * stops the run by name.
      */
     // [rule RT-DLI-EXEC-ISRT]
     public static String execIsrt(int pcbNum, Field from, int seglen, Field... ssas) {
         Pcb p = execPcb(pcbNum);
-        if (seglen >= 0 && ssas.length > 0) {
+        if (ssas.length > 0) {
             String[] st = new String[1];
             Ssa[] s = parseSsas(p.db, ssas, st);
-            if (st[0] == null && SEGS.get(s[s.length - 1].seg).bytes != seglen) {
-                throw refuse("an ISRT whose SEGLENGTH is not the segment's fixed length");
+            if (st[0] == null && SEGS.get(s[s.length - 1].seg).bytes > seglen) {
+                throw refuse("an ISRT whose SEGLENGTH is shorter than the segment");
             }
         }
         return execCall("ISRT", p, from, ssas);
@@ -639,7 +729,8 @@ public final class DetDli {
     /**
      * EXEC DLI REPL / DLET USING PCB(n) SEGMENT(s) FROM(area) under CICS (register I5): the CBLTDLI REPL / DLET of the
      * segment the previous command on this PCB held (a get is a get-hold where the PCB's PROCOPT allows an update, see
-     * {@link #get}); SEGMENT must name that segment's type -- ASSUMED, the command form has no SSA.
+     * {@link #get}); SEGMENT must name that segment's type -- ASSUMED, the command form has no SSA. Unlike the CALL
+     * interface, IBM allows one command per get: no hold is left behind.
      */
     // [rule RT-DLI-EXEC-CHANGE]
     public static String execChange(String verb, int pcbNum, Field from, String segment) {
@@ -647,7 +738,26 @@ public final class DetDli {
         if (p.hold != null && !SEGS.get(p.hold.seg).name.equals(segment)) {
             throw refuse("an EXEC DLI " + verb + " whose SEGMENT is not the held segment's type");
         }
-        return execCall(verb.equals("DLET") ? "DLET" : "REPL", p, from);
+        String status = execCall(verb.equals("DLET") ? "DLET" : "REPL", p, from);
+        p.hold = null;
+        p.holdPath = null;
+        p.holdSkip = null;
+        p.holdStale = false;
+        return status;
+    }
+
+    /**
+     * EXEC DLI REPL ... FROM(area) SEGLENGTH(n) (register I5): the REPL above, with the stated length. IBM (APIs, REPL command):
+     * SEGLENGTH "must be greater than or equal to the length of the longest segment that can be processed by this call":
+     * here the held segment. A longer one changes nothing (fixed length); a shorter one stops the run by name.
+     */
+    // [rule RT-DLI-EXEC-CHANGE]
+    public static String execChange(String function, int pcbNum, Field from, String segment, int seglen) {
+        Pcb p = execPcb(pcbNum);
+        if (p.hold != null && SEGS.get(p.hold.seg).name.equals(segment) && SEGS.get(p.hold.seg).bytes > seglen) {
+            throw refuse("an EXEC DLI REPL whose SEGLENGTH is shorter than the segment");
+        }
+        return execChange(function, pcbNum, from, segment);
     }
 
     /** The step ended: each database, in hierarchic sequence (8-byte segment name, then its data), to gitgalaxy.dli.out. */
@@ -747,6 +857,7 @@ public final class DetDli {
     // [rule RT-DLI-SSA]
     private static Ssa[] parseSsas(int db, Field[] raw, String[] st) {
         Ssa[] out = new Ssa[raw.length];
+        int quals = 0; // qualification statements on this call
         for (int i = 0; i < raw.length; i++) {
             byte[] b = raw[i].storage().bytes;
             int o = raw[i].offset();
@@ -816,6 +927,9 @@ public final class DetDli {
                 return out;
             }
             for (int k = 0; ; k++) {
+                if (quals++ == MAX_QUALS) {
+                    throw refuse("more than " + MAX_QUALS + " qualification statements on a call");
+                }
                 int fld = findFld(s.seg, name8(b, at));
                 if (fld < 0) {
                     st[0] = "AK";
@@ -860,9 +974,6 @@ public final class DetDli {
                     st[0] = "AJ";
                     return out;
                 }
-                if (k == MAX_TERMS - 1) {
-                    throw refuse("a boolean SSA of more than " + MAX_TERMS + " qualification statements");
-                }
                 Term m = new Term();
                 m.or = end == '+' || end == '|';
                 s.more.add(m);
@@ -872,7 +983,8 @@ public final class DetDli {
         return out;
     }
 
-    private static final int MAX_TERMS = 16;
+    // IBM: "a maximum of 1024 qualification statements on a call" (#4893)
+    private static final int MAX_QUALS = 1024;
 
     /** The bytes of a concatenated key down to a segment type (#5233, command code C). */
     private static int catLength(int seg) {
@@ -886,18 +998,24 @@ public final class DetDli {
         return len;
     }
 
-    /** Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key. */
+    /** Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key; the
+     *  SSAs after it, for lower levels, stay as passed (#4893). */
     private static Ssa[] expandCat(Ssa[] s) {
-        if (s.length != 1 || s[0].cat == null) {
+        if (s.length == 0 || s[0].cat == null) {
             return s;
         }
         List<Integer> path = new ArrayList<>();
         for (int t = s[0].seg; t >= 0; t = SEGS.get(t).parent) {
             path.add(0, t);
         }
-        Ssa[] out = new Ssa[path.size()];
+        int depth = path.size();
+        if (depth + s.length - 1 > 15) {
+            throw refuse("more than 15 SSAs");
+        }
+        Ssa[] out = new Ssa[depth + s.length - 1];
+        System.arraycopy(s, 1, out, depth, s.length - 1);
         int at = 0;
-        for (int i = 0; i < out.length; i++) {
+        for (int i = 0; i < depth; i++) {
             Ssa x = new Ssa();
             x.seg = path.get(i);
             x.fld = SEGS.get(x.seg).key;
@@ -907,8 +1025,8 @@ public final class DetDli {
             at += n;
             out[i] = x;
         }
-        out[out.length - 1].par = s[0].par;
-        out[out.length - 1].first = s[0].first;
+        out[depth - 1].par = s[0].par;
+        out[depth - 1].first = s[0].first;
         return out;
     }
 
@@ -917,15 +1035,31 @@ public final class DetDli {
         return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
     }
 
-    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, P on a GU / GHU (a unique sequence field: no effect on ISRT, and F none on
-     *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
+    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
+     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (a unique sequence field: no effect on ISRT, and F none on
+     *  GU, which starts from the first twin); L on a GU only as the last SSA; qualified, only below the root (IBM disregards L at the root level: APIs, "L command code")
+     *  and in a call with no U or V. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
-        int ps = 0;
+        boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
+        boolean current = false; // U or V somewhere in the call
+        for (Ssa x : s) {
+            current |= x.up || x.vee;
+        }
+        if (s.length > 1 && s[0].cat != null) {
+            for (Ssa x : s) {
+                if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
+                    throw refuse("the command code C beside another SSA with a command code");
+                }
+            }
+        }
         for (int i = 0; i < s.length; i++) {
-            if (s[i].cat != null && (!gu || s.length != 1 || s[i].last)) {
-                throw refuse("the command code C other than alone on a GU, without L");
+            if (s[i].cat != null && (!(gu || gn || isrt) || i != 0 || s[i].last)) {
+                throw refuse("the command code C other than on the first SSA of a GU, GN or ISRT, without L");
+            }
+            if (s[i].cat != null && isrt && s.length == 1) {
+                throw refuse("the command code C on an ISRT's object segment"); // IBM: the object segment must be unqualified
             }
             if (s[i].path && fn.charAt(0) != 'G' && !isrt) { // #5233: D on an ISRT is the path insert
                 throw refuse("the command code D on a " + fn.trim());
@@ -942,14 +1076,16 @@ public final class DetDli {
             if ((s[i].up || s[i].vee) && (fn.charAt(0) != 'G' || s[i].cat != null)) {
                 throw refuse("the command code " + (s[i].up ? "U" : "V") + (s[i].cat != null ? " beside C" : " on a " + fn.trim()));
             }
-            if (s[i].par && (!gu || ++ps > 1)) {
-                throw refuse(gu ? "the command code P on more than one SSA" : "the command code P on a " + fn.trim());
+            if (s[i].par && !(gu || gn || fn.equals("GNP ") || fn.equals("GHNP"))) {
+                throw refuse("the command code P on a " + fn.trim());
             }
             if (s[i].first && !gu && !isrt) {
                 throw refuse("the command code F on a " + fn.trim());
             }
-            if (s[i].last && (!(gu || isrt) || i != s.length - 1 || s[i].fld >= 0)) {
-                throw refuse("the command code L other than on the last, unqualified SSA of a GU or ISRT");
+            // #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root
+            if (s[i].last && (!(gu || isrt) || i != s.length - 1
+                    || s[i].fld >= 0 && (!gu || current || SEGS.get(s[i].seg).parent < 0))) {
+                throw refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
             }
         }
     }
@@ -1181,11 +1317,15 @@ public final class DetDli {
             }
             from = p.pos == POS_START ? dbFirst(p.db) : nextInSeq(p.at);
         }
+        boolean hasP = false;
+        for (Ssa x : s) {
+            hasP |= x.par;
+        }
         Node n = firstSatisfying(from, bound, s, k);
         if (n != null && gu && k > 0 && s[k - 1].last) {
-            // #5233: the last twin of the type under the parent the path found
+            // #5233: the last twin of the type under the parent the path found; #4893: of those that satisfy a qualified SSA
             for (Node c : n.parent.kids) {
-                if (c.seg == n.seg) {
+                if (c.seg == n.seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) {
                     n = c;
                 }
             }
@@ -1207,6 +1347,9 @@ public final class DetDli {
                     status(p, "GE");
                     feedback(p, bound);
                     p.pos = POS_UNKNOWN;
+                    if (hasP) {
+                        p.par = PAR_UNKNOWN; // #4893: as below
+                    }
                     return;
                 }
                 status(p, "GE");
@@ -1214,6 +1357,10 @@ public final class DetDli {
                 p.pos = POS_AT;
                 p.at = lastInSubtree(bound);
                 p.prevknown = false;
+                if (hasP) {
+                    // #4893: P is valid if its level was satisfied, else no parentage (APIs p.208); not tracked
+                    p.par = PAR_UNKNOWN;
+                }
             } else {
                 if (qualified) {
                     throw refuse("a qualified GN that finds nothing (GE or GB: IMS's sequence-field search)");
@@ -1221,6 +1368,10 @@ public final class DetDli {
                 status(p, "GB");
                 p.pos = POS_START;
                 p.prevknown = false;
+                if (hasP) {
+                    // #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked
+                    p.par = PAR_UNKNOWN;
+                }
             }
             return;
         }
@@ -1260,19 +1411,19 @@ public final class DetDli {
         p.pos = POS_AT;
         p.at = n;
         p.prevknown = true;
-        if (!gnp) {
+        if (!gnp || hasP) { // #4893: a GNP moves parentage only with P, after its search under the old parent (APIs p.208)
             p.par = PAR_AT;
             p.parentage = n;
             for (Ssa x : s) {
                 if (x.par) {
-                    // #5233: command code P sets parentage at the level of its SSA (a GU only, checkCodes)
+                    // #5233: command code P sets parentage at the level of its SSA (a get, checkCodes); with several, the lowest wins
                     p.parentage = ancestorOfType(n, x.seg);
                 }
             }
         }
         if (hold) {
             p.hold = n;
-            if (out.size() > 1 || s[k - 1].noRepl) {
+            if (out.size() > 1 || k > 0 && s[k - 1].noRepl) { // k 0: an unqualified GHN
                 // #5233: a path get-hold: REPL replaces each segment returned, but those coded N
                 p.holdPath = out;
                 p.holdSkip = new boolean[out.size()];
@@ -1505,6 +1656,9 @@ public final class DetDli {
             throw refuse(dlet ? "a DLET with SSAs" : "a REPL with SSAs");
         }
         if (held == null) {
+            if (p.holdStale) {
+                throw refuse("a REPL / DLET after an unsuccessful REPL / DLET, or after another PCB deleted the held segment");
+            }
             status(p, "DJ");
             return;
         }
@@ -1528,6 +1682,12 @@ public final class DetDli {
         }
         held.parent.kids.remove(held);
         for (Pcb o : PCBS) {
+            if (o != p && o.hold != null && (o.hold == held || descends(o.hold, held))) {
+                o.hold = null;
+                o.holdPath = null;
+                o.holdSkip = null;
+                o.holdStale = true;
+            }
             if (o != p && o.db == p.db && o.pos == POS_AT && (o.at == held || descends(o.at, held))) {
                 o.pos = POS_UNKNOWN;
             }
@@ -1553,8 +1713,11 @@ public final class DetDli {
             status(p, "AM");
             return;
         }
-        if (ssas.length != 0) {
-            throw refuse("a GSAM ISRT with an SSA");
+        if (ssas.length == 1) { // #10046: a GSAM call takes no SSA; the argument after the I/O area is the RSA
+            throw refuse("a GSAM ISRT with a record search argument (RSA)");
+        }
+        if (ssas.length > 1) {
+            throw refuse("a GSAM ISRT with more arguments than an I/O area and an RSA");
         }
         if (io.storage().bytes.length - io.offset() < p.reclen) {
             throw refuse("a GSAM ISRT whose I/O area is shorter than the DBD's record");
@@ -1600,7 +1763,8 @@ public final class DetDli {
         }
     }
 
-    /** CALL 'CBLTDLI' USING function pcb io-area [ssa ...]. */
+    /** CALL 'CBLTDLI' USING function pcb io-area [ssa ...]. A successful REPL keeps the hold (IBM: more than one REPL or DLET
+     *  after one get-hold, with no intervening call on the PCB); every other call ends it. */
     // [rule RT-DLI-CALL]
     public static void call(Field function, Field pcb, Field io, Field... ssas) {
         if (PCBS.isEmpty()) {
@@ -1614,6 +1778,8 @@ public final class DetDli {
         boolean[] heldSkip = p.holdSkip;
         p.holdPath = null;
         p.holdSkip = null;
+        // pessimistic: a REPL / DLET on a hold leaves it unstated unless it succeeds (below)
+        p.holdStale = (fn.equals("REPL") || fn.equals("DLET")) && (held != null || p.holdStale);
         String fault = KNOWN.contains(fn) ? planned(fn) : null;
         if (fault != null) {
             status(p, fault);
@@ -1622,6 +1788,9 @@ public final class DetDli {
         if (!KNOWN.contains(fn)) {
             if (OTHER.contains(fn)) {
                 throw refuse("a DL/I call other than GU GHU GN GHN GNP GHNP ISRT REPL DLET");
+            }
+            if (p.gsam && (fn.equals("OPEN") || fn.equals("CLSE"))) { // #10046: GSAM's own calls, not an unknown code
+                throw refuse("a GSAM OPEN or CLSE call");
             }
             status(p, "AD");
             return;
@@ -1647,6 +1816,15 @@ public final class DetDli {
             isrt(p, io, s);
         } else {
             change(p, fn.charAt(0) == 'D', io, held, s.length, heldPath, heldSkip);
+            byte[] m = p.mask.storage().bytes;
+            if (m[p.mask.offset() + 10] == ' ' && m[p.mask.offset() + 11] == ' ') {
+                p.holdStale = false;
+                if (fn.equals("REPL")) {
+                    p.hold = held;
+                    p.holdPath = heldPath;
+                    p.holdSkip = heldSkip;
+                }
+            }
         }
     }
 }

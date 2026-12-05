@@ -134,6 +134,18 @@ def merge(results: dict[str, dict[str, Any]], symbol_type: str, ledger_path: Pat
     tl.save_ledger(ledger, ledger_path)
 
 
+def merge_resolution_families(rows: dict[str, dict[str, Any]], ledger_path: Path = LEDGER) -> None:
+    """Level 2 (#10127): `rows` are call_graph_resolution's baseline-shaped rows, keyed `<lang>` or
+    `<lang> (<lane>)`. Their `families` go in `families["call_resolution"]`; a row without them keeps
+    what the ledger had. Level 2 has no shapes, so `entries` and the Level 1 families are untouched."""
+    import tri_comparison_ledger as tl
+
+    ledger = tl.load_ledger(ledger_path)
+    families = ledger.setdefault("families", {}).setdefault("call_resolution", {})
+    families.update({label: dict(row["families"]) for label, row in rows.items() if "families" in row})
+    tl.save_ledger(ledger, ledger_path)
+
+
 def render_causes(results: dict[str, dict[str, Any]], counts: tuple[str, str, str, str], limit: int = 12) -> str:
     """Per language, each disagreement cause with its share of that side (FP or FN)."""
     out = []
@@ -181,7 +193,7 @@ def render_families(results: dict[str, dict[str, Any]], counts: tuple[str, str, 
     return "\n".join(out)
 
 
-# A family may grow by this much (or by TOLERANCE_PP of its side's total, whichever is larger) before
+# A family may grow by this much (or by TOLERANCE_PP of the BASELINE side's total, whichever is larger) before
 # the --ci gate calls it a regression: one or two occurrences are scan noise, a shift is not.
 FAMILY_FLOOR = 3
 
@@ -204,7 +216,9 @@ def family_regressions(
     tolerance_pp: float,
 ) -> list[str]:
     """`results` are the baseline-shaped rows (`families` from `family_baseline`). Shape families that grew past the baseline. A family absent from the baseline grows from 0; a
-    language whose baseline has no `families` (written before the gate) is skipped, never failed."""
+    language whose baseline has no `families` (written before the gate) is skipped, never failed.
+    The allowance scales with the baseline side total; the printed share is of the CURRENT side total,
+    the run the count comes from (#10127), and is left out when the row has no such total."""
     out = []
     for lang, base in baseline.items():
         fams, cur = base.get("families"), results.get(lang)
@@ -212,10 +226,11 @@ def family_regressions(
         if fams is None or now is None:
             continue
         for cause, n in sorted(now.items()):
-            total = int(base.get(counts[1] if cause.startswith("fp:") else counts[3], 0))
-            allowed = max(FAMILY_FLOOR, total * tolerance_pp / 100.0)
+            key = counts[1] if cause.startswith("fp:") else counts[3]
+            allowed = max(FAMILY_FLOOR, int(base.get(key, 0)) * tolerance_pp / 100.0)
             was = int(fams.get(cause, 0))
             if n - was > allowed:
+                total = int(cur.get(key, 0))
                 share = f" ({100 * n / total:.0f}% of the side)" if total else ""
                 out.append(f"{lang}: shape family {cause} {was} -> {n}{share}")
     return out

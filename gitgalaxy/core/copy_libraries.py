@@ -351,15 +351,18 @@ def _jcl_compiles(text: str) -> list[tuple[str, list[str]]]:
 
 
 def _jcllib_order(text: str) -> list[str]:
-    """#8412: the libraries a job's `JCLLIB ORDER=(a.b.PROCLIB,...)` names, as last qualifiers, in order."""
+    """#8412: the libraries a job's `JCLLIB ORDER=(a.b.PROCLIB,...)` names, as last qualifiers, in order. The statement
+    is read as procedure resolution reads it (#4891, `jcl_proc`: SET symbols substituted, apostrophes removed), and an
+    order that reader refuses names no library here: unknown, never half an order."""
+    from gitgalaxy.core.jcl_proc import JclProcRefused
+    from gitgalaxy.core.jcl_proc import _jcllib_order as ordered
     from gitgalaxy.core.job_flow import _statements
 
-    for _no, _name, op, operands in _statements(text):
-        if op == "JCLLIB":
-            m = re.search(r"ORDER=\(?([^)]*)\)?", operands, re.I)
-            raw = m.group(1) if m else ""
-            return [x.strip().upper().rpartition(".")[2] for x in raw.split(",") if x.strip()]
-    return []
+    try:
+        names = ordered(_statements(text))
+    except JclProcRefused:
+        return []
+    return [x.rpartition(".")[2] for x in names if x.rpartition(".")[2]]
 
 
 def jcl_syslib_orders(root: str) -> dict[str, list[str]]:

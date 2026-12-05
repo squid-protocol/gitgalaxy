@@ -15,6 +15,113 @@ from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_S
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
+# #10128: Ada writes a parameterless procedure or entry call with no parentheses (`Report;`, `Set.Clear;`,
+# RM 6.4), so `name(` never saw it. A name or dotted name that is a whole statement can be nothing else.
+_ADA_RESERVED = frozenset(
+    re.findall(
+        r"\w+",
+        """abort abs abstract accept access aliased all and array at begin body case constant declare delay delta
+        digits do else elsif end entry exception exit for function generic goto if in interface is limited loop mod
+        new not null of or others out overriding package parallel pragma private procedure protected raise range
+        record rem renames requeue return reverse select separate some subtype synchronized tagged task terminate
+        then type until use when while with xor""",
+    )
+)
+# A candidate: a whole (dotted) name just before `;`. A name after `.`, `'` or a closing quote starts no match.
+_ADA_BARE_STATEMENT = re.compile(
+    r"(?<![" + ID_CONTINUE + r".'\"])[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+    r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?=\s*;)"
+)
+# The words that open a sequence of statements. Not `or`: `A or B;` is an expression.
+_ADA_STATEMENT_OPENERS = frozenset({"begin", "then", "else", "loop", "do", "select"})
+# `and then` / `or else` are operators and `end loop Name;` closes a loop.
+_ADA_NOT_AN_OPENER = frozenset({("and", "then"), ("or", "else"), ("end", "loop"), ("end", "select")})
+_ADA_LAST_TWO_WORDS = re.compile(r"(?:\b(\w+)\s+)?(?<![.'])\b(\w+)\Z")
+_ADA_WHEN = re.compile(r"\bwhen\b", re.I)
+_ADA_BACK_WINDOW = 300
+
+
+def _ada_opens_a_statement(text: str, end: int) -> bool:
+    """Whether a statement may start right after `text[:end]` (which ends in no blank)."""
+    if end == 0:
+        return False
+    if text[end - 1] == ";" or text.endswith(">>", 0, end):  # a `<<Label>>`
+        return True
+    window = text[max(0, end - _ADA_BACK_WINDOW) : end]
+    if window.endswith("=>"):
+        # Only a `when ... =>` alternative: an aspect or a named association (`Convention => C;`) is none.
+        parts = _ADA_WHEN.split(window[:-2])
+        choices = parts[-1]
+        return (
+            len(parts) > 1
+            and ";" not in choices
+            and "=>" not in choices
+            and choices.count("(") == choices.count(")")
+            and "with" not in choices.lower().split()
+        )
+    words = _ADA_LAST_TWO_WORDS.search(window)
+    if words is None:
+        return False
+    before, last = (words.group(1) or "").lower(), words.group(2).lower()
+    return last in _ADA_STATEMENT_OPENERS and (before, last) not in _ADA_NOT_AN_OPENER
+
+
+def _ada_open_bare_calls(text: str, out: list[str]) -> None:
+    """The `;` in `out` ending a bare call statement of `text` becomes `(`, so `calls_out` reads the name."""
+    for m in _ADA_BARE_STATEMENT.finditer(text):
+        if any(part.lower() in _ADA_RESERVED for part in m.group(0).split(".")):
+            continue  # `null;`, `return;`, `Handler.all;`
+        end = m.start()
+        while end > 0 and text[end - 1].isspace():
+            end -= 1
+        if _ada_opens_a_statement(text, end):
+            out[text.index(";", m.end())] = "("
+
+
+# #10128: a `name (` that applies nothing. Each match ends at that `(`.
+_ADA_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+_ADA_DOTTED = _ADA_NAME + r"(?:\." + _ADA_NAME + r")*(?:'Class)?"
+_ADA_NO_CALL_PARENS = (
+    # `pragma Unreferenced (This);`: a compiler directive (its arguments are still read)
+    re.compile(r"\bpragma\s+" + _ADA_NAME + r"\s*\(", re.I),
+    # the subtype mark of a declaration: `G : Directories.Guard (..)`, `S : constant String (1 .. 8)`
+    re.compile(r":(?!=)\s*(?:aliased\s+)?(?:constant\s+)?(?:not\s+null\s+)?" + _ADA_DOTTED + r"\s*\(", re.I),
+    # a type's own discriminant part: `type Info (N : Positive) is record`
+    re.compile(r"\b(?:sub)?type\s+" + _ADA_NAME + r"\s*\(", re.I),
+    # the parent or subtype mark of a type: `type T is new Base (K)`, `subtype S is Rec (K)`
+    re.compile(
+        r"\b(?:sub)?type\s+"
+        + _ADA_NAME
+        + r"\s+is\s+(?:(?:abstract|limited)\s+)?(?:new\s+)?(?:not\s+null\s+)?"
+        + _ADA_DOTTED
+        + r"\s*\(",
+        re.I,
+    ),
+)
+# A slice or an index constraint, `Message (1 .. Len)`: a range is no actual parameter. Group 1 is what
+# precedes the `..`; a membership test or a quantified expression there (`F (X in 1 .. 9)`) is an argument.
+_ADA_RANGE_PARENS = re.compile(r"(?<![" + ID_CONTINUE + r"])" + _ADA_NAME + r"\s*(\()(?=([^();=,]{0,80}?)\.\.)")
+_ADA_RANGE_ARGUMENT = re.compile(r"\b(?:in|for)\b", re.I)
+# `T'Class (Object)` converts to the class-wide type of `T` (contract C3): `Class` names no function.
+_ADA_CLASS_WIDE = re.compile(r"'Class(?=\s*\()", re.I)
+
+
+def _ada_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`, same length: opens bare call statements, and shuts (`(` to `[`) every
+    parenthesis after a name that applies nothing. Both read the unrewritten `text`."""
+    out = list(text)
+    _ada_open_bare_calls(text, out)
+    for pattern in _ADA_NO_CALL_PARENS:
+        for m in pattern.finditer(text):
+            out[m.end() - 1] = "["
+    for m in _ADA_RANGE_PARENS.finditer(text):
+        if not _ADA_RANGE_ARGUMENT.search(m.group(2)):
+            out[m.start(1)] = "["
+    for m in _ADA_CLASS_WIDE.finditer(text):
+        out[m.start() : m.end()] = " " * len(m.group(0))
+    return "".join(out)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Ada 2012 / SPARK 2014 (GNAT Pro / GNAT CE)",
@@ -56,37 +163,22 @@ DEFINITION: dict[str, Any] = {
     # stated corollary-3 limit (#2535: nothing shields literals), which folding exposes but does
     # not introduce. TOP LEVEL, never inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #3641: a `with` names a compilation unit (RM 10.1.2), so it resolves only through the
+    # declaration index and never by file name (`with Ada.Real_Time;` is the run-time library).
+    "case_insensitive_imports": True,
+    "imports_may_name_declaration": True,
+    "imports_declaration_is_flat": True,
+    "imports_name_only_declarations": True,
+    "import_target_langs": frozenset({"ada"}),
+    # A string or character literal holding `; with X;` is not a context clause.
+    "import_capture_blank": "'\"'" + r'|"[^"\n]{0,4000}"',
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
-        "_calls_out_ignore": frozenset(
-            {
-                "pragma",
-                "volatile",
-                "suppress",
-                "delay",
-                "accept",
-                "entry",
-                "raise",
-                "abs",
-                "mod",
-                "rem",
-                "others",
-                "aliased",
-                # #3359 (contract C2): keywords and special forms, never calls
-                "is",
-                "else",
-                "elsif",
-                "then",
-                "not",
-                "and",
-                "or",
-                "xor",
-                "in",
-                "when",
-                "with",
-            }
-        ),
+        "_calls_out_rewrite": _ada_calls_out_rewrite,
+        # #3359 (contract C2) / #10128: a reserved word is never a callee (`access procedure (`,
+        # `A'Range (1)`); `Volatile` and `Suppress` are pragma names.
+        "_calls_out_ignore": _ADA_RESERVED | {"volatile", "suppress"},
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: Ada's short-circuit forms are the two-word "and then"/
         # "or else" (no && / || symbols exist in Ada).
@@ -329,11 +421,26 @@ DEFINITION: dict[str, Any] = {
             + r".]*){0,20}[ \t\n]*;",
             re.I | re.M,
         ),
+        # #3641: group 1 is the WHOLE name list of a context clause (`with A, B.C;`, `limited`
+        # / `private with`, several clauses on a line); `extract_raw_imports` comma-splits it. The
+        # clause starts a line or follows `;` and ends at `;`, so an aspect (`with Pre => X`) and a
+        # type extension or generic formal (`with record`, `with procedure P`) are not clauses.
         "_dependency_capture": re.compile(
-            r"^[ \t]*with[ \t\n]+(?!(?:Pre|Post|Invariant|Static_Predicate|Dynamic_Predicate|Global|Depends"
+            r"(?:^|;)[ \t]*(?:limited[ \t\n]+)?(?:private[ \t\n]+)?with[ \t\n]+"
+            r"(?!(?:Pre|Post|Invariant|Static_Predicate|Dynamic_Predicate|Global|Depends"
             r"|Convention|Import|Export|Inline|Volatile|Atomic|Pack|SPARK_Mode|No_Return"
             r"|Pure|Preelaborate|Elaborate_Body"
-            r"|Abstract_State|Initializes|Refined_Global|Refined_Post|Refined_State|Refined_Depends)\b)"
+            r"|Abstract_State|Initializes|Refined_Global|Refined_Post|Refined_State|Refined_Depends"
+            r"|record|private|null|procedure|function|package|type)\b(?!\.))"
+            r"([" + ID_START + r"][" + ID_CONTINUE + r".]*"
+            r"(?:[ \t\n]*,[ \t\n]*[" + ID_START + r"][" + ID_CONTINUE + r".]*){0,500})"
+            r"[ \t\n]*(?=;)",
+            re.I | re.M,
+        ),
+        # #3641: the library unit a file declares (`package body Pkg.Child`), at column 0 so a
+        # nested subprogram is not one. A `with` names this unit, never the file.
+        "_declaration_capture": re.compile(
+            r"^(?:private[ \t]+)?(?:package|procedure|function)[ \t]+(?:body[ \t]+)?"
             r"([" + ID_START + r"][" + ID_CONTINUE + r".]*)",
             re.I | re.M,
         ),

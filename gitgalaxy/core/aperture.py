@@ -1108,11 +1108,13 @@ class ApertureFilter:
 
     # #5460: a definition is a body-opening `{` (`...) {` or a lone `{`) whose argument list closes
     # just before it and whose head -- `[type] name(` within _DEF_SPAN lines above -- reads as a
-    # declaration. Every quantifier is bounded and a line over _DEF_LINE_MAX is skipped, so the
-    # check is linear and cannot backtrack on minified or packed input.
+    # declaration. A line over _DEF_LINE_MAX is skipped. #10040: in _DEF_HEAD a word cannot hold a
+    # separator character (space, tab, `*`, `&`), so a line splits into words in one way only.
     _DEF_LINE_MAX = 200
     _DEF_SPAN = 8
-    _DEF_HEAD = re.compile(r"^[ \t]{0,8}([A-Za-z_~][\w:<>~*&]{0,60})(?:[ \t*&]+[\w:<>~*&]{1,60}){0,5}[ \t]{0,4}\(")
+    _DEF_HEAD = re.compile(
+        r"^[ \t]{0,8}([A-Za-z_~][\w:<>~]{0,60})(?:[ \t*&]+[\w:<>~]{1,60}){0,5}[ \t*&]{0,64}(?<![ \t]{5})\("
+    )
     _DEF_NAME_ONLY = re.compile(r"^[A-Za-z_][\w:~]{0,60}[ \t]{0,4}$")
     _DEF_NOT = frozenset({"if", "for", "while", "switch", "return", "else", "do", "sizeof", "typedef", "case", "goto"})
 
@@ -1220,7 +1222,7 @@ class ApertureFilter:
             "azure-pipelines.yaml",
         }
     )
-    _PIPELINE_KEY_PATTERN = re.compile(r"^\s*(?:-\s*)?(?:jobs|steps|run)\s*:", re.MULTILINE)
+    _PIPELINE_KEY_PATTERN = re.compile(r"^[^\S\n]*(?:-\s*)?(?:jobs|steps|run)\s*:", re.MULTILINE)
 
     @classmethod
     def _is_pipeline_config(cls, rel_path: str, content: str) -> bool:
@@ -1244,7 +1246,7 @@ class ApertureFilter:
     # #5636: query structure -- a clause opening a line, or a CTE definition `name AS (`.
     _SQL_STRUCTURE_LINE = re.compile(
         r"^[ \t]*(?:select|from|(?:left |right |inner |outer |cross |full )?join|where|group by|order by|case"
-        r"|,?[ \t]*\w+[ \t]+as[ \t]*\()\b",
+        r"|(?:,[ \t]*)?\w+[ \t]+as[ \t]*\()\b",
         re.IGNORECASE | re.MULTILINE,
     )
     _SQL_DATA_LINE = re.compile(r"^[ \t]*(?:insert|values|\()", re.IGNORECASE | re.MULTILINE)

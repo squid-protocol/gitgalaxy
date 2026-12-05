@@ -8,18 +8,50 @@
 # ASSUMED (named in scenarios.json): A1 a step that never started is a bypassed step for a later COND test (false);
 # A2 `stepname.RUN = FALSE` on a step that did not start is true; A3 after an ordinary abend an IF that does not name
 # ABEND / ABENDCC starts nothing; A4 EVEN / ONLY follow IBM's prose.
-# Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests, a bare `RUN` with no
-# stepname, `RC` before any step executed, an ABENDCC ordering comparison.
-# Not modelled: JOB-statement COND, COND inside THEN / ELSE, the job's final completion code, RESTART, cancel / time
-# expiry (IBM: the remaining steps do not run whatever the tests say).
+# Evaluated: EXEC COND (EVEN / ONLY too), also on a step inside THEN / ELSE (the IF first, then COND; no IBM answer
+# found for that pairing), and IF / THEN / ELSE / ENDIF. A bare `ABEND` or `stepname.RUN` means = TRUE.
+# Refused by name (JclFlowRefused): AND and OR mixed without parentheses, more than 8 COND tests (7 with EVEN or ONLY),
+# a COND test or parameter it cannot read (a null positional subparameter), a bare `RUN` with no stepname, `RC` before
+# any step executed, an IF RC value or COND code that is not a number from 0 through 4095, an ABENDCC ordering
+# comparison, an ABENDCC value that is not Sxxx (3 hex) or Uxxxx (4 digits), a COND test naming a step that calls a
+# procedure (IBM, COND stepname: the step "must contain a PGM keyword"), a COND or
+# IF naming a calling stepname whose procedure steps are expanded (only A5, on unexpanded rows, reads one), and
+# `CALLSTEP.PROCSTEP` while that call is not expanded.
+# ASSUMED: TYPRUN=SCAN on the JOB statement is not read. IBM: SCAN checks the syntax and runs nothing; the answer here is
+# the flow of the job submitted without it.
+# Refused for the whole job before any step runs (`flow_refusal`, shared with the forged batch job, #10025):
+# (both items below hold for the steps `jcl_proc.expand_flow_rows` splices in, as for the job's own)
+# - IF or COND text that no step outcome could make answerable: the forms in the first list above other than those
+#   about procedures and `RC` before any step, also in a construct the run would never have evaluated.
+# - IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF construct: "a maximum of 15 levels").
+#   ASSUMED: a procedure's own constructs count with those around its call; IBM does not say.
+#   ASSUMED (not refused): a level counts only when it encloses a step, so a 16th level holding no EXEC runs. The
+#   construct page (z/OS 2.5) gives the maximum and states no rule for a construct without an EXEC.
+# - a COND test or IF relation naming a stepname that is not unique (JCL Reference, EXEC name field and COND stepname:
+#   "results might be unpredictable").
+# ASSUMED (not refused): a repeated stepname nothing names runs: IBM's "unpredictable" is read as about references.
+# Each occurrence keeps its own outcome for COND and IF (`FlowResult.occurrences`, keyed `NAME#<position>`; `given`
+# takes that key or the shared name).
+# Refused when a step that starts is given it (#10025): a cancel abend, S122 or S222. JCL Reference (z/OS 3.1), "Errors
+# that prevent step execution, regardless of COND specifications" and "Errors that prevent execution, regardless of IF
+# statement tests": after 122 (operator cancel) or 222 (operator or TSO/E user cancel) the remaining steps do not run,
+# whatever COND, EVEN, ONLY or IF say. Refused also on the job's last step.
+# Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
+# resolves it, this run starts at the first step); job time expiry, an abend while scheduling, and the other system
+# completion codes those two pages leave to MVS System Codes, all taken as an ordinary abend. No job completion code is
+# computed.
 # A procedure's step is a step named `CALLSTEP.PROCSTEP` (`jcl_proc.expand_flow_rows` splices them in, #8413): the
 # IF `CALLSTEP.PROCSTEP.RC` and the COND `(4,LT,CALLSTEP.PROCSTEP)` read it like any step name.
 from __future__ import annotations
 
+import contextlib
 import re
+from collections import Counter
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+_MAX_RC = 4095  # JCL Reference: a COND code and an IF RC value are 0 through 4095
 _COND_OPS = {"GT": ">", "GE": ">=", "EQ": "==", "NE": "!=", "LT": "<", "LE": "<="}
 _IF_OPS = {
     "=": "==",
@@ -40,8 +72,10 @@ _IF_OPS = {
     "NL": ">=",
 }
 _OUTCOME_KEYS = ("rc", "abend")  # the keys of a `given` outcome
+_ABEND_CODE = re.compile(r"S[0-9A-F]{3}|U[0-9]{4}")
+_CANCEL_ABENDS = ("S122", "S222")  # JCL Reference: no later step runs, whatever COND or IF say (#10025)
 _NOT = "¬"
-_TOKEN = re.compile(r"\s*(\(|\)|\||&|" + _NOT + r"=|" + _NOT + r"|<>|>=|<=|==|=|<|>|[A-Za-z0-9@#$.]+)")
+_TOKEN = re.compile(r"\s*(\(|\)|\||&|" + _NOT + r"[=<>]|" + _NOT + r"|<>|>=|<=|==|=|<|>|[A-Za-z0-9@#$.]+)")
 
 
 class JclFlowRefused(ValueError):
@@ -59,6 +93,8 @@ class StepResult:
 @dataclass
 class FlowResult:
     steps: dict[str, StepResult] = field(default_factory=dict)
+    # each row of a repeated (or several-times unnamed) stepname, `NAME#<position>`; `steps` keeps one entry per name
+    occurrences: dict[str, StepResult] = field(default_factory=dict)
 
     @property
     def actions(self) -> dict[str, str]:
@@ -66,7 +102,7 @@ class FlowResult:
 
     @property
     def highest_rc(self) -> int | None:
-        rcs = [s.rc for s in self.steps.values() if s.rc is not None]
+        rcs = [s.rc for s in (*self.steps.values(), *self.occurrences.values()) if s.rc is not None]
         return max(rcs) if rcs else None
 
 
@@ -97,6 +133,10 @@ def _split_top(text: str) -> list[str]:
     return [p.strip() for p in parts]
 
 
+def _is_return_code(text: str) -> bool:
+    return bool(re.fullmatch(r"[0-9]+", text)) and int(text) <= _MAX_RC
+
+
 def parse_cond(cond: str | None) -> tuple[list[tuple[int, str, str | None]], bool, bool]:
     """`COND=` text -> (tests as (code, op, stepname or None), even, only)."""
     if not cond:
@@ -117,8 +157,10 @@ def parse_cond(cond: str | None) -> tuple[list[tuple[int, str, str | None]], boo
             only = True
         elif item.startswith("(") and item.endswith(")"):
             f = [x.strip() for x in item[1:-1].split(",")]
-            if len(f) not in (2, 3) or not f[0].isdigit() or f[1].upper() not in _COND_OPS:
+            if len(f) not in (2, 3) or not _is_return_code(f[0]) or f[1].upper() not in _COND_OPS:
                 raise JclFlowRefused(f"COND test not understood: {item}")
+            if len(f) == 3 and "&" in f[2]:  # #10065: a stepname no step has would make the test silently false
+                raise JclFlowRefused(f"COND test names an unsubstituted symbol: {item}")
             tests.append((int(f[0]), _COND_OPS[f[1].upper()], f[2] if len(f) == 3 else None))
         else:
             raise JclFlowRefused(f"COND parameter not understood: {cond}")
@@ -134,6 +176,8 @@ class _Run:
         self.order: list[str] = []
         self.out: dict[str, StepResult] = {}
         self.if_done: dict[int, bool] = {}  # IF construct (its line) -> its result, fixed when first evaluated
+        self.names: set[str] = set()  # every step row of the job, run or not
+        self.calls: set[str] = set()  # the rows that are unexpanded procedure calls
 
     def abended(self) -> bool:
         return any(s.abend for s in self.out.values())
@@ -144,44 +188,70 @@ class _Run:
             raise JclFlowRefused("IF RC before any step executed: IBM's text gives no value")
         return max(rcs)
 
+    def check_name(self, step: str) -> None:
+        """Refuse a stepname that these rows cannot answer because of a procedure call (any other unknown name is a
+        step that did not execute)."""
+        if step in self.names:
+            return
+        if any(n.startswith(step + ".") for n in self.names):
+            raise JclFlowRefused(f"{step} calls a procedure whose steps are expanded: name {step}.procstepname")
+        if step.partition(".")[0] in self.calls:
+            raise JclFlowRefused(f"{step}: the procedure call is not expanded (jcl_proc.expand_flow_rows)")
+
     def started(self, name: str) -> StepResult | None:
         s = self.out.get(name)
         return s if s and s.action == "run" else None
 
 
+def _check_relation(lhs: str, op: str, rhs: str) -> None:
+    """Refuse a relation whose text alone cannot be answered, whatever the steps did (JCL Reference,
+    IF/THEN/ELSE/ENDIF construct: relational expression keywords)."""
+    step, _, key = lhs.rpartition(".")
+    key, want = key.upper(), rhs.upper()
+    if key == "RC":
+        if not _is_return_code(rhs):
+            raise JclFlowRefused(f"RC is compared with a number from 0 through {_MAX_RC}: {lhs} {op} {rhs}")
+    elif key in ("ABEND", "RUN"):
+        if want not in ("TRUE", "FALSE") or op not in ("==", "!="):
+            raise JclFlowRefused(f"{key} is tested against TRUE or FALSE with = / NE: {lhs} {op} {rhs}")
+        if key == "RUN" and not step:
+            raise JclFlowRefused("RUN needs a stepname")
+    elif key == "ABENDCC":
+        if op not in ("==", "!="):
+            raise JclFlowRefused("ABENDCC is compared with = / NE only")
+        if not _ABEND_CODE.fullmatch(want):
+            raise JclFlowRefused(f"ABENDCC is Sxxx (3 hex) or Uxxxx (4 digits), not {rhs}")
+    else:
+        raise JclFlowRefused(f"IF relation not understood: {lhs} {op} {rhs}")
+
+
 def _relation(run: _Run, lhs: str, op: str, rhs: str) -> bool:
+    _check_relation(lhs, op, rhs)
     step, _, key = lhs.rpartition(".")
     key = key.upper()
+    if step:
+        run.check_name(step)
     started = run.started(step) if step else None
     if key == "RC":
         if step:
             return bool(started and started.rc is not None and _compare(started.rc, op, int(rhs)))
         return _compare(run.highest_rc(), op, int(rhs))
     if key in ("ABEND", "RUN"):
-        want = rhs.upper()
-        if want not in ("TRUE", "FALSE") or op not in ("==", "!="):
-            raise JclFlowRefused(f"{key} is tested against TRUE or FALSE with = / NE: {lhs} {op} {rhs}")
-        truth = want == "TRUE"
+        truth = rhs.upper() == "TRUE"
         if op == "!=":
             truth = not truth
         if key == "RUN":
-            if not step:
-                raise JclFlowRefused("RUN needs a stepname")
             return (started is not None) == truth  # A2: not started -> RUN = FALSE is true
         if step:
             if not started:
                 return False  # IBM relationexp: a step that did not execute makes the relation false
             return bool(started.abend) == truth
         return run.abended() == truth
-    if key == "ABENDCC":
-        if op not in ("==", "!="):
-            raise JclFlowRefused("ABENDCC is compared with = / NE only")
-        pool = [started] if step else [s for s in run.out.values() if s.action == "run"]
-        codes = [s.abend for s in pool if s and s.abend]
-        if not codes:
-            return False
-        return (codes[-1] == rhs.upper()) == (op == "==")
-    raise JclFlowRefused(f"IF relation not understood: {lhs} {op} {rhs}")
+    pool = [started] if step else [s for s in run.out.values() if s.action == "run"]  # ABENDCC
+    codes = [s.abend for s in pool if s and s.abend]
+    if not codes:
+        return False
+    return (codes[-1] == rhs.upper()) == (op == "==")
 
 
 def _tokens(expr: str) -> list[str]:
@@ -197,8 +267,8 @@ def _tokens(expr: str) -> list[str]:
 
 
 def _norm_op(tok: str) -> str:
-    if tok == _NOT + "=":
-        return "!="
+    if tok.startswith(_NOT):  # ¬= is NE, ¬> is NG, ¬< is NL (IBM's IF operator table)
+        return {"=": "!=", ">": "<=", "<": ">="}.get(tok[1:], "")
     return _IF_OPS.get(tok.upper(), "")
 
 
@@ -209,6 +279,11 @@ def _keyword_stands_alone(nxt: str | None) -> bool:
 
 def evaluate_if(expr: str, run: _Run) -> bool:
     """Evaluate an IF expression (the reader's `if_cond`: nested clauses are joined by ` AND `)."""
+    return _walk_if(expr, lambda lhs, op, rhs: _relation(run, lhs, op, rhs))
+
+
+def _walk_if(expr: str, relation: Callable[[str, str, str], bool]) -> bool:
+    """Parse an IF expression, asking `relation` for each relational expression (every one is asked)."""
     toks = _tokens(expr.replace(" AND ", " & "))
     pos = 0
 
@@ -232,11 +307,11 @@ def evaluate_if(expr: str, run: _Run) -> bool:
                 raise JclFlowRefused(f"IF parenthesis not closed: {expr}")
             return v
         if t.rpartition(".")[2].upper() in ("ABEND", "RUN") and _keyword_stands_alone(peek()):
-            return _relation(run, t, "==", "TRUE")  # IBM: IF ABEND THEN, IF stepname.RUN THEN mean "= TRUE"
+            return relation(t, "==", "TRUE")  # IBM: IF ABEND THEN, IF stepname.RUN THEN mean "= TRUE"
         op = _norm_op(take())
         if not op:
             raise JclFlowRefused(f"IF operator not understood in: {expr}")
-        return _relation(run, t, op, take())
+        return relation(t, op, take())
 
     def chain() -> bool:
         vals = [primary()]
@@ -260,6 +335,86 @@ def _names_abend(expr: str) -> bool:
     return bool(re.search(r"(?<![A-Za-z0-9@#$])(?:[A-Za-z0-9@#$]+\.)?ABEND(?:CC)?(?![A-Za-z0-9@#$])", expr.upper()))
 
 
+MAX_IF_NESTING = 15
+_STEP_KEYS = ("RC", "ABEND", "ABENDCC", "RUN")
+
+
+def _referenced_steps(cond: str | None, exprs: list[str]) -> list[str]:
+    """The stepnames a step's COND tests and IF relations name. Text the evaluator cannot read is left to its refusal."""
+    refs: list[str] = []
+    with contextlib.suppress(JclFlowRefused):
+        refs += [step for _code, _op, step in parse_cond(cond)[0] if step]
+    for expr in exprs:
+        try:
+            toks = _tokens(expr.replace(" AND ", " & "))
+        except JclFlowRefused:
+            continue
+        for tok in toks:
+            step, _, key = tok.rpartition(".")
+            if step and key.upper() in _STEP_KEYS:
+                refs.append(step)
+    return refs
+
+
+def flow_refusal(steps: Iterable[tuple[str | None, str | None, list[str], int]]) -> str | None:
+    """Why a whole job's step flow is refused, or None. `steps`: per step of the job (name or `CALLSTEP.PROCSTEP`,
+    COND text, IF expressions around it, IF nesting depth)."""
+    steps = list(steps)
+    deepest = max((depth for *_rest, depth in steps), default=0)
+    if deepest > MAX_IF_NESTING:
+        return (
+            f"IF/THEN/ELSE/ENDIF nested {deepest} levels deep: the JCL Reference allows a maximum of "
+            f"{MAX_IF_NESTING} levels"
+        )
+    counts = Counter(name for name, *_rest in steps if name)
+    calls = {name.partition(".")[0] for name in counts if "." in name}
+    ambiguous = {name for name, n in counts.items() if n > 1} | (calls & set(counts))
+    for _name, cond, exprs, _depth in steps:
+        for ref in _referenced_steps(cond, exprs):
+            if ref in ambiguous or ref.partition(".")[0] in ambiguous:
+                return (
+                    f"COND or IF names {ref}, which is not a unique stepname: the JCL Reference (EXEC name field) "
+                    "says results might be unpredictable"
+                )
+    for name, cond, exprs, _depth in steps:
+        try:
+            parse_cond(cond)
+            for expr in exprs:
+                _walk_if(expr, _text_only)
+        except JclFlowRefused as refused:
+            return f"step {name}: {refused}"
+    return None
+
+
+def _text_only(lhs: str, op: str, rhs: str) -> bool:
+    _check_relation(lhs, op, rhs)
+    return False
+
+
+def _row_flow(row: dict[str, Any]) -> tuple[str | None, str | None, list[str], int]:
+    chain = row.get("if_chain") or []
+    exprs = [expr for _line, expr, _in_else in chain] or ([row["if_cond"]] if row.get("if_cond") else [])
+    return row["step_name"], row.get("cond"), exprs, len(chain)
+
+
+def _job_step(row: dict[str, Any]) -> bool:
+    """A step of the job itself: not a PROC statement's definition row. A step `jcl_proc.expand_flow_rows` spliced
+    in keeps `in_proc` and is told apart by its `CALLSTEP.PROCSTEP` name (a coded stepname holds no period)."""
+    return not row.get("in_proc") or "." in (row["step_name"] or "")
+
+
+def _row_keys(rows: list[dict[str, Any]]) -> list[str]:
+    """One state key per row: the stepname, or `NAME#<position>` where the name alone would overwrite another row."""
+    job_names = Counter(r["step_name"] for r in rows if not r.get("in_proc"))
+    all_names = Counter(r["step_name"] for r in rows)
+    keys = []
+    for position, row in enumerate(rows, 1):
+        name = row["step_name"]
+        count = all_names[name] if row.get("in_proc") else job_names[name]
+        keys.append(name if count == 1 else f"{name or ''}#{position}")
+    return keys
+
+
 class JclFlow:
     """The STEP rows of each job in a `jcl_job_flow` result, ready to run against per-step outcomes."""
 
@@ -275,23 +430,44 @@ class JclFlow:
 
     def run(self, job: str, given: dict[str, dict[str, Any]]) -> FlowResult:
         """`given`: per step that starts, {"rc": n} or {"abend": "S0C7"}. A step the flow starts that has no entry
-        raises: the caller owes an outcome for every step that runs."""
+        raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`, or a step
+        that starts and is given a cancel abend)."""
+        rows = self.jobs[job]
+        why = flow_refusal(_row_flow(r) for r in rows if _job_step(r))
+        if why:
+            raise JclFlowRefused(why)
         state = _Run()
-        for row in self.jobs[job]:
+        state.names = {r["step_name"] for r in rows if r["step_name"]}
+        state.calls = {r["step_name"] for r in rows if r.get("proc") and r["step_name"]}
+        result = FlowResult()
+        used: set[str] = set()
+        for row, key in zip(rows, _row_keys(rows), strict=True):
             name = row["step_name"]
             if self._starts(row, state):
-                if name not in given:
-                    raise KeyError(f"step {name} starts but no outcome was given")
-                g = given[name]
-                rc, abend = (g.get(k) for k in _OUTCOME_KEYS)
+                source = key if key in given else name
+                if source not in given:
+                    raise KeyError(f"step {key} starts but no outcome was given")
+                used.add(source)
+                rc, abend = (given[source].get(k) for k in _OUTCOME_KEYS)
+                if abend and abend.upper() in _CANCEL_ABENDS:
+                    raise JclFlowRefused(
+                        f"step {key}: {abend.upper()} is a cancel abend: IBM runs no remaining step, whatever COND, "
+                        "EVEN, ONLY or IF say (JCL Reference, errors that prevent execution)"
+                    )
                 res = StepResult(name, "run", rc=rc, abend=abend)
             else:
                 res = StepResult(name, "bypass")
-            state.out[name] = res
-        unused = set(given) - {n for n, s in state.out.items() if s.action == "run"}
+            state.out[key] = res
+            if key != name:
+                result.occurrences[key] = res
+            # one entry per name: a later bypass never hides a run, nor a later run an abend
+            seen = result.steps.get(name)
+            if seen is None or seen.action == "bypass" or (res.action == "run" and not seen.abend):
+                result.steps[name] = res
+        unused = set(given) - used
         if unused:
             raise KeyError(f"outcome given for steps that do not start: {sorted(unused)}")
-        return FlowResult(dict(state.out))
+        return result
 
     @staticmethod
     def _starts(row: dict[str, Any], state: _Run) -> bool:
@@ -318,6 +494,10 @@ class JclFlow:
         if only and not abended:
             return False
         for code, op, step in tests:
+            if step:
+                if step in state.calls:
+                    raise JclFlowRefused(f"COND names {step}, a step that calls a procedure: IBM requires a PGM step")
+                state.check_name(step)
             pool = [step] if step else list(state.out)
             for n in pool:
                 s = state.started(n)  # a bypassed or never-started step tests false (A1)

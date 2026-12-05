@@ -87,7 +87,11 @@ RESOLUTION RULES (the language's, never the engine's)
               (by file name: build.zig is code, so the name->root binding is read
               by name, not evaluated). std/builtin/root and dependencies are external.
   ruby        require_relative exact; require under a load-path root (a lib/, test/
-              or spec/ directory, or the repo root).
+              or spec/ directory, or the repo root). `Kernel.require` / `Kernel.load`
+              and `autoload`'s second argument count the same way (`load` only for a
+              path with its `.rb`). A path built from the file's own directory
+              (`__dir__`, `__FILE__`: File.join, File.expand_path, `+`, `#{}`) with
+              one literal is exact.
   rust        `mod a;` -> a.rs or a/mod.rs beside a mod.rs or crate root (lib/main/
               build.rs, a file in tests/, examples/, benches/ or src/bin/), else in
               the file's own stem directory; `#[path = "p"] mod a;` -> p beside the
@@ -119,7 +123,8 @@ RESOLUTION RULES (the language's, never the engine's)
   haskell     `import A.B.C` -> a file ending in A/B/C.hs (.lhs, .hsc).
   shell       `source p` / `. p`: relative to the file, else by suffix; a path
               behind a variable (`"$DIR/lib/x.sh"`) keeps its literal tail and
-              matches by suffix.
+              matches by suffix; the script's own directory (`$(dirname "$0")/x.sh`,
+              `${0%/*}/x.sh`) is that file only.
   solidity    `./`/`../` relative to the file; `@scope/pkg/x.sol` through a
               package.json in the repo named @scope/pkg (npm remapping); else
               from the project root; otherwise a dependency.
@@ -151,12 +156,14 @@ RESOLUTION RULES (the language's, never the engine's)
               Sources/<Name>, Tests/<Name> (testTarget), Plugins/<Name> (plugin). `#if` bodies
               are read, every branch. A module no target names (Foundation, WinSDK) is external.
 
-  groovy      by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
+  groovy      `import` by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
               and `import static a.b.C.m` the files declaring C in a.b (a nested or member name falls
               back to its owner); `import a.b.*` names a package: import contract C7, so no edge;
               `import static a.b.C.*` is C's file. Read by pattern on text with comments and strings
               blanked (the tree-sitter grammar parses `import` as a generic command and breaks on
               `a.b.*` followed by another import). A script file with no class declares its file stem.
+              A script load is by path: `new File("x.groovy")` given to loadScript / runScript /
+              evaluate, or kept in a `File x =`, from the loader's directory (`${scriptDir}/` is it).
               A Java class is found by Java's rule (a/b/C.java); java.* / groovy.* are external.
 
   fortran     by MODULE NAME, never by path: `use m`, `use m, only: x` and `use :: m` are the files
@@ -223,7 +230,8 @@ RESOLUTION RULES (the language's, never the engine's)
               statement) and a call whose argument is not a literal (`source(file.path(...))`, `library(p,
               character.only = TRUE)`). `#` comments and multi-line strings are blanked first, and a call spelled
               inside a string is not one. When several DESCRIPTIONs declare one `Package:` name, the package
-              whose directory holds the importing file is the one named.
+              whose directory holds the importing file is the one named; when none holds it, none is (even if only
+              one of them has `R/*.R` files).
 
   hcl         by DIRECTORY: a Terraform `module "x" { source = "./m" }` (or `../m`) names a directory, so every
               `.tf` file in it is a right target (the importing file excluded). A registry address, a `git::` or
@@ -235,6 +243,11 @@ RESOLUTION RULES (the language's, never the engine's)
          `x/x.cr`; a trailing `/*` is every `.cr` of the directory, `/**` of the tree.
          Any other name is a shard: this repo's own (the `name:` in a `shard.yml`)
          resolves under its `src/`; every other one is external.
+         `include M` / `extend M` (read line by line: the grammar loses the nesting) name a module by Crystal's
+         lexical lookup, the innermost enclosing namespace first; every file that
+         declares or reopens that `module` is a right target. A name no scanned file
+         declares is external. Outside spec/, declarations under spec/ are not seen.
+         Ancestors' constants are not searched.
   css    `@import` (string or url(), comma lists, Less options) and Sass `@use` /
          `@forward`, from the importer's directory. A .scss / .sass target without a
          suffix also tries the partial `_x` and the directory's index; a .less one
@@ -996,22 +1009,86 @@ def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+_RUBY_OWN_DIR = frozenset({"__dir__", "File.dirname(__FILE__)"})
+
+
+def _ruby_literal(node: Any, src: bytes) -> str | None:
+    """A string node's text when it has no interpolation, else None."""
+    if node is None or node.type != "string" or any(c.type == "interpolation" for c in node.children):
+        return None
+    return _string_value(node, src)
+
+
+def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
+    """The path, relative to the file's own directory, an expression builds from it and ONE literal."""
+
+    def own_dir(part: Any) -> bool:
+        return part is not None and "".join(_text(part, src).split()) in _RUBY_OWN_DIR
+
+    if node.type == "string":  # "#{__dir__}/x"
+        parts = [c for c in node.children if c.type not in ('"', "'")]
+        if len(parts) != 2 or parts[0].type != "interpolation" or parts[1].type != "string_content":
+            return None
+        inner, tail = parts[0].named_children, _text(parts[1], src)
+        return tail[1:] if len(inner) == 1 and own_dir(inner[0]) and tail.startswith("/") else None
+    if node.type == "binary":  # __dir__ + "/x"
+        operator = node.child_by_field_name("operator")
+        tail = _ruby_literal(node.child_by_field_name("right"), src)
+        if operator is None or _text(operator, src) != "+" or not own_dir(node.child_by_field_name("left")):
+            return None
+        return tail[1:] if tail and tail.startswith("/") else None
+    if node.type != "call":
+        return None
+    receiver, method = node.child_by_field_name("receiver"), node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    if receiver is None or method is None or arguments is None or _text(receiver, src) not in ("File", "::File"):
+        return None
+    given = arguments.named_children
+    if len(given) != 2:
+        return None
+    if _text(method, src) == "join" and own_dir(given[0]):
+        part = _ruby_literal(given[1], src)
+        return part.removeprefix("/") if part else None
+    if _text(method, src) == "expand_path":
+        part = _ruby_literal(given[0], src)
+        if part and own_dir(given[1]):
+            return part
+        if part and part.startswith("../") and _text(given[1], src) == "__FILE__":
+            return part[3:]  # the first `../` steps from the file to its directory
+    return None
+
+
 def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("ruby", src)):
-        if n.type != "call" or not n.children or n.children[0].type != "identifier":
+        if n.type != "call":
             continue
-        fn = _text(n.children[0], src)
-        if fn not in ("require", "require_relative"):
+        method, arguments = n.child_by_field_name("method"), n.child_by_field_name("arguments")
+        if method is None or arguments is None:
             continue
-        args = next((c for c in n.children if c.type == "argument_list"), None)
-        s = next((c for c in args.children if c.type == "string"), None) if args else None
-        spec = _string_value(s, src) if s is not None else None
-        if not spec or "#{" in spec:
+        fn = _text(method, src)
+        receiver = n.child_by_field_name("receiver")
+        if fn == "autoload":  # Module#autoload(const, path): any receiver
+            index = 1
+        elif fn in ("require", "require_relative", "load"):
+            if receiver is not None and _text(receiver, src) not in ("Kernel", "::Kernel"):
+                continue
+            index = 0
+        else:
             continue
-        spec = spec if spec.endswith(".rb") else spec + ".rb"
-        if fn == "require_relative":
-            out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))
+        given = arguments.named_children
+        if len(given) <= index:
+            continue
+        own = _ruby_own_dir_path(given[index], src)
+        spec = own if own is not None else _ruby_literal(given[index], src)
+        if not spec or spec.startswith("/"):
+            continue
+        if not spec.endswith(".rb"):
+            if fn == "load":  # `load` appends no extension
+                continue
+            spec += ".rb"
+        if own is not None or fn == "require_relative":
+            out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))))
         else:  # the load path: a lib/ (or test/, spec/) directory, or the repo root
             out.append({f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))})
     return out
@@ -1602,12 +1679,28 @@ def haskell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
 
 
 _SHELL_EXPANSIONS = ("simple_expansion", "expansion", "command_substitution")
+_SHELL_SELF_NAMES = ("$0", "${0}", "$BASH_SOURCE", "${BASH_SOURCE}", "${BASH_SOURCE[0]}")
+
+
+def _shell_is_script_dir(node: Any, src: bytes) -> bool:
+    """`$(dirname "$0")` or `${0%/*}` (also of BASH_SOURCE): the script's own directory."""
+    text = _text(node, src)
+    if node.type == "expansion":
+        return text in {n[:-1] + "%/*}" for n in _SHELL_SELF_NAMES if n.endswith("}")}
+    if node.type != "command_substitution":
+        return False
+    words = text.strip("`").removeprefix("$(").removesuffix(")").split()
+    if words[1:2] == ["--"]:
+        del words[1]
+    return len(words) == 2 and words[0] == "dirname" and words[1].strip("\"'") in _SHELL_SELF_NAMES
 
 
 def shell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     """`source p` / `. p`: a literal path relative to the file's directory, else
     any file ending in it. A path behind a variable (`"$DIR/lib/x.sh"`) keeps its
-    literal tail and matches by suffix -- the variable is configuration."""
+    literal tail and matches by suffix -- the variable is configuration. Text inside
+    an expansion is not part of the path. A path that starts with the script's own
+    directory (`$(dirname "$0")/x.sh`, `${0%/*}/x.sh`) is exactly that file."""
     out = []
     for n in _walk(_ts_tree("bash", src)):
         if n.type != "command":
@@ -1618,9 +1711,22 @@ def shell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         arg = next((c for c in n.children if c.type != "command_name"), None)
         if arg is None:
             continue
-        leaves = list(_walk(arg))
-        if any(x.type in _SHELL_EXPANSIONS for x in leaves):
-            literal = "".join(_text(x, src) for x in leaves if x.type in ("string_content", "word") and x is not arg)
+        expansions = [x for x in _walk(arg) if x.type in _SHELL_EXPANSIONS]
+        if expansions:
+            literals = [
+                x
+                for x in _walk(arg)
+                if x.type in ("string_content", "word")
+                and x is not arg
+                and not any(e.start_byte <= x.start_byte < e.end_byte for e in expansions)
+            ]
+            literal = "".join(_text(x, src) for x in literals)
+            first = expansions[0]
+            if _shell_is_script_dir(first, src) and not src[arg.start_byte : first.start_byte].strip(b"\"'"):
+                if all(e.end_byte <= first.end_byte for e in expansions):  # no second variable in the path
+                    if literal.startswith("/"):
+                        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.lstrip("/"))))
+                    continue
             tail = literal.strip("/").lstrip("./")
             if "/" in literal and tail:
                 out.append(group.suffix(tail))
@@ -1682,35 +1788,116 @@ _CS_TYPES = frozenset(
 )
 
 
+def _cs_strip_generics(text: str) -> str:
+    if "<" not in text:
+        return text
+    out: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch == "<":
+            depth += 1
+        elif ch == ">" and depth > 0:
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
 def _cs_name(node: Any, src: bytes) -> list[str]:
-    return [p for p in _text(node, src).replace(" ", "").split(".") if p] if node is not None else []
+    if node is None:
+        return []
+    txt = _cs_strip_generics(_text(node, src)).replace(" ", "")
+    if "::" in txt:
+        txt = txt.split("::", 1)[1]
+    return [p.lstrip("@") for p in txt.split(".") if p]
 
 
-def _cs_scan(node: Any, src: bytes, ns: list[str], on_type: Any, on_ns: Any, on_using: Any) -> list[str]:
-    """Walk one compilation unit's declarations. `ns` is the enclosing namespace; a file-scoped
-    `namespace N;` extends it for what follows. Returns the (possibly extended) namespace."""
-    for c in node.children:
+def _cs_scan_children(
+    children: Iterable[Any], src: bytes, nss: list[list[str]], on_type: Any, on_ns: Any, on_using: Any
+) -> list[list[str]]:
+    """Walk one compilation unit or namespace body's declarations across active namespaces `nss`.
+    A file-scoped `namespace N;` replaces the active namespace within its preprocessor branch
+    (`xunit`'s `MessagePartials/*.cs` declare `#if XUNIT_RUNNER_COMMON namespace Xunit.Runner.Common;
+    #else namespace Xunit.v3; #endif`), and a `namespace N { ... }` block that tree-sitter wrapped
+    in an `ERROR` node (when `#if`/`#else` splits a member header before a shared `{` body, as in
+    `Newtonsoft.Json`'s `TestFixtureBase.cs`) still indexes its inner declarations."""
+    for c in children:
         t = c.type
         if t == "namespace_declaration":
-            inner = [*ns, *_cs_name(c.child_by_field_name("name"), src)]
-            on_ns(inner)
+            parts = _cs_name(c.child_by_field_name("name"), src)
+            inners: list[list[str]] = []
+            for cur in nss:
+                inner = [*cur, *parts]
+                on_ns(inner)
+                if inner not in inners:
+                    inners.append(inner)
             body = c.child_by_field_name("body")
             if body is not None:
-                _cs_scan(body, src, inner, on_type, on_ns, on_using)
+                _cs_scan_children(body.children, src, inners, on_type, on_ns, on_using)
+        elif t == "ERROR":
+            kids = c.children
+            if (
+                len(kids) >= 3
+                and kids[0].type == "namespace"
+                and kids[1].type in ("qualified_name", "identifier")
+                and kids[2].type == "{"
+            ):
+                parts = _cs_name(kids[1], src)
+                inners = []
+                for cur in nss:
+                    inner = [*cur, *parts]
+                    on_ns(inner)
+                    if inner not in inners:
+                        inners.append(inner)
+                _cs_scan_children(kids[3:], src, inners, on_type, on_ns, on_using)
         elif t == "file_scoped_namespace_declaration":
-            ns = [*ns, *_cs_name(c.child_by_field_name("name"), src)]
-            on_ns(ns)
+            parts = _cs_name(c.child_by_field_name("name"), src)
+            on_ns(parts)
+            nss = [parts]
         elif t in _CS_TYPES:
             name = c.child_by_field_name("name")
             if name is not None:
-                on_type(ns, _text(name, src))
+                nm = _text(name, src).lstrip("@")
+                for cur in nss:
+                    on_type(cur, nm)
         elif t == "using_directive":
-            on_using(c, ns)
+            for cur in nss:
+                on_using(c, cur)
+        elif t == "preproc_if":
+            entry = [list(x) for x in nss]
+            branches: list[list[list[str]]] = []
+            has_else = False
+            if_kids = [gc for gc in c.children if gc.type not in ("preproc_elif", "preproc_else")]
+            cur_branch = _cs_scan_children(if_kids, src, [list(x) for x in entry], on_type, on_ns, on_using)
+            for gc in c.children:
+                if gc.type in ("preproc_elif", "preproc_else"):
+                    branches.append(cur_branch)
+                    if gc.type == "preproc_else":
+                        has_else = True
+                    cur_branch = _cs_scan_children(gc.children, src, [list(x) for x in entry], on_type, on_ns, on_using)
+            branches.append(cur_branch)
+            merged: list[list[str]] = []
+            for b in branches:
+                for x in b:
+                    if x not in merged:
+                        merged.append(x)
+            if not has_else:
+                non_empty = [x for x in merged if x]
+                if non_empty and entry == [[]]:
+                    merged = non_empty
+                else:
+                    for x in entry:
+                        if x not in merged:
+                            merged.append(x)
+            nss = merged or [[]]
         elif t.startswith("preproc_"):
-            # `#if` / `#region` wrap whole files' declarations (Newtonsoft's LinqBridge.cs): every
-            # branch is read, as the parser cannot tell which symbols the build defines.
-            ns = _cs_scan(c, src, ns, on_type, on_ns, on_using)
-    return ns
+            nss = _cs_scan_children(c.children, src, nss, on_type, on_ns, on_using)
+    return nss
+
+
+def _cs_scan(node: Any, src: bytes, ns: list[str], on_type: Any, on_ns: Any, on_using: Any) -> list[str]:
+    res = _cs_scan_children(node.children, src, [ns], on_type, on_ns, on_using)
+    return res[0] if res else ns
 
 
 def _cs_index(group: Group) -> dict[str, Any]:
@@ -1738,15 +1925,17 @@ def _cs_index(group: Group) -> dict[str, Any]:
     return group._cache["cs"]
 
 
-def _cs_resolve(index: dict[str, Any], parts: list[str], enclosing: list[str], static: bool) -> set[str]:
+def _cs_resolve(
+    index: dict[str, Any], parts: list[str], enclosing: list[str], static: bool, global_qual: bool = False
+) -> set[str]:
     """`parts` as a namespace (unless `static`; import contract C7, so no file), else as `ns.Type`
-    (a nested type falls back to its owner), tried absolutely then under each enclosing namespace,
-    innermost first."""
-    for cut in range(len(enclosing), -1, -1):
+    (a nested type falls back to its owner), tried under each enclosing namespace, innermost first."""
+    cuts = [0] if global_qual else list(range(len(enclosing), -1, -1))
+    for cut in cuts:
         full = [*enclosing[:cut], *parts]
         if not static and index["ns"].get(".".join(full)):
             return set()  # import contract C7: a whole-namespace import is no edge (C# has no namespace file)
-        for drop in (0, 1):
+        for drop in (0, 1, 2):
             head = full[: len(full) - drop]
             if len(head) >= 2 or (len(head) == 1 and head[0]):
                 hit = index["type"].get((".".join(head[:-1]), head[-1]))
@@ -1764,10 +1953,15 @@ def csharp_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         static = any(x.type == "static" for x in c.children)
         # `using X = A.B;` names its target after the `=`; the alias is the `name` field.
         alias = c.child_by_field_name("name")
-        target = next((x for x in c.children if x.type in ("qualified_name", "identifier") and x != alias), None)
+        target = next(
+            (x for x in c.children if x.type in ("qualified_name", "identifier", "generic_name") and x != alias),
+            None,
+        )
         if target is None:
             continue
-        out.append(_cs_resolve(index, _cs_name(target, src), ns, static))
+        raw_target = _text(target, src).replace(" ", "")
+        global_qual = raw_target.startswith("global::")
+        out.append(_cs_resolve(index, _cs_name(target, src), ns, static, global_qual=global_qual))
     return out
 
 
@@ -2073,6 +2267,29 @@ def _gv_index(group: Group) -> dict[str, Any]:
     return group._cache["gv"]
 
 
+# a script load: `new File(..)` given to loadScript / runScript / evaluate, or kept in a `File x =`
+_GV_LOAD = re.compile(
+    r"(?:\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?|\bFile[ \t]+\w+[ \t]*=)[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)"
+)
+
+
+def _gv_load_imports(src_text: str, rel: str, group: Group) -> list[set[str]]:
+    """The scripts loaded by path: comments blanked, strings kept (the path is one)."""
+    code = _GV_COMMENT_STRING.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0).startswith("/") else m.group(0), src_text
+    )
+    out = []
+    for m in _GV_LOAD.finditer(code):
+        args = [a.strip() for a in m.group(1).split(",")]
+        if args[:-1] not in ([], ["scriptDir"]):
+            continue
+        literal = re.fullmatch(r"([\"'])(?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$]+\.groovy)\1", args[-1])
+        if literal is None or literal.group(2).startswith("/"):
+            continue
+        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.group(2))))
+    return out
+
+
 def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     index = _gv_index(group)
     text = _gv_mask(decode_bytes(src))
@@ -2089,7 +2306,7 @@ def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             out.append(set())
             continue
         out.append(_jvm_resolve(index, parts, wildcard, ""))
-    return out
+    return out + _gv_load_imports(decode_bytes(src), rel, group)
 
 
 _FT_EXTS = (".f90", ".f95", ".f03", ".f08", ".f18", ".f", ".for", ".f77", ".ftn", ".fpp")
@@ -2665,9 +2882,13 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             if bare is not None and re.search(r"\bcharacter\.only[ \t]*=[ \t]*(?:TRUE|T)\b", rest):
                 continue
             dirs = _r_packages(group).get(lit if lit is not None else bare or "", {})
-            # several packages may declare one name (test fixtures): the one holding the importer wins
+            # several packages may declare one name (test fixtures): the one holding the importer wins,
+            # and with none holding it the statement picks none, so there is no target
             own = [d for d in dirs if not d or rel.startswith(d + "/")]
-            found = dirs[max(own, key=len)] if own else set().union(*dirs.values())
+            if own:
+                found = dirs[max(own, key=len)]
+            else:
+                found = next(iter(dirs.values())) if len(dirs) == 1 else set()
         out.append(found - {rel})
     return out
 
@@ -2721,6 +2942,88 @@ def _crystal_files(group: Group, path: str) -> set[str]:
     )
 
 
+_CRYSTAL_HEADER = re.compile(
+    r"([ \t]*)(?:(?:private|abstract)[ \t]+)*(module|class|struct)[ \t]+((?:::)?[A-Z]\w*(?:::[A-Z]\w*)*)"
+)
+_CRYSTAL_MIXIN = re.compile(
+    r"[ \t]*(?:include|extend)(?:[ \t]+|[ \t]*\([ \t]*)((?:::)?[A-Z]\w*(?:::[A-Z]\w*)*)(?![.\[:\w])"
+)
+_CRYSTAL_HEREDOC = re.compile(r"<<-'?([A-Za-z_]\w*)")
+
+
+def _crystal_lines(src: bytes) -> Iterable[tuple[str, tuple[str, ...], str | None]]:
+    """(line, the namespace written around it, the qualified module it opens), heredoc bodies and comments skipped.
+    Nesting is read from the formatter's indentation (`end` sits under its header): tree-sitter's Crystal grammar
+    fails on too many real files to give it."""
+    stack: list[tuple[int, tuple[str, ...]]] = []
+    heredocs: list[str] = []
+    for line in src.decode("utf-8", "replace").splitlines():
+        if heredocs:
+            if line.strip().startswith(heredocs[0]):
+                heredocs.pop(0)
+            continue
+        text = line.strip()
+        if text.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        scope = stack[-1][1] if stack else ()
+        opened = None
+        header = _CRYSTAL_HEADER.match(line)
+        if header:
+            name = header.group(3)
+            inner = (() if name.startswith("::") else scope) + tuple(name.removeprefix("::").split("::"))
+            if header.group(2) == "module":
+                opened = "::".join(inner)
+            if not re.search(r";[ \t]*end\b", line):
+                stack.append((indent, inner))
+        elif stack and indent == stack[-1][0] and re.match(r"end\b", text):
+            stack.pop()
+        heredocs.extend(_CRYSTAL_HEREDOC.findall(line))
+        yield line, scope, opened
+
+
+def _crystal_spec(path: str) -> bool:
+    return "/spec/" in "/" + path
+
+
+def _crystal_modules(group: Group) -> dict[str, set[str]]:
+    """Qualified module name -> the files that declare or reopen it."""
+    if "crystal_modules" not in group._cache:
+        modules: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files):
+            if not f.endswith(".cr") or group.root is None:
+                continue
+            try:
+                src = (group.root / f).read_bytes()
+            except OSError:
+                continue
+            for _, _, opened in _crystal_lines(src):
+                if opened:
+                    modules[opened].add(f)
+        group._cache["crystal_modules"] = modules
+    return group._cache["crystal_modules"]
+
+
+def _crystal_mixins(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    """One set per `include` / `extend` of a named module (`extend self` names none)."""
+    out = []
+    for line, scope, _ in _crystal_lines(src):
+        mixin = _CRYSTAL_MIXIN.match(line)
+        if mixin is None:
+            continue
+        name = mixin.group(1)
+        if name.startswith("::"):
+            scope, name = (), name[2:]
+        found: set[str] = set()
+        for depth in range(len(scope), -1, -1):
+            declared = _crystal_modules(group).get("::".join((*scope[:depth], name)), set())
+            found = {f for f in declared if _crystal_spec(rel) or not _crystal_spec(f)}
+            if found:
+                break
+        out.append(found - {rel})
+    return out
+
+
 def crystal_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     base = posixpath.dirname(rel)
     out = []
@@ -2737,7 +3040,7 @@ def crystal_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
                 if rest and not found:
                     found = _crystal_files(group, posixpath.join(root, spec))
         out.append(found - {rel})
-    return out
+    return out + _crystal_mixins(src, rel, group)
 
 
 _CSS_COMMENT = re.compile(r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|url\([^)\n]*\)|/\*.*?\*/|//[^\n]*", re.S)
@@ -3373,6 +3676,24 @@ def import_cause(kind: str, truth: set[str], union: set[str], tokens: list[str],
     return "fp:target-not-imported"
 
 
+def ada_several_files_cause(importer: str, truth: set[str]) -> str:
+    """Split Ada's several-file answers (#3799): one unit name declared in several directories, of which a
+    build compiles one (its .gpr Source_Dirs). The importer's path picks it when exactly one candidate is in
+    the importer's own directory, or the candidates are parallel trees differing in exactly one directory and
+    exactly one of those directory names is on the importer's path (contract C8's shape). Otherwise nothing in
+    the path picks, and the contract draws no edge (#261)."""
+    here = posixpath.dirname(importer)
+    if sum(posixpath.dirname(p) == here for p in truth) == 1:
+        return "fn:several-files-path-picks-one"
+    split = [p.split("/")[:-1] for p in truth]
+    if len({len(parts) for parts in split}) == 1:
+        differ = [i for i in range(len(split[0])) if len({parts[i] for parts in split}) > 1]
+        on_path = set(here.split("/"))
+        if len(differ) == 1 and sum(parts[differ[0]] in on_path for parts in split) == 1:
+            return "fn:several-files-path-picks-one"
+    return "fn:several-files-no-path-pick"
+
+
 def import_shape(token: str | None) -> str:
     """The syntactic shape a raw import token is spelled in (#3641 step 1), not what it names."""
     if not token or not token.strip():
@@ -3516,6 +3837,8 @@ def score_group(
                 edge = f"{rel} -> {sorted(t)[0]}" + (f" (+{len(t) - 1})" if len(t) > 1 else "")
                 r["fn"].append(edge)
                 cause = import_cause("fn", t, union, tokens, bool(mine))
+                if lang == "ada" and cause == "fn:truth-names-several-files":
+                    cause = ada_several_files_cause(rel, t)
                 r["causes"].append((cause, rel, edge))
                 r["shapes"].append(import_family(cause, t, tokens))
         for d in mine:

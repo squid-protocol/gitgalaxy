@@ -40,6 +40,7 @@ Validates the perimeter defenses that block hostile dependencies and credential 
 #### 3. Graph Analysis & Ecosystem Compliance
 Validates the dependency-graph math and destructive-cleanup pipelines.
 * **`test_security_auditor.py`** — Validates the [Security Auditor](../../docs/wiki/02-20-security-auditor.md). The XGBoost classifier was removed (#8430), so this proves only the dependency-graph resolution (GitGalaxy's own exact graph engine, #3040; no NetworkX at runtime, compared against NetworkX where it is installed), the manual `--shadow-patch-detected` alert (#8431), and that the classifier and its switches are gone.
+* **`test_shadow_patch_8431.py`** — the git-ref comparison behind `--shadow-patch-base` (`gitgalaxy/security/shadow_patch.py`), on small temporary git repositories: a changed file with an unchanged manifest version flags; a version bump, an unchanged file, a manifest edit and an unreadable ref do not. It tests the module, not whether a scan's output files show the result.
 * **`test_network_risk_sensor.py`** — Validates the [Network Risk Sensor](../../docs/wiki/02-16-network-risk-sensor.md). Proves the engine computes PageRank (blast radius) and betweenness centrality correctly across the dependency graph.
 
 #### 4. Other suites in this directory

@@ -34,6 +34,9 @@ _START = (
     r"(?:^|[;&|(]\s*|--\s+|\bsudo\s+|\bthen\s+|\bdo\s+|\belse\s+|\$\(\s*|-c\s+[\x22\x27]\s*)(?:[A-Za-z_]\w*=\S+\s+)*"
 )
 _PY = r"(?:(?:python3?|py)\s+-m\s+|\S*/)?"
+# `mvn -v` / `gradle --version` and nothing else prints and exits: no fetch (#10056). A wrapper script still counts (it
+# downloads its distribution first), and so does `mvn -V <goal>` (show the version, then build).
+_NOT_A_VERSION_QUERY = r"(?!(?:\S*/)?(?:mvn|gradle)\s+(?:--version|-version|-v)\s*(?:$|[|;&)<>]|2>))"
 # (kind, regex) in match order; one line yields every kind that matches
 LINE_KINDS: list[tuple[str, re.Pattern[str]]] = [
     (
@@ -56,7 +59,7 @@ LINE_KINDS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(_START + r"(?:rustup\s+(?:toolchain|component|target|update)|cargo\s+install|go\s+install)\b"),
     ),
     ("docker", re.compile(_START + r"docker\s+(?:pull|build|compose\s+(?:pull|build))\b")),
-    ("maven-gradle", re.compile(_START + r"(?:\S*/)?(?:mvn|mvnw|gradle|gradlew)\b")),
+    ("maven-gradle", re.compile(_START + _NOT_A_VERSION_QUERY + r"(?:\S*/)?(?:mvn|mvnw|gradle|gradlew)\b")),
     ("git-fetch", re.compile(_START + r"git\s+(?:clone|fetch|ls-remote|submodule\s+update|pull)\b")),
     ("http-download", re.compile(_START + r"(?:curl|wget)\b")),
     ("gh-download", re.compile(_START + r"gh\s+(?:release\s+download|run\s+download|release\s+upload)\b")),

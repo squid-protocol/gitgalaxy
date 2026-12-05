@@ -60,6 +60,7 @@ from collections.abc import Callable
 from typing import Any
 
 from gitgalaxy.core import overload_types
+from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
@@ -1183,6 +1184,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
 # name the constructor after the class (java, c#, c++, dart); go, rust, c and
 # the rest have no constructor method at all, and keep the class as the target.
 _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
+    "crystal": ("initialize",),
     "python": ("__init__", "__new__"),
     "embedded_python": ("__init__", "__new__"),
     "javascript": ("constructor",),
@@ -1513,9 +1515,13 @@ def _qualified_parent_pairs(raw: Any) -> list[tuple[str, str]]:
     return out
 
 
-def _ancestry(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], set[str]]:
-    """(link group, class key) -> the names it inherits from, directly."""
-    parents: dict[tuple[str, str], set[str]] = {}
+# (link group, class key) -> its direct parents, an insertion-ordered set
+_Parents = dict[tuple[str, str], dict[str, None]]
+
+
+def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
+    """(link group, class key) -> the names it inherits from, directly, in the order the class rows record them."""
+    parents: _Parents = {}
     for f in parsed_files:
         lang = str(f.get("lang_id", "")).lower()
         group = _group(lang)
@@ -1523,15 +1529,15 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], set[s
             name = str(cls.get("name") or "")
             if not name:
                 continue
-            bases = {n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)}
-            parents.setdefault((group, _key(name, lang)), set()).update(_key(b, lang) for b in bases)
+            bases = [n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)]
+            parents.setdefault((group, _key(name, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
     return parents
 
 
 def _expand_super_ctor(
     func: dict[str, Any],
     index: dict[tuple[str, str], "_Bucket"],
-    parents: dict[tuple[str, str], set[str]],
+    parents: _Parents,
     group: str,
     lang: str,
     local: dict[str, set[str]],
@@ -1577,11 +1583,116 @@ def _is_unique_class(index: dict[tuple[str, str], "_Bucket"], group: str, name: 
     return bucket is not None and sum(1 for d in bucket.defs if d.kind == "class") == 1
 
 
-def _lineage(owner: str | None, group: str, lang: str, parents: dict[tuple[str, str], set[str]]) -> list[str]:
+# #3641: Ruby and Crystal write a construction as a message to the class (`Const.new`), recorded as the
+# callee `new` with the constant as its qualifier. An unscoped core class name is left alone: a repo
+# class of that name is a reopening or nested in a module (class records carry no module path).
+_NEW_MESSAGE_LANGS = frozenset({"ruby", "crystal"})
+_CORE_CLASS_NAMES = frozenset(
+    {
+        "Array",
+        "BasicObject",
+        "Class",
+        "Data",
+        "Date",
+        "DateTime",
+        "Dir",
+        "Enumerator",
+        "Exception",
+        "File",
+        "Hash",
+        "IO",
+        "Logger",
+        "Module",
+        "Mutex",
+        "Object",
+        "OpenStruct",
+        "Pathname",
+        "Proc",
+        "Queue",
+        "Random",
+        "Range",
+        "Regexp",
+        "Set",
+        "StandardError",
+        "String",
+        "StringIO",
+        "Struct",
+        "Tempfile",
+        "Thread",
+        "Time",
+    }
+)
+
+
+def _constructed_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> str | None:
+    """The leaf class `chain.new` constructs, or None when the scan cannot say it is a repository class.
+
+    Every segment must be a constant naming a repository class or module (`Net::HTTP.new` is not a repo
+    `HTTP`), and a scoped name's namespaces must be declared in the leaf's file. A class with its own
+    `new` keeps the call. A repeated segment (`Cask::Cask`), same-named classes in one file, or a scoped
+    leaf declared in several files cannot be told apart.
+    """
+    segments = chain.split(".")
+    if len(set(segments)) != len(segments) or not all(
+        s[:1].isupper() and _is_class(index, group, s, lang) for s in segments
+    ):
+        return None
+    leaf = segments[-1]
+    if len(segments) == 1 and leaf in _CORE_CLASS_NAMES:
+        return None
+    defs = index[(group, _key(leaf, lang))].defs
+    paths = {d.path for d in defs}
+    if any(d.kind != "class" for d in defs) or len(paths) != len(defs) or (len(segments) > 1 and len(paths) > 1):
+        return None
+    if any(paths.isdisjoint(d.path for d in index[(group, _key(s, lang))].defs) for s in segments[:-1]):
+        return None
+    news = index.get((group, _key("new", lang)))
+    if news is not None and news.by_owner.get(_key(leaf, lang)):
+        return None
+    return leaf
+
+
+def _expand_new_calls(
+    calls: list[str],
+    quals: dict[str, list[str]],
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    lang: str,
+) -> tuple[list[str], dict[str, list[str]]]:
+    """#3641: one call per class a unit constructs with `Const.new`, in place of the `new` it covers.
+
+    Returns new lists (the unit's recorded calls are left as extracted). `new` stays for any receiver
+    that is not a known repository class (a variable, a library class, a bare `new`).
+    """
+    chains = quals.get("new") or []
+    built = {q: _constructed_class(index, group, q, lang) for q in chains if q}
+    classes = list(dict.fromkeys(c for c in built.values() if c))
+    if "new" not in calls or not classes:
+        return calls, quals
+    rest = [q for q in chains if not built.get(q)]
+    out = [c for c in calls if c != "new" or rest]
+    out += [c for c in classes if c not in out]
+    new_quals = {**quals, "new": rest}
+    for c in classes:
+        new_quals.setdefault(c, [""])
+    return out, new_quals
+
+
+def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> list[str]:
     """The caller's class followed by its ancestors, nearest first (bounded)."""
     if not owner:
         return []
     out = [_key(_leaf(owner)[0], lang)]
+    if lang in ("ruby", "crystal"):
+        # #3641, #10123 (Crystal looks up the same way): Ruby's order, depth first as recorded (mixins in lookup order, then the superclass): a mixin's own
+        # mixins come before the superclass
+        stack = list(reversed(parents.get((group, out[0]), {})))
+        while stack and len(out) < 16:
+            c = stack.pop()
+            if c not in out:
+                out.append(c)
+                stack.extend(reversed(parents.get((group, c), {})))
+        return out
     frontier = [out[0]]
     while frontier and len(out) < 16:
         nxt = []
@@ -1645,6 +1756,7 @@ class _File:
         "path",
         "pkg",
         "rust",
+        "shadowed",
         "super_stems",
     )
 
@@ -1659,6 +1771,8 @@ class _File:
     ) -> None:
         self.path = path
         self.super_stems: dict[str, set[str]] = {}
+        # #3641 (CALL-PY-048): receiver heads the unit being resolved binds as variables (`def f(h): h.g()`)
+        self.shadowed: frozenset[str] = frozenset()
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -1704,6 +1818,13 @@ def _nearest_imported(cset: _Set, caller: _File, cache: _Cache) -> _Definition |
             hits = [d for d in hits if caller.depth.get(d.path, 1 << 20) == best]
         cache[ck] = (_nearest_of(hits, caller.parts) or min(hits, key=lambda d: d.path)) if hits else None
     return cache[ck]
+
+
+def _imported_definers(bucket: _Bucket | None, caller: _File) -> int:
+    """How many of the files the caller sees define a function by the bucket's name."""
+    if bucket is None:
+        return 0
+    return len({d.path for d in bucket.all.defs if d.kind == "function" and d.path in caller.imported})
 
 
 def _nearest_local(cset: _Set, caller: _File, cache: _Cache) -> _Definition | None:
@@ -1791,6 +1912,9 @@ def _ladder(cset: _Set, caller: _File, visible_only: bool, cache: _Cache) -> tup
 
 # #8161 (G3): the alias-key prefix of a Go dot import (network_risk_sensor.GO_DOT_IMPORT_PREFIX)
 _GO_DOT_IMPORT_PREFIX = ". "
+# #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
+# (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
+_JS_IMPORT_NAME_PREFIX = "import name "
 
 
 def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -2097,6 +2221,9 @@ def _resolve_one(
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
 
+    if qualifier == VARIABLE_QUALIFIER:
+        return "none", None  # #9042: a C call through a pointer variable, never the function of that name
+
     if (
         qualifier == ""
         and bucket.defs
@@ -2105,6 +2232,17 @@ def _resolve_one(
         and not (caller.lang == "go" and any(d.pkg == caller.pkg for d in bucket.free.defs))
     ):
         return "none", None  # the built-in (#3401), external like any library call
+    if (
+        (qualifier is None or qualifier == "")
+        and caller.aliases
+        and bucket.defs
+        and _JS_IMPORT_NAME_PREFIX + _leaf(bucket.defs[0].name)[0] in caller.aliases
+        and not any(d.path == caller.path for d in bucket.defs)
+    ):
+        return (
+            "none",
+            None,
+        )  # #10124: `Button()` imported from an outside package is that package's, not a repo `Button`
     if caller.lang == "php" and qualifier == "static":
         qualifier = "self"  # #8161 (PR 5): `static::m()` is the class's own (late-bound) method, as `self::m()`
     if qualifier is None or qualifier == "":
@@ -2193,7 +2331,8 @@ def _resolve_one(
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d
-    if caller.aliases and qualifier in caller.aliases:
+    local = head in caller.shadowed  # a variable of that name hides the module (CALL-PY-048)
+    if not local and caller.aliases and qualifier in caller.aliases:
         # #3788: `import * as processors from "./json-schema-processors.js"`: the alias names that
         # module, whatever the file is called. Only the module itself (and, for a barrel, what it
         # re-exports) can hold `processors.f`.
@@ -2217,7 +2356,7 @@ def _resolve_one(
         and bool(bucket.defs)
         and _leaf(bucket.defs[0].name)[0] in _BUILTIN_INSTANCE_METHODS.get(caller.lang, ())
     )
-    if not member_builtin and (
+    if not (local or member_builtin) and (
         head in caller.imported_stems or last in caller.imported_stems or last in caller.imported_dirs
     ):
         via = [
@@ -2508,7 +2647,7 @@ _GUARD_ONLY_RECEIVER_TYPES = frozenset({"kotlin"})
 
 
 def _java_subtype(
-    index: dict[tuple[str, str], "_Bucket"], parents: dict[tuple[str, str], set[str]], group: str, lang: str
+    index: dict[tuple[str, str], "_Bucket"], parents: _Parents, group: str, lang: str
 ) -> Callable[[str, str], bool | None]:
     """#8161 (J1): is class `sub` a subtype of `sup`? Certain only when both name exactly one repo class:
     then `sub`'s in-repo lineage decides (a library class cannot extend a repo class). None otherwise."""
@@ -2668,7 +2807,7 @@ def _resolve_call_return_type(
     caller: _File,
     lineage: list[str],
     cache: _Cache,
-    parents: dict[tuple[str, str], set[str]],
+    parents: _Parents,
     typed: dict[str, list[str]],
     typed_scope: dict[str, set[str]],
     static_memo: dict[tuple[int, str], _Bucket],
@@ -2772,7 +2911,7 @@ def _resolve_call_return_name(
     caller: _File,
     lineage: list[str],
     cache: _Cache,
-    parents: dict[tuple[str, str], set[str]],
+    parents: _Parents,
     typed: dict[str, list[str]],
     typed_scope: dict[str, set[str]],
     static_memo: dict[tuple[int, str], _Bucket],
@@ -2984,15 +3123,22 @@ def resolve_calls(
         # every function of the file that does not bind that name itself.
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
-            if unit.get("calls_only"):
-                module_types.update(unit.get("calls_out_receiver_types") or {})
+            # #10124: not JS/TS, which records no shadowing: a module binding's type stays with the module unit.
+            if unit.get("calls_only") and lang not in ("javascript", "typescript"):
+                # `@...` keys are C type facts (#9042), no receiver of anything
+                held = unit.get("calls_out_receiver_types") or {}
+                module_types.update({q: c for q, c in held.items() if not q.startswith("@")})
         for func in f.get("functions", []) or []:
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
             # resolves by the same ladder (it names a unit the same way) but is
             # its own `kind`: it never counts toward the call-resolution rates.
             if lang in OVERLOAD_LANGS and lang != "kotlin" and "super" in (func.get("calls_out_to") or []):
                 _expand_super_ctor(func, index, parents, group, lang, file_parents)
-            callees = [(c, "call") for c in func.get("calls_out_to") or []]
+            calls: list[str] = func.get("calls_out_to") or []
+            qualifier_map = func.get("calls_out_qualifiers") or {}
+            if lang in _NEW_MESSAGE_LANGS:
+                calls, qualifier_map = _expand_new_calls(calls, qualifier_map, index, group, lang)
+            callees = [(c, "call") for c in calls]
             callees += [(t, "transfer") for t in func.get("transfers_to") or []]
             # Decorators: the decorated function -> each decorator applied to it
             # (its wrapper runs around every call). Same ladder, own `kind`, and
@@ -3014,7 +3160,6 @@ def resolve_calls(
             caller_line = int(func.get("start_line", 0) or 0)
             caller_end = caller_line + int(func.get("loc", 0) or 0) - 1
             lineage = _lineage(func.get("parent_class_name") or _leaf(caller_name)[1], group, lang, parents)
-            qualifier_map = func.get("calls_out_qualifiers") or {}
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}
             # receiver -> its class's lineage, for receivers whose class the scan
@@ -3022,6 +3167,10 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            local_heads = frozenset(
+                k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
+            )
+            caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.
                 for cls_key in lineage:
@@ -3126,6 +3275,8 @@ def resolve_calls(
             recursive: list[str] = []
             renames = func.get("calls_out_renames") or {}
             for callee, kind in callees:
+                # a decorator runs outside the def, where the unit's own names do not exist
+                caller.shadowed = local_heads if kind == "call" else frozenset()
                 # #8161 (X5): `plus2()` after `import { add as plus2 }` is looked up as `add`
                 looked_up = renames.get(callee, callee) if kind == "call" else callee
                 bucket = _visible_statics(index.get((group, _key(str(looked_up), lang))), caller, static_memo)
@@ -3270,6 +3421,8 @@ def resolve_calls(
                         step, dst = "none", None
                 if kind == "reference" and (step not in _REFERENCE_STEPS or dst is None or dst.kind != "function"):
                     continue  # a variable, a class, or a name the scope cannot see: no row
+                if kind == "reference" and lang == "c" and step == "import" and _imported_definers(bucket, caller) > 1:
+                    continue  # #9042: a C table entry two visible files define: which one links is not in the text
                 if kind in ("property", "reference") and dst is not None and dst.kind == "function":
                     getter = _property_getter(index, dst, group, lang) if step in ("class", "typed") else None
                     if kind == "reference" and getter is not None:
@@ -3640,6 +3793,7 @@ def resolve_calls(
                 if INIT_LIST_QUALIFIER in callee_quals:
                     callee_quals[:] = list(dict.fromkeys("" if q == INIT_LIST_QUALIFIER else q for q in callee_quals))
 
+    _attach_c_dispatch(parsed_files, sites)
     by_resolution: Counter[str] = Counter()
     for step, n in by_step.items():
         by_resolution[RESOLUTION_OF_STEP[step]] += n
@@ -3653,6 +3807,71 @@ def resolve_calls(
         "references_by_step": dict(references),
     }
     return sites, stats
+
+
+def _attach_c_dispatch(parsed_files: list[dict[str, Any]], sites: list[dict[str, Any]]) -> None:
+    """#9042 (S3): give each C call through a struct member the implementations bound to (struct type, field).
+
+    `site["dispatch"]` lists them with the binding's file and line. They are candidates, never an edge: the site's
+    step, destination and the rates are untouched. The receiver's type is read from the facts
+    `gitgalaxy/core/c_pointer_calls.py` records, for a plain receiver only (not `a->b->f()`), and matches a binding
+    by the type as written; a type two files define is unknown.
+    A binding counts only when its file has a resolved `reference` row for the name, which says which function it
+    is (a constant, a variable or an invisible namesake has none)."""
+    c_files = [f for f in parsed_files if str(f.get("lang_id", "")).lower() == "c"]
+    definers: dict[str, set[str]] = {}
+    for f in c_files:
+        for unit in f.get("functions", []) or []:
+            for key in unit.get("calls_out_receiver_types") or {}:
+                if key.startswith("@struct:"):
+                    definers.setdefault(key[len("@struct:") :], set()).add(str(f.get("path", "")))
+
+    def settled(written: str | None) -> str | None:
+        return None if not written or len(definers.get(written, ())) > 1 else written
+
+    targets = {
+        (s["src_path"], s["callee"]): (s["dst_path"], s["dst_name"], s["dst_line"])
+        for s in sites
+        if s["kind"] == "reference" and s["dst_path"]
+    }
+    bound: dict[tuple[str, str], dict[tuple[str, str, int], tuple[str, int]]] = {}
+    units: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for f in c_files:
+        path = str(f.get("path", ""))
+        for unit in f.get("functions", []) or []:
+            units[(path, str(unit.get("name") or ""), int(unit.get("start_line", 0) or 0))] = unit
+            for b in unit.get("fptr_bindings") or []:
+                owner = settled(b.get("struct_type"))
+                target = targets.get((path, b["implementation"]))
+                if owner and target:
+                    bound.setdefault((owner, b["field"]), {}).setdefault(target, (path, int(b.get("line", 0) or 0)))
+    if not bound:
+        return
+
+    for site in sites:
+        unit_ = units.get((site["src_path"], site["src_name"], site["src_line"]))
+        if unit_ is None or site["kind"] != "call":
+            continue
+        received = unit_.get("calls_out_receiver_types") or {}
+        found: dict[tuple[str, str, int], dict[str, Any]] = {}
+        for qualifier in (unit_.get("calls_out_qualifiers") or {}).get(site["callee"], []):
+            owner = settled(received.get(f"@recv:{qualifier}"))
+            if not owner:
+                continue
+            for (path, name, line), (binding_path, binding_line) in bound.get((owner, site["callee"]), {}).items():
+                found.setdefault(
+                    (path, name, line),
+                    {
+                        "struct_type": owner,
+                        "dst_path": path,
+                        "dst_name": name,
+                        "dst_line": line,
+                        "binding_path": binding_path,
+                        "binding_line": binding_line,
+                    },
+                )
+        if found:
+            site["dispatch"] = [found[key] for key in sorted(found)]
 
 
 # A reference is kept only when the name is in scope for certain: the caller's

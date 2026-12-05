@@ -17,38 +17,44 @@
  *   dbd.cfg    DBD <name> / SEGM <dbd> <name> <parent name or 0> <bytes> /
  *              FIELD <dbd> <segment> <field> <start> <bytes> <type C|X|P> <S sequence field | - search field>
  *   psb.cfg    PCB <dbd> <procopt> <keylen>, one line per DB PCB in PSB order; GSAM <dbd> <procopt> <record length>
- *              for a GSAM PCB (#5233), in the same order (the program's USING lists them as the PSB does)
+ *              [LARGE: a large format data set, #10046] for a GSAM PCB (#5233), in the same order (the program's USING
+ *              lists them as the PSB does)
  *   seed.<dbd> the database in hierarchic sequence: per segment, its 8-byte name and its BYTES of data
  * Output ($GGDLI_OUT/<dbd>.out): each database at the end, in the seed's format; each GSAM database (#5233) the records
  * inserted through its PCB, one record length each, in order.
- * A GSAM PCB (register I5, #5233) is a load-mode output file: ISRT with no SSA appends one fixed-length record (the
+ * A GSAM PCB (register I5, #5233) is a load-mode output file: ISRT with an I/O area alone appends one fixed-length record (the
  * DBD's RECORD length, taken from the I/O area), status blank. Any other function answers AM (IBM: the call is not
- * compatible with the PCB's processing option, here load); an ISRT with an SSA stops the run by name.
+ * compatible with the PCB's processing option, here load); an ISRT with a record search argument (RSA) stops the run by name.
  *
  * Modelled (IMS Messages and Codes, "DL/I status codes"): GU GHU GN GHN GNP GHNP ISRT REPL DLET through a DB PCB, with
  * unqualified SSAs and SSAs qualified by one field (EQ GT LT GE LE NE and their symbolic forms) on a C / X field (a
  * byte comparison) or a P field whose operands both carry the same positive sign (where IMS's packed and logical
- * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C, D and P (on a GU) are
- * modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
+ * comparisons agree); status blank, GA, GK, GE, GB, GP, II, DJ, DA, AC, AJ, AK, AD, AM. A DB PCB with PROCOPT L / LS (#5233, load_isrt) takes only ISRT, in hierarchic and key order: LB, LC, LD, LE. Command codes F, L, -, C (the first SSA; GU, GN, ISRT),
+ * D and P (on a get) are modelled (#5233, check_codes). Anything else -- the other command codes, the # operator, another function, a call
  * whose answer depends on what this model leaves open (register I5)
  * -- writes "CBLTDLI: ... is not modelled" to stderr and ends the run (exit 98): no proof rests on a guess.
  * Each call returns 0 (RETURN-CODE 0, register I1).
  * A case's fault run may plan a DL/I status on a call (GGDLI_FAULTS, see planned_dli, #5857).
  */
-extern int cob_get_num_params(void); /* libcob: the argument count of the current CALL */
+extern int cob_get_num_params(void);      /* libcob: the argument count of the current CALL */
+extern void *cob_get_param_data(int num); /* libcob: its argument `num`, from 1 */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define MAXSEG 64
-#define MAXFLD 256
-#define MAXPCB 32
-#define MAXDB 16
+#define MAXSEG 255 /* IBM: a database holds at most 255 segment types */
+#define MAXFLD 255 /* IBM: a segment type holds at most 255 fields */
+#define MAXDBFLD 1000 /* IBM: and a database at most 1000 */
+#define MAXPCB 2500 /* IBM: at most 2500 database PCBs in a PSB (PSBGEN) */
+#define MAXAREAS 192 /* GnuCOBOL's, not IBM's: cobc takes at most 192 arguments on a CALL */
+#define MAXDB 32767 /* IBM: at most 32767 databases defined in a system (the DMB number is a halfword; APAR PK40245) */
 #define MAXSSA 15
 
 typedef struct {
     char name[9];
     int db, parent, bytes, level, key; /* key: the sequence field (index into flds), or -1 */
+    int fields; /* how many FIELDs the DBD states on it */
 } Segm;
 typedef struct {
     char name[9];
@@ -70,7 +76,8 @@ typedef struct {
     Node *at;
     int par;          /* parentage: PAR_AT on `parent` */
     Node *parentage;
-    Node *hold;       /* the segment a get-hold call returned, until the next call on this PCB */
+    Node *hold;       /* the segment a get-hold call returned, until a call on this PCB other than a successful REPL */
+    int holdstale;    /* a hold IBM does not state: the next REPL / DLET is refused by name */
     Node *holdpath[MAXSSA]; /* #5233: the segments a D-coded get-hold returned, in I/O area order (nhp 0: only the held one) */
     int holdskip[MAXSSA];   /* command code N, per holdpath entry */
     int nhp;
@@ -78,6 +85,7 @@ typedef struct {
     Node *loadlast;   /* the segment the last successful load ISRT inserted */
     int gsam;         /* #5233: a GSAM PCB (load mode): db is -1, `out` collects the records ISRT appended */
     int reclen;
+    int large;        /* #10046: a GSAM PCB on a large format data set */
     char dbname[9];
     unsigned char *out;
     size_t outlen;
@@ -88,9 +96,10 @@ typedef struct {
     Node root; /* a virtual node: its children are the root segments */
 } Db;
 
-static Segm segs[MAXSEG];
-static Fld flds[MAXFLD];
-static Db dbs[MAXDB];
+static Segm *segs; /* the segment types, fields and databases of the run: grown as dbd.cfg states them (#10081) */
+static Fld *flds;
+static Db *dbs;
+static int capseg, capfld, capdb;
 static Pcb pcbs[MAXPCB];
 static int nseg, nfld, ndb, npcb, loaded, refused;
 static int bmp; /* 1 in a BMP entered by GGDLIBMP: PCB numbers of an EXEC DLI count the I/O PCB (#5857) */
@@ -99,6 +108,17 @@ static void refuse(const char *what) {
     fprintf(stderr, "CBLTDLI: %s is not modelled\n", what);
     refused = 1; /* a refused run writes no database (the atexit dump of an EXEC DLI task) */
     exit(98);
+}
+
+/* Room for one more entry after the `used` of a table, the new ones zeroed. No pointer into a table outlives load(). */
+static void *grow(void *table, int used, int *cap, size_t size) {
+    if (used < *cap) return table;
+    int more = *cap ? *cap * 2 : 64;
+    char *t = realloc(table, more * size);
+    if (!t) refuse("a database configuration there is no storage for");
+    memset(t + *cap * size, 0, (more - *cap) * size);
+    *cap = more;
+    return t;
 }
 
 static void name8(char *out, const unsigned char *in) {
@@ -149,7 +169,8 @@ static void load_db(int d) {
     snprintf(file, sizeof file, "seed.%s", dbs[d].name);
     FILE *f = open_in(file);
     if (!f) return; /* no seed: an empty database */
-    Node *last[MAXSEG] = {0};
+    Node **last = calloc(nseg + 1, sizeof *last); /* per segment type, the last one read */
+    if (!last) refuse("a database configuration there is no storage for");
     unsigned char nm[8];
     while (fread(nm, 1, 8, f) == 8) {
         char name[9];
@@ -179,6 +200,7 @@ static void load_db(int d) {
         for (int c = 0; c < nseg; c++)
             if (segs[c].db == d && segs[c].level > segs[s].level) last[c] = NULL;
     }
+    free(last);
     fclose(f);
 }
 
@@ -188,24 +210,36 @@ static void load(void) {
     FILE *f = open_in("dbd.cfg");
     if (!f) refuse("a run with no dbd.cfg");
     char line[512], a[64], b[64], c[64], e[64], g[8], h[8];
-    int x, y;
+    int x, y, dbsegs = 0, dbflds = 0; /* the segment types and fields of the DBD being read */
     while (fgets(line, sizeof line, f)) {
         if (sscanf(line, "DBD %63s", a) == 1) {
+            dbsegs = 0;
+            dbflds = 0;
+            if (ndb == MAXDB) refuse("more than 32767 databases");
+            dbs = grow(dbs, ndb, &capdb, sizeof *dbs);
             snprintf(dbs[ndb].name, 9, "%.8s", a);
             dbs[ndb].root.seg = -1;
             ndb++;
         } else if (sscanf(line, "SEGM %63s %63s %63s %d", a, b, c, &x) == 4) {
+            if (dbsegs++ == MAXSEG) refuse("more than 255 segment types in a database");
+            segs = grow(segs, nseg, &capseg, sizeof *segs);
             Segm *s = &segs[nseg];
             s->db = ndb - 1;
             snprintf(s->name, 9, "%.8s", b);
             s->bytes = x;
             s->key = -1;
+            s->fields = 0;
             s->parent = strcmp(c, "0") ? find_seg(ndb - 1, c) : -1;
             s->level = s->parent < 0 ? 1 : segs[s->parent].level + 1;
             nseg++;
         } else if (sscanf(line, "FIELD %63s %63s %63s %d %d %7s %7s", a, b, e, &x, &y, g, h) == 7) {
+            int of = find_seg(ndb - 1, b);
+            if (of < 0) refuse("a FIELD on a segment the DBD does not define");
+            if (segs[of].fields++ == MAXFLD) refuse("more than 255 fields in a segment type");
+            if (dbflds++ == MAXDBFLD) refuse("more than 1000 fields in a database");
+            flds = grow(flds, nfld, &capfld, sizeof *flds);
             Fld *fl = &flds[nfld];
-            fl->seg = find_seg(ndb - 1, b);
+            fl->seg = of;
             snprintf(fl->name, 9, "%.8s", e);
             fl->start = x;
             fl->bytes = y;
@@ -233,21 +267,29 @@ typedef unsigned char *P;
 static void read_psb(void) {
     FILE *f = open_in("psb.cfg");
     if (!f) refuse("a run with no psb.cfg");
-    char line[256], a[64], b[64], kind[8];
+    char line[256], a[64], b[64], kind[8], fmt[64], more[2];
     int k;
     npcb = 0;
     while (fgets(line, sizeof line, f)) {
-        if (sscanf(line, "%7s %63s %63s %d", kind, a, b, &k) != 4) continue;
+        int n = sscanf(line, "%7s %63s %63s %d %63s %1s", kind, a, b, &k, fmt, more);
+        if (n < 4) continue;
         int gsam = !strcmp(kind, "GSAM");
         if (!gsam && strcmp(kind, "PCB")) continue;
-        if (npcb == 16) refuse("a PSB of more than 16 DB PCBs");
+        if (npcb == MAXPCB) refuse("more than 2500 database PCBs in a PSB");
         Pcb *p = &pcbs[npcb];
         memset(p, 0, sizeof *p);
         p->db = -1;
         snprintf(p->procopt, 5, "%.4s", b);
         if (gsam) {
+            if (strcmp(p->procopt, "LS")) { /* a read puts an RSA in the mask's key feedback area: not modelled */
+                char what[64];
+                snprintf(what, sizeof what, "a GSAM PCB with PROCOPT %s (only LS, load mode)", p->procopt);
+                refuse(what);
+            }
             for (int i = 0; i < npcb; i++)
                 if (!strcmp(pcbs[i].dbname, a)) refuse("two GSAM PCBs on one database");
+            if (n > 4 && !(n == 5 && !strcmp(fmt, "LARGE"))) refuse("a GSAM data set format other than LARGE");
+            p->large = n == 5;
             p->gsam = 1;
             p->reclen = k;
             snprintf(p->dbname, 9, "%.8s", a);
@@ -265,42 +307,45 @@ static void read_psb(void) {
     fclose(f);
 }
 
-/* The mask of a PCB with no position: DBD name, level 00, status blank, PROCOPT, sensitive segments, empty key feedback */
+/* The mask of a PCB with no position: DBD name, level 00, status blank, PROCOPT, sensitive segments, empty key feedback
+ * (a GSAM PCB's key feedback length is 12, large format 16, register I4) */
 static void init_mask(Pcb *p) {
     memset(p->mask, ' ', 36);
     const char *nm = p->gsam ? p->dbname : dbs[p->db].name;
     memcpy(p->mask, nm, strlen(nm));
-    if (!p->gsam) memcpy(p->mask + 8, "00", 2); /* a GSAM PCB has no segment level: blank (ASSUMED, register I5) */
+    /* GSAM: at scheduling the segment name is the database type (register I4); the level stays blank (register I5) */
+    if (p->gsam) memcpy(p->mask + 20, "GSAM", 4);
+    else memcpy(p->mask + 8, "00", 2);
     memcpy(p->mask + 12, p->procopt, strlen(p->procopt));
     put_fullword(p->mask + 16, 0);
-    put_fullword(p->mask + 28, 0);
+    put_fullword(p->mask + 28, p->gsam ? (p->large ? 16 : 12) : 0); /* GSAM: 12, a large format data set 16 */
     put_fullword(p->mask + 32, p->sensegs);
     memset(p->mask + 36, 0, p->keylen);
     p->pos = POS_START;
     p->par = PAR_NONE;
 }
 
-int GGDLINIT(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+int GGDLINIT(void) { /* its arguments are read from libcob: a PSB's PCB count is not fixed */
     load();
     read_psb();
+    if (npcb > MAXAREAS) refuse("an entry of more than 192 PCB areas");
     if (cob_get_num_params() != npcb) refuse("an entry whose USING does not list one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
-        pcbs[i].mask = areas[i];
+        pcbs[i].mask = cob_get_param_data(i + 1);
         init_mask(&pcbs[i]);
     }
     return 0;
 }
 
-/* A BMP's driver (#5857, the twin of DetDli.enterBmp): areas[0] is the I/O PCB, the rest the DB PCBs in PSB order. */
+/* A BMP's driver (#5857, the twin of DetDli.enterBmp): argument 1 is the I/O PCB, the rest the DB PCBs in PSB order. */
 static int scheduled;
-int GGDLIBMP(P a0, P a1, P a2, P a3, P a4, P a5, P a6, P a7, P a8, P a9, P a10, P a11, P a12, P a13, P a14, P a15) {
-    P areas[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+int GGDLIBMP(void) {
     load();
     read_psb();
+    if (npcb + 1 > MAXAREAS) refuse("an entry of more than 192 PCB areas"); /* the I/O PCB is one */
     if (cob_get_num_params() != npcb + 1) refuse("a BMP whose USING does not list the I/O PCB and one area per PCB of the PSB");
     for (int i = 0; i < npcb; i++) {
-        pcbs[i].mask = areas[i + 1];
+        pcbs[i].mask = cob_get_param_data(i + 2);
         init_mask(&pcbs[i]);
     }
     bmp = 1;
@@ -394,7 +439,7 @@ static Node *ancestor_of_type(Node *n, int seg) {
 }
 
 /* ---- SSAs ------------------------------------------------------------------------------------------------------ */
-#define MAX_TERMS 16
+#define MAX_QUALS 1024 /* IBM: "a maximum of 1024 qualification statements on a call" (#4893) */
 typedef struct {
     int fld, op; /* op 0 EQ 1 GT 2 LT 3 GE 4 LE 5 NE */
     const unsigned char *value;
@@ -407,8 +452,10 @@ typedef struct {
     int seg, fld, op; /* fld -1: unqualified; the first statement (terms[0]) is mirrored here */
     const unsigned char *value;
     int nterms;
-    Term terms[MAX_TERMS];
+    Term *terms; /* into quals: the call's statements, this SSA's in a row */
 } Ssa;
+
+static Term quals[MAX_QUALS]; /* refilled by each parse_ssas; static, so an Ssa stays small on the stack */
 
 static const char *OPS[][3] = {{"EQ", " =", "= "}, {"GT", " >", "> "}, {"LT", " <", "< "},
                                {"GE", ">=", "=>"}, {"LE", "<=", "=<"}, {"NE", "\xac=", "=\xac"}};
@@ -423,26 +470,30 @@ static int cat_length(int seg) {
     return len;
 }
 
-/* Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key. */
+/* Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key; the
+ * SSAs after it, for lower levels, stay as passed (#4893). */
 static int expand_cat(Ssa *s, int k) {
-    if (k != 1 || !s[0].cat) return k;
+    static Term catterms[MAXSSA]; /* not quals: the later SSAs' statements are there */
+    if (!k || !s[0].cat) return k;
     int path[MAXSSA], depth = 0;
     for (int t = s[0].seg; t >= 0; t = segs[t].parent) {
         if (depth == MAXSSA) refuse("more than 15 SSAs");
         path[depth++] = t;
     }
+    if (depth + k - 1 > MAXSSA) refuse("more than 15 SSAs");
     Ssa src = s[0];
     const unsigned char *at = src.cat;
+    memmove(&s[depth], &s[1], (size_t)(k - 1) * sizeof *s);
     for (int i = 0; i < depth; i++) {
         Ssa *x = &s[i];
         int t = path[depth - 1 - i];
-        x->first = x->last = x->par = x->path = x->enq = x->up = x->vee = x->norepl = 0; /* every flag: s[1..] is stale stack from the call before */
-        x->cat = NULL;
+        memset(x, 0, sizeof *x); /* s[1..] is stale stack from the call before */
         x->seg = t;
         x->fld = segs[t].key;
         x->op = 0;
         x->value = at;
         x->nterms = 1;
+        x->terms = &catterms[i]; /* a C SSA parsed no statement */
         x->terms[0].fld = x->fld;
         x->terms[0].op = 0;
         x->terms[0].value = at;
@@ -451,18 +502,18 @@ static int expand_cat(Ssa *s, int k) {
     }
     s[depth - 1].par = src.par;
     s[depth - 1].first = src.first;
-    return depth;
+    return depth + k - 1;
 }
 
 /* The SSAs of a call: 0, or the status code that rejects them. */
 static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
+    int used = 0; /* qualification statements on this call */
     for (int i = 0; i < n; i++) {
         char nm[9];
         name8(nm, raw[i]);
+        memset(&out[i], 0, sizeof out[i]); /* the caller's stack: no field (anchor too) may be read as left there */
         out[i].seg = find_seg(db, nm);
         out[i].fld = -1;
-        out[i].first = out[i].last = out[i].par = out[i].path = out[i].enq = out[i].up = out[i].vee = out[i].norepl = 0;
-        out[i].cat = NULL;
         if (out[i].seg < 0) return "AC";
         unsigned char q = raw[i][8];
         if (q == ' ') continue;
@@ -508,8 +559,9 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
             }
         } else if (q != '(')
             return "AJ";
-        out[i].nterms = 0;
+        out[i].terms = &quals[used];
         for (;;) {
+            if (used == MAX_QUALS) refuse("more than 1024 qualification statements on a call");
             Term *m = &out[i].terms[out[i].nterms];
             name8(nm, at);
             m->fld = find_fld(out[i].seg, nm);
@@ -526,10 +578,10 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
             if (t != 'C' && t != 'X' && t != 'P' && (end == ')' || bool_op))
                 refuse("a qualification on a field of a type other than C, X or P");
             out[i].nterms++;
+            used++;
             if (end == ')') break;
             if (end == '#') refuse("a boolean SSA with the independent AND operator (#)");
             if (!bool_op) return "AJ";
-            if (out[i].nterms == MAX_TERMS) refuse("a boolean SSA of more than 16 qualification statements");
             out[i].terms[out[i].nterms].or_ = end == '+' || end == '|';
             at += 11 + flds[m->fld].bytes;
         }
@@ -541,12 +593,22 @@ static const char *parse_ssas(int db, unsigned char **raw, int n, Ssa *out) {
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last, unqualified SSA. Anything else is refused. */
+ * which starts from the first twin); L only as the last, unqualified SSA. C on the first SSA of a GU, GN or ISRT,
+ * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
+ * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
     int gu = !strncmp(fn, "GU", 2) || !strncmp(fn, "GHU", 3), is = !strncmp(fn, "ISRT", 4);
-    int ps = 0;
+    int gn = !strncmp(fn, "GN  ", 4) || !strncmp(fn, "GHN ", 4);
+    int current = 0; /* U or V somewhere in the call */
+    for (int i = 0; i < k; i++) current |= s[i].up || s[i].vee;
+    if (k > 1 && s[0].cat)
+        for (int i = 0; i < k; i++)
+            if (s[i].par || s[i].first || s[i].last || s[i].path || s[i].enq || s[i].up || s[i].vee || s[i].norepl)
+                refuse("the command code C beside another SSA with a command code");
     for (int i = 0; i < k; i++) {
-        if (s[i].cat && (!gu || k != 1 || s[i].last)) refuse("the command code C other than alone on a GU, without L");
+        if (s[i].cat && (!(gu || gn || is) || i != 0 || s[i].last))
+            refuse("the command code C other than on the first SSA of a GU, GN or ISRT, without L");
+        if (s[i].cat && is && k == 1) refuse("the command code C on an ISRT's object segment"); /* IBM: unqualified */
         if (s[i].path && fn[0] != 'G' && !is) { /* D on an ISRT is the path insert (#5233) */
             char what[40];
             snprintf(what, sizeof what, "the command code D on a %.4s", fn);
@@ -568,10 +630,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
             refuse(what);
         }
-        if (s[i].par && (!gu || ++ps > 1)) {
+        if (s[i].par && !(gu || gn || !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4))) {
             char what[40];
-            if (gu)
-                refuse("the command code P on more than one SSA");
             snprintf(what, sizeof what, "the command code P on a %.4s", fn);
             refuse(what);
         }
@@ -580,8 +640,9 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code F on a %.4s", fn);
             refuse(what);
         }
-        if (s[i].last && (!(gu || is) || i != k - 1 || s[i].fld >= 0))
-            refuse("the command code L other than on the last, unqualified SSA of a GU or ISRT");
+        /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU below the root */
+        if (s[i].last && (!(gu || is) || i != k - 1 || (s[i].fld >= 0 && (!gu || current || segs[s[i].seg].parent < 0))))
+            refuse("the command code L other than on the last SSA of a GU or ISRT, qualified only below the root of a GU without U or V");
     }
 }
 
@@ -660,17 +721,19 @@ static void status(Pcb *p, const char *st) { memcpy(p->mask + 10, st, 2); }
  * not it faults. The planned call is NOT performed: the PCB (DIBSTAT for CHKP) answers the status. Each fault that
  * fires is appended to GGDLI_FAULTS_LOG as `DLI <FUNCTION> <NTH> <STATUS>`. */
 static const char *planned_dli(const char *fn) {
-    static struct { char fn[5]; int nth; char st[3]; int seen; } plan[32];
-    static int np = -1;
+    typedef struct { char fn[5]; int nth; char st[3]; int seen; } Fault;
+    static Fault *plan; /* grown: every line of the plan is read, as DetDli.loadFaults reads it */
+    static int np = -1, capplan;
     if (np < 0) {
         np = 0;
         const char *path = getenv("GGDLI_FAULTS");
         FILE *f = path ? fopen(path, "r") : NULL;
+        Fault one = {{0}, 0, {0}, 0};
         char nth[16];
-        while (f && np < 32 && fscanf(f, "%4s %15s %2s", plan[np].fn, nth, plan[np].st) == 3) {
-            plan[np].nth = nth[0] == '*' ? 0 : atoi(nth);
-            plan[np].seen = 0;
-            np++;
+        while (f && fscanf(f, "%4s %15s %2s", one.fn, nth, one.st) == 3) {
+            one.nth = nth[0] == '*' ? 0 : atoi(nth);
+            plan = grow(plan, np, &capplan, sizeof *plan);
+            plan[np++] = one;
         }
         if (f) fclose(f);
     }
@@ -780,6 +843,8 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             refuse("a GNP whose position is outside its parent");
         from = p->pos == POS_START ? db_first(p->db) : next_in_seq(p->at);
     }
+    int has_p = 0;
+    for (int i = 0; i < k; i++) has_p |= s[i].par;
     for (Node *c = from; c; c = next_in_seq(c)) {
         if (bound && !descends(c, bound)) break;
         if (k ? satisfies(c, s, k) : 1) {
@@ -787,10 +852,10 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             break;
         }
     }
-    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found */
+    if (n && gu && k && s[k - 1].last) { /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies) */
         Node *l = n;
         for (Node *c = n->next; c; c = c->next)
-            if (c->seg == n->seg) l = c;
+            if (c->seg == n->seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) l = c;
         n = l;
     }
     if (!n) {
@@ -815,6 +880,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
                 status(p, "GE");
                 feedback(p, bound);
                 p->pos = POS_UNKNOWN;
+                if (has_p) p->par = PAR_UNKNOWN; /* #4893: as below */
                 return;
             }
             status(p, "GE");
@@ -822,11 +888,15 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             p->pos = POS_AT;
             p->at = last_in_subtree(bound);
             p->prevknown = 0;
+            /* #4893: P is valid if its level was satisfied, else no parentage (APIs p.208); not tracked */
+            if (has_p) p->par = PAR_UNKNOWN;
         } else {
             if (qualified) refuse("a qualified GN that finds nothing (GE or GB: IMS's sequence-field search)");
             status(p, "GB");
             p->pos = POS_START;
             p->prevknown = 0;
+            /* #4893: IBM keeps P's parentage when its level was satisfied; which levels were is not tracked */
+            if (has_p) p->par = PAR_UNKNOWN;
         }
         return;
     }
@@ -854,10 +924,10 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
     p->pos = POS_AT;
     p->at = n;
     p->prevknown = 1;
-    if (!gnp) {
+    if (!gnp || has_p) { /* #4893: a GNP moves parentage only with P, after its search under the old parent (APIs p.208) */
         p->par = PAR_AT;
         p->parentage = n;
-        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a GU only) */
+        for (int i = 0; i < k; i++) /* #5233: command code P sets parentage at the level of its SSA (a get); with several, the lowest wins */
             if (s[i].par) p->parentage = ancestor_of_type(n, s[i].seg);
     }
     if (hold) {
@@ -1062,6 +1132,7 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
     }
     if (k) refuse(dlet ? "a DLET with SSAs" : "a REPL with SSAs");
     if (!held) {
+        if (p->holdstale) refuse("a REPL / DLET after an unsuccessful REPL / DLET, or after another PCB deleted the held segment");
         status(p, "DJ");
         return;
     }
@@ -1102,6 +1173,11 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
     *link = held->next;
     for (int i = 0; i < npcb; i++) { /* another PCB on the deleted segments has its position left open */
         Pcb *o = &pcbs[i];
+        if (o != p && o->hold && (o->hold == held || descends(o->hold, held))) {
+            o->hold = NULL;
+            o->nhp = 0;
+            o->holdstale = 1;
+        }
         if (o != p && o->db == p->db && o->pos == POS_AT && (o->at == held || descends(o->at, held)))
             o->pos = POS_UNKNOWN;
         if (o->par == PAR_AT && (o->parentage == held || descends(o->parentage, held))) o->par = PAR_UNKNOWN;
@@ -1112,14 +1188,17 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
 }
 
 /* One DL/I call: args[0] function, args[1] the PCB mask, args[2] the I/O area, args[3..n-1] the SSAs */
-/* #5233: a GSAM PCB in load mode. ISRT with no SSA appends reclen bytes of the I/O area as one record; every other
- * function is not compatible with the load processing option (AM); an SSA on a GSAM call stops the run by name. */
+/* #5233: a GSAM PCB in load mode. ISRT with an I/O area alone appends reclen bytes of it as one record; every other
+ * function is not compatible with the load processing option (AM). A GSAM call takes no SSA: what may follow the I/O
+ * area is one record search argument (RSA), which IMS would fill with a disk address, so it stops the run by name (#10046). */
 static void gsam_call(Pcb *p, const char *fn, P *args, int n) {
     if (strcmp(fn, "ISRT")) {
         status(p, "AM");
         return;
     }
-    if (n != 3) refuse("a GSAM ISRT with an SSA, or with no I/O area");
+    if (n < 3) refuse("a GSAM ISRT with no I/O area");
+    if (n == 4) refuse("a GSAM ISRT with a record search argument (RSA)");
+    if (n > 4) refuse("a GSAM ISRT with more arguments than an I/O area and an RSA");
     p->out = realloc(p->out, p->outlen + p->reclen);
     if (!p->out) refuse("memory for a GSAM record");
     memcpy(p->out + p->outlen, args[2], p->reclen);
@@ -1141,6 +1220,8 @@ static int do_call(P *args, int n) {
     memcpy(hpath, p->holdpath, sizeof hpath);
     memcpy(hskip, p->holdskip, sizeof hskip);
     p->nhp = 0;
+    /* pessimistic: a REPL / DLET on a hold leaves it unstated unless it succeeds (below) */
+    p->holdstale = (!strcmp(fn, "REPL") || !strcmp(fn, "DLET")) && (held || p->holdstale);
     static const char *KNOWN[] = {"GU  ", "GHU ", "GN  ", "GHN ", "GNP ", "GHNP", "ISRT", "REPL", "DLET", NULL};
     static const char *OTHER[] = {"CHKP", "XRST", "ROLB", "ROLL", "ROLS", "SETS", "SETU", "SYNC", "LOG ", "STAT", "GSCD",
                                   "FLD ", "POS ", "INIT", "INQY", "SNAP", "PCB ", "TERM", "GMSG", "ICMD", "RCMD", "CMD ",
@@ -1155,6 +1236,8 @@ static int do_call(P *args, int n) {
     if (!known) {
         for (int i = 0; OTHER[i]; i++)
             if (!strcmp(fn, OTHER[i])) refuse("a DL/I call other than GU GHU GN GHN GNP GHNP ISRT REPL DLET");
+        /* #10046: GSAM's own calls, not an unknown code */
+        if (p->gsam && (!strcmp(fn, "OPEN") || !strcmp(fn, "CLSE"))) refuse("a GSAM OPEN or CLSE call");
         status(p, "AD");
         return 0;
     }
@@ -1177,8 +1260,16 @@ static int do_call(P *args, int n) {
         get(p, fn, args[2], s, k, fn[1] == 'H');
     else if (!strcmp(fn, "ISRT"))
         isrt(p, args[2], s, k);
-    else
+    else {
         change(p, fn[0] == 'D', args[2], held, k, hpath, hskip, nhpath);
+        if (!memcmp(p->mask + 10, "  ", 2)) {
+            p->holdstale = 0;
+            if (fn[0] == 'R') { /* IBM: more than one REPL or DLET may follow one get-hold */
+                p->hold = held;
+                p->nhp = nhpath; /* holdpath / holdskip are untouched */
+            }
+        }
+    }
     return 0;
 }
 
@@ -1283,15 +1374,38 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
         name8(nm, specs[0]);
         if (p->hold && strcmp(segs[p->hold->seg].name, nm))
             refuse("an EXEC DLI REPL / DLET whose SEGMENT is not the held segment's type");
+        /* IBM (APIs, REPL command): SEGLENGTH must be at least the segment's length; absent, the harness passes more */
+        if (!strcmp(fn, "REPL") && p->hold && segs[p->hold->seg].bytes > by_value(seglen))
+            refuse("an EXEC DLI REPL whose SEGLENGTH is shorter than the segment");
         k = 0;
     }
-    if (!strcmp(fn, "ISRT") && by_value(seglen) >= 0 && k > 0) {
+    /* IBM (APIs, ISRT command): as for REPL; -1 is a stated length like any other */
+    if (!strcmp(fn, "ISRT") && k > 0) {
         Ssa parsed[3];
-        if (!parse_ssas(p->db, ssa, k, parsed) && segs[parsed[k - 1].seg].bytes != by_value(seglen))
-            refuse("an ISRT whose SEGLENGTH is not the segment's fixed length");
+        if (!parse_ssas(p->db, ssa, k, parsed) && segs[parsed[k - 1].seg].bytes > by_value(seglen))
+            refuse("an ISRT whose SEGLENGTH is shorter than the segment");
+    }
+    /* IBM (APIs, GU / GN / GNP commands): SEGLENGTH must hold the longest segment the call can process: the last
+     * SEGMENT's, else the longest of the PCB's database */
+    if (fn[0] == 'G') {
+        Ssa parsed[3];
+        int longest = 0;
+        if (k > 0) {
+            longest = parse_ssas(p->db, ssa, k, parsed) ? INT_MIN : segs[parsed[k - 1].seg].bytes;
+        } else {
+            for (int s = 0; s < nseg; s++)
+                if (segs[s].db == p->db && segs[s].bytes > longest) longest = segs[s].bytes;
+        }
+        if (longest > by_value(seglen))
+            refuse("an EXEC DLI get whose SEGLENGTH is shorter than the longest segment it can process");
     }
     P args[6] = {(P)fn, p->mask, io, k > 0 ? ssa[0] : NULL, k > 1 ? ssa[1] : NULL, k > 2 ? ssa[2] : NULL};
     do_call(args, 3 + k);
+    if (change) { /* the command level allows one REPL / DLET per get: no hold is left behind */
+        p->hold = NULL;
+        p->nhp = 0;
+        p->holdstale = 0;
+    }
     memcpy(dibstat, p->mask + 10, 2);
     return 0;
 }
@@ -1313,6 +1427,7 @@ int GGDLICHKP(P dibstat, P id, P idlen) {
         p->par = PAR_NONE;
         p->parentage = NULL;
         p->hold = NULL;
+        p->holdstale = 0;
         p->prevknown = 0;
     }
     set_dibstat(dibstat, "  ");

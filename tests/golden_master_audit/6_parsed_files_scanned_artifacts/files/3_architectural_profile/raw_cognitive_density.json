@@ -64,22 +64,22 @@
       "ada/alire/LICENSE.txt": 0.0,
       "ada/alire/alire-conditional_trees.adb": 0.311,
       "ada/alire/alire-crate_configuration.adb": 0.299,
-      "ada/alire/alire-dependencies-states.ads": 0.215,
+      "ada/alire/alire-dependencies-states.ads": 0.213,
       "ada/alire/alire-directories.adb": 0.31,
       "ada/alire/alire-index_on_disk-loading.adb": 0.358,
-      "ada/alire/alire-origins.adb": 0.351,
+      "ada/alire/alire-origins.adb": 0.475,
       "ada/alire/alire-properties-configurations.adb": 0.552,
       "ada/alire/alire-publish.adb": 0.19,
       "ada/alire/alire-releases.adb": 0.274,
-      "ada/alire/alire-releases.ads": 0.239,
+      "ada/alire/alire-releases.ads": 0.24,
       "ada/alire/alire-roots-editable.adb": 0.183,
       "ada/alire/alire-roots.adb": 0.187,
       "ada/alire/alire-roots.ads": 0.044,
       "ada/alire/alire-solutions-diffs.adb": 0.448,
-      "ada/alire/alire-solutions.adb": 0.444,
-      "ada/alire/alire-solutions.ads": 0.091,
+      "ada/alire/alire-solutions.adb": 0.325,
+      "ada/alire/alire-solutions.ads": 0.088,
       "ada/alire/alire-solver.adb": 0.331,
-      "ada/alire/alire-test-runner.adb": 0.28,
+      "ada/alire/alire-test-runner.adb": 0.381,
       "ada/alire/alire-toml_index.adb": 0.306,
       "ada/alire/alire-toolchains.adb": 0.248,
       "ada/alire/alire-user_pins.adb": 0.343,
@@ -87,7 +87,7 @@
       "ada/alire/alr-commands-init.adb": 0.324,
       "ada/alire/alr-commands-self_update.adb": 0.25,
       "ada/alire/alr-commands-show.adb": 0.291,
-      "ada/alire/alr-commands.adb": 0.363
+      "ada/alire/alr-commands.adb": 0.364
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 0.322,
@@ -3566,8 +3566,8 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 1.103,
-      "python/airflow/s3.py": 1.226,
-      "python/airflow/scheduler_job_runner.py": 0.807
+      "python/airflow/s3.py": 1.24,
+      "python/airflow/scheduler_job_runner.py": 0.824
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3589,7 +3589,7 @@
       "python/cython/Nodes.py": 1.47
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 0.476,
+      "python/django_db_tests/test_iterator.py": 0.588,
       "python/django_db_tests/test_utils.py": 0.085
     },
     "python/fastapi": {
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0.32,
       "python/fastapi/fastapi/requests.py": 0.0,
       "python/fastapi/fastapi/responses.py": 0.0,
-      "python/fastapi/fastapi/routing.py": 1.003,
+      "python/fastapi/fastapi/routing.py": 1.025,
       "python/fastapi/fastapi/sse.py": 0.57,
       "python/fastapi/fastapi/staticfiles.py": 0.0,
       "python/fastapi/fastapi/templating.py": 0.0,
@@ -3861,14 +3861,14 @@
       "python/numpy/genapi.py": 1.266,
       "python/numpy/generate_numpy_api.py": 0.854,
       "python/numpy/generate_ufunc_api.py": 0.831,
-      "python/numpy/generate_umath.py": 0.59,
+      "python/numpy/generate_umath.py": 0.591,
       "python/numpy/generate_umath_doc.py": 0.68,
       "python/numpy/lapack_litemodule.c": 0.283,
       "python/numpy/numpy_api.py": 0.0,
       "python/numpy/symbolic.py": 1.547,
       "python/numpy/testutils.py": 1.358,
       "python/numpy/ufunc_docstrings.py": 0.125,
-      "python/numpy/verify_c_api_version.py": 0.64
+      "python/numpy/verify_c_api_version.py": 0.76
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 0.26
@@ -4176,18 +4176,18 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
-      "scheme/racket/cpnanopass.ss": 0.607,
+      "scheme/racket/cpnanopass.ss": 0.434,
       "scheme/racket/eval.c": 1.452,
       "scheme/racket/fun.c": 1.408,
-      "scheme/racket/io.ss": 0.559,
-      "scheme/racket/schemify.rkt": 0.268,
-      "scheme/racket/thread.rkt": 0.272
+      "scheme/racket/io.ss": 0.397,
+      "scheme/racket/schemify.rkt": 0.271,
+      "scheme/racket/thread.rkt": 0.185
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": 0.0,
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 0.0,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 0.0,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0.324,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0.447,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 0.38,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 0.5,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0.24,

@@ -41,7 +41,7 @@
    "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl"
   }
  ],
- "notes": "The example-health-apis medication reader HCIMDB01, LINKed with a COMMAREA: after the length checks it opens a cursor over the patient's MEDICATION rows and loads each (up to 50) into the COMMAREA array. A patient with two or more rows is not driven: LOAD-COMMAREA stores entry n after setting CA-NUM-MEDICATIONS to n-1, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8). Tables come from the estate's @DB2CRE.jcl (HCZMSA1). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived.",
+ "notes": "The example-health-apis medication reader HCIMDB01, LINKed with a COMMAREA: after the length checks it opens a cursor over the patient's MEDICATION rows and loads each (up to 50) into the COMMAREA array. A patient with two or more rows is listed in bounds_refused (two-medications), never proven: LOAD-COMMAREA stores entry 2 while CA-NUM-MEDICATIONS is 1, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8). Tables come from the estate's @DB2CRE.jcl (HCZMSA1). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived.",
  "scenarios": [
   {
    "name": "found",
@@ -112,6 +112,19 @@
      "nth": 1
     }
    ]
+  },
+  {
+   "name": "two-medications",
+   "commarea": {
+    "CA-REQUEST-ID": "01IMED",
+    "CA-RETURN-CODE": "00",
+    "CA-PATIENT-ID": 4,
+    "CA-NUM-MEDICATIONS": 50
+   },
+   "why": "patient 4 has two MEDICATION rows: the loop FETCH returns 0 (WHEN@222) and LOAD-COMMAREA stores entry 2 past the ODO count of 1; refused by name (bounds_refused), never proven"
   }
- ]
+ ],
+ "bounds_refused": {
+  "two-medications": "HCIMDB01 LOAD-COMMAREA stores CA-MEDICATIONS (ws-counter) with ws-counter 2 while CA-NUM-MEDICATIONS (the ODO object) is 1 (lines 243-259): IBM without SSRANGE leaves the result undefined, libcob refuses (register X8). Every task that takes WHEN@222 at line 221 does this."
+ }
 }

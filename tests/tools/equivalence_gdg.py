@@ -8,23 +8,38 @@ the catalog and its refusals, with no file or Docker access.
     steps: {"case": "...", "job": "TRANBKP", "gdg_out": {"TRANSACT": "CARD.TRAN.BKUP"}}      # DD writes base(+1)
            {"case": "...", "job": "NEXT", "gdg_in": {"TRANFILE": {"base": "CARD.TRAN.BKUP", "gen": "0"}}}
 
-`gen` is `"0"`, `"-n"`, `"+1"` or `"all"`. The rules below are ASSUMED (IBM-documented behaviour recalled from the z/OS MVS JCL Reference, "Generation data
-groups" / the DSNAME parameter, NOT checked against the manual text; register F4 records the assumption):
-* a relative number `(0)` / `(-n)` is resolved once per job, against the catalog as the job started: a generation a step
-  of the same job catalogued does not move `(0)`; a step of that job reads it back as `(+1)`;
-* a step that writes `(+1)` creates a new generation, catalogued when the step ends (a step that abends catalogues
-  nothing: the job stops there, `equivalence_job`); a second `(+1)` in the job is the same generation, not a new one;
-* a base named without a generation is read as the concatenation of the generations in the catalog when the step
-  starts, newest first.
+`gen` is `"0"`, `"-n"`, `"+1"` or `"all"`. The rules, checked against IBM's z/OS 3.1 text (#4890). UG = MVS JCL User's
+Guide (ieab500), Appendix A "Generation data sets"; JCL Ref = MVS JCL Reference (ieab600); DFSMS = DFSMS Using Data
+Sets, "Processing generation data groups". Pages are the manuals' printed ones.
+* a relative number is fixed once per job: a generation a step of the job creates does not move `(0)` / `(-n)`, and a
+  later step reads it back as `(+1)`, never the step that creates it (UG p. 235 "Relative generation numbers", p. 236
+  "DSNAME Parameter - GDGBIAS=JOB"; JCL Ref p. 287, DD VOLUME "Generation data group (GDG) considerations"). `(0)` is the
+  most recent generation, `(-n)` an earlier one (UG p. 239). A new job resolves afresh. This is GDGBIAS=JOB only (JCL Ref
+  JOB GDGBIAS pp. 403-404): STEP is not modelled and the job's JCL is not read for it. ASSUMED: a job with no GDGBIAS=
+  gets JOB (a job class may name another; the default is installation-defined).
+* a step that writes `(+1)` creates a generation that later steps and jobs see; a second `(+1)` in the job is the same
+  generation (UG p. 235). The model catalogs it when the step ends (UG p. 237 "Disposition of SMS-managed generation data
+  sets", DISP=(NEW,CATLG)). DFSMS pp. 483-484 instead says it is cataloged at allocation, in deferred roll-in, and rolled
+  into the group at "end-of-job step". Nothing answered here depends on which: the one read that would is refused below.
+  ASSUMED: the group is SMS-managed (searched: UG pp. 235-241, DFSMS pp. 482-484).
+* a step that abends catalogues nothing HERE only because the harness stops the whole chain at an abend
+  (`equivalence_job`), so nothing can read it. IBM applies the abnormal disposition, which defaults to the normal one
+  (JCL Ref p. 153, DD DISP "Defaults"): the (NEW,CATLG) generation of an abended step is cataloged there.
+* a base named without a generation is all its generations, newest first (JCL Ref p. 167, DD DSNAME; UG p. 240
+  "Retrieving all generation data sets": LIFO is the catalog entry's default). A FIFO entry cannot be declared (refused
+  as an unknown key); a DD's GDGORDER= is not read.
 A step belongs to the job named by its `job` key (default: the previous step's, the first step's is the case's `job`);
 a new job name starts a new job, so relative numbers are resolved afresh.
 
 Refused by name, never guessed: a base the case does not declare (a GDG the job defines itself, IDCAMS DEFINE GDG, is not
 modelled), a LIMIT roll-off when a new generation would exceed the base's LIMIT (SCRATCH, NOSCRATCH and EMPTY are not
 modelled), `scratch` / `empty` / `noscratch` options on a declaration, a relative number the catalog cannot satisfy (an
-empty base at job start, `(-n)` past the oldest), `(+2)` and further new generations in one job, a second step writing
-the base's `(+1)`, `(+1)` read before a step of the job wrote it, a generation number past G9999, a dataset that is not
-sequential or whose record length differs from the base's, a base that is both read and written by one DD.
+empty base at job start, `(-n)` past the oldest), `(+2)` and further new generations in one job (IBM allows up to +255,
+UG p. 236), a second step writing the base's `(+1)`, `(+1)` read before a step of the job wrote it, a whole-base read in
+a job that has created, or in that step creates, a generation of the base (UG p. 240 says "all existing generation data
+sets", not whether one not yet rolled in is among them; the engine's `jcl_gdg` refuses it too), a generation number past
+G9999 (IBM wraps, UG p. 237), a LIMIT over 255 (999 is an EXTENDED group's: AMS Commands, DEFINE GENERATIONDATAGROUP), a
+dataset that is not sequential or whose record length differs from the base's, a base both read and written by one DD.
 The oracle is GnuCOBOL plus our stub, not z/OS's catalog (register F4).
 """
 
@@ -43,6 +58,10 @@ MAX_LIMIT = 255  # IDCAMS DEFINE GDG LIMIT's ceiling
 _REL = re.compile(r"^(?:0|-[1-9][0-9]*)$")
 _DECL_KEYS = {"limit", "reclen", "generations"}
 _NOT_MODELLED = {"scratch", "noscratch", "empty", "noempty", "purge", "nopurge"}
+_ALL_UNSETTLED = (
+    "GDG {}: a whole-base read in a job that creates a generation of it is not answered "
+    "(IBM does not say whether the new generation is among them)"
+)
 
 
 def label(base: str, number: int) -> str:
@@ -101,6 +120,8 @@ class Catalog:
         """(label, payloads oldest-first-concatenated order as read) for one `gdg_in` reference."""
         gens = self._gens(base)
         if gen == "all":
+            if base in self.created:
+                raise Unsupported(_ALL_UNSETTLED.format(base))
             if not gens:
                 raise Unsupported(f"GDG {base} read as a whole base is empty")
             newest_first = list(reversed(gens))
@@ -187,6 +208,8 @@ def check_gdg(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
                 raise Unsupported(f"step {name}: GDG output {dd} is not a dataset the case compares")
         cat.begin_step(jname)  # the dry run: order, LIMIT, (+1) rules
         for ref in step.get("gdg_in", {}).values():
+            if ref["gen"] == "all" and ref["base"] in step.get("gdg_out", {}).values():
+                raise Unsupported(_ALL_UNSETTLED.format(ref["base"]))
             cat.read(ref["base"], ref["gen"])
         for base in step.get("gdg_out", {}).values():
             cat.create(base, None)

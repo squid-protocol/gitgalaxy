@@ -24,6 +24,24 @@ from gitgalaxy.core.call_resolver import decode_qualifiers
 from gitgalaxy.core.fact_channels import CHANNELS
 from gitgalaxy.core.unicode_paths import nfc
 
+# #10125: the version of the per-file facts a save holds, by language (`repo_data.fact_versions`). A delta scan reads an
+# unchanged file's facts from the baseline instead of its text, so a file saved at an older version is scanned again.
+# Bump a language's number when extraction of a persisted per-file fact changes (import aliases and names, call or
+# receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
+FACT_VERSIONS: dict[str, int] = {"embedded_python": 1, "go": 1, "javascript": 1, "python": 1, "typescript": 1}
+
+
+def _stale_paths(cursor, repo_name: str, baseline_hash: str, ram_state: dict[str, dict]) -> list[str]:
+    """The saved files whose facts predate `FACT_VERSIONS` (#10125). No record (an older save) is version 0."""
+    saved: dict = {}
+    if _has_column(cursor, "repo_data", "fact_versions"):
+        row = cursor.execute(
+            "SELECT fact_versions FROM repo_data WHERE repo_name = ? AND commit_hash = ?", (repo_name, baseline_hash)
+        ).fetchone()
+        saved = _json_dict(row[0]) if row else {}
+    stale = {lang for lang, version in FACT_VERSIONS.items() if saved.get(lang) != version}
+    return sorted(path for path, node in ram_state.items() if node["lang_id"] in stale)
+
 
 def _json_dict(value: Any) -> dict:
     """Decode a persisted JSON-object column; NULL or malformed text -> {}."""
@@ -65,6 +83,29 @@ def _has_column(cursor, table: str, column: str) -> bool:
     """Whether `table` carries `column` -- a baseline written before a column was
     added (#3250: record_data.attributes) is restored with that column as NULL."""
     return any(row[1] == column for row in cursor.execute(f"PRAGMA table_info({table})"))
+
+
+def _unit_references(row) -> dict[str, Any]:
+    """A synthetic unit's initializer-table uses (#9042); empty when it has none or the baseline predates them."""
+    columns = row.keys()  # a sqlite3.Row: `in row` would test its values
+    if "references_to" not in columns or not row["references_to"]:
+        return {}
+    names = _json_list(row["references_to"])
+    return {
+        "references_to": names,
+        "references_qualifiers": decode_qualifiers(names, _json_list(row["references_qualifiers"])),
+    }
+
+
+def _attach_fptr_bindings(units: list, rows: list) -> None:
+    """Hand each restored `fptr_binding_data` row (#9042) back to the unit that wrote it."""
+    by_unit: dict[tuple[str, int], list] = {}
+    for unit_name, unit_start_line, binding in rows:
+        by_unit.setdefault((unit_name, unit_start_line), []).append(binding)
+    for unit in units:
+        key = (str(unit.get("name") or ""), int(unit.get("start_line", 0) or 0))
+        if key in by_unit:
+            unit["fptr_bindings"] = by_unit.pop(key)
 
 
 def _raw_pre_adjustment(row, row_keys) -> dict[str, Any]:
@@ -540,8 +581,8 @@ class StateRehydrator:
                     repo_name,
                     baseline_hash,
                     "synthetic_unit_data",
-                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.start_line, su.calls_out_to, "
-                    "su.calls_out_qualifiers, su.calls_out_receiver_types, su.calls_out_arities, su.transfers_to, su.calls_only "
+                    # su.*: a baseline written before a column was added still restores its other columns
+                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.* "
                     "FROM synthetic_unit_data su JOIN file_data fd ON su.file_id = fd.id "
                     "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY su.id",
                     lambda r: {
@@ -556,11 +597,28 @@ class StateRehydrator:
                         "calls_out_receiver_types": _json_dict(r["calls_out_receiver_types"]),
                         "calls_out_arities": _json_dict(r["calls_out_arities"]),
                         "transfers_to": _json_list(r["transfers_to"]),
+                        **_unit_references(r),
                     },
+                )
+
+                # #9042: the field bindings, back on their units (a baseline without the table has none)
+                bindings_by_file = _restore_child_table(
+                    cursor,
+                    repo_name,
+                    baseline_hash,
+                    "fptr_binding_data",
+                    "SELECT fd.file_path AS _fp, b.* FROM fptr_binding_data b JOIN file_data fd ON b.file_id = fd.id "
+                    "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY b.id",
+                    lambda r: (
+                        r["unit_name"],
+                        int(r["unit_start_line"] or 0),
+                        {k: r[k] for k in ("struct_type", "field", "implementation", "line")},
+                    ),
                 )
 
                 for rel_path, node in ram_state.items():
                     node["functions"] = funcs_by_file.get(rel_path, []) + synthetic_by_file.get(rel_path, [])
+                    _attach_fptr_bindings(node["functions"], bindings_by_file.get(rel_path, []))
                     node["classes"] = classes_by_file.get(rel_path, [])
                     for channel in CHANNELS:
                         node[channel.payload_key] = channel_rows[channel.name].get(rel_path, [])
@@ -596,18 +654,21 @@ class StateRehydrator:
                         (repo_name, baseline_hash),
                     )
                 )
+            stale_paths = _stale_paths(cursor, repo_name, baseline_hash, ram_state)
             conn.close()
 
             # #3815: a baseline written before stored paths were NFC can hold an NFD path. Key
             # it as today's scan stores it, or the delta scan reads the file as renamed.
             if not all(p.isascii() for p in ram_state):
                 ram_state = {nfc(p): {**node, "path": nfc(p)} for p, node in ram_state.items()}
+                stale_paths = sorted(nfc(p) for p in stale_paths)
 
             # Return the standardized payload
             return {
                 "commit_hash": baseline_hash,
                 "ram_cache": ram_state,
                 "excluded_artifacts": excluded_artifacts,
+                "stale_paths": stale_paths,
                 **copy_reports,
             }
 

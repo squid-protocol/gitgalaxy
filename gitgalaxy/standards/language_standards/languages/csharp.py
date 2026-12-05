@@ -78,6 +78,11 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '//' for line-level literature; multi-line literature
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
+    # C# `using` directives resolve by declared namespace and type name, never by file path or bare stem
+    # (`core/csharp_namespaces.py`); read raw source so raw/verbatim/interpolated string literals and comments
+    # are masked in a single C#-aware linear pass before `_dependency_capture` runs.
+    "import_capture_raw": True,
+    "imports_follow_csharp_namespaces": True,
     # #8161 (PR 5): record each callee's argument counts and argument types at its call sites, and each unit's
     # declared parameter types and the counts it accepts (defaults, `params` / `vararg`), so the call resolver
     # chooses among same-named overloads (call_resolver.OVERLOAD_LANGS, core/overload_types.py)
@@ -602,7 +607,7 @@ DEFINITION: dict[str, Any] = {
         # directives exist, to shorten long generics), and the required trailing `;` check
         # failed on the unconsumed `<...>` without it.
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:global[ \t\n]+)?using[ \t\n]+(?:static[ \t\n]+)?(?:[\w]+[ \t\n]*=[ \t\n]*)?([\w.]+)(?:[ \t\n]*<(?:[^<>]|<[^<>]*>)*>)?[ \t\n]*;",
+            r"^[ \t]*(?:global[ \t\n]+)?using[ \t\n]+(?:static[ \t\n]+|(?:unsafe[ \t\n]+)?@?[\w]+[ \t\n]*=[ \t\n]*)?(?:unsafe[ \t\n]+)?(?:global[ \t\n]*::[ \t\n]*)?(@?[\w]+(?:[ \t\n]*\.[ \t\n]*@?[\w]+)*)(?:[ \t\n]*<(?:[^<>]|<[^<>]{0,200}>){0,200}>)?[ \t\n]*;",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

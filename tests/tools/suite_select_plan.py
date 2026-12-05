@@ -74,6 +74,7 @@ TREE_GUARDS = (
     "tests/cobol_mainframe/test_java_subprocess_utf8.py",
     "tests/cobol_mainframe/test_proof_reach.py",
     "tests/tools/test_posix_only_imports_4934.py",
+    "tests/tools/test_no_file_uri_string_surgery_10000.py",
 )
 
 

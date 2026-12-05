@@ -483,16 +483,21 @@ of the det ports of `cbsa-updcust` then `cbsa-inqcust`, corpus caches warm, nyx,
 36.6 s and INQCUST 28.8 s. Of that, `java_cics` was 22.2 / 22.5 s: `java_javac` 11.2 / 11.5 s, `java_direct` (two runs)
 8.4 / 8.5 s, `java_generate` 2.5 / 2.5 s. `cobol_cics` was 1.6 / 1.9 s and is per case. The two generated projects hold
 233 Java files each and **229 are byte-identical** (the three services and `EquivalenceRunTest.java` differ), yet each
-proof generates and compiles all of them. Only CBSA was measured. Nothing was changed:
+proof generates and compiles all of them. Only CBSA was measured. The generate half is now kept (next bullet); the
+javac half is not:
 
-- **Generate (not cached; the one candidate cut found).** On the CBSA clean room, copying the cached refactor took 0.2 s
-  and `java_target_matrix.generate` 3.5 / 1.9 / 2.3 s in one process (the first includes imports); two of the outputs,
-  made in different directories, were identical once run timestamps were blanked. Keeping it per corpus, engine,
-  target config and `java_target_matrix.py` would save about 2 s a case (6-8% of these two proofs, nothing per mutant).
-  Not built: the cache lives in `equivalence_java.py` / `equivalence_cache.py`, both in `evidence.HARNESS`, and
-  `harness` is one of `MUTATION_INPUTS`, so the edit stales proof records and mutation scores. Worth taking only inside
-  a change that edits the harness anyway, after checking that `generate` writes nothing into the clean room that a
-  later step reads (not checked).
+- **Generate: kept per estate (built 2026-12-02, #8599).** `equivalence_cache.generate` keeps the generated project
+  under `~/.cache/gitgalaxy-equivalence/generated`, keyed by the corpus state, every engine file, the Python version,
+  the `GITGALAXY_*` environment, the target name and config, the clean room's name and `java_target_matrix.py`. The
+  proof (`equivalence_java.prepare_project`) and `det_port.estate` use it. A generation that reports a failed schema,
+  IR or job, or that records its work directory, is returned and never kept. Checked on the CBSA (306 files) and
+  CardDemo (500 files) projects: the cache-miss and cache-hit outputs are byte-identical to a fresh generation. A hit
+  takes 0.03-0.05 s against 1.8-3.4 s. In det-port proofs (nyx, load 1.5-2.4), `java_generate` went from 2.5 s to
+  0.2 s: UPDCUST 27.4 / 27.4 s with the entry removed, 25.1 / 25.0 s with it (n=2), and INQCUST used the entry UPDCUST
+  built. `mutation.py compare --require-agree 20` of `cbsa-updcust` (`--sample 20 --seed 1`), every cache off against
+  the cache on and warm: 20 of 20 agree (10 killed, 10 survived each). The cost: the edit is in `evidence.HARNESS`, so
+  proof records show a stale harness until the nightly refresh re-proves them, and `mutation_section` reads `harness`
+  too (`det_mutation.py` ledgers do not block on it).
 - **javac (about 10 s, main sources; tests 1.5 s).** Three alternating runs on UPDCUST's project: current flags 9.8 /
   10.6 / 10.7 s, a CDS archive of the compiler's classes 9.9 / 10.5 / 10.4 s (same class files), `-Xms512m -Xmn256m`
   9.8 / 9.8 / 9.6 s (load rose from 2 to 5 during the runs; class files not compared). Neither was kept. Reusing the

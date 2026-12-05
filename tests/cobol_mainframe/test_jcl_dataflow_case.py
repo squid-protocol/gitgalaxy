@@ -120,7 +120,90 @@ def test_an_output_reference_to_no_output_statement_is_refused():
         _run(text, "J", {"A": {"rc": 0}})
 
 
-def test_an_abended_step_applies_its_abnormal_disposition_to_a_temporary():
-    text = HEAD + "//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(NEW,PASS,DELETE),UNIT=SYSDA,SPACE=(TRK,1)\n"
-    assert _run(text, "J", {"A": {"abend": "S0C7"}})[1]["&&T"]["deleted_after"] == "A"
-    assert _run(text, "J", {"A": {"rc": 0}})[1]["&&T"]["deleted_after"] == "JOB"
+# z/OS MVS JCL Reference (SA23-1385), DISP, "Disposition of temporary data sets": the third subparameter is ignored and
+# the normal disposition applies, abended step or not
+ABNORMAL = ("", "DELETE", "KEEP", "CATLG", "UNCATLG")
+NEW_NORMAL = {"": "A", "DELETE": "A", "PASS": "JOB"}  # normal word -> the step after which &&T is deleted
+RECEIVED_NORMAL = {"": "JOB", "DELETE": "B", "PASS": "JOB"}  # none coded leaves it passed (ASSUMED A1)
+
+
+def _disp(status, normal, abnormal):
+    return f"({status},{normal},{abnormal})" if abnormal else f"({status},{normal})"
+
+
+@pytest.mark.parametrize("abnormal", ABNORMAL)
+@pytest.mark.parametrize("normal", NEW_NORMAL)
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_a_new_temporary_ends_by_its_normal_disposition(end, normal, abnormal):
+    text = HEAD + f"//A EXEC PGM=X\n//O DD DSN=&&T,DISP={_disp('NEW', normal, abnormal)},UNIT=SYSDA\n"
+    assert _run(text, "J", {"A": end})[1]["&&T"]["deleted_after"] == NEW_NORMAL[normal]
+
+
+@pytest.mark.parametrize("abnormal", ABNORMAL)
+@pytest.mark.parametrize("normal", RECEIVED_NORMAL)
+@pytest.mark.parametrize("status", ["OLD", "SHR", "MOD"])
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_a_received_temporary_ends_by_its_normal_disposition(end, status, normal, abnormal):
+    text = HEAD + MK + f"//B EXEC PGM=X\n//I DD DSN=&&T,DISP={_disp(status, normal, abnormal)}\n"
+    assert _run(text, "J", {"A": {"rc": 0}, "B": end})[1]["&&T"]["deleted_after"] == RECEIVED_NORMAL[normal]
+
+
+@pytest.mark.parametrize("normal", ["KEEP", "CATLG", "UNCATLG"])
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_a_retained_normal_disposition_stays_refused_when_the_step_abends(end, normal):
+    text = HEAD + f"//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(NEW,{normal},DELETE),UNIT=SYSDA\n"
+    with pytest.raises(JclDataflowRefused, match="not answered"):
+        _run(text, "J", {"A": end})
+
+
+# z/OS MVS JCL Reference (SA23-1385), DISP, status subparameter: MOD on a data set that does not exist creates it
+def _absent(how):
+    """-> (the JCL ahead of step M, the step results) for each way the job does not have &&T."""
+    if how == "never-created":
+        return HEAD, {}
+    text = HEAD + "//Z EXEC PGM=X\n" + MK.replace("//A EXEC PGM=X", "//A EXEC PGM=X,COND=(0,LT,Z)")
+    return text, {"Z": {"rc": 4}}
+
+
+@pytest.mark.parametrize("abnormal", ABNORMAL)
+@pytest.mark.parametrize("normal", NEW_NORMAL)
+@pytest.mark.parametrize("how", ["never-created", "creator-bypassed"])
+@pytest.mark.parametrize("end", [{"rc": 0}, {"abend": "S0C7"}], ids=["rc0", "abend"])
+def test_mod_on_a_temporary_the_job_does_not_have_creates_it_as_new_does(end, how, normal, abnormal):
+    text, given = _absent(how)
+    text += f"//M EXEC PGM=X\n//O DD DSN=&&T,DISP={_disp('MOD', normal, abnormal)},UNIT=SYSDA\n"
+    after = "M" if NEW_NORMAL[normal] == "A" else "JOB"
+    temps = _run(text, "J", {**given, "M": end})[1]
+    assert temps == {"&&T": {"created_by": "M.O", "received_by": [], "deleted_after": after}}
+
+
+@pytest.mark.parametrize("status", ["OLD", "SHR", "MOD"])
+def test_a_temporary_mod_created_is_received_like_any_other(status):
+    text = HEAD + "//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(MOD,PASS),UNIT=SYSDA\n"
+    text += f"//I DD DSN=&&T,DISP={status}\n//B EXEC PGM=X\n//I DD DSN=&&T,DISP=({status},DELETE)\n"
+    temps = _run(text, "J", {"A": {"rc": 0}, "B": {"rc": 0}})[1]
+    assert temps == {"&&T": {"created_by": "A.O", "received_by": ["A.I", "B.I"], "deleted_after": "B"}}
+
+
+@pytest.mark.parametrize("status", ["OLD", "SHR"])
+@pytest.mark.parametrize("how", ["never-created", "creator-bypassed"])
+def test_old_and_shr_on_a_temporary_the_job_does_not_have_stay_refused(how, status):
+    text, given = _absent(how)
+    text += f"//M EXEC PGM=X\n//I DD DSN=&&T,DISP={status}\n"
+    with pytest.raises(JclDataflowRefused, match="before a step creates it"):
+        _run(text, "J", {**given, "M": {"rc": 0}})
+
+
+@pytest.mark.parametrize("status", ["NEW", "MOD"])
+def test_a_second_lifetime_of_a_deleted_temporarys_name_is_refused(status):
+    text = HEAD + MK + "//B EXEC PGM=X\n//I DD DSN=&&T,DISP=(OLD,DELETE)\n"
+    text += f"//C EXEC PGM=X\n//O DD DSN=&&T,DISP=({status},PASS),UNIT=SYSDA\n"
+    with pytest.raises(JclDataflowRefused, match="created twice"):
+        _run(text, "J", {s: {"rc": 0} for s in "ABC"})
+
+
+@pytest.mark.parametrize("normal", ["KEEP", "CATLG", "UNCATLG"])
+def test_a_retained_disposition_on_a_mod_created_temporary_stays_refused(normal):
+    text = HEAD + f"//A EXEC PGM=X\n//O DD DSN=&&T,DISP=(MOD,{normal}),UNIT=SYSDA\n"
+    with pytest.raises(JclDataflowRefused, match="not answered"):
+        _run(text, "J", {"A": {"rc": 0}})

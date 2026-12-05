@@ -1,10 +1,11 @@
 """The per-estate work an equivalence run repeats for every case of a corpus, done once and kept.
 
-Two products depend only on the corpus and on the engine, never on the case:
+These products depend only on the corpus, the engine and a target config, never on the case:
 
   scan      the engine's scan of the corpus (galaxy_ir.scan_to_db): a CICS case's file facts come from it;
   refactor  the corpus refactored into a clean room (java_target_matrix.refactor, with its own engine scan): the
             generated project every case's port is laid over is generated from it (and det_port.py's estate).
+  generated that generated project (java_target_matrix.generate on the refactor), per target config as well (#8599).
 
 Each is built once per key and copied into the run's work directory. The key is everything that decides the
 product: the corpus clone's commit and its working-tree state (`git status --porcelain`), every file of the engine
@@ -19,7 +20,9 @@ key lets parallel runs build it once; the newest KEEP entries of each kind are k
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -193,3 +196,51 @@ def refactor(corpus: Path, work: Path, scan: bool = False) -> Path:
             shutil.rmtree(dest) if dest.is_dir() else dest.unlink()
         return jtm.refactor(corpus, work, scan=scan)
     return next(work.glob(f"{corpus.name}_gitgalaxy_clean_*"))
+
+
+# ---- the generated project -----------------------------------------------------------------------------------
+# #8599: java_target_matrix.generate on a refactor() clean room, 2-4 s, was repeated by every proof of a batch. It
+# writes only work/java_<name> and work/<name>.json, and records neither the work directory nor the time of the run
+# (the one dated string it cites is the clean room's name, part of the key).
+_FAILED = "[!] Failed to generate"  # the controller reports a schema / IR / job it could not generate, and goes on
+
+
+class _NotKept(Exception):
+    """A generated project that is returned to its caller and never cached."""
+
+
+def generate(corpus: Path, clean: Path, name: str, config: dict, work: Path, scan: bool = False) -> Path:
+    """java_target_matrix.generate(clean, name, config, work), from the cache, for a `clean` that is
+    refactor(corpus, work, scan)'s and that nothing has changed since. A generation that reports a failure, or that
+    records its work directory, is not kept."""
+    import java_target_matrix as jtm
+
+    if root() is None or not clean.is_dir():  # (no clean room on disk: nothing to key a cache entry on)
+        return jtm.generate(clean, name, config, work)
+    dest = work / f"java_{name}"
+    made: list[Path] = []
+
+    def build(entry: Path) -> None:
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            made.append(jtm.generate(clean, name, config, work))
+        sys.stdout.write(said.getvalue())
+        recorded = [old for old, _ in path_swaps(str(work).encode(), b"")]
+        if _FAILED in said.getvalue() or any(
+            o in f.read_bytes() for f in made[0].rglob("*") if f.is_file() for o in recorded
+        ):
+            raise _NotKept
+        shutil.copytree(made[0], entry / "project", symlinks=True)
+
+    tool = hashlib.sha256(Path(jtm.__file__).read_bytes()).hexdigest()
+    extra = json.dumps([name, config, clean.name, scan, tool])
+    try:
+        entry = _entry("generated", corpus, build, extra=extra)
+    except _NotKept:
+        return made[0]
+    if made:  # (this call built it, in place)
+        return made[0]
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(entry / "project", dest, symlinks=True)
+    (work / f"{name}.json").write_text(json.dumps(config), encoding="utf-8")
+    return dest

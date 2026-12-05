@@ -15,7 +15,7 @@
         "btw": 0.0,
         "path": "python/fastapi/fastapi/routing.py",
         "score": 0.002,
-        "state_mutation": 99.5611
+        "state_mutation": 99.6756
       },
       {
         "btw": 0.0001,
@@ -38,66 +38,66 @@
     ],
     "fragile_dependency_chain": [
       {
-        "close": 0.0448,
-        "err": 55.1295,
+        "close": 0.0444,
+        "err": 55.6865,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 2.472
+        "score": 2.475
       },
       {
-        "close": 0.0472,
+        "close": 0.0465,
         "err": 50.5714,
         "path": "python/fastapi/fastapi/__init__.py",
-        "score": 2.386
+        "score": 2.352
+      },
+      {
+        "close": 0.0433,
+        "err": 52.1415,
+        "path": "python/fastapi/fastapi/testclient.py",
+        "score": 2.26
+      },
+      {
+        "close": 0.0251,
+        "err": 80.0,
+        "path": "python/fastapi/fastapi/responses.py",
+        "score": 2.005
       },
       {
         "close": 0.0246,
         "err": 80.0,
         "path": "python/fastapi/fastapi/datastructures.py",
         "score": 1.966
-      },
-      {
-        "close": 0.0264,
-        "err": 70.5405,
-        "path": "python/fastapi/fastapi/exceptions.py",
-        "score": 1.86
-      },
-      {
-        "close": 0.0321,
-        "err": 54.2286,
-        "path": "python/fastapi/fastapi/param_functions.py",
-        "score": 1.741
       }
     ],
     "undocumented_critical_path": [
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.344,
-        "score": 1034.4
+        "pr": 10.337,
+        "score": 1033.7
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 8.373,
-        "score": 811.927
-      },
-      {
-        "doc": 100.0,
-        "path": "rust/tokio/lib.rs",
-        "pr": 5.108,
-        "score": 510.8
+        "pr": 8.125,
+        "score": 787.879
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 5.045,
-        "score": 504.5
+        "pr": 5.456,
+        "score": 545.6
+      },
+      {
+        "doc": 100.0,
+        "path": "rust/tokio/lib.rs",
+        "pr": 5.104,
+        "score": 510.4
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/param_functions.py",
-        "pr": 4.762,
-        "score": 476.2
+        "pr": 4.518,
+        "score": 451.8
       }
     ]
   }

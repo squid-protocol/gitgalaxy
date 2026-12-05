@@ -4176,18 +4176,18 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
-      "scheme/racket/cpnanopass.ss": 9972,
+      "scheme/racket/cpnanopass.ss": 9926,
       "scheme/racket/eval.c": 1915,
       "scheme/racket/fun.c": 6519,
-      "scheme/racket/io.ss": 5621,
-      "scheme/racket/schemify.rkt": 930,
+      "scheme/racket/io.ss": 5547,
+      "scheme/racket/schemify.rkt": 921,
       "scheme/racket/thread.rkt": 888
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": 0,
-      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 12,
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 11,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 9,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 345,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 336,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 155,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 50,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 34,

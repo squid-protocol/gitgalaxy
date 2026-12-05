@@ -42,7 +42,8 @@ re-export counts (`export { b } from './b.js'`, `pub use`, dart `export`,
 `part`/`part of`): it binds the unit in order to re-publish it. Where the
 language's load form is a call, the call is the statement: `require(`,
 `import(`, `__import__(`, `importlib.import_module(`, `Type.forName(`,
-`dofile(`, `load_extension(`, `@import(`. csharp's alias directive
+`dofile(`, `load_extension(`, `@import(`, and groovy's `loadScript(` /
+`runScript(`. csharp's alias directive
 `using Alias = Target.Namespace;` binds a unit and was already captured for
 the graph; it joins the count (crucible 95 → 96). go's single-line aliased
 form `import _ "embed"` / `import f "fmt"` joins for the same reason.
@@ -128,6 +129,15 @@ Mod.Name` is scored, against the files of Mod declaring Name; the engine no long
 engine's edge already lands inside the package and nothing disagrees, keep the "any file of the
 package" scoring.
 
+**Exception, R and HCL only** (#3799, owner decision 2026-12-04; principle: capture every real call and
+dependency, never at the cost of false edges). In R and HCL a package or module *is* its folder, so every
+file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
+package held in the repository depend on those files, and there is no one package file to point at. No other
+language gets this exception. The graph comparison scores both that way. The engine today draws no edge
+where such an import names several files, which is a recall miss. It also draws none where the package
+holds one R file (a package's own test runner calling `library()`): the name is captured but not resolved
+to the folder. The #3799 ledger records this under its `r/import/capture-missed` shape, judged a recall miss.
+
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds
 (`scala-2/` and `scala-3/`, `jvm/` and `js/`, a symlinked `include/` copy of `Core/`), the
@@ -143,6 +153,14 @@ pick one candidate:
 - Sibling modules (`service_a/` vs `service_b/`) are not variants and stay ambiguous (#261).
 - An importer in a shared tree (`src/main/scala/`) compiles against every variant, so no single
   copy is its own and it draws no edge.
+
+**C9 · A file glob is an edge to each file it names** (#10123). Crystal's `require "./d/*"` is every
+`.cr` file directly in `d`, and `require "./d/**"` every one in the tree under it; the compiler itself
+expands the pattern, so each file is owed, the importer excluded. This is not C7's whole-package
+wildcard, and not a further exception to it: C7 is about a package or namespace, where the names the
+importer uses pick the files, while a file glob names files by path and loads all of them. Only a glob
+relative to the importer expands. One that names a search path (the stdlib, a shard) draws no edge and
+never falls back to a name search. A language opts in with `imports_expand_globs`.
 
 ## Edge kinds: every import edge has a kind and a confidence (#8161)
 

@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "health-hcatdb01",
+  "entries": [
+    {
+      "unit": "MAINLINE",
+      "line": 130,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "G",
+      "reason": "`IF EIBCALEN IS LESS THAN WS-REQUIRED-CA-LEN` (line 130; WS-REQUIRED-CA-LEN is 18: VALUE +0 plus WS-CA-HEADER-LEN +18, line 126) is true only for EIBCALEN under 18, and 0 never gets there (line 114 ABENDs HCCA), so it takes a COMMAREA of 1 to 17 bytes. Line 108 has already run `MOVE CA-PATIENT-ID TO DB2-PATIENT-ID`, and CA-PATIENT-ID is bytes 9-18 of DFHCOMMAREA, so every such task references storage past EIBCALEN, which IBM leaves undefined (X23, RT-CICS trace: a program 'might attempt to read data outside the area that has been passed') and the oracle refuses by name: the short-commarea scenario (EIBCALEN 17) is judged up to that MOVE and never reaches this test. The estate's only caller, HCT1BA01 (line 131), LINKs with LENGTH(32500), so EIBCALEN is 32500 from it. Not claimed: what z/OS does if the over-read succeeds (it would return '98'). Precedent: genapp-lgacus01 112:true."
+    }
+  ]
+}

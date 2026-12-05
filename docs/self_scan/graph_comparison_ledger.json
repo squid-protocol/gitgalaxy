@@ -6638,7 +6638,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T04:22:34Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -6684,7 +6684,7 @@
       ],
       "metric": "truth-names-several-files",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed: all 12 read in crystal-ameba/ameba. Each is a literal glob require (`require \"./ameba/*\"`, `.../**`): 7 in src/ameba.cr, 2 specs, json-schema-builder.cr, config.cr, ast/scope.cr. The language itself names the set (every .cr in the directory, recursively for `**`). The engine captures the string and draws no edge for a glob. Crystal has no recorded whole-package (C7) rule, so the set's files are owed."
     },
@@ -35429,9 +35429,7 @@
       "cpp": {
         "fp:target-not-imported/bare-name": 1
       },
-      "crystal": {
-        "fn:truth-names-several-files/no-token": 12
-      },
+      "crystal": {},
       "csharp": {},
       "css": {
         "fn:capture-none-in-file/no-token": 468

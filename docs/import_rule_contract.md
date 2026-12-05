@@ -154,6 +154,14 @@ pick one candidate:
 - An importer in a shared tree (`src/main/scala/`) compiles against every variant, so no single
   copy is its own and it draws no edge.
 
+**C9 · A file glob is an edge to each file it names** (#10123). Crystal's `require "./d/*"` is every
+`.cr` file directly in `d`, and `require "./d/**"` every one in the tree under it; the compiler itself
+expands the pattern, so each file is owed, the importer excluded. This is not C7's whole-package
+wildcard, and not a further exception to it: C7 is about a package or namespace, where the names the
+importer uses pick the files, while a file glob names files by path and loads all of them. Only a glob
+relative to the importer expands. One that names a search path (the stdlib, a shard) draws no edge and
+never falls back to a name search. A language opts in with `imports_expand_globs`.
+
 ## Edge kinds: every import edge has a kind and a confidence (#8161)
 
 Owner-approved 2026-11-09 with epic #8161, the same principle as `docs/calls_out_rule_contract.md` ("Edge

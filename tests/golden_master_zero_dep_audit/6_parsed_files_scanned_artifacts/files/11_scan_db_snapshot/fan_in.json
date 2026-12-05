@@ -959,6 +959,7 @@
       },
       "ada/alire/alire-roots.adb": {
         "Add_Link_Pin@997": 1,
+        "Add_Pins@958": 2,
         "Add_Version_Pin@970": 1,
         "Adjust@2163": 0,
         "Build@114": 2,

@@ -2498,6 +2498,17 @@
           "Union",
           "To_Set"
         ],
+        "Add_Pins@958": [
+          "Release",
+          "Key",
+          "Element",
+          "Debug",
+          "Name",
+          "Add_Version_Pin",
+          "Add_Link_Pin",
+          "Detail",
+          "State"
+        ],
         "Add_Version_Pin@970": [
           "Depends_On",
           "State",
@@ -2852,17 +2863,9 @@
           "Enter",
           "Path",
           "Add_Pins",
-          "Release",
-          "Key",
-          "Element",
-          "Debug",
-          "Name",
-          "Add_Version_Pin",
-          "Add_Link_Pin",
-          "Detail",
-          "State",
           "To_Set",
           "Exists",
+          "Debug",
           "Delete_File"
         ],
         "Sync_Release@876": [

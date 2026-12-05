@@ -1,4 +1,4 @@
-"""#8427: every tool name a shipped template or Action passes exists at the version that surface installs.
+"""#8427: every tool name a shipped template or Action passes or offers exists at the version that surface installs.
 
 A template installs the hash-pinned release in templates/requirements/, not this checkout, so a command renamed on main
 is "command not found" for users until a release carries the new name.
@@ -34,6 +34,8 @@ PINNED = [
 ]
 # Runs the Action with `version: local`, so it gets this checkout's commands.
 LOCAL = ".github/workflows/gitgalaxy.yml"
+# Shipped files whose input descriptions and comments say what to pass; globbed so a new template is covered.
+DESCRIBED = ["action.yml", *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "templates").rglob("*.yml"))]
 
 PIN = re.compile(r"^gitgalaxy==(\S+)", re.M)
 ACTION_TOOL = re.compile(r"^[ \t]*tool:[ \t]*['\"]?([a-z][a-z0-9-]*)", re.M)
@@ -60,6 +62,52 @@ def _tool_names(text):
         r"^\s*(?:-\s+)?(?:script:\s+)?(" + "|".join(map(re.escape, sorted(known))) + r")(?=\s+[.$\-\"'])", re.M
     )
     return set(ACTION_TOOL.findall(text)) | set(GITLAB_DEFAULT_TOOL.findall(text)) | set(command.findall(text))
+
+
+def _descriptions(node):
+    """Every `description:` string anywhere in a parsed YAML document."""
+    if isinstance(node, dict):
+        own = [node["description"]] if isinstance(node.get("description"), str) else []
+        return own + [d for value in node.values() for d in _descriptions(value)]
+    if isinstance(node, list):
+        return [d for value in node for d in _descriptions(value)]
+    return []
+
+
+def _comment_blocks(text):
+    """Each run of consecutive full-line comments, as one string."""
+    return [m[0] for m in re.finditer(r"(?:^[ \t]*#.*(?:\n|\Z))+", text, re.M)]
+
+
+def _uninstalled(prose, version):
+    """Command names in prose that the given release does not install."""
+    # `gitgalaxy` is also a command, but in prose it is the package's name, so it is not looked for
+    names = _local_scripts().union(*RELEASED_SCRIPTS.values()) - RELEASED_SCRIPTS[version] - {"gitgalaxy"}
+    return {n for n in names if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", prose)}
+
+
+@pytest.mark.parametrize("rel", DESCRIBED)
+def test_descriptions_offer_only_what_the_pinned_release_installs(rel):
+    import yaml
+
+    version = _pinned_version()
+    text = (ROOT / rel).read_text(encoding="utf-8")
+    for description in _descriptions(list(yaml.safe_load_all(text))):
+        missing = _uninstalled(description, version)
+        assert not missing, f"{rel}: a description offers {sorted(missing)}, not installed by v{version}"
+    for block in _comment_blocks(text):
+        # a comment may name an uninstalled command only to say that it is unreleased
+        if "unreleased" not in block:
+            missing = _uninstalled(block, version)
+            assert not missing, f"{rel}: a comment offers {sorted(missing)}, not installed by v{version}"
+
+
+def test_the_description_check_reads_descriptions_and_comments():
+    assert {"action.yml", "templates/scan.yml", "templates/gitlab/scan.yml"} <= set(DESCRIBED)
+    assert _descriptions([{"inputs": {"tool": {"description": "x"}}}, [{"description": "y"}]]) == ["x", "y"]
+    assert _comment_blocks("# a\n  # b\nk: v  # c\n# d") == ["# a\n  # b\n", "# d"]
+    prose = "(vault-sentinel, import-policy-gate). supply-chain-firewall, Blast Radius"
+    assert _uninstalled(prose, "2.11.0") == {"import-policy-gate"}
 
 
 @pytest.mark.parametrize("rel", PINNED)

@@ -3,21 +3,22 @@
 #
 # This is a generic, single-tool component — call it once per tool to build
 # the 4-check Golden Path (vault-sentinel, xray-inspector,
-# import-policy-gate, galaxyscope). See github-action-readme.md for the
-# full tool directory. Only 'galaxyscope' accepts the args in the example
-# below (--config, --sarif-only, --output); the three
-# sentinel tools take no flags beyond the target path.
+# supply-chain-firewall, galaxyscope). See github-action-readme.md for the
+# full tool directory. These are the command names of the pinned release
+# (v2.11.0), where supply-chain-firewall is the import policy gate and always
+# passes (#8428, fixed later). Of --config, --sarif-only and --output, the
+# three sentinel tools accept only --config.
 
 spec:
   inputs:
     tool:
-      description: "The GitGalaxy command to execute (galaxyscope, vault-sentinel, xray-inspector, or import-policy-gate)."
+      description: "The GitGalaxy command to execute (galaxyscope, vault-sentinel, xray-inspector, or supply-chain-firewall: the pinned release's import policy gate, which always passes, #8428)."
       default: "galaxyscope"
     target:
       description: "The directory or file path to scan."
       default: "."
     args:
-      description: "Additional CLI arguments. Only meaningful for 'galaxyscope' — the sentinel tools accept no flags."
+      description: "Additional CLI arguments. The sentinel tools accept only --config."
       default: ""
     version:
       description: "GitGalaxy version to install. 'latest' (default) means the hash-pinned release (fetched from an immutable ref, sha256-verified); an explicit version is exact-pinned but not hash-verified."

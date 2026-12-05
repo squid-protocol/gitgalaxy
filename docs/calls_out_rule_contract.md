@@ -123,6 +123,9 @@ with a leading `::` (`::std`, `::Store`; #3784, #8161 R1), so `Store::save()` is
 A Go method's own receiver variable is recorded as `self` (`s.store.Get()` in `func (s *S) f` is
 `self.store`; #8161 G1), its receiver type being the method's owner. Positional-invocation languages (jcl, #3292) are the
 one exception to self-removal: a step that runs a program of its own name is not recursion.
+A Python receiver whose first name the file imports outside every function, and the function (or a function around it)
+binds as a variable, is that variable, not the module of the same name: `def f(h): h.g()` draws no module edge (CALL-PY-048). A name the function
+imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module.
 
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string

@@ -1756,6 +1756,7 @@ class _File:
         "path",
         "pkg",
         "rust",
+        "shadowed",
         "super_stems",
     )
 
@@ -1770,6 +1771,8 @@ class _File:
     ) -> None:
         self.path = path
         self.super_stems: dict[str, set[str]] = {}
+        # #3641 (CALL-PY-048): receiver heads the unit being resolved binds as variables (`def f(h): h.g()`)
+        self.shadowed: frozenset[str] = frozenset()
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -2328,7 +2331,8 @@ def _resolve_one(
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d
-    if caller.aliases and qualifier in caller.aliases:
+    local = head in caller.shadowed  # a variable of that name hides the module (CALL-PY-048)
+    if not local and caller.aliases and qualifier in caller.aliases:
         # #3788: `import * as processors from "./json-schema-processors.js"`: the alias names that
         # module, whatever the file is called. Only the module itself (and, for a barrel, what it
         # re-exports) can hold `processors.f`.
@@ -2352,7 +2356,7 @@ def _resolve_one(
         and bool(bucket.defs)
         and _leaf(bucket.defs[0].name)[0] in _BUILTIN_INSTANCE_METHODS.get(caller.lang, ())
     )
-    if not member_builtin and (
+    if not (local or member_builtin) and (
         head in caller.imported_stems or last in caller.imported_stems or last in caller.imported_dirs
     ):
         via = [
@@ -3163,6 +3167,10 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            local_heads = frozenset(
+                k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
+            )
+            caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.
                 for cls_key in lineage:
@@ -3267,6 +3275,8 @@ def resolve_calls(
             recursive: list[str] = []
             renames = func.get("calls_out_renames") or {}
             for callee, kind in callees:
+                # a decorator runs outside the def, where the unit's own names do not exist
+                caller.shadowed = local_heads if kind == "call" else frozenset()
                 # #8161 (X5): `plus2()` after `import { add as plus2 }` is looked up as `add`
                 looked_up = renames.get(callee, callee) if kind == "call" else callee
                 bucket = _visible_statics(index.get((group, _key(str(looked_up), lang))), caller, static_memo)

@@ -654,10 +654,78 @@ def test_ada_bare_call_in_a_nested_unit_belongs_to_that_unit():
 
 def test_ada_bare_call_rewrite_keeps_length_and_stays_linear():
     rewrite = ADA_RULES["_calls_out_rewrite"]
-    text = "begin Run; when A => Go; X : T; end;\n"
+    text = "begin Run; when A => Go; X : T (1); pragma P (X); S (1 .. 2); T'Class (O); end;\n"
     assert len(rewrite(text)) == len(text)
-    for unit in ("A;\n", "when => A;\n", "x" + " " * 200 + "\n;", "A.B.C.D."):
+    units = ("A;\n", "when => A;\n", "x" + " " * 200 + "\n;", "A.B.C.D.", ": A.B ", "pragma ", "type A is new ")
+    for unit in units + ("subtype ", "A (1 ", ": constant " + " " * 200, "'Class "):
         assert_scales_linearly(lambda n, u=unit: rewrite(u * (n // len(u))), 200_000, 800_000, what=repr(unit))
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # pragma names
+        "pragma Run (This);",
+        'PRAGMA\n      Run (On, "x");',
+        # the subtype mark of an object or component declaration
+        "declare G : Run (Kind); begin null; end;",
+        "declare G : Pkg.Run (1); begin null; end;",
+        "declare G : constant Run (1 .. 8) := Other; begin null; end;",
+        "declare G : aliased Run\n      (Kind); begin null; end;",
+        "declare G : aliased constant not null Run (Kind) := Other; begin null; end;",
+        "declare type R is record F : Run (1 .. N); end record; begin null; end;",
+        "declare G : Run'Class (Kind); begin null; end;",
+        # type and subtype declarations
+        "declare type Run (N, M : Positive) is record null; end record; begin null; end;",
+        "declare type T is new Run (Kind); begin null; end;",
+        "declare type T is abstract new Pkg.Run (Kind) with private; begin null; end;",
+        "declare subtype T is Run (Kind); begin null; end;",
+        "declare subtype Run (K : Integer) is T; begin null; end;",
+        # slices and index constraints
+        "Y := Run (1 .. 4);",
+        "Y := R.Run (Lo .. Lo + 7);",
+        "Y := R.Run (1 .. Other'Length);",
+        "declare type A is array (1 .. 2) of Run (1 .. N); begin null; end;",
+    ],
+)
+def test_ada_a_parenthesis_that_applies_nothing_adds_no_edge_10128(body):
+    calls = _unit_calls(body)["calls_out_to"]
+    assert "Run" not in calls
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Y := Run (1);",
+        "G : declare begin Run (1); end G;",
+        "declare G : T := Run (1); begin null; end;",
+        "declare G : constant := Run (1); begin null; end;",
+        "declare G : T renames Run (1); begin null; end;",
+        "declare G : Guard (Run (Base)); begin null; end;",
+        "declare type T is new Base (Run (1)); begin null; end;",
+        "pragma Assert (Run (X));",
+        "Y := (Run (A) .. 9);",
+        "Check (Run (A));",
+        "Y := T'Image (Run (1));",
+        "Run (X in 1 .. 9);",
+        "Run (for all I in 1 .. 9 => I > 0);",
+        "Run ((1 .. 3 => 0));",
+        "Run (1, A (2 .. 3));",
+        "for I in 1 .. Run (X) loop null; end loop;",
+        # `T'Class (X)` converts to `T`'s class-wide type: it reads `T`
+        "Y := Run'Class (Object);",
+        "Y := Pkg.Run'CLASS (Object).Name;",
+    ],
+)
+def test_ada_a_call_beside_a_non_call_keeps_its_edge_10128(body):
+    calls = _unit_calls(body)["calls_out_to"]
+    assert "Run" in calls
+    assert "Class" not in calls and "CLASS" not in calls
+
+
+@pytest.mark.parametrize("word", ["procedure", "function", "Range", "record", "array", "of", "ALL"])
+def test_ada_a_reserved_word_before_a_parenthesis_is_no_call_10128(word):
+    assert _unit_calls(f"declare X : access {word} (A : T); begin Y := Z'{word} (1); end;")["calls_out_to"] == []
 
 
 @pytest.mark.parametrize(

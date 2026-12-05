@@ -1,7 +1,7 @@
-"""#9042 (steps S2, S2b): a function named as an entry of a C aggregate initializer, or stored in a struct field
-inside a function, is a use of it (`reference` rows), kept only for a function of the same file or of the one
-visible file that defines the name. Everything else (a parameter, a local, a variable, a macro, a field, a tag, an
-operand) is no row. The field written is kept as an `fptr_binding_data` row."""
+"""#9042 (steps S2, S2b, S4): a function named as an entry of a C aggregate initializer, stored in a struct field
+inside a function, or passed as an argument of a call, is a use of it (`reference` rows), kept only for a function
+of the same file or of the one visible file that defines the name. Everything else (a parameter, a local, a
+variable, a macro, a field, a tag, an operand) is no row. The field written is kept as an `fptr_binding_data` row."""
 
 import sqlite3
 
@@ -216,7 +216,7 @@ def test_a_stored_function_is_a_use_by_the_function_storing_it(body):
         _run("fp = on_open;"),  # a plain variable (a later slice)
         _run('puts("s->cb = on_open;"); // s->cb = on_open;\n  /* s->cb = on_open; */'),
         "#define SET(s) s->cb = on_open;\n" + _run("x();"),
-        _run("int t[] = { on_open + 1, f(on_open) };"),
+        _run("int t[] = { on_open + 1 };"),
     ],
 )
 def test_what_is_not_a_stored_function_is_not_recorded(code):
@@ -308,6 +308,104 @@ def test_bindings_persist_and_rehydrate(tmp_path):
 
 
 @pytest.mark.parametrize(
+    "body",
+    [
+        "atexit(on_open);",
+        "atexit(&on_open);",
+        "set((cb_t) on_open);",
+        "set((void *)&on_open);",
+        "set((void (*)(int))on_open);",
+        "set((unsigned long)&on_open);",
+        "listen(s, on_open, 1);",
+        "listen(on_open, s);",
+        "listen(s,\n    on_open);",
+        "check(wrap(on_open), 1);",
+        "s->listen(on_open);",
+        "(*s->listen)(on_open);",
+        "tab[0](on_open);",
+        "if (listen(on_open)) {}",
+        "return listen(s, on_open);",
+        "s->n = listen(on_open);",
+        "int t[] = { listen(on_open) };",
+        "listen(sizeof(struct s), on_open);",
+        "listen((struct s){ 0 }, on_open);",
+    ],
+)
+def test_a_callback_argument_is_a_use_by_the_calling_function(body):
+    sites, _ = resolve_calls([_file("a.c", FN + _run(body))], [])
+    rows = [(s["src_name"], s["callee"], s["step"]) for s in sites if s.get("kind") == "reference"]
+    assert rows == [("run", "on_open", "file")]
+    assert not _bindings(FN + _run(body))
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        # the shadow filter
+        _run("listen(on_open);", "void run(cb_t on_open)"),
+        _run("listen(&on_open);", "void run(void (*on_open)(int))"),
+        _run("listen(on_open);", "void run(s, on_open)\n  struct s *s;\n  cb_t on_open;\n"),
+        _run("timer_t on_open;\n  listen(&on_open);"),
+        _run("int a, *on_open;\n  listen(on_open);"),
+        _run("listen(on_open);\n  { cb_t on_open; }"),
+        "static timer_t on_open;\n" + _run("listen(&on_open);"),
+        _run("listen(&on_open);") + "static timer_t on_open;\n",
+        "#define on_open other_fn\n" + _run("listen(on_open);"),
+        # not the whole argument
+        _run("f(on_open + 1); f(a | on_open); f(!on_open); f(*on_open);"),
+        _run("f(on_open->x); f(on_open.x); f(on_open[0]); f(x ? on_open : 0);"),
+        _run("f(on_open(1)); f(a & on_open); f((x) & on_open); f((a + b) & on_open); f((on_open));"),
+        _run("x = (a, on_open);"),
+        # not a call
+        _run("sizeof(on_open); (void)(on_open); x = (on_open); x = (int)(on_open);"),
+        _run("if (on_open) {}\n  while (on_open) {}\n  switch (on_open) {}\n  return (on_open);"),
+        _run("for (a; on_open; b) {}"),
+        # a macro's argument names a field or a type, not a value
+        _run("offsetof(struct t, on_open); offsetof(T, on_open); container_of(p, T, on_open); va_arg(ap, on_open);"),
+        _run("elem(q, struct t, on_open);"),
+        "#define WRAP(n) n##_x\n" + _run("WRAP(on_open);"),
+        # text, not code
+        _run('puts("f(on_open)"); // f(on_open)\n  /* f(on_open) */'),
+        "#define SET(s) f(on_open)\n" + _run("x();"),
+        _run("f(on_open, x"),
+    ],
+)
+def test_what_is_not_a_callback_argument_is_not_recorded(code):
+    assert "on_open" not in _uses(code)
+
+
+@pytest.mark.parametrize(
+    "function, body",
+    [
+        # the three shapes the design's hand judging found wrong: the argument is the caller's own variable
+        ("timer", "uv_timer_t timer;\n  uv_timer_init(loop, &timer);"),
+        ("read_cb", "uv_read_start(s, alloc, read_cb);"),
+        ("write_cb", "return send(data, write_cb, ctx);"),
+    ],
+)
+def test_a_local_or_parameter_with_a_functions_name_is_no_row(function, body):
+    header = "void run(cb_t write_cb, uv_read_cb read_cb)"
+    files = [_file("a.c", _run(body, header)), _file("other.c", "void " + function + "(void) {\n  x();\n}\n")]
+    assert _references(files) == []
+
+
+def test_an_argument_resolves_on_scoped_steps_only():
+    caller = _file("a.c", '#include "h.h"\n' + _run("listen(on_open);"))
+    one = [caller, _file("h.h", FN), _file("other.c", FN)]
+    assert _references(one, _edges(("a.c", "h.h"))) == [("a.c", "on_open", "import", "h.h")]
+    two = [caller, _file("h.h", FN), _file("i.h", FN)]
+    assert _references(two, _edges(("a.c", "h.h"), ("a.c", "i.h"))) == []
+    # the repo's one function of that name, which the file cannot see
+    assert _references([caller, _file("other.c", FN)]) == []
+    assert _references([caller, _file("other.c", "static " + FN)]) == []
+
+
+def test_cpp_arguments_are_not_read():
+    units = _file("a.cpp", FN + _run("listen(on_open);"), "cpp")["functions"]
+    assert not [u for u in units if u.get("references_to")]
+
+
+@pytest.mark.parametrize(
     "build",
     [
         lambda n: "static cb_t t[] = {\n" + "  on_open,\n" * n + "};\n",
@@ -321,6 +419,11 @@ def test_bindings_persist_and_rehydrate(tmp_path):
         lambda n: "void run(void) {\n  T" + " " * (n * 20) + "*" * n + ";\n  s->cb = on_open;\n}\n",
         lambda n: "void run(void) {\n" + "= {" * n + "\n}\n",
         lambda n: "void run(void) {\n" + "  cb_t t[] = { on_open };\n" * (n // 4) + "}\n",
+        lambda n: "void run(void) {\n  f(" + "on_open, " * n + "0);\n}\n",
+        lambda n: "void run(void) {\n" + "f(" * n + "on_open" + ")" * n + ";\n}\n",
+        lambda n: "void run(void) {\n  f(" + "(T)" * n + "on_open);\n}\n",
+        lambda n: "void run(void) {\n  f(" + "(" * n + "on_open, " * n + "\n}\n",
+        lambda n: "void run(void) {\n  f(" + "{" * n + "}" * n + ";" * n + "\n}\n",
     ],
 )
 def test_the_pass_is_linear(build):

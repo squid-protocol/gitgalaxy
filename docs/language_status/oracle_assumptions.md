@@ -7377,9 +7377,13 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     DIFFERS: a runtime answers differently from IBM (not fixed here). ASSUMPTION: no text found. A refusal by name where
     IBM answers is not a DIFFERS. No burned program uses a command code.
   - Command codes (#5233): an SSA may carry `SEG*codes(` or `SEG*codes ` (a blank for an unqualified SSA). Modelled: `-`
-    (null, ignored anywhere), `F` and `L`. On a GU / GHU, `F` is the default start and changes nothing; `L` on the last,
-    unqualified SSA answers the last twin of that type under the parent the path found. On an ISRT both are ignored
-    (every modelled sequence field is unique). IBM check (#4893):
+    (null, ignored anywhere), `F` and `L`. On a GU / GHU, `F` is the default start and changes nothing; `L` on the last
+    SSA answers the last twin of that type under the parent the path found, and on a qualified SSA below the root the last
+    of those twins that satisfies the qualification. On an ISRT both are ignored (every modelled sequence field is
+    unique). IBM check (#4893):
+    - MATCHED, `L` on a qualified SSA of a GU / GHU: "Using L with GU, GN, and GNP indicates to IMS that you want the last
+      occurrence of the segment type that satisfies the qualification you have provided" (IMS 13 Application Programming
+      APIs, SC19-3647-04, "L command code", p.218).
     - MATCHED, `F` on a GU: "Using it with GU calls is redundant (and is disregarded)" (APIs p.205).
     - MATCHED, `F` / `L` on an ISRT with a unique key: "If the segment type you are inserting has a unique key field, the
       place where IMS adds the new segment occurrence depends on the value of its key field" (APIs p.24); "Use L with ISRT
@@ -7387,7 +7391,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     - DIFFERS, `L` on a root SSA of a GU: "IMS disregards L at the root level" (APIs p.206). Both runtimes answer the last
       root, and `DLICMD` pins that answer.
     Refused by name on both runtimes, with the code in
-    the message: `F` on a GN / GNP, `L` on a GN / GNP, on a qualified SSA or on a path SSA, and every other code
+    the message: `F` on a GN / GNP, `L` on a GN / GNP, on a path SSA, qualified on a
+    root SSA, an ISRT or a call with `U` or `V`, and every other code
     (`N 1-9` and any other letter), even later in a list. `P` is modelled on a GU / GHU / GN / GHN (below); on any
     other call it is refused by name. No burned program uses one: the proof is the fixture
     `DLICMD` on both runtimes (`tests/equivalence/ims/fixture`, expected output written from IBM's documentation).

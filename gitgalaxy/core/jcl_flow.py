@@ -31,9 +31,14 @@
 # ASSUMED (not refused): a repeated stepname nothing names runs: IBM's "unpredictable" is read as about references.
 # Each occurrence keeps its own outcome for COND and IF (`FlowResult.occurrences`, keyed `NAME#<position>`; `given`
 # takes that key or the shared name).
+# Refused when a step that starts is given it (#10025): a cancel abend, S122 or S222. JCL Reference (z/OS 3.1), "Errors
+# that prevent step execution, regardless of COND specifications" and "Errors that prevent execution, regardless of IF
+# statement tests": after 122 (operator cancel) or 222 (operator or TSO/E user cancel) the remaining steps do not run,
+# whatever COND, EVEN, ONLY or IF say. Refused also on the job's last step.
 # Not read here, and NOT refused: JOB-statement COND (the forged batch job applies it); JOB RESTART= (`jcl_restart`
-# resolves it, this run starts at the first step); a cancel or time-expiry abend code, taken as an ordinary abend (IBM:
-# the remaining steps do not run). No job completion code is computed.
+# resolves it, this run starts at the first step); job time expiry, an abend while scheduling, and the other system
+# completion codes those two pages leave to MVS System Codes, all taken as an ordinary abend. No job completion code is
+# computed.
 # A procedure's step is a step named `CALLSTEP.PROCSTEP` (`jcl_proc.expand_flow_rows` splices them in, #8413): the
 # IF `CALLSTEP.PROCSTEP.RC` and the COND `(4,LT,CALLSTEP.PROCSTEP)` read it like any step name.
 from __future__ import annotations
@@ -67,6 +72,7 @@ _IF_OPS = {
 }
 _OUTCOME_KEYS = ("rc", "abend")  # the keys of a `given` outcome
 _ABEND_CODE = re.compile(r"S[0-9A-F]{3}|U[0-9]{4}")
+_CANCEL_ABENDS = ("S122", "S222")  # JCL Reference: no later step runs, whatever COND or IF say (#10025)
 _NOT = "¬"
 _TOKEN = re.compile(r"\s*(\(|\)|\||&|" + _NOT + r"[=<>]|" + _NOT + r"|<>|>=|<=|==|=|<|>|[A-Za-z0-9@#$.]+)")
 
@@ -417,7 +423,8 @@ class JclFlow:
 
     def run(self, job: str, given: dict[str, dict[str, Any]]) -> FlowResult:
         """`given`: per step that starts, {"rc": n} or {"abend": "S0C7"}. A step the flow starts that has no entry
-        raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`)."""
+        raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`, or a step
+        that starts and is given a cancel abend)."""
         rows = self.jobs[job]
         why = flow_refusal(_row_flow(r) for r in rows if not r.get("in_proc"))
         if why:
@@ -435,6 +442,11 @@ class JclFlow:
                     raise KeyError(f"step {key} starts but no outcome was given")
                 used.add(source)
                 rc, abend = (given[source].get(k) for k in _OUTCOME_KEYS)
+                if abend and abend.upper() in _CANCEL_ABENDS:
+                    raise JclFlowRefused(
+                        f"step {key}: {abend.upper()} is a cancel abend: IBM runs no remaining step, whatever COND, "
+                        "EVEN, ONLY or IF say (JCL Reference, errors that prevent execution)"
+                    )
                 res = StepResult(name, "run", rc=rc, abend=abend)
             else:
                 res = StepResult(name, "bypass")

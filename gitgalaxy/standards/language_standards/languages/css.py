@@ -38,6 +38,9 @@ DEFINITION: dict[str, Any] = {
     # UPGRADED: Maps to Family 1 (Standard C-Style)
     # Rationale: Uses '/*' and '*/' for blocks; preprocessors add '//' for lines.
     "lexical_family": "standard_block",
+    # #10126: a `.scss` / `.sass` file's load rules resolve by Sass's own lookup
+    # (partials, index files), not the name search. Read by network_risk_sensor.
+    "imports_follow_sass_loading": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -269,9 +272,10 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"@import\b", re.I),
+        # #10126: Sass `@use` / `@forward` load a module and always quote it.
+        "import": re.compile(r"@(?:import\b|(?:use|forward)(?=[ \t\n]+['\"]))", re.I),
         "_dependency_capture": re.compile(
-            r"^[ \t]*@import[ \t\n]+(?:url\(\s*['\"]?|['\"])([^'\"\)\s;]+)",
+            r"^[ \t]*@(?:import[ \t\n]+(?:url\(\s*['\"]?|['\"])|(?:use|forward)[ \t\n]+['\"])([^'\"\)\s;]+)",
             re.I | re.M,
         ),
         # 25. ownership (Authorship Metadata)

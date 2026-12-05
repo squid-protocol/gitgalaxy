@@ -75,18 +75,17 @@
     "repos": "JamesNK/Newtonsoft.Json, xunit/xunit"
   },
   "css": {
-    "engine_edges": 0,
-    "families": {
-      "fn:capture-none-in-file/no-token": 468
-    },
-    "files": 164,
-    "fn": 468,
+    "engine_edges": 469,
+    "families": {},
+    "files": 165,
+    "fn": 0,
     "fp": 0,
-    "hub_overlap_at_10": 0.0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "imports": 468,
-    "precision_pct": null,
-    "recall_pct": 0.0,
+    "hub_spearman": 1.0,
+    "imports": 471,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "twbs/bootstrap"
   },
   "dart": {

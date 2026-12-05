@@ -161,6 +161,8 @@ DEFINITION: dict[str, Any] = {
     # `_dependency_capture` groups (dots, names...) of `from <dots> import a, b`:
     # galaxyscope records each name as `<dots>a` (see the rule's comment).
     "relative_import_groups": (1, 2, 3),
+    # IMP-PY-025: import syntax inside a string literal is text, never an edge.
+    "imports_skip_string_literals": True,
     "rules": {
         # Epic #3264 / ledger: CALLS_OUT_PYTHON uses same-line `[ \t]*\(` (no cross-statement
         # matches like `x\n(a, b) = ...`) and guards `class Name(` inside functions.

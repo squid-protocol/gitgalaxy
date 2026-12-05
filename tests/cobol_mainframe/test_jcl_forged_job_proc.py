@@ -425,6 +425,11 @@ def test_each_level_of_a_nested_call_has_its_own_symbol_values(tmp_path):
     }
 
 
+def test_a_nested_value_that_forms_no_dataset_name_is_named_as_unsubstituted(tmp_path):
+    _forge, job, _dds = _nested(tmp_path, _outer(call="EXEC INNER,A=NINECHARS"), _INNER)
+    assert job.steps[0].call_refused == "leaves the symbol &A unsubstituted in S1.Q1"
+
+
 NESTED_REFUSED = {
     "recursion": (_outer(), ["//INNER    PROC", "//Q1       EXEC OUTER"], (), "in itself or past 15 levels"),
     "no_such_procedure": (_outer(call="EXEC NOPE"), _INNER, (), "procedure NOPE, which is not expanded"),
@@ -439,6 +444,8 @@ NESTED_REFUSED = {
     ),
     "override_of_a_call_step": (_outer(), _INNER, ("//P1.D     DD DSN=A.B,DISP=SHR",), "codes DD D for P1"),
     "unqualified_override": (_outer(), _INNER, ("//D        DD DSN=A.B,DISP=SHR",), "codes DD D on a call of OUTER"),
+    "instream_for_a_call_step": (_outer(), _INNER, ("//P1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for P1"),
+    "instream_for_a_deeper_step": (_outer(), _INNER, ("//Q1.SYSIN DD *", " X", "/*"), "codes DD SYSIN for Q1"),
     "dummy_over_a_dataset_inside": (_outer("//Q1.D     DD DUMMY"), _INNER, (), "overrides DD Q1.D"),
     "parm_on_the_job_call": (_outer(), _INNER, (), "which calls procedures"),
 }  # fmt: skip

@@ -4662,7 +4662,7 @@ class GalaxyIR:
         def walk(
             exec_row: EngineJobFlow, sf: EngineFile, scope_rows: list, outer: dict | None, chain: tuple
         ) -> str | None:
-            where, inner = self._proc_steps(f, exec_row.proc, rows)
+            where, inner = self._proc_steps(f, exec_row.proc or "", rows)
             pf = self.files.get(where or "")
             if pf is None or not inner:
                 return f"nests a call of procedure {exec_row.proc}, which is not expanded"
@@ -4675,7 +4675,7 @@ class GalaxyIR:
                 return f"nests procedures and {exec_row.proc} holds a SET statement: not answered"
             if why := self._override_refusal(exec_row, scope_rows, proc_rows, inner):
                 return why
-            over: list = []  # the DD statements coded after this EXEC
+            over: list = []  # the DD statements coded after this EXEC, in-stream data included
             mine = False
             for r in scope_rows:
                 if (r.in_proc or "").upper() != (exec_row.in_proc or "").upper():
@@ -4684,7 +4684,7 @@ class GalaxyIR:
                     mine = r is exec_row
                 elif mine and r.kind == "INSTREAM" and exec_row.in_proc:
                     return f"nests a call of {exec_row.proc} with in-stream data inside a procedure: not answered"
-                elif mine and r.kind in _DD_KINDS:
+                elif mine and r.kind in (*_DD_KINDS, "INSTREAM"):
                     over.append(r)
             direct = {(s.step_name or "").upper() for s in inner if not s.proc}
             for r in over:
@@ -4705,7 +4705,8 @@ class GalaxyIR:
                 if _COND_ON_STEP.search(_substituted(s.cond, values, _COND_VALUE) or ""):
                     return f"nests procedures and the COND of {s.step_name} names a step: not answered"
                 to = (s.step_name or "").upper()
-                leaves.append((pf, s, values, sf, [r for r in over if (r.step_name or "").upper() == to]))
+                dd_over = [r for r in over if r.kind != "INSTREAM" and (r.step_name or "").upper() == to]
+                leaves.append((pf, s, values, sf, dd_over))  # `job_sysin` carries the in-stream data
             return None
 
         why = walk(call, f, rows, None, ())
@@ -4902,7 +4903,7 @@ class GalaxyIR:
                 dsn = r.dsn
             # #10065: a PROC's own default is not what a caller binds (EngineDataset.dataset_name)
             default = None
-            if proc_step and dsn and (f.file_path, r.line) in defaulted:
+            if proc_step and dsn and not as_written and (f.file_path, r.line) in defaulted:
                 default, dsn = dsn, r.dsn
             if values is not None and r.kind == "DD" and r.dsn and "&" in r.dsn:
                 bound = (_substituted(r.dsn, values, _PLAIN_VALUE) or "").upper()

@@ -228,3 +228,71 @@ def test_scope_reader_is_linear_on_hostile_input(line):
         repeats=3,
         what=f"python scope reader on {line!r}",
     )
+
+
+# #10125: a module bound by assignment
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        ('import importlib\nh = importlib.import_module("a.b")\n', {"h": "a.b"}),
+        ("import importlib\nh = importlib.import_module(\n    'a.b',\n)  # why\n", {"h": "a.b"}),
+        ('import os\nh = __import__("a.b")\n', {"h": "a"}),
+        ('import os\ntry: h = importlib.import_module("x")\nexcept ImportError: h = None\n', {"h": "x"}),
+        (
+            'import os\ndef f():\n    h: object = importlib.import_module("x"); h.go()\n'
+            "    if h is None:\n        return\n    return h\n",
+            {"h": "x"},
+        ),
+        ("import pkg.m as m\nh = m\n", {"m": "pkg.m", "h": "pkg.m"}),
+        ("from pkg import m\nh = m\n", {"m": "pkg.m", "h": "pkg.m"}),
+        ("import helpers\nh = helpers\n", {"h": "helpers"}),
+        ("import pkg.mod\nh = pkg.mod\n", {"h": "pkg.mod"}),
+        ("import pkg.mod\nh = pkg\n", {"h": "pkg"}),
+        # anything that can rebind the name, or its source, drops it
+        ("import a as m\nh = m\ndef f(h=None):\n    pass\n", {"m": "a"}),
+        ("import a as m\nh = m\ndef f(\n    h=None\n):\n    pass\n", {"m": "a"}),
+        ("import a as m\nh = m\ng = lambda h: h.x()\n", {"m": "a"}),
+        ("import a as m\nh = m\n[h.x() for h in rows]\n", {"m": "a"}),
+        ("import a as m\nh = m\nwith open(p) as h:\n    pass\n", {"m": "a"}),
+        ("import a as m\nh = m\nmatch v:\n    case h:\n        pass\n", {"m": "a"}),
+        ("import a as m\nh = m\nh, k = 1, 2\n", {"m": "a"}),
+        ("import a as m\nh = m\nk = h = 2\n", {"m": "a"}),
+        ("import a as m\ndef g(m):\n    h = m\n", {"m": "a"}),
+        ("import a as m\nh = m\nk = h\n", {"m": "a"}),
+        ("import a as m\nh = m\nif flag:\n    m = other()\n", {"m": "a"}),
+        ("import a as m\nimport b as n\nm = n\nh = m\n", {"m": "a", "n": "b"}),
+        ('import a as h\nh = importlib.import_module("b")\n', {}),
+        # not a module, or not one this reader can name
+        ('import a as m\nh = f"x"\n', {"m": "a"}),
+        ("import a as m\nh = m.thing\n", {"m": "a"}),
+        ("import a as m\nh = m()\n", {"m": "a"}),
+        ("import a as m\nh = k = m\n", {"m": "a"}),
+        ("import a as m\nfoo(1,\n    h=m)\n", {"m": "a"}),
+        ("import a as m\nclass C:\n    str = m\n", {"m": "a"}),
+        ('import os\nh = importlib.import_module("x").y\n', {}),
+        ('import os\nh = importlib.import_module("x") or other\n', {}),
+        ('import os\nh = importlib.import_module(".x", __package__)\n', {}),
+        ("import os\nh = importlib.import_module(name)\n", {}),
+        ('import os\nx = """\nh = importlib.import_module("x")\n"""\n# h = __import__("y")\n', {}),
+    ],
+)
+def test_python_assigned_module_capture(code, expected):
+    found = extract_namespace_imports(code, "python")
+    assert {k: v for k, v in found.items() if not k.startswith(PY_FROM_PREFIX)} == expected
+
+
+def test_embedded_python_reads_assigned_modules():
+    code = 'import importlib\nh = importlib.import_module("a.b")\n'
+    assert extract_namespace_imports(code, "embedded_python")["h"] == "a.b"
+
+
+def test_assigned_module_reader_is_linear():
+    assert_scales_linearly(
+        lambda n: extract_namespace_imports(
+            "import a as m\n" + "".join(f"h{i} = m\nh{i}.go(x, h{i}=1)\n" for i in range(n // 40)), "python"
+        ),
+        20_000,
+        80_000,
+        repeats=3,
+        what="assigned module reader",
+    )

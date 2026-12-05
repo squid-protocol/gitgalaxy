@@ -1555,7 +1555,7 @@
         "Reset@40": 0
       },
       "ada/functional/test_try_map_to_result.adb": {
-        "Assert@63": 20,
+        "Assert@63": 16,
         "Get_Kind@44": 5,
         "Get_Message@45": 3,
         "Get_Value@174": 1,

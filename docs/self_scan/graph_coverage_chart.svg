@@ -462,15 +462,15 @@
 </g>
 <rect class="stripe" x="16" y="514" width="1212" height="34"/>
 <text class="lang" x="22" y="535.0">fsharp</text>
-<g><title>fsharp imports: precision 18.8% of 16, recall 60.0% of 5; corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
+<g><title>fsharp imports: precision 100.0% of 5, recall 100.0% of 5; corpus fsprojects/Argu, giraffe-fsharp/Giraffe; small n</title>
 <text class="pr" x="120" y="528.5">Precision</text>
 <rect class="track" x="166" y="521" width="110" height="8" rx="2"/>
-<rect x="166" y="521" width="20.7" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="529">18.8%</text>
+<rect x="166" y="521" width="110.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="281" y="529">100.0%</text>
 <text class="pr" x="120" y="540.5">Recall</text>
 <rect class="track" x="166" y="533" width="110" height="8" rx="2"/>
-<rect x="166" y="533" width="66.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="541">60.0%</text>
+<rect x="166" y="533" width="110.0" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="281" y="541">100.0%</text>
 <text class="n" x="324" y="529">n=5 imports</text>
 <text class="n" x="324" y="541">repos 2 · files 82</text>
 </g>
@@ -487,15 +487,15 @@
 <text class="n" x="630" y="541">functions 197</text>
 </g>
 <text class="none" x="732" y="534.0">not measured</text>
-<g><title>fsharp hubs: 75% / 0.31 (repos=2) (overlap@10 / Spearman)</title>
+<g><title>fsharp hubs: 100% / 1.00 (repos=2) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="528.5">overlap@10</text>
 <rect class="track" x="1090" y="521" width="110" height="8" rx="2"/>
-<rect x="1090" y="521" width="82.5" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="1205" y="529">75%</text>
+<rect x="1090" y="521" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="1205" y="529">100%</text>
 <text class="pr" x="1038" y="540.5">Spearman</text>
 <rect class="track" x="1090" y="533" width="110" height="8" rx="2"/>
-<rect x="1090" y="533" width="33.7" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="1205" y="541">0.31</text>
+<rect x="1090" y="533" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="1205" y="541">1.00</text>
 <text class="n" x="1240" y="529">repos=2</text>
 </g>
 <text class="lang" x="22" y="569.0">go</text>

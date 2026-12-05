@@ -3151,6 +3151,12 @@ def resolve_calls(
                         if _key(inner, lang) == cname_key:
                             super_stems.setdefault(cname_key, set()).add(_key(outer, lang))
         caller.super_stems = super_stems
+        # #10123: ruby's own top-level methods, which come before a module `main` includes
+        main_defs = {
+            _leaf(str(u.get("name") or ""))[0]
+            for u in f.get("functions", []) or []
+            if lang in ("ruby", "crystal") and not u.get("parent_class_name")
+        }
         # A module's own receiver types (`app = FastAPI()` at top level) hold in
         # every function of the file that does not bind that name itself.
         module_types: dict[str, str] = {}
@@ -3192,6 +3198,10 @@ def resolve_calls(
             caller_line = int(func.get("start_line", 0) or 0)
             caller_end = caller_line + int(func.get("loc", 0) or 0) - 1
             lineage = _lineage(func.get("parent_class_name") or _leaf(caller_name)[1], group, lang, parents)
+            own_lineage = lineage
+            # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
+            for mixed in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split():
+                lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}
             # receiver -> its class's lineage, for receivers whose class the scan
@@ -3351,7 +3361,7 @@ def resolve_calls(
                     *,
                     _bucket: _Bucket | None = bucket,
                     _caller: _File = caller,
-                    _lineage: list[str] = lineage,
+                    _lineage: list[str] = own_lineage if callee in main_defs else lineage,
                     _typed: dict[str, list[str]] = typed,
                     _typed_scope: dict[str, set[str]] = typed_scope,
                     _expr_chains: dict[str, list[str]] = expr_chains,

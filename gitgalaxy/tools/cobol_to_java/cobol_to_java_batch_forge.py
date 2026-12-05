@@ -128,6 +128,23 @@ def _unit(row: dict) -> tuple[str, int | None]:
     return row["file"], row.get("job_index")
 
 
+def _gdg_defines(deck: str) -> list[tuple[str, int, bool, bool]]:
+    """(base, LIMIT, EMPTY, SCRATCH) of each IDCAMS DEFINE GENERATIONDATAGROUP in a control deck. NOEMPTY and
+    NOSCRATCH are IDCAMS's defaults. A definition whose name or limit is not literal gives no entry."""
+    text = re.sub(r"/\*.*?\*/", " ", "\n".join(line[:72].rstrip() for line in deck.split("\n")), flags=re.S)
+    commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
+    out = []
+    for command in commands:
+        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:GENERATIONDATAGROUP|GDG)\b", command):
+            continue
+        name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
+        limit = re.search(r"\b(?:LIMIT|LIM)\s*\(\s*(\d{1,4})\s*\)", command)
+        if name and limit:
+            words = set(re.findall(r"[A-Z]+", command))
+            out.append((name[1], int(limit[1]), bool(words & {"EMPTY", "EMP"}), bool(words & {"SCRATCH", "SCR"})))
+    return out
+
+
 def _jstr(v: Any, text: bool = False) -> str:
     if v is None:
         return "null"
@@ -246,12 +263,19 @@ class BatchForge:
             self.sysin.setdefault((_unit(d), d["ordinal"], d.get("proc_step"), d.get("dd") or ""), []).append(
                 d.get("body") or ""
             )
+        self.gdg_bases = {
+            d["dsn"] for d in (sections.get("job_dds") or {}).get("facts", []) if d.get("dsn") and d.get("generation")
+        }
         # #8886: a control-statement library's members, {member: text}, for a SYSIN that is a dataset member (`LIB(MEMBER)`).
         # The caller reads them from the estate's own library (CardDemo's app/ctl); none is invented here.
         self.members: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("control_members") or {}).items()}
         # #8886 slice 10: {JOB: IDCAMS deck} the job's catalog holds when its first IDCAMS step starts (an entry an
         # earlier job catalogued, e.g. the KSDS TRANBKP STEP10 DEFINEs); the deck is run before that step, no RC kept
         self.catalog_seeds: dict[str, str] = {str(k).upper(): v for k, v in (estate.get("catalog_seeds") or {}).items()}
+        # #4891: the GDG catalog entries the estate's IDCAMS decks define, which the generated resolver rolls off by
+        decks = [body for bodies in self.sysin.values() for body in bodies] + list(self.members.values())
+        self.gdg_defines = sorted({entry for deck in decks for entry in _gdg_defines(deck)})
+        self.gdg_bases |= {entry[0] for entry in self.gdg_defines}
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
         taken: set[str] = set()
@@ -726,6 +750,13 @@ class BatchForge:
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
         out = {
             name: self._idcams_part(text, idcams_used)
+            .replace(
+                "//{GDG_DEFINES}\n",
+                "".join(
+                    f"        define({_jstr(base)}, {limit}, {str(empty).lower()}, {str(scratch).lower()});\n"
+                    for base, limit, empty, scratch in self.gdg_defines
+                ),
+            )
             .replace("{pkg}", pkg)
             .replace("__BASE__", self.package)
             .replace("{zone}", self.target.culture.zone)
@@ -965,8 +996,13 @@ class BatchForge:
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
-        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends
-        if any((d.get("dsn") or "").startswith("&&") for d in st.dds):
+        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends.
+        # One naming a generation, or deleting a GDG base, has its dispositions applied (a step that is not run has none)
+        gdg = not run.startswith("steps.utility(") and any(
+            d.get("dsn") and (d.get("generation") or (d.get("disp_normal") == "DELETE" and d["dsn"] in self.gdg_bases))
+            for d in st.dds
+        )
+        if gdg or any((d.get("dsn") or "").startswith("&&") for d in st.dds):
             return f"steps.dropping({run}, {consts})"
         return run
 
@@ -1499,9 +1535,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1521,9 +1560,21 @@ import org.springframework.stereotype.Component;
  * A `&&name` temporary is the job's own (#4891): `_TEMP/J<job execution>/&&name`, so no job reads another's. It lives
  * from the step that creates it (allocate) to the step that ends it (endStep), or to the end of the job (endJob); a DD
  * naming it outside that life is refused by name, as are the uses IBM's JCL Reference gives no result for.
+ * A generation the job creates is rolled into its group at the end of the job (endJob) as its disposition says: CATLG
+ * rolls it in and the group's LIMIT drops the oldest (EMPTY: all of them; NOSCRATCH ones are kept under `_ROLLEDOFF`);
+ * DELETE, or NEW with no disposition, deletes it; PASS no later step catalogs is deleted. The LIMIT is `define`d from
+ * the estate's IDCAMS DEFINE GENERATIONDATAGROUP. What is not modelled is refused by name, never kept: a roll-in with
+ * no single LIMIT, a generation a step that abended created (DISP's abnormal disposition is not carried; its file goes
+ * to `_UNRESOLVED`), a deferred roll-in (KEEP / UNCATLG), deleting a group or any generation but its oldest.
  */
 @Component
 public class DatasetResolver {
+
+    private record Group(int limit, boolean empty, boolean scratch, boolean conflicting) {}
+
+    private final Map<String, Group> groups = new HashMap<>();  // GDG base DSN -> its catalog entry
+    private final Map<Long, Map<Path, String>> made = new ConcurrentHashMap<>();  // job -> generation -> NEW / PASS / CATLG
+    private final ThreadLocal<Set<Path>> createdHere = ThreadLocal.withInitial(HashSet::new);  // by this step
 
     private final Path root;
     private final ThreadLocal<Long> job = new ThreadLocal<>();
@@ -1535,6 +1586,13 @@ public class DatasetResolver {
 
     public DatasetResolver(@Value("${gitgalaxy.datasets.directory:datasets}") String root) {
         this.root = Path.of(root);
+//{GDG_DEFINES}
+    }
+
+    /** A GDG base's catalog entry. Two definitions that differ leave the smaller LIMIT, below which neither rolls off. */
+    public void define(String base, int limit, boolean empty, boolean scratch) {
+        groups.merge(base, new Group(limit, empty, scratch, false), (a, b) -> a.equals(b) ? a
+                : new Group(Math.min(a.limit(), b.limit()), a.empty(), a.scratch(), true));
     }
 
     /** A step of job execution `jobId` is starting: a different job than the last drops the generation snapshot. */
@@ -1632,8 +1690,27 @@ public class DatasetResolver {
             return base;
         }
         int current = job.get() == null ? latest(base) : newest.get().computeIfAbsent(base, this::latest);
-        int g = current + Integer.parseInt(dd.generation().replace("+", ""));
-        return base.resolve(String.format(Locale.ROOT, "G%04dV00", Math.max(g, 1)));
+        int relative = relative(dd);
+        int g = current + relative;
+        if (relative < 0) {  // (-n) is the n-th entry before (0) in the group, whatever numbers it skips
+            List<Integer> older = numbers(base).stream().filter(n -> n <= current).toList();
+            if (older.size() + relative < 1) {
+                throw refused(dd, "(" + dd.generation() + ") names a generation the group does not hold");
+            }
+            g = older.get(older.size() - 1 + relative);
+        }
+        if (g > 9999) {
+            throw refused(dd, "(" + dd.generation() + ") wraps past G9999V00, which is not modelled");
+        }
+        return generation(base, Math.max(g, 1));
+    }
+
+    private static Path generation(Path base, int number) {
+        return base.resolve(String.format(Locale.ROOT, "G%04dV00", number));
+    }
+
+    private static int relative(Dd dd) {
+        return Integer.parseInt(dd.generation().replace("+", ""));
     }
 
     /** DUMMY: a read finds end of file and a write is discarded. A file of the job's own, emptied each time the DD
@@ -1652,11 +1729,15 @@ public class DatasetResolver {
      *  created temporary is an empty data set at once, so one no program opens is received empty (#10086). */
     public void allocate(List<Dd> dds) {
         modCreated.get().clear();
+        createdHere.get().clear();
         if (job.get() == null) {
             return;
         }
         Set<String> has = held.computeIfAbsent(job.get(), k -> new HashSet<>());
         for (Dd dd : dds) {
+            if (relativeDd(dd)) {
+                allocateGeneration(dd);
+            }
             if (!temporary(dd)) {
                 continue;
             }
@@ -1695,9 +1776,139 @@ public class DatasetResolver {
         }
     }
 
+    private static boolean relativeDd(Dd dd) {
+        return dd.kind() == null && dd.dsn() != null && dd.generation() != null && !temporary(dd);
+    }
+
+    /** A step is creating a generation: refused here, before it runs, when the roll-in at the end of the job could
+     *  roll one off and no single LIMIT says which. */
+    private void allocateGeneration(Dd dd) {
+        Path p = path(dd);
+        if (relative(dd) <= 0 || Files.exists(p) || "OLD".equals(dd.status()) || "SHR".equals(dd.status())) {
+            return;
+        }
+        Group group = groups.get(dd.dsn());
+        int after = numbers(p.getParent()).size() + 1;
+        if (after > 1 && (group == null || group.conflicting() && after > group.limit())) {
+            throw refused(dd, "would make " + after + " generations and "
+                    + (group == null ? "no IDCAMS DEFINE GENERATIONDATAGROUP gives the group's LIMIT"
+                            : "the estate's definitions of the group differ")
+                    + ": whether IBM rolls one off is not known");
+        }
+        try {
+            Files.createDirectories(p.getParent());
+            Files.write(p, new byte[0]);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        made.computeIfAbsent(job.get(), k -> new LinkedHashMap<>()).put(p, "NEW");
+        createdHere.get().add(p);
+    }
+
+    /** DISP at the end of a step, for a generation the DD names. */
+    private void endGeneration(Dd dd, boolean abended) {
+        Path p = path(dd);
+        Map<Path, String> mine = made.getOrDefault(job.get(), Map.of());
+        String state = mine.get(p);
+        String end = dd.normalEnd();
+        if (state != null && abended) {
+            mine.remove(p);
+            setAside("_UNRESOLVED", p);
+            throw refused(dd, "(" + dd.generation() + ") was created and its step abended: IBM then applies DISP's "
+                    + "abnormal disposition, which the generated job does not carry");
+        }
+        if (state != null && end == null && createdHere.get().contains(p)) {
+            end = "DELETE";
+        }
+        if (end == null || !Files.exists(p) || state == null && !("DELETE".equals(end) || "UNCATLG".equals(end))) {
+            return;
+        }
+        boolean rolled = state == null || "CATLG".equals(state);
+        if ("UNCATLG".equals(end) || "KEEP".equals(end) && !rolled) {
+            if (state != null) {
+                mine.remove(p);
+                setAside("_UNRESOLVED", p);
+            }
+            throw refused(dd, "(" + dd.generation() + ") ends " + end + ": a deferred roll-in or an uncatalogued "
+                    + "generation is not modelled");
+        }
+        if ("DELETE".equals(end)) {
+            List<Integer> group = numbers(p.getParent());
+            if (state == null && (abended || !generation(p.getParent(), group.get(0)).equals(p))) {
+                throw refused(dd, "(" + dd.generation() + ") is deleted: only a normal end's delete of the oldest "
+                        + "generation is modelled");
+            }
+            delete(p);
+            if (state != null) {
+                mine.remove(p);
+            }
+        } else if (state != null && !"CATLG".equals(state)) {
+            mine.put(p, end);  // CATLG, or PASS until a later step says
+        }
+    }
+
+    /** The job is over: each generation it created is rolled in, in number order, or goes. */
+    private void rollIn(Map<Path, String> mine) {
+        Map<Path, List<Path>> active = new HashMap<>();
+        for (Path p : mine.keySet().stream().sorted().toList()) {
+            Path base = p.getParent();
+            List<Path> group = active.computeIfAbsent(base, b -> new ArrayList<>(numbers(b).stream()
+                    .map(n -> generation(b, n)).filter(g -> !mine.containsKey(g)).toList()));
+            if ("PASS".equals(mine.get(p))) {  // passed and never received: deleted at the end of the job
+                delete(p);
+            } else if (!"CATLG".equals(mine.get(p))) {  // its step failed before its disposition was applied
+                setAside("_UNRESOLVED", p);
+            } else {
+                Group entry = groups.get(root.relativize(base).toString());
+                if (entry != null && entry.empty() && group.size() >= entry.limit()) {
+                    group.forEach(old -> rollOff(old, entry));
+                    group.clear();
+                }
+                group.add(p);
+                while (entry != null && group.size() > entry.limit()) {
+                    rollOff(group.remove(0), entry);
+                }
+            }
+        }
+    }
+
+    private void rollOff(Path p, Group entry) {
+        if (entry.scratch()) {
+            delete(p);
+        } else {
+            setAside("_ROLLEDOFF", p);
+        }
+    }
+
+    /** A generation that leaves its group but not the disk. */
+    private void setAside(String where, Path p) {
+        try {
+            if (Files.exists(p)) {
+                Path to = root.resolve(where).resolve(root.relativize(p));
+                Files.createDirectories(to.getParent());
+                Files.move(p, to, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** The step is over: delete each temporary its DD ends with DELETE (coded, or no disposition on one the step
      *  created). */
     public void endStep(List<Dd> dds) {
+        endStep(dds, false);
+    }
+
+    /** `endStep`, saying whether the step abended: each generation's disposition is applied too. */
+    public void endStep(List<Dd> dds, boolean abended) {
+        for (Dd dd : dds) {
+            if (job.get() != null && relativeDd(dd)) {
+                endGeneration(dd, abended);
+            } else if (job.get() != null && dd.kind() == null && dd.dsn() != null && !temporary(dd)
+                    && "DELETE".equals(dd.normalEnd()) && !numbers(root.resolve(dd.dsn())).isEmpty()) {
+                throw refused(dd, "deletes a whole generation data group, which is not modelled");
+            }
+        }
         for (Dd dd : dds) {
             if (temporary(dd) && ("DELETE".equals(dd.normalEnd()) || dd.normalEnd() == null
                     && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
@@ -1712,6 +1923,10 @@ public class DatasetResolver {
     /** The job execution is over: every temporary it still holds is deleted. */
     public void endJob(long jobId) {
         held.remove(jobId);
+        Map<Path, String> mine = made.remove(jobId);
+        if (mine != null) {
+            rollIn(mine);
+        }
         Path dir = temporaries(jobId);
         if (!Files.isDirectory(dir)) {
             return;
@@ -1759,12 +1974,18 @@ public class DatasetResolver {
     }
 
     private int latest(Path gdg) {
+        List<Integer> all = numbers(gdg);
+        return all.isEmpty() ? 0 : all.get(all.size() - 1);
+    }
+
+    /** The generation numbers in a GDG base, oldest first. */
+    private List<Integer> numbers(Path gdg) {
         if (!Files.isDirectory(gdg)) {
-            return 0;
+            return List.of();
         }
         try (Stream<Path> gens = Files.list(gdg)) {
             return gens.map(p -> p.getFileName().toString()).filter(n -> n.matches("G\\\\d{4}V00"))
-                    .mapToInt(n -> Integer.parseInt(n.substring(1, 5))).max().orElse(0);
+                    .map(n -> Integer.parseInt(n.substring(1, 5))).sorted().toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -2469,8 +2690,8 @@ public class JclSteps {
         };
     }
 
-    /** `step` with the lifetime of its temporaries (#4891): allocated before it runs (refused outside their life), and
-     *  those it ends deleted after it. A bypassed step allocates none of its DDs. */
+    /** `step` with the lifetime of its temporaries and generations (#4891): allocated before it runs (refused outside
+     *  it), their dispositions applied after it. A bypassed step allocates none of its DDs. */
     public Tasklet dropping(Tasklet step, List<Dd> dds) {
         return (contribution, chunk) -> {
             allocating.set(dds);
@@ -2481,7 +2702,7 @@ public class JclSteps {
                 allocating.remove();
             }
             if (!"BYPASSED".equals(contribution.getExitStatus().getExitCode())) {
-                datasets.endStep(dds);
+                datasets.endStep(dds, contribution.getExitStatus().getExitCode().startsWith("ABEND"));
             }
             return status;
         };

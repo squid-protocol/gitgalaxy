@@ -21,21 +21,24 @@ _LITERAL_DATUM = r"(?:[+-]?[0-9][0-9a-zA-Z.#/+-]*|#\\[^\s()\[\]]+|#[tf]|\"[^\"\n
 
 # #5909: a binder is a name, not a call. Every `let`-family form binds with `((name init) ...)`, which a
 # fixed-width lookbehind reaches only for the first binding of a plain `let`. Walked with balanced parens.
+# #10128: `[ ]` is the same list as `( )` (R6RS / Racket: `(let ([name init]) ...)`).
 _BINDING_FORMS = ("let", "let*", "letrec", "letrec*", "fluid-let", "do")
 _VALUES_FORMS = ("let-values", "let*-values")
-_ATOM_END = " \t\r\n()"
+_ATOM_END = " \t\r\n()[]"
+_OPENERS = ("(", "[")
+_CLOSERS = (")", "]")
 
 
 def _skip_group(text: str, i: int) -> int:
-    """Index just past the balanced `(...)` opening at `i` (`#\\(` is a character, not a paren)."""
+    """Index just past the balanced `(...)` / `[...]` opening at `i` (`#\\(` is a character, not a paren)."""
     depth, n = 0, len(text)
     while i < n:
         ch = text[i]
         if ch == "#" and text[i + 1 : i + 2] == "\\":
             i += 3
             continue
-        depth += ch == "("
-        depth -= ch == ")"
+        depth += ch in _OPENERS
+        depth -= ch in _CLOSERS
         i += 1
         if depth == 0:
             break
@@ -69,22 +72,22 @@ def _blank_let_binders(text: str) -> str:
         if form not in _BINDING_FORMS and form not in _VALUES_FORMS:
             continue
         i = _skip_ws(text, end)
-        if form == "let" and i < len(text) and text[i] not in "()":
+        if form == "let" and i < len(text) and text[i] not in "()[]":
             i = _skip_ws(text, _skip_atom(text, i))  # the name of a named let
-        if text[i : i + 1] != "(":
+        if text[i : i + 1] not in _OPENERS:
             continue
         i = _skip_ws(text, i + 1)
-        while i < len(text) and text[i] != ")":
-            if text[i] != "(":
+        while i < len(text) and text[i] not in _CLOSERS:
+            if text[i] not in _OPENERS:
                 i = _skip_ws(text, _skip_atom(text, i))
                 continue
             j = _skip_ws(text, i + 1)
-            if form in _VALUES_FORMS and text[j : j + 1] == "(":
+            if form in _VALUES_FORMS and text[j : j + 1] in _OPENERS:
                 blank_to = _skip_group(text, j)
             else:
                 blank_to = _skip_atom(text, j)
                 init = _skip_ws(text, blank_to)
-                if text[init : init + 1] not in ("(", ")", ""):  # `(a b)`: the bare init `b` is no call either
+                if text[init : init + 1] not in (*_OPENERS, *_CLOSERS, ""):  # `(a b)`: a bare init is no call
                     blank_to = _skip_atom(text, init)
             for q in range(i, blank_to):
                 if out[q] not in "\n":

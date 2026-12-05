@@ -231,10 +231,8 @@ id = "IMP-RB-021"
 kind = "import"
 title = "include a module"
 shape = "import:include"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> boot.rb", "app.rb -> helpers.rb"]
-observed = ["app.rb -> boot.rb"]
 [case.files]
 "app.rb" = "require_relative \"boot\"\n\nclass App\n  include Helpers\nend\n"
 "boot.rb" = "X = 1\n"
@@ -245,10 +243,8 @@ id = "IMP-RB-022"
 kind = "import"
 title = "extend a module"
 shape = "import:extend"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "class App\n  extend Helpers\nend\n"
 "helpers.rb" = "module Helpers\nend\n"
@@ -258,10 +254,8 @@ id = "IMP-RB-023"
 kind = "import"
 title = "prepend a module"
 shape = "import:prepend"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "class App\n  prepend Helpers\nend\n"
 "helpers.rb" = "module Helpers\nend\n"
@@ -271,10 +265,8 @@ id = "IMP-RB-024"
 kind = "import"
 title = "include a namespaced module"
 shape = "import:include+scoped"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.rb -> util/helpers.rb"]
-observed = []
 [case.files]
 "app.rb" = "class App\n  include Util::Helpers\nend\n"
 "util/helpers.rb" = "module Util\n  module Helpers\n  end\nend\n"
@@ -1496,6 +1488,62 @@ expect = []
 [case.files]
 "app.rb" = "# autoload :Helpers, \"helpers\"\n"
 "helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-045"
+kind = "import"
+title = "include a comma list"
+shape = "import:include"
+status = "supported"
+expect = ["app.rb -> helpers.rb", "app.rb -> logging.rb"]
+[case.files]
+"app.rb" = "class App\n  include Helpers, Logging\nend\n"
+"helpers.rb" = "module Helpers\nend\n"
+"logging.rb" = "module Logging\nend\n"
+
+[[case]]
+id = "IMP-RB-046"
+kind = "import"
+title = "include a module whose file is snake-cased"
+shape = "import:include"
+status = "supported"
+expect = ["app.rb -> http_helpers.rb"]
+[case.files]
+"app.rb" = "class App\n  include HTTPHelpers\nend\n"
+"http_helpers.rb" = "module HTTPHelpers\nend\n"
+
+[[case]]
+id = "IMP-RB-047"
+kind = "import"
+title = "String#prepend of a constant"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "def label(str)\n  str.prepend(Prefix)\nend\n"
+"prefix.rb" = "module Prefix\nend\n"
+
+[[case]]
+id = "IMP-RB-048"
+kind = "import"
+title = "core module with an unrelated file of its name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "class App\n  include Comparable\nend\n"
+"comparable.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-049"
+kind = "import"
+title = "include spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "# include Helpers\n"
+"helpers.rb" = "module Helpers\nend\n"
 
 [[case]]
 id = "CALL-RB-090"

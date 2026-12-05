@@ -2568,10 +2568,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f",
+   "sha": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
    "translator": {
     "files": 191,
-    "sha256": "82c5de37e7b814c61e063a33a17ed3f3521ce841043fabf7469fbbc5bcbaaebb"
+    "sha256": "20e582186d373f1c36a7fae87e40992268810f30b85890db151bb0407264d071"
    }
   },
   "sweeps": {}
@@ -5222,20 +5222,25 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 14,
-    "chosen": 225,
+    "accounted": 15,
+    "chosen": 249,
     "current": true,
-    "det_port": "raw 83% (184/222 caught; 225 of 225 mutants, seed 0); 24 of 38 survivors unaccounted",
-    "killed": 184,
+    "det_port": "raw 91% (221/243 caught; 249 of 249 mutants, seed 0); 7 of 22 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
+    "killed": 221,
     "l5": false,
-    "mutants": 225,
-    "score": 0.8288,
+    "mutants": 249,
+    "score": 0.9095,
     "stale_inputs": [],
-    "survived": 38,
-    "unaccounted": 24
+    "survived": 22,
+    "unaccounted": 7
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 83% (184/222 caught; 225 of 225 mutants, seed 0); 24 of 38 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 91% (221/243 caught; 249 of 249 mutants, seed 0); 7 of 22 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 4,
@@ -6478,20 +6483,25 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 55,
-    "chosen": 1803,
+    "accounted": 63,
+    "chosen": 1995,
     "current": true,
-    "det_port": "raw 87% (1545/1777 caught; 1803 of 1803 mutants, seed 0); 177 of 232 survivors unaccounted",
-    "killed": 1545,
+    "det_port": "raw 95% (1841/1945 caught; 1995 of 1995 mutants, seed 0); 41 of 104 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
+    "killed": 1841,
     "l5": false,
-    "mutants": 1803,
-    "score": 0.8694,
+    "mutants": 1995,
+    "score": 0.9465,
     "stale_inputs": [],
-    "survived": 232,
-    "unaccounted": 177
+    "survived": 104,
+    "unaccounted": 41
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 87% (1545/1777 caught; 1803 of 1803 mutants, seed 0); 177 of 232 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 95% (1841/1945 caught; 1995 of 1995 mutants, seed 0); 41 of 104 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 4,
@@ -7113,20 +7123,25 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 6,
-    "chosen": 180,
+    "accounted": 7,
+    "chosen": 204,
     "current": true,
-    "det_port": "raw 83% (147/177 caught; 180 of 180 mutants, seed 0); 24 of 30 survivors unaccounted",
-    "killed": 147,
+    "det_port": "raw 93% (184/198 caught; 204 of 204 mutants, seed 0); 7 of 14 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness",
+     "oracle"
+    ],
+    "killed": 184,
     "l5": false,
-    "mutants": 180,
-    "score": 0.8305,
+    "mutants": 204,
+    "score": 0.9293,
     "stale_inputs": [],
-    "survived": 30,
-    "unaccounted": 24
+    "survived": 14,
+    "unaccounted": 7
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 83% (147/177 caught; 180 of 180 mutants, seed 0); 24 of 30 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 93% (184/198 caught; 204 of 204 mutants, seed 0); 7 of 14 survivors unaccounted (recorded generator, harness, oracle differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 4,
@@ -7411,8 +7426,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f",
-   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f",
+   "python tests/tools/cics_census.py survey --baseline --sha efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
+   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases asynccc-asyncpnt,asynccc-crdtchk,asynccc-csstats2,asynccc-csstatus,asynccc-getaddr,asynccc-getname,asynccc-getpol,asynccc-getspnd,asynccc-seqpnt,asynccc-updcsdb",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -7433,13 +7448,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f",
+   "sha": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
    "translator": {
     "files": 191,
-    "sha256": "82c5de37e7b814c61e063a33a17ed3f3521ce841043fabf7469fbbc5bcbaaebb"
+    "sha256": "20e582186d373f1c36a7fae87e40992268810f30b85890db151bb0407264d071"
    }
   },
-  "translator_commit": "f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f",
+  "translator_commit": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -7482,6 +7497,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "82c5de37e7b814c61e063a33a17ed3f3521ce841043fabf7469fbbc5bcbaaebb"
+  "fingerprint": "20e582186d373f1c36a7fae87e40992268810f30b85890db151bb0407264d071"
  }
 }

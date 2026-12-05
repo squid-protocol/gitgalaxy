@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `efc5cc7798c0a17cc0fe73367e15bcedf8fffc76` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `82c5de37e7b8`).
+The translation survey matches the translator in the tree (translator fingerprint `20e582186d37`).
 
 ## How to read this report
 
@@ -973,7 +973,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f`
+- translator commit (the survey's): `efc5cc7798c0a17cc0fe73367e15bcedf8fffc76`
 - corpus pin: `example-health-apis` at `9cfe321e2028f4f91a780bbb7d4cbb8393565f76`
 - crucible pins: cics `v0.19.0`, estate `v0.10.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -983,8 +983,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f
-python tests/tools/evidence_report.py example-health-apis --baseline --sha f186e97ffe6a6e526e081b9b4cb2d4fe7d055e4f
+python tests/tools/cics_census.py survey --baseline --sha efc5cc7798c0a17cc0fe73367e15bcedf8fffc76
+python tests/tools/evidence_report.py example-health-apis --baseline --sha efc5cc7798c0a17cc0fe73367e15bcedf8fffc76
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (23) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

@@ -76,6 +76,8 @@ DEFINITION: dict[str, Any] = {
     "shebangs": [],
     # F# uses `//` line comments and nested `(* *)` blocks: the `recursive_block_fsharp` family (#9558).
     "lexical_family": "recursive_block_fsharp",
+    # #10126: `open` names a declared module, never a file (core/fsharp_modules.py).
+    "imports_follow_fsharp_declarations": True,
     "rules": {
         "calls_out": CALLS_OUT_C_STYLE,
         # Keywords that take a parenthesised operand: never calls.

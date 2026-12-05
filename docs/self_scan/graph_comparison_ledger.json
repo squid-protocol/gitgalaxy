@@ -11518,7 +11518,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T12:18:07Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11532,7 +11532,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed it. tests/Argu.Tests/SeparatorAttributeTests.fs:103 has an indented `open Argu.Tests.Main`, the module Tests.fs declares."
     },
@@ -11550,7 +11550,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T12:18:07Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -11564,7 +11564,7 @@
       ],
       "metric": "token-unresolved",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed it. samples/Argu.Samples.Introspect/Program.fs:12 `open Argu.Samples.Introspect.Arguments` is the module Arguments.fs declares."
     },
@@ -11580,7 +11580,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "fsharp",
-      "last_reconciled_at": "2026-12-04T17:49:52Z",
+      "last_reconciled_at": "2026-12-05T12:18:07Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -11626,7 +11626,7 @@
       ],
       "metric": "truth-sees-no-import-in-file",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy is wrong, all 13. 8 are `open Giraffe.EndpointRouting`, which opens a namespace (EndpointRouting.fs:1), no file of its own under import contract C7 even though one file declares it, as ruled for C#. 5 are opens of external libraries matched on the last segment: `open FSharp.Core` -> Core.fs (EndpointRouting.fs:11, FormatExpressions.fs:6), `open Microsoft.AspNetCore.Routing` -> Routing.fs, `open Newtonsoft.Json` -> Json.fs, `open BenchmarkDotNet.Attributes` -> src/Argu/Attributes.fs."
     },
@@ -35282,12 +35282,7 @@
         "fp:truth-sees-no-import-in-file/bare-name": 10,
         "fp:truth-sees-no-import-in-file/no-token": 2
       },
-      "fsharp": {
-        "fn:capture-missed/no-token": 1,
-        "fn:token-unresolved/dotted-module": 1,
-        "fp:truth-sees-no-import-in-file/dotted-module": 12,
-        "fp:truth-sees-no-import-in-file/no-token": 1
-      },
+      "fsharp": {},
       "go": {},
       "groovy": {
         "fn:declaration-unresolved/no-token": 44,

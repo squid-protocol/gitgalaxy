@@ -1412,7 +1412,7 @@
     },
     "crystal/crystal_stdlib_http": {
       "avg_exposures": {
-        "api_exposure": 10.78,
+        "api_exposure": 10.76,
         "churn": 0.0,
         "cognitive_load": 55.17,
         "concurrency": 5.09,

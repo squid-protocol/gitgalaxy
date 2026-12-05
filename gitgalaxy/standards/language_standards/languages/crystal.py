@@ -43,8 +43,6 @@ DEFINITION: dict[str, Any] = {
     "imports_resolve_from_importer_dir": True,
     # `require "./d/*"` / `"./d/**"`: the compiler requires every `.cr` file the glob names (#10123).
     "imports_expand_globs": True,
-    # #10123: a captured constant (`include Util::Helpers`) names util/helpers.cr, when that file declares it.
-    "imports_name_modules_by_constant": True,
     "rules": {
         "calls_out": CALLS_OUT_RUBY,
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.
@@ -199,13 +197,7 @@ DEFINITION: dict[str, Any] = {
             r"|@type\b|\.(?:instance_vars|annotation|methods)\b|responds_to\?"
         ),
         "import": re.compile(r"^[ \t]*require[ \t]+\"", re.M),
-        # Group 1: a required path. Group 2: a mixed-in module (`include Foo(T)` names `Foo`; `extend self` is not one).
-        "_dependency_capture": re.compile(
-            r"^[ \t]*require[ \t]+\"([^\"\n]+)\""
-            r"|(?:^|;)[ \t]*(?:include|extend)(?:[ \t]*+\([ \t]*+|[ \t]++)"
-            r"((?:::)?[A-Z]\w{0,255}+(?:::[A-Z]\w{0,255}+){0,15}+)(?![.\[:\w])",
-            re.M,
-        ),
+        "_dependency_capture": re.compile(r"^[ \t]*require[ \t]+\"([^\"\n]+)\"", re.M),
         "ownership": re.compile(
             r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$"
             r"|@author:?[ \t]+(\S[^\n]*?)[ \t]*$",

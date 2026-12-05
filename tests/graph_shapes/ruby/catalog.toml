@@ -1493,7 +1493,7 @@ expect = []
 id = "IMP-RB-045"
 kind = "import"
 title = "include a comma list"
-shape = "import:include+list"
+shape = "import:include"
 status = "supported"
 expect = ["app.rb -> helpers.rb", "app.rb -> logging.rb"]
 [case.files]
@@ -1505,7 +1505,7 @@ expect = ["app.rb -> helpers.rb", "app.rb -> logging.rb"]
 id = "IMP-RB-046"
 kind = "import"
 title = "include a module whose file is snake-cased"
-shape = "import:include+snake-case"
+shape = "import:include"
 status = "supported"
 expect = ["app.rb -> http_helpers.rb"]
 [case.files]

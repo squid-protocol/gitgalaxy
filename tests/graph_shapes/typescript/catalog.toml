@@ -247,12 +247,32 @@ id = "IMP-TS-022"
 kind = "import"
 title = "property named import"
 decoy = "name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.ts -> helpers.ts"]
 [case.files]
 "app.ts" = "export const r = loader.import('./helpers');\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-028"
+kind = "import"
+title = "private method named import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export class A {\n  #import(p: string) {\n    return p;\n  }\n  go() {\n    return this.#import('./helpers');\n  }\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-029"
+kind = "import"
+title = "spread dynamic import"
+shape = "import:dynamic+await+in-function+relative"
+status = "supported"
+expect = ["app.ts -> helpers.ts"]
+[case.files]
+"app.ts" = "export const all = async () => [...await import('./helpers')];\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
 
 # ------------------------------------------------------------------------------------------------ calls

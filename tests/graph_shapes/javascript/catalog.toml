@@ -389,12 +389,54 @@ id = "IMP-JS-035"
 kind = "import"
 title = "method named require"
 decoy = "name"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = []
-observed = ["app.js -> helpers.js"]
 [case.files]
 "app.js" = "const r = loader.require('./helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-040"
+kind = "import"
+title = "optional member named require"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const r = loader?.require('./helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-041"
+kind = "import"
+title = "function named $require"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const r = $require('./helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-042"
+kind = "import"
+title = "spread require"
+shape = "import:require+relative"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "export const o = { ...require('./helpers') };\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-043"
+kind = "import"
+title = "module.require"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const h = module.require('./helpers');\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
 
 # ------------------------------------------------------------------------------------------------ calls

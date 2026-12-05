@@ -1669,6 +1669,8 @@ GSAM_FORMAT_REFUSAL = "CBLTDLI: a GSAM data set format other than LARGE is not m
 # #10046: a GSAM ISRT takes an I/O area and an optional RSA, and no SSA
 GSAM_RSA_REFUSAL = "CBLTDLI: a GSAM ISRT with a record search argument (RSA) is not modelled"
 GSAM_EXTRA_REFUSAL = "CBLTDLI: a GSAM ISRT with more arguments than an I/O area and an RSA is not modelled"
+# #10046: OPEN and CLSE are GSAM's own calls, not unknown function codes
+GSAM_OPEN_REFUSAL = "CBLTDLI: a GSAM OPEN or CLSE call is not modelled"
 
 
 def _gsam_procopt_refusal(procopt: str) -> str:
@@ -1722,6 +1724,11 @@ public class Main {{
         System.out.println(call(m1, "ISRT", io, area("", 8), area("", 8), area("", 8)));
         System.out.println(call(m1, "GN  ", io, area("", 8)));
         System.out.println(call(m1, "ISRT", area("EEEE", 4)));
+        for (String fn : new String[] {{ "OPEN", "CLSE" }}) {{
+            System.out.println(call(m1, fn, area("", 4)));
+            System.out.println(call(m1, fn, area("OUTA", 4)));
+        }}
+        System.out.println(call(m1, "XXXX", area("", 4)));
         DetDli.leave();
     }}
 }}
@@ -1773,6 +1780,8 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
         *[GSAM_EXTRA_REFUSAL] * 2,
         "[AM]",  # a read with an RSA is still the load PCB's AM
         "CBLTDLI: a GSAM ISRT whose I/O area is shorter than the DBD's record is not modelled",
+        *[GSAM_OPEN_REFUSAL] * 4,  # OPEN and CLSE, with and without an open option
+        "[AD]",  # an unknown function code is still AD
     ]
     assert records.read_bytes() == b"AAAAAAAABBBBBBBB"
     dup, _ = run("GSAM G LS 8\nGSAM G LS 8\n", "dup")
@@ -1790,6 +1799,7 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
 def _gsam_name_program() -> str:
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLIGSNM.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
              "01  IOA PIC X(8) VALUE 'AAAAAAAA'.", "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.",
+             "01  F-OPEN PIC X(4) VALUE 'OPEN'.", "01  F-CLSE PIC X(4) VALUE 'CLSE'.",
              "01  N PIC 9(4).", "LINKAGE SECTION."]  # fmt: skip
     for n in (1, 2):
         lines += [f"01  PCB{n}.", f"    05 P{n}-DBD PIC X(8).", f"    05 P{n}-LEVEL PIC X(2).",
@@ -1803,7 +1813,9 @@ def _gsam_name_program() -> str:
               "    DISPLAY 'ISRT [' P2-STATUS '][' P2-SEGNAME ']'",
               "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N",
               "    CALL 'CBLTDLI' USING F-GN PCB2 IOA", "    DISPLAY 'GN [' P2-STATUS ']'",
-              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N", "    GOBACK."]  # fmt: skip
+              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N",
+              "    CALL 'CBLTDLI' USING F-OPEN PCB1 IOA", "    DISPLAY 'DBOPEN [' P1-STATUS ']'",
+              "    CALL 'CBLTDLI' USING F-CLSE PCB1 IOA", "    DISPLAY 'DBCLSE [' P1-STATUS ']'", "    GOBACK."]  # fmt: skip
     return "\n".join(" " * 7 + ln for ln in lines) + "\n"
 
 
@@ -1819,7 +1831,8 @@ def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path, lar
            "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
            "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
     expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", f"GSLEN {kfblen}", "ISRT [  ][GSAM    ]",
-                f"GSLEN {kfblen}", "GN [AM]", f"GSLEN {kfblen}"]  # fmt: skip
+                f"GSLEN {kfblen}", "GN [AM]", f"GSLEN {kfblen}",
+                "DBOPEN [AD]", "DBCLSE [AD]"]  # OPEN / CLSE on a database PCB are as before  # fmt: skip
     for side, run in (("cobol", _cobol_side), ("java", _java_side)):
         out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb, large=large)
         assert _lines(out) == expected, side
@@ -1859,10 +1872,16 @@ def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
     shutil.copy(ei.STUB, tmp_path / "ggdli.c")
     isrt = "CALL 'CBLTDLI' USING F-ISRT PCB1"
     calls = (isrt, f"{isrt} IOA R8", f"{isrt} IOA R12", f"{isrt} IOA R8 R8", f"{isrt} IOA R8 R8 R8",
-             "CALL 'CBLTDLI' USING F-GN PCB1 IOA R8")  # fmt: skip
+             "CALL 'CBLTDLI' USING F-GN PCB1 IOA R8",
+             # #10046: OPEN and CLSE refuse with no I/O area and with an open option; an unknown code stays AD
+             "CALL 'CBLTDLI' USING F-OPEN PCB1", "CALL 'CBLTDLI' USING F-OPEN PCB1 F-OUTA",
+             "CALL 'CBLTDLI' USING F-CLSE PCB1", "CALL 'CBLTDLI' USING F-CLSE PCB1 F-OUTA",
+             "CALL 'CBLTDLI' USING F-XXXX PCB1")  # fmt: skip
     cbl = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLITCBL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
            "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.", "01  IOA PIC X(8) VALUE 'AAAAAAAA'.",
-           "01  R8 PIC X(8).", "01  R12 PIC X(12).", "01  V PIC 9.", "LINKAGE SECTION.", "01  PCB1.",
+           "01  R8 PIC X(8).", "01  R12 PIC X(12).", "01  V PIC 99.",
+           "01  F-OPEN PIC X(4) VALUE 'OPEN'.", "01  F-CLSE PIC X(4) VALUE 'CLSE'.", "01  F-OUTA PIC X(4) VALUE 'OUTA'.",
+           "01  F-XXXX PIC X(4) VALUE 'XXXX'.", "LINKAGE SECTION.", "01  PCB1.",
            "    05 FILLER PIC X(10).", "    05 ST PIC X(2).", "    05 FILLER PIC X(24).",
            "PROCEDURE DIVISION USING PCB1.", "    ACCEPT V", "    EVALUATE V"]  # fmt: skip
     for i, call in enumerate(calls, 1):
@@ -1882,7 +1901,8 @@ def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
         *[GSAM_EXTRA_REFUSAL] * 2,
     ]
     expected = [ln for name in refused for ln in (name, "rc=98")]
-    assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0"], run.stdout + run.stderr
+    opens = [GSAM_OPEN_REFUSAL, "rc=98"] * 4
+    assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0", *opens, "[AD]", "rc=0"], run.stdout + run.stderr
 
 
 @E2E

@@ -28692,12 +28692,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
-      "last_seen_count": 471,
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
+      "last_seen_count": 454,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "munge-pass -> rachunk-l",
+          "name": "flatten-clauses -> %constant",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28705,7 +28705,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "munge-pass -> gchunk-l",
+          "name": "flatten-clauses -> $oops",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28713,7 +28713,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "munge-pass -> lchunk-l",
+          "name": "flatten-clauses -> libspec-interface",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28721,7 +28721,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "munge-pass -> cgchunk-l1",
+          "name": "flatten-clauses -> lognot",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28729,7 +28729,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "munge-pass -> cgchunk-l2",
+          "name": "flatten-clauses -> equal?",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28756,8 +28756,8 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
-      "last_seen_count": 20,
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
+      "last_seen_count": 24,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
@@ -28785,17 +28785,17 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "make-dofretuns -> make-info",
+          "name": "make-list*-procedure -> make-info",
           "readings": {
-            "gitgalaxy": 6090,
+            "gitgalaxy": 5740,
             "tree_sitter": null
           }
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "make-do-rest -> make-named-info-lambda",
+          "name": "make-dofretu* -> make-info",
           "readings": {
-            "gitgalaxy": 4894,
+            "gitgalaxy": 6172,
             "tree_sitter": null
           }
         }
@@ -28818,20 +28818,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
-      "last_seen_count": 51,
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
+      "last_seen_count": 62,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "flatten-clauses -> next-local*",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "pick-victims -> victim",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28848,6 +28840,14 @@
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "pick-victims -> victim*",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "pick-victims -> victim",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28880,17 +28880,9 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
-      "last_seen_count": 39,
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
+      "last_seen_count": 40,
       "last_seen_examples": [
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "flatten-clauses -> seq",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "flatten-clauses -> L12",
@@ -28922,6 +28914,14 @@
             "gitgalaxy": null,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "finish-call -> L13",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "clause-head-read-as-call",
@@ -28944,12 +28944,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
-      "last_seen_count": 360,
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
+      "last_seen_count": 170,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "compute-split -> fixnum-width",
+          "name": "flatten-clauses -> loop",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28957,7 +28957,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "compute-split -> fx-",
+          "name": "flatten-clauses -> list-ref",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28965,7 +28965,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "compute-split -> fx<=",
+          "name": "flatten-clauses -> safe-assert",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28973,7 +28973,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "compute-split -> fx*",
+          "name": "flatten-clauses -> libspec-name",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -28981,7 +28981,7 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "munge-pass -> cdr",
+          "name": "flatten-clauses -> info-lambda-interface*",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29006,7 +29006,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 37,
       "last_seen_examples": [
         {
@@ -29068,12 +29068,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 85,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-thread-safe-handler -> get",
+          "name": "make-thread-safe-handler -> unget",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29089,14 +29089,6 @@
         },
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-thread-safe-handler -> unget",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/io.ss",
           "name": "make-thread-safe-handler -> clear-output",
           "readings": {
             "gitgalaxy": null,
@@ -29105,7 +29097,15 @@
         },
         {
           "file_path": "scheme/racket/io.ss",
-          "name": "make-thread-safe-handler -> set-port-nonblocking!",
+          "name": "make-thread-safe-handler -> port-length",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/io.ss",
+          "name": "make-thread-safe-handler -> put",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29130,7 +29130,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -29151,17 +29151,17 @@
         },
         {
           "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
-          "name": "process-nano-elt -> spec-type",
+          "name": "process-nano-elt -> datum->syntax",
           "readings": {
-            "gitgalaxy": 400,
+            "gitgalaxy": 398,
             "tree_sitter": null
           }
         },
         {
           "file_path": "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
-          "name": "process-nano-elt -> datum->syntax",
+          "name": "process-nano-elt -> spec-type",
           "readings": {
-            "gitgalaxy": 398,
+            "gitgalaxy": 400,
             "tree_sitter": null
           }
         },
@@ -29192,7 +29192,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29222,7 +29222,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29252,7 +29252,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -29290,7 +29290,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -29328,7 +29328,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29358,8 +29358,8 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
-      "last_seen_count": 14,
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
+      "last_seen_count": 13,
       "last_seen_examples": [
         {
           "file_path": "scheme/racket/cpnanopass.ss",
@@ -29379,14 +29379,6 @@
         },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "make-value-clause -> make-tmp",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
           "name": "make-value-clause -> bty*",
           "readings": {
             "gitgalaxy": null,
@@ -29396,6 +29388,14 @@
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "build-nontail-call -> new-frame",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "build-nontail-call -> pariah",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29420,7 +29420,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 147,
       "last_seen_examples": [
         {
@@ -29466,7 +29466,7 @@
       ],
       "metric": "outside-ts-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. scheme/racket/cpnanopass.ss `extract-trace-code` (lines 8280-8301) is attributed callees such as np-allocate-registers, conflict-bit-set? and handle-effect-inline, which first appear at lines 8622-9898, 300 to 1600 lines after the define closes; its real body calls only let-values, record-case, asm-fixup-opnd, map, fx+, asm-size and the like. The engine's function span runs past the closing paren of a nested define inside a module/define-pass body, so every call after it is attributed to the wrong owner. Engine defect (scheme function end); no credit."
     },
@@ -29482,9 +29482,17 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 34,
       "last_seen_examples": [
+        {
+          "file_path": "scheme/racket/cpnanopass.ss",
+          "name": "flatten-clauses -> goto",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "flatten-clauses -> do-rest",
@@ -29496,14 +29504,6 @@
         {
           "file_path": "scheme/racket/cpnanopass.ss",
           "name": "flatten-clauses -> pariah",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "scheme/racket/cpnanopass.ss",
-          "name": "flatten-clauses -> goto",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -29544,7 +29544,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "scheme",
-      "last_reconciled_at": "2026-12-04T23:46:21Z",
+      "last_reconciled_at": "2026-12-05T05:48:17Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -29558,7 +29558,7 @@
       ],
       "metric": "reference-not-applied",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "All 23 read: the name is a variable, a formal, a pattern variable, a value passed on, a quoted symbol, a `%inline` operator name or text in a datum comment; nothing in the unit applies it (C1). GitGalaxy wrong."
     },
@@ -35135,17 +35135,15 @@
         "fp:outside-ts-function": 27
       },
       "scheme": {
-        "fn:?": 471,
-        "fn:binding-formals-read-as-call": 51,
-        "fn:clause-head-read-as-call": 39,
-        "fn:engine-attributes-to-another-function": 360,
+        "fn:?": 454,
+        "fn:binding-formals-read-as-call": 62,
+        "fn:clause-head-read-as-call": 40,
+        "fn:engine-attributes-to-another-function": 170,
         "fn:method-clause-read-as-call": 85,
-        "fn:output-template-form": 14,
+        "fn:output-template-form": 13,
         "fn:quoted-template-read-as-call": 34,
-        "fp:applied-form-the-walker-skips": 20,
-        "fp:not-a-call-in-ts": 8,
-        "fp:outside-ts-function": 147,
-        "fp:reference-not-applied": 1
+        "fp:applied-form-the-walker-skips": 24,
+        "fp:not-a-call-in-ts": 8
       },
       "shell": {
         "fn:bare-name-call": 17,

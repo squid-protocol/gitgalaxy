@@ -1,6 +1,7 @@
 package __PACKAGE__.cobolrt.batch;
 
 import __PACKAGE__.batch.CobolFiles;
+import __PACKAGE__.batch.DatasetResolver;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -118,6 +119,7 @@ public final class DetFiles {
         @Override
         public String open(String mode) {
             Path p = path.get();
+            List<Path> parts = DatasetResolver.parts(dd, mode, p);
             boolean input = mode.equals("INPUT") || mode.equals("I-O");
             String st = files.open(dd, p, input);
             if (!st.startsWith("0")) {
@@ -126,9 +128,15 @@ public final class DetFiles {
             try {
                 if (input) {
                     List<byte[]> recs = new ArrayList<>();
-                    byte[] all = Files.readAllBytes(p);
-                    for (int i = 0; i + reclen <= all.length; i += reclen) {
-                        recs.add(Arrays.copyOfRange(all, i, i + reclen));
+                    for (Path part : parts == null ? java.util.Collections.singletonList(p) : parts) {
+                        byte[] all = Files.readAllBytes(part);
+                        if (parts != null && all.length % reclen != 0) {
+                            throw new UnsupportedOperationException(dd + " concatenates " + part.getFileName()
+                                    + ", whose length is no multiple of the " + reclen + " byte record (#4891)");
+                        }
+                        for (int i = 0; i + reclen <= all.length; i += reclen) {
+                            recs.add(Arrays.copyOfRange(all, i, i + reclen));
+                        }
                     }
                     cursor = recs.iterator();
                 } else if (p != null) {
@@ -223,13 +231,18 @@ public final class DetFiles {
             }
             boolean input = mode.equals("INPUT");
             Path p = path.get();
+            List<Path> parts = DatasetResolver.parts(dd, mode, p);
             String st = files.open(dd, p, input);
             if (!st.startsWith("0")) {
                 return st;
             }
             try {
                 if (input) {
-                    cursor = frames(Files.readAllBytes(p)).iterator();
+                    List<byte[]> recs = new ArrayList<>();
+                    for (Path part : parts == null ? java.util.Collections.singletonList(p) : parts) {
+                        recs.addAll(frames(Files.readAllBytes(part)));
+                    }
+                    cursor = recs.iterator();
                 } else if (p != null) {
                     if (p.getParent() != null) {
                         Files.createDirectories(p.getParent());

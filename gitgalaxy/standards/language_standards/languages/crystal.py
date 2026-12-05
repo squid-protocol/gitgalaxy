@@ -41,6 +41,8 @@ DEFINITION: dict[str, Any] = {
     "lexical_family": "line_exclusive",
     # `require "./x"` names a file beside the requiring one (ruby's #3553 shape).
     "imports_resolve_from_importer_dir": True,
+    # `require "./d/*"` / `"./d/**"`: the compiler requires every `.cr` file the glob names (#10123).
+    "imports_expand_globs": True,
     "rules": {
         "calls_out": CALLS_OUT_RUBY,
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.

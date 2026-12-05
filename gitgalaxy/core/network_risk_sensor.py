@@ -1705,6 +1705,35 @@ class NetworkRiskSensor:
             return ranked[0]
         return None
 
+    def _glob_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
+        """#10123 (import contract C9): the files a file-glob import names, or None when `token` is no glob.
+
+        `./d/*` is the language's scanned files directly in `d`, `./d/**` those of the whole tree, never
+        the importer itself. Only a glob relative to the importer expands: any other names a search path
+        outside the scan (stdlib, a shard), so it is [] and never falls back to a name search.
+        """
+        definition = LANGUAGE_DEFINITIONS.get(src_lang, {})
+        if not definition.get("imports_expand_globs") or not isinstance(token, str):
+            return None
+        head, _, last = nfc(token).rpartition("/")
+        if last not in ("*", "**"):
+            return None
+        if head.split("/", 1)[0] not in (".", ".."):
+            return []
+        base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), head))
+        if base == ".." or base.startswith("../"):
+            return []
+        prefix = "" if base == "." else base + "/"
+        extensions = tuple(definition.get("extensions", ()))
+        return sorted(
+            path
+            for norm, path in self._by_norm_path.items()
+            if norm.startswith(prefix)
+            and norm.endswith(extensions)
+            and (last == "**" or "/" not in norm[len(prefix) :])
+            and path != curr_path
+        )
+
     @staticmethod
     def _fold_lang(f: dict[str, Any]) -> str | None:
         """#2540: the file's language id if it resolves import targets case-insensitively, else None."""
@@ -1746,6 +1775,10 @@ class NetworkRiskSensor:
             else:
                 for imp in f.get("raw_imports", []):
                     target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
+                    globbed = self._glob_targets(target_token, path, src_lang)
+                    if globbed is not None:
+                        target_paths.update(globbed)
+                        continue
                     target_path = self._resolve_target(
                         target_token,
                         resolution_map,
@@ -1911,7 +1944,10 @@ class NetworkRiskSensor:
                     entity = None
 
                 targets: list[Any] = []
-                if (
+                globbed = self._glob_targets(target_token, curr_path, src_lang)
+                if globbed is not None:
+                    targets = list(globbed)
+                elif (
                     src_lang == "swift"
                     and isinstance(target_token, str)
                     and "/" not in target_token
@@ -1937,7 +1973,7 @@ class NetworkRiskSensor:
                         or _NO_DECLARATION
                         for lib in (f.get("import_libraries") or {}).get(target_token.upper(), [""])
                     ]
-                if not targets or _NO_DECLARATION in targets:
+                if globbed is None and (not targets or _NO_DECLARATION in targets):
                     default = self._resolve_target(
                         target_token,
                         resolution_map,

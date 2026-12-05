@@ -7421,16 +7421,25 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     The proof is
     `DLICMD` (Q11-Q24) for GU and, for GN / GHN, the calls `test_det_dli.py` appends to it (`GN_P_STEPS`, Q83-Q97):
     expected output written from IBM's text before either runtime ran it.
-  - Command code `C` (#5233; GN / GHN #4893): `SEG*C(key)` names a segment by its concatenated key, the sequence-field values from the root
-    down to that segment (the sum of those key lengths, no field name or operator). Modelled on a GU / GHU / GN / GHN as the only SSA:
+  - Command code `C` (#5233; GN / GHN and lower-level SSAs after it #4893): `SEG*C(key)` names a segment by its concatenated key, the sequence-field values from the root
+    down to that segment (the sum of those key lengths, no field name or operator). Modelled on the first SSA of a GU / GHU / GN / GHN / ISRT,
+    alone (not on an ISRT) or followed by SSAs for lower levels, each qualified or unqualified as in any call;
     both runtimes read it as one SSA per level qualified EQ on that level's key, so position, parentage, feedback and GE are
     those of the ordinary path call (so a GN whose key names nothing ahead of position is refused as any qualified GN that
-    finds nothing is). Refused by name: C on a GNP / ISRT, C beside another SSA, C with L; a C with no
+    finds nothing is). Refused by name: C on a GNP / GHNP, C on an SSA other than the first, a second C, C with L, a C
+    SSA followed by others when any SSA of the call carries another command code, C on an ISRT's object segment; a C with no
     parentheses is AJ. IBM check (#4893):
+    - MATCHED, C followed by lower levels (IMS 13 Application Programming APIs, "C command code", pp.213-215, and
+      Table 52): C is allowed on GU / GHU, GN / GHN, GNP / GHNP and ISRT; IBM's example reads `PATIENT(PATNO EQ ...)`,
+      `ILLNESS(ILLDATE EQ ...)`, `TREATMNT` as `ILLNESS *C(key)` followed by `TREATMNT`; and "The object segment for an
+      ISRT call must be unqualified." The proof is `test_det_dli.py` (`CPATH_STEPS`, `CPATH_ISRT_STEPS`), expected output
+      written from that text before either runtime ran it.
     - MATCHED, C alone on a GU or GN: "You can use the C command code for all Get calls and for the ISRT call", and it "is the equivalent of giving all the SSA in the path to the segment qualified on their
       keys" (APIs pp.202-203); "You can use either the C command code or a qualification statement, but not both."
     - Refused where IBM answers: C on a GNP (the SSAs it stands for start at the root, and a GNP that names levels at or
-      above its parent is not modelled) and on an ISRT (not the ISRT's object segment); unqualified D SSAs may follow it.
+      above its parent is not modelled); unqualified D SSAs beside it (IBM's example `PATIENT *D`, `ILLNESS *C(key)`,
+      to return the path's segments), so C is then not the first SSA.
+    - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
       (searched: APIs command code reference, a concatenated-key search of APIs and Messages and Codes vol. 4).
     The proof is `DLICMD`

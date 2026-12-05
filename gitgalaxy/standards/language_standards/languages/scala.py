@@ -51,13 +51,63 @@ def _blank_scala_type_braces(text: str) -> str:
     return "".join(out)
 
 
+# #10126: a receiver-less `name {` / `name[T] {` is a call only where an expression may start.
+_SCALA_BARE_BRACE = re.compile(
+    r"(?<![.@$`'#\w])(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*\{)"
+)
+_SCALA_OPENS = re.compile(r"(?:[{;(=]|=>|<-|(?<![.\w])(?:else|then|yield|do|try|finally|return))\Z")
+_SCALA_HEAD_CLOSED = re.compile(r"[ \t]*(?:\}[ \t]*)?(?:else[ \t]+)?(?:if|while|for)\b.*\)\Z")
+_SCALA_TEMPLATE_COLON = re.compile(r"\b(?:class|object|trait|enum|given|package)\b[^=]*:\Z")  # Scala 3 body
+_SCALA_UNFINISHED = re.compile(r"(?:[,:.&|+\-*/<>!^%~?#@\[]|(?<![.\w])(?:extends|with|derives|new))\Z")
+_SCALA_TYPE_ALIAS = re.compile(r"\btype[ \t]+[^\W\d]")
+_SCALA_AFTER_NEW = re.compile(r"(?<![.\w])new\s*\Z")
+
+
+def _scala_expression_starts(text: str, start: int) -> bool:
+    """Whether the name at `text[start:]` begins an expression, judged by its line or the code line above."""
+    low = max(0, start - 200)
+    newline = text.rfind("\n", low, start)
+    head = text[max(low, newline + 1) : start].rstrip()
+    if _SCALA_AFTER_NEW.search(head):
+        return True  # `new Foo {`: the constructor call `calls_out` already reads
+    if head:
+        opens = _SCALA_OPENS.search(head) or _SCALA_HEAD_CLOSED.match(head)
+        return bool(opens) and not _SCALA_TYPE_ALIAS.search(head)
+    end = newline + 1
+    while end and text[end - 1].isspace():
+        end -= 1
+    if not end:
+        return True
+    line_start = text.rfind("\n", 0, end) + 1
+    above = text[line_start:end]
+    if _SCALA_AFTER_NEW.search(above[-80:]):
+        return True
+    if _SCALA_OPENS.search(above[-80:]) or _SCALA_TEMPLATE_COLON.search(above[-200:]):
+        return not _SCALA_TYPE_ALIAS.search(above[-200:])
+    if _SCALA_HEAD_CLOSED.match(above[:200]):
+        return True
+    # A finished line above: a deeper-indented name still continues it (a leading infix `should {`).
+    indent = len(above) - len(above.lstrip())
+    return not _SCALA_UNFINISHED.search(above[-80:]) and start - newline - 1 <= indent
+
+
+def _blank_scala_bare_non_calls(text: str) -> str:
+    """`text` with each receiver-less `name {` outside expression position blanked, at the same length."""
+    out = list(text)
+    for m in _SCALA_BARE_BRACE.finditer(text):
+        if not _scala_expression_starts(text, m.start("pat")):
+            out[m.start("pat") : m.end("pat")] = " " * (m.end("pat") - m.start("pat"))
+    return "".join(out)
+
+
 def _blank_scala_patterns(text: str) -> str:
     def _blank(m: "re.Match[str]") -> str:
         raw = m.group(0)
         lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
         return raw[:lo] + " " * (hi - lo) + raw[hi:]
 
-    return _blank_scala_type_braces(_SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text)))
+    text = _SCALA_CLASS_DECL.sub(_blank, _SCALA_CASE_PATTERN.sub(_blank, text))
+    return _blank_scala_bare_non_calls(_blank_scala_type_braces(text))
 
 
 DEFINITION: dict[str, Any] = {

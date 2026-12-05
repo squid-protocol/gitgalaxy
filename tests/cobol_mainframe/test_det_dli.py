@@ -910,6 +910,77 @@ def test_command_code_c_before_lower_ssas_answers_the_same_on_both_runtimes(tmp_
     assert cobol_db == java_db
 
 
+# #4893: command code C alone on a GNP / GHNP, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
+# Application Programming APIs before either runtime ran it: Table 57 "Command codes and related calls" marks C for GNP /
+# GHNP; "C command code": the concatenated key "is the equivalent of giving all the SSA in the path to the segment
+# qualified on their keys"; GNP call: SSAs for levels above the established parent "must be satisfied by the current
+# position at that level. If they cannot be satisfied using the current position, a GE status code is returned and the
+# existing position remains unchanged. The last SSA must be for a segment that is below the established parent level."
+GNP_C_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-CE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] E011ABEL"),  # parentage is still D100
+    # the key's DEPT level is not the parent: GE, and the next GNP goes on from E011
+    ("GNP", "C-CE3", "IOA", "SHOW1", "[GE]"),
+    ("GNP", "", "IOA", "SHOW1", "[GK] P1ALPHA"),  # GK: another segment type at the same level
+    # a three-level key under an EMP parent: two of its levels are read from position
+    ("GU", "S-DEPT S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "C-CS3", "IOA", "SHOW1", "[GE]"),
+    ("GNP", "C-CS2", "IOA", "SHOW1", "[  ] S2JAVA"),
+    # GHNP: the segment is held, so the REPL goes through
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-CE2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E002BOB"),
+]
+GNP_C_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(GNP_C_STEPS, 83)]
+
+
+def _gnp_c(then: tuple[str, ...] = ()):
+    appended = _appended(GNP_C_STEPS, then)
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", CS3 + "       LINKAGE SECTION.")(s)
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_c_alone_on_a_gnp_answers_the_same_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_c())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_c())
+    assert _lines(cobol_out) == CMD_EXPECTED + GNP_C_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + GNP_C_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+@pytest.mark.parametrize(
+    "then, why",
+    [
+        # parent is E001 and the key's object is an EMP: not below the parent
+        (
+            (
+                "CALL 'CBLTDLI' USING F-GU PCB1 IOA S-DEPT S-EMP",
+                "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2",
+            ),
+            "a GNP whose SSAs name a segment outside its parent",
+        ),
+        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2 S-SKL",), "the command code C on a GNP beside another"),
+        (("CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2P",), "the command code C on a GNP beside another"),
+    ],
+    ids=["object-at-parent-level", "lower-ssa", "with-p"],
+)
+def test_an_unmodelled_c_on_a_gnp_is_refused_by_both_runtimes(tmp_path, then, why):
+    edit = _gnp_c(then=then)
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #10081: IBM, "A database record can contain a maximum of 255 segment types" (Database Administration)
 def _types(db: str, parent: str, first: int, last: int) -> tuple[list[str], list[str]]:
     """dbd.cfg SEGM and FIELD lines: segment types T<first>..T<last> under `parent`, each 4 bytes, all sequence field."""
@@ -1163,8 +1234,6 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
          "the command code L other than"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
-         "the command code C other than"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C
         # IBM's *D-before-*C path call: C not on the first SSA
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DD C-CE2"), "the command code C other than"),

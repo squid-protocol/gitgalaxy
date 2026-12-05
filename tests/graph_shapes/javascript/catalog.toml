@@ -727,11 +727,8 @@ id = "CALL-JS-030"
 kind = "call"
 title = "JSX component"
 shape = "jsx:name"
-status = "gap"
-issue = 3641
-why = "the contract does not say whether a JSX element is a call or a reference; today it draws neither"
+status = "supported"
 expect = ["app.jsx:main -> view.jsx:View"]
-observed = []
 [case.files]
 "app.jsx" = "import { View } from './view';\nexport function main() {\n  return <View />;\n}\n"
 "view.jsx" = "export function View() {\n  return null;\n}\n"
@@ -1317,3 +1314,184 @@ expect = ["app.js:main -> helpers.js:run"]
 "package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
 "app.js" = "import { run } from '@app/shared';\nexport function main() {\n  return run();\n}\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-079"
+kind = "call"
+title = "JSX paired tag over several lines, nested in intrinsic tags"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(props) {\n  return (\n    <div className=\"a\">\n      <View\n        a={1} /* note */\n        b=\"x\"\n      >\n        text\n      </View>\n    </div>\n  );\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-080"
+kind = "call"
+title = "JSX dotted component of a relative namespace import"
+shape = "jsx:attribute"
+status = "supported"
+expect = ["app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import * as UI from './view';\nexport function main(props) {\n  return <UI.View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-081"
+kind = "call"
+title = "JSX component in &&, ternary and map"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(props) {\n  return props.on && (props.n ? <View /> : props.xs.map((v) => <View key={v} />));\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-082"
+kind = "call"
+title = "JSX component at module level"
+shape = "jsx:name"
+status = "gap"
+issue = 3641
+why = "no call at module level is drawn yet, tag or name(), see the module-level call case"
+observed = []
+expect = ["app.jsx -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nrender(<View />);\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-083"
+kind = "call"
+title = "JSX component declared in the same file"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> app.jsx:View"]
+[case.files]
+"app.jsx" = "const View = () => <div />;\nexport function main() {\n  return <View />;\n}\n"
+
+[[case]]
+id = "CALL-JS-084"
+kind = "call"
+title = "call inside a JSX attribute of a component"
+shape = "jsx:name"
+status = "supported"
+expect = ["app.jsx:main -> helpers.js:run", "app.jsx:main -> view.jsx:View"]
+[case.files]
+"app.jsx" = "import { View } from './view';\nimport { run } from './helpers';\nexport function main(props) {\n  return <View a={run()} />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-085"
+kind = "call"
+title = "intrinsic lowercase tag"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "export function main() {\n  return <view />;\n}\n"
+"view.jsx" = "export function view() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-086"
+kind = "call"
+title = "lowercase member tag"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { motion } from './view';\nexport function main() {\n  return <motion.div />;\n}\n"
+"view.jsx" = "export const motion = {};\nexport function div() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-087"
+kind = "call"
+title = "component tag in a string, a comment and a regex"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main() {\n  // <View />\n  /* <View></View> */\n  const re = /<View\\/>/;\n  return '<View />';\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-088"
+kind = "call"
+title = "generic type argument and comparison"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(a) {\n  const x: Array<View> = [];\n  return a < View && a > 1;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-089"
+kind = "call"
+title = "component name taken from a prop"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main(props) {\n  const View = props.view;\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-090"
+kind = "call"
+title = "component name destructured from a parameter"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function main({ icon: View }) {\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-091"
+kind = "call"
+title = "component name bound by an outer parameter"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from './view';\nexport function outer(View) {\n  return function main() {\n    return <View />;\n  };\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-092"
+kind = "call"
+title = "module-level binding that is no component"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "const View = pick();\nexport function main() {\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-JS-093"
+kind = "call"
+title = "component imported from a declared package"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import { View } from 'ui-lib';\nexport function main() {\n  return <View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+
+[[case]]
+id = "CALL-JS-094"
+kind = "call"
+title = "dotted tag of a package namespace"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jsx" = "import * as UI from 'ui-lib';\nexport function main() {\n  return <UI.View />;\n}\n"
+"view.jsx" = "export function View() {\n  return null;\n}\n"
+"package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"

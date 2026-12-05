@@ -6,17 +6,25 @@ blanks the whole literal, so the `calls_out` scan never sees the hole. Like `csh
 expressions (`"" +(counts.total())`): the shield then blanks what is still a literal (strings nested inside a hole) and
 the call pattern finds the calls. Comments, plain strings and (JS) regex literals are copied through untouched for the
 shield to strip. Newlines are kept, so line numbers hold; other offsets are not preserved (the shield does not preserve
-them either). Stdlib only, one forward pass: the cost is linear in the text.
+them either). One forward pass: the cost is linear in the text.
 
 #3641 (CALL-JS-019): a JS/TS *tagged* template calls its tag with the strings and then each substitution, so
 `` run`a ${x}` `` is rewritten as the call `run(0,(x))`. A tag is read only when it touches the backtick (a name, or a
 TS `!` / `>` after one): a spaced `` run `x` `` is legal but also what backticks in JSX prose look like, so it is not.
 
+#10124 (CALL-JS-030, owner 2026-12-04): a JSX element naming a component (`<Foo .../>`) calls it, so it is rewritten
+as `<Foo();`. A lowercase tag is no call. Only a name the FILE shows to be a component is read (`jsx_component_names`:
+imported, or declared as a function, class or component value, and bound by no parameter, destructure or other local),
+so `const Icon = props.icon; <Icon/>` draws nothing. Doubt means no edge.
+
 #3641: `expose_string_holes` does the same for ruby / crystal `#{...}`, swift `\\(...)` and kotlin / scala / dart /
 groovy `${...}`, keeping the line count.
 """
 
+import functools
 import re
+
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 _OPEN = {"(": ")", "[": "]", "{": "}"}
 _CLOSE = frozenset(_OPEN.values())
@@ -189,10 +197,21 @@ def _js_template(text: str, i: int, holes: list[str]) -> tuple[int, int, bool]:
     return j, newlines, False
 
 
-def expose_js_holes(text: str) -> str:
+def _js_self_close(text: str, i: int) -> bool:
+    """Whether the `/` at `i` is the `/>` after an attribute value (`a={1} />`), not the start of a regex."""
+    return text.startswith("/>", i) and text[max(0, i - 80) : i].rstrip().endswith(("}", '"', "'"))
+
+
+def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
     """`text` with every tagged template replaced by the call it makes, and every other template literal holding a
-    `${` hole by `""` plus its hole expressions."""
-    if "${" not in text and not _JS_TAG_GATE.search(text):
+    `${` hole by `""` plus its hole expressions. #10124: and every JSX tag naming one of `components`
+    (`jsx_component_names`) by the call it makes."""
+    closers: dict[str, int] = {}
+    if components and ("/>" in text or "</" in text):
+        closers = {m.group(1): m.start() for m in _JSX_CLOSE.finditer(text)}
+    else:
+        components = frozenset()
+    if not components and "${" not in text and not _JS_TAG_GATE.search(text):
         return text
     out: list[str] = []
     i, n = 0, len(text)
@@ -206,16 +225,21 @@ def expose_js_holes(text: str) -> str:
             end = n if end < 0 else end + 2
         elif ch in "'\"":
             end = _js_skip_quoted(text, i)
-        elif ch == "/" and (rx := _js_regex_end(text, i)) is not None:
+        elif ch == "/" and not (components and _js_self_close(text, i)) and (rx := _js_regex_end(text, i)) is not None:
             end = rx
         elif ch == "`":
             holes: list[str] = []
             end, newlines, closed = _js_template(text, i, holes)
+            expose = functools.partial(expose_js_holes, components=components)
             if closed and _js_is_tag(text, i):  # an unclosed one is a lost walk, never a call
-                out.append(_tag_term(holes, newlines, expose_js_holes))
+                out.append(_tag_term(holes, newlines, expose))
             else:
-                out.append(_holes_term(holes, newlines, expose_js_holes) if holes else text[i:end])
+                out.append(_holes_term(holes, newlines, expose) if holes else text[i:end])
             i = end
+            continue
+        elif ch == "<" and components and (tag_end := _jsx_call_end(text, i, components, closers)) is not None:
+            out.append(text[i:tag_end] + "();")  # `;` so a following `{` never reads as a method body
+            i = tag_end
             continue
         else:
             out.append(ch)
@@ -224,6 +248,216 @@ def expose_js_holes(text: str) -> str:
         out.append(text[i:end])
         i = end
     return "".join(out)
+
+
+# ----------------------------------------------------------------------------- JSX (#10124)
+
+_NAME = rf"[$_{ID_START}][$_{ID_CONTINUE}]*"
+_JSX_OPEN = re.compile(rf"<({_NAME}(?:\.{_NAME}){{0,8}})")
+_JSX_CLOSE = re.compile(rf"</\s{{0,20}}({_NAME}(?:\.{_NAME}){{0,8}})\s{{0,20}}>")
+_JSX_ATTRIBUTE = re.compile(rf"{_NAME}(?:[-:]{_NAME}){{0,8}}")
+_JSX_SPACE = re.compile(r"(?:\s+|/\*(?:[^*]|\*(?!/))*\*/|//[^\n]*)*")
+# A tag's attributes are read this far; a longer opening tag is not counted (and the cost stays linear)
+_JSX_WINDOW = 2000
+
+
+def _jsx_call_end(text: str, i: int, components: frozenset[str], closers: dict[str, int]) -> int | None:
+    """Index after the component name of the JSX opening tag whose `<` is at `i`, or None when it is no such tag."""
+    if i and (text[i - 1].isalnum() or text[i - 1] in "_$.<"):
+        return None  # a type argument (`Array<Foo>`) or a comparison
+    m = _JSX_OPEN.match(text, i)
+    if m is None:
+        return None
+    name = m.group(1)
+    head, dot, _ = name.partition(".")
+    if not name.rpartition(".")[2][0].isupper() or head + dot not in components:
+        return None
+    window = text[m.end() : m.end() + _JSX_WINDOW]
+    return m.end() if _jsx_opens_element(window, closers.get(name, -1) > i) else None
+
+
+def _jsx_opens_element(text: str, has_closer: bool) -> bool:
+    """Whether `text`, what follows a tag name, is well-formed attributes ending in `/>`, or in `>` when a closing
+    tag exists."""
+    i = 0
+    if text.startswith("<"):  # a TSX type argument: `<Select<Row> ...>`
+        depth = 0
+        for i, ch in enumerate(text[:200]):
+            depth += (ch == "<") - (ch == ">" and text[i - 1] != "=")
+            if not depth:
+                break
+        if depth:
+            return False
+        i += 1
+    while True:
+        start = i
+        i = _JSX_SPACE.match(text, i).end()
+        if text.startswith("/>", i):
+            return True
+        if text.startswith(">", i):
+            return has_closer
+        if text.startswith("{", i):  # a spread
+            i = _js_hole_end(text, i + 1) + 1
+        elif i > start and (attr := _JSX_ATTRIBUTE.match(text, i)):
+            i = _JSX_SPACE.match(text, attr.end()).end()
+            if not text.startswith("=", i):
+                i = attr.end()
+                continue
+            i = _JSX_SPACE.match(text, i + 1).end()
+            if text.startswith("{", i):
+                i = _js_hole_end(text, i + 1) + 1
+            elif text.startswith(("'", '"'), i):
+                end = text.find(text[i], i + 1)
+                if end < 0:
+                    return False
+                i = end + 1
+            else:
+                return False
+        else:
+            return False
+
+
+def _js_code_only(text: str) -> str:
+    """`text` without comments, regexes and string contents; a string keeps `"."` when it is a relative specifier."""
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if text.startswith("//", i):
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+            out.append(" ")
+        elif ch in "'\"":
+            end = _js_skip_quoted(text, i)
+            out.append('"."' if text.startswith(".", i + 1) else '"p"')
+            i = end
+        elif ch == "/" and not _js_self_close(text, i) and (rx := _js_regex_end(text, i)) is not None:
+            out.append('""')
+            i = rx
+        elif ch == "`":
+            i, newlines, _ = _js_template(text, i, [])
+            out.append('""' + "\n" * newlines)
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+_JS_IMPORT_CLAUSE = re.compile(r"""\bimport\b([^;'"()=]{1,2000}?)\bfrom\s{0,20}"(.)\"""")
+_JS_REQUIRE = re.compile(
+    rf"""\b(?:const|let|var)\s+(\{{[^{{}}]{{0,2000}}\}}|{_NAME})\s*=\s*require\s*\(\s*"(.)"\s*\)"""
+)
+_JS_DECLARATION = re.compile(rf"(?<![.$\w])(?:function\b\s*\*?|class\b)\s*({_NAME})")
+_JS_VARIABLE = re.compile(rf"(?<![.$\w])(?:const|let|var)\s+({_NAME}|[\{{\[])")
+_JS_VALUE = re.compile(r"(?:\s*:[^=;\n]{0,200})?\s*=(?![=>])\s*(?:async\b\s*)?")
+# A value that is a component: a function, a class or a component wrapper (`memo(`, `styled.div`...)
+_JS_COMPONENT_VALUE = re.compile(rf"(?:function|class)\b|{_NAME}\s*=>|(?:React\.)?(?:memo|forwardRef|lazy)\b|styled\b")
+_JS_ARROW_TAIL = re.compile(r"\s*(?::[^;={}()]{0,200})?\s*(?:=>|\{)")
+_JS_ARROW = re.compile(r"\s*(?::[^;={}()]{0,200})?\s*=>")
+_JS_NEXT_DECLARATOR = re.compile(rf",\s*({_NAME})\s*=(?![=>])")  # `let a = 1, Icon = a`
+_JS_BARE_PARAMETER = re.compile(rf"(?<![.$\w:])({_NAME})\s*=>")
+_JS_BINDING = re.compile(rf"(?:(?<=[(\[{{,])|(?<=\.\.\.)|(?<=:))\s*({_NAME})(?=\s*[,)\]}}=:?])")
+_JS_TYPED_BINDING = re.compile(rf"(?:(?<=[(,])|(?<=\.\.\.))\s*({_NAME})")
+_JS_FUNCTION_HEAD = re.compile(rf"\bfunction\b\s*\*?\s*(?:{_NAME})?\s*(?:<[^()]{{0,200}}>)?\s*$")
+_JS_CONTROL_HEAD = re.compile(r"\b(?:if|while|switch|for|with)\s*$")
+
+
+def _js_bracket_pairs(code: str) -> dict[int, int]:
+    """Each opening bracket's index -> its closing bracket's, in one pass."""
+    pairs: dict[int, int] = {}
+    stack: list[int] = []
+    for i, ch in enumerate(code):
+        if ch in _OPEN:
+            stack.append(i)
+        elif ch in _CLOSE and stack:
+            pairs[stack.pop()] = i
+    return pairs
+
+
+def _js_pattern_names(code: str, i: int, end: int) -> set[str]:
+    """The names a parameter list or destructuring pattern `code[i:end+1]` may bind. Over-reads (a type name inside
+    braces) on purpose: a name taken as bound only loses an edge."""
+    part = code[i : end + 1]
+    if part.startswith("("):  # `(a: A, B)` binds `a` and `B`; `({ icon: Icon })` binds `Icon`
+        names = {m.group(1) for m in _JS_TYPED_BINDING.finditer(part)}
+        for brace in re.finditer(r"[\{\[][^{}\[\]]{0,2000}[\}\]]", part):
+            names.update(m.group(1) for m in _JS_BINDING.finditer(brace.group(0)))
+        return names
+    return {m.group(1) for m in _JS_BINDING.finditer(part)}
+
+
+def jsx_component_names(code: str) -> frozenset[str]:
+    """The names a JSX tag in this JS/TS file may call: `Name` for `<Name>`, `Name.` for `<Name.Part>`.
+
+    Positive evidence only: imported (or required), or declared as a function, class or component value; minus every
+    name the file also binds as a parameter, destructured target or other variable. File-wide, so a unit sees the
+    module's and its outer functions' bindings. A dotted tag's head must be declared here or come from a relative
+    path (`<ui.Button>` of a package is that package's)."""
+    if "/>" not in code and "</" not in code:
+        return frozenset()
+    code = _js_code_only(code)
+    bare: set[str] = set()
+    heads: set[str] = set()
+    bound: set[str] = set()
+    for m in _JS_IMPORT_CLAUSE.finditer(code):
+        clause = m.group(1).strip()
+        if clause.startswith("type "):
+            continue
+        for item in clause.replace("{", ",").replace("}", ",").split(","):
+            words = item.split()
+            if not words or words[0] == "type":
+                continue
+            if words[0] != "*":
+                bare.add(words[-1])
+            if m.group(2) == ".":
+                heads.add(words[-1])
+    required: set[int] = set()
+    for m in _JS_REQUIRE.finditer(code):
+        required.add(m.start())
+        for item in m.group(1).strip("{}").split(","):
+            name = item.partition("=")[0].rpartition(":")[2].strip()
+            bare.add(name)
+            if m.group(2) == ".":
+                heads.add(name)
+    for m in _JS_DECLARATION.finditer(code):
+        bare.add(m.group(1))
+        heads.add(m.group(1))
+    pairs = _js_bracket_pairs(code)
+    for m in _JS_VARIABLE.finditer(code):
+        if m.start() in required:
+            continue
+        name = m.group(1)
+        if name in ("{", "["):
+            start = m.start(1)
+            bound.update(_js_pattern_names(code, start, pairs.get(start, start)))
+            continue
+        value = _JS_VALUE.match(code, m.end())
+        component = False
+        if value:
+            at = value.end()
+            if code.startswith("(", at):
+                component = at in pairs and _JS_ARROW.match(code, pairs[at] + 1) is not None
+            else:
+                component = _JS_COMPONENT_VALUE.match(code, at) is not None
+        if component:
+            bare.add(name)
+            heads.add(name)
+        else:
+            bound.add(name)
+    for start, end in pairs.items():
+        if code[start] != "(":
+            continue
+        before = code[max(0, start - 300) : start]
+        if _JS_CONTROL_HEAD.search(before):
+            continue
+        if _JS_FUNCTION_HEAD.search(before) or _JS_ARROW_TAIL.match(code, end + 1):
+            bound.update(_js_pattern_names(code, start, end))
+    for pattern in (_JS_BARE_PARAMETER, _JS_NEXT_DECLARATOR):
+        bound.update(m.group(1) for m in pattern.finditer(code))
+    return frozenset(bare - bound) | frozenset(name + "." for name in heads - bound)
 
 
 # ----------------------------------------------------------------------------- Python

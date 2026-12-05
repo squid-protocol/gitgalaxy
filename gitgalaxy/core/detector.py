@@ -4462,6 +4462,7 @@ class _TsJsObjectOwners:
         for m in _TS_JS_IDENT.finditer(safe):
             self.words.setdefault(m.group(), []).append(m.start())
         self.sound: dict[str, bool] = {}
+        self.spread: dict[int, bool] = {}  # per literal: read once, however many members it has
 
     def _enclosing(self, at: int) -> int:
         i = bisect.bisect_left(self.braces, at) - 1
@@ -4515,7 +4516,9 @@ class _TsJsObjectOwners:
         elif _TS_JS_MEMBER_KEY_BEFORE.search(safe, head_start, name_start):
             brace = self._enclosing(name_start)
             owner = self.literals.get(brace)
-            if owner and "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)]):
+            if owner and brace not in self.spread:
+                self.spread[brace] = "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)])
+            if owner and self.spread[brace]:
                 owner = None  # a spread may replace the member
         if not owner or not self._bound_once(owner):
             return "member"

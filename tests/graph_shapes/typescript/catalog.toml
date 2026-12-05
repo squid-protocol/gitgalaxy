@@ -1260,3 +1260,58 @@ expect = []
 "app.tsx" = "import * as UI from 'ui-lib';\nexport function main() {\n  return <UI.View />;\n}\n"
 "view.tsx" = "export function View() {\n  return null;\n}\n"
 "package.json" = "{\"dependencies\": {\"ui-lib\": \"^1.0.0\"}}\n"
+
+[[case]]
+id = "CALL-TS-086"
+kind = "call"
+title = "type arguments then optional call"
+shape = "call:expression-attribute+optional"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run<string>?.();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-087"
+kind = "call"
+title = "member type arguments then optional call"
+shape = "call:expression-attribute+optional"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nexport function main(x) {\n  return h.run<string>?.();\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-088"
+kind = "call"
+title = "non-null after type arguments is two comparisons"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return run<string>!(x);\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-089"
+kind = "call"
+title = "optional call with type arguments inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  return \"run<T>?.()\";\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-090"
+kind = "call"
+title = "optional call with type arguments inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(x) {\n  // run<T>?.();\n  return x;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"

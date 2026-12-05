@@ -173,7 +173,7 @@ from gitgalaxy.core.compiler_options import effective as effective_options
 from gitgalaxy.core.invocation_resolver import SQL_ROUTINE_LANGUAGES
 from gitgalaxy.core.jcl_proc import JclProcRefused
 from gitgalaxy.core.jcl_proc import _substitute as _jcl_symbols
-from gitgalaxy.core.jcl_runners import systsin_programs
+from gitgalaxy.core.jcl_runners import _IMS_RUNNERS, _TSO_RUNNERS, systsin_programs
 from gitgalaxy.core.job_flow import ASSEMBLER_PROCS, ASSEMBLER_PROGRAMS
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
@@ -967,7 +967,7 @@ class EngineFile:
 
 # #4891: the symbol values a procedure step takes unread: one carrying a delimiter would change how the statement
 # parses once substituted, so it is left to be refused
-_PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*")
+_PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*|" + r"\+[0-9]{1,3}")  # `+n`: a GDG generation
 _PARM_VALUE = re.compile("[^&'(), ]*")
 _QUALIFIER = "[A-Z@#$]" + "[A-Z0-9@#$-]{0,7}"
 _DSNAME = re.compile(rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?")
@@ -982,6 +982,22 @@ def _substituted(text: str | None, values: dict[str, str], allowed: re.Pattern) 
         return _jcl_symbols(text, {k: v for k, v in values.items() if allowed.fullmatch(v)})
     except JclProcRefused:
         return text
+
+
+# #4891: what a substituted field must read as to replace the text as written. A PGM that turns out to be a runner
+# stays unread: what the runner runs is found from the PGM as written.
+_PROGRAM = re.compile("[A-Z@#$][A-Z0-9@#$]{0,7}")
+_COND_VALUE = re.compile("[A-Z0-9@#$.]+")
+_DISP_STATUS = re.compile("NEW|OLD|SHR|MOD")
+_DISP_END = re.compile("KEEP|CATLG|DELETE|PASS|UNCATLG")
+_SYSOUT_CLASS = re.compile("[A-Z0-9*]")
+_RUNNER_PROGRAMS = _TSO_RUNNERS | _IMS_RUNNERS
+
+
+def _bound_field(text: str | None, values: dict[str, str], result: re.Pattern) -> str | None:
+    """#4891: `text` with its symbols replaced when that gives a whole `result`, else `text` as written."""
+    bound = _substituted(text, values, _PARM_VALUE)
+    return bound if bound and result.fullmatch(bound) else text
 
 
 def _symbolic_pattern(dsn: str) -> re.Pattern | None:
@@ -4633,7 +4649,8 @@ class GalaxyIR:
         `cond`, `if_cond`, `line`, and for a PROC call `proc_file` plus `expands_to`
         (the procedure's own steps with their program and conditions, as the procedure writes them; the
         call's `cond`, `parm`, `parm_overrides` and `cond_overrides` are not applied to them, the reader does that).
-        The call's symbol values (`_call_symbols`) are substituted in each such step's `parm`, #4891."""
+        The call's symbol values (`_call_symbols`) are substituted in each such step's `parm`, `program` (not when
+        it names a runner) and `cond`, #4891."""
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for job_key, job, rows in self._jobs_of(f):
@@ -4670,8 +4687,10 @@ class GalaxyIR:
                         entry["expands_to"] = [
                             {
                                 "step": s_.step_name,
-                                "program": s_.program,
-                                "cond": s_.cond,
+                                "program": s_.program
+                                if (pgm := _bound_field(s_.program, values, _PROGRAM)) in _RUNNER_PROGRAMS
+                                else pgm,
+                                "cond": _substituted(s_.cond, values, _COND_VALUE),
                                 "if_cond": s_.if_cond,
                                 # #4891: unless the PARM names the program a runner runs, read as written
                                 "parm": s_.parm
@@ -4769,7 +4788,8 @@ class GalaxyIR:
         `ordinal`, `dd`, `dsn` (resolved where the engine resolved it, GDG generation apart; a name
         resolved only through the PROC's own defaults is not one a caller binds, so `dsn` is then the
         DD's text as written, `&name` and all, and `proc_default` the name the defaults would give, #10065; a
-        procedure DD of a call is instead named with the call's own symbol values when they form a data set name, #4891),
+        procedure DD of a call is instead named with the call's own symbol values when they form a data set name, #4891;
+        its `disp`, `disp_normal` and `sysout` take them too),
         `disp`, `generation`, `line`, `source` (the file the DD is written in) and, only when the DD
         states them, `lrecl` / `recfm` (#4268). A DD that names no dataset (#4891) has `dsn` None and `kind`:
         "DUMMY" (or DSN=NULLFILE), "TEMP" (a system-named temporary; its DISP is not recorded) or "SYSOUT", the last
@@ -4805,9 +4825,14 @@ class GalaxyIR:
                 bound = (_substituted(r.dsn, values, _PLAIN_VALUE) or "").upper()
                 if _DSNAME.fullmatch(bound) and bound.split("(")[0] != "NULLFILE":
                     default, dsn = None, bound
+            disp, disp_normal, sysout = r.disp, r.disp_normal, r.sysout
+            if values is not None:  # #4891
+                disp = _bound_field(disp, values, _DISP_STATUS)
+                disp_normal = _bound_field(disp_normal, values, _DISP_END)
+                sysout = _bound_field(sysout, values, _SYSOUT_CLASS)
             unnamed: dict[str, object] = {} if r.kind == "DD" else {"kind": r.kind}
             if r.kind == "SYSOUT":
-                unnamed.update({"sysout": r.sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
+                unnamed.update({"sysout": sysout}, **({"output_refs": r.output_refs} if r.output_refs else {}))
             gen = r.generation
             gdg = r"^(.*)\(([+-]?[0-9]{1,3})\)$"  # a resolved GDG keeps its generation
             if dsn and (m := re.match(gdg, dsn)):
@@ -4815,7 +4840,7 @@ class GalaxyIR:
             if default and (m := re.match(gdg, default)):
                 default, gen = m.group(1), gen or m.group(2)
             return {**unnamed, "file": job_file, "job": job, **job_key, "step": step, "proc_step": proc_step, "ordinal": ordinal,
-                    "dd": r.dd_name, "dsn": dsn, "disp": r.disp, "disp_normal": r.disp_normal, "generation": gen,
+                    "dd": r.dd_name, "dsn": dsn, "disp": disp, "disp_normal": disp_normal, "generation": gen,
                     "line": r.line,
                     "source": f.file_path,
                     # #4891: presence-keyed -- the name a procedure's own default would give, whatever its caller passes

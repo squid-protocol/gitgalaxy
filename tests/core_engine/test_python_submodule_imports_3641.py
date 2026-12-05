@@ -37,11 +37,23 @@ def _names(code, language="python"):
         ("import pkg as p\nfrom pkg import a\n", {"pkg": "a,*"}),
         ("from pkg import *\nfrom pkg import a\n", {"pkg": "a,*"}),
         ("from pkg import a\ntry: import pkg\nexcept ImportError: pass\n", {"pkg": "a,*"}),
+        ("from pkg import a\ntry: import os, pkg\nexcept ImportError: pass\n", {"pkg": "a,*"}),
+        ("from pkg import a\nif X: from pkg import *\n", {"pkg": "a,*"}),
+        # #10125: a one-line compound statement takes names like any other.
+        ("try: from pkg import a\nexcept ImportError: a = None\n", {"pkg": "a"}),
+        ("if X: from pkg import (a,\n    b)\n", {"pkg": "a,b"}),
+        ("if X: \\\n    from pkg import a\n", {"pkg": "a"}),
+        ("if X: from pkg import a; from pkg import b\n", {"pkg": "a,b"}),
         ("from pkg import a\nm = __import__('pkg')\n", {"pkg": "a,*"}),
         ('from pkg import a\nm = importlib.import_module("pkg")\n', {"pkg": "a,*"}),
         # Nothing to record: relative imports have their own tokens, and these are not imports.
         ("from . import a\nfrom .m import b\n", {}),
         ('TEXT = """\nfrom pkg import a\n"""\n# from pkg import b\n', {}),
+        ('S = "try: from pkg import a"\nx = 1  # else: from pkg import b\n', {}),
+        # A `:` before `from` or `import` that starts no import statement.
+        ("def g():\n    for x in y: yield from pkg\n", {}),
+        ("try: pass\nexcept E as e: raise X from e\n", {}),
+        ("f = lambda: importer\nd = {1: from_import}\ny: imports = d[a: fromage]\n", {}),
     ],
 )
 def test_from_names_capture(code, expected):
@@ -96,6 +108,57 @@ def test_dialect_import_edges_from_source(language, code, expected):
     assert sorted(target for source, target in edges if source == user) == expected
 
 
+HEADERS = [
+    "try: ",
+    "try:",
+    "try: pass\nexcept ImportError: ",
+    "try: pass\nfinally: ",
+    "if X: ",
+    "if X: pass\nelif Y: ",
+    "if X: pass\nelse: ",
+    "for x in y[1:2]: ",
+    "async def f():\n    async with c as d: ",
+    "while X: ",
+    "with open(p) as fh: ",
+    "def f(a: int = 0) -> None: ",
+    "class C(Base): ",
+    "match m:\n    case {'k': 1}: ",
+    "if X: pass; ",
+]
+
+
+@pytest.mark.parametrize("header", HEADERS)
+@pytest.mark.parametrize(
+    "statement, expected",
+    [
+        ("from pkg import a", ["pkg/a.py"]),
+        ("from pkg import a, b as z", ["pkg/a.py", "pkg/b.py"]),
+        ("from pkg import (a, b)", ["pkg/a.py", "pkg/b.py"]),
+        ("from pkg import a, VERSION", ["pkg/__init__.py", "pkg/a.py"]),
+        ("from pkg import *", ["pkg/__init__.py"]),
+        ("import pkg; from pkg import a", ["pkg/__init__.py", "pkg/a.py"]),
+    ],
+)
+def test_compound_line_from_import_edges(header, statement, expected):
+    """#10125 [c:ce68e892]: `try: from pkg import mod` links the submodule, not the package's __init__.py.
+    (`embedded_python`'s capture reads an import only at the start of a line, so it has no edge to move here.)"""
+    language = "python"
+    code = header + statement + "\n"
+    definition = LANGUAGE_DEFINITIONS[language]
+    tokens = sorted(extract_raw_imports(definition["rules"]["_dependency_capture"], code, definition))
+    files = [{"path": p, "lang_id": language, "raw_imports": [], "namespace_imports": {}} for p in PKG]
+    names = extract_namespace_imports(code, language)
+    files.append({"path": "app.py", "lang_id": language, "raw_imports": tokens, "namespace_imports": names})
+    edges = NetworkRiskSensor().resolve_import_edges(files)
+    assert sorted(target for source, target in edges if source == "app.py") == expected
+
+
+@pytest.mark.parametrize("language", DIALECTS)
+@pytest.mark.parametrize("header", HEADERS)
+def test_compound_line_import_binds_its_alias(language, header):
+    assert extract_namespace_imports(header + "import pkg.a as h\n", language) == {"h": "pkg.a"}
+
+
 @pytest.mark.parametrize("language", DIALECTS)
 def test_dialects_record_the_same_names_and_aliases(language):
     code = "import pkg.a as h\nfrom pkg import b\n"
@@ -126,7 +189,18 @@ def test_a_submodule_that_imports_a_sibling_draws_no_self_edge():
     assert _targets("from pkg import a, b\n", ["pkg"], ["pkg/__init__.py", "pkg/b.py"], user="pkg/a.py") == ["pkg/b.py"]
 
 
-@pytest.mark.parametrize("unit", [":" + " " * 40, ": import ", "__import__" + " " * 30, "import_module(\n"])
+@pytest.mark.parametrize(
+    "unit",
+    [
+        ":" + " " * 40,
+        ": import ",
+        ": from a ",
+        ";:" * 20,
+        ":from" + "\t" * 40,
+        "__import__" + " " * 30,
+        "import_module(\n",
+    ],
+)
 def test_reader_is_linear_on_hostile_input(unit):
     assert_scales_linearly(
         lambda n: extract_namespace_imports("import q\n" + unit * (n // len(unit)), "python"),

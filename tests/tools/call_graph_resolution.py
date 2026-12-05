@@ -185,6 +185,66 @@ def _variants(db: Path) -> list[tuple]:
         conn.close()
 
 
+# #9042: the C function-pointer rows. A file-scope table's row has no caller function (only src_func_name),
+# so _LINKS_SQL's caller join never returns it.
+_POINTER_SQL = {
+    "reference": """
+SELECT sfd.file_path, dfd.file_path, c.src_func_name IS NOT NULL, c.step
+FROM fcall_data c
+JOIN file_data sfd ON sfd.id = c.src_file_id
+JOIN file_data dfd ON dfd.id = c.dst_file_id
+WHERE c.kind = 'reference' AND sfd.language = 'c'
+""",
+    "binding": """
+SELECT fd.file_path, b.names_function
+FROM fptr_binding_data b JOIN file_data fd ON fd.id = b.file_id
+WHERE fd.language = 'c'
+""",
+    "dispatch": """
+SELECT sfd.file_path, dfd.file_path, d.src_func_id, d.callee
+FROM fcall_dispatch_candidates d
+JOIN file_data sfd ON sfd.id = d.src_file_id
+JOIN file_data dfd ON dfd.id = d.dst_file_id
+WHERE sfd.language = 'c'
+""",
+}
+_POINTER_KEYS = (
+    "table_file",
+    "table_import",
+    "body_file",
+    "body_import",
+    "bindings",
+    "bindings_naming_function",
+    "dispatch_pairs",
+    "dispatch_rows",
+)
+
+
+def _pointer_rows(db: Path, ref: RefGraph) -> collections.Counter:
+    """#9042: one C scan's function-pointer rows, for the report; no reference scores them. A row with
+    an end in a file `ref` does not score is left out, as an engine link is."""
+    conn = sqlite3.connect(db)
+    try:
+        rows = {name: conn.execute(sql).fetchall() for name, sql in _POINTER_SQL.items()}
+    finally:
+        conn.close()
+    out = collections.Counter(dict.fromkeys(_POINTER_KEYS, 0))
+    for sp, dp, from_table, step in rows["reference"]:
+        if not (ref.is_vendored(sp) or ref.is_vendored(dp)):
+            out[f"{'table' if from_table else 'body'}_{step}"] += 1
+    for path, names_function in rows["binding"]:
+        if not ref.is_vendored(path):
+            out["bindings"] += 1
+            out["bindings_naming_function"] += int(bool(names_function))
+    pairs = set()
+    for sp, dp, src_func_id, callee in rows["dispatch"]:
+        if not (ref.is_vendored(sp) or ref.is_vendored(dp)):
+            out["dispatch_rows"] += 1
+            pairs.add((sp, src_func_id, callee))
+    out["dispatch_pairs"] = len(pairs)
+    return out
+
+
 # ----------------------------------------------------------------------------- shape families (#3641 step 1)
 
 # a member access: `.`, `?.`, `->`, `?->`, `::`
@@ -586,14 +646,21 @@ def score_language(lang: str, samples: int = 0, use_cache: bool = True, corpus: 
     `import_graph` lane: flask as the repo it is, its package imports intact, #8161)."""
     ref = REFERENCES[lang]
     versions: set[str] = set()
+    pointers: collections.Counter = collections.Counter()
 
     def repos():
         for name, path in corpus_repos(lang, corpus):
             graph, version = reference_graph(lang, path, use_cache)
             versions.add(version)
-            yield name, graph, _scan(path), path
+            db = _scan(path)
+            if lang == "c":
+                # Counter.update adds and keeps a zero count; `+=` would drop it
+                pointers.update(_pointer_rows(db, graph))
+            yield name, graph, db, path
 
     result = _score(ref.tool, repos(), samples)
+    if lang == "c":
+        result["c_pointer_rows"] = dict(pointers)
     result["reference_version"] = ", ".join(sorted(versions))
     result["lang"] = lang
     if corpus is None:
@@ -841,6 +908,15 @@ def render_kinds(full: dict[str, Any], label: str) -> str:
                 for k, m in rk.items()
             ),
         ]
+    p = full.get("c_pointer_rows")
+    if p:
+        lines.append(
+            f"\nC function-pointer rows (report only; libclang's call graph does not score them): `reference` rows "
+            f"from file-scope tables {p['table_file']} `file` / {p['table_import']} `import`, from functions "
+            f"{p['body_file']} `file` / {p['body_import']} `import`; field bindings {p['bindings']} "
+            f"({p['bindings_naming_function']} naming a function); dispatch candidates {p['dispatch_rows']} rows "
+            f"for {p['dispatch_pairs']} caller/callee pairs"
+        )
     return "\n".join(lines)
 
 

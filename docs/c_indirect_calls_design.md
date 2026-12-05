@@ -1,8 +1,9 @@
 # C indirect calls: function pointers and dispatch tables (design, #9042)
 
 Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1, S2, S2b, S3 and S4 have landed**
-(`gitgalaxy/core/c_pointer_calls.py`; the "as landed" sections below). S5 is not implemented. The measurements
-and the "today" column describe the engine before S1. It answers the issue's four questions with measurements, and
+(`gitgalaxy/core/c_pointer_calls.py`; the "as landed" sections below). S5 (the final docs and the C report lines)
+has landed too, so every slice is in. The measurements and the "today" column describe the engine before S1. It
+answers the issue's four questions with measurements, and
 splits the work into slices (last section).
 
 ## The gap
@@ -320,7 +321,7 @@ Each slice is its own PR, and none needs a later one. S3 needs the bindings of S
 | S2b (landed) | the rest of the original S2: field-assignment right sides, function-local initializers, the shadow filter, `fptr_binding_data` | `c_pointer_calls.py`, record schema, state rehydration, tests | "S2b as landed" |
 | S3 (landed) | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `c_pointer_calls.py`, `call_resolver.py`, `record_keeper.py`, tests | "S3 as landed" |
 | S4 (landed) | callback-argument `reference` rows (scoped steps, shadow filter) | `c_pointer_calls.py`, tests | "S4 as landed" |
-| S5 | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the final state; new reporting lines in `call_graph_resolution.py c` (`function_call_graph.md` already covers S1 and S2) | docs, tool | - |
+| S5 (landed) | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the final state; report-only lines in `call_graph_resolution.py c` | docs, `call_graph_resolution.py`, test | `docs/graph_accuracy.md`, "C function pointers" |
 
 C++ shares the parser (#9328 types its fields). Extending S2, S2b and S3 to C++ function-pointer members is a follow-on, not
 part of these slices.

@@ -552,11 +552,23 @@ static void dispatch_children(void) {
 #endif
 }
 
+/* #9630 (X4, X18): the root task's total DELAY time, ms, at its end: one DELAYED event when it waited at all, as CicsTask's
+ * waited. A task takes no time (X4), so nothing else shows how long a DELAY was; a child's own total goes to its end.txt. */
+static void delay_end(void) {
+    char line[64];
+    if (waited <= 0) return;
+    snprintf(line, sizeof line, "DELAYED millis=%lld", waited);
+    event(line, NULL, 0);
+}
+
 /* #4950: in a child ($GGCICS_CHILDOF), at its end: end.txt (NORMAL | ABEND | RECOVERED, the abend code, its own
  * waits in ms) and reply.cfg, the current channel it leaves its parent (none: no file). */
 static void child_end(void) {
     char path[4096];
-    if (!getenv("GGCICS_CHILDOF")) return;
+    if (!getenv("GGCICS_CHILDOF")) {
+        delay_end(); /* the root: its total is an event (GGCEND calls this last) */
+        return;
+    }
     snprintf(path, sizeof path, "%s/end.txt", dir_out());
     FILE *f = fopen(path, "w");
     if (!f) refuse("a RUN TRANSID child: cannot write its end");

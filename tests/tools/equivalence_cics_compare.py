@@ -163,6 +163,8 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
             kv = dict(a.split("=", 1) for a in args.split() if "=" in a)
             out.append({"event": "FREE-CHILD", "resp": ec.RESP_NAMES.get(int(kv["resp"]), kv["resp"]),
                         "resp2": int(kv["resp2"])})  # fmt: skip
+        elif verb == "DELAYED":  # #9630 (X4, X18): the root task's total DELAY time, as CicsTask.waitedMillis
+            out.append({"event": "DELAYED", "millis": int(dict(a.split("=", 1) for a in args.split())["millis"])})
         elif verb == "CHILD":  # #4950: a RUN TRANSID child the task's wait dispatched, its events as a whole
             kv = dict(a.split("=", 1) for a in args.split() if "=" in a)
             out.append({"event": "CHILD", "child": kv["child"], "transid": kv["transid"],
@@ -208,7 +210,9 @@ def _link_as_compared(e: dict[str, Any]) -> dict[str, Any]:
     return e
 
 
-_STATE_EVENTS = frozenset({"COMMAREA", "CONTAINERS", "DLI-DBS", "MQ-QUEUES"})  # end-state snapshots, not commands
+_STATE_EVENTS = frozenset(
+    {"COMMAREA", "CONTAINERS", "DELAYED", "DLI-DBS", "MQ-QUEUES"}
+)  # end-state snapshots, not commands
 
 
 def executed_commands(events: list[dict[str, Any]]) -> list[str]:
@@ -225,7 +229,7 @@ def linked_result(case: dict[str, Any], events: list[dict[str, Any]]) -> list[di
     # #4270 (X24): the containers left on the task's current channel are its result to whoever passed the channel
     # (a LINK CHANNEL caller, a FETCH CHILD parent) -- unless the task abended, as the COMMAREA
     return [_link_as_compared(e) for e in events
-            if (e.get("event") != "COMMAREA" or keep) and (e.get("event") != "CONTAINERS" or not abended)]  # fmt: skip
+            if (e.get("event") != "COMMAREA" or keep) and (e.get("event") not in ("CONTAINERS", "DELAYED") or not abended)]  # fmt: skip
 
 
 def _same(a: Any, b: Any) -> bool:
@@ -360,6 +364,8 @@ def compare_events(
                     bad.append({"field": key, "cobol": c.get(key), "java": j.get(key)})
         if c["event"] in (*equivalence_mq.EVENTS, "MQ-QUEUES"):  # #4892: the MQI call's outcome, the queues left
             bad += equivalence_mq.compare(c, j)
+        if c["event"] == "DELAYED" and int(c["millis"]) != int(j["millis"]):  # #9630: the total DELAY time, both ways
+            bad.append({"field": "millis", "cobol": c["millis"], "java": j["millis"]})
         if c["event"] == "CONTAINERS":  # #4270 (X24): the channel's name and every container's bytes, both ways
             if c.get("channel") != j.get("channel"):
                 bad.append({"field": "channel", "cobol": c.get("channel"), "java": j.get("channel")})

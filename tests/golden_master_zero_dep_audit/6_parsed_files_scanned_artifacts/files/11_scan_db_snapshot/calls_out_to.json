@@ -175218,7 +175218,6 @@
           "vec"
         ],
         "query_data_derive_contiguous_tuple@838": [
-          "struct",
           "new",
           "query",
           "contiguous_iter_mut",
@@ -175628,7 +175627,6 @@
         ],
         "entities_and_commands@4585": [
           "entities_and_commands",
-          "struct",
           "new",
           "spawn",
           "Foo",
@@ -175645,7 +175643,6 @@
           "is_err"
         ],
         "entities_and_commands_deferred@4622": [
-          "struct",
           "new",
           "spawn",
           "Foo",
@@ -179367,8 +179364,8 @@
           "Ok"
         ],
         "enum_tuple_and_struct@2282": [
-          "Tuple",
           "assert_tokens",
+          "Tuple",
           "F64",
           "I32",
           "Str"
@@ -179577,7 +179574,6 @@
           "I8"
         ],
         "test_expecting_message@1834": [
-          "struct",
           "assert_de_tokens_error",
           "Str"
         ],
@@ -179626,9 +179622,9 @@
         ],
         "test_partially_untagged_enum@1610": [
           "Lambda",
+          "new",
           "App",
           "Var",
-          "new",
           "assert_tokens",
           "U32"
         ],
@@ -179637,7 +179633,6 @@
           "B",
           "C",
           "D",
-          "Tagged",
           "assert_tokens_desugared",
           "U32"
         ],
@@ -179649,9 +179644,9 @@
           "U32"
         ],
         "test_partially_untagged_internally_tagged_enum@1766": [
-          "Var",
           "assert_de_tokens",
           "Str",
+          "Var",
           "U32"
         ],
         "test_rename_enum@653": [
@@ -179723,7 +179718,6 @@
           "U32"
         ],
         "test_transparent_tuple_struct@1820": [
-          "struct",
           "assert_tokens",
           "Transparent",
           "U32"
@@ -179860,7 +179854,6 @@
           "add"
         ],
         "empty@112": [
-          "struct",
           "UnsafeSyncEntry",
           "End"
         ],

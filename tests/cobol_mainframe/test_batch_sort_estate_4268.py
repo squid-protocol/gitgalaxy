@@ -63,6 +63,18 @@ def test_a_job_of_utility_steps_only_is_no_application_and_emits_no_service(tmp_
     assert ("base_pkg", "service") not in src and "CobolRecords" not in src[("entity", "vsam")]
 
 
+@pytest.mark.parametrize(("dds", "sysin"), CASES, ids=IDS)
+def test_a_sort_only_estate_emits_nothing_that_needs_the_cobolrecords_it_lacks(tmp_path, dds, sysin):
+    """#4890 [c:3d027069]: a lowered SORT is lowered only in an application job, and a job is an application only when
+    a skeleton names one of its programs, so an estate with no skeletons never gets the service that imports
+    `CobolRecords`. Whatever the forges emit, no file names a `CobolRecords` the estate does not also emit."""
+    forges = _estate(tmp_path, dds, sysin, with_program=False)
+    assert not forges.skeletons and not forges.batch.applications
+    emitted = {name: text for files in forges.sources().values() for name, text in files.items()}
+    assert "CobolRecords" not in emitted
+    assert not [n for n, text in emitted.items() if "CobolRecords" in text and n != "CobolEdit"], "dangling import"
+
+
 @pytest.mark.slow(reason="javac of the forged batch runtime (the first java test of a CI split part pays it)")
 @pytest.mark.skipif(_java() is None, reason="needs JDK_17 / JAVA_HOME")
 @pytest.mark.parametrize(("dds", "sysin", "inputs", "want"), [

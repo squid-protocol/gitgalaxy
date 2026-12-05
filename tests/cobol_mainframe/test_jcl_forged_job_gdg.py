@@ -8,6 +8,8 @@ forge's own `Dd` + `DatasetResolver` Java is compiled and driven over each scena
   * a named refusal (`REFUSED`): the resolver refuses, and what it resolved up to then agrees;
   * not driven (`NOT_DRIVEN`): it turns on something the forged job does not carry, listed with its reason.
 
+The abnormal disposition and GDGBIAS= are also followed from a real scan, through the DB and `galaxy_ir`, to the forge.
+
 What this does not show: the Spring step wrapping (checked here as text only), or the data in a generation.
 """
 
@@ -24,10 +26,14 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import test_jcl_forged_job_carddemo as slice1  # noqa: E402
 import test_jcl_forged_job_fixture as fixture  # noqa: E402
+from scan_server import scan_to_db  # noqa: E402
 
 from gitgalaxy.core import job_flow  # noqa: E402
 from gitgalaxy.core.jcl_proc import expand_flow_rows  # noqa: E402
+from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir  # noqa: E402
 from gitgalaxy.tools.cobol_to_java import cobol_to_java_batch_forge as forge  # noqa: E402
 
 DOC = json.loads(
@@ -36,14 +42,8 @@ DOC = json.loads(
 TEXT = "\n".join(DOC["flow_jcl"]) + "\n"
 BY_ID = {s["id"]: s for s in DOC["scenarios"]}
 
-ABEND = "carries abnormal disposition"
 DEFERRED = "KEEP / UNCATLG: a deferred roll-in or uncatalogued generation"
 REFUSED = {
-    "abend-delete": ABEND,
-    "abend-catlg-default": ABEND,  # no third subparameter, which the job cannot tell apart
-    "mod-plus-one-abend-is-a-new-generation-deleted": ABEND,
-    "cond-only-runs-after-an-abend-and-sees-the-old-zero": ABEND,
-    "if-abend-true-reads-the-old-zero": ABEND,
     "new-keep-is-a-deferred-roll-in": DEFERRED,
     "new-uncatlg-is-rejected-and-treated-as-keep": DEFERRED,
     "pass-then-keep-is-a-deferred-roll-in": DEFERRED,
@@ -55,13 +55,14 @@ REFUSED = {
     "wraparound-after-9999-takes-generation-1": "wraparound",
 }
 MESSAGES = {
-    ABEND: "does not carry",
     DEFERRED: "is not modelled",
     "deleting a whole group": "deletes a whole generation data group",
     "wraparound": "wraps past G9999V00",
 }
 NOT_DRIVEN_JOBS = {
-    **dict.fromkeys(("STPJOB", "STEP2JB", "STPLIM", "STPABN", "PRCSTP"), "GDGBIAS=STEP is not carried to the forge"),
+    **dict.fromkeys(
+        ("STPJOB", "STEP2JB", "STPLIM", "STPABN", "PRCSTP"), "GDGBIAS=STEP: the forge refuses the job by name"
+    ),
     "ALLJOB": "a DD naming the base with no generation (GDG ALL) is not a relative reference",
     "ABSJOB": "an absolute GnnnnV00 name is resolved as a flat data set name",
 }
@@ -103,7 +104,10 @@ def _script(root: Path) -> str:
             if given is None:
                 continue
             lines += [
-                "L|" + "|".join(d.get(k) or "-" for k in ("dd_name", "dsn", "disp", "disp_normal", "generation"))
+                "L|"
+                + "|".join(
+                    d.get(k) or "-" for k in ("dd_name", "dsn", "disp", "disp_normal", "generation", "disp_abnormal")
+                )
                 for d in dds
             ]
             lines.append(f"E|{name}|{'abend' in given}")
@@ -147,7 +151,7 @@ public final class Drive {
                 }
                 case "G" -> Files.write(root.resolve(f[1]).resolve(
                         String.format("G%04dV00", Integer.parseInt(f[2]))), new byte[0]);
-                case "L" -> dds.add(new Dd(f[1], f[2], or(f[3]), or(f[4]), or(f[5])));
+                case "L" -> dds.add(new Dd(f[1], f[2], or(f[3]), or(f[4]), or(f[5])).onAbend(or(f[6])));
                 case "E" -> {
                     if (!refused) {
                         try {
@@ -277,3 +281,39 @@ def test_a_step_naming_a_generation_has_its_dispositions_applied(dd, wrapped):
     built._changes_catalog = lambda d: forge.BatchForge._changes_catalog(built, d)
     tasklet = forge.BatchForge._tasklet(built, None, SimpleNamespace(name="S", dds=[dd]))
     assert tasklet == ("steps.dropping(steps.program(), DDS_S)" if wrapped else "steps.program()")
+
+
+@pytest.fixture(scope="module")
+def forged(tmp_path_factory):
+    """The answers' jobs, scanned and forged: DISP's third subparameter and GDGBIAS= as the DB carries them."""
+    tmp = tmp_path_factory.mktemp("gdgscan")
+    (tmp / "repo" / "jcl").mkdir(parents=True)
+    (tmp / "repo" / "jcl" / "GDG.jcl").write_text(TEXT, encoding="utf-8")
+    ir = load_galaxy_ir(scan_to_db(tmp / "repo", tmp / "scan"))
+    sections = {"job_steps": {"facts": ir.job_steps()}, "job_dds": {"facts": ir.job_dds()}}
+    built = slice1.forge_mod.BatchForge({}, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
+    return {j.job: j for j in built.jobs}
+
+
+def test_the_abnormal_disposition_reaches_the_forged_dd(forged):
+    dds = forge.BatchForge._dds(forged["ABNJOB"].steps[0])
+    assert 'new Dd("EOUT", "PAY.GDG", "NEW", "CATLG", "+1").onAbend("DELETE")' in dds
+    assert "onAbend" not in forge.BatchForge._dds(forged["ABNJOB"].steps[1])  # FOUT codes none
+
+
+def test_a_gdgbias_step_job_is_refused_by_name(forged):
+    for job in ("STPJOB", "STEP2JB", "STPLIM", "STPABN", "PRCSTP"):
+        assert all("GDGBIAS=STEP" in (st.job_refused or "") for st in forged[job].steps), job
+    assert not any("GDGBIAS" in (st.job_refused or "") for st in forged["ABNJOB"].steps)
+
+
+def test_a_symbolic_abnormal_disposition_is_kept_not_read_as_none_coded():
+    jcl = "//J JOB 1\n//S EXEC PGM=P\n//D DD DSN=A.B,DISP=(NEW,CATLG,&END)\n"
+    assert [r.get("disp_abnormal") for r in job_flow.jcl_job_flow(jcl) if r["kind"] == "DD"] == ["&END"]
+
+
+@pytest.mark.parametrize("word", ["DELETE", "UNCATLG"])
+def test_an_abnormal_delete_of_a_generation_wraps_the_step(word):
+    built = SimpleNamespace(gdg_bases={"A.B"})
+    dd = {"dsn": "A.B", "generation": "0", "disp_normal": "KEEP", "disp_abnormal": word}
+    assert forge.BatchForge._changes_catalog(built, dd)

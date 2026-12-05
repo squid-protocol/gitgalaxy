@@ -688,13 +688,14 @@ _PY_STRING_OR_COMMENT = re.compile(
     r"|#[^\n]*",
     re.DOTALL,
 )
+# A statement starts a line, or follows `;` or a compound header's `:` (`try: from pkg import mod`). Strings and
+# comments are blanked before this runs, so `: from` / `: import` can only be a statement.
 _PY_IMPORT_STMT = re.compile(
-    r"(?m)(?:^|;)[ \t]*(?:from[ \t]+(\.{0,20}(?:[A-Za-z_][\w.]{0,300})?)[ \t]*\bimport\b[ \t]*"
+    r"(?m)(?:^|[;:])[ \t]*(?:from[ \t]+(\.{0,20}(?:[A-Za-z_][\w.]{0,300})?)[ \t]*\bimport\b[ \t]*"
     r"(?:\(([^()]{0,5000})\)|([^\n;()]{1,1000}))"
     r"|import[ \t]+([^\n;()]{1,1000}))"
 )
-# the other ways a file imports a package itself: a one-line compound statement, and the loader calls
-_PY_INLINE_IMPORT = re.compile(r":[ \t]*(?:from|import)[ \t]+([A-Za-z_][\w.]{0,300})")
+# the other way a file imports a package itself: the loader calls
 _PY_LOADER_IMPORT = re.compile(
     r"""\b(?:__import__|importlib\.import_module)[ \t\n]{0,20}\([ \t\n]{0,20}['"]([\w.]{1,300})['"]"""
 )
@@ -713,7 +714,6 @@ def _python_namespace_imports(code: str) -> dict[str, str]:
     code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
     bound: dict[str, set[str]] = {}
     plain: set[str] = set()
-    whole.update(m.group(1) for m in _PY_INLINE_IMPORT.finditer(code))
     for stmt in _PY_IMPORT_STMT.finditer(code):
         module = stmt.group(1)
         items = stmt.group(4) if module is None else stmt.group(2) or stmt.group(3)

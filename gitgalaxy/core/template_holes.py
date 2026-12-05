@@ -814,6 +814,19 @@ def _heredoc_bodies_end(text: str, i: int, tags: list[str]) -> int:
 _NON_INTERPOLATING_PERCENT = frozenset("qwis")
 
 
+def _closes_a_string(text: str, end: int) -> bool:
+    """Whether the quote ending at `end` can be the closer of a string opened on an earlier line: the rest of its line
+    then pairs up, leaving an even count. An odd one means it opens a later string, and the opener was misread (a quote
+    the comment strip left open, or one inside a literal this walker does not read)."""
+    return text[end : _line_end(text, end)].replace("\\" + text[end - 1], "").count(text[end - 1]) % 2 == 0
+
+
+def _spaced_percent(text: str, i: int) -> bool:
+    """Whether the `%(` at `i` follows a space and no `def`: `io << %(..)` and `puts %w[..]` are literals (modulo
+    is written `a % (b)` or `a%(b)`)."""
+    return text[i - 1 : i] in (" ", "\t") and not text[max(0, i - 8) : i].rstrip().endswith("def")
+
+
 def _heredoc_terminators(text: str) -> dict[str, list[tuple[int, int]]]:
     """Each stripped line of `text` -> the (start, end) of every line reading so, in order. Built once, so a
     heredoc whose terminator is missing costs a lookup, not a scan of the rest of the text."""
@@ -878,8 +891,8 @@ def blank_literal_text(text: str, lang: str) -> str:
     lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept.
 
     A literal that never closes (or a heredoc with no terminator line) is left as it is, so a misread opener
-    (`a <<B`, a stray `/`) cannot blank real code. Command-argument forms without parentheses (`puts %w[a]`,
-    `puts /re/`) read like operators and are left too. Linear: a failed opener is not retried."""
+    (`a <<B`, a stray `/`) cannot blank real code. A command-argument regex (`puts /re/`) reads like division and is
+    left too. Linear: a failed opener is not retried."""
     if lang not in _HASH_COMMENT_LANGS:
         return text
     out: list[str] = []
@@ -932,7 +945,11 @@ def blank_literal_text(text: str, lang: str) -> str:
                 out.append(opener)
                 i = end
                 continue
-        if ch == "%" and (m := _PERCENT_OPEN_RE.match(text, i)) and _value_position(text, i):
+        if (
+            ch == "%"
+            and (m := _PERCENT_OPEN_RE.match(text, i))
+            and (_value_position(text, i) or (m.group(1) in "([{<" and _spaced_percent(text, i)))
+        ):
             opener = m.group(1)
             if opener not in dead_percent:
                 end = _delimited_end(text, m.start(1), opener)
@@ -955,12 +972,12 @@ def blank_literal_text(text: str, lang: str) -> str:
             and text[i - 1 : i] not in (":", "}")
             and _value_position(text, i)
         ):
-            end = _slash_regex_end(text, i)
-            if end is None:
+            regex_end = _slash_regex_end(text, i)
+            if regex_end is None:
                 dead_regex = _line_end(text, i)
             else:
-                out.append(blanked(i, end, _body_holes(text, i + 1, end)))
-                i = end
+                out.append(blanked(i, regex_end, _body_holes(text, i + 1, regex_end)))
+                i = regex_end
                 continue
         skipped = _skip_unread(text, i, lang)
         if skipped is not None:
@@ -975,10 +992,13 @@ def blank_literal_text(text: str, lang: str) -> str:
                 dead_quotes[ch] = n if multiline else _line_end(text, i)
             else:
                 end = found_end[0]
-                # a one-line string is the shield's (and `expose_string_holes`') to read
-                out.append(blanked(i, end, holes) if "\n" in text[i:end] else text[i:end])
-                i = end
-                continue
+                spans_lines = "\n" in text[i:end]
+                # a one-line string is the shield's (and `expose_string_holes`') to read. A refused opener is copied
+                # alone, so the quote it paired with is read next, as the opener it is
+                if not spans_lines or _closes_a_string(text, end):
+                    out.append(blanked(i, end, holes) if spans_lines else text[i:end])
+                    i = end
+                    continue
         out.append(ch)
         i += 1
     return "".join(out)

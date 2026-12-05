@@ -37,6 +37,8 @@ BOTH = {
     "percent_i": "  x = %i(zz(1) b)\n",
     "percent_q": "  x = %q{one {n}\n  zz(1)}\n",
     "percent_big_q": "  x = %Q|zz(1)|\n",
+    "percent_after_operator": "  io << %(zz(1))\n",
+    "percent_command_argument": "  puts %w[zz(1)]\n",
     "regex": "  x = /zz(a|b)/i\n",
     "regex_argument": "  q(/[/]zz(1)/)\n",
     "backtick_multiline": "  x = `one\n  zz(1)\n  two`\n",
@@ -114,6 +116,30 @@ def test_non_interpolating_forms_keep_no_hole(lang, body):
 )
 def test_non_literals_are_left_alone(lang, text):
     assert blank(text, lang) == text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_quote_inside_a_percent_literal_does_not_swallow_code(lang):
+    # `%(..)` after `<<` holding a quote (crystal's stdlib formdata builder)
+    assert {"zz", "after"} <= _calls(lang, '  io << %(; date=")\n  zz(io, "%a")\n')
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "text",
+    [
+        'puts /"/\nzz(io, "a")\n',  # a quote inside a literal this walker does not read
+        'x = "left open by the comment strip\nzz(io)\ny = "a b"\n',
+    ],
+)
+def test_a_quote_that_opens_a_later_string_closes_nothing(lang, text):
+    assert blank(text, lang) == text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_string_after_a_refused_opener_is_still_read(lang):
+    text = 'x = "open\ny = "a"\nz = "one\n  zz(1)\n  two" + "b"\n'
+    assert "zz" not in blank(text, lang)
 
 
 def test_crystal_has_no_bare_or_squiggly_heredoc():

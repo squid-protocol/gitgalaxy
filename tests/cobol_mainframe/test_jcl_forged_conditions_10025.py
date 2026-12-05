@@ -177,3 +177,56 @@ def test_the_forged_conditions_refuse_the_abendcc_relations_the_engine_refuses(t
             evaluate_if(expr, _engine_state(abended))
     forged = _forged_holds(tmp_path, exprs, *([] if abended else ["no-abend"]))
     assert {e: v for e, v in forged.items() if v != "refused"} == {}
+
+
+# Text refused on a direct call, by class: id -> expressions. Forged jobs never pass it (`flow_refusal`).
+REFUSED_DIRECT = {
+    "flag-operator": [
+        f"{lhs} {op} TRUE"
+        for lhs in ("ABEND", "S1.ABEND", "S3.ABEND", "S1.RUN")
+        for op in [*(o for o in ORDERING if o not in EQUALITY), "XX", "TRUE"]
+    ],
+    "flag-value": [
+        f"{lhs} {op} {v}"
+        for lhs in ("ABEND", "S2.ABEND", "S3.ABEND", "S2.RUN")
+        for op in EQUALITY
+        for v in ("YES", "0", "TRUEX", "S0C7")
+    ]
+    + [f"{lhs} {op}" for lhs in ("ABEND", "S2.RUN") for op in EQUALITY],
+    "bare-run": ["RUN", "NOT RUN", f"{NOT}RUN", "RUN = TRUE", "RUN NE FALSE", "(RUN)", "RUN & ABEND"],
+    "unknown-character": [
+        *(f"RC {op} 0" for op in ("!=", "^=", "~=", "!", "^")),
+        *(f"ABEND {op} TRUE" for op in ("!=", "^=")),
+        *("!ABEND", "^ABEND", "RC = 4 && ABEND ?", "RC = 4, ABEND", "S1-RC = 4", "RC = -1", "[RC = 4]"),
+    ],
+    "mixed-and-or": [f"RC = 4 {a} ABEND {o} S1.RUN" for a, o in (("&", "|"), ("AND", "OR"), ("|", "AND"), ("OR", "&"))]
+    + ["(RC = 0 & ABEND | S1.RUN)", "NOT (RC = 4) | ABEND & ABEND"],
+    "unclosed": ["(RC = 0", "((RC = 0)", "(ABEND", "NOT (S1.RUN", "(RC = 0 ABEND"],
+    "trailing": ["RC = 0)", "(RC = 0))", "RC = 0 RC = 4", "ABEND = TRUE FALSE", "S1.RUN (ABEND)", "RC = 4 NOT ABEND"],
+    "truncated": ["RC", "S1.RC", "RC =", "S1.RC GT", "RC = 4 &", "ABEND |", "NOT", NOT, "()", "("],
+    "rc-value": [f"{lhs} = {v}" for lhs in ("RC", "S3.RC") for v in ("4096", "99999999999", "HIGH", "TRUE", "4.0")],
+    "unknown-keyword": ["S1.XYZ = 0", "S1.XYZ", "XRC = 0", "S1.XRUN", "XABEND = TRUE", "S1.XABENDCC = S0C7", "TRUE"],
+    "not-an-operator": [f"RC {op} 0" for op in ("XX", "=>", "=<", "NOT", NOT, "&")],
+}
+
+
+@fixture.needs_javac
+@pytest.mark.parametrize("abended", [True, False], ids=["after-an-abend", "no-abend"])
+def test_the_forged_conditions_refuse_every_text_the_engine_refuses(tmp_path, abended):
+    exprs = [e for group in REFUSED_DIRECT.values() for e in group]
+    exprs = list(dict.fromkeys(exprs))
+    for expr in exprs:
+        with pytest.raises(JclFlowRefused):
+            evaluate_if(expr, _engine_state(abended))
+    forged = _forged_holds(tmp_path, exprs, *([] if abended else ["no-abend"]))
+    assert {e: v for e, v in forged.items() if v != "refused"} == {}
+
+
+@fixture.needs_javac
+def test_the_forged_conditions_read_the_accepted_spellings_as_the_engine_does(tmp_path):
+    """The neighbours of the refused text: lower-case keywords, no blanks, nesting, `NOT` forms and leading zeros."""
+    exprs = ["rc = 4 and S1.run", "S2.abendcc = s0c7", "abend = false", "RC=4&ABEND", f"{NOT}ABEND", f"{NOT}S1.RUN"]
+    exprs += ["((RC = 0 | RC = 4) & (ABEND | S3.RUN))", "NOT NOT ABEND", "RC = 0004", "(S1.RUN) | (S3.RUN)"]
+    state = _engine_state()
+    forged = _forged_holds(tmp_path, exprs)
+    assert forged == {e: str(evaluate_if(e, state)).lower() for e in exprs}

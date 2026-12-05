@@ -112,7 +112,7 @@
       "ada/functional/functional_tests_config.ads": "file_cluster_17",
       "ada/functional/test_framework.adb": "file_cluster_11",
       "ada/functional/test_framework.ads": "file_cluster_2",
-      "ada/functional/test_try_map_to_result.adb": "file_cluster_11"
+      "ada/functional/test_try_map_to_result.adb": "file_cluster_15"
     },
     "agc_assembly": {
       "agc_assembly/SOURCES.md": "Static: Literature & Documentation"

@@ -60,6 +60,8 @@ GO_DOT_IMPORT_PREFIX = ". "
 # #3641 (IMP-PY-006): a Python file's absolute `from M import a, b` rides there as `{PY_FROM_PREFIX + M: "a,b"}`, so an
 # import of M can reach its submodules; `*` among the names means M itself is imported as well
 PY_FROM_PREFIX = "from "
+# the Python dialects: one import system, so the same from-names and module aliases
+PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
 # #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
 # stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
 JS_IMPORT_NAME_PREFIX = "import name "
@@ -1703,6 +1705,35 @@ class NetworkRiskSensor:
             return ranked[0]
         return None
 
+    def _glob_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
+        """#10123 (import contract C9): the files a file-glob import names, or None when `token` is no glob.
+
+        `./d/*` is the language's scanned files directly in `d`, `./d/**` those of the whole tree, never
+        the importer itself. Only a glob relative to the importer expands: any other names a search path
+        outside the scan (stdlib, a shard), so it is [] and never falls back to a name search.
+        """
+        definition = LANGUAGE_DEFINITIONS.get(src_lang, {})
+        if not definition.get("imports_expand_globs") or not isinstance(token, str):
+            return None
+        head, _, last = nfc(token).rpartition("/")
+        if last not in ("*", "**"):
+            return None
+        if head.split("/", 1)[0] not in (".", ".."):
+            return []
+        base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), head))
+        if base == ".." or base.startswith("../"):
+            return []
+        prefix = "" if base == "." else base + "/"
+        extensions = tuple(definition.get("extensions", ()))
+        return sorted(
+            path
+            for norm, path in self._by_norm_path.items()
+            if norm.startswith(prefix)
+            and norm.endswith(extensions)
+            and (last == "**" or "/" not in norm[len(prefix) :])
+            and path != curr_path
+        )
+
     @staticmethod
     def _fold_lang(f: dict[str, Any]) -> str | None:
         """#2540: the file's language id if it resolves import targets case-insensitively, else None."""
@@ -1744,6 +1775,10 @@ class NetworkRiskSensor:
             else:
                 for imp in f.get("raw_imports", []):
                     target_token = imp[0] if isinstance(imp, tuple) and len(imp) == 2 else imp
+                    globbed = self._glob_targets(target_token, path, src_lang)
+                    if globbed is not None:
+                        target_paths.update(globbed)
+                        continue
                     target_path = self._resolve_target(
                         target_token,
                         resolution_map,
@@ -1798,10 +1833,11 @@ class NetworkRiskSensor:
         `__init__.py` stays one only when some name is no submodule, or the package is imported another way.
         None: nothing to change (not Python, not a package, or no name is a submodule).
         """
-        if str(f.get("lang_id", "")).lower() != "python" or not resolved or not isinstance(token, str):
+        lang = str(f.get("lang_id", "")).lower()
+        if lang not in PY_IMPORT_LANGS or not resolved or not isinstance(token, str):
             return None
         names = (f.get("namespace_imports") or {}).get(PY_FROM_PREFIX + token)
-        init_file = LANGUAGE_DEFINITIONS.get("python", {}).get("package_init_file")
+        init_file = LANGUAGE_DEFINITIONS.get(lang, {}).get("package_init_file")
         if not names or not init_file or posixpath.basename(resolved.replace("\\", "/")) != init_file:
             return None
         hits = [
@@ -1847,7 +1883,7 @@ class NetworkRiskSensor:
             fold_lang = self._fold_lang(f)
             src_lang = str(f.get("lang_id", "")).lower()
             for alias, spec in (f.get("namespace_imports") or {}).items():
-                if src_lang == "python" and alias.startswith(PY_FROM_PREFIX):
+                if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
@@ -1868,7 +1904,7 @@ class NetworkRiskSensor:
                 # #3641: `from . import name` falls back to the package's __init__.py when `name` is no module
                 # there; `name` is then an object of the package, and `name.f()` is not the package's function.
                 if (
-                    src_lang == "python"
+                    src_lang in PY_IMPORT_LANGS
                     and aliased
                     and spec.startswith(".")
                     and posixpath.basename(aliased) == "__init__.py"
@@ -1908,7 +1944,10 @@ class NetworkRiskSensor:
                     entity = None
 
                 targets: list[Any] = []
-                if (
+                globbed = self._glob_targets(target_token, curr_path, src_lang)
+                if globbed is not None:
+                    targets = list(globbed)
+                elif (
                     src_lang == "swift"
                     and isinstance(target_token, str)
                     and "/" not in target_token
@@ -1934,7 +1973,7 @@ class NetworkRiskSensor:
                         or _NO_DECLARATION
                         for lib in (f.get("import_libraries") or {}).get(target_token.upper(), [""])
                     ]
-                if not targets or _NO_DECLARATION in targets:
+                if globbed is None and (not targets or _NO_DECLARATION in targets):
                     default = self._resolve_target(
                         target_token,
                         resolution_map,

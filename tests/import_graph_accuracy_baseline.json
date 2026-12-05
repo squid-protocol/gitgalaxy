@@ -47,19 +47,17 @@
     "repos": "fmtlib/fmt"
   },
   "crystal": {
-    "engine_edges": 215,
-    "families": {
-      "fn:truth-names-several-files/no-token": 12
-    },
+    "engine_edges": 401,
+    "families": {},
     "files": 361,
-    "fn": 12,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 227,
     "precision_pct": 100.0,
-    "recall_pct": 94.7,
+    "recall_pct": 100.0,
     "repos": "crystal-ameba/ameba"
   },
   "csharp": {
@@ -125,20 +123,17 @@
     "repos": "elixir-plug/plug"
   },
   "embedded_python": {
-    "engine_edges": 139,
-    "families": {
-      "fn:capture-missed/no-token": 5,
-      "fp:target-not-imported/no-token": 5
-    },
+    "engine_edges": 140,
+    "families": {},
     "files": 108,
-    "fn": 5,
-    "fp": 5,
+    "fn": 0,
+    "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.861,
+    "hub_spearman": 1.0,
     "imports": 142,
-    "precision_pct": 96.4,
-    "recall_pct": 96.5,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "adafruit/Adafruit_CircuitPython_BLE, peterhinch/micropython-async"
   },
   "erlang": {

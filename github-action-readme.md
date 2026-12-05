@@ -13,9 +13,9 @@ For a deep dive into the methodology, see [The blAST Paradigm](docs/wiki/01-03-t
 
 ## The "Golden Path" (Recommended Pipeline)
 
-For standard PR gating, use the **3-job sentinel pipeline**: `vault-sentinel`, `xray-inspector`, and `import-policy-gate` run in parallel, and any one of them can fail the build.
+For standard PR gating, use the **3-job sentinel pipeline**: `vault-sentinel`, `xray-inspector`, and `import-policy-gate` run in parallel and are designed to fail the build (the gate cannot yet: see below).
 
-> **The gate job does not work at the template's current pin.** The pinned action installs v2.11.0, which has no `import-policy-gate` command (it was named `supply-chain-firewall`, and that version's CLI never blocks). Expect the `import-policy-gate` job to fail with "command not found" until the pin moves to a release that has it.
+> **The gate job checks nothing at the template's current pin.** The pinned action installs v2.11.0, where the command is named `supply-chain-firewall` (the templates pass that name; `import-policy-gate` is not in a release yet). That version's standalone CLI always passes, even on a blacklisted import ([#8428](https://github.com/squid-protocol/gitgalaxy/issues/8428), fixed after v2.11.0). A green `import-policy-gate` job is not a passed check.
 
 Rather than pasting the workflow here (which is exactly how our version pins drifted out of sync last time), use the maintained template directly:
 
@@ -75,7 +75,7 @@ The `tool` input determines which GitGalaxy program executes. Choose the right t
 *These tools are designed to `sys.exit(1)` and break the build instantly if a threat is detected.*
 * **[`vault-sentinel`](docs/wiki/04-04-vault-sentinel.md)**: High-speed secrets scanner. Drops the hammer on hardcoded API keys, exposed `.env` variables, and cryptographic vault leaks.
 * **[`xray-inspector`](docs/wiki/04-05-binary-anomaly-detector.md)**: Binary and Obfuscation scanner. Hunts for high-entropy encrypted payloads, sub-atomic XOR loops, and hidden executables disguised via magic byte mismatches (e.g., malware hidden in a `.png`).
-* **[`import-policy-gate`](docs/wiki/04-03-import-policy-gate.md)**: Import and secrets gate. It checks imports against a blacklist (audit mode; `BLACKLISTED_IMPORTS` ships empty) or an allowlist (strict mode), and flags files whose `secrets_risk` is 50 or more. It does not look for steganography or tainted I/O. The CLI, which `tool: import-policy-gate` runs, exits 1 on a counted threat; inside a plain `galaxyscope` scan the result is recorded but does not fail the scan. Its [remaining gaps](gitgalaxy/tools/supply_chain_security/README.md) are listed with the tool.
+* **[`import-policy-gate`](docs/wiki/04-03-import-policy-gate.md)**: Import and secrets gate. It checks imports against a blacklist (audit mode; `BLACKLISTED_IMPORTS` ships empty) or an allowlist (strict mode), and flags files whose `secrets_risk` is 50 or more. It does not look for steganography or tainted I/O. The CLI built from current source, which `tool: import-policy-gate` runs with `version: local`, exits 1 on a counted threat (no release does yet, see the note above); inside a plain `galaxyscope` scan the result is recorded but does not fail the scan. Its [remaining gaps](gitgalaxy/tools/supply_chain_security/README.md) are listed with the tool.
 
 ### 3. AI Agent Guardrails
 These are not separate `tool` values. They run inside `galaxyscope` as its Phase 5, off by default: pass `args: '--ai-guardrails'` ([AI AppSec sensor](docs/wiki/02-17-ai-appsec-sensor.md), [dev-agent firewall](docs/wiki/02-18-dev-agent-firewall.md)). The prompt-injection and agentic-RCE detectors these once described were removed (#1020, #1102).

@@ -489,7 +489,8 @@ def expand_flow_rows(
     libraries: Mapping[str, Mapping[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     """The rows of `job` (JOB row first) with each procedure call replaced by its steps `CALLSTEP.PROCSTEP` (the call's
-    IF condition kept, COND tests inside the procedure re-pointed at the qualified names, `COND.procstep=` applied).
+    IF condition kept, COND tests inside the procedure re-pointed at the qualified names, `COND.procstep=` applied). A
+    call on an unnamed EXEC is qualified `<n>UNNAMED`, n counting the job's unnamed calls.
     An in-stream procedure is used first (p. 26); otherwise, given the job's `text` and the `libraries`, the member is
     searched along the job's JCLLIB ORDER (first library wins, JCLLIB ORDER) and its steps are read as the in-stream ones are."""
     mine: list[dict[str, Any]] = []
@@ -510,6 +511,7 @@ def expand_flow_rows(
     for r in rows:
         if r["kind"] == "STEP" and not r["in_proc"] and r["proc"]:
             calls_of[r["proc"]] = calls_of.get(r["proc"], 0) + 1
+    unnamed = 0
     for r in rows:
         if r["kind"] != "STEP" or r["in_proc"]:
             if r["kind"] == "STEP":
@@ -523,6 +525,10 @@ def expand_flow_rows(
             call_steps = {}
             out.append(r)
             continue
+        call = r["step_name"]
+        if not call:  # an unnamed EXEC: each such call needs its own qualifier, one no JCL name can spell (digit first)
+            unnamed += 1
+            call = f"{unnamed}UNNAMED"
         steps = _flat_steps(r["proc"], procs, out, job, text, libraries, 1)
         call_steps = {ps["step_name"]: ps for ps in steps}
         over = {o["step"]: o["cond"] for o in r.get("cond_overrides", [])}
@@ -530,13 +536,12 @@ def expand_flow_rows(
             raise JclProcRefused(
                 "EXEC COND= / COND.procstep= on a call of a procedure that calls procedures is not answered"
             )
-        call = r["step_name"]
         for ps in steps:
             if ps.get("if_cond"):
                 # the procedure's own IF/THEN/ELSE: its relations name procedure steps, which the call renames; silently
                 # dropping the IF would run a bypassed step, so it is refused by name
                 raise JclProcRefused(
-                    f"{r['step_name']}.{ps['step_name']}: an IF/THEN/ELSE construct inside a procedure is not answered here"
+                    f"{call}.{ps['step_name']}: an IF/THEN/ELSE construct inside a procedure is not answered here"
                 )
             cond = over.get(ps["step_name"], ps["cond"])
             if cond:
@@ -548,7 +553,7 @@ def expand_flow_rows(
                         "an unqualified COND= together with COND.procstep= on one call is not answered"
                     )
                 cond = r["cond"]
-            row = dict(ps, step_name=f"{r['step_name']}.{ps['step_name']}", cond=cond, if_cond=r["if_cond"])
+            row = dict(ps, step_name=f"{call}.{ps['step_name']}", cond=cond, if_cond=r["if_cond"])
             row.pop("if_chain", None)
             if r.get("if_chain"):
                 row["if_chain"] = r["if_chain"]

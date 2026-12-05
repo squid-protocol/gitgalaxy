@@ -473,6 +473,7 @@ def ruby_open_writers(text: str) -> str:
     text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 
+
 # #6433: Perl calls without parentheses. `name(` alone missed `$obj->method`, `shift`,
 # `blessed $x`, `delete $h->{k}` and `plan tests => 4`. Group 1 is the callee, so
 # detector.py runs it exactly like CALLS_OUT_C_STYLE (qualifier capture, C5 header

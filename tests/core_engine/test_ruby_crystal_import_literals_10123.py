@@ -141,9 +141,9 @@ def test_the_view_keeps_offsets_and_lines():
 def test_the_recorder_does_not_change_the_shield():
     source = "".join(t.format("zz(1) #{a}") for t in {**BOTH, **RUBY_ONLY}.values())
     seen = []
-    assert template_holes.blank_literal_text(source, "ruby", lambda *span: seen.append(span)) == (
-        template_holes.blank_literal_text(source, "ruby")
-    )
+    recorded = template_holes.blank_literal_text(source, "ruby", lambda *span: seen.append(span))
+    plain = template_holes.blank_literal_text(source, "ruby")
+    assert recorded == plain
     assert seen
 
 

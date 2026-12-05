@@ -52,7 +52,8 @@
 #     (step_name, dd_name, in_proc, line), so no reader takes the rest for the whole concatenation.
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, #4268) is an INSTREAM row: step_name, dd_name, in_proc, line,
-#     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept. SYSTSIN's commands
+#     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). Other in-stream DDs (SORTIN, SYSUT1 data) are not kept,
+#     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
 #     override name (`//PRC001.FILEIN DD`) and IF / ELSE / ENDIF, which the
@@ -662,6 +663,19 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
                 if _is_temp_dd(field):
                     rows.append(
                         dict(blank, kind="TEMP", step_name=dd_step, dd_name=dd_name or None, in_proc=in_proc, line=line)
+                    )
+                elif "." in name and any(k is None and v.strip().upper() in ("*", "DATA") for k, v in _split(field)):
+                    # #4891: a call override with in-stream data whose body is not kept (not a control DD). Presence-keyed
+                    # on qualified names; only the forged job's override refusal reads it
+                    rows.append(
+                        dict(
+                            blank,
+                            kind="DD_STAR",
+                            step_name=dd_step,
+                            dd_name=dd_name or None,
+                            in_proc=in_proc,
+                            line=line,
+                        )
                     )
                 elif "." in name and keyed.get("DISP"):
                     # #8413: a call override that codes only a DISP (JCL Reference pp. 28-29: it merges into the

@@ -1274,11 +1274,11 @@
 <text class="n" x="324" y="1277">n=814 imports</text>
 <text class="n" x="324" y="1289">repos 2 · files 173</text>
 </g>
-<g><title>rust callee names: precision 99.8% of 7,849, recall 100.0% of 7,570</title>
+<g><title>rust callee names: precision 99.9% of 7,849, recall 100.0% of 7,570</title>
 <text class="pr" x="426" y="1276.5">Precision</text>
 <rect class="track" x="472" y="1269" width="110" height="8" rx="2"/>
-<rect x="472" y="1269" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1277">99.8%</text>
+<rect x="472" y="1269" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1277">99.9%</text>
 <text class="pr" x="426" y="1288.5">Recall</text>
 <rect class="track" x="472" y="1281" width="110" height="8" rx="2"/>
 <rect x="472" y="1281" width="110.0" height="8" rx="2" fill="#eda100"/>

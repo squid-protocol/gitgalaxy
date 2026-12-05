@@ -21,7 +21,7 @@ import math
 import re
 import time
 from collections.abc import Callable, Iterable, Iterator
-from keyword import iskeyword
+from keyword import kwlist
 from typing import Any, ClassVar, TypedDict, cast
 
 from gitgalaxy.core import (
@@ -4192,27 +4192,61 @@ _KEYWORD_MEMBER_SEPARATORS: dict[str, tuple[str, ...]] = {
     "zig": (".",),
     "php": ("->", "::"),
     "perl": ("->", "::"),
+    # #10126: `.` also ends `?.`, `!.` and groovy's spread-dot `*.`
+    "swift": (".",),
+    "scala": (".",),
+    "groovy": (".",),
+    "dart": (".",),
+    "lua": (".", ":"),
+}
+# #10126: the reserved words a language never allows as a member name. A language not listed allows
+# every word (swift's after-a-dot rule, SE-0071).
+_NEVER_MEMBER_WORDS: dict[str, frozenset[str]] = {
+    # Python's hard keywords, so `from . import (a)` stays an import
+    "python": frozenset(kwlist),
+    # Dart's reserved words; built-in and contextual ones (`when`, `import`, `await`) are member names
+    "dart": frozenset(
+        "assert break case catch class const continue default do else enum extends false final finally for if "  # noqa: SIM905
+        "in is new null rethrow return super switch this throw true try var void while with".split()
+    ),
+    # Scala 2's reserved words plus Scala 3's `enum`, `export`, `given` and `then`
+    "scala": frozenset(
+        "abstract case catch class def do else enum export extends false final finally for forSome given if "  # noqa: SIM905
+        "implicit import lazy macro match new null object override package private protected return sealed "
+        "super then this throw trait try true type val var while with yield".split()
+    ),
+    "lua": frozenset(
+        "and break do else elseif end false for function goto if in local nil not or repeat return then true "  # noqa: SIM905
+        "until while".split()
+    ),
+    # Groovy allows keywords after a dot; `outer.super(..)` / `x.this(..)` are constructor forms, not members
+    "groovy": frozenset({"super", "this"}),
 }
 
 
 def _is_member_name(text: str, pos: int, lang: str) -> bool:
     """Whether the ignored name starting at `pos` is written as a member of something.
 
-    Python's hard keywords are never member names, so `from . import (a)` stays an import. A second
-    dot before the separator is a spread or a range (`...await (x)`), not a member access.
+    A reserved word in `_NEVER_MEMBER_WORDS` never is one. A second dot before the separator is a
+    spread, a range or lua's concatenation (`...await (x)`), not a member access; in dart two dots
+    are a cascade and only three are the spread. Lua's `::label::` is not its method `:`.
     """
-    if lang == "python":
+    never = _NEVER_MEMBER_WORDS.get(lang)
+    if never:
         word_end = pos
         while word_end < len(text) and word_end - pos < 16 and (text[word_end].isalnum() or text[word_end] == "_"):
             word_end += 1
-        if iskeyword(text[pos:word_end]):
+        if text[pos:word_end] in never:
             return False
     j = pos
     while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 80:
         j -= 1
     for sep in _KEYWORD_MEMBER_SEPARATORS[lang]:
         if j >= len(sep) and text.startswith(sep, j - len(sep)):
-            return sep != "." or not text.startswith("..", j - 2)
+            if sep == ".":
+                dots = 3 if lang == "dart" else 2
+                return j < dots or text[j - dots : j] != "." * dots
+            return sep != ":" or not text.startswith("::", j - 2)
     return False
 
 

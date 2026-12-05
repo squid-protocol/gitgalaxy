@@ -7477,7 +7477,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     alone (not on an ISRT) or followed by SSAs for lower levels, each qualified or unqualified as in any call;
     both runtimes read it as one SSA per level qualified EQ on that level's key, so position, parentage, feedback and GE are
     those of the ordinary path call (so a GN whose key names nothing ahead of position is refused as any qualified GN that
-    finds nothing is). Refused by name: C on a GNP / GHNP, C on an SSA other than the first, a second C, C with L, a C
+    finds nothing is). Also on a GNP / GHNP, alone only (below). Refused by name: C on a GNP / GHNP beside another SSA or command code, C on an SSA other than the first, a second C, C with L, a C
     SSA followed by others when any SSA of the call carries another command code, C on an ISRT's object segment; a C with no
     parentheses is AJ. IBM check (#4893):
     - MATCHED, C followed by lower levels (IMS 13 Application Programming APIs, "C command code", pp.213-215, and
@@ -7487,14 +7487,24 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       written from that text before either runtime ran it.
     - MATCHED, C alone on a GU or GN: "You can use the C command code for all Get calls and for the ISRT call", and it "is the equivalent of giving all the SSA in the path to the segment qualified on their
       keys" (APIs pp.202-203); "You can use either the C command code or a qualification statement, but not both."
-    - Refused where IBM answers: C on a GNP (the SSAs it stands for start at the root, and a GNP that names levels at or
-      above its parent is not modelled); unqualified D SSAs beside it (IBM's example `PATIENT *D`, `ILLNESS *C(key)`,
+    - MATCHED, C alone on a GNP / GHNP (#4893; APIs 15.4, Table 57 "Command codes and related calls" marks C for GNP /
+      GHNP): the GNP call usage says SSAs for levels above the established parent "must be satisfied by the current
+      position at that level. If they cannot be satisfied using the current position, a GE status code is returned and the
+      existing position remains unchanged", and "The last SSA must be for a segment that is below the established parent
+      level." So the key's levels down to the parent's are compared with the parent and its ancestors (a difference is GE;
+      position and parentage stay), and the rest is searched forward under the parent as any qualified GNP. The proof is
+      `test_det_dli.py` (`GNP_C_STEPS`), expected output written from that text before either runtime ran it, except Q87's
+      status, corrected to the GK an unqualified GNP gives on another segment type.
+    - ASSUMPTION: on that GE the PCB's feedback area holds the parent's, as after any qualified GNP that finds nothing; the
+      text states status and position only.
+    - Refused where IBM answers: C on a GNP followed by lower-level SSAs or with another command code; C on a GNP whose
+      object segment is not below the parent (IBM: status GP); unqualified D SSAs beside it (IBM's example `PATIENT *D`, `ILLNESS *C(key)`,
       to return the path's segments), so C is then not the first SSA.
     - Refused, no status stated: C on an ISRT's object segment (IBM says it must be unqualified, not how the call answers).
     - ASSUMPTION: both runtimes answer AJ for a key that does not end at its `)`; no IBM text for a short key was found
       (searched: APIs command code reference, a concatenated-key search of APIs and Messages and Codes vol. 4).
     The proof is `DLICMD`
-    (Q25-Q29) for GU and, for GN / GHN, the calls `test_det_dli.py` appends to it (`GN_C_STEPS`, Q83-Q94), expected output
+    (Q25-Q29) for GU and, for GN / GHN, the calls `test_det_dli.py` appends to it (`GN_C_STEPS`, Q83-Q94) and, for GNP / GHNP, `GNP_C_STEPS`, expected output
     written from IBM's text before either runtime ran it.
   - Command code `D` (#5233): a path call. On a GU / GHU / GN / GHN / GNP / GHNP, each D-coded SSA other than the last
     returns its segment (the found segment's ancestor of that type), in hierarchic order, then the found segment itself, one

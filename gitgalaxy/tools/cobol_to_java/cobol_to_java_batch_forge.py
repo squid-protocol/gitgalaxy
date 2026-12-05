@@ -1010,11 +1010,13 @@ class BatchForge:
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
-        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends.
+        # #4891: a step with a temporary is held to its lifetime: refused outside it, deleted where it ends.
+        # #10086: a system-named one has no DSN in the facts (`_dds` names it): allocated, so created empty, too.
         # One that makes a generation, or deletes or uncatalogs one or a base, has its dispositions applied (a step that
         # is not run has none); reading an existing generation changes no catalog entry
         gdg = not run.startswith("steps.utility(") and any(self._changes_catalog(d) for d in st.dds)
-        if gdg or any((d.get("dsn") or "").startswith("&&") for d in st.dds):
+        temp = any(d.get("dd") and (d.get("kind") == "TEMP" or (d.get("dsn") or "").startswith("&&")) for d in st.dds)
+        if gdg or temp:
             return f"steps.dropping({run}, {consts})"
         return run
 

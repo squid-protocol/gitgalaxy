@@ -28,7 +28,7 @@ from gitgalaxy.core.unicode_paths import nfc
 # unchanged file's facts from the baseline instead of its text, so a file saved at an older version is scanned again.
 # Bump a language's number when extraction of a persisted per-file fact changes (import aliases and names, call or
 # receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
-FACT_VERSIONS: dict[str, int] = {"embedded_python": 1, "go": 1, "javascript": 2, "python": 1, "typescript": 2}
+FACT_VERSIONS: dict[str, int] = {"embedded_python": 1, "go": 1, "javascript": 3, "python": 1, "typescript": 3}
 
 
 def _stale_paths(cursor, repo_name: str, baseline_hash: str, ram_state: dict[str, dict]) -> list[str]:

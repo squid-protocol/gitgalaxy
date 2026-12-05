@@ -22,11 +22,14 @@ groovy `${...}`, keeping the line count.
 
 #10123: `blank_literal_text` runs first for ruby / crystal and blanks the literal text the shield cannot read
 (heredoc bodies, `%literals`, regexes, strings that span lines), keeping each interpolation hole's code.
+`import_view` takes the same walk for the import scan, which needs the strings kept (they are the import paths) and
+only asks whether a `require` is itself literal text.
 """
 
 import bisect
 import functools
 import re
+from collections.abc import Callable
 
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
@@ -838,10 +841,10 @@ def _heredoc_terminators(text: str) -> dict[str, list[tuple[int, int]]]:
     return lines
 
 
-def _body_holes(text: str, i: int, end: int) -> list[str]:
-    """The `#{...}` expressions of the interpolating literal text `text[i:end]`. The first hole that does not close
-    ends the search: that can only miss a call, and a run of them is not rescanned."""
-    body, holes, j = text[i:end], [], 0
+def _hole_spans(text: str, i: int, end: int) -> list[tuple[int, int]]:
+    """The (start, end) of each `#{...}` expression of the interpolating literal text `text[i:end]`. The first hole
+    that does not close ends the search: that can only miss a call, and a run of them is not rescanned."""
+    body, spans, j = text[i:end], [], 0
     while (j := body.find("#{", j)) >= 0:
         k = j
         while k and body[k - 1] == "\\":
@@ -852,9 +855,14 @@ def _body_holes(text: str, i: int, end: int) -> list[str]:
         close = _hole_close(body, j + 2, "ruby", True, 1)
         if close is None:
             break
-        holes.append(body[j + 2 : close])
+        spans.append((i + j + 2, i + close))
         j = close + 1
-    return holes
+    return spans
+
+
+def _body_holes(text: str, i: int, end: int) -> list[str]:
+    """The expressions at `_hole_spans`."""
+    return [text[a:b] for a, b in _hole_spans(text, i, end)]
 
 
 def _slash_regex_end(text: str, i: int) -> int | None:
@@ -885,14 +893,20 @@ def _slash_regex_end(text: str, i: int) -> int | None:
     return None
 
 
-def blank_literal_text(text: str, lang: str) -> str:
+# (start, end, holes) of a literal; `holes` is None for a comment
+_Record = Callable[[int, int, list[tuple[int, int]] | None], None]
+
+
+def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> str:
     """`text` (a ruby or crystal unit; any other language is returned as is) with its literal text blanked where the
     literal shield reads it as code (#10123): heredoc bodies, `%literals`, `/regex/` and quoted strings that span
     lines. Each becomes `""` followed by its interpolation holes, which are code; the line count is kept.
 
     A literal that never closes (or a heredoc with no terminator line) is left as it is, so a misread opener
     (`a <<B`, a stray `/`) cannot blank real code. A command-argument regex (`puts /re/`) reads like division and is
-    left too. Linear: a failed opener is not retried."""
+    left too. Linear: a failed opener is not retried.
+
+    `record` is told every literal and comment the walk recognises (`import_view`); it does not change the result."""
     if lang not in _HASH_COMMENT_LANGS:
         return text
     out: list[str] = []
@@ -926,7 +940,10 @@ def blank_literal_text(text: str, lang: str) -> str:
                 if k == len(found):
                     break  # no terminator: this heredoc and the ones after it stay as written
                 start, end = found[k]
-                holes = _body_holes(text, i, start) if interpolates else []
+                spans = _hole_spans(text, i, start) if interpolates else []
+                if record:
+                    record(i, start, spans)
+                holes = [text[a:b] for a, b in spans]
                 out[slot] = '""'
                 out.extend(f"+({blank_literal_text(h, lang)})" for h in holes)
                 out.append("\n" * (text.count("\n", i, end) - sum(h.count("\n") for h in holes)))
@@ -956,8 +973,10 @@ def blank_literal_text(text: str, lang: str) -> str:
                 closer = {"(": ")", "[": "]", "{": "}", "<": ">"}.get(opener, opener)
                 if end <= n and end - 1 > m.start(1) and text[end - 1] == closer:
                     kind = text[i + 1 : m.start(1)]
-                    holes = [] if kind in _NON_INTERPOLATING_PERCENT else _body_holes(text, m.end(), end - 1)
-                    out.append(blanked(i, end, holes))
+                    spans = [] if kind in _NON_INTERPOLATING_PERCENT else _hole_spans(text, m.end(), end - 1)
+                    if record:
+                        record(i, end, spans)
+                    out.append(blanked(i, end, [text[a:b] for a, b in spans]))
                     i = end
                     continue
                 dead_percent.add(opener)
@@ -976,11 +995,16 @@ def blank_literal_text(text: str, lang: str) -> str:
             if regex_end is None:
                 dead_regex = _line_end(text, i)
             else:
+                if record:
+                    record(i, regex_end, _hole_spans(text, i + 1, regex_end))
                 out.append(blanked(i, regex_end, _body_holes(text, i + 1, regex_end)))
                 i = regex_end
                 continue
         skipped = _skip_unread(text, i, lang)
         if skipped is not None:
+            # `#` and `=begin` are comments; `$'`, `?"` and an unclosed `/` are not recorded
+            if record and ch in "#=`":
+                record(i, skipped, _hole_spans(text, i + 1, skipped - 1) if ch == "`" else None)
             out.append(text[i:skipped])
             i = skipped
             continue
@@ -996,12 +1020,61 @@ def blank_literal_text(text: str, lang: str) -> str:
                 # a one-line string is the shield's (and `expose_string_holes`') to read. A refused opener is copied
                 # alone, so the quote it paired with is read next, as the opener it is
                 if not spans_lines or _closes_a_string(text, end):
+                    if record:
+                        record(i, end, [] if ch == "'" else _hole_spans(text, i + 1, end - 1))
                     out.append(blanked(i, end, holes) if spans_lines else text[i:end])
                     i = end
                     continue
         out.append(ch)
         i += 1
     return "".join(out)
+
+
+_END_MARKER_RE = re.compile(r"^__END__\r?$", re.M)
+
+
+def import_view(text: str, lang: str) -> tuple[str, Callable[[int], bool]]:
+    """`text` (a ruby or crystal file) as the import scan reads it (#10123), and a test for whether a position is
+    literal text. Comments and everything after a code `__END__` line are blanked (offsets and lines are kept). Strings
+    stay, because they are the import paths: a match is rejected only when its KEYWORD is inside a literal. Code in a
+    `#{...}` hole is not. What the walk cannot read (an unclosed literal) is not marked, so its imports are kept."""
+    literals: list[tuple[int, int]] = []
+    comments: list[tuple[int, int]] = []
+
+    def walk(unit: str, offset: int) -> None:
+        def record(start: int, end: int, holes: list[tuple[int, int]] | None) -> None:
+            if holes is None:
+                comments.append((offset + start, offset + end))
+                return
+            for a, b in holes:
+                literals.append((offset + start, offset + a))
+                start = b
+                walk(unit[a:b], offset + a)
+            literals.append((offset + start, offset + end))
+
+        blank_literal_text(unit, lang, record)
+
+    walk(text, 0)
+    literals.sort()
+
+    def in_literal(pos: int) -> bool:
+        k = bisect.bisect_right(literals, (pos, len(text))) - 1
+        return k >= 0 and pos < literals[k][1]
+
+    if lang == "ruby":
+        marker = next((m for m in _END_MARKER_RE.finditer(text) if not in_literal(m.start())), None)
+        if marker:
+            comments.append((marker.start(), len(text)))
+    out: list[str] = []
+    copied = 0
+    for start, end in sorted(comments):
+        if end > copied:
+            start = max(start, copied)
+            out.append(text[copied:start])
+            out.append(re.sub(r"[^\n]", " ", text[start:end]))
+            copied = end
+    out.append(text[copied:])
+    return "".join(out), in_literal
 
 
 def expose_string_holes(text: str, lang: str) -> str:

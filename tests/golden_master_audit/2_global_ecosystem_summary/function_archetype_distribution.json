@@ -7,16 +7,16 @@
     "Annotated & Test Methods": "3.4% (2130)",
     "C Struct Operations": "0.1% (86)",
     "Callbacks & Closures": "2.2% (1332)",
-    "Compute Cores": "10.3% (6369)",
+    "Compute Cores": "10.3% (6380)",
     "Defensive Guards": "8.1% (5012)",
     "Encapsulated Accessors": "4.5% (2809)",
-    "Generic / Templated Code": "5.3% (3248)",
+    "Generic / Templated Code": "5.3% (3246)",
     "I/O & Config Routines": "15.3% (9459)",
-    "Interface Declarations": "15.4% (9507)",
+    "Interface Declarations": "15.4% (9511)",
     "Many-Argument Workhorses": "6.6% (4072)",
-    "Parameter Forwarders": "12.9% (7957)",
-    "State Mutators": "8.6% (5291)",
-    "Stateful Encapsulated Methods": "4.2% (2570)",
-    "Type Conversions": "3.2% (1974)"
+    "Parameter Forwarders": "12.9% (7944)",
+    "State Mutators": "8.6% (5290)",
+    "Stateful Encapsulated Methods": "4.2% (2568)",
+    "Type Conversions": "3.2% (1977)"
   }
 }

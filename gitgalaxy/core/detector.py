@@ -1208,6 +1208,33 @@ _COBOL_UNIT_END_RE = re.compile(
 _STRUCTURAL_UNIT_END_LANGS = frozenset({"cobol", "pli"})
 
 
+# #10128: what an expression-function scan reads: a string or character literal (skipped whole, so its
+# brackets don't count), a bracket, a `;`, or the word `is`.
+_ADA_EXPRESSION_TOKEN_RE = re.compile(r"\"[^\"\n]*\"|(?<![\w)])'[^\n]'|[();]|(?<![\w'.])is(?![\w])", re.I)
+_ADA_OPENS_EXPRESSION_RE = re.compile(r"[ \t\r\n]*\(")
+
+
+def _ada_expression_function_end(code: str, start: int) -> int | None:
+    """#10128: absolute index just past the `;` closing `function F ... is (expression);`.
+
+    `start` is just past the subprogram's name. None when the declaration is anything else."""
+    depth = 0
+    expression = False
+    for token in _ADA_EXPRESSION_TOKEN_RE.finditer(code, start):
+        text = token.group()
+        if text == "(":
+            depth += 1
+        elif text == ")":
+            depth -= 1
+        elif depth == 0 and text == ";":
+            return token.end() if expression else None
+        elif depth == 0 and not expression and text.lower() == "is":
+            if not _ADA_OPENS_EXPRESSION_RE.match(code, token.end()):
+                return None
+            expression = True
+    return None
+
+
 def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
     """#8913: absolute index just past the `end Name;` that closes the Ada subprogram `match` opens.
 
@@ -1221,6 +1248,11 @@ def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
         r"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*" + re.escape(raw_name) + r"(?![\w.])[ \t\r\n]*;",
         re.I,
     )
+    # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
+    name_end = match.end(match.lastindex or 0)
+    expression_end = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
+    if expression_end is not None:
+        return expression_end
     m = end_re.search(code, match.end())
     return m.end() if m else None
 
@@ -5089,6 +5121,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._jsx_components: frozenset[str] = frozenset()  # #10124: names a JSX tag may call, per JS/TS file
         self._det_dispatch: dict[int, str] = {}  # #8151: det-port paragraph number -> method
         # #8161 (X5): the file's renamed imports, local name -> imported name (core/import_renames.py)
         self._name_renames: dict[str, str] = {}
@@ -7862,6 +7895,12 @@ class StructuralExtractor:
             impact = 0.0
             self._nested_decl_candidates = []
             self._call_scans = []
+            # #10124: read from the whole file, so a unit's tags see the module's and outer functions' bindings
+            self._jsx_components = (
+                template_holes.jsx_component_names(code)
+                if self.primary_lang_id in ("typescript", "javascript")
+                else frozenset()
+            )
 
             if integration_mode == "mode_d":
                 mode_name = "Mode_D_Keywords"
@@ -13802,7 +13841,7 @@ class StructuralExtractor:
         if self.primary_lang_id == "csharp":
             text = csharp_interpolation.expose_holes(text)
         elif self.primary_lang_id in ("typescript", "javascript"):
-            text = template_holes.expose_js_holes(text)
+            text = template_holes.expose_js_holes(text, self._jsx_components)  # #10124: and JSX component tags
         elif self.primary_lang_id == "python":
             text = template_holes.expose_python_holes(text)
         elif self.primary_lang_id in template_holes.STRING_HOLE_LANGS:

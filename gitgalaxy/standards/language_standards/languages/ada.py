@@ -15,6 +15,71 @@ from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_S
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
+# #10128: Ada writes a parameterless procedure or entry call with no parentheses (`Report;`, `Set.Clear;`,
+# RM 6.4), so `name(` never saw it. A name or dotted name that is a whole statement can be nothing else.
+_ADA_RESERVED = frozenset(
+    re.findall(
+        r"\w+",
+        """abort abs abstract accept access aliased all and array at begin body case constant declare delay delta
+        digits do else elsif end entry exception exit for function generic goto if in interface is limited loop mod
+        new not null of or others out overriding package parallel pragma private procedure protected raise range
+        record rem renames requeue return reverse select separate some subtype synchronized tagged task terminate
+        then type until use when while with xor""",
+    )
+)
+# A candidate: a whole (dotted) name just before `;`. A name after `.`, `'` or a closing quote starts no match.
+_ADA_BARE_STATEMENT = re.compile(
+    r"(?<![" + ID_CONTINUE + r".'\"])[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+    r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?=\s*;)"
+)
+# The words that open a sequence of statements. Not `or`: `A or B;` is an expression.
+_ADA_STATEMENT_OPENERS = frozenset({"begin", "then", "else", "loop", "do", "select"})
+# `and then` / `or else` are operators and `end loop Name;` closes a loop.
+_ADA_NOT_AN_OPENER = frozenset({("and", "then"), ("or", "else"), ("end", "loop"), ("end", "select")})
+_ADA_LAST_TWO_WORDS = re.compile(r"(?:\b(\w+)\s+)?(?<![.'])\b(\w+)\Z")
+_ADA_WHEN = re.compile(r"\bwhen\b", re.I)
+_ADA_BACK_WINDOW = 300
+
+
+def _ada_opens_a_statement(text: str, end: int) -> bool:
+    """Whether a statement may start right after `text[:end]` (which ends in no blank)."""
+    if end == 0:
+        return False
+    if text[end - 1] == ";" or text.endswith(">>", 0, end):  # a `<<Label>>`
+        return True
+    window = text[max(0, end - _ADA_BACK_WINDOW) : end]
+    if window.endswith("=>"):
+        # Only a `when ... =>` alternative: an aspect or a named association (`Convention => C;`) is none.
+        parts = _ADA_WHEN.split(window[:-2])
+        choices = parts[-1]
+        return (
+            len(parts) > 1
+            and ";" not in choices
+            and "=>" not in choices
+            and choices.count("(") == choices.count(")")
+            and "with" not in choices.lower().split()
+        )
+    words = _ADA_LAST_TWO_WORDS.search(window)
+    if words is None:
+        return False
+    before, last = (words.group(1) or "").lower(), words.group(2).lower()
+    return last in _ADA_STATEMENT_OPENERS and (before, last) not in _ADA_NOT_AN_OPENER
+
+
+def _ada_open_bare_calls(text: str) -> str:
+    """`_calls_out_rewrite`: the `;` ending a bare call statement becomes `(`, so `calls_out` reads the name."""
+    out = list(text)
+    for m in _ADA_BARE_STATEMENT.finditer(text):
+        if any(part.lower() in _ADA_RESERVED for part in m.group(0).split(".")):
+            continue  # `null;`, `return;`, `Handler.all;`
+        end = m.start()
+        while end > 0 and text[end - 1].isspace():
+            end -= 1
+        if _ada_opens_a_statement(text, end):
+            out[text.index(";", m.end())] = "("
+    return "".join(out)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Ada 2012 / SPARK 2014 (GNAT Pro / GNAT CE)",
@@ -68,6 +133,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        "_calls_out_rewrite": _ada_open_bare_calls,
         "_calls_out_ignore": frozenset(
             {
                 "pragma",

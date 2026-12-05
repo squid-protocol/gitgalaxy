@@ -848,15 +848,15 @@
 <text class="n" x="324" y="869">n=351 imports</text>
 <text class="n" x="324" y="881">repos 1 · files 171</text>
 </g>
-<g><title>lua callee names: precision 97.7% of 1,365, recall 98.2% of 1,356</title>
+<g><title>lua callee names: precision 97.7% of 1,381, recall 99.3% of 1,356</title>
 <text class="pr" x="426" y="868.5">Precision</text>
 <rect class="track" x="472" y="861" width="110" height="8" rx="2"/>
 <rect x="472" y="861" width="107.5" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="869">97.7%</text>
 <text class="pr" x="426" y="880.5">Recall</text>
 <rect class="track" x="472" y="873" width="110" height="8" rx="2"/>
-<rect x="472" y="873" width="108.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="881">98.2%</text>
+<rect x="472" y="873" width="109.2" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="881">99.3%</text>
 <text class="n" x="630" y="869">n=1,356 calls</text>
 <text class="n" x="630" y="881">functions 623</text>
 </g>

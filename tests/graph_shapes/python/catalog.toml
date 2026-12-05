@@ -954,9 +954,7 @@ id = "CALL-PY-048"
 kind = "call"
 title = "parameter that shadows a module alias"
 decoy = "name"
-status = "gap"
-issue = 3641
-observed = ["app.py:main -> helpers.py:fetch_rows"]
+status = "supported"
 expect = []
 [case.files]
 "app.py" = "import helpers as h\n\n\ndef main(h):\n    return h.fetch_rows()\n"
@@ -1200,10 +1198,277 @@ id = "CALL-PY-069"
 kind = "call"
 title = "local assignment that shadows a module alias"
 decoy = "name"
-status = "gap"
-issue = 10125
-observed = ["app.py:main -> helpers.py:fetch_rows"]
+status = "supported"
 expect = []
 [case.files]
 "app.py" = "import helpers as h\n\n\ndef main():\n    h = object()\n    return h.fetch_rows()\n"
 "helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-070"
+kind = "call"
+title = "parameter that shadows a plain-imported module"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import helpers\n\n\ndef main(helpers):\n    return helpers.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-071"
+kind = "call"
+title = "enclosing function's parameter shadows a module alias"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef outer(h):\n    def main():\n        return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-072"
+kind = "call"
+title = "loop variable that shadows a module alias"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main(items):\n    for h in items:\n        h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-073"
+kind = "call"
+title = "with target that shadows a module alias"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    with open('f') as h:\n        return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-074"
+kind = "call"
+title = "keyword argument spelled like a module alias binds nothing"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main(build):\n    build(\n        h=1,\n    )\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-075"
+kind = "call"
+title = "global statement keeps the module alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main():\n    global h\n    h.fetch_rows()\n    h = None\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-076"
+kind = "call"
+title = "parameter defaulted to the module of its own name"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers as h\n\n\ndef main(h=h):\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-077"
+kind = "call"
+title = "function-local import with a None fallback keeps the alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "def main():\n    try:\n        import helpers as h\n    except ImportError:\n        h = None\n    return h.fetch_rows()\n"
+"helpers.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-078"
+kind = "call"
+title = "dotted module alias bound on a one-line compound statement"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/mod.py:fetch_rows"]
+[case.files]
+"app.py" = "try: import pkg.mod as h\nexcept ImportError: h = None\n\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-079"
+kind = "call"
+title = "module bound by assigning importlib.import_module"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> mod_a.py:fetch_rows"]
+[case.files]
+"app.py" = "import importlib\n\nh = importlib.import_module(\"mod_a\")\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-080"
+kind = "call"
+title = "function-local importlib.import_module binding"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/mod.py:fetch_rows"]
+[case.files]
+"app.py" = "import importlib\n\n\ndef main():\n    h = importlib.import_module(\"pkg.mod\")\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-081"
+kind = "call"
+title = "module alias assigned from an import alias"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/mod.py:fetch_rows"]
+[case.files]
+"app.py" = "import pkg.mod as m\n\nh = m\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-082"
+kind = "call"
+title = "module alias assigned from a plain import"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> mod_a.py:fetch_rows"]
+[case.files]
+"app.py" = "import mod_a\n\nh = mod_a\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-083"
+kind = "call"
+title = "assigned module with a None fallback"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> mod_a.py:fetch_rows"]
+[case.files]
+"app.py" = "import importlib\n\ntry:\n    h = importlib.import_module(\"mod_a\")\nexcept ImportError:\n    h = None\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-084"
+kind = "call"
+title = "__import__ of a dotted name binds the top package"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> pkg/__init__.py:fetch_rows"]
+[case.files]
+"app.py" = "h = __import__(\"pkg.mod\")\n\ndef main():\n    return h.fetch_rows()\n"
+"pkg/__init__.py" = "def fetch_rows():\n    return []\n"
+"pkg/mod.py" = ""
+
+[[case]]
+id = "CALL-PY-085"
+kind = "call"
+title = "assigned alias rebound to another value"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import mod_a as m\n\nh = m\nh = object()\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-086"
+kind = "call"
+title = "parameter spelled like an assigned module alias"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import mod_a as m\n\nh = m\n\n\ndef main(h):\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-087"
+kind = "call"
+title = "loop variable spelled like an assigned module alias"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import mod_a as m\n\nh = m\n\n\ndef main(rows):\n    for h in rows:\n        h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-088"
+kind = "call"
+title = "attribute read off a loaded module is not the module"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import importlib\n\nh = importlib.import_module(\"mod_a\").session\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-089"
+kind = "call"
+title = "keyword argument on its own line binds nothing"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import mod_a as m\n\nbuild(\n    h=m\n)\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-090"
+kind = "call"
+title = "loader assignment inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "DOC = \"\"\"\nh = importlib.import_module(\"mod_a\")\n\"\"\"\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-091"
+kind = "call"
+title = "alias source shadowed by a parameter"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import mod_a as m\n\n\ndef setup(m):\n    global h\n    h = m\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-092"
+kind = "call"
+title = "one name assigned two different modules"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import importlib\n\nif FAST:\n    h = importlib.import_module(\"mod_a\")\nelse:\n    h = importlib.import_module(\"mod_b\")\n\ndef main():\n    return h.fetch_rows()\n"
+"mod_a.py" = "def fetch_rows():\n    return []\n"
+"mod_b.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-093"
+kind = "call"
+title = "assigned external module draws no repo edge"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import importlib\n\nh = importlib.import_module(\"numpy\")\n\ndef main():\n    return h.fetch_rows()\n"
+"x/h.py" = "def fetch_rows():\n    return []\n"

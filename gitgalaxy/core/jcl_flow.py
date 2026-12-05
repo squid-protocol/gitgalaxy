@@ -20,6 +20,7 @@
 # ASSUMED: TYPRUN=SCAN on the JOB statement is not read. IBM: SCAN checks the syntax and runs nothing; the answer here is
 # the flow of the job submitted without it.
 # Refused for the whole job before any step runs (`flow_refusal`, shared with the forged batch job, #10025):
+# (both items below hold for the steps `jcl_proc.expand_flow_rows` splices in, as for the job's own)
 # - IF or COND text that no step outcome could make answerable: the forms in the first list above other than those
 #   about procedures and `RC` before any step, also in a construct the run would never have evaluated.
 # - IF/THEN/ELSE/ENDIF nested past 15 levels (JCL Reference, IF/THEN/ELSE/ENDIF construct: "a maximum of 15 levels").
@@ -396,6 +397,12 @@ def _row_flow(row: dict[str, Any]) -> tuple[str | None, str | None, list[str], i
     return row["step_name"], row.get("cond"), exprs, len(chain)
 
 
+def _job_step(row: dict[str, Any]) -> bool:
+    """A step of the job itself: not a PROC statement's definition row. A step `jcl_proc.expand_flow_rows` spliced
+    in keeps `in_proc` and is told apart by its `CALLSTEP.PROCSTEP` name (a coded stepname holds no period)."""
+    return not row.get("in_proc") or "." in (row["step_name"] or "")
+
+
 def _row_keys(rows: list[dict[str, Any]]) -> list[str]:
     """One state key per row: the stepname, or `NAME#<position>` where the name alone would overwrite another row."""
     job_names = Counter(r["step_name"] for r in rows if not r.get("in_proc"))
@@ -426,7 +433,7 @@ class JclFlow:
         raises: the caller owes an outcome for every step that runs. Raises JclFlowRefused (`flow_refusal`, or a step
         that starts and is given a cancel abend)."""
         rows = self.jobs[job]
-        why = flow_refusal(_row_flow(r) for r in rows if not r.get("in_proc"))
+        why = flow_refusal(_row_flow(r) for r in rows if _job_step(r))
         if why:
             raise JclFlowRefused(why)
         state = _Run()

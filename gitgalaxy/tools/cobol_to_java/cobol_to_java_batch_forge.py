@@ -168,11 +168,13 @@ def _called_steps(call: dict) -> tuple[list[dict] | None, str | None]:
     if not steps:
         return None, (f"calls procedure {proc}, which is not expanded (not in the repository, or more than one "
                       "member of that name)")  # fmt: skip
+    if why := call.get("nest_refused"):  # #4891: `galaxy_ir` did not flatten its nested calls
+        return None, why
     names = {str(ps["step"] or "").upper() for ps in steps}
     parms = {o["step"]: o["parm"] for o in call.get("parm_overrides") or []}
     conds = {o["step"]: o["cond"] for o in call.get("cond_overrides") or []}
     parm, cond = call.get("parm"), call.get("cond")
-    if (parm is not None or cond or parms or conds) and any(ps.get("proc") for ps in steps):
+    if (parm is not None or cond or parms or conds) and call.get("nested"):
         return None, f"passes PARM= / COND= to procedure {proc}, which calls procedures: not answered"
     if (parm is not None and parms) or (cond and conds):
         return None, f"codes a keyword both with and without .procstep on its call of {proc}: not answered"
@@ -308,8 +310,6 @@ class BatchForge:
                 elif prog in SORTS:
                     st.refused = self._sort_refusal(unit, s["ordinal"], st)
                 self._through_runner(st, ps.get("runner_programs") or [], unit, s["ordinal"])
-                if inner is not None and not prog and ps.get("proc"):
-                    st.refused = f"calls procedure {ps['proc']}, which is not expanded (a nested procedure call)"
                 st.concat_refused = self._concat_refusal(st)
                 if inner is None and not (st.refused or st.concat_refused):  # EXEC's PARM: a runner replaces `st.parm`
                     st.symbol_refused = self._symbol_refusal(st, ps.get("parm"))

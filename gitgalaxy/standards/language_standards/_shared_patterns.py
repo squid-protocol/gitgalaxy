@@ -439,9 +439,40 @@ CALLS_OUT_RUBY = re.compile(
     + r"]*[ \t]+do(?!["
     + ID_CONTINUE
     + r"?!:])))"
-    r"(" + _RUBY_CALLEE + r")",
+    # #10123: `name=` only where `ruby_open_writers` marked an attribute write; no other source carries the mark
+    r"(" + _RUBY_CALLEE + r"(?:=(?=\x01))?)",
     re.M,
 )
+
+# #10123: `recv.name = v` calls `name=`; `recv.name ||= v` (and `+=` ...) calls `name`, then `name=`.
+_RUBY_ATTR = rf"[{ID_START}][{ID_CONTINUE}]*"
+_RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
+# The compound form repeats the receiver, so only a plain chain (`a`, `@a`, `self`, `a.b`, `A::B.c`) is taken.
+_RUBY_COMPOUND_WRITE = re.compile(
+    rf"(?<![{ID_CONTINUE}@$.:)\]}}])"
+    rf"((?:@@?|\$)?{_RUBY_ATTR}(?:(?:&?\.|::){_RUBY_ATTR})*?)(&?\.)({_RUBY_ATTR})"
+    r"[ \t]*(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])="
+)
+# `def self.name = expr` is an endless method's head, not a write.
+_RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
+
+
+def ruby_open_writers(text: str) -> str:
+    """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`.
+
+    Runs on shielded text. Lines are never added or removed; a line may grow, and Ruby reads no offset
+    from the text before the rewrite. `==`, `=~`, `=>`, `<=`, `>=` and `!=` are not writes.
+    """
+
+    def plain(m: re.Match[str]) -> str:
+        line_start = text.rfind("\n", 0, m.start()) + 1
+        if _RUBY_DEF_HEAD.search(text, max(line_start, m.start() - 120), m.start()):
+            return m.group(0)
+        return f".{m.group(1)}=\x01{m.group(2)}"
+
+    text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
+    return _RUBY_PLAIN_WRITE.sub(plain, text)
+
 
 # #6433: Perl calls without parentheses. `name(` alone missed `$obj->method`, `shift`,
 # `blessed $x`, `delete $h->{k}` and `plan tests => 4`. Group 1 is the callee, so

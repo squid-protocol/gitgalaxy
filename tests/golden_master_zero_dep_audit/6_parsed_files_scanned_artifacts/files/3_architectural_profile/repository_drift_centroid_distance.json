@@ -62,7 +62,7 @@
     },
     "ada/alire": {
       "ada/alire/LICENSE.txt": 0.0,
-      "ada/alire/alire-conditional_trees.adb": 5.48,
+      "ada/alire/alire-conditional_trees.adb": 5.498,
       "ada/alire/alire-crate_configuration.adb": 6.318,
       "ada/alire/alire-dependencies-states.ads": 5.171,
       "ada/alire/alire-directories.adb": 5.162,
@@ -87,7 +87,7 @@
       "ada/alire/alr-commands-init.adb": 5.423,
       "ada/alire/alr-commands-self_update.adb": 5.765,
       "ada/alire/alr-commands-show.adb": 5.66,
-      "ada/alire/alr-commands.adb": 5.785
+      "ada/alire/alr-commands.adb": 5.786
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 4.685,

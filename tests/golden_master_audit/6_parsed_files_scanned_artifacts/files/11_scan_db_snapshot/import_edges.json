@@ -1,9 +1,6 @@
 {
   "groups": {
     "ada/alire": {
-      "ada/alire/alire-conditional_trees.adb": [
-        "fcall:ada/functional/test_try_map_to_result.adb"
-      ],
       "ada/alire/alire-crate_configuration.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
         "import:ada/alire/alire-directories.adb",
@@ -122,7 +119,6 @@
         "import:ada/alire/alire-solver.adb"
       ],
       "ada/alire/alr-commands.adb": [
-        "fcall:ada/functional/test_try_map_to_result.adb",
         "import:ada/alire/alire-index_on_disk-loading.adb",
         "import:ada/alire/alire-solutions.ads",
         "import:ada/alire/alire-toolchains.adb",

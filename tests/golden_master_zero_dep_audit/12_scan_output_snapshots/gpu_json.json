@@ -5,7 +5,7 @@
   ],
   "value": {
     "Galaxy Column Digests": {
-      "a_dists": "aac217242f3d",
+      "a_dists": "be2689748a22",
       "a_ids": "da69682a790b",
       "author_distribution": "344d9a362c37",
       "c_ids": "218024e42e1c",
@@ -28,7 +28,7 @@
       "tel_cfr": "37d65f8e7454",
       "tel_lt": "1faed64d9ea1",
       "tel_pid": "fbc982b16ee9",
-      "tel_pop": "8f70c77b3ea5",
+      "tel_pop": "28979f75187d",
       "tel_purp": "f712ca77b30a"
     },
     "Galaxy Files": {
@@ -81,7 +81,7 @@
       "ada/PROVENANCE.md": "a0979fd434f4",
       "ada/SOURCES.md": "34289795fb24",
       "ada/alire/LICENSE.txt": "1150a10a5df8",
-      "ada/alire/alire-conditional_trees.adb": "05292b98bb4b",
+      "ada/alire/alire-conditional_trees.adb": "c82c7bc25816",
       "ada/alire/alire-crate_configuration.adb": "5d46af0b7b18",
       "ada/alire/alire-dependencies-states.ads": "d45c281ed15b",
       "ada/alire/alire-directories.adb": "c5e67ae05ed2",
@@ -106,7 +106,7 @@
       "ada/alire/alr-commands-init.adb": "ddb7351cb89b",
       "ada/alire/alr-commands-self_update.adb": "95cc2a122466",
       "ada/alire/alr-commands-show.adb": "d57cf1f5ea3a",
-      "ada/alire/alr-commands.adb": "5a80d2fecfda",
+      "ada/alire/alr-commands.adb": "bb0003045d12",
       "ada/functional/functional-either.adb": "510ab128bdf4",
       "ada/functional/functional-either.ads": "608c7ce09b7e",
       "ada/functional/functional-option.adb": "f2d72ebd5e5e",
@@ -129,7 +129,7 @@
       "ada/functional/functional_tests_config.ads": "81beae7a9b04",
       "ada/functional/test_framework.adb": "4cecc3438834",
       "ada/functional/test_framework.ads": "8b9ba2d8467f",
-      "ada/functional/test_try_map_to_result.adb": "62956c507323",
+      "ada/functional/test_try_map_to_result.adb": "df2971d999a2",
       "agc_assembly/SOURCES.md": "356bd4eab817",
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": "bb7b96cc9ecf",
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": "7a7b3974fb40",
@@ -4261,7 +4261,7 @@
       "ecosystem_audits": "6b1765561189",
       "ecosystem_fingerprint": "5472db93e24f",
       "health": "0c449a38dda9",
-      "network_macro": "c6f8b4326455",
+      "network_macro": "407972843fac",
       "repo_macro_species": "2bd4f962ad9c",
       "summary": "d8b15749a007",
       "typosquat_hits": "5feceb66ffc8",

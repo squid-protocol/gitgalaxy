@@ -17,6 +17,7 @@
       ],
       "ada/alire/alire-index_on_disk-loading.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
+        "fcall:ada/alire/alire-releases.ads",
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/alire/alire-origins.adb": [

@@ -241,6 +241,14 @@ DECLARATION_IMPORT_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_may_name_declaration")
 )
 
+# #10123: languages whose mixin statement names a module by constant ("imports_name_modules_by_constant").
+CONSTANT_IMPORT_LANGS = frozenset(
+    lang_id
+    for lang_id, definition in LANGUAGE_DEFINITIONS.items()
+    if definition.get("imports_name_modules_by_constant")
+)
+_CONSTANT_PATH = re.compile(r"(?:::)?[A-Z]\w{0,255}(?:::[A-Z]\w{0,255}){0,15}")
+
 # #3597: a URI scheme a language resolves as a package (`dart:io`, `package:`);
 # the scheme name alone, anchored and bounded.
 _URI_SCHEME = re.compile(r"[a-z][a-z0-9+.-]{0,31}:")
@@ -320,6 +328,8 @@ class NetworkRiskSensor:
         self._c_by_basename: dict[str, list[str]] | None = None
         # #3596: declared name -> the files declaring it (DECLARATION_IMPORT_LANGS).
         self._declared_in: dict[str, list[str]] = defaultdict(list)
+        # #10123: path -> the leaf names of the classes and modules it declares (CONSTANT_IMPORT_LANGS).
+        self._constants_in: dict[str, set[str]] = {}
         # #4128: every trailing run of directory names (`circe/pointer`, `pointer`)
         # of the scanned files, built on first use -- does a dotted name spell a
         # package directory of this repo?
@@ -377,11 +387,16 @@ class NetworkRiskSensor:
         self._declared_in = defaultdict(list)
         self._flat_decl_langs = set()
         self._dir_tails = None
+        self._constants_in = {}
         for f in files:
             path = f.get("path", "")
             if not path:
                 continue
             self._by_norm_path.setdefault(path.replace("\\", "/"), path)
+            if str(f.get("lang_id", "")).lower() in CONSTANT_IMPORT_LANGS:
+                self._constants_in[path] = {
+                    str(c.get("name") or "").split("(", 1)[0].rsplit("::", 1)[-1] for c in f.get("classes") or []
+                }
             # #3596: where each declaration lives, for languages whose import
             # names a declaration rather than a file (Kotlin top-level functions,
             # Fortran modules, Tcl `package provide`).
@@ -575,6 +590,11 @@ class NetworkRiskSensor:
         # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
         if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
             return self._resolve_sass(target_token, curr_path, resolution_map)
+        # #10123: a mixed-in constant names the file mirroring it; a miss keeps the name search below.
+        if src_def.get("imports_name_modules_by_constant") and _CONSTANT_PATH.fullmatch(target_token):
+            claimed, hit = self._resolve_constant_module(target_token, curr_path, resolution_map, src_lang, file_facts)
+            if claimed:
+                return hit
         # #3641: Ada -- a token names a unit; no file-name lookup, dotted or not.
         if src_def.get("imports_name_only_declarations"):
             return self._resolve_unit(target_token, curr_path, file_facts, src_lang)
@@ -1604,6 +1624,58 @@ class NetworkRiskSensor:
         """`path` is `tail`, or ends with `/tail` (whole segments only)."""
         path = path.replace("\\", "/")
         return path == tail or path.endswith("/" + tail)
+
+    def _resolve_constant_module(
+        self,
+        target_token: str,
+        curr_path: str,
+        resolution_map: dict[str, list[str]],
+        src_lang: str | None,
+        file_facts: dict[str, tuple[str, bool]] | None,
+    ) -> tuple[bool, str | None]:
+        """#10123: `include Util::Helpers` -> (True, the file `util/helpers.<ext>` that declares `Helpers`).
+
+        The file must mirror the constant's snake-cased path, be of the importer's language and declare the leaf
+        name. Of several, the one the importer's own namespace directories reach first, else none (True, None).
+        (False, None): no such file, so the caller's name search decides.
+        """
+        segments = target_token.removeprefix("::").split("::")
+        leaf = segments[-1]
+        # A bare name the importing file declares is that declaration, not another file's.
+        if len(segments) == 1 and leaf in self._constants_in.get(curr_path, ()):
+            return True, None
+        extension = posixpath.splitext(curr_path)[1]
+        if extension not in LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("extensions", ()):
+            extension = LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("extensions", [""])[0]
+        tail = "/".join(_elixir_underscore(seg) for seg in segments) + extension
+        hits = [
+            c
+            for c in dict.fromkeys(resolution_map.get(tail.rsplit("/", 1)[-1], ()))
+            if c != curr_path
+            and self._path_ends_with(c, tail)
+            and leaf in self._constants_in.get(c, ())
+            and (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
+        ]
+        if not hits:
+            return False, None
+
+        # Product code never mixes in a test's module: declared only by tests, it is claimed and draws nothing.
+        # `spec/` is the test directory of both languages.
+        def is_test(path: str) -> bool:
+            return _is_test_path(path) or "/spec/" in "/" + path.replace("\\", "/")
+
+        if not is_test(curr_path):
+            hits = [c for c in hits if not is_test(c)]
+        hits = self._collapse_same_file(hits)
+        if len(hits) == 1:
+            return True, hits[0]
+        by_path = {c.replace("\\", "/"): c for c in hits}
+        scope = posixpath.splitext(curr_path.replace("\\", "/"))[0]
+        while scope:
+            if f"{scope}/{tail}" in by_path:
+                return True, by_path[f"{scope}/{tail}"]
+            scope = posixpath.dirname(scope)
+        return True, by_path.get(tail)
 
     def _resolve_package_module(
         self,

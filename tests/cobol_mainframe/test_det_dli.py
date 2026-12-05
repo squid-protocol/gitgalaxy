@@ -694,6 +694,72 @@ def test_command_code_p_on_several_ssas_sets_parentage_at_the_lowest_on_both_run
     assert cobol_db == java_db
 
 
+# #4893: command code P on a GNP / GHNP, calls appended to DLICMD (so after Q82). IBM IMS 15.4 Application Programming
+# APIs, "P command code" (p. 208): "If you use P with a GNP call, IMS processes the GNP call with the parentage that was
+# already set by preceding calls. IMS then resets parentage with the parentage you specified using P after processing the
+# GNP call." Table 57 lists P for GNP / GHNP. Written from that text before either runtime ran it.
+GNP_P_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # EMP*P: found under D100, then parentage is E001, so after its two skills comes GE and not E002
+    ("GNP", "C-EP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # the call itself runs on the old parentage (D100), so it reaches E002 past E001's skill; E002 is then the parent
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "C-EP", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # P above the segment returned, on a GHNP: parentage at E001; the REPL leaves it (p. 208)
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHNP", "C-EP S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # parentage set by a GU with P at D200; the GHNP moves it down to E003, so E004 is outside it
+    ("GU", "C-DQP", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GHNP", "C-EP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1DB2"),
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    # nothing found: this GNP's PROJ is already behind position (what parentage that leaves is refused, below)
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "S-PROJ", "IOA", "SHOW1", "[  ] P1ALPHA"),
+    ("GNP", "C-EP", "IOA", "SHOW1", "[GE]"),
+]
+# W-Q is PIC 99, so the numbers wrap after Q99
+GNP_P_EXPECTED = [f"Q{q % 100:02d} {answer}" for q, (*_, answer) in enumerate(GNP_P_STEPS, 83)]
+
+
+def _gnp_p(then: tuple[str, ...] = ()):
+    appended = _appended(GNP_P_STEPS, then)
+
+    def edit(s: str) -> str:
+        return appended(_swap("       01  F-GHU ", "       01  F-GHNP PIC X(4) VALUE 'GHNP'.\n       01  F-GHU ")(s))
+
+    return edit
+
+
+@E2E
+def test_command_code_p_on_a_gnp_moves_parentage_after_the_call_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_gnp_p())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_gnp_p())
+    got = _lines(cobol_out)
+    assert got == _lines(java_out)
+    assert got == CMD_EXPECTED + GNP_P_EXPECTED
+    assert cobol_db == java_db
+
+
+@E2E
+def test_a_gnp_after_a_gnp_with_p_that_found_nothing_is_refused_by_both_runtimes(tmp_path):
+    edit = _gnp_p(then=("CALL 'CBLTDLI' USING F-GNP PCB1 IOA",))
+    why = "a GNP after a call that leaves parentage open"
+    with pytest.raises(AssertionError, match=why):
+        _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    with pytest.raises(subprocess.CalledProcessError) as e:
+        _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert why in e.value.stderr.decode("utf-8")
+
+
 # #4893: command code C alone on a GN / GHN, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4
 # Application Programming APIs, "C command code" (pp. 202-203) and Table 57, before either runtime ran it: "You can use
 # the C command code for all Get calls", and the key "is the equivalent of giving all the SSA in the path to the segment
@@ -1090,8 +1156,6 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code F on a GN"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DL"),
          "the command code L other than"),
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-DP"),
-         "the command code P on a GNP"),
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
          "the command code C other than"),
@@ -1738,6 +1802,8 @@ GSAM_FORMAT_REFUSAL = "CBLTDLI: a GSAM data set format other than LARGE is not m
 # #10046: a GSAM ISRT takes an I/O area and an optional RSA, and no SSA
 GSAM_RSA_REFUSAL = "CBLTDLI: a GSAM ISRT with a record search argument (RSA) is not modelled"
 GSAM_EXTRA_REFUSAL = "CBLTDLI: a GSAM ISRT with more arguments than an I/O area and an RSA is not modelled"
+# #10046: OPEN and CLSE are GSAM's own calls, not unknown function codes
+GSAM_OPEN_REFUSAL = "CBLTDLI: a GSAM OPEN or CLSE call is not modelled"
 
 
 def _gsam_procopt_refusal(procopt: str) -> str:
@@ -1791,6 +1857,11 @@ public class Main {{
         System.out.println(call(m1, "ISRT", io, area("", 8), area("", 8), area("", 8)));
         System.out.println(call(m1, "GN  ", io, area("", 8)));
         System.out.println(call(m1, "ISRT", area("EEEE", 4)));
+        for (String fn : new String[] {{ "OPEN", "CLSE" }}) {{
+            System.out.println(call(m1, fn, area("", 4)));
+            System.out.println(call(m1, fn, area("OUTA", 4)));
+        }}
+        System.out.println(call(m1, "XXXX", area("", 4)));
         DetDli.leave();
     }}
 }}
@@ -1842,6 +1913,8 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
         *[GSAM_EXTRA_REFUSAL] * 2,
         "[AM]",  # a read with an RSA is still the load PCB's AM
         "CBLTDLI: a GSAM ISRT whose I/O area is shorter than the DBD's record is not modelled",
+        *[GSAM_OPEN_REFUSAL] * 4,  # OPEN and CLSE, with and without an open option
+        "[AD]",  # an unknown function code is still AD
     ]
     assert records.read_bytes() == b"AAAAAAAABBBBBBBB"
     dup, _ = run("GSAM G LS 8\nGSAM G LS 8\n", "dup")
@@ -1859,6 +1932,7 @@ def test_detdli_a_gsam_pcb_in_load_mode_appends_records_and_refuses_what_it_does
 def _gsam_name_program() -> str:
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLIGSNM.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
              "01  IOA PIC X(8) VALUE 'AAAAAAAA'.", "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.",
+             "01  F-OPEN PIC X(4) VALUE 'OPEN'.", "01  F-CLSE PIC X(4) VALUE 'CLSE'.",
              "01  N PIC 9(4).", "LINKAGE SECTION."]  # fmt: skip
     for n in (1, 2):
         lines += [f"01  PCB{n}.", f"    05 P{n}-DBD PIC X(8).", f"    05 P{n}-LEVEL PIC X(2).",
@@ -1872,7 +1946,9 @@ def _gsam_name_program() -> str:
               "    DISPLAY 'ISRT [' P2-STATUS '][' P2-SEGNAME ']'",
               "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N",
               "    CALL 'CBLTDLI' USING F-GN PCB2 IOA", "    DISPLAY 'GN [' P2-STATUS ']'",
-              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N", "    GOBACK."]  # fmt: skip
+              "    MOVE P2-KFBLEN TO N", "    DISPLAY 'GSLEN ' N",
+              "    CALL 'CBLTDLI' USING F-OPEN PCB1 IOA", "    DISPLAY 'DBOPEN [' P1-STATUS ']'",
+              "    CALL 'CBLTDLI' USING F-CLSE PCB1 IOA", "    DISPLAY 'DBCLSE [' P1-STATUS ']'", "    GOBACK."]  # fmt: skip
     return "\n".join(" " * 7 + ln for ln in lines) + "\n"
 
 
@@ -1888,7 +1964,8 @@ def test_a_gsam_pcb_mask_names_gsam_at_scheduling_on_both_runtimes(tmp_path, lar
            "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
            "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n")  # fmt: skip
     expected = ["DB [        ]", "GS [  ][GSAM    ]", "DBLEN 0000", f"GSLEN {kfblen}", "ISRT [  ][GSAM    ]",
-                f"GSLEN {kfblen}", "GN [AM]", f"GSLEN {kfblen}"]  # fmt: skip
+                f"GSLEN {kfblen}", "GN [AM]", f"GSLEN {kfblen}",
+                "DBOPEN [AD]", "DBCLSE [AD]"]  # OPEN / CLSE on a database PCB are as before  # fmt: skip
     for side, run in (("cobol", _cobol_side), ("java", _java_side)):
         out, _ = run(tmp_path / side, prog="DLILVL", edit=lambda _: _gsam_name_program(), psb=psb, large=large)
         assert _lines(out) == expected, side
@@ -1928,10 +2005,16 @@ def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
     shutil.copy(ei.STUB, tmp_path / "ggdli.c")
     isrt = "CALL 'CBLTDLI' USING F-ISRT PCB1"
     calls = (isrt, f"{isrt} IOA R8", f"{isrt} IOA R12", f"{isrt} IOA R8 R8", f"{isrt} IOA R8 R8 R8",
-             "CALL 'CBLTDLI' USING F-GN PCB1 IOA R8")  # fmt: skip
+             "CALL 'CBLTDLI' USING F-GN PCB1 IOA R8",
+             # #10046: OPEN and CLSE refuse with no I/O area and with an open option; an unknown code stays AD
+             "CALL 'CBLTDLI' USING F-OPEN PCB1", "CALL 'CBLTDLI' USING F-OPEN PCB1 F-OUTA",
+             "CALL 'CBLTDLI' USING F-CLSE PCB1", "CALL 'CBLTDLI' USING F-CLSE PCB1 F-OUTA",
+             "CALL 'CBLTDLI' USING F-XXXX PCB1")  # fmt: skip
     cbl = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. DLITCBL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
            "01  F-ISRT PIC X(4) VALUE 'ISRT'.", "01  F-GN PIC X(4) VALUE 'GN  '.", "01  IOA PIC X(8) VALUE 'AAAAAAAA'.",
-           "01  R8 PIC X(8).", "01  R12 PIC X(12).", "01  V PIC 9.", "LINKAGE SECTION.", "01  PCB1.",
+           "01  R8 PIC X(8).", "01  R12 PIC X(12).", "01  V PIC 99.",
+           "01  F-OPEN PIC X(4) VALUE 'OPEN'.", "01  F-CLSE PIC X(4) VALUE 'CLSE'.", "01  F-OUTA PIC X(4) VALUE 'OUTA'.",
+           "01  F-XXXX PIC X(4) VALUE 'XXXX'.", "LINKAGE SECTION.", "01  PCB1.",
            "    05 FILLER PIC X(10).", "    05 ST PIC X(2).", "    05 FILLER PIC X(24).",
            "PROCEDURE DIVISION USING PCB1.", "    ACCEPT V", "    EVALUATE V"]  # fmt: skip
     for i, call in enumerate(calls, 1):
@@ -1951,7 +2034,8 @@ def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
         *[GSAM_EXTRA_REFUSAL] * 2,
     ]
     expected = [ln for name in refused for ln in (name, "rc=98")]
-    assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0"], run.stdout + run.stderr
+    opens = [GSAM_OPEN_REFUSAL, "rc=98"] * 4
+    assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0", *opens, "[AD]", "rc=0"], run.stdout + run.stderr
 
 
 @E2E

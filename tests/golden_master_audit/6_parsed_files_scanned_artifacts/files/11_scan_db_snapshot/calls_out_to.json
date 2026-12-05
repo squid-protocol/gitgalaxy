@@ -560,7 +560,7 @@
         ],
         "Conjunction@44": [],
         "Conjunction@60": [
-          "Class"
+          "Vector_Node"
         ],
         "Contains_ORs@355": [],
         "Empty@83": [],
@@ -605,7 +605,6 @@
         ],
         "Is_Unconditional@362": [],
         "Iterate_Children@369": [
-          "procedure",
           "Visitor",
           "Vector_Node",
           "To_Holder"
@@ -628,7 +627,6 @@
         ],
         "Next@601": [],
         "Print@391": [
-          "Unreferenced",
           "Always",
           "Image"
         ],
@@ -641,12 +639,10 @@
           "Always"
         ],
         "Recursive_Traversal@649": [
-          "procedure",
           "Apply"
         ],
         "Recursive_Traversal@662": [
-          "Recursive_Traversal",
-          "procedure"
+          "Recursive_Traversal"
         ],
         "To_TOML@534": [
           "Tree_TOML_Add"
@@ -664,7 +660,6 @@
           "Head",
           "Create_Table",
           "Tail",
-          "Assert",
           "Has",
           "Get",
           "Set",
@@ -678,7 +673,6 @@
           "Vector_Node"
         ],
         "Visit_All@676": [
-          "procedure",
           "Recursive_Traversal"
         ]
       },
@@ -864,7 +858,6 @@
           "Insert"
         ],
         "Pretty_Print_Switches@606": [
-          "String",
           "Populate",
           "Put_Line",
           "Put",
@@ -903,8 +896,7 @@
           "Is_Valid",
           "Value",
           "Raise_Checked_Error",
-          "Error",
-          "Warnings"
+          "Error"
         ],
         "Use_Default_Values@919": [
           "Reference",
@@ -1215,7 +1207,6 @@
           "Discrete_Random",
           "Replace",
           "To_Duration",
-          "Compile_Time_Error",
           "Hash",
           "Unchecked_Conversion",
           "Reset",
@@ -1271,7 +1262,6 @@
           "Create_File"
         ],
         "Traverse_Tree@966": [
-          "procedure",
           "Activity",
           "Debug",
           "Full_Name",
@@ -1362,8 +1352,7 @@
           "Find_All",
           "Assert",
           "Warn_Once",
-          "Include",
-          "all"
+          "Include"
         ],
         "Load_All@495": [
           "Activity",
@@ -1621,7 +1610,6 @@
           "From",
           "Checked_Error",
           "Pop",
-          "Config_Type_Definition",
           "To_Type",
           "Item",
           "Valid",
@@ -1728,7 +1716,6 @@
           "Check_Root_Status"
         ],
         "Check_Build@378": [
-          "Guard",
           "Enter",
           "Deploy_Path",
           "Warning",
@@ -1766,7 +1753,6 @@
           "Has_Property",
           "Append",
           "Flatten",
-          "Range",
           "Mandatory",
           "Raise_Checked_Error",
           "Error",
@@ -1807,7 +1793,6 @@
           "Packaged_Manifest"
         ],
         "Directory_Tar@1056": [
-          "Guard",
           "Enter",
           "Base_Path",
           "Run_Steps"
@@ -1964,7 +1949,6 @@
         "Starting_Manifest@132": [],
         "Step_Description@1003": [],
         "Tar_Archive@712": [
-          "Warnings",
           "Checked_Spawn"
         ],
         "Trusted_Sites@1096": [
@@ -2003,7 +1987,6 @@
           "Property"
         ],
         "Backup_Upstream_Manifest@273": [
-          "Guard",
           "Enter",
           "Create_Path",
           "Is_Regular_File",
@@ -2070,7 +2053,6 @@
         ],
         "Forbidding@425": [],
         "From_Manifest@1054": [
-          "Guard",
           "Enter",
           "From_TOML",
           "From",
@@ -2103,7 +2085,7 @@
         ],
         "GPR_Externals@732": [
           "On_Platform_Properties",
-          "Class",
+          "Property",
           "Include"
         ],
         "Has_Property@850": [
@@ -2145,7 +2127,7 @@
         "On_Platform_Actions@620": [
           "On_Platform_Properties",
           "Moments",
-          "Class",
+          "Action",
           "Append"
         ],
         "On_Platform_Properties@642": [
@@ -2169,7 +2151,6 @@
           "Project_Files",
           "Contains",
           "Include",
-          "File",
           "Index"
         ],
         "Property@972": [
@@ -2208,9 +2189,7 @@
         "Replacing@455": [],
         "Replacing@467": [],
         "Replacing@481": [],
-        "Replacing@495": [
-          "Release"
-        ],
+        "Replacing@495": [],
         "Retagging@531": [],
         "Sanitize@171": [
           "Safe"
@@ -2562,8 +2541,6 @@
           "Export_Build_Environment"
         ],
         "Build_Single_Release@130": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Release_Base",
           "Put_Info",
@@ -2587,7 +2564,6 @@
           "Log_Exception"
         ],
         "Check_Dir@1243": [
-          "Unreferenced",
           "Kind",
           "Name",
           "Detect_Root",
@@ -2636,7 +2612,6 @@
         ],
         "Create_For_Release@714": [
           "Deploy",
-          "Guard",
           "Enter",
           "New_Root",
           "Create_Path",
@@ -2648,11 +2623,9 @@
         "Deploy_Dependencies@766": [
           "Traverse",
           "Print_Hints",
-          "Assert",
           "Release"
         ],
         "Deploy_Release@773": [
-          "Unreferenced",
           "Debug",
           "Release",
           "Provides",
@@ -2671,7 +2644,6 @@
         ],
         "Environment@1397": [],
         "Export_Build_Environment@1217": [
-          "Guard",
           "Enter",
           "Path",
           "Load",
@@ -2683,7 +2655,6 @@
           "Finalize_Exception"
         ],
         "Generate_Configuration@672": [
-          "Guard",
           "Enter",
           "Path",
           "Load_Configuration",
@@ -2713,7 +2684,6 @@
           "Traverse"
         ],
         "Install_Inner@358": [
-          "Unreferenced",
           "Put_Warning",
           "Check_Conflicts",
           "Project_Files",
@@ -2771,7 +2741,6 @@
         "Pins_Dir@1647": [],
         "Print_Nested_Crates@1233": [
           "Full_Name",
-          "Guard",
           "Enter",
           "Traverse_Tree",
           "Put_Info",
@@ -2843,7 +2812,6 @@
           "Clear"
         ],
         "Solution@1371": [
-          "Guard",
           "Enter",
           "Parent",
           "Element",
@@ -2882,7 +2850,6 @@
           "File_Time_Stamp"
         ],
         "Sync_Pins_From_Manifest@937": [
-          "Guard",
           "Enter",
           "Path",
           "Add_Pins",
@@ -2900,7 +2867,6 @@
           "Delete_File"
         ],
         "Sync_Release@876": [
-          "Unreferenced",
           "Release",
           "Provides",
           "Debug",
@@ -2911,7 +2877,6 @@
         ],
         "Traverse@2137": [
           "Traverse",
-          "procedure",
           "Unit",
           "Release"
         ],
@@ -2925,7 +2890,6 @@
           "Build_Prepare"
         ],
         "Update_Dependencies@1955": [
-          "Guard",
           "Enter",
           "Path",
           "Depends_On",
@@ -3006,7 +2970,6 @@
           "Write_Manifest",
           "Reload_Manifest",
           "Traverse",
-          "procedure",
           "Build",
           "Build_Hash",
           "Build_Prepare",
@@ -3439,7 +3402,6 @@
           "Create_Boolean"
         ],
         "Traverse@1440": [
-          "procedure",
           "Visit",
           "Debug",
           "Insert",
@@ -4069,8 +4031,6 @@
           "Error"
         ],
         "Run_All_Tests@650": [
-          "Test_Info",
-          "String",
           "Indefinite_Ordered_Maps",
           "Root_Prefix",
           "Init",
@@ -4194,7 +4154,6 @@
           "Traverse_Tree"
         ],
         "Load_From_Index_Internal@443": [
-          "Guard",
           "Enter",
           "Parent",
           "Debug",
@@ -4214,7 +4173,6 @@
           "From_TOML"
         ],
         "Load_Manifest@361": [
-          "Unreferenced",
           "Kind",
           "Debug",
           "Full_Name",
@@ -4579,14 +4537,11 @@
       },
       "ada/alire/alire-vcss-git.adb": {
         "Add_Remote@68": [
-          "Guard",
           "Enter",
           "Run_Git",
           "To_Vector"
         ],
         "Branch@81": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Tail",
@@ -4594,7 +4549,6 @@
           "Flatten"
         ],
         "Branch_Remote@125": [
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Contains",
@@ -4602,7 +4556,6 @@
           "Head"
         ],
         "Branches@105": [
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "To_Vector"
@@ -4611,30 +4564,24 @@
           "Clone_Branch"
         ],
         "Clone_Branch@207": [
-          "Unreferenced",
           "Trim",
           "Detail",
           "Run_Git",
           "Repo_URL",
-          "Guard",
           "Enter",
           "Get"
         ],
         "Command@260": [
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "To_Vector"
         ],
         "Commit_All@278": [
-          "Guard",
           "Enter",
           "Run_Git",
           "Get"
         ],
         "Commit_Remotes@488": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Assert",
@@ -4643,7 +4590,6 @@
           "Tail"
         ],
         "Dirty_Files@638": [
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Split",
@@ -4656,14 +4602,11 @@
           "Line"
         ],
         "Discard_Uncommitted@299": [
-          "Guard",
           "Enter",
           "Run_Git",
           "Get"
         ],
         "Fetch_URL@416": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Has_Prefix",
@@ -4671,8 +4614,6 @@
           "Transform_To_Public"
         ],
         "Get_Rel_Path_Inside_Repo@882": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Full_Name",
           "Run_Git_And_Capture"
@@ -4681,27 +4622,20 @@
           "Getenv"
         ],
         "Head_Commit@864": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Head"
         ],
         "Is_Detached@448": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Contains"
         ],
         "Is_Repository@469": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Unchecked_Spawn_And_Capture"
         ],
         "Push@319": [
-          "Guard",
           "Enter",
           "To_Vector",
           "Branch",
@@ -4715,7 +4649,6 @@
           "Run_Git_And_Capture",
           "Repo_URL",
           "Ref",
-          "String",
           "Has_Suffix",
           "Head",
           "Raise_Checked_Error",
@@ -4723,36 +4656,28 @@
           "Git_Commit"
         ],
         "Remote_URL@541": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Split",
           "Cols"
         ],
         "Remotes@568": [
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "To_Vector",
           "Include"
         ],
         "Repo_Remote@514": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Raise_Checked_Error"
         ],
         "Revision_Commit@384": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Run_Git_And_Capture",
           "Head"
         ],
         "Root@901": [
-          "Unreferenced",
           "Unchecked_Run_Git_And_Capture",
           "Debug",
           "Unit"
@@ -4785,7 +4710,6 @@
           "Update"
         ],
         "Update@739": [
-          "Guard",
           "Enter",
           "Branch",
           "Detail",
@@ -4796,8 +4720,6 @@
           "Get"
         ],
         "Worktree@792": [
-          "Unreferenced",
-          "Guard",
           "Enter",
           "Unchecked_Spawn_And_Capture",
           "Debug",
@@ -5012,12 +4934,10 @@
         ],
         "Windows_Pause_On_Exception@362": [
           "Info",
-          "Never",
-          "Unreferenced"
+          "Never"
         ],
         "Windows_Post_Cleanup@312": [
           "Simple_Name",
-          "Unreferenced",
           "Set_Directory",
           "Parent",
           "Non_Blocking_Spawn",
@@ -5093,13 +5013,11 @@
           "Reportaise_Wrong_Arguments",
           "Requires_Workspace",
           "Count_True",
-          "all",
           "Dependents"
         ]
       },
       "ada/alire/alr-commands.adb": {
         "Auto_Update_Index@105": [
-          "Unreferenced",
           "Auto_Update"
         ],
         "Check_Starting_Dir@598": [
@@ -5129,7 +5047,6 @@
           "Enable_Color",
           "Warning",
           "Terminal",
-          "Assert",
           "Full_Name",
           "Check_Starting_Dir",
           "Set_Structured_Output",
@@ -5156,8 +5073,7 @@
         ],
         "Is_Quiet@124": [],
         "Load@340": [
-          "Load",
-          "Unreferenced"
+          "Load"
         ],
         "Log_Command_Line@534": [
           "Debug",
@@ -5176,7 +5092,6 @@
           "Set"
         ],
         "Requires_Full_Index@375": [
-          "Unreferenced",
           "Load_All"
         ],
         "Requires_Workspace@388": [
@@ -5531,15 +5446,12 @@
       "ada/functional/functional-try.ads": {
         "Map_Exception@121": [
           "Option",
-          "Param",
           "Result",
           "Action",
           "Try_To_Result_With_Param",
           "Try_To_Option_With_Param"
         ],
-        "Map_Exception@82": [
-          "Param"
-        ],
+        "Map_Exception@82": [],
         "New_Error@102": [
           "Map_Exception",
           "Action",
@@ -5565,9 +5477,7 @@
           "Put_Line"
         ],
         "Get_Kind@44": [],
-        "Get_Message@45": [
-          "Message"
-        ],
+        "Get_Message@45": [],
         "Get_Value@174": [
           "Ok"
         ],
@@ -5578,8 +5488,6 @@
         "Is_Error@42": [],
         "Is_Ok@41": [],
         "Make_Error@51": [
-          "String",
-          "Msg",
           "Message"
         ],
         "Ok@48": [],
@@ -5640,7 +5548,6 @@
         ],
         "Test_Run_Success@78": [
           "Map_To_Result",
-          "Mapping_Array",
           "Run",
           "Put_Line",
           "Assert",
@@ -5657,8 +5564,6 @@
           "Get_Message"
         ],
         "Test_Try_Map_To_Result@19": [
-          "Test_Result",
-          "String",
           "Put_Line",
           "New_Line",
           "Test_Run_Success",

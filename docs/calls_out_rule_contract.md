@@ -125,7 +125,7 @@ A Go method's own receiver variable is recorded as `self` (`s.store.Get()` in `f
 one exception to self-removal: a step that runs a program of its own name is not recursion.
 A Python receiver whose first name the file imports outside every function, and the function (or a function around it)
 binds as a variable, is that variable, not the module of the same name: `def f(h): h.g()` draws no module edge (CALL-PY-048). A name the function
-imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module.
+imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module. A plain assignment also binds a module: `h = importlib.import_module("a.b")`, `h = __import__("a.b")` (the top package) or `h = m` / `h = pkg.mod` for an imported module (CALL-PY-079 to 084). It is read only when no other bare use of `h` (or `m`) in the file could rebind it: anything but `h.x`, `h = None`, `return h`, `global h` or `h is None` leaves the call unlinked (CALL-PY-085 to 093).
 
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string

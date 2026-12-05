@@ -96,7 +96,11 @@ still masked.
 Scala writes a call whose argument is a block without parentheses (#3641): `xs.foreach { .. }` and
 `x.map[T] { case .. }` call `foreach` / `map`. The dotted form with the `{` on the name's line is read, standard
 library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
-(`package a.b {`, `extends a.B {`) is not a call. Bare `name {`, infix `xs map {..}` and `xs.map:` are not read.
+(`package a.b {`, `extends a.B {`) is not a call. The receiver-less form (`synchronized {..}`, `intercept[E] {..}`,
+#10126) is read where an expression may start: not a declaration, parent, type ascription or refinement, and not after
+another operand. Infix `xs map {..}` (also `lock synchronized {..}`), `xs.map:`, a `{` on the next line and a bare
+call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
+indent; one written at the same indent is read as a call.
 
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract

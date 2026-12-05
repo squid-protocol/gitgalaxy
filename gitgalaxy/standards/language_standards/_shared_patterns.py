@@ -661,10 +661,18 @@ CALLS_OUT_SWIFT = re.compile(
 # Scala calls: `@Name(` is an annotation (C1); bracket type arguments `f[A, B](...)` sit between
 # the name and `(`; and `new pkg.Type[T]` without `(` is a constructor call (C3).
 # #3641: a method whose argument is a block needs no `(` (`xs.foreach { .. }`, `x.map[T] { case .. }`): the name
-# follows a receiver dot and the `{` follows on its line. `match`, `type`, `this` and `super` are keywords there;
+# follows a receiver dot (or, #10126, has none) and the `{` follows on its line. `match`, `type`, `this` and `super`
+# are keywords there;
 # dotted TYPE names before a template body are blanked by scala's `_calls_out_rewrite`.
 _SCALA_TYPE_ARGS = r"\[(?:[^\[\]\n()]|\[[^\[\]\n()]{0,80}\]|\([^()\n]{0,80}\)){1,160}\]"
 _SCALA_NEW_PREFIX = r"\bnew[ \t]+(?:[" + ID_START + r"][" + ID_CONTINUE + r"]{0,63}\.){0,4}"
+# #10126: a receiver-less block argument (`synchronized { .. }`, `intercept[E] { .. }`). Keywords are excluded
+# here; scala's `_calls_out_rewrite` blanks a name whose position is not an expression (a declaration, a type, infix).
+_SCALA_NOT_BARE = (
+    "abstract|case|catch|class|def|derives|do|else|enum|export|extends|extension|false|final|finally|for|forSome|given|if|"
+    "implicit|import|lazy|match|new|null|object|override|package|private|protected|return|sealed|super|then|this|throw|"
+    "trait|true|try|type|using|val|var|while|with|yield"
+)
 CALLS_OUT_SCALA = re.compile(
     r"(?=(?:" + _SCALA_NEW_PREFIX + r")?(?<!@)\b([" + ID_START + r"][" + ID_CONTINUE + r"]*))"
     r"(?:"
@@ -678,6 +686,8 @@ CALLS_OUT_SCALA = re.compile(
     + r")?(?![ \t]*\()"
     r"|(?<!@)\b[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:" + _SCALA_TYPE_ARGS + r")?\s*\("
     r"|(?<=\.)(?!(?:match|type|this|super)\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+    r"(?:" + _SCALA_TYPE_ARGS + r")?[ \t]*\{"
+    r"|(?<![.@$`'#\w])(?!(?:" + _SCALA_NOT_BARE + r")\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
     r"(?:" + _SCALA_TYPE_ARGS + r")?[ \t]*\{"
     r")"
 )

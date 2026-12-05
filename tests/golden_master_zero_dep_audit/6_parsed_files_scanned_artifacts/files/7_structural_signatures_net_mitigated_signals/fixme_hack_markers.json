@@ -71,14 +71,14 @@
       "ada/alire/alire-properties-configurations.adb": 0,
       "ada/alire/alire-publish.adb": 0,
       "ada/alire/alire-releases.adb": 0,
-      "ada/alire/alire-releases.ads": 0,
+      "ada/alire/alire-releases.ads": 1,
       "ada/alire/alire-roots-editable.adb": 2,
       "ada/alire/alire-roots.adb": 0,
       "ada/alire/alire-roots.ads": 0,
       "ada/alire/alire-solutions-diffs.adb": 0,
       "ada/alire/alire-solutions.adb": 0,
       "ada/alire/alire-solutions.ads": 2,
-      "ada/alire/alire-solver.adb": 0,
+      "ada/alire/alire-solver.adb": 1,
       "ada/alire/alire-test-runner.adb": 0,
       "ada/alire/alire-toml_index.adb": 1,
       "ada/alire/alire-toolchains.adb": 0,
@@ -87,7 +87,7 @@
       "ada/alire/alr-commands-init.adb": 0,
       "ada/alire/alr-commands-self_update.adb": 1,
       "ada/alire/alr-commands-show.adb": 0,
-      "ada/alire/alr-commands.adb": 0
+      "ada/alire/alr-commands.adb": 1
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": 0,

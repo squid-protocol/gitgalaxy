@@ -5129,7 +5129,7 @@ def main():
                     )
                     # #10125: a baseline saved by an older engine lacks facts this one reads, so those files are
                     # scanned again, as if modified
-                    stale = baseline_state["stale_paths"]
+                    stale = baseline_state.get("stale_paths")
                     if stale:
                         logging.info(f"♻️ {len(stale)} saved file(s) predate the current facts: scanning them again")
                         modified.extend(stale)

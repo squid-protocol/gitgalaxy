@@ -998,18 +998,24 @@ public final class DetDli {
         return len;
     }
 
-    /** Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key. */
+    /** Command code C (#5233): the concatenated key becomes one SSA per level, qualified EQ on that level's key; the
+     *  SSAs after it, for lower levels, stay as passed (#4893). */
     private static Ssa[] expandCat(Ssa[] s) {
-        if (s.length != 1 || s[0].cat == null) {
+        if (s.length == 0 || s[0].cat == null) {
             return s;
         }
         List<Integer> path = new ArrayList<>();
         for (int t = s[0].seg; t >= 0; t = SEGS.get(t).parent) {
             path.add(0, t);
         }
-        Ssa[] out = new Ssa[path.size()];
+        int depth = path.size();
+        if (depth + s.length - 1 > 15) {
+            throw refuse("more than 15 SSAs");
+        }
+        Ssa[] out = new Ssa[depth + s.length - 1];
+        System.arraycopy(s, 1, out, depth, s.length - 1);
         int at = 0;
-        for (int i = 0; i < out.length; i++) {
+        for (int i = 0; i < depth; i++) {
             Ssa x = new Ssa();
             x.seg = path.get(i);
             x.fld = SEGS.get(x.seg).key;
@@ -1019,8 +1025,8 @@ public final class DetDli {
             at += n;
             out[i] = x;
         }
-        out[out.length - 1].par = s[0].par;
-        out[out.length - 1].first = s[0].first;
+        out[depth - 1].par = s[0].par;
+        out[depth - 1].first = s[0].first;
         return out;
     }
 
@@ -1029,16 +1035,27 @@ public final class DetDli {
         return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
     }
 
-    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on a GU / GHU / GN / GHN as the only SSA, P on a GU / GHU / GN / GHN (a unique sequence field: no effect on ISRT, and F none on
+    /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
+     *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN (a unique sequence field: no effect on ISRT, and F none on
      *  GU, which starts from the first twin); L on a GU only as the last, unqualified SSA. Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
         boolean isrt = fn.equals("ISRT");
         boolean gn = fn.equals("GN  ") || fn.equals("GHN ");
         int ps = 0;
+        if (s.length > 1 && s[0].cat != null) {
+            for (Ssa x : s) {
+                if (x.par || x.first || x.last || x.path || x.enq || x.up || x.vee || x.noRepl) {
+                    throw refuse("the command code C beside another SSA with a command code");
+                }
+            }
+        }
         for (int i = 0; i < s.length; i++) {
-            if (s[i].cat != null && (!(gu || gn) || s.length != 1 || s[i].last)) {
-                throw refuse("the command code C other than alone on a GU or GN, without L");
+            if (s[i].cat != null && (!(gu || gn || isrt) || i != 0 || s[i].last)) {
+                throw refuse("the command code C other than on the first SSA of a GU, GN or ISRT, without L");
+            }
+            if (s[i].cat != null && isrt && s.length == 1) {
+                throw refuse("the command code C on an ISRT's object segment"); // IBM: the object segment must be unqualified
             }
             if (s[i].path && fn.charAt(0) != 'G' && !isrt) { // #5233: D on an ISRT is the path insert
                 throw refuse("the command code D on a " + fn.trim());

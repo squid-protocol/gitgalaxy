@@ -620,7 +620,8 @@ def _appended(steps, then: tuple[str, ...] = ()):
     """DLICMD with `steps` (and then the `then` statements) called after Q82."""
     lines = []
     for q, (fn, ssas, area, para, _) in enumerate(steps, 83):
-        clear = [] if fn == "REPL" else [f"MOVE SPACES TO {area}"]  # a REPL sends back what the get-hold read
+        # a REPL sends back what the get-hold read, and an ISRT sends the area's own VALUE
+        clear = [] if fn in ("REPL", "ISRT") else [f"MOVE SPACES TO {area}"]
         lines += [f"MOVE {q} TO W-Q", *clear, f"CALL 'CBLTDLI' USING F-{fn} PCB1 {area} {ssas}".rstrip(),
                   f"PERFORM {para}"]  # fmt: skip
     calls = "".join(f"           {ln}\n" for ln in [*lines, *then])
@@ -718,6 +719,86 @@ def test_a_gn_with_c_naming_a_segment_behind_position_is_refused_by_both_runtime
     with pytest.raises(subprocess.CalledProcessError) as e:
         _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
     assert why in e.value.stderr.decode("utf-8")
+
+
+# #4893: command code C on the first SSA, with SSAs for lower levels after it, calls appended to DLICMD (so after Q82).
+# Written from IBM IMS 13 Application Programming APIs, "C command code" (pp. 213-215) and Table 52, before either
+# runtime ran it: C is for "all Get calls and for the ISRT call"; IBM's example is ILLNESS *C(key) followed by TREATMNT;
+# the concatenated key "is the equivalent of giving all the SSA in the path to the segment qualified on their keys"; "The
+# object segment for an ISRT call must be unqualified".
+CPATH_STEPS = [
+    # DEPT*C, EMP: the first EMP under D100; parentage is that EMP, so the GNP walks its skills
+    ("GU", "C-DC1 S-EMP", "IOA", "SHOW1", "[  ] E001NEWNM"),
+    ("GNP", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    # IBM's example shape: a two-level key, then the level below it
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[GE]"),  # E002 has no SKILL
+    ("GU", "C-CX9 S-SKL", "IOA", "SHOW1", "[GE]"),  # the key names no EMP
+    # a later SSA keeps its own qualification: beside a one-level key, and below a two-level one
+    ("GU", "C-DC1 C-EQ2", "IOA", "SHOW1", "[  ] E002BOB"),
+    ("GU", "C-CE1 C-SQ2", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GU", "C-DC2 C-EQ3 S-SKL", "IOA", "SHOW1", "[  ] S1DB2"),
+    # GN: forward from D100, under the EMP the key names only
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GN", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    # GHN: the object segment is held, so the REPL goes through
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+]
+# ISRT: C names the parents, the object segment is unqualified (its own run: W-Q is two digits)
+CPATH_ISRT_STEPS = [
+    ("ISRT", "C-DC3 S-EMP", "N-FAY", "SHOWC", "[  ]"),
+    ("GU", "C-DC3 S-EMP", "IOA", "SHOW1", "[  ] E050FAY"),
+    ("ISRT", "C-DC3 S-EMP", "N-FAY", "SHOWC", "[II]"),
+    ("ISRT", "C-CE2 S-SKL", "N-SK3", "SHOWC", "[  ]"),
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S3GO"),
+    ("ISRT", "C-CX9 S-SKL", "N-SK3", "SHOWC", "[GE]"),  # no such parent
+]
+CPATH_ITEMS = """       01  C-DC1.
+           05 FILLER             PIC X(11) VALUE 'DEPT    *C('.
+           05 FILLER             PIC X(5) VALUE 'D100)'.
+       01  C-DC2.
+           05 FILLER             PIC X(11) VALUE 'DEPT    *C('.
+           05 FILLER             PIC X(5) VALUE 'D200)'.
+       01  C-DC3.
+           05 FILLER             PIC X(11) VALUE 'DEPT    *C('.
+           05 FILLER             PIC X(5) VALUE 'D300)'.
+       01  C-CE1.
+           05 FILLER             PIC X(11) VALUE 'EMP     *C('.
+           05 FILLER             PIC X(9) VALUE 'D100E001)'.
+       01  C-CX9.
+           05 FILLER             PIC X(11) VALUE 'EMP     *C('.
+           05 FILLER             PIC X(9) VALUE 'D100E999)'.
+       01  C-SQ2.
+           05 FILLER             PIC X(19) VALUE 'SKILL   (SKCODE   ='.
+           05 FILLER             PIC X(3) VALUE 'S2)'.
+       01  N-FAY                 PIC X(20) VALUE 'E050FAY'.
+       01  N-SK3                 PIC X(8) VALUE 'S3GO'.
+"""
+
+
+def _cpath(steps):
+    appended = _appended(steps)
+
+    def edit(s: str) -> str:
+        s = _swap("       LINKAGE SECTION.", CPATH_ITEMS + "       LINKAGE SECTION.")(s)
+        status_only = "       SHOWC.\n           DISPLAY 'Q' W-Q ' [' P1-STATUS ']'.\n"
+        return appended(_swap("       SHOW1.\n", status_only + "       SHOW1.\n")(s))
+
+    return edit
+
+
+@E2E
+@pytest.mark.parametrize("steps", [CPATH_STEPS, CPATH_ISRT_STEPS], ids=["gets", "isrt"])
+def test_command_code_c_before_lower_ssas_answers_the_same_on_both_runtimes(tmp_path, steps):
+    expected = CMD_EXPECTED + [f"Q{q} {answer}" for q, (*_, answer) in enumerate(steps, 83)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_cpath(steps))
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_cpath(steps))
+    assert _lines(cobol_out) == expected
+    assert _lines(java_out) == expected
+    assert cobol_db == java_db
 
 
 # #10081: IBM, "A database record can contain a maximum of 255 segment types" (Database Administration)
@@ -923,7 +1004,11 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DP C-EP C-SKL"), "the command code P on more than one SSA"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA C-CE2"),
          "the command code C other than"),
-        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),
+        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C
+        # IBM's *D-before-*C path call: C not on the first SSA
+        (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DD C-CE2"), "the command code C other than"),
+        (_swap("IOA S-DEPT C-EL", "IOA C-CE2 C-EL"), "the command code C beside another SSA with a command code"),
+        (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-CE2"), "the command code C on an ISRT's object segment"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CDE"),
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA

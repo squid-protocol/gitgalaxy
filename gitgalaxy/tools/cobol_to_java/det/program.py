@@ -1287,6 +1287,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         reclen = sizes[id(roots[id(fd.record)])]
         clauses = fds.get((fd.fd or fd.select).upper(), {})
         varying = clauses.get("varying")
+        # #4891: a CALLed program's DDs are those of the step that is running it, not the list it was built with
+        step_dds = "datasets.bound(dds)" if re.search(r"public int handleCall\(", stub) else "dds"
         if varying is not None or clauses.get("mode_v"):
             # variable-length records: written at the DEPENDING ON item's length, framed as GnuCOBOL frames them
             if fd.organization != "SEQUENTIAL" or varying is None or varying["depending"] is None:
@@ -1295,13 +1297,13 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 continue
             fd.varying = varying
             file_decls.append(f"    private DetFiles.DetFile {v};")
-            fd.handle = (f"new DetFiles.VarSequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd(dds, "
+            fd.handle = (f"new DetFiles.VarSequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, "
                          f"{G.jstr(fd.dd)})), {storage}, 0, {varying['min'] or 1}, {varying['max'] or reclen})")  # fmt: skip
             file_inits.append(f"        {v} = {fd.handle};")
             continue
         file_decls.append(f"    private DetFiles.DetFile {v};")
         if fd.organization in ("SEQUENTIAL", "LINE"):
-            fd.handle = (f"new DetFiles.Sequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd(dds, {G.jstr(fd.dd)})), "
+            fd.handle = (f"new DetFiles.Sequential(files, {G.jstr(fd.dd)}, () -> datasets.path(dd({step_dds}, {G.jstr(fd.dd)})), "
                          f"{storage}, 0, {reclen})")  # fmt: skip
         elif fd.organization == "INDEXED":
             repo = repos.get(fd.select)

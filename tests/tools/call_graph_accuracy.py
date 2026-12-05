@@ -1523,30 +1523,24 @@ _OWN_FAMILY_FN = (
 # #10127: `<call node>/<callee field type>` pairs whose grammar spelling the hints above do not read. Exact
 # pairs, read only when no hint matched; a pair not listed stays `other-call-shape`.
 _PAIR_FAMILIES = {
-    family: frozenset(pairs.split())
-    for family, pairs in (
-        (
-            "receiver-qualified-call",
-            "procedure_call_statement/selected_component function_call/selected_component "  # ada
-            "function_call/method_index_expression "  # lua `o:m()`
-            "method_call_expression/method",  # perl
-        ),
-        (
-            "bare-name-call",
-            "function_call_expression/function ambiguous_function_call_expression/function "  # perl
-            "call_expression/template_function "  # c++ `f<T>()`
-            "apply/variable",  # haskell
-        ),
-        ("constructor-call", "object_creation_expression/generic_type"),  # apex `new List<T>()`
-        (
-            "computed-callee-call",  # the callee is an expression's value, not a written name
-            "call/subscript call/parenthesized_expression "  # python
-            "call_expression/parenthesized_expression new_expression/parenthesized_expression "  # c, c++, js, ts
-            "call_expression/assignment_expression "  # javascript
-            "call_expression/compound_literal_expression "  # c++ `T{}(x)`
-            "member_call_expression/encapsed_string function_call_expression/parenthesized_expression",  # php
-        ),
-    )
+    "receiver-qualified-call": (
+        "procedure_call_statement/selected_component function_call/selected_component "  # ada
+        "function_call/method_index_expression "  # lua `o:m()`
+        "method_call_expression/method"  # perl
+    ),
+    "bare-name-call": (
+        "function_call_expression/function ambiguous_function_call_expression/function "  # perl
+        "call_expression/template_function "  # c++ `f<T>()`
+        "apply/variable"  # haskell
+    ),
+    "constructor-call": "object_creation_expression/generic_type",  # apex `new List<T>()`
+    "computed-callee-call": (  # the callee is an expression's value, not a written name
+        "call/subscript call/parenthesized_expression "  # python
+        "call_expression/parenthesized_expression new_expression/parenthesized_expression "  # c, c++, js, ts
+        "call_expression/assignment_expression "  # javascript
+        "call_expression/compound_literal_expression "  # c++ `T{}(x)`
+        "member_call_expression/encapsed_string function_call_expression/parenthesized_expression"  # php
+    ),
 }
 
 
@@ -1592,7 +1586,7 @@ def cause_family(label: str, node: Any = None) -> str:
     elif shape.startswith("func1op_call_expression/"):  # perl: the "field" is the built-in's own token
         fam = "bare-name-call"
     else:
-        fam = next((f for f, pairs in _PAIR_FAMILIES.items() if shape in pairs), "other-call-shape")
+        fam = next((f for f, pairs in _PAIR_FAMILIES.items() if shape in pairs.split()), "other-call-shape")
     return f"fn:{fam}" + (("+" + rest.partition("+")[2]) if plus else "")
 
 

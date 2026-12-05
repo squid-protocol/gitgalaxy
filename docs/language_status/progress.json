@@ -1,5 +1,5 @@
 {
- "commit": "aab50e154",
+ "commit": "9628fb43e",
  "components": {
   "capabilities": {
    "groups": [
@@ -1087,7 +1087,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-05T06:44:28Z",
+  "as_of": "2026-12-05T07:14:32Z",
   "core": {
    "closed": 270,
    "open": 12,
@@ -1209,9 +1209,9 @@
     "total": 57
    },
    {
-    "closed": 108,
+    "closed": 109,
     "number": 14,
-    "open": 7,
+    "open": 6,
     "title": "Compiler call-graph comparison",
     "total": 115
    },

@@ -1,5 +1,5 @@
 ---
-description: "The 'at most 5 hand-written files per PR' cap applies to HEADLESS agents only (churn workers, unattended sessions). Headed agents, working with a person in the session, have NO file cap."
+description: "The per-PR hand-written file cap applies to HEADLESS agents only (churn workers, unattended sessions); its number is the one your launch prompt states. Headed agents, working with a person in the session, have NO file cap."
 ---
 
 # The PR file cap: headless agents follow it, headed agents do not
@@ -9,9 +9,13 @@ description: "The 'at most 5 hand-written files per PR' cap applies to HEADLESS 
 | You are | Examples | File cap |
 |---|---|---|
 | **Headed**: a person is working with you interactively | a Claude Code, Codex or Antigravity session where the owner or a maintainer is typing to you | **None.** Make the PR as many files as it takes to be clear. |
-| **Headless**: nobody is in the loop | a `churn` worker, anything launched by the churn driver or promoter-bot (`claude -p`, `agy -p`), a scheduled or unattended session | **At most 5 hand-written files per PR**, as in `.claude/agents/gitgalaxy-pr-worker.md`. |
+| **Headless**: nobody is in the loop | a `churn` worker, anything launched by the churn driver or promoter-bot (`claude -p`, `agy -p`), a scheduled or unattended session | **The file cap**: at most the number of hand-written files your launch prompt states (see below). |
 
 If no human has written to you in this session, you are headless. If you are unsure, ask one short question; do not assume you are exempt.
+
+## The number: one setting, stated in your launch prompt
+
+The cap's number is set in ONE place, the churn driver's config (`file_cap`), and the driver states it at the end of every worker's launch prompt ("File cap ...: at most N hand-written files"). That line wins over any number written anywhere in this repository; files here say "the file cap" and never repeat it. A headless session whose prompt states no cap uses 5, the driver's default.
 
 ## Why the cap exists, and why it is not for headed agents
 

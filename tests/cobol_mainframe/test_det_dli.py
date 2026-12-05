@@ -1182,6 +1182,46 @@ def test_command_code_l_on_a_qualified_ssa_takes_the_last_that_satisfies_on_both
     assert cobol_db == java_db
 
 
+# #4893: command code L on an unqualified last SSA of a GN / GHN below the root, calls appended to DLICMD (so after Q82:
+# D100 holds EMPs E001, E002, E011; D200 E003, E004, E030; D400 E010; D500 E020). IBM IMS 15.4 Application Programming
+# APIs, command-code table (Table 57), allows L on every get; IMS 13 (SC19-3647-04), "L command code", p. 218: "Using L
+# with GU, GN, and GNP indicates to IMS that you want the last occurrence of the segment type that satisfies the
+# qualification you have provided. The qualification is the segment type or the qualification statement of the SSA."
+# Written from that text before either runtime ran it.
+L_GN_STEPS = [
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    # going forward the first EMP is E001; L takes the last of its twins
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    # parentage and position are on the segment L chose: E011 has no dependents, and the next EMP is under D200
+    ("GNP", "", "IOA", "SHOW1", "[GE]"),
+    ("GN", "S-EMP", "IOA", "SHOW1", "[  ] E003CAROL"),
+    # from inside a twin chain: the last one under the same parent, not the next one (E004)
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E030CY"),
+    # then the next parent that has one (D300 has none), then the next, then the end of the database
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E010ZED"),
+    ("GN", "C-EL", "IOA", "SHOW1", "[  ] E020DEE"),
+    ("GN", "C-EL", "IOA", "SHOW1", "[GB]"),
+    # GHN under a parent SSA: the hold is on the segment L chose
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GHN", "S-DEPT C-EL", "IOA", "SHOW1", "[  ] E011ABEL"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] E011ABEL"),
+]
+L_GN_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_GN_STEPS, 83)]
+
+
+def _l_gn(s: str) -> str:
+    return _appended(L_GN_STEPS)(s)
+
+
+@E2E
+def test_command_code_l_on_a_gn_takes_the_last_twin_on_both_runtimes(tmp_path):
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_gn)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_gn)
+    assert _lines(cobol_out) == CMD_EXPECTED + L_GN_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + L_GN_EXPECTED
+    assert cobol_db == java_db
+
+
 def _swap(old: str, new: str):
     def edit(s: str) -> str:
         assert old in s
@@ -1243,6 +1283,11 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
         (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
+        # an unqualified L: on a GNP, on a GN beside U
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GNP PCB1 IOA S-DEPT C-EL"),
+         "the command code L other than"),
+        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DU C-EL"),
+         "the command code L other than"),
         # a qualified L: on the root (IBM disregards it there), on a GN, on an ISRT, beside U
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQL"),
          "the command code L other than"),

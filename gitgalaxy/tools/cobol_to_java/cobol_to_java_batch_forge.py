@@ -353,6 +353,10 @@ class BatchForge:
         why = j.get("include_refused")
         if not why and (name := _symbol_in(j.get("cond"))):  # #10065: every step is tested against it
             why = f"the JOB statement's COND= leaves the symbol {name} unsubstituted"
+        bias = str(j.get("gdgbias") or "JOB")
+        if not why and bias != "JOB" and any(d.get("generation") for st in steps for d in st.dds):
+            why = (f"the JOB statement codes GDGBIAS={bias}, and the generated job resolves a relative generation "
+                   "number once per job (GDGBIAS=JOB) only")  # fmt: skip
         why = why or flow_refusal(
             (st.jcl, st.cond, [c[1] for c in st.if_chain] or ([st.if_cond] if st.if_cond else []), len(st.if_chain))
             for st in steps
@@ -391,7 +395,7 @@ class BatchForge:
                 dds = [d for d in dds if d.get("dd") != "SYSIN"]
             values = [st.program, ps.get("parm"), st.cond]
             # a defaulted `dsn` is the written `&name` (#10065): it is refused below, naming the default
-            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "generation", "sysout")
+            values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "disp_abnormal", "generation", "sysout")
                        if not (k == "dsn" and d.get("proc_default"))]  # fmt: skip
             if found := next((name for v in values if (name := _symbol_in(v))), None):
                 return f"leaves the symbol {found} unsubstituted in {st.jcl}"
@@ -413,7 +417,7 @@ class BatchForge:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
         values = [("its PGM", st.program), ("its PARM", parm)]
         values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds
-                   for k in ("dsn", "disp", "disp_normal", "generation", "sysout")]  # fmt: skip
+                   for k in ("dsn", "disp", "disp_normal", "disp_abnormal", "generation", "sysout")]  # fmt: skip
         for where, value in values:
             if name := _symbol_in(value):
                 return f"leaves the symbol {name} unsubstituted in {where}"
@@ -929,9 +933,10 @@ class BatchForge:
             dsn, status = d.get("dsn"), d.get("disp")
             if kind == "TEMP":  # a temporary of this step and DD alone; its DISP is not recorded, so NEW
                 dsn, status = f"&&SYS{len(out)}.{st.name}.{name}", "NEW"
+            abnormal = f".onAbend({_jstr(d['disp_abnormal'])})" if d.get("disp_abnormal") else ""
             out.append(
                 f"new Dd({_jstr(name)}, {_jstr(dsn)}, {_jstr(status)}, "
-                f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))})"
+                f"{_jstr(d.get('disp_normal'))}, {_jstr(d.get('generation'))}){abnormal}"
             )
         if st.key:  # the program is handed no part of a concatenation whose order is not known
             for name in BatchForge._overridden(st.dds):
@@ -999,16 +1004,19 @@ class BatchForge:
             return False
         if generation and not generation.startswith("-") and generation.lstrip("+0"):
             return True  # a relative number above zero: a generation this job creates, or refers to again
-        return d.get("disp_normal") in ("DELETE", "UNCATLG") and bool(generation or dsn in self.gdg_bases)
+        ends = {d.get("disp_normal"), d.get("disp_abnormal")}  # the abnormal one applies when the step abends
+        return bool(ends & {"DELETE", "UNCATLG"}) and bool(generation or dsn in self.gdg_bases)
 
     def _tasklet(self, j: Job, st: Step) -> str:
         consts = f"DDS_{self._const(st.name)}"
         run = self._run_tasklet(j, st, consts)
-        # #4891: a step naming a `&&` temporary is held to its lifetime: refused outside it, deleted where it ends.
+        # #4891: a step with a temporary is held to its lifetime: refused outside it, deleted where it ends.
+        # #10086: a system-named one has no DSN in the facts (`_dds` names it): allocated, so created empty, too.
         # One that makes a generation, or deletes or uncatalogs one or a base, has its dispositions applied (a step that
         # is not run has none); reading an existing generation changes no catalog entry
         gdg = not run.startswith("steps.utility(") and any(self._changes_catalog(d) for d in st.dds)
-        if gdg or any((d.get("dsn") or "").startswith("&&") for d in st.dds):
+        temp = any(d.get("dd") and (d.get("kind") == "TEMP" or (d.get("dsn") or "").startswith("&&")) for d in st.dds)
+        if gdg or temp:
             return f"steps.dropping({run}, {consts})"
         return run
 
@@ -1502,24 +1510,34 @@ import java.util.Map;
  *  (* is the job's MSGCLASS) and its OUTPUT= references, comma separated. A system-named temporary is a
  *  &amp;&amp; dataset of its own step and DD. */
 public record Dd(String name, String dsn, String status, String normalEnd, String generation, String kind,
-        String sysoutClass, String output, List<Dd> parts) {
+        String sysoutClass, String output, List<Dd> parts, String abnormalEnd) {
 
     /** A DD that names a dataset. */
     public Dd(String name, String dsn, String status, String normalEnd, String generation) {
-        this(name, dsn, status, normalEnd, generation, null, null, null, null);
+        this(name, dsn, status, normalEnd, generation, null, null, null, null, null);
+    }
+
+    /** This DD with the abnormal-end disposition its DISP codes. */
+    public Dd onAbend(String disposition) {
+        return new Dd(name, dsn, status, normalEnd, generation, kind, sysoutClass, output, parts, disposition);
+    }
+
+    /** The disposition the end of its step applies: after an abend the abnormal one, else (not coded) the normal. */
+    public String endAfter(boolean abended) {
+        return abended && abnormalEnd != null ? abnormalEnd : normalEnd;
     }
 
     public static Dd dummy(String name) {
-        return new Dd(name, null, null, null, null, "DUMMY", null, null, null);
+        return new Dd(name, null, null, null, null, "DUMMY", null, null, null, null);
     }
 
     public static Dd spool(String name, String sysoutClass, String output) {
-        return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output, null);
+        return new Dd(name, null, null, null, null, "SYSOUT", sysoutClass, output, null, null);
     }
 
     /** A concatenation the generated job cannot bind as IBM does: refused by name when the program opens it. */
     public static Dd unbindable(String name, String why) {
-        return new Dd(name, null, null, null, null, "UNBINDABLE", null, why, null);
+        return new Dd(name, null, null, null, null, "UNBINDABLE", null, why, null, null);
     }
 
     /** #4891: one entry per DD name, in order: a name coded on several entries is their concatenation. */
@@ -1530,7 +1548,7 @@ public record Dd(String name, String dsn, String status, String normalEnd, Strin
         }
         return named.values().stream()
                 .map(l -> l.size() == 1 ? l.get(0) : new Dd(l.get(0).name(), null, null, null, null,
-                        "CONCATENATION", null, null, List.copyOf(l)))
+                        "CONCATENATION", null, null, List.copyOf(l), null))
                 .toList();
     }
 }
@@ -1568,10 +1586,11 @@ import org.springframework.stereotype.Component;
  * naming it outside that life is refused by name, as are the uses IBM's JCL Reference gives no result for.
  * A generation the job creates is rolled into its group at the end of the job (endJob) as its disposition says: CATLG
  * rolls it in and the group's LIMIT drops the oldest (EMPTY: all of them; NOSCRATCH ones are kept under `_ROLLEDOFF`);
- * DELETE, or NEW with no disposition, deletes it; PASS no later step catalogs is deleted. The LIMIT is `define`d from
+ * DELETE, or NEW with no disposition, deletes it; PASS no later step catalogs is deleted. A step that abended applies
+ * DISP's abnormal disposition instead, or the normal one when none is coded. The LIMIT is `define`d from
  * the estate's IDCAMS DEFINE GENERATIONDATAGROUP. What is not modelled is refused by name, never kept: a roll-in with
- * no single LIMIT, a generation a step that abended created (DISP's abnormal disposition is not carried; its file goes
- * to `_UNRESOLVED`), a deferred roll-in (KEEP / UNCATLG), deleting a group or any generation but its oldest.
+ * no single LIMIT, a deferred roll-in (KEEP / UNCATLG), deleting a group or any generation but its oldest, or an
+ * existing generation after an abend.
  */
 @Component
 public class DatasetResolver {
@@ -1816,13 +1835,7 @@ public class DatasetResolver {
         Path p = path(dd);
         Map<Path, String> mine = made.getOrDefault(job.get(), Map.of());
         String state = mine.get(p);
-        String end = dd.normalEnd();
-        if (state != null && abended) {
-            mine.remove(p);
-            setAside("_UNRESOLVED", p);
-            throw refused(dd, "(" + dd.generation() + ") was created and its step abended: IBM then applies DISP's "
-                    + "abnormal disposition, which the generated job does not carry");
-        }
+        String end = dd.endAfter(abended);
         if (state != null && end == null && createdHere.get().contains(p)) {
             end = "DELETE";
         }
@@ -1911,12 +1924,13 @@ public class DatasetResolver {
             if (job.get() != null && relativeDd(dd)) {
                 endGeneration(dd, abended);
             } else if (job.get() != null && dd.kind() == null && dd.dsn() != null && !temporary(dd)
-                    && "DELETE".equals(dd.normalEnd()) && !numbers(root.resolve(dd.dsn())).isEmpty()) {
+                    && "DELETE".equals(dd.endAfter(abended)) && !numbers(root.resolve(dd.dsn())).isEmpty()) {
                 throw refused(dd, "deletes a whole generation data group, which is not modelled");
             }
         }
         for (Dd dd : dds) {
-            if (temporary(dd) && ("DELETE".equals(dd.normalEnd()) || dd.normalEnd() == null
+            String end = dd.endAfter(abended);
+            if (temporary(dd) && ("DELETE".equals(end) || end == null
                     && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
                 delete(path(dd));
                 if (job.get() != null) {

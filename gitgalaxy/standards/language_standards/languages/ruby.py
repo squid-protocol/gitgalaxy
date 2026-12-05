@@ -18,6 +18,7 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
+    ruby_open_writers,
 )
 
 # #3641: the Ruby static loads. `require` and friends, bare or on `Kernel.` (any other receiver
@@ -106,6 +107,7 @@ DEFINITION: dict[str, Any] = {
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUBY,  # #3377: paren-less and `?`/`!` calls
+        "_calls_out_rewrite": ruby_open_writers,  # #10123: `a.x = v` calls `x=`
         "_calls_out_ignore": frozenset(
             {
                 "elsif",

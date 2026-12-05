@@ -1,9 +1,9 @@
 # C indirect calls: function pointers and dispatch tables (design, #9042)
 
-Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1 and the initializer half of S2 have
-landed** (`gitgalaxy/core/c_pointer_calls.py`, "S1 as landed" and "S2 as landed" below). Field-assignment references,
-(type, field) bindings and S3 to S5 are not implemented. The measurements and the "today" column describe the engine
-before S1. It answers the issue's four questions with measurements, and splits the work into slices (last section).
+Status: **accepted** (owner, 2026-12-04; Part of #9042, follow-on to #8956). **S1, S2, S2b and S3 have landed**
+(`gitgalaxy/core/c_pointer_calls.py`; the "as landed" sections below). S4 and S5 are not implemented. The measurements
+and the "today" column describe the engine before S1. It answers the issue's four questions with measurements, and
+splits the work into slices (last section).
 
 ## The gap
 
@@ -163,7 +163,26 @@ line in the caller, a definition in the target file), and 36 were read.
 Not covered: initializers inside a function body (they need the shadow filter), a scalar `cb_t h = fn;`, field
 assignments, callback arguments, macro-pasted names and entries wrapped in a macro, a compound literal that is itself the initializer
 (`= &(struct ops){...}`; one nested inside a `= {...}` table is read), and C++
-(including a `.h` classed as C++) or Objective-C tables. No `(struct type, field)` binding is recorded yet.
+(including a `.h` classed as C++) or Objective-C tables. No `(struct type, field)` binding was recorded by this step.
+
+### S2b as landed
+
+The same pass (#10144) reads function bodies.
+
+- **What is read.** The right side of a field assignment (`x->f = fn;`, `x.f[i] = &fn;`) and the entries of a
+  function-local initializer. Each is a `reference` row from that function.
+- **Shadow filter.** A name that is a parameter or local of the unit, a file-scope variable or a macro of the file
+  emits nothing. `NULL`, `true`, `false` and `sizeof` are not names.
+- **Bindings.** `fptr_binding_data` holds (unit, struct type, field, implementation, line, `names_function`). The type
+  is the one the text declares. A designated entry and an assignment give a binding; a **positional** entry gives a
+  reference but **no binding**. Most rows are constants (`names_function` 0).
+- Not read: a scalar `cb_t h = fn;` or `fp = fn;`, ternary right sides, macro-pasted or macro-wrapped names, C++.
+
+| repo | new `reference` rows | correct | wrong | unjudged | binding rows / `names_function` |
+|---|---|---|---|---|---|
+| hiredis `058ebcdf` | 76 | 61 | 0 | 15 | 151 / 87 |
+| libuv `9be264a4` | 15 | 11 | 0 | 4 | 272 / 15 |
+| curl `01798a0` (no `tests/`, `docs/`) | 57 | 31 | 0 | 26 | 913 / 27 |
 
 ## Q2. Member-dispatch calls: link, candidates, or nothing?
 
@@ -177,6 +196,50 @@ assignments, callback arguments, macro-pasted names and entries wrapped in a mac
 - It is never a confident edge: the target is a runtime value, and candidate sets are large (curl: 102 of 198 bound
   sites have 10 or more). It works like `variant` (#8161): stored, queryable, not read into PageRank or fan-in.
 - Field-name-only keying is rejected, because the sample above showed it producing wrong candidates.
+
+### S3 as landed
+
+- **Typing: plain receivers only** (`x->f()`, `x.f()`). The S1 pass, not `receiver_types.py` (that is the resolver's
+  typed-edge path; a C type must never make an edge). It records the declared type of `x` (a parameter or local of the
+  unit, else a file-scope variable) and the struct types each file defines, in `calls_out_receiver_types` under `@recv:`
+  and `@struct:` keys, so a delta scan sees them. A binding matches by the type **as written**.
+- **Unknown, never guessed.** A name declared two ways has no type, and neither has a struct or typedef name that two
+  files define. A file with no function and no table use records no definitions, so a duplicate in such a header is not
+  seen.
+- **Candidates.** `fcall_dispatch_candidates` (caller, field, struct type, implementation, binding file and line), a
+  table of its own rather than a `fcall_candidates` kind, whose readers treat every row as a `variant`. The call keeps
+  its `fcall_data` / `fcall_external` row; no step, rate, fan-in or PageRank changes, and no unit is added.
+- **The `names_function` join.** A binding counts only when its file has a resolved `reference` row for the name, which
+  also says which function it is. So a constant, and a binding S2b records but cannot reference, give nothing.
+
+Measured, every row read in source:
+
+| repo | call sites with candidates | rows | wrong | candidates per site |
+|---|---|---|---|---|
+| hiredis `058ebcdf` | 4 | 5 | 0 | 1: 3 sites, 2: 1 site |
+| libuv `9be264a4` | 2 | 2 | 0 | 1: 2 sites |
+| curl `01798a0` (no `tests/`, `docs/`) | 6 | 9 | 0 | 1: 3 sites, 2: 3 sites |
+
+A candidate set is what the text binds, not all that can run: hiredis's default `malloc` is not a repo function, and a
+value copied from a parameter (libuv `w->work = work`) is not seen. The two sites field-name keying got wrong (curl
+`he->dtor`, `pp->do_recv`) get no candidate. The prototype's 15-site list was not kept, so it was not re-judged site by
+site.
+
+**Chains (`a->b->f()`) and typedef spellings are not followed.** A prototype that followed them across files gave 32
+rows (23 sites, none wrong) on the same repos, hiredis 5 to 19. It needs the member types of every header, and a header
+with no function has no unit to hold them. Adding one makes it a node of the function call graph
+(`gitgalaxy/core/function_graph.py`), which moved PageRank across the golden repos. The next step is to give
+facts-only units a place the function graph and the recorders skip.
+
+Not covered:
+
+- Chains, and a receiver type spelled differently from its binding (`ops_t` against `struct ops_s`), as above.
+- **Positional tables have no binding**, so curl's `cf->cft->f()` (its largest dispatch family) would list nothing
+  even with chains.
+- A function prototyped through a function typedef (`static Curl_recv scp_recv;`) reads as a variable to the S2b
+  shadow filter, so `conn->do_recv = scp_recv` records nothing.
+- `(*x->f)()` records no call; `x[0].f()` has no receiver name.
+- Receivers declared in a header (globals) or returned by a call; C++.
 
 ## Q3. Function-pointer variables and parameters: the wrong-link guard
 
@@ -223,8 +286,8 @@ Each slice is its own PR, and none needs a later one. S3 needs the bindings of S
 |---|---|---|---|
 | S1 (landed) | Q3 guard: function-pointer parameters and locals are never resolved by name | `gitgalaxy/core/c_pointer_calls.py` | "S1 as landed" |
 | S2 (landed) | C file-scope unit and `reference` rows for file-scope initializer entries | `c_pointer_calls.py`, `call_resolver.py`, record schema, tests | "S2 as landed" |
-| S2b | the rest of the original S2: field-assignment right sides, function-local initializers, the shadow filter, `fptr_binding_data` | `c_pointer_calls.py`, record schema, state rehydration, tests | curl initializer and assignment rows; re-bless C goldens |
-| S3 | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `gitgalaxy/core/receiver_types.py`, `call_resolver.py`, candidate recorder, tests | the 15-site curl sample re-judged; candidate-size histogram |
+| S2b (landed) | the rest of the original S2: field-assignment right sides, function-local initializers, the shadow filter, `fptr_binding_data` | `c_pointer_calls.py`, record schema, state rehydration, tests | "S2b as landed" |
+| S3 (landed) | C receiver typing, then `dispatch` candidates from typed receivers and (type, field) bindings | `c_pointer_calls.py`, `call_resolver.py`, `record_keeper.py`, tests | "S3 as landed" |
 | S4 | callback-argument `reference` rows (scoped steps, shadow filter) | detector C reference extraction, tests | the 30-row sample re-judged; re-bless |
 | S5 | `docs/function_call_graph.md` and `docs/graph_accuracy.md` updated to the final state; new reporting lines in `call_graph_resolution.py c` (`function_call_graph.md` already covers S1 and S2) | docs, tool | - |
 

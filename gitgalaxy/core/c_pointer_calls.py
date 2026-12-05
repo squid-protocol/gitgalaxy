@@ -27,6 +27,10 @@ filter: a name the unit's header or a local declares, or a file-scope variable o
 Where the field is written, the pass also records the binding (struct type, field, name) as `fptr_bindings`, a fact
 about the text: whether the name is a function is the resolver's answer.
 
+Step S3 records what a dispatch call needs to be typed, in a unit's `calls_out_receiver_types` under keys no
+qualifier can spell: `@recv:<name>` (the declared type of a call's plain receiver) and `@struct:<type>` (the file
+defines it). `gitgalaxy/core/call_resolver.py` joins them to the bindings across files.
+
 It is a lexical reading, linear in the file: only the names a unit calls bare, assigns to a field or lists in an
 initializer are looked at, and each declaration test reads a bounded stretch of text. Anything it cannot read stays
 as it was.
@@ -118,6 +122,9 @@ _INITIALIZED = re.compile(
     + _ID
     + r"\s*((?:\[[^\[\]\n]{0,80}\]\s*){0,4})$"
 )
+# S3: the name a struct or union body is defined by: its tag, or the alias closing a typedef
+_STRUCT_TAG = re.compile(r"\b(struct|union)\s+(" + _ID + r")\s*\{")
+_CLOSING_ALIAS = re.compile(r"\}\s*(" + _ID + r")\s*;")
 _NO_VALUE = frozenset({"NULL", "nullptr", "true", "false", "TRUE", "FALSE", "sizeof"})
 
 
@@ -490,9 +497,73 @@ def _mark_initializer_references(code: str, text: str, sats: list[Any]) -> None:
     )
 
 
+def _mark_receiver_types(text: str, sats: list[Any]) -> None:
+    """Record the declared type of each plain receiver a unit calls through (S3): a parameter or local of the unit, else a file-scope variable. A name the text declares two ways, or in a way this cannot read, has no
+    type."""
+    wanted: list[tuple[Any, int, int, set[str]]] = []
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        quals = sat.get("calls_out_qualifiers") or {}
+        if bases := {q for qs in quals.values() for q in qs if _NAME.fullmatch(q)}:
+            wanted.append((sat, start, end, bases))
+    if not wanted:
+        return
+    names = set().union(*(bases for _, _, _, bases in wanted))
+    declared, file_scope = _declarations(text, names, sats)
+    globals_: dict[str, set[str]] = {}
+    if file_scope:
+        offsets = {(name, at) for name in file_scope for at in declared[name]}
+        spans = sorted((int(s["start_idx"]), int(s["end_idx"])) for s in sats if "start_idx" in s and "end_idx" in s)
+        starts = [s for s, _ in spans]
+        for d in _TYPED_NAME.finditer(text):
+            i = bisect.bisect_right(starts, d.start(3)) - 1
+            if (d.group(3), d.start(3)) in offsets and (i < 0 or d.start(3) >= spans[i][1]):
+                globals_.setdefault(d.group(3), set()).add(" ".join(((d.group(1) or "") + d.group(2)).split()))
+    for sat, start, end, bases in wanted:
+        body = text.find("{", start, end)
+        if body < 0:
+            continue
+        local: dict[str, set[str]] = {}
+        for d in _TYPED_NAME.finditer(text, start, _body_end(text, body, end)):
+            if d.group(3) in bases and d.group(2) not in _NOT_A_TYPE:
+                local.setdefault(d.group(3), set()).add(" ".join(((d.group(1) or "") + d.group(2)).split()))
+        params = _parameters(text, str(sat.get("name") or ""), start, end)
+        typed: dict[str, str] = {}
+        for base in sorted(bases):
+            found = local.get(base)
+            if found is None:
+                offsets_ = declared.get(base, [])
+                at = bisect.bisect_left(offsets_, start)
+                if base in params or (at < len(offsets_) and offsets_[at] < end):
+                    continue  # the unit's own name, declared in a way not read here: never the global's type
+                found = globals_.get(base)
+            if found and len(found) == 1:
+                typed[f"@recv:{base}"] = next(iter(found))
+        if typed:
+            sat["calls_out_receiver_types"] = {**(sat.get("calls_out_receiver_types") or {}), **typed}
+
+
+def _mark_struct_definitions(text: str, sats: list[Any]) -> None:
+    """Record the struct types the file defines (S3), so a name two files define has no type. They hang on a unit
+    the file already has: one added for them alone would be a call graph node and move every function's PageRank.
+    So a file with no unit records none."""
+    unit = next((s for s in sats if s.get("calls_only") or not s.get("is_synthetic_slice")), None)
+    if unit is None:
+        return
+    names = [f"{kind} {tag}" for kind, tag in _STRUCT_TAG.findall(text)]
+    if "typedef" in text:
+        names += _CLOSING_ALIAS.findall(text)
+    if names:
+        facts = {f"@struct:{name}": "1" for name in names}
+        unit["calls_out_receiver_types"] = {**(unit.get("calls_out_receiver_types") or {}), **facts}
+
+
 def mark_variable_calls(code: str, sats: list[Any]) -> None:
     """`_calls_out_file_pass` for C: mark each unit's bare calls made through a variable it can see (S1), record
-    the functions its body stores in fields and local tables (S2b), then those its file-scope tables name (S2)."""
+    the functions its body stores in fields and local tables (S2b), then those its file-scope tables name (S2), and
+    the types a dispatch call is read through (S3)."""
     wanted: list[tuple[Any, int, int, list[str]]] = []
     for sat in sats:
         start, end = sat.get("start_idx"), sat.get("end_idx")
@@ -507,6 +578,8 @@ def mark_variable_calls(code: str, sats: list[Any]) -> None:
         _mark_bare_calls(text, sats, wanted)
     _mark_value_references(code, text, sats)
     _mark_initializer_references(code, text, sats)
+    _mark_receiver_types(text, sats)
+    _mark_struct_definitions(text, sats)
 
 
 def _mark_bare_calls(text: str, sats: list[Any], wanted: list[tuple[Any, int, int, list[str]]]) -> None:

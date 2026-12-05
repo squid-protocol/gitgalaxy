@@ -1496,3 +1496,143 @@ expect = []
 [case.files]
 "app.rb" = "# autoload :Helpers, \"helpers\"\n"
 "helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-090"
+kind = "call"
+title = "constructor written Cls::new"
+shape = "call:new+double-colon+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter::new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-091"
+kind = "call"
+title = "memoised construction with ||="
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  @greeter ||= Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-092"
+kind = "call"
+title = "construction in a top-level script"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:<module> -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\nGreeter.new\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-093"
+kind = "call"
+title = "construction inside def self.name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:build -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\nclass App\n  def self.build\n    Greeter.new\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-094"
+kind = "call"
+title = "construction as a parameter default"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g = Greeter.new)\n  g\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-095"
+kind = "call"
+title = "construction with .new on the next line"
+shape = "call:new+multiline+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter\n    .new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-096"
+kind = "call"
+title = "construction taking a brace block"
+shape = "call:new+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.new { 1 }\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-097"
+kind = "call"
+title = "construction under a postfix if"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:initialize"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(flag)\n  Greeter.new if flag\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-098"
+kind = "call"
+title = "construction in a class body"
+shape = "call:new+no-parens"
+status = "gap"
+issue = 10123
+expect = ["app.rb:<module> -> greeter.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\nclass App\n  DEFAULT = Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-099"
+kind = "call"
+title = "construction in a module body"
+shape = "call:new+no-parens"
+status = "gap"
+issue = 10123
+expect = ["app.rb:<module> -> greeter.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\nmodule App\n  DEFAULT = Greeter.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-100"
+kind = "call"
+title = "construction with the dot ending the line"
+shape = "call:new+multiline+no-parens"
+status = "gap"
+issue = 10123
+expect = ["app.rb:main -> greeter.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter.\n    new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-101"
+kind = "call"
+title = "safe-navigation construction Cls&.new"
+shape = "call:new+no-parens+safe-nav"
+status = "gap"
+issue = 10123
+expect = ["app.rb:main -> greeter.rb:initialize"]
+observed = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main\n  Greeter&.new\nend\n"
+"greeter.rb" = "class Greeter\n  def initialize(n = 0)\n    @n = n\n  end\nend\n"

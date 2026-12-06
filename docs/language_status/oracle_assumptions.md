@@ -7423,8 +7423,16 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
       (APIs p.206), so both runtimes answer the plain call (a GU: the first root that satisfies it, which had answered the last root until this slice; a GN: the next root going forward that satisfies it); the proof is
       `test_det_dli.py` (`L_ROOT_STEPS`), expected output written before either runtime ran it. On a GNP a root SSA is
       still refused (a segment outside the parent).
+    - MATCHED, `L` on an SSA before the last of a GU / GHU, below the root (#4893): L "indicates that you want to retrieve the
+      last segment occurrence that satisfies the SSA" (IMS 15.4 APIs, "L command code", p.206), so that level takes the last
+      twin under its parent that satisfies the SSA, and the levels below are searched under it; at the root "IMS disregards L".
+      The proof is `test_det_dli.py` (`L_MID_STEPS`), expected output written before either runtime ran it.
+    - ASSUMPTION, the same (#4893): the text does not say what happens when a lower level finds nothing under that last
+      twin. Both runtimes answer GE without trying another twin of an L level, but do try the next twin of a level above it
+      (an unqualified `DEPT`, `EMP*L`, `SKILL` goes on to the next DEPT when the first one's last EMP has no skill); the PCB
+      names the deepest level reached. Real IMS may differ on either point. Pinned by `L_MID_STEPS`.
     Refused by name on both runtimes, with the code in
-    the message: `F` on a GN / GNP, `L` on a path SSA,
+    the message: `F` on a GN / GNP, `L` before the last SSA of a GN / GNP / ISRT or beside `U` / `V`,
     qualified on an ISRT, and every other code
     (`N 1-9` and any other letter), even later in a list. `P` is modelled on a GU / GHU / GN / GHN (below); on any
     other call it is refused by name. No burned program uses one: the proof is the fixture

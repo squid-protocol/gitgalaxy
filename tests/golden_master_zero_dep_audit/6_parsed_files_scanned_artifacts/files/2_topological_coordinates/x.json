@@ -519,7 +519,7 @@
       "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": 9480.13
     },
     "bms/genapp": {
-      "bms/genapp/ssmap.bms": -11619.01
+      "bms/genapp/ssmap.bms": -11618.99
     },
     "c": {
       "c/SOURCES.md": 13903.59
@@ -2121,7 +2121,7 @@
       "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": 3150.96
     },
     "haskell": {
-      "haskell/SOURCES.md": 9093.65
+      "haskell/SOURCES.md": 9094.45
     },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": -4504.51,
@@ -2406,12 +2406,12 @@
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": -4994.8
     },
     "javascript/react": {
-      "javascript/react/BabelPlugin.ts": -11060.21,
-      "javascript/react/ReactFiberBeginWork.js": -10513.23,
-      "javascript/react/ReactFiberWorkLoop.js": -10872.16,
-      "javascript/react/ReactFlightServer.js": -10542.21,
-      "javascript/react/ReactSymbols.js": -10076.08,
-      "javascript/react/build.js": -10246.74
+      "javascript/react/BabelPlugin.ts": -11060.19,
+      "javascript/react/ReactFiberBeginWork.js": -10513.21,
+      "javascript/react/ReactFiberWorkLoop.js": -10872.15,
+      "javascript/react/ReactFlightServer.js": -10542.2,
+      "javascript/react/ReactSymbols.js": -10076.06,
+      "javascript/react/build.js": -10246.72
     },
     "javascript/react_error_codes": {
       "javascript/react_error_codes/extract-errors.js": 11426.75
@@ -3336,7 +3336,7 @@
       "plaintext/ansible/requirements.txt": -5344.58
     },
     "plaintext/cpython/Lib/test/tokenizedata": {
-      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": -11677.1
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": -11677.09
     },
     "plaintext/cpython/Tools/unittestgui": {
       "plaintext/cpython/Tools/unittestgui/README.txt": -3339.88
@@ -3564,9 +3564,9 @@
       "python/SOURCES.md": -12530.72
     },
     "python/airflow": {
-      "python/airflow/NOTICE": -10193.0,
+      "python/airflow/NOTICE": -10192.99,
       "python/airflow/dag.py": -10433.7,
-      "python/airflow/s3.py": -10771.93,
+      "python/airflow/s3.py": -10771.92,
       "python/airflow/scheduler_job_runner.py": -10502.64
     },
     "python/airflow_ai_providers": {
@@ -3891,9 +3891,9 @@
       "python/tensorflow_model_fixtures/python_compiler_mlir_multi_add.tflite": -4416.57
     },
     "python/thealgorithms_machine_learning": {
-      "python/thealgorithms_machine_learning/LICENSE.md": -11058.17,
-      "python/thealgorithms_machine_learning/logistic_regression.py": -11329.89,
-      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": -11086.8
+      "python/thealgorithms_machine_learning/LICENSE.md": -11058.15,
+      "python/thealgorithms_machine_learning/logistic_regression.py": -11329.87,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": -11086.78
     },
     "python/twisted": {
       "python/twisted/defer.py": 4401.65,
@@ -4041,8 +4041,8 @@
       "ruby/rails/routing.rb": 7749.1
     },
     "ruby/rails_http_token_auth": {
-      "ruby/rails_http_token_auth/MIT-LICENSE": 8770.33,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 9014.13
+      "ruby/rails_http_token_auth/MIT-LICENSE": 8770.32,
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 9014.42
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 2923.68,
@@ -4226,10 +4226,10 @@
       "shell/brew/Dockerfile": -9321.92,
       "shell/brew/LICENSE.txt": -9286.27,
       "shell/brew/brew": -9765.98,
-      "shell/brew/brew.rb": -10088.9,
+      "shell/brew/brew.rb": -10088.89,
       "shell/brew/cask.rb": -9477.26,
       "shell/brew/download_strategy.rb": -9832.13,
-      "shell/brew/formula.rb": -10267.47,
+      "shell/brew/formula.rb": -10267.46,
       "shell/brew/formula_installer.rb": -9963.24,
       "shell/brew/sandbox.rb": -10058.49
     },
@@ -4851,7 +4851,7 @@
       "typescript/excalibur_math/math_ray.ts": -5356.83
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": -11175.03
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": -11175.02
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": -9054.99,

@@ -48348,8 +48348,10 @@
         "authenticate_long_credentials@38": 0,
         "authenticate_with_request@30": 0,
         "display@15": 0,
+        "encode_credentials@247": 0,
         "index@11": 0,
         "malformed_request@235": 0,
+        "mock_authorization_request@243": 0,
         "sample_request@228": 0,
         "sample_request_without_token_key@239": 0,
         "show@19": 0

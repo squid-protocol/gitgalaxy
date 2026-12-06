@@ -174576,11 +174576,17 @@
         "display@15": [
           "render"
         ],
+        "encode_credentials@247": [
+          "encode_credentials"
+        ],
         "index@11": [
           "render"
         ],
         "malformed_request@235": [
           "mock_authorization_request"
+        ],
+        "mock_authorization_request@243": [
+          "new"
         ],
         "sample_request@228": [
           "inject",
@@ -174588,9 +174594,7 @@
           "mock_authorization_request"
         ],
         "sample_request_without_token_key@239": [
-          "mock_authorization_request",
-          "new",
-          "encode_credentials"
+          "mock_authorization_request"
         ],
         "show@19": [
           "render"

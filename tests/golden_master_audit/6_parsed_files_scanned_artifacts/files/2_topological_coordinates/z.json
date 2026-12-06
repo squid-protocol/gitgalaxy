@@ -2121,7 +2121,7 @@
       "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": 6305.48
     },
     "haskell": {
-      "haskell/SOURCES.md": 9356.67
+      "haskell/SOURCES.md": 9357.48
     },
     "haskell/aeson_core": {
       "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 10817.41,
@@ -2406,9 +2406,9 @@
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 12403.19
     },
     "javascript/react": {
-      "javascript/react/BabelPlugin.ts": 2765.08,
+      "javascript/react/BabelPlugin.ts": 2765.07,
       "javascript/react/ReactFiberBeginWork.js": 2555.95,
-      "javascript/react/ReactFiberWorkLoop.js": 3116.89,
+      "javascript/react/ReactFiberWorkLoop.js": 3116.88,
       "javascript/react/ReactFlightServer.js": 2830.77,
       "javascript/react/ReactSymbols.js": 2486.58,
       "javascript/react/build.js": 3254.44
@@ -4041,8 +4041,8 @@
       "ruby/rails/routing.rb": -5976.16
     },
     "ruby/rails_http_token_auth": {
-      "ruby/rails_http_token_auth/MIT-LICENSE": 8994.6,
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 8834.36
+      "ruby/rails_http_token_auth/MIT-LICENSE": 8995.17,
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 8834.65
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": -10247.81,
@@ -4225,12 +4225,12 @@
     "shell/brew": {
       "shell/brew/Dockerfile": 3011.12,
       "shell/brew/LICENSE.txt": 3548.86,
-      "shell/brew/brew": 3065.57,
-      "shell/brew/brew.rb": 3711.66,
+      "shell/brew/brew": 3065.58,
+      "shell/brew/brew.rb": 3711.65,
       "shell/brew/cask.rb": 3858.82,
       "shell/brew/download_strategy.rb": 3441.91,
       "shell/brew/formula.rb": 3306.71,
-      "shell/brew/formula_installer.rb": 3894.63,
+      "shell/brew/formula_installer.rb": 3894.62,
       "shell/brew/sandbox.rb": 2908.95
     },
     "shell/curl": {

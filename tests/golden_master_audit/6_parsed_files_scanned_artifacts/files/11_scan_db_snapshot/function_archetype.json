@@ -48348,8 +48348,10 @@
         "authenticate_long_credentials@38": "Callbacks & Closures",
         "authenticate_with_request@30": "Callbacks & Closures",
         "display@15": "Interface Declarations",
+        "encode_credentials@247": "Parameter Forwarders",
         "index@11": "Interface Declarations",
         "malformed_request@235": "Interface Declarations",
+        "mock_authorization_request@243": "Parameter Forwarders",
         "sample_request@228": "Callbacks & Closures",
         "sample_request_without_token_key@239": "Parameter Forwarders",
         "show@19": "Interface Declarations"

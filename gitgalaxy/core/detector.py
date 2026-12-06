@@ -4796,6 +4796,7 @@ def _depth_zero(body: str) -> str:
 # statement sits directly in a class body. Anything unclear is not a method.
 _TS_JS_KEYWORD_METHOD = re.compile(
     r"(?:^|(?<=[{};]))[ \t]*"
+    r"(?:@[A-Za-z_$][\w$.]*(?:\([^()\n]{0,200}\))?[ \t]+){0,5}"
     r"(?:(?:static|async|get|set|public|private|protected|override)[ \t]+){0,5}(?:\*[ \t]*)?"
     r"(if|for|while|switch|catch|return|throw|new|typeof|function|with|await|yield|void|class|interface|enum|type)"
     r"(?=[ \t]*[(<])",
@@ -4805,7 +4806,9 @@ _TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-
 _TS_JS_HEADER_BOUND = 500  # characters read back for a class header
 _TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
 _TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
-_TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::[^{};=]{0,200})?\{")
+_TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::(?:[^{};=]|=>){0,200})?\{")
+# the text after a `}` that still belongs to the header it closed inside (`extends mix({a: 1}) {`)
+_TS_JS_HEADER_RESUME = re.compile(r"[ \t\r\n]*(?:[)>,]|implements\b|extends\b)")
 _JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
 
 
@@ -4840,22 +4843,52 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
     found: list[tuple[re.Match[str], str]] = []
     braces = re.finditer(r"[{};]", safe)
     brace = next(braces, None)
-    open_is_class: list[bool] = []
+    open_blocks: list[tuple[bool, int]] = []  # (is a class body, where its header began)
     statement_start = 0
+    resume_from: int | None = None  # header start of the block just closed, while a header may continue
     for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
         while brace is not None and brace.start() < match.start(1):
             if brace.group() == "{":
-                header_start = max(statement_start, brace.start() - _TS_JS_HEADER_BOUND)
-                open_is_class.append(_TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None)
-            elif brace.group() == "}" and open_is_class:
-                open_is_class.pop()
+                header_start = statement_start
+                if resume_from is not None and _TS_JS_HEADER_RESUME.match(safe, statement_start, brace.start()):
+                    header_start = resume_from
+                header_start = max(header_start, brace.start() - _TS_JS_HEADER_BOUND)
+                is_class = _TS_JS_CLASS_WORD.search(safe, header_start, brace.start()) is not None
+                open_blocks.append((is_class, header_start))
+                resume_from = None
+            elif brace.group() == "}" and open_blocks:
+                resume_from = open_blocks.pop()[1]
+            else:
+                resume_from = None
             statement_start = brace.end()
             brace = next(braces, None)
-        if open_is_class and open_is_class[-1]:
+        if open_blocks and open_blocks[-1][0]:
             params = _ts_js_method_params(safe, match.end(1), lang_id == "typescript")
             if params is not None:
                 found.append((match, params))
     return found
+
+
+def _ts_js_class_body_open(safe: str, start: int, limit: int) -> int | None:
+    """Index of the `{` that opens a class body, skipping braces inside the header (#10124).
+
+    `class A extends mix({ a: 1 }) {` and `class A<T extends { x: T }> {` carry `{` inside `(...)`, `[...]` or
+    `<...>`; the body brace is the first one outside all three. None when the header never reaches one.
+    """
+    depth = 0
+    i = start
+    while i < limit:
+        ch = safe[i]
+        if ch in "([<":
+            depth += 1
+        elif ch in ")]" or (ch == ">" and safe[i - 1] != "="):
+            depth = max(depth - 1, 0)
+        elif ch == "{" and not depth:
+            return i
+        elif ch == ";" and not depth:
+            return None
+        i += 1
+    return None
 
 
 def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
@@ -7740,6 +7773,8 @@ class StructuralExtractor:
             if found is not None and found[1] == ";":
                 return found[0] + 1
         brace_idx = safe_stream.find("{", header_start, search_limit)
+        if self.primary_lang_id in ("javascript", "typescript") and brace_idx != -1:
+            brace_idx = _ts_js_class_body_open(safe_stream, header_start, search_limit) or brace_idx
         if brace_idx == -1:
             return fallback_end_idx
         return self._find_balanced_end(safe_stream, brace_idx, "{", "}")
@@ -10916,7 +10951,8 @@ class StructuralExtractor:
                     p = name_start - 1
                     while p >= 0 and safe_code[p] in " \t":
                         p -= 1
-                    if p >= 0 and safe_code[p] in ">)":
+                    # #10124: a keyword method was placed by its class body; `@log() if(a) {` has `)` before it
+                    if p >= 0 and safe_code[p] in ">)" and match.end(match.lastindex or 0) not in keyword_params:
                         continue
                 depth_paren = depth_bracket = depth_angle = 0
                 # Start right after the match: every TS/JS func_start branch ends at

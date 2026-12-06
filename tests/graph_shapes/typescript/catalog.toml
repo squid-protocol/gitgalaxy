@@ -1595,3 +1595,36 @@ expect = ["app.ts:main -> helpers.ts:$emit"]
 [case.files]
 "app.ts" = "import { $emit, emit } from './helpers';\nexport function main() {\n  return $emit(1);\n}\n"
 "helpers.ts" = "export function $emit() {\n  return 1;\n}\nexport function emit() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-114"
+kind = "call"
+title = "class header with braces in generics keeps its if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.ts" = "export class Chain<T extends { x: number }> extends Base<{ y: T }> {\n  if(a: any) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-115"
+kind = "call"
+title = "same-line decorator before an if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.ts" = "export class Chain {\n  @log() if(a: any) {\n    return a;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-116"
+kind = "call"
+title = "function-typed return annotation on an if method"
+shape = "call:attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:Chain", "app.ts:main -> helpers.ts:if"]
+[case.files]
+"app.ts" = "import { Chain } from './helpers';\nexport function main(x: any) {\n  const c = new Chain();\n  return c.if(x);\n}\n"
+"helpers.ts" = "export class Chain {\n  if(a: any): () => void {\n    return a;\n  }\n}\n"

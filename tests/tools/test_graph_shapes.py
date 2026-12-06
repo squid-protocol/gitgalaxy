@@ -183,6 +183,35 @@ def test_typescript_keys_fall_back_to_the_tsx_grammar_for_jsx():
     assert any(k.startswith("call:attribute+") and "non-null" in k and "type-args" in k for k in keys)
 
 
+def test_go_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'package p\nimport (\n\t"fmt"\n\tu "a/b"\n\t_ "c"\n)\nimport "C"\n'
+        b"var v = f()\n"
+        b"func g(xs ...int) {\n"
+        b"\tfmt.Println(len(xs))\n\tu.F(xs...)\n\tgo f()\n\tdefer u.F()\n\tf().h()\n"
+        b"\tfunc() { f() }()\n\tfs[0](1)\n\t(*T)(nil)\n}\n"
+    )
+    keys = [s.key for s in miner.go_shapes(source)]
+    assert sorted(keys) == [
+        "call:builtin+in-func",
+        "call:chained+in-func",
+        "call:indexed+in-func",
+        "call:literal+in-func",
+        "call:name",
+        "call:name+in-func",
+        "call:name+in-func+in-go",
+        "call:name+in-literal",
+        "call:other+in-func",
+        "call:selector+in-defer+in-func",
+        "call:selector+in-func",
+        "call:selector+in-func+spread",
+        "import:decl+alias+blank+grouped",
+        "import:decl+cgo",
+    ]
+    assert not any(name in key for key in keys for name in ("fmt", "Println", "len", "fs"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -244,6 +273,7 @@ CALL_FIXTURES = {
     "javascript": b"f();\na.b();\na.b().c();\nnew Foo(1);\nrun(\n  1,\n);\ntag`x`;\na.tag`y`;\n",
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
+    "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
 
 
@@ -326,6 +356,10 @@ HEAD_FIXTURES = {
         b"require 'a'\nrequire_relative('../b')\nload './c.rb'\nautoload :D, 'd'\nKernel.require 'e'\n"
         b"require File.join(x, 'f')\nclass G\n  include H\n  extend I::J\n  prepend(K)\nend\n"
     ),
+    "go": (
+        b'package p\nimport "a"\nimport b "b/c"\nimport . "d"\nimport _ "e"\nimport `f`\nimport "C"\n'
+        b'import (\n\t"g"\n\th "i"\n)\nimport (\n)\n'
+    ),
 }
 
 
@@ -389,6 +423,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ("javascript", b"// import a\n/* @b require('c') */\nx = 'import d';\ny = `@e from f`;\n"),
         ("typescript", b"// import a\nx = \"require('b')\";\ny.import(1);\n"),
         ("ruby", b"# require 'a'\nx = \"include B\"\ny = :require\nz = { load: 1 }\n"),
+        ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),
     ],
 )
 def test_strings_comments_and_property_names_hold_no_head_token(lang, source):

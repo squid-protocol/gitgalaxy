@@ -35,23 +35,47 @@ ZD = [b"x1010", b"x2002", b"x3100", b"x4002"]  # tag 1-2, number 3-5
 # case: (input, record length, SYSIN, expected output). Every sort has EQUALS: equal keys keep their input order.
 HAND = {
     # the code moves ahead of the name; the sort key 1-3 is the code of the REBUILT record (r2 before r4: equal, input order)
-    "reorder": (TXT, 10, " OPTION EQUALS\n SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3,1,3,7,4)\n",
-                [b"100BBB0002", b"100DDD0004", b"200CCC0003", b"300AAA0001"]),
+    "reorder": (
+        TXT,
+        10,
+        " OPTION EQUALS\n SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3,1,3,7,4)\n",
+        [b"100BBB0002", b"100DDD0004", b"200CCC0003", b"300AAA0001"],
+    ),
     # a constant, blanks and a binary zero in the rebuilt record, sorted descending on its first three bytes
-    "fills": (TXT, 10, " OPTION EQUALS\n SORT FIELDS=(1,3,CH,D)\n INREC BUILD=(4,3,C'-',1,3,2X,7,4,1Z)\n",
-              [b"300-AAA  0001\x00", b"200-CCC  0003\x00", b"100-BBB  0002\x00", b"100-DDD  0004\x00"]),
+    "fills": (
+        TXT,
+        10,
+        " OPTION EQUALS\n SORT FIELDS=(1,3,CH,D)\n INREC BUILD=(4,3,C'-',1,3,2X,7,4,1Z)\n",
+        [b"300-AAA  0001\x00", b"200-CCC  0003\x00", b"100-BBB  0002\x00", b"100-DDD  0004\x00"],
+    ),
     # INCLUDE names INPUT positions (it runs before INREC): CCC (code 200) goes; the key 5-7 is the code of the rebuilt record
-    "include_first": (TXT, 10, " OPTION EQUALS\n SORT FIELDS=(5,3,CH,A)\n INCLUDE COND=(4,3,CH,NE,C'200')\n"
-                      " INREC FIELDS=(7,4,4,3)\n", [b"0002100", b"0004100", b"0001300"]),
+    "include_first": (
+        TXT,
+        10,
+        " OPTION EQUALS\n SORT FIELDS=(5,3,CH,A)\n INCLUDE COND=(4,3,CH,NE,C'200')\n INREC FIELDS=(7,4,4,3)\n",
+        [b"0002100", b"0004100", b"0001300"],
+    ),
     # OUTREC runs after the sort and names positions of the INREC record (code 1-3, name 4-6)
-    "inrec_outrec": (TXT, 10, " OPTION EQUALS\n SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3,1,3)\n"
-                     " OUTREC FIELDS=(4,3,C'/',1,3)\n", [b"BBB/100", b"DDD/100", b"CCC/200", b"AAA/300"]),
+    "inrec_outrec": (
+        TXT,
+        10,
+        " OPTION EQUALS\n SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3,1,3)\n OUTREC FIELDS=(4,3,C'/',1,3)\n",
+        [b"BBB/100", b"DDD/100", b"CCC/200", b"AAA/300"],
+    ),
     # SUM names positions of the INREC record: the packed amount moved to 1-3, the key to 4-7; B's 5 + 7 = 12
-    "inrec_sum": (PK, 7, " OPTION EQUALS\n SORT FIELDS=(4,4,CH,A)\n SUM FIELDS=(1,3,PD)\n INREC FIELDS=(5,3,1,4)\n",
-                  [_pd(10) + b"A   ", _pd(12) + b"B   "]),
+    "inrec_sum": (
+        PK,
+        7,
+        " OPTION EQUALS\n SORT FIELDS=(4,4,CH,A)\n SUM FIELDS=(1,3,PD)\n INREC FIELDS=(5,3,1,4)\n",
+        [_pd(10) + b"A   ", _pd(12) + b"B   "],
+    ),
     # a ZD key of the rebuilt record is ordered by value (002 < 010 < 100), equal keys in input order
-    "zd_key": (ZD, 5, " OPTION EQUALS\n SORT FIELDS=(1,3,ZD,A)\n INREC FIELDS=(3,3,1,2)\n",
-               [b"002x2", b"002x4", b"010x1", b"100x3"]),
+    "zd_key": (
+        ZD,
+        5,
+        " OPTION EQUALS\n SORT FIELDS=(1,3,ZD,A)\n INREC FIELDS=(3,3,1,2)\n",
+        [b"002x2", b"002x4", b"010x1", b"100x3"],
+    ),
     # COPY: no sort, the records in input order, rebuilt
     "copy": (TXT, 10, " SORT FIELDS=COPY\n INREC FIELDS=(7,4,1,3)\n", [b"0001AAA", b"0002BBB", b"0003CCC", b"0004DDD"]),
     # no INREC beside a plain sort: unchanged output (the new paths do not touch it)
@@ -103,7 +127,10 @@ def test_the_inrec_forms_the_model_does_not_cover_are_refused_by_name(sysin, why
         (" MERGE FIELDS=(1,3,CH,A),EQUALS\n INREC FIELDS=(1,3)\n", "INREC with MERGE"),
         (" SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(9,3)\n", "INREC a field at 9 of 3 bytes, outside the 10-byte record"),
         # OUTREC names INREC positions: the INREC record is 3 bytes, so 4,3 is outside it
-        (" SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3)\n OUTREC FIELDS=(4,3)\n", "OUTREC a field at 4 of 3 bytes, outside the 3-byte"),
+        (
+            " SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3)\n OUTREC FIELDS=(4,3)\n",
+            "OUTREC a field at 4 of 3 bytes, outside the 3-byte",
+        ),
         # a key of the INREC record: 5-7 is outside its 3 bytes
         (" SORT FIELDS=(5,3,CH,A)\n INREC FIELDS=(4,3)\n", "outside the 3-byte record"),
         (" OPTION EQUALS\n SORT FIELDS=(1,3,CH,A)\n INREC FIELDS=(4,3)\n SUM FIELDS=(1,3,PD)\n", "overlap a key"),

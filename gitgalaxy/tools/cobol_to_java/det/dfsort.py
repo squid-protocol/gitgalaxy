@@ -430,7 +430,7 @@ def parse(sysin: str, symnames: str = "") -> Control:
                 raise Refused(f"{name} operands {', '.join(sorted(unknown)) or ops.get('COND')}")
             cond, omit = _cond(ops["COND"], ops.get("FORMAT", "").upper(), syms), name == "OMIT"
         elif name in ("INREC", "OUTREC"):
-            if (inrec if name == "INREC" else outrec):
+            if inrec if name == "INREC" else outrec:
                 raise Refused(f"a second {name} statement")
             unknown = set(ops) - {"FIELDS", "BUILD"}
             if unknown or len({"FIELDS", "BUILD"} & set(ops)) != 1:

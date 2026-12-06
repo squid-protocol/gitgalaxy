@@ -352,7 +352,18 @@ def _dcb_model_dsn(keyed: dict[str, str]) -> str | None:
         if k == "DCB":
             first = _split(v.strip().strip("()"))
             name = first[0][1].strip().upper() if first and first[0][0] is None else ""
-            if re.fullmatch(r"[A-Z@#$][A-Z0-9@#$]{0,7}(\.[A-Z@#$][A-Z0-9@#$]{0,7})*", name):
+            if re.fullmatch(
+                r"[A-Z"
+                + NATIONAL
+                + r"@#$][A-Z"
+                + NATIONAL
+                + r"0-9@#$]{0,7}(\.[A-Z"
+                + NATIONAL
+                + r"@#$][A-Z"
+                + NATIONAL
+                + r"0-9@#$]{0,7})*",
+                name,
+            ):
                 return name
     return None
 

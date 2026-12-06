@@ -69,7 +69,7 @@ cross-verified and how much is still a draft. The reviewers are LLMs, not people
 
 | language | measured | context | Detection | Functions | Call links | Imports | Keywords | Rosetta | Answer key |
 |---|---|---|---|---|---|---|---|---|---|
-| [agc_assembly](agc_assembly.md) | 2 of 7 | legacy/mainframe | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (27) | 56 of 56 passed, 0 failed | not measured |
+| [agc_assembly](agc_assembly.md) | 4 of 7 | legacy/mainframe | 100% recall / 100% precision | 95.4% precision / 99.9% recall | 100% recall | not measured | decoy test only (27) | 56 of 56 passed, 0 failed | not measured |
 | [bms](bms.md) | 3 of 7 | legacy/mainframe | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (4) | 38 of 38 passed, 0 failed | 100% precision / 100% recall; 59% of 9,945 facts cross-verified, weakest tier draft; blind review of 1,212 sampled items found 0 key errors (at most 0.2% at 95%) |
 | [clist](clist.md) | 1 of 7 | legacy/mainframe | not measured | not measured | not measured | not measured | decoy test only (9) | 39 of 47 passed, 8 failed | not measured |
 | [cobol](cobol.md) | 7 of 7 | legacy/mainframe | 100% recall / 100% precision | 100% precision / 100% recall | 100% precision / 92.9% recall | 98.1% precision / 100% recall | 3 of 56 families: 3 >90; 35 more decoy-tested only | 58 of 58 passed, 0 failed | 100% precision / 99.5% recall; 18% of 41,057 facts cross-verified, weakest tier draft; blind review of 4,200 sampled items found 105 key errors (at most 2.9% at 95%) |

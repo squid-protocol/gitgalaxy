@@ -642,23 +642,18 @@
         "Is_Solved@377": 0,
         "Is_Unfulfilled@351": 0,
         "Is_User_Pinned@380": 0,
-        "Link@134": 0,
         "Link@387": 0,
         "Linking@394": 0,
         "Merging@410": 0,
-        "Milestone_Image@152": 0,
         "Milestone_Image@424": 0,
         "Missing@445": 0,
         "New_Dependency@459": 1,
         "New_Dependency@469": 1,
         "New_Dependency@480": 1,
         "New_State@496": 0,
-        "Pin_Version@137": 0,
         "Pin_Version@505": 0,
         "Pinning@512": 0,
-        "Reason@131": 0,
         "Reason@526": 0,
-        "Release@143": 0,
         "Release@533": 0,
         "Setting@545": 0,
         "Solving@558": 0,
@@ -666,7 +661,6 @@
         "Transitivity@572": 0,
         "Unlinking@612": 0,
         "Unpinning@624": 0,
-        "User_Pin@140": 0,
         "User_Pin@635": 0
       },
       "ada/alire/alire-directories.adb": {
@@ -922,7 +916,6 @@
         "Description@522": 0,
         "Forbidden@500": 0,
         "Forbidden@503": 0,
-        "Install_System_Package@384": 0,
         "Is_Available@517": 0,
         "License@537": 0,
         "Maint_Logins@549": 0,
@@ -1045,16 +1038,8 @@
         "Write_Solution@1681": 0
       },
       "ada/alire/alire-roots.ads": {
-        "Is_Lockfile_Outdated@183": 0,
         "Is_Stored@81": 0,
-        "Load_Solution@393": 0,
-        "Release@120": 0,
-        "Release_Parent@135": 0,
-        "Requires_Build_Sync@155": 0,
-        "Set@68": 0,
-        "Set_Build_Profile@336": 0,
-        "Solution@173": 0,
-        "Sync_Manifest_And_Lockfile_Timestamps@220": 0
+        "Load_Solution@393": 0
       },
       "ada/alire/alire-solutions-diffs.adb": {
         "Add_Change@73": 0,
@@ -1154,17 +1139,8 @@
         "With_Pins@1279": 0
       },
       "ada/alire/alire-solutions.ads": {
-        "Dependency@230": 0,
-        "Dependency@236": 0,
-        "Including@96": 0,
-        "Is_Attempted@302": 0,
         "Length@493": 0,
-        "Linking@122": 0,
-        "Pin_Dependencies@469": 0,
-        "Set@369": 0,
-        "State@347": 0,
-        "State@358": 0,
-        "To_TOML@435": 0
+        "Pin_Dependencies@469": 0
       },
       "ada/alire/alire-solver.adb": {
         "\"<\"@969": 1,

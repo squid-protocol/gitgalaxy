@@ -951,7 +951,6 @@
         "Is_Solved@377": [],
         "Is_Unfulfilled@351": [],
         "Is_User_Pinned@380": [],
-        "Link@134": [],
         "Link@387": [],
         "Linking@394": [
           "To_Holder",
@@ -960,7 +959,6 @@
         "Merging@410": [
           "New_Dependency"
         ],
-        "Milestone_Image@152": [],
         "Milestone_Image@424": [
           "Name",
           "Version",
@@ -981,12 +979,9 @@
           "Updatable"
         ],
         "New_State@496": [],
-        "Pin_Version@137": [],
         "Pin_Version@505": [],
         "Pinning@512": [],
-        "Reason@131": [],
         "Reason@526": [],
-        "Release@143": [],
         "Release@533": [],
         "Setting@545": [],
         "Solving@558": [
@@ -1005,7 +1000,6 @@
         "Transitivity@572": [],
         "Unlinking@612": [],
         "Unpinning@624": [],
-        "User_Pin@140": [],
         "User_Pin@635": [
           "New_Version"
         ]
@@ -2294,9 +2288,6 @@
         "Forbidden@503": [
           "Evaluate"
         ],
-        "Install_System_Package@384": [
-          "Materialize"
-        ],
         "Is_Available@517": [
           "Is_Available"
         ],
@@ -2957,25 +2948,10 @@
         ]
       },
       "ada/alire/alire-roots.ads": {
-        "Is_Lockfile_Outdated@183": [],
         "Is_Stored@81": [],
         "Load_Solution@393": [
           "Read"
-        ],
-        "Release@120": [],
-        "Release_Parent@135": [
-          "Contains_Release"
-        ],
-        "Requires_Build_Sync@155": [
-          "Contains_Release"
-        ],
-        "Set@68": [],
-        "Set_Build_Profile@336": [
-          "Contains",
-          "Is_Directory"
-        ],
-        "Solution@173": [],
-        "Sync_Manifest_And_Lockfile_Timestamps@220": []
+        ]
       },
       "ada/alire/alire-solutions-diffs.adb": {
         "Add_Change@73": [
@@ -3444,32 +3420,12 @@
         ]
       },
       "ada/alire/alire-solutions.ads": {
-        "Dependency@230": [],
-        "Dependency@236": [
-          "State",
-          "Depends_On"
-        ],
-        "Including@96": [
-          "Contains"
-        ],
-        "Is_Attempted@302": [],
         "Length@493": [
           "Natural"
-        ],
-        "Linking@122": [
-          "Depends_On"
         ],
         "Pin_Dependencies@469": [
           "State",
           "Dependencies"
-        ],
-        "Set@369": [
-          "Depends_On"
-        ],
-        "State@347": [],
-        "State@358": [],
-        "To_TOML@435": [
-          "State"
         ]
       },
       "ada/alire/alire-solver.adb": {

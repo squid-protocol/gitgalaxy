@@ -322,8 +322,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:[ \t\n]+return[ \t\n]+(?:not[ \t\n]+null[ \t\n]+)?"
             r"(?:access[ \t\n]+(?:(?:all|constant)[ \t\n]+)?)?"
             r"[" + ID_START + r"][" + ID_CONTINUE + r".]*(?:'(?:Class|Base))?)?"
-            r"(?:[ \t\n]+with[ \t\n]+[^;{}]{0,300}?)?"
-            r"[ \t\n]*is\b(?![ \t\n]*(?:abstract|null|new)\b)",
+            r"(?:[ \t\n]+with\b[^;{}]{0,300}?\bis\b|[ \t\n]*is\b)(?![ \t\n]*(?:abstract|null|new)\b)",
             re.I,
         ),
         # class_start: Ada's OOP entity is a *tagged* type, either a root

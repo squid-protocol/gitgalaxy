@@ -3,7 +3,7 @@
   "args_exact_match": 937,
   "corpus_path": "language-crucible/data/ada",
   "extra_classes": 0,
-  "extra_functions": 31,
+  "extra_functions": 7,
   "files_scanned": 49,
   "found_classes": 0,
   "found_functions": 949,

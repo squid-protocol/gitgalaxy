@@ -1028,5 +1028,24 @@ def test_ada_header_patterns_stay_linear_10128():
         "function F return access " + "a." * 40000,
         "function " * 20000,
         'function "' * 20000,
+        "function\tf\twith\t" + "\t" * 20000 + "*",
+        "function f with " + " " * 20000 + "*",
     ):
         assert_cpu_below(lambda p=payload: list(func_start.finditer(p)), 2.0, what="ada func_start")
+
+
+# #10128: a bodiless spec with an aspect clause is no unit; its `is` is the tail of a word (`This`), not the keyword
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "package P is\n   function F (This : in out T) return Boolean\n      with Pre => This.Ok or else Bad;\n"
+            "   --  doc\nend P;\n",
+            [],
+        ),
+        ("function F (X : T) return Boolean with Inline is\nbegin\n   return G (X);\nend F;\n", [("F", ["G"])]),
+        ("function F return Boolean with Pre => X is\nbegin\n   return G (1);\nend F;\n", [("F", ["G"])]),
+    ],
+)
+def test_ada_a_spec_with_an_aspect_clause_is_no_unit_10128(source, expected):
+    assert _units(source) == expected

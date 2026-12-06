@@ -239,8 +239,6 @@
         "Type Conversions": 2
       },
       "ada/alire/alire-dependencies-states.ads": {
-        "Annotated & Test Methods": 5,
-        "C Struct Operations": 1,
         "Compute Cores": 10,
         "Parameter Forwarders": 28,
         "Type Conversions": 1
@@ -294,7 +292,6 @@
       },
       "ada/alire/alire-releases.ads": {
         "Compute Cores": 4,
-        "Encapsulated Accessors": 1,
         "Parameter Forwarders": 28,
         "Type Conversions": 1
       },
@@ -315,9 +312,7 @@
         "Type Conversions": 1
       },
       "ada/alire/alire-roots.ads": {
-        "Compute Cores": 1,
-        "Parameter Forwarders": 8,
-        "Stateful Encapsulated Methods": 1
+        "Parameter Forwarders": 2
       },
       "ada/alire/alire-solutions-diffs.adb": {
         "Compute Cores": 6,
@@ -334,9 +329,8 @@
         "Type Conversions": 1
       },
       "ada/alire/alire-solutions.ads": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 4,
-        "Parameter Forwarders": 5
+        "Compute Cores": 1,
+        "Parameter Forwarders": 1
       },
       "ada/alire/alire-solver.adb": {
         "Compute Cores": 8,

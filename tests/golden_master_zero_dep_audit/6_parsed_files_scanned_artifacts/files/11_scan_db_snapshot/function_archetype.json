@@ -642,23 +642,18 @@
         "Is_Solved@377": "Parameter Forwarders",
         "Is_Unfulfilled@351": "Compute Cores",
         "Is_User_Pinned@380": "Compute Cores",
-        "Link@134": "Annotated & Test Methods",
         "Link@387": "Parameter Forwarders",
         "Linking@394": "Parameter Forwarders",
         "Merging@410": "Parameter Forwarders",
-        "Milestone_Image@152": "C Struct Operations",
         "Milestone_Image@424": "Compute Cores",
         "Missing@445": "Parameter Forwarders",
         "New_Dependency@459": "Parameter Forwarders",
         "New_Dependency@469": "Parameter Forwarders",
         "New_Dependency@480": "Compute Cores",
         "New_State@496": "Type Conversions",
-        "Pin_Version@137": "Annotated & Test Methods",
         "Pin_Version@505": "Parameter Forwarders",
         "Pinning@512": "Parameter Forwarders",
-        "Reason@131": "Annotated & Test Methods",
         "Reason@526": "Parameter Forwarders",
-        "Release@143": "Annotated & Test Methods",
         "Release@533": "Compute Cores",
         "Setting@545": "Parameter Forwarders",
         "Solving@558": "Parameter Forwarders",
@@ -666,7 +661,6 @@
         "Transitivity@572": "Parameter Forwarders",
         "Unlinking@612": "Parameter Forwarders",
         "Unpinning@624": "Parameter Forwarders",
-        "User_Pin@140": "Annotated & Test Methods",
         "User_Pin@635": "Compute Cores"
       },
       "ada/alire/alire-directories.adb": {
@@ -922,7 +916,6 @@
         "Description@522": "Parameter Forwarders",
         "Forbidden@500": "Parameter Forwarders",
         "Forbidden@503": "Parameter Forwarders",
-        "Install_System_Package@384": "Encapsulated Accessors",
         "Is_Available@517": "Parameter Forwarders",
         "License@537": "Parameter Forwarders",
         "Maint_Logins@549": "Parameter Forwarders",
@@ -1045,16 +1038,8 @@
         "Write_Solution@1681": "Parameter Forwarders"
       },
       "ada/alire/alire-roots.ads": {
-        "Is_Lockfile_Outdated@183": "Parameter Forwarders",
         "Is_Stored@81": "Parameter Forwarders",
-        "Load_Solution@393": "Parameter Forwarders",
-        "Release@120": "Parameter Forwarders",
-        "Release_Parent@135": "Parameter Forwarders",
-        "Requires_Build_Sync@155": "Parameter Forwarders",
-        "Set@68": "Parameter Forwarders",
-        "Set_Build_Profile@336": "Stateful Encapsulated Methods",
-        "Solution@173": "Parameter Forwarders",
-        "Sync_Manifest_And_Lockfile_Timestamps@220": "Compute Cores"
+        "Load_Solution@393": "Parameter Forwarders"
       },
       "ada/alire/alire-solutions-diffs.adb": {
         "Add_Change@73": "Compute Cores",
@@ -1154,17 +1139,8 @@
         "With_Pins@1279": "Compute Cores"
       },
       "ada/alire/alire-solutions.ads": {
-        "Dependency@230": "Parameter Forwarders",
-        "Dependency@236": "Many-Argument Workhorses",
-        "Including@96": "Many-Argument Workhorses",
-        "Is_Attempted@302": "Parameter Forwarders",
         "Length@493": "Parameter Forwarders",
-        "Linking@122": "Many-Argument Workhorses",
-        "Pin_Dependencies@469": "Compute Cores",
-        "Set@369": "Many-Argument Workhorses",
-        "State@347": "Parameter Forwarders",
-        "State@358": "Parameter Forwarders",
-        "To_TOML@435": "Compute Cores"
+        "Pin_Dependencies@469": "Compute Cores"
       },
       "ada/alire/alire-solver.adb": {
         "\"<\"@969": "Parameter Forwarders",

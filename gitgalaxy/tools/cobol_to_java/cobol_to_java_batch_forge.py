@@ -1910,8 +1910,7 @@ public class DatasetResolver {
             return empty(dd);
         }
         if ("SYSOUT".equals(dd.kind())) {
-            throw new UnsupportedOperationException(dd.name() + " is a SYSOUT DD: the generated job has no spool "
-                    + "to write it to (#4891)");
+            return spool(dd);
         }
         if (dd.dsn() == null) {
             return null;
@@ -1944,6 +1943,22 @@ public class DatasetResolver {
         return Integer.parseInt(dd.generation().replace("+", ""));
     }
 
+    /** SYSOUT: the spool, a file of the job's own per DD name (`SYSOUT.<dd>` beside the DUMMY files), emptied when
+     *  its step allocates the DD (#10086). Output only: IBM refuses an OPEN INPUT of a SYSOUT DD, which is not
+     *  modelled, so what a reader would see here is no claim. */
+    private Path spool(Dd dd) {
+        try {
+            Path dir = Files.createDirectories(temporaries(job.get() == null ? 0L : job.get()));
+            Path file = dir.resolve("SYSOUT." + dd.name());
+            if (!Files.exists(file)) {
+                Files.write(file, new byte[0]);
+            }
+            return file;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** DUMMY: a read finds end of file and a write is discarded. A file of the job's own, emptied each time the DD
      *  is resolved (never the null device: a copy that replaces its output would replace the device). */
     private Path empty(Dd dd) {
@@ -1961,6 +1976,11 @@ public class DatasetResolver {
     public void allocate(List<Dd> dds) {
         modCreated.get().clear();
         createdHere.get().clear();
+        for (Dd dd : dds) {
+            if ("SYSOUT".equals(dd.kind())) {  // a step's spool starts empty
+                delete(spool(dd));
+            }
+        }
         if (job.get() == null) {
             return;
         }
@@ -2687,7 +2707,9 @@ public class JclSteps {
                     .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
                             && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())))
                     .map(datasets::path).toList();
-            Dd target = dds.stream().filter(d -> d.name().equals(outDd) && d.dsn() != null).findFirst()
+            Dd target = dds.stream()
+                    .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())))
+                    .findFirst()
                     .orElse(null);
             Path out = target == null ? null : datasets.path(target);
             if (in.isEmpty() || out == null) {

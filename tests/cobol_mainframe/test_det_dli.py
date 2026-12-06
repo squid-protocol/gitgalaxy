@@ -1398,6 +1398,39 @@ def test_command_code_l_beside_u_or_v_takes_the_last_twin_on_both_runtimes(tmp_p
     assert cobol_db == java_db
 
 
+# #4893: command code P on an ISRT, calls appended to DLICMD (so after Q82). Written from IBM IMS 15.4 Application
+# Programming APIs before either runtime ran it: Table 57 "Command codes and related calls" marks P for ISRT, so IMS
+# accepts it on the parent SSA or on the object segment's own SSA, and the insert is the one without P. Where IMS leaves
+# parentage after an ISRT is not stated in the text read, so both runtimes leave it open (a GNP after it is refused).
+ISRT_P_STEPS = [
+    ("ISRT", "C-DQ C-EP", "N-PE", "SHOWC", "[  ]"),  # P on the object segment's SSA
+    ("GU", "C-DQ C-EL", "IOA", "SHOW1", "[  ] E060PAT"),
+    ("ISRT", "C-DQ C-EP", "N-PE", "SHOWC", "[II]"),  # the same key again
+    ("ISRT", "C-DQP S-EMP", "N-PF", "SHOWC", "[  ]"),  # P on the parent SSA
+    ("GU", "C-DQ C-EL", "IOA", "SHOW1", "[  ] E061PAT"),
+    ("ISRT", "C-DQP S-EMP", "N-PF", "SHOWC", "[II]"),
+]
+ISRT_P_ITEMS = """       01  N-PE                  PIC X(20) VALUE 'E060PAT'.
+       01  N-PF                  PIC X(20) VALUE 'E061PAT'.
+"""
+
+
+def _isrt_p(s: str) -> str:
+    s = _swap("       LINKAGE SECTION.", ISRT_P_ITEMS + "       LINKAGE SECTION.")(s)
+    status_only = "       SHOWC.\n           DISPLAY 'Q' W-Q ' [' P1-STATUS ']'.\n"
+    return _appended(ISRT_P_STEPS)(_swap("       SHOW1.\n", status_only + "       SHOW1.\n")(s))
+
+
+@E2E
+def test_command_code_p_on_an_isrt_answers_the_same_on_both_runtimes(tmp_path):
+    expected = CMD_EXPECTED + [f"Q{q} {answer}" for q, (*_, answer) in enumerate(ISRT_P_STEPS, 83)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_isrt_p)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_isrt_p)
+    assert _lines(cobol_out) == expected
+    assert _lines(java_out) == expected
+    assert cobol_db == java_db
+
+
 # #4893: command code L on a root SSA of a GN / GHN, calls appended to DLICMD (so after Q82). IBM IMS 13 Application
 # Programming APIs (SC19-3647-04), "L command code", p. 206: "IMS disregards L at the root level", so the call is the plain
 # GN: the next DEPT going forward, not the last one. A GU / GHU on a root SSA likewise answers the first root that satisfies
@@ -1494,7 +1527,6 @@ def _swaps(*pairs: tuple[str, str]):
         (_swap("PIC X(4) VALUE 'REPL'", "PIC X(4) VALUE 'DLET'"), "a DLET after a path call"),
         (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GN PCB1 IOA C-DF"),
          "the command code F on a GN"),
-        (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EP"), "the command code P on a ISRT"),
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-CE2 C-CS2"), "the command code C other than"),  # a second C
         # IBM's *D-before-*C path call: C not on the first SSA
         (_swap("IOA S-DEPT S-EMP C-SKL", "IOA C-DD C-CE2"), "the command code C other than"),

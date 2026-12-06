@@ -1108,6 +1108,11 @@ def _command_argument(text: str, i: int) -> bool:
     return _word_before(text, start)[0] != "def"
 
 
+def _command_or_operator(text: str, i: int) -> bool:
+    """Whether the `/` at `i` follows a binary operator, or opens the first argument of a paren-less call."""
+    return _after_operator(text, i) or _command_argument(text, i)
+
+
 def _may_span_lines(text: str, i: int) -> bool:
     """Whether a regex opening at `i` may span lines: right after `=`, `(`, `,`, `[` or `=~` (spaced or not), or as
     an unspaced command argument or after an operator / `then` / `else` (#10123). The closer is checked by the caller."""
@@ -1122,6 +1127,16 @@ def _may_span_lines(text: str, i: int) -> bool:
 
 
 # (start, end, holes) of a literal; `holes` is None for a comment
+def _heredoc_opener(m: re.Match[str], lang: str) -> bool | None:
+    """Whether the heredoc opener `m` interpolates, or None when it is no opener (an unclosed quote; a Crystal
+    heredoc is `<<-` only)."""
+    opener = m.group(0)
+    quote = next((q for q in "'\"`" if q in opener), "")
+    if (quote and not opener.endswith(quote)) or not (lang == "ruby" or opener.startswith("<<-")):
+        return None
+    return quote != "'"
+
+
 _Record = Callable[[int, int, list[tuple[int, int]] | None], None]
 
 
@@ -1139,7 +1154,8 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
     if lang not in _HASH_COMMENT_LANGS:
         return text
     out: list[str] = []
-    pending: list[tuple[str, bool, int]] = []  # heredocs of this line: (tag, interpolates, index of opener in `out`)
+    # heredocs of this line: (tag, interpolates, index of opener in `out`; None when it is spelled in a string's hole)
+    pending: list[tuple[str, bool, int | None]] = []
     terminators: dict[str, list[tuple[int, int]]] | None = None
     dead_quotes: dict[str, int] = {}
     dead_percent: set[str] = set()
@@ -1173,7 +1189,8 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
                 if record:
                     record(i, start, spans)
                 holes = [text[a:b] for a, b in spans]
-                out[slot] = '""'
+                if slot is not None:
+                    out[slot] = '""'
                 out.extend(f"+({blank_literal_text(h, lang)})" for h in holes)
                 out.append("\n" * (text.count("\n", i, end) - sum(h.count("\n") for h in holes)))
                 i = end
@@ -1182,15 +1199,15 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
                     i += 1
             pending = []
             continue
-        if ch == "<" and (m := _HEREDOC_OPEN_RE.match(text, i)):
-            opener, end = m.group(0), m.end()
-            quote = next((q for q in "'\"`" if q in opener), "")
-            closed = not quote or opener.endswith(quote)
-            if closed and (lang == "ruby" or opener.startswith("<<-")):  # crystal heredocs are `<<-` only
-                pending.append((m.group(1), quote != "'", len(out)))
-                out.append(opener)
-                i = end
-                continue
+        if (
+            ch == "<"
+            and (m := _HEREDOC_OPEN_RE.match(text, i))
+            and (opener_interpolates := _heredoc_opener(m, lang)) is not None
+        ):
+            pending.append((m.group(1), opener_interpolates, len(out)))
+            out.append(m.group(0))
+            i = m.end()
+            continue
         if (
             ch == "%"
             and (m := _PERCENT_OPEN_RE.match(text, i))
@@ -1213,7 +1230,17 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
             i += 1
             continue
         # not `:/` (the symbol), `}/` or `/=`
-        if ch == "/" and text[i + 1 : i + 2] not in ("", "=") and text[i - 1 : i] not in (":", "}"):
+        # not `:/` (the symbol), `}/`, or `/=` (op-assign) unless `/=x` follows a command or operator with no blank
+        # after the `=` (#10123): `puts /=require "x"/` is a regex, `x /= 2` is not. The closer is checked below.
+        if (
+            ch == "/"
+            and text[i + 1 : i + 2] != ""
+            and text[i - 1 : i] not in (":", "}")
+            and (
+                text[i + 1] != "="
+                or (text[i + 2 : i + 3] not in (" ", "\t", "\r", "\n", "") and _command_or_operator(text, i))
+            )
+        ):
             regex_end = None
             if i >= dead_regex and text[i + 1] not in " \r\n":
                 value = _value_position(text, i)
@@ -1255,7 +1282,19 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
                 if not spans_lines or _closes_a_string(text, end):
                     if record:
                         record(i, end, [] if ch == "'" else _hole_spans(text, i + 1, end - 1))
-                    out.append(blanked(i, end, holes) if spans_lines else text[i:end])
+                    shown = text[i:end]
+                    if not spans_lines and ch != "'":  # `"#{ f(<<~A) }"`: its body follows this line (#10123)
+                        cuts = [
+                            hm
+                            for a, b in _hole_spans(text, i + 1, end - 1)
+                            for hm in _HEREDOC_OPEN_RE.finditer(text, a, b)
+                            if _heredoc_opener(hm, lang) is not None
+                        ]
+                        for hm in cuts:
+                            pending.append((hm.group(1), bool(_heredoc_opener(hm, lang)), None))
+                        for hm in reversed(cuts):  # the opener is dropped: its body is blanked at the next newline
+                            shown = shown[: hm.start() - i] + '""' + shown[hm.end() - i :]
+                    out.append(blanked(i, end, holes) if spans_lines else shown)
                     i = end
                     continue
         out.append(ch)

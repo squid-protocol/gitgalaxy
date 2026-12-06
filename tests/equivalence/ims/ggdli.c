@@ -632,7 +632,7 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             snprintf(what, sizeof what, "the command code %c%s%.4s", s[i].up ? 'U' : 'V', s[i].cat ? " beside C" : " on a ", s[i].cat ? "" : fn);
             refuse(what);
         }
-        if (s[i].par && !(gu || gn || !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4))) {
+        if (s[i].par && !(gu || gn || is || !strncmp(fn, "GNP ", 4) || !strncmp(fn, "GHNP", 4))) {
             char what[40];
             snprintf(what, sizeof what, "the command code P on a %.4s", fn);
             refuse(what);

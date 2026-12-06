@@ -2794,10 +2794,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
+   "sha": "b4d1da613e5c5805dc5610a58d406af8d46a9267",
    "translator": {
     "files": 191,
-    "sha256": "20e582186d373f1c36a7fae87e40992268810f30b85890db151bb0407264d071"
+    "sha256": "9baa2337ea092bd0a4e59c5b04008259b9cf8ab5d46e577a954733e13bf733f5"
    }
   },
   "sweeps": {}
@@ -15690,8 +15690,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
+   "python tests/tools/cics_census.py survey --baseline --sha b4d1da613e5c5805dc5610a58d406af8d46a9267",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha b4d1da613e5c5805dc5610a58d406af8d46a9267",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (23) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -15702,7 +15702,7 @@
   "crucible_cases_measured_at": "v0.5.0",
   "crucible_pins": {
    "cics": "v0.19.0",
-   "estate": "v0.10.0",
+   "estate": "v0.11.0",
    "language": "v1.9.0"
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
@@ -15712,13 +15712,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
+   "sha": "b4d1da613e5c5805dc5610a58d406af8d46a9267",
    "translator": {
     "files": 191,
-    "sha256": "20e582186d373f1c36a7fae87e40992268810f30b85890db151bb0407264d071"
+    "sha256": "9baa2337ea092bd0a4e59c5b04008259b9cf8ab5d46e577a954733e13bf733f5"
    }
   },
-  "translator_commit": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76",
+  "translator_commit": "b4d1da613e5c5805dc5610a58d406af8d46a9267",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -15761,6 +15761,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "20e582186d373f1c36a7fae87e40992268810f30b85890db151bb0407264d071"
+  "fingerprint": "9baa2337ea092bd0a4e59c5b04008259b9cf8ab5d46e577a954733e13bf733f5"
  }
 }

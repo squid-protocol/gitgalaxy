@@ -72,7 +72,7 @@ typosquatting check running without a cloud CVE API.
 
 If you are modifying the internal analysis logic or lexical routing, install the package in editable mode so your CLI commands reflect your local code changes immediately.
 
-From the **root directory** of the repository, run:
+From the **root directory** of the repository (Python 3.11 or newer), run:
 ~~~bash
 pip install -e ".[yaml]"
 ~~~

@@ -283,6 +283,8 @@ galaxyscope path/to/repo              # all seven reports
 galaxyscope path/to/repo --llm-only   # just the architecture brief, for you or your agent
 ```
 
+GitGalaxy needs Python 3.11 or newer.
+
 Hand the brief to an agent with *"Read this architecture brief, then tell me where to start
 reading this codebase"*. The brief carries its own interpretation prompt, so the model doesn't
 have to guess what the numbers mean. Other modes: `--sarif-only`, `--sbom-only`, `--db-only`,

@@ -4113,6 +4113,9 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
     # (doomsday's `Impl::import`) too: a C++20 `import` declaration is never followed by `(`.
     "c": _C_FAMILY_NOT_KEYWORDS,
     "cpp": _C_FAMILY_NOT_KEYWORDS,
+    # #10128: `[self class]`, `[x import]` are message sends; `class` is no Objective-C keyword in a selector.
+    # The C++ keywords (`try`, `catch`, `using`, `decltype`) stay ignored: a `.mm` file is C++.
+    "objective-c": frozenset({"class", "import", "include", "require", "function", "def", "await"}),
     # Zig `@import("std")` is a builtin invocation (C3); `import` is not a Zig keyword
     "zig": frozenset({"import"}),
     # Ruby `obj.class` (Object#class) and `require "x"` (Kernel#require) are method calls (C3)

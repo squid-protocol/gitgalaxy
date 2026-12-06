@@ -422,7 +422,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew\s+(?:FileStream|StreamReader|StreamWriter|BinaryReader|BinaryWriter|FileInfo|DirectoryInfo|TcpClient|TcpListener|UdpClient|Socket)\b"
             r"|\.(?:Get|Post|Put|Delete|Send|GetStream|GetString|GetByteArray|Read|Write|CopyTo)Async\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Public exposure surface. Explicit visibility + Controller mapping.
         # BUG FIX #2730 (api contract): a bare `\bpublic|internal\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -740,7 +740,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!void )(dispose|close|free|delete|GC\.Collect|GC\.SuppressFinalize)\b\s*\(", re.I
         ),  # #2888 C1: `public void Dispose()` declares the routine
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),
         # 48. listeners (Event Listeners / Observers)
         # BUG FIX (grammar mismatch): case-sensitive lowercase

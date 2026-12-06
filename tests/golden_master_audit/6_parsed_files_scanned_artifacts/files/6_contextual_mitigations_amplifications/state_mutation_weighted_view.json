@@ -1007,7 +1007,7 @@
       "lua/cosmopolitan/goto.lua": 31,
       "lua/cosmopolitan/heavy.lua": 22,
       "lua/cosmopolitan/hitcounter.lua": 6,
-      "lua/cosmopolitan/literals.lua": 10,
+      "lua/cosmopolitan/literals.lua": 12,
       "lua/cosmopolitan/locals.lua": 103,
       "lua/cosmopolitan/main.lua": 32,
       "lua/cosmopolitan/math.lua": 89,

@@ -13,7 +13,9 @@ import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
-TAGGED = [lang for lang in LANGS if lang in miner.TAGS_QUERIES]  # Scheme's grammar ships no tags.scm
+TAGGED = [
+    lang for lang in LANGS if lang in miner.TAGS_QUERIES
+]  # Scheme has no tags.scm; C's tags.scm names definitions only
 CATALOGS = {lang: gs.load_catalog(lang) for lang in LANGS}
 GRID = [(lang, case) for lang in LANGS for case in CATALOGS[lang]]
 
@@ -351,6 +353,121 @@ def test_scheme_keys_cover_imports_and_calls_outside_quoted_data():
     assert not any(name in key for key in keys for name in ("helper", "loop", "scheme"))
 
 
+def test_cpp_keys_cover_includes_qualified_template_and_selector_calls():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#include <a>\n#include "b.hpp"\n#include MAC\n'
+        b"int main() {\n  f(1); ns::g(); mk<int>(2); s.cb(); p->g(); p->t<int>(); h(1)(2); (*fp)(3); new W(1);\n"
+        b"  auto l = [] { k(); };\n}\n"
+    )
+    keys = [s.key for s in miner.cpp_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "import:include-sys",
+            "import:include-local",
+            "import:include+dynamic",
+            "call:name+in-fn",
+            "call:qualified+in-fn",
+            "call:name+in-fn+template",
+            "call:selector+dot+in-fn",
+            "call:selector+arrow+in-fn",
+            "call:selector+arrow+in-fn+template",
+            "call:chained+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn",
+            "call:other+in-fn",
+        ]
+    )
+
+
+def test_c_keys_cover_includes_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#include <a.h>\n#include "b.h"\n#include MAC\n#define M(x) hidden(x)\n'
+        b"int main(void) {\n  f(1); s.cb(); p->g(); h(1)(2); (*fp)(3); sizeof(int); run(\n    1);\n}\n"
+    )
+    keys = [s.key for s in miner.c_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn",
+            "call:name+in-fn+multiline",
+            "call:other+in-fn",
+            "call:selector+arrow+in-fn",
+            "call:selector+dot+in-fn",
+            "import:include+dynamic",
+            "import:include-local",
+            "import:include-sys",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("hidden", "sizeof", "run"))
+
+
+def test_csharp_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"using A.B; using static A.C; using D = A.E; global using F;\nclass K {\n  K() { g(); }\n  void m() {\n"
+        b"    f(); f<int>(); a.b(); a?.b(); a.b().c(); this.d(); base.e(); new Foo(1); new A.Foo(); Foo x = new();\n"
+        b"    run(\n      1);\n    using var r = new R();\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.csharp_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:base+in-method",
+            "call:chained+in-method",
+            "call:name+in-ctor",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+type-args",
+            "call:new+in-method",
+            "call:new+in-method",
+            "call:new+in-method+qualified",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:selector+in-method",
+            "call:this+in-method",
+            "import:using",
+            "import:using+alias",
+            "import:using+global",
+            "import:using+static",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "usingCount"))
+
+
+def test_kotlin_keys_cover_imports_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"import a.B\nimport a.*\nimport a.C as D\nclass K(val x: Int) : Base() {\n  constructor(y: Int) : this(y)\n"
+        b"  init { g() }\n  fun m() {\n    f(); f<Int>(); a.b(); a?.b(); a.b().c(); this.d(); super.e(); Foo(1)\n"
+        b"    run { 1 }\n    run(\n      1)\n  }\n}\n"
+    )
+    keys = [s.key for s in miner.kotlin_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:chained+in-method",
+            "call:name+in-init",
+            "call:name+in-method",
+            "call:name+in-method",
+            "call:name+in-method+multiline",
+            "call:name+in-method+trailing-lambda",
+            "call:name+in-method+type-args",
+            "call:new",
+            "call:selector+in-method",
+            "call:selector+in-method",
+            "call:selector+in-method+nullsafe",
+            "call:super+in-method",
+            "call:this+in-ctor",
+            "call:this+in-method",
+            "import:import",
+            "import:import+alias",
+            "import:import+wildcard",
+        ]
+    )
+    assert not any(name in key for key in keys for name in ("Foo", "run", "importCount"))
+
+
 def test_ruby_keys_cover_loads_receivers_and_bare_words():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -413,11 +530,23 @@ CALL_FIXTURES = {
     "typescript": b"f<T>();\na.b();\na!.b().c();\nnew Foo<T>(1);\nrun(\n  1,\n);\na.tag`y`;\n",
     "ruby": b"f()\na.b\na.b.c\nFoo.new(1)\nrun(\n  1\n)\n",
     "rust": b"fn f() {\n    g();\n    a::b();\n    a.b();\n    a.b().c();\n    self.g();\n    run(\n      1);\n}\n",
+    "kotlin": (
+        b"class P {\n  fun f() {\n    g()\n    a.b()\n    a?.b()\n    a.b().c()\n    this.g()\n    G(1)\n    run(\n      1)\n  }\n}\n"
+    ),
+    "csharp": (
+        b"class P {\n  void f() {\n    g();\n    a.b();\n    a?.b();\n    a.b().c();\n    this.g();\n    base.g();\n"
+        b"    new G(1);\n    run(\n      1);\n  }\n}\n"
+    ),
     "php": (
         b"<?php\nclass P {\n  function f() {\n    g();\n    \\a\\g();\n    $a->b();\n    $a?->b();\n    $a->b()->c();\n"
         b"    $this->g();\n    A::b();\n    self::g();\n    new G(1);\n    $f(1);\n    run(\n      1);\n  }\n}\n"
     ),
     "scheme": b"(define (f)\n  (g)\n  ((h 1) 2)\n  (let loop ((n 1)) (loop n))\n  (run\n    1))\n(define w (lambda () (g)))\n(g)\n",
+    "c": b"int f(void) {\n  g();\n  a.b();\n  p->b();\n  h(1)(2);\n  (*fp)(3);\n  run(\n    1);\n}\n",
+    "cpp": (
+        b"int f() {\n  g();\n  a.b();\n  p->b();\n  h(1)(2);\n  (*fp)(3);\n  ns::g();\n  mk<int>(1);\n"
+        b"  a.tpl<int>();\n  run(\n    1);\n}\n"
+    ),
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
@@ -506,6 +635,8 @@ HEAD_FIXTURES = {
         b"use a::B;\npub use a::{b, c as d};\nuse a::*;\nuse crate::x;\nuse self::y;\nuse super::z;\nmod m;\npub mod n;\n"
         b"extern crate e;\n"
     ),
+    "kotlin": b"import a.B\nimport a.b.C\nimport a.*\nimport a.b.*\nimport a.C as D\nimport a.b.E as F\nimport a.G\nimport a.b.H\nimport a.I.*\nimport a.b.J.*\nclass P\n",
+    "csharp": b"using A.B;\nusing a.b.C;\nusing static A.C;\nusing static a.b.C;\nusing D = A.E;\nusing G = a.b.H;\nglobal using F;\nglobal using static A.C;\nclass P {}\n",
     "php": (
         b"<?php\nnamespace N;\nuse a\\B;\nuse a\\B as C;\nuse a\\{D, E as F};\nuse function a\\f;\nuse const a\\K;\n"
         b"use a\\G, a\\H;\nrequire_once __DIR__ . '/a.php';\nrequire 'b.php';\ninclude 'c.php';\ninclude_once $d;\n"
@@ -514,6 +645,14 @@ HEAD_FIXTURES = {
     "scheme": (
         b'(import (a b) (only (c d) e))\n(use-modules (f g))\n(define-module (h)\n  #:use-module (i j))\n(load "k.scm")\n'
         b'(include "l.scm")\n(include-library-declarations "m.scm")\n(require "n.scm")\n(use-modules ((o p) #:select (q)))\n'
+    ),
+    "c": (
+        b'#include <a.h>\n#include <sub/a.h>\n#include "b.h"\n#include "sub/c.h"\n#include "../d.h"\n'
+        b'#include MAC\n#include <e.h>\n#include "f.h"\nint f(void) { return 0; }\n'
+    ),
+    "cpp": (
+        b'#include <a.h>\n#include <sub/a.h>\n#include "b.h"\n#include "sub/c.h"\n#include "../d.h"\n'
+        b'#include MAC\n#include <e.h>\n#include "f.h"\nint f(void) { return 0; }\n'
     ),
     "java": (
         b"import a.B;\nimport static a.B.c;\nimport a.*;\nimport static a.B.*;\nimport a.b.C;\nimport a.b.*;\n"
@@ -591,6 +730,30 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "a signature or binding names it, it is no form",
         ),
         ("scheme", b"(map load (list 1))\n", "load/list", "`load` is a name or an argument, not a form head"),
+        (
+            "c",
+            b"int a[] = {\n#include <a.h>\n};\n",
+            "#include/ERROR",
+            "the grammar did not parse the directive (a syntax error in the file)",
+        ),
+        (
+            "cpp",
+            b"int a[] = {\n#include <a.h>\n};\n",
+            "#include/ERROR",
+            "the grammar did not parse the directive (a syntax error in the file)",
+        ),
+        (
+            "csharp",
+            b"class P { void f() { using var r = new R(); } }\n",
+            "using/local_declaration_statement",
+            "a `using` statement or declaration disposes a resource, loads no file",
+        ),
+        (
+            "csharp",
+            b"class P { void f() { using (var q = new Q()) { } } }\n",
+            "using/using_statement",
+            "a `using` statement or declaration disposes a resource, loads no file",
+        ),
         ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
         ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
     ],
@@ -612,7 +775,10 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             "scheme",
             b'; (import (a b))\n(define s "(load \\"a.scm\\")")\n#;(include "b.scm")\n(define import-count 1)\n(display \'(import (c d)))\n',
         ),
+        ("csharp", b'// using A.B;\nclass P { string s = "using A.B;"; int usingCount; int using_it; }\n'),
         ("php", b"<?php\n// use a\\B;\n$s = 'use a\\B; require \"c.php\";';\n$use_it = 1;\n$require = 2;\n"),
+        ("c", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
+        ("cpp", b'// #include <a.h>\n/* #include "b.h" */\nconst char *s = "#include <c.h>";\n'),
         ("rust", b'// use a::B;\nfn f() { let s = "use a::B; mod m;"; let use_it = 1; let mod_count = 2; }\n'),
         ("java", b'// import a.B;\nclass P { String s = "import a.B;"; int importCount; }\n'),
         ("go", b'package p\n// import "a"\nvar x = "import \\"b\\""\nvar y = `import "c"`\nvar importPath = 1\n'),

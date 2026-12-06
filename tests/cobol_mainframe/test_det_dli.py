@@ -1036,9 +1036,53 @@ def test_command_code_c_with_l_on_a_get_answers_the_same_on_both_runtimes(tmp_pa
     assert cobol_db == java_db
 
 
+# #4893: *CL followed by a lower-level SSA on a get, appended to DLICMD (so after Q82). Same text as CL_STEPS plus "C command
+# code": a path call may continue with SSAs for lower levels after the C SSA. The key is unique, so L changes nothing: each
+# call answers what the same call with *C answers (GNP_CL_STEPS below holds the *C twin). Written before either runtime ran it.
+CL_LOWER_STEPS = [
+    ("GU", "C-LE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GN", "C-LE1 S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GHU", "C-LE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # GHU: the hold lets the REPL through
+    ("REPL", "", "IOA", "SHOW1", "[  ] S1COBOL"),
+    ("GU", "C-LE9 S-SKL", "IOA", "SHOW1", "[GE]"),  # a key that names nothing
+    ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GNP", "C-LE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # a GNP: the DEPT level is read from position
+    ("GNP", "C-LE1 S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),
+    ("GNP", "C-LE1 S-SKL", "IOA", "SHOW1", "[GE]"),  # E001 has no third skill
+]
+CL_LOWER_ITEMS = """       01  C-LE1.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CL('.
+           05 FILLER             PIC X(8) VALUE 'D100E001'.
+           05 FILLER             PIC X VALUE ')'.
+       01  C-LE9.
+           05 FILLER             PIC X(12) VALUE 'EMP     *CL('.
+           05 FILLER             PIC X(8) VALUE 'D100E999'.
+           05 FILLER             PIC X VALUE ')'.
+"""
+
+
+def _cl_lower():
+    appended = _appended(CL_LOWER_STEPS, ())
+
+    def edit(s: str) -> str:
+        return appended(_swap("       LINKAGE SECTION.", CL_LOWER_ITEMS + "       LINKAGE SECTION.")(s))
+
+    return edit
+
+
 @E2E
-def test_command_code_c_with_l_before_a_lower_ssa_is_refused_by_the_java_runtime_and_ggdli(tmp_path):
-    edit = _cl(steps=[], then=("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-LE2 S-SKL",))
+def test_command_code_c_with_l_before_a_lower_ssa_answers_the_same_on_both_runtimes(tmp_path):
+    expected = CMD_EXPECTED + [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CL_LOWER_STEPS, 83)]
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_cl_lower())
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_cl_lower())
+    assert _lines(cobol_out) == expected
+    assert _lines(java_out) == expected
+    assert cobol_db == java_db
+
+
+@E2E
+def test_command_code_l_on_a_lower_ssa_beside_c_is_refused_by_the_java_runtime_and_ggdli(tmp_path):
+    edit = _cl(steps=[], then=("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-CE2 C-SKL",))
     why = "the command code C beside another SSA with a command code"
     with pytest.raises(AssertionError, match=why):
         _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)

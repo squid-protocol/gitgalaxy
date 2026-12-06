@@ -393,6 +393,10 @@ def flow_refusal(
     ambiguous = {name for name, n in counts.items() if n > 1} | (calls & set(counts)) | set(repeated_calls)
     for _name, cond, exprs, _depth in steps:
         for ref in _referenced_steps(cond, exprs):
+            if ref in calls and ref not in counts:  # the engine's `_Run.check_name` refusal, stated for the whole job
+                return (
+                    f"COND or IF names {ref}, which calls a procedure whose steps are expanded: name {ref}.procstepname"
+                )
             if ref in ambiguous or ref.partition(".")[0] in ambiguous:
                 return (
                     f"COND or IF names {ref}, which is not a unique stepname: the JCL Reference (EXEC name field) "

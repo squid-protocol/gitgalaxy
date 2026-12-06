@@ -228,8 +228,8 @@ GATES = (
     Gate(
         "publish-evidence-current",
         "publish.yml",
-        "a release tag cut while the evidence report is stale",
-        "tests/tools/test_evidence_report.py::test_the_release_gate_fails_while_a_level_is_stale",
+        "a release tag cut when no evidence refresh merged in the 7 days before it",
+        "tests/tools/test_release_evidence_gate.py::test_the_release_gate_fails_when_the_refresh_is_older_than_seven_days",
         trigger="release",
         job="evidence-report-current",
     ),

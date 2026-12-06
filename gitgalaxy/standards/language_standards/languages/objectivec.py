@@ -20,6 +20,24 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# #10128 (contract C1): words `calls_out` reads that are no invocation. Block-syntax type names (shared with C), then:
+# a later selector keyword after an argument that ends in `]` (`decodeObjectOfClass:[NSSet class] forKey:k`,
+# `delegates:@[] error:&e`: the receiver branch of `calls_out` takes that `]` for a receiver's closer; only the
+# FIRST keyword is the selector's call), an availability annotation (`API_AVAILABLE(ios(10.0))`, whose platform
+# entries look like calls) and the `__typeof` operator. A nested receiver (`[[a b] c:x]`) keeps its selector:
+# its `[` follows a `[`, not a `:`.
+_NON_CALL_WORDS = re.compile(
+    BLOCK_SYNTAX_TYPE_NAME.pattern
+    + r"|:\s*@?\[(?:[^\[\]]|\[[^\[\]]{0,120}\]){0,200}\]\s+(?P<mask>["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*)(?=\s*:)"
+    r"|\b(?:[A-Z][A-Z0-9]*_){0,3}(?:AVAILABLE|UNAVAILABLE|DEPRECATED)(?:_[A-Z0-9]+){0,4}\s*"
+    r"\((?:[^()]|\([^()]*\)){0,200}\)"
+    r"|\b__typeof(?:__)?(?=\s*\()"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Objective-C 2.0 (ARC) & Modern Runtime",
@@ -106,7 +124,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*\s*\((?:[^()\[\]]|\((?:[^()\[\]]|\([^()\[\]]*\))*\)){0,120}\)"
             r"\s+([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*:)"
         ),
-        "_calls_out_masked_blocks": BLOCK_SYNTAX_TYPE_NAME,  # #10128: `void (^done)(int)` calls nothing
+        "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
         "_calls_out_ignore": frozenset({"self", "throw"}),  # #3645: `throw` is a keyword here
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split flow. Includes Obj-C specific @try/@catch blocks.

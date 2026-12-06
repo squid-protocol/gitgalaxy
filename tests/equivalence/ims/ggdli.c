@@ -635,7 +635,7 @@ static int fold_path_before_cat(const char *fn, Ssa *s, int k) {
 }
 
 /* Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT (a unique sequence field: no effect on ISRT, and F none on GU,
- * which starts from the first twin); L only as the last SSA (also on a GN or GNP: U or V beside it too; qualified too, but not on an ISRT; on a GNP only below the root, on a GN / GHN at the root IBM disregards it). C on the first SSA of a GU, GN or ISRT,
+ * which starts from the first twin); L only as the last SSA (also on a GN or GNP: U or V beside it too; qualified too, but not on an ISRT; on a GNP only below the root, on a GU / GN at the root IBM disregards it). C on the first SSA of a GU, GN or ISRT,
  * not an ISRT's object segment, no other command code beside it in a longer list (IBM IMS 13 APIs, "C command code",
  * pp. 213-215). Anything else is refused. */
 static void check_codes(const char *fn, const Ssa *s, int k) {
@@ -684,8 +684,8 @@ static void check_codes(const char *fn, const Ssa *s, int k) {
             refuse(what);
         }
         /* #4893: a qualified L takes the last twin that satisfies the qualification, on a GU, GN or GNP below the root */
-        if (s[i].last && (!(gu || is || gn || is_gnp) || i != k - 1 || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && (is || (gu && segs[s[i].seg].parent < 0)))))
-            refuse("the command code L other than on the last SSA of a GU or ISRT (below the root; qualified only on a get) or of a GN or GNP (below the root)");
+        if (s[i].last && (!(gu || is || gn || is_gnp) || i != k - 1 || (is_gnp && segs[s[i].seg].parent < 0) || (s[i].fld >= 0 && is)))
+            refuse("the command code L other than on the last SSA of a GU, GN or ISRT (qualified only on a get) or of a GNP (below the root)");
     }
 }
 
@@ -907,7 +907,7 @@ static void get(Pcb *p, const char *fn, unsigned char *io, Ssa *s, int k, int ho
             break;
         }
     }
-    if (n && k && s[k - 1].last && (gu || segs[s[k - 1].seg].parent >= 0)) { /* #4893: a GN at the root: IBM disregards L there */ /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies; GU, GN, GNP) */
+    if (n && k && s[k - 1].last && segs[s[k - 1].seg].parent >= 0) { /* #4893: IBM disregards L at the root level */ /* #5233: the last twin of the type under the parent the path found (#4893: that satisfies; GU, GN, GNP) */
         Node *l = n;
         for (Node *c = n->next; c; c = c->next)
             if (c->seg == n->seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) l = c;

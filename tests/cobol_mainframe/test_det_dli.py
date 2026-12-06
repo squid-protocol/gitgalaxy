@@ -527,8 +527,8 @@ def test_more_than_1024_qualification_statements_are_refused_by_both_runtimes(tm
 # #5233: command codes F, L and -, written from IBM's documentation (L takes the last twin of the type under its parent;
 # F is the default start of a GU; both are ignored on an ISRT into a unique sequence field)
 CMD_EXPECTED = [
-    "Q01 [  ] D300HR",  # GU DEPT*L: the last root
-    "Q02 [GB]",  # the GN after it: position is on the last root, which has no successor
+    "Q01 [  ] D100SALES",  # GU DEPT*L: IBM disregards L at the root level (#4893), so the first root
+    "Q02 [  ] D200OPS",  # GN DEPT after it: position is on D100, so the next DEPT
     "Q03 [  ] D100SALES", "Q04 [  ] D100SALES",  # DEPT*F and DEPT*-: the first root, as without a code
     "Q05 [  ] E002BOB",  # DEPT, EMP*L: the last EMP under the first DEPT
     "Q06 [  ] E003CAROL",  # DEPT*-(DEPTNO = D200), EMP*L: a null code before the qualification
@@ -1463,7 +1463,8 @@ def test_command_code_p_on_an_isrt_answers_the_same_on_both_runtimes(tmp_path):
 
 # #4893: command code L on a root SSA of a GN / GHN, calls appended to DLICMD (so after Q82). IBM IMS 13 Application
 # Programming APIs (SC19-3647-04), "L command code", p. 206: "IMS disregards L at the root level", so the call is the plain
-# GN: the next DEPT going forward, not the last one. (A GU on a root keeps answering the last root: register I5, DIFFERS.)
+# GN: the next DEPT going forward, not the last one. A GU / GHU on a root SSA likewise answers the first root that satisfies
+# it (unqualified or qualified), not the last (this slice; it had answered the last root, register I5 DIFFERS).
 # Written from that text before either runtime ran it.
 L_ROOT_SSAS = """       01  C-DGE.
            05 FILLER             PIC X(11) VALUE 'DEPT    *L('.
@@ -1484,6 +1485,11 @@ L_ROOT_STEPS = [
     ("GU", "S-DEPT", "IOA", "SHOW1", "[  ] D100ALPHA"),
     ("GHN", "C-DL", "IOA", "SHOW1", "[  ] D200OPS"),
     ("REPL", "", "IOA", "SHOW1", "[  ] D200OPS"),
+    # GU / GHU: the first root, not the last (D300); qualified: the first with DEPTNO >= D200 (D200), not the last (D500)
+    ("GU", "C-DL", "IOA", "SHOW1", "[  ] D100ALPHA"),
+    ("GU", "C-DGE", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("GHU", "C-DGE", "IOA", "SHOW1", "[  ] D200OPS"),
+    ("REPL", "", "IOA", "SHOW1", "[  ] D200OPS"),
 ]
 L_ROOT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(L_ROOT_STEPS, 83)]
 
@@ -1494,7 +1500,7 @@ def _l_root(s: str) -> str:
 
 
 @E2E
-def test_command_code_l_on_a_root_ssa_of_a_gn_is_disregarded_on_both_runtimes(tmp_path):
+def test_command_code_l_on_a_root_ssa_of_a_get_is_disregarded_on_both_runtimes(tmp_path):
     cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=_l_root)
     java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=_l_root)
     assert _lines(cobol_out) == CMD_EXPECTED + L_ROOT_EXPECTED
@@ -1562,9 +1568,7 @@ def _swaps(*pairs: tuple[str, str]):
          "the command code D beside C"),
         (_swap("IOA S-DEPT C-EL", "IOA C-DL C-EL"), "the command code L other than"),  # L on a path SSA
         (_swap("IOA C-DQ C-EL", "IOA C-DQL C-EL"), "the command code L other than"),  # qualified L on a path SSA
-        # a qualified L: on the root of a GU (answered as the last root, I5), on an ISRT
-        (_swap("CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DL", "CALL 'CBLTDLI' USING F-GU PCB1 IOA C-DQL"),
-         "the command code L other than"),
+        # a qualified L on an ISRT
         (_swap("F-ISRT PCB1 IOA C-DQ C-EF", "F-ISRT PCB1 IOA C-DQ C-EQL"), "the command code L other than"),
     ],
 )  # fmt: skip

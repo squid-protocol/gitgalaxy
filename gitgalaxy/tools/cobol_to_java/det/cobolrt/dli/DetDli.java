@@ -1087,7 +1087,7 @@ public final class DetDli {
 
     /** Command codes (#5233): Q on a get (no effect: one program, so no other program to wait for); F and L on a GU / GHU or an ISRT, C on the first SSA of a GU / GHU / GN / GHN / ISRT (not an ISRT's object segment,
      *  no other command code beside it in a longer list: IBM IMS 13 APIs, "C command code", pp. 213-215), P on a GU / GHU / GN / GHN / GNP / GHNP, on any number of SSAs (the lowest one sets parentage; a GNP searches the old parent first: APIs p.208) (and on an ISRT, where it changes nothing modelled: a unique sequence field, parentage open as after any ISRT; F none on
-     *  GU, which starts from the first twin); L on a GU, GN or GNP only as the last SSA; on a GNP, or qualified on a GU, only below the root (on a GN / GHN at the root IBM disregards it: APIs, "L command code")
+     *  GU, which starts from the first twin); L on a GU, GN or GNP only as the last SSA; on a GNP only below the root (on a GU / GN at the root IBM disregards it: APIs, "L command code")
      *  (beside U or V too: they only fix which parent's twins L picks the last of, #4893). Anything else is refused. */
     private static void checkCodes(String fn, Ssa[] s) {
         boolean gu = fn.startsWith("GU") || fn.startsWith("GHU");
@@ -1136,8 +1136,8 @@ public final class DetDli {
             // #4893: on a GN / GNP it is the first one found going forward
             if (s[i].last && (!(gu || isrt || gn || gnp) || i != s.length - 1
                     || gnp && SEGS.get(s[i].seg).parent < 0
-                    || s[i].fld >= 0 && (isrt || gu && SEGS.get(s[i].seg).parent < 0))) {
-                throw refuse("the command code L other than on the last SSA of a GU or ISRT (below the root; qualified only on a get) or of a GN or GNP (below the root)");
+                    || s[i].fld >= 0 && isrt)) {
+                throw refuse("the command code L other than on the last SSA of a GU, GN or ISRT (qualified only on a get) or of a GNP (below the root)");
             }
         }
     }
@@ -1387,8 +1387,8 @@ public final class DetDli {
             hasP |= x.par;
         }
         Node n = firstSatisfying(from, bound, s, k);
-        // #4893: IBM disregards L at the root level, so a GN / GHN on a root SSA is the plain call (a GU keeps the last root, I5)
-        if (n != null && k > 0 && s[k - 1].last && (gu || SEGS.get(s[k - 1].seg).parent >= 0)) {
+        // #4893: IBM disregards L at the root level, so a GU / GN on a root SSA is the plain call
+        if (n != null && k > 0 && s[k - 1].last && SEGS.get(s[k - 1].seg).parent >= 0) {
             // #5233: the last twin of the type under the parent the path found; #4893: of those that satisfy a qualified SSA
             for (Node c : n.parent.kids) {
                 if (c.seg == n.seg && (s[k - 1].fld < 0 || satisfies(c, s, k))) {

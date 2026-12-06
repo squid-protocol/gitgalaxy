@@ -26,16 +26,26 @@ from .._shared_patterns import (
 # FIRST keyword is the selector's call), an availability annotation (`API_AVAILABLE(ios(10.0))`, whose platform
 # entries look like calls) and the `__typeof` operator. A nested receiver (`[[a b] c:x]`) keeps its selector:
 # its `[` follows a `[`, not a `:`.
+# Two more members of the same class: the same later keyword after a SUBSCRIPT argument (`setValue:h[k]
+# forHTTPHeaderField:k`, `intoBuffer:&b[i] maxLength:n`: the base follows a `:`, a receiver `[arr[0] foo:1]`
+# does not), and the ownership / storage words before `__typeof` (`__weak __typeof(self) w = self;`: blanking
+# `__typeof` alone leaves `__weak (`, a new false call).
 _NON_CALL_WORDS = re.compile(
-    BLOCK_SYNTAX_TYPE_NAME.pattern
-    + r"|:\s*@?\[(?:[^\[\]]|\[[^\[\]]{0,120}\]){0,200}\]\s+(?P<mask>["
+    BLOCK_SYNTAX_TYPE_NAME.pattern + r"|:\s*(?:@?\[(?:[^\[\]]|\[[^\[\]]{0,120}\]){0,200}\]"
+    r"|(?:[&*]\s*)?["
     + ID_START
     + r"]["
     + ID_CONTINUE
-    + r"]*)(?=\s*:)"
+    + r"]*(?:\s*(?:\.|->)\s*["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*){0,4}"
+    r"(?:\[(?:[^\[\]]|\[[^\[\]]{0,60}\]){0,100}\]){1,4})\s+(?P<mask>[" + ID_START + r"][" + ID_CONTINUE + r"]*)(?=\s*:)"
     r"|\b(?:[A-Z][A-Z0-9]*_){0,3}(?:AVAILABLE|UNAVAILABLE|DEPRECATED)(?:_[A-Z0-9]+){0,4}\s*"
     r"\((?:[^()]|\([^()]*\)){0,200}\)"
-    r"|\b__typeof(?:__)?(?=\s*\()"
+    r"|(?<![" + ID_CONTINUE + r"])(?:(?:__weak|__strong|__unsafe_unretained|__autoreleasing|__block|__unused"
+    r"|const|volatile|static|register)\s+){0,4}__typeof(?:__)?(?=\s*\()"
 )
 
 DEFINITION: dict[str, Any] = {

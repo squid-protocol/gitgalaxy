@@ -1,19 +1,19 @@
 {
   "ada": {
-    "engine_edges": 1498,
+    "engine_edges": 1723,
     "families": {
-      "fn:several-files-no-path-pick/bare-name": 55,
-      "fn:several-files-no-path-pick/no-token": 350
+      "fn:several-files-no-path-pick/bare-name": 52,
+      "fn:several-files-no-path-pick/no-token": 128
     },
     "files": 1027,
-    "fn": 405,
+    "fn": 180,
     "fp": 0,
-    "hub_overlap_at_10": 0.7,
+    "hub_overlap_at_10": 0.8,
     "hub_repos": 1,
-    "hub_spearman": 0.09,
+    "hub_spearman": 0.16,
     "imports": 1903,
     "precision_pct": 100.0,
-    "recall_pct": 78.7,
+    "recall_pct": 90.5,
     "repos": "AdaCore/Ada_Drivers_Library"
   },
   "c": {

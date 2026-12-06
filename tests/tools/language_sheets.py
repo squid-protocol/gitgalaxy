@@ -21,7 +21,8 @@ THE SIX STATS (each a pure function of a committed file; nothing is measured her
 
     A language no parser or analyser can check (AGC) may instead carry tests/llm_read_baseline_<lang>.json: its
     functions and calls graded against blind LLM readers' keys (method `llm-read`, which needs a note). Like the
-    answer-key ledger, it never replaces an independent measurement.
+    answer-key ledger, it never replaces an independent measurement. The same keys fill its answer-key column
+    (every fact at tier llm_verified) when the ledger has no hand-built key for the language.
 
     Every number here is as the baseline holds it. The functions and imports figures are raw (before the
     disagreement ledgers are applied); graph_coverage_chart.py shows the ledger-validated ones.
@@ -686,6 +687,87 @@ def llm_read_stats(tests_dir: Path = TESTS) -> dict[str, dict[str, Stat]]:
     return out
 
 
+# (baseline section, answer-key field) for the answer-key column of a language graded by blind LLM readers.
+LLM_READ_KEY_FIELDS = (("functions", "routines"), ("calls", "call sites"), ("transfers", "jump sites"))
+
+
+def llm_read_answer_key_stats(tests_dir: Path = TESTS) -> dict[str, Stat]:
+    """{language: Stat} for the answer-key column from tests/llm_read_baseline_<lang>.json: the readers' blind keys ARE
+    the answer key for a language with no reader and no parser (AGC). Every fact is one model's reading of the source,
+    so every field sits at tier llm_verified. The files both models read are not counted cross_verified: that tier
+    needs every reader-vs-reader disagreement settled against the source, and the baseline does not record that.
+    Facts are pooled per model, as on the functions and calls cells: a file both models read counts once per key.
+    Precision is given only when every field records what the engine reported."""
+    out: dict[str, Stat] = {}
+    for path in sorted(tests_dir.glob(LLM_READ_GLOB)):
+        lang = path.stem.removeprefix("llm_read_baseline_")
+        b = _read(path)
+        if not b:
+            continue
+        rows = []
+        for section, fld in LLM_READ_KEY_FIELDS:
+            by_model = b.get(section) or {}
+            truth = sum(r["truth"] for r in by_model.values())
+            if not truth:
+                continue
+            has_got = all("reported" in r for r in by_model.values())
+            rows.append(
+                {
+                    "field": fld,
+                    "truth": truth,
+                    "tp": sum(r["matched"] for r in by_model.values()),
+                    "got": sum(r["reported"] for r in by_model.values()) if has_got else None,
+                    "tiers": {"llm_verified": truth},
+                    "by_design": False,
+                }
+            )
+        if not rows:
+            continue
+        truth = sum(r["truth"] for r in rows)
+        tp = sum(r["tp"] for r in rows)
+        got = None if any(r["got"] is None for r in rows) else sum(r["got"] for r in rows)
+        metrics = [
+            (k, v)
+            for k, v in (("precision", _ratio(tp, got) if got else None), ("recall", _ratio(tp, truth)))
+            if v is not None
+        ]
+        readers = b.get("readers", {})
+        reader_rows = [
+            (
+                "Readers" if i == 0 else "",
+                f"{r.get('model', m)}: {r.get('keys', '?')} keys over {r.get('files', '?')} files",
+            )
+            for i, (m, r) in enumerate(readers.items())
+        ]
+        files_read = b.get("files_read") or {}
+        if files_read.get("both_models"):
+            reader_rows.append(
+                (
+                    "Overlap",
+                    f"{files_read['both_models']} of {files_read.get('all', '?')} files read by both models; "
+                    + "not counted cross-verified (their disagreements are not all ruled against the source)",
+                )
+            )
+        out[lang] = Stat(
+            metrics=metrics,
+            n=truth,
+            unit="facts",
+            method="llm-read",
+            reference=f"blind LLM readers' keys ({', '.join(r.get('model', m) for m, r in readers.items())}) on "
+            + f"{b.get('corpus', 'its corpus')}, {len(rows)} fields; weakest tier llm_verified",
+            source=f"tests/{path.name}",
+            extra={
+                "tiers": {"llm_verified": truth},
+                "fields": rows,
+                "corpora": 1,
+                "weakest": "llm_verified",
+                "sample": None,
+                "readers": reader_rows,
+            },
+        )
+    return out
+
+
 # Which language each ledger field is evidence for. A field not listed here belongs to cobol: COBOL itself and the CICS,
 # IMS, MQ and Db2 calls inside it.
 ANSWER_KEY_FIELDS = {
@@ -856,6 +938,8 @@ def load_all() -> tuple[list[str], dict[str, dict[str, Stat]]]:
         for stat, by_lang in extra.items():
             for lang, st in by_lang.items():
                 stats[stat].setdefault(lang, st)  # never replace an independent tree-sitter / analyser measurement
+    for lang, st in llm_read_answer_key_stats().items():
+        stats["answer_key"].setdefault(lang, st)  # a hand-built answer key, where one exists, comes first
     return langs, stats
 
 
@@ -950,13 +1034,25 @@ def render_sheet(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> st
         )
     ak = stats["answer_key"].get(lang)
     if ak is not None:
+        how = (
+            [
+                "The engine against blind LLM readers' answer keys: each reader read the source against a written contract",
+                "without seeing the engine or the other readers, and each fact is one model's reading (tier llm_verified).",
+                "The readers are LLMs, not people, and no field has a human sign-off. A file read by two models counts once",
+                "per key.",
+            ]
+            if ak.method == "llm-read"
+            else [
+                "The engine against hand-built answer keys: a separately written reader drafted each key, and blind LLM reviewers",
+                "re-read the source. The reviewers are LLMs, not people, and no field has a human sign-off. The tier is the",
+                "weakest review behind a field in each corpus; the mix column counts facts per tier.",
+            ]
+        )
         lines += [
             "",
             "## Answer key fields",
             "",
-            "The engine against hand-built answer keys: a separately written reader drafted each key, and blind LLM reviewers",
-            "re-read the source. The reviewers are LLMs, not people, and no field has a human sign-off. The tier is the",
-            "weakest review behind a field in each corpus; the mix column counts facts per tier.",
+            *how,
             "",
             "| field | facts | engine matched | engine reported | tier mix |",
             "|---|---|---|---|---|",
@@ -968,7 +1064,8 @@ def render_sheet(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> st
                 if n
             )
             name = f"{r['field']} (differs by design, not in the aggregate)" if r["by_design"] else r["field"]
-            lines.append(f"| {name} | {r['truth']:,} | {r['tp']:,} | {r['got']:,} | {mix} |")
+            got = "not recorded" if r["got"] is None else f"{r['got']:,}"
+            lines.append(f"| {name} | {r['truth']:,} | {r['tp']:,} | {got} | {mix} |")
     if ak is not None and ak.extra.get("sample"):
         sm = ak.extra["sample"]
         lines += [
@@ -1078,6 +1175,8 @@ def render_index(langs: list[str], stats: dict[str, dict[str, Stat]], notes: dic
         "Few of these have a parser or compiler to compare against, so most of their evidence is the answer-key column:",
         "a key a separately written reader drafted and blind LLM reviewers re-read. The bar shows how much of that is",
         "cross-verified and how much is still a draft. The reviewers are LLMs, not people, and no field has a human sign-off.",
+        "AGC (Apollo 11) has no reader to draft a key, so its answer key is the keys blind Claude and Gemini readers wrote",
+        "from the source (method `llm-read`, tier llm_verified).",
         "",
         "![Legacy and mainframe languages](matrix_legacy.svg)",
         "",
@@ -1124,7 +1223,7 @@ MEASURES = {
     "imports": "Whether the engine's import graph matches the import statements a parser reads: how many statements it links (recall) and how many of its edges are real (precision).",
     "keywords": "For each keyword family (branches, I/O, panics and so on), how well the language's rules find the constructs a parser labels, scored as the lower of recall and precision; families without a parser get decoy tests (comments, strings, word boundaries).",
     "rosetta": "Whether the engine's metrics for the same 12-probe program written in this language land inside the expected band against the other languages.",
-    "answer_key": "How the engine's facts compare with a hand-built answer key drafted by a separately written reader and re-read by blind LLM reviewers (no human sign-off).",
+    "answer_key": "How the engine's facts compare with an answer key: a hand-built key drafted by a separately written reader and re-read by blind LLM reviewers, or, for a language with no reader or parser (AGC), the keys blind LLM readers wrote from the source (no human sign-off either way).",
 }
 NOT_MEASURED_WHY = {
     "detection": "this language has no labelled files in the detection corpus (tests/detection_accuracy_baseline.json).",
@@ -1133,7 +1232,7 @@ NOT_MEASURED_WHY = {
     "imports": "the import-graph baseline has no row for this language.",
     "keywords": "no keyword family has a parser score or a decoy test for this language yet.",
     "rosetta": "this language is not in the keyword-rosetta snapshot.",
-    "answer_key": "no hand-built answer key covers this language.",
+    "answer_key": "no hand-built answer key and no blind LLM readers' key covers this language.",
 }
 
 
@@ -1201,14 +1300,16 @@ def _answer_key_rows(s: Stat) -> list[tuple[str, str]]:
     rows = [("Tiers", f"{tiers} facts (weakest review behind each field, per corpus; {e['corpora']} corpora)")]
     for i, r in enumerate(e["fields"][:5]):
         by = "; differs by design, not counted" if r["by_design"] else ""
+        got = "" if r["got"] is None else f", {r['got']:,} reported"
         rows.append(
             (
                 "Fields" if i == 0 else "",
-                f"{r['field']}: {r['tp']:,} of {r['truth']:,} matched, {r['got']:,} reported{by}",
+                f"{r['field']}: {r['tp']:,} of {r['truth']:,} matched{got}{by}",
             )
         )
     if len(e["fields"]) > 5:
         rows.append(("", f"+{len(e['fields']) - 5} more fields"))
+    rows += e.get("readers", [])
     sm = e.get("sample")
     if sm:
         rows.append(

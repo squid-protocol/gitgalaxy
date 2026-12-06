@@ -444,7 +444,7 @@ DEFINITION: dict[str, Any] = {
         # `unittest.mock.patch`) are each consumed whole, so the words inside count once.
         "test": re.compile(
             r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|TestCase|fixture|patch)\b[^\n]{0,300}"
-            r"|\b(?:unittest|pytest|TestCase|fixture|patch)\b(?:\.\w{1,60}){0,6}"
+            r"|\b(?:unittest|pytest|TestCase|fixture|patch)(?!\w)(?:\.\w{1,60}){0,6}"
             r"|def[ \t]+test_|\bMock\b"
             r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
         ),

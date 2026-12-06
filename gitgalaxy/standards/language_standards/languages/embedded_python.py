@@ -248,7 +248,7 @@ DEFINITION: dict[str, Any] = {
         # #9623: an import line naming a framework, and a dotted chain (`unittest.mock`), are one site each (as python)
         "test": re.compile(
             r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|setUp|tearDown|Mock)\b[^\n]{0,300}"
-            r"|\b(?:unittest|pytest|setUp|tearDown|Mock)\b(?:\.\w{1,60}){0,6}"
+            r"|\b(?:unittest|pytest|setUp|tearDown|Mock)(?!\w)(?:\.\w{1,60}){0,6}"
             r"|def[ \t]+test_"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---

@@ -735,18 +735,25 @@ class BatchForge:
         tier may not overrule the length it stated."""
         own = [d for d in st.dds if d.get("dd") in inputs]
         out = [d for d in st.dds if d.get("dd") == "SORTOUT"]
-        # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
-        key = {(d["dsn"], d.get("generation")) for d in own if d.get("dsn") and not _symbol_in(d["dsn"])}
-        dsns = {k[0] for k in key}
-        # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states): it
-        # holds for every generation; a row that names a generation is matched on that generation only
-        elsewhere = [
-            d
-            for d in self.file_dds.get(unit, [])
-            if d not in own
-            and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
-        ]
-        fd = self._fd_reclen(unit, elsewhere)
+
+        def same_dataset(mine: list[dict]) -> list[dict]:
+            # no name, or one still holding `&name` (#10065), does not say which dataset: two calls may bind two
+            key = {(d["dsn"], d.get("generation")) for d in mine if d.get("dsn") and not _symbol_in(d["dsn"])}
+            dsns = {k[0] for k in key}
+            # a row with no generation is a dataset-level DCB fact (a GDG's model DCB, or a base the job case states):
+            # it holds for every generation; a row that names a generation is matched on that generation only
+            return [
+                d
+                for d in self.file_dds.get(unit, [])
+                if d not in mine
+                and ((d.get("dsn"), d.get("generation")) in key or (d.get("dsn") in dsns and not d.get("generation")))
+            ]
+
+        elsewhere = same_dataset(own)
+        # #4890: without OUTREC the output has the input's records, so the FD of a program that opens the SORTOUT
+        # dataset states the same length: it joins the FD check, and a length it contradicts refuses
+        out_elsewhere = [] if rebuilt else [d for d in same_dataset(out) if d not in elsewhere]
+        fd = self._fd_reclen(unit, elsewhere + out_elsewhere)
         if isinstance(fd, str):
             return fd
         tiers = [("the input DD", own), ("the same dataset elsewhere in the job", elsewhere)]

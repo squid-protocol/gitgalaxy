@@ -309,3 +309,54 @@ def test_an_fd_that_is_not_fixed_length_refuses_even_beside_a_fixed_dcb(fd):
 def test_an_fd_of_another_ddname_says_nothing_about_the_dataset():
     st = _fd_forge_built({"record_contains": [80, 80]}, assign="UT-S-OTHER")
     assert st.lowered is None and "record length" in st.refused
+
+
+# #4890: without OUTREC the SORTOUT dataset's FD (a program that reads / writes it) states the record length too.
+def _fd_forge_out(fd_in: dict | None, fd_out: dict | None, rebuilt: bool = False):
+    steps = [
+        {"step": "PRE", "ordinal": 1, "line": 2, "program": "WRITER"},
+        {"step": "SRT", "ordinal": 2, "line": 4, "program": "SORT"},
+        {"step": "RPT", "ordinal": 3, "line": 6, "program": "READER"},
+    ]
+    facts = [
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTIN", "dsn": "APP.IN"},
+        {"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SORTOUT", "dsn": "APP.OUT"},
+        {"file": FILE, "ordinal": 1, "proc_step": None, "dd": "OUTFILE", "dsn": "APP.IN"},
+        {"file": FILE, "ordinal": 3, "proc_step": None, "dd": "INFILE", "dsn": "APP.OUT"},
+    ]
+    body = " SORT FIELDS=(1,4,CH,A)\n" + (" OUTREC FIELDS=(1,80)\n" if rebuilt else "")
+    sections = {
+        "job_steps": {"facts": [{"file": FILE, "job": "SRTJOB", "steps": steps}]},
+        "job_dds": {"facts": facts},
+        "job_sysin": {"facts": [{"file": FILE, "ordinal": 2, "proc_step": None, "dd": "SYSIN", "body": body}]},
+    }
+
+    def prog(name: str, assign: str, fd: dict | None) -> dict:
+        found = [{"select_name": "F", "assign": assign, "fd_clauses": fd}] if fd else []
+        return {
+            "program": {"program_ids": [name], "file": f"cbl/{name}.cbl"},
+            "sections": {"file_control": {"facts": found}},
+        }
+
+    progs = {"WRITER": prog("WRITER", "UT-S-OUTFILE", fd_in), "READER": prog("READER", "UT-S-INFILE", fd_out)}
+    return _step(BatchForge(progs, {"sections": sections}, "com.gitgalaxy", load_target(None)))
+
+
+def test_a_sort_takes_its_record_length_from_the_fd_of_the_program_reading_sortout():
+    st = _fd_forge_out(None, {"record_contains": [80, 80]})
+    assert st.refused is None and "80-byte" in st.lowered_note and "FD of READER" in st.lowered_note
+
+
+def test_a_sortout_fd_that_disagrees_with_the_input_fd_refuses():
+    st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [100, 100]})
+    assert st.lowered is None and "different record lengths" in st.refused
+
+
+def test_a_variable_sortout_fd_refuses():
+    st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [10, 80]})
+    assert st.lowered is None and "variable-length records" in st.refused
+
+
+def test_with_outrec_the_sortout_fd_is_not_the_input_length():
+    st = _fd_forge_out({"record_contains": [80, 80]}, {"record_contains": [100, 100]}, rebuilt=True)
+    assert st.refused is None and "80-byte" in st.lowered_note

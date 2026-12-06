@@ -1260,26 +1260,53 @@ def _ada_expression_function_end(code: str, start: int) -> int | None:
     return None
 
 
-def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
-    """#8913: absolute index just past the `end Name;` that closes the Ada subprogram `match` opens.
+# #10128: every labelled end of a unit; a qualified `end Pkg.Name;` closes `Name`.
+_ADA_NAMED_END_RE = re.compile(rf"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*([{ID_START}][{ID_CONTINUE}]*)[ \t\r\n]*;", re.I)
+# #10128: a body stub and a generic formal subprogram (`with procedure P is <>;`) have no `end` of their own:
+# each ends at its `;`.
+_ADA_STUB_RE = re.compile(r"[ \t\r\n]*separate\b", re.I)
+_ADA_FORMAL_RE = re.compile(r"(?<![\w.])with\Z", re.I)
+
+
+def _ada_unit_ends(code: str, matches: list[re.Match[str]]) -> list[int | None]:
+    """#8913: per subprogram in `matches`, the absolute index just past the `end Name;` closing it.
 
     Searched in the whole file, not the greedy sandbox: a parent's own `end Parent;` lies past the
-    nested subprograms' headers that cut its sandbox. A qualified `end Pkg.Name;` closes `Name`.
-    None when the body has no labelled end (the unit then keeps its greedy sandbox)."""
-    raw_name = match.group(match.lastindex) if match.lastindex else None
-    if not raw_name:
-        return None
-    end_re = re.compile(
-        r"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*" + re.escape(raw_name) + r"(?![\w.])[ \t\r\n]*;",
-        re.I,
-    )
-    # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
-    name_end = match.end(match.lastindex or 0)
-    expression_end = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
-    if expression_end is not None:
-        return expression_end
-    m = end_re.search(code, match.end())
-    return m.end() if m else None
+    nested subprograms' headers that cut its sandbox. Units are served innermost first (last header
+    first) and each takes one end, so a nested unit with its parent's name keeps the parent's end to
+    the parent (#10128). A unit left with none shares the first one after its header (an inner body
+    closed by a bare `end;`). None when there is no labelled end (the unit keeps its greedy sandbox)."""
+    starts: dict[str, list[int]] = {}
+    stops: dict[str, list[int]] = {}
+    for end in _ADA_NAMED_END_RE.finditer(code):
+        starts.setdefault(end.group(1).casefold(), []).append(end.start())
+        stops.setdefault(end.group(1).casefold(), []).append(end.end())
+    free = {name: list(zip(starts[name], stops[name], strict=True)) for name in starts}
+
+    ends: list[int | None] = [None] * len(matches)
+    for i in range(len(matches) - 1, -1, -1):
+        match = matches[i]
+        raw_name = match.group(match.lastindex) if match.lastindex else None
+        if not raw_name:
+            continue
+        # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
+        name_end = match.end(match.lastindex or 0)
+        ends[i] = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
+        if ends[i] is not None:
+            continue
+        before = code[max(0, match.start() - 64) : match.start()].rstrip()
+        if _ADA_STUB_RE.match(code, match.end()) or _ADA_FORMAL_RE.search(before):
+            ends[i] = code.find(";", match.end()) + 1 or None
+            continue
+        name = raw_name.casefold()
+        unclaimed = free.get(name, [])
+        at = bisect.bisect_left(unclaimed, (match.end(),))
+        if at < len(unclaimed):
+            ends[i] = unclaimed.pop(at)[1]
+        else:
+            first = bisect.bisect_left(starts.get(name, []), match.end())
+            ends[i] = stops[name][first] if first < len(starts.get(name, [])) else None
+    return ends
 
 
 # #4302: a COBOL program may run statements straight after `PROCEDURE DIVISION.`,
@@ -8281,6 +8308,16 @@ class StructuralExtractor:
             # by `_slice_by_keywords`'s own post-hoc pass.
             + rf"(?:^|(?<=[ \t]))(?P<comment>{comment_markers}){comment_tail}"
         )
+        if lang_id == "ada":
+            # #10128: Ada has two literal forms. A string doubles `"` to hold one and has no backslash escape; a
+            # character literal is one character between ticks, and a tick after a name, `)` or a string is an
+            # attribute. Both stay on their line. The shared pattern read `""""` as a triple quote and blanked
+            # code up to the next one.
+            atomic_string_pattern = (
+                r'"(?:""|[^"\n])*"|'
+                r"""(?<![\w)"'])'[^\n]'|"""
+                rf"(?:^|(?<=[ \t]))(?P<comment>{comment_markers}){comment_tail}"
+            )
         if lang_id == "lua":
             # tri-comparison-ledger-sweep (lua, 2026-08-29): Lua long-bracket
             # literals -- strings `[[ ... ]]` / `[=[ ... ]=]` and long comments
@@ -9148,7 +9185,7 @@ class StructuralExtractor:
 
         # #8913: an Ada subprogram ends at its own `end Name;`, so a nested one no longer takes the
         # parent's tail and the parent keeps the lines after it (the nested body is blanked out of it).
-        ada_ends: list[int | None] = [_ada_unit_end(code, m) for m in matches] if self.primary_lang_id == "ada" else []
+        ada_ends = _ada_unit_ends(code, matches) if self.primary_lang_id == "ada" else []
 
         for i, match in enumerate(matches):
             start_idx = match.start()

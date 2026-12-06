@@ -220,11 +220,11 @@
         "Instability Exposure": "48.15%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "24.65%",
-        "Tech Debt Exposure": "35.28%",
+        "Tech Debt Exposure": "35.55%",
         "Testing Exposure": "74.16%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 8438.08,
+      "Directory Group Magnitude": 8440.08,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "3.7%",
         "file_cluster_15": "48.1%",
@@ -275,11 +275,11 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "5.77%",
-        "Tech Debt Exposure": "32.32%",
+        "Tech Debt Exposure": "32.34%",
         "Testing Exposure": "15.84%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 697.68,
+      "Directory Group Magnitude": 692.78,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "39.1%",
         "file_cluster_11": "8.7%",

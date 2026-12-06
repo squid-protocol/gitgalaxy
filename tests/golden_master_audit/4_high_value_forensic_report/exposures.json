@@ -408,13 +408,13 @@
           "value": 100.0
         },
         {
-          "name": "Chapter_02_codesnippets.s",
-          "path": "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s",
+          "name": "functional-try.ads",
+          "path": "ada/functional/functional-try.ads",
           "value": 100.0
         },
         {
-          "name": "Chapter_04_codesnippets.s",
-          "path": "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s",
+          "name": "Chapter_02_codesnippets.s",
+          "path": "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s",
           "value": 100.0
         }
       ],

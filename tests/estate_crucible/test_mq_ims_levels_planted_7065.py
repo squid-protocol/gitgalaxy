@@ -15,11 +15,7 @@ BY_APP = {lv["app"]: lv for lv in LEVELS}
 
 UNSCORED = {
     # stated boundaries (estate-crucible's Warlords level page): not planted at the pin
-    "MQSA": [
-        "MQSTAT (no IBM page read confirms it on z/OS)",
-        "a message handle on MQPUT (MQPMO, z/OS support not yet checked)",
-        "the MQCB callback routine itself",
-    ],
+    "MQSA": ["MQSTAT (no IBM page read confirms it on z/OS)"],
     "HKEP": ["EXEC DLI", "a DFSRRC00 batch step", "IMS TM and MFS"],
 }
 
@@ -37,9 +33,9 @@ def test_the_unscored_constructs_are_the_stated_set():
         assert unscored == expected, app
 
 
-def test_the_slice_4_to_9_horrors_are_listed_and_pass_at_the_pin():
-    """estate-crucible v0.10.0 (#7065): H-0111..H-0113 and H-0139..H-0144, planted after the first-time run."""
-    new = {f"H-{n:04d}" for n in (111, 112, 113, 139, 140, 141, 142, 143, 144)}
+def test_the_slice_4_to_11_horrors_are_listed_and_pass_at_the_pin():
+    """estate-crucible v0.11.0 (#7065): H-0111..H-0113 and H-0139..H-0147, planted after the first-time run."""
+    new = {f"H-{n:04d}" for n in (111, 112, 113, 139, 140, 141, 142, 143, 144, 145, 146, 147)}
     listed = {h for c in BY_APP["MQSA"]["constructs"] for h in c["horrors"]}
     assert new <= listed
     assert {h: BASELINE.get(h) for h in new} == dict.fromkeys(new, "PASS")

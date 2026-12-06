@@ -56,6 +56,9 @@ on:
       - "tests/tools/scip_callgraph.py"
       - "tests/tools/scip_lang.py"
       - "tests/tools/clang_callgraph.py"
+      - "tests/tools/graph_ledger.py"  # #10127: the gate tools import these three
+      - "tests/tools/launcher_exe.py"
+      - "tests/tools/maven_exe.py"
       - "tests/tools/graph_accuracy_plan.py"  # #6501: the plan job's own code
       - "tests/tools/change_classifier.py"  # #6501: imported by the planner
       - "tests/tools/ci_retry.sh"  # wraps the installs

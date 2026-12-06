@@ -1175,6 +1175,29 @@ def _build_perl_safe_stream(code: str) -> str:
     return "".join(out)
 
 
+# #10123: `define_method(:name) do ... end` / `{ ... }` declares a method whose body is the block. Only a literal
+# name with a block on the head line: an interpolated or variable name, or `define_method(:a, instance_method(:b))`,
+# declares no unit, so its calls stay with the enclosing scope.
+_RUBY_DEFINE_METHOD_NAME = r"[^\W\d][" + ID_CONTINUE + r"]*[?!=]?"
+_RUBY_DEFINE_METHOD_HEAD = re.compile(
+    r"\A[ \t]*(?:self\.)?define(?:_singleton)?_method(?![" + ID_CONTINUE + r"?!])[ \t]*(?:\([ \t]*)?"
+    r"(?::(?P<symbol>" + _RUBY_DEFINE_METHOD_NAME + r")"
+    r"|:?(?P<quote>['\"])(?P<string>" + _RUBY_DEFINE_METHOD_NAME + r")(?P=quote))"
+    r"[ \t]*(?:\)[ \t]*)?(?P<block>\{|do(?![" + ID_CONTINUE + r"?!:]))"
+)
+
+
+def _ruby_define_method_head(line: str, safe_line: str) -> tuple[str, bool] | None:
+    """(method name, brace block?) when `line` opens a `define_method` body. The shielded line must be code that
+    starts with the call, so the same text inside a heredoc declares nothing."""
+    if not safe_line.lstrip().startswith(("define_", "self.define_")):
+        return None
+    m = _RUBY_DEFINE_METHOD_HEAD.match(line)
+    if m is None:
+        return None
+    return m.group("symbol") or m.group("string"), m.group("block") == "{"
+
+
 _NON_TERMINATING_KEYWORDS_BY_LANG: dict[str, frozenset[str]] = {
     # #5638: a Fortran `RETURN` is an early exit (inside `IF ... ENDIF`), the unit runs to its `END`
     "fortran": frozenset({"EXIT", "RETURN"}),
@@ -1237,26 +1260,65 @@ def _ada_expression_function_end(code: str, start: int) -> int | None:
     return None
 
 
-def _ada_unit_end(code: str, match: re.Match[str]) -> int | None:
-    """#8913: absolute index just past the `end Name;` that closes the Ada subprogram `match` opens.
+# #10128: every labelled end of a unit; a qualified `end Pkg.Name;` closes `Name`.
+_ADA_NAMED_END_RE = re.compile(rf"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*([{ID_START}][{ID_CONTINUE}]*)[ \t\r\n]*;", re.I)
+# #10128: a body stub and a generic formal subprogram (`with procedure P is <>;`) have no `end` of their own:
+# each ends at its `;`.
+_ADA_STUB_RE = re.compile(r"[ \t\r\n]*separate\b", re.I)
+_ADA_FORMAL_RE = re.compile(r"(?<![\w.])with\Z", re.I)
+
+
+def _ada_unit_ends(code: str, matches: list[re.Match[str]]) -> list[int | None]:
+    """#8913: per subprogram in `matches`, the absolute index just past the `end Name;` closing it.
 
     Searched in the whole file, not the greedy sandbox: a parent's own `end Parent;` lies past the
-    nested subprograms' headers that cut its sandbox. A qualified `end Pkg.Name;` closes `Name`.
-    None when the body has no labelled end (the unit then keeps its greedy sandbox)."""
-    raw_name = match.group(match.lastindex) if match.lastindex else None
-    if not raw_name:
-        return None
-    end_re = re.compile(
-        r"(?<![\w.])end[ \t\r\n]+(?:[\w]+\.)*" + re.escape(raw_name) + r"(?![\w.])[ \t\r\n]*;",
-        re.I,
-    )
-    # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
-    name_end = match.end(match.lastindex or 0)
-    expression_end = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
-    if expression_end is not None:
-        return expression_end
-    m = end_re.search(code, match.end())
-    return m.end() if m else None
+    nested subprograms' headers that cut its sandbox. Units are served innermost first (last header
+    first) and each takes one end, so a nested unit with its parent's name keeps the parent's end to
+    the parent (#10128). A unit left with none shares the first one after its header (an inner body
+    closed by a bare `end;`). None when there is no labelled end (the unit keeps its greedy sandbox)."""
+    starts: dict[str, list[int]] = {}
+    stops: dict[str, list[int]] = {}
+    for end in _ADA_NAMED_END_RE.finditer(code):
+        starts.setdefault(end.group(1).casefold(), []).append(end.start())
+        stops.setdefault(end.group(1).casefold(), []).append(end.end())
+    # "next unclaimed end" is a union-find over each name's ends (a claimed index points at its successor), not a
+    # list.pop(at): popping the front of a long nested chain is quadratic (the linear-scale test, #10251)
+    skip: dict[str, list[int]] = {name: list(range(len(starts[name]) + 1)) for name in starts}
+
+    def next_free(link: list[int], at: int) -> int:
+        root = at
+        while link[root] != root:
+            root = link[root]
+        while link[at] != root:
+            link[at], at = root, link[at]
+        return root
+
+    ends: list[int | None] = [None] * len(matches)
+    for i in range(len(matches) - 1, -1, -1):
+        match = matches[i]
+        raw_name = match.group(match.lastindex) if match.lastindex else None
+        if not raw_name:
+            continue
+        # `match.end(match.lastindex)` is just past the name; a quoted operator name keeps its closing quote there
+        name_end = match.end(match.lastindex or 0)
+        ends[i] = _ada_expression_function_end(code, name_end + code.startswith('"', name_end))
+        if ends[i] is not None:
+            continue
+        before = code[max(0, match.start() - 64) : match.start()].rstrip()
+        if _ADA_STUB_RE.match(code, match.end()) or _ADA_FORMAL_RE.search(before):
+            ends[i] = code.find(";", match.end()) + 1 or None
+            continue
+        name = raw_name.casefold()
+        name_starts = starts.get(name, [])
+        link = skip.get(name, [0])
+        at = next_free(link, bisect.bisect_left(name_starts, match.end()))
+        if at < len(name_starts):
+            ends[i] = stops[name][at]
+            link[at] = at + 1
+        else:
+            first = bisect.bisect_left(starts.get(name, []), match.end())
+            ends[i] = stops[name][first] if first < len(starts.get(name, [])) else None
+    return ends
 
 
 # #4302: a COBOL program may run statements straight after `PROCEDURE DIVISION.`,
@@ -6223,6 +6285,7 @@ class StructuralExtractor:
             ) or lang_family in (
                 "single_line_only",
                 "multi_style_dash",
+                "recursive_block_sql",
             )
             class_safe_stream = (
                 self._build_indentation_safe_stream(code_stream)
@@ -8258,6 +8321,16 @@ class StructuralExtractor:
             # by `_slice_by_keywords`'s own post-hoc pass.
             + rf"(?:^|(?<=[ \t]))(?P<comment>{comment_markers}){comment_tail}"
         )
+        if lang_id == "ada":
+            # #10128: Ada has two literal forms. A string doubles `"` to hold one and has no backslash escape; a
+            # character literal is one character between ticks, and a tick after a name, `)` or a string is an
+            # attribute. Both stay on their line. The shared pattern read `""""` as a triple quote and blanked
+            # code up to the next one.
+            atomic_string_pattern = (
+                r'"(?:""|[^"\n])*"|'
+                r"""(?<![\w)"'])'[^\n]'|"""
+                rf"(?:^|(?<=[ \t]))(?P<comment>{comment_markers}){comment_tail}"
+            )
         if lang_id == "lua":
             # tri-comparison-ledger-sweep (lua, 2026-08-29): Lua long-bracket
             # literals -- strings `[[ ... ]]` / `[=[ ... ]=]` and long comments
@@ -8672,7 +8745,7 @@ class StructuralExtractor:
                     elif lang_id == "m4":
                         mode_name = "Mode_F_M4_Brackets"
                         sats, impact = self._slice_by_m4_brackets(code, rules, offset, spatial_map)
-                    elif family in ("single_line_only", "multi_style_dash") or lang_id in (
+                    elif family in ("single_line_only", "multi_style_dash", "recursive_block_sql") or lang_id in (
                         "python",
                         # tri-comparison-ledger-sweep (embedded_python, 2026-08-31,
                         # embedded_python/function/existence/agree[ctags]_vs[gitgalaxy],
@@ -9125,7 +9198,7 @@ class StructuralExtractor:
 
         # #8913: an Ada subprogram ends at its own `end Name;`, so a nested one no longer takes the
         # parent's tail and the parent keeps the lines after it (the nested body is blanked out of it).
-        ada_ends: list[int | None] = [_ada_unit_end(code, m) for m in matches] if self.primary_lang_id == "ada" else []
+        ada_ends = _ada_unit_ends(code, matches) if self.primary_lang_id == "ada" else []
 
         for i, match in enumerate(matches):
             start_idx = match.start()
@@ -12355,6 +12428,30 @@ class StructuralExtractor:
                 return self._extract_semantic_name(" ".join(parts), lang_key)
             return self._extract_semantic_name(s_line, lang_key)
 
+        # #10123: line index -> (name, brace block?) of each ruby `define_method` body.
+        define_heads: dict[int, tuple[str, bool]] = {}
+        if lang_key == "ruby":
+            for k, (line, safe) in enumerate(zip(original_lines, safe_lines, strict=True)):
+                head = _ruby_define_method_head(line, safe)
+                if head is not None:
+                    define_heads[k] = head
+
+        # A top-level body closed on its line, or held in braces, opens no scope: its lines are the unit's, not
+        # `__global_context__`'s.
+        # Bounds each individual trace here and in the nested pass below, so a pathological file (thousands of
+        # unclosed/unbalanced "def" lines) can't turn this into an O(n^2) scan, like Mode B's bounded search_limit.
+        max_trace_lines = 2000
+        define_lines: set[int] = set()
+        for k, (_, brace) in define_heads.items():
+            if net_changes[k] > 0:
+                continue
+            depth = 0
+            for j in range(k, min(len(safe_lines), k + max_trace_lines)):
+                define_lines.add(j)
+                depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace else 0
+                if depth <= 0:
+                    break
+
         block_join_sep = "" if lang_key == "matlab" else "\n"
         matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None
 
@@ -12368,7 +12465,9 @@ class StructuralExtractor:
 
             if stack_depth == 0:
                 if net_change > 0:
-                    satellite_name = _extract_mode_d_name(idx, safe_line)
+                    satellite_name = (
+                        define_heads[idx][0] if idx in define_heads else _extract_mode_d_name(idx, safe_line)
+                    )
                     # #2758: index of the line the name was recovered FROM, when
                     # that is not the opener line itself.
                     decl_line_idx = None
@@ -12466,7 +12565,8 @@ class StructuralExtractor:
                     satellites.append(sat)
                     sum_fxn_impact += mag
                 else:
-                    global_dust.append(orig_line)
+                    if idx not in define_lines:
+                        global_dust.append(orig_line)
                     stack_depth = max(0, stack_depth + net_change)
             else:
                 current_satellite.append(orig_line)
@@ -12601,10 +12701,6 @@ class StructuralExtractor:
         if function_opener:
             function_opener_pattern = re.compile(function_opener, flags)
             n = len(original_lines)
-            # Bounds each individual trace so a pathological file (thousands
-            # of unclosed/unbalanced "def" lines) can't turn this into an
-            # O(n^2) scan -- mirrors Mode B's own bounded search_limit.
-            max_trace_lines = 2000
             head_continuation = bool(config.get("head_continuation"))
 
             # #2438: at top level the primary scan above already emits a satellite
@@ -12641,18 +12737,25 @@ class StructuralExtractor:
                         satellites.append(sat)
                         sum_fxn_impact += mag
                         continue
-                if depth_before_line[i] <= 0 and not (lang_key == "lua" and net_changes[i] <= 0):
+                define_head = define_heads.get(i)
+                # A lua one-liner and a top-level `define_method` closed on its line open no scope, so the primary
+                # scan above gave them no node.
+                if depth_before_line[i] <= 0 and not (
+                    (lang_key == "lua" or define_head is not None) and net_changes[i] <= 0
+                ):
                     continue
                 opener_line = matlab_scope_lines[i] if matlab_scope_lines is not None else safe_lines[i]
-                if not function_opener_pattern.search(opener_line):
+                if define_head is None and not function_opener_pattern.search(opener_line):
                     continue
+                brace_body = define_head is not None and define_head[1]
 
                 local_depth = 0
                 block_lines: list[str] = []
                 j = i
                 trace_limit = min(n, i + max_trace_lines)
                 while j < trace_limit:
-                    local_depth += net_changes[j]
+                    # #10123: a `define_method(:a) { ... }` body ends where its braces balance.
+                    local_depth += safe_lines[j].count("{") - safe_lines[j].count("}") if brace_body else net_changes[j]
                     block_lines.append(original_lines[j])
                     if local_depth <= 0:
                         if head_continuation and j + 1 < trace_limit and self._head_continues(safe_lines, i, j, n):
@@ -12667,7 +12770,7 @@ class StructuralExtractor:
                 if not block:
                     continue
 
-                name = _extract_mode_d_name(i, safe_lines[i]) or "Main"
+                name = define_head[0] if define_head else _extract_mode_d_name(i, safe_lines[i]) or "Main"
                 loc = max(len(block_lines), 1)
                 nested_start_line = offset + i + 1
                 nested_end_line = offset + j + 1

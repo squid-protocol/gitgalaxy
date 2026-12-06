@@ -157,9 +157,9 @@ No burned mainframe estate needs any of these gaps. Each is what the pinned repo
 | scheme | only the first import set of `(import ...)` is captured, as its last name part; `include` and `include-library-declarations` are not captured; precision is high, recall very low |
 | embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
 | sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
-| css | only the first target of a comma-list `@import` is captured; Less implies no `.less` extension; unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read |
+| css | unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read; outside Sass a target is read as a URL, so a package or bundler search path draws no edge |
 | html | `<base href>` is not read; a file name holding a comma or ` as ` is split at capture; inline `import` statements and import maps are not read; `<link rel>` values that load nothing (`canonical`, `alternate`) are captured too |
-| ada | a unit declared by several files that the path does not pick (alternative sources chosen by a `.gpr` file) draws no edge; `.gpr` files are not read |
+| ada | a unit declared by several files draws an edge only when the path or the `.gpr` `Source_Dirs` pick one: no edge for a source shared by projects that take different files, or under a project with computed or external directories, `Naming`, or excluded or listed source files; a build defined outside the repo's `.gpr` files is not seen |
 | makefile | no disagreement on the pinned repo |
 
 Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
@@ -382,6 +382,101 @@ precision 98.9% -> 99.5% (3,397 -> 3,541 judged), strict 94.6% -> 96.4%, recall 
 resolution recall 80.0% -> 83.9%; ambiguous precision 58.0% -> 48.4%, as the easy ambiguous rows
 became confident ones. Not yet read: a package clause that differs from its directory (`package
 lib` in `lib2/`), which still falls back to the import-stem match.
+
+### The SCIP pilot for Go (#10127)
+
+**Verdict (2026-12-05): scip-go does not replace go-callgraph.** It adds no edge, and it
+cannot follow a call through an interface or a func value. The rule is the one of the pilot
+above: replace only if the new edges hold up in source **and** the indexer covers at least
+90% of the incumbent's correct edges. A one-off measurement, not a gate.
+
+Pinned: `scip-go` v0.2.10 (`github.com/scip-code/scip-go/cmd/scip-go`), go1.26.10, against
+go-callgraph on `golang.org/x/tools` 0.37.0 (VTA). Corpora: the pinned cobra and gin of
+`tests/import_graph_corpus.json`. Index a **copy**:
+
+```sh
+scip-go --output index.scip                                          # in the copy
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang go > scip.json
+python tests/tools/scip_callgraph.py compare <go-callgraph.json> scip.json
+```
+
+| corpus | defs (go-callgraph / scip-go) | go-callgraph edges | scip-go edges | in both | only scip-go | raw coverage | external calls |
+|---|---|---|---|---|---|---|---|
+| cobra | 594 / 594 | 1636 | 1519 | 1519 | 0 | 92.8% | 1021 / 977 |
+| gin | 1319 / 1294 | 3070 | 2330 | 2330 | 0 | 75.9% | 3113 / 3000 |
+
+- **Every scip-go edge is a go-callgraph edge.** It is an independent confirmation of those
+  edges and finds none that VTA misses.
+- **cobra clears the bar** even if every missing edge is real. 113 of its 117 are calls of a
+  func value (`c.Run(c, args)`).
+- **gin does not.** Its 740 missing edges: 379 calls of a func value, 253 through a repo
+  interface, 68 through an outside interface (`w.WriteHeader` on an `http.ResponseWriter`), 34
+  `err.Error()` and 6 from `testdata`. To reach 90%, no more than 258 of them could be real.
+- **Samples of 24, ordered by a hash of the edge, judged in source:** 23 of 24 repo-interface
+  edges name a method that can run there (one is possible by type only), and 8 of 24
+  func-value edges do. Those two buckets alone then hold about 370 real calls, so coverage of
+  correct edges is about 86% at most. This is a sample estimate, not a ruled ledger. The
+  outside-interface and `err.Error()` buckets were not ruled.
+- **go-callgraph over-approximates func values.** 151 of the 379 are one line,
+  `value.handlers[0](nil)` in `tree_test.go`. Every tree that line sees is built from
+  `fakeHandler`, so at most one of the 151 targets can run there. All 11 of them in the sample
+  were wrong. The other 5 wrong ones are handlers a test registers and never runs.
+
+**Traps** (the adapter handles the first two):
+- A generic call `f[T](x)` has its type arguments between the name and the `(` (34 gin edges).
+- Every `func init()` of a package shares one symbol.
+- `scip-go` does not index `testdata` packages: gin's 25 missing defs are all in one such file.
+
+### The SCIP pilot for C and C++ (#10127)
+
+**Verdict (2026-12-05): scip-clang clears the bar on all three corpora; it adds edges libclang
+lacks, and it needs more adapter work than any earlier lane.** The rule is the one of the pilots
+above: replace only if the new edges hold up in source **and** the indexer covers at least 90%
+of the incumbent's correct edges. A one-off measurement, not a gate; nothing in the engine, the
+reference or a golden changed. Whether to retire `clang_callgraph.py` is the owner's call.
+
+Pinned: `scip-clang` v0.4.3 (x86_64 release binary), libclang 18.1.1 (`clang_callgraph.py`),
+host gcc/g++ for the builtin headers (no clang on the box). Corpora: the pinned hiredis and libuv
+(C) and fmt (C++) of `tests/import_graph_corpus.json`. Index a **copy**; scip-clang needs a
+compilation database, which the adapter writes with the flags libclang parses with:
+
+```sh
+python tests/tools/scip_callgraph.py compdb <copy> --lang c > compdb.json   # or --lang cpp
+scip-clang --compdb-path=compdb.json --index-output-path=index.scip          # in the copy
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang c > scip.json
+python tests/tools/scip_callgraph.py compare <clang_callgraph.json> scip.json
+```
+
+| corpus | defs (libclang / scip) | libclang edges | scip-clang edges | in both | raw coverage | share of scip edges libclang has |
+|---|---|---|---|---|---|---|
+| hiredis | 584 / 584 | 981 | 1066 | 980 | 99.9% | 91.9% |
+| libuv | 3376 / 3231 | 11392 | 11447 | 10747 | 94.3% | 93.9% |
+| fmt (with vendored gtest) | 4231 / 3022 | 9039 | 9935 | 8208 | 90.8% | 82.6% |
+| fmt (without it) | 2745 / 1601 | 2901 | 4090 | 2732 | 94.2% | 66.8% |
+
+- **Coverage is raw, so a lower bound** on the share of libclang's correct edges. fmt with
+  vendored gtest is marginal (90.8%); without gtest it is 94.2%.
+- **Source check:** 24 scip-only edges (8 per corpus, a fixed-seed hash order) were read in
+  source: 23 are real calls. The one debatable is a template specialisation linked to the
+  primary template. scip-clang also sees what libclang's single parse cannot: a `#ifdef _WIN32`
+  body, a call in a template that is only instantiated elsewhere.
+- **Residual gaps:** macro-generated definitions (libuv `RB_GENERATE_STATIC`,
+  `UV_LOOP_WATCHER_DEFINE`: the braces are in the macro, so no def); libclang's implicit
+  conversion ctor / operator edges (no source token); scip-clang merges one file's platform
+  builds, so a few scip-only edges hold for the Windows build only.
+
+**Traps** (the adapter handles all of them, with tests in `test_scip_callgraph.py`):
+- scip-clang writes no enclosing range, so a def's extent comes from source (C braces, ctor
+  `: a{0} {` initialisers, raw strings, `= default` is no body).
+- A reference inside a macro's arguments lands on the macro-name token; a name only *passed*
+  there (`CHECK(start(h, on_close))` passes `on_close`) is no call.
+- A class-template ctor/dtor definition is spelled `` Box#`Box<T>`(h) `` while its references are
+  `Box#Box(h)`; a `using ns::f;` creates a bodyless global symbol that swallows `f`'s calls.
+- A def macro (`TEST_IMPL(kill) {`) sits at the macro token: named by its argument; a wrapper
+  macro that expands to a second function (`*_iouring`) gets no extent of its own.
+- Per-platform files define one external name; a call links the bodies of its own build only
+  (a Windows-only caller links Windows bodies; a file naming `_WIN32` links all). One compdb
+  entry is written per platform build a file names, with `-D_MSC_VER=1800` for Windows-only sources.
 
 ## Call resolution in C (#3784)
 

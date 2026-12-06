@@ -46,6 +46,9 @@ LOADS = [
     ('require __dir__ + "/x"', "./x", "a/x.rb"),
     ('require "#{__dir__}/x"', "./x", "a/x.rb"),
     ('require "#{File.dirname(__FILE__)}/sub/x"', "./sub/x", "a/sub/x.rb"),
+    ('require File.join __dir__, "x"', "./x", "a/x.rb"),
+    ('require File.join __dir__, "sub/x" if ready', "./sub/x", "a/sub/x.rb"),
+    ('require ::File.join File.dirname(__FILE__), "x"; run', "./x", "a/x.rb"),
     ('require_relative File.join(__dir__, "x")', "./x", "a/x.rb"),
     ('load File.join(__dir__, "x.rb")', "./x.rb", "a/x.rb"),
 ]
@@ -61,6 +64,9 @@ NOT_LOADS = [
     'require File.join(root, "x")',
     'require File.join(__dir__, "..", "x")',
     'require File.join(__dir__, "sub", name)',
+    'require File.join __dir__, "sub", name',
+    'require File.join __dir__, "x" + name',
+    'require File.join root, "x"',
     'require File.expand_path("x", root)',
     'require File.expand_path("x", __FILE__)',
     'require __dir__ + "/sub/" + name',
@@ -92,7 +98,16 @@ def test_a_dir_path_is_never_an_external_package():
     assert token.startswith(RUBY["local_import_prefixes"])
 
 
-@pytest.mark.parametrize("source", ['Kernel.require "x"', '::Kernel.load "x.rb"', 'autoload :T, "x"'])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'Kernel.require "x"',
+        '::Kernel.load "x.rb"',
+        'autoload :T, "x"',
+        'Object.autoload :T, "x"',
+        'Mod::Inner.autoload(:T, "x")',
+    ],
+)
 def test_the_import_count_sees_the_load(source):
     assert len(RUBY["rules"]["import"].findall(source)) == 1
 
@@ -135,6 +150,8 @@ def test_the_reference_side_agrees_on_the_negatives(source):
         'require File.expand_path("../',
         'require "#{__dir__}/',
         "require __dir__" + " " * 50,
+        "require File.join __dir__, ",
+        "require File.join" + " " * 50,
     ],
 )
 def test_the_capture_is_linear(unit):

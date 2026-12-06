@@ -75,10 +75,10 @@ def test_only_the_selected_os_is_checked_and_skipped_legs_are_ignored():
 
 
 def test_fewer_than_the_required_scheduled_runs_is_unconfirmed(monkeypatch, capsys):
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]])
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: [[_job(W312, 10)]])
     assert glm.main(["--runs", "5"]) == 1
-    assert "UNCONFIRMED: 1 of 5 scheduled runs measured" in capsys.readouterr().out
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]] * 5)
+    assert "UNCONFIRMED: 1 of 5 main runs measured" in capsys.readouterr().out
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: [[_job(W312, 10)]] * 5)
     assert glm.main(["--runs", "5"]) == 0
 
 
@@ -101,9 +101,9 @@ def test_a_step_cut_at_its_cap_is_an_observation_and_unmeasured_runs_do_not_coun
     cut = _job(W312, 30, conclusion="cancelled")
     assert glm.margins([[cut]], "windows")[("windows-latest", "3.12", 1)] == (30, 30.0, 1)
     early = _job(W312, 1, conclusion="failure")
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: [[_job(W312, 10)]] * 3 + [[early]] * 2)
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: [[_job(W312, 10)]] * 3 + [[early]] * 2)
     assert glm.main(["--runs", "5"]) == 1
-    assert "UNCONFIRMED: 3 of 5 scheduled runs measured (5 sampled)" in capsys.readouterr().out
+    assert "UNCONFIRMED: 3 of 5 main runs measured (5 sampled)" in capsys.readouterr().out
 
 
 # #10204: `--replan` judges a passed step against the cap the planner's next run writes from the same walls.
@@ -177,8 +177,47 @@ def test_the_replanned_cap_is_the_one_the_gate_plan_writes_for_every_leg(os_name
 
 
 def test_the_report_labels_a_replanned_cap(monkeypatch, capsys):
-    monkeypatch.setattr(glm, "scheduled_jobs", lambda *_a: _runs(W311P3, 21.6, 13, 14, 15, 16))
+    monkeypatch.setattr(glm, "main_jobs", lambda *_a: _runs(W311P3, 21.6, 13, 14, 15, 16))
     assert glm.main(["--os", "", "--replan"]) == 0
     assert "part 3: next step cap 26 min, tightest 21.6 min" in capsys.readouterr().out
     assert glm.main(["--os", ""]) == 1
     assert "part 3: step cap 24 min" in capsys.readouterr().out
+
+
+def test_the_runs_read_are_mains_nightlies_and_post_merge_dispatches(monkeypatch):
+    """#10235: the nightly alone missed the dispatched runs, so a leg cut on one never raised the next plan."""
+    runs = [
+        {"id": 1, "event": "workflow_dispatch"},
+        {"id": 2, "event": "push"},
+        {"id": 3, "event": "schedule"},
+        {"id": 4, "event": "workflow_dispatch"},
+    ]
+    asked: list[str] = []
+
+    def fake_gh(path):
+        asked.append(path)
+        if "/jobs?" in path:
+            return {"jobs": [{"run": int(path.split("/runs/")[1].split("/")[0])}]}
+        return {"workflow_runs": runs}
+
+    monkeypatch.setattr(glm.ci_rerun_stats, "_gh", fake_gh)
+    assert glm.main_jobs(2) == [[{"run": 1}], [{"run": 3}]]  # another event is dropped before the count is applied
+    assert "branch=main" in asked[0] and "event=" not in asked[0] and "created=" not in asked[0]
+    asked.clear()
+    assert len(glm.main_jobs(10, "2026-11-22")) == 3
+    assert "created=%3E2026-11-22" in asked[0]
+
+
+def test_a_rerun_does_not_hide_the_leg_the_first_attempt_cut(monkeypatch):
+    cut = {"name": W312, "started_at": "2026-12-06T00:09:13Z", "conclusion": "failure"}
+    kept = {"name": W311, "started_at": "2026-12-06T00:09:13Z", "conclusion": "success"}
+    rerun = {"name": W312, "started_at": "2026-12-06T00:58:46Z", "conclusion": "success"}
+    asked: list[str] = []
+
+    def fake_gh(path):
+        asked.append(path)
+        return {"jobs": [cut, kept, rerun, dict(kept)]}  # attempt 2 lists the job it kept again
+
+    monkeypatch.setattr(glm.ci_rerun_stats, "_gh", fake_gh)
+    assert glm.run_jobs(7) == [cut, kept, rerun]
+    assert "filter=all" in asked[0]

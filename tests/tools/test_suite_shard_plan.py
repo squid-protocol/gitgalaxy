@@ -417,7 +417,7 @@ def test_history_that_cannot_be_read_never_fails_the_plan(monkeypatch, capsys):
     def boom(_n):
         raise OSError("gh unreachable")
 
-    monkeypatch.setattr(glm, "scheduled_jobs", boom)
+    monkeypatch.setattr(glm, "main_jobs", boom)
     assert plan.load_history(3) == {}
     assert "history: unavailable" in capsys.readouterr().err
 
@@ -456,3 +456,57 @@ def test_the_table_fallback_also_keeps_the_margin(durations):
 def test_the_margin_constant_matches_the_checkers_default():
     src = (ROOT / "tests" / "tools" / "gate_leg_margin.py").read_text(encoding="utf-8")
     assert f'"--min-margin", type=float, default={float(plan.GATE_MIN_MARGIN_MIN)}' in src
+
+
+# #10235: the walls main's dispatched runs measure size the legs, also at part counts with no observations of their own
+WINDOWS_PYTHONS = [py for os_name, py, _speed in plan.LEGS if os_name.startswith("windows")]
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_leg_cut_on_a_dispatched_run_gets_a_part(durations, monkeypatch, py):
+    import gate_leg_margin as glm
+
+    monkeypatch.setattr(plan, "GATE_MAX_PARTS", 50)  # always room: the committed durations move the base count
+    n0 = _leg(plan.gate_plan(durations), "windows-latest", py)["splits"]
+    runs = _runs("windows-latest", py, n0, [19.0, 20.0, 24.1], step_cap=24)
+    runs[-1][0]["steps"][0]["conclusion"] = "failure"  # cut at its cap
+    monkeypatch.setattr(glm, "main_jobs", lambda _n: runs)
+    got = _leg(plan.gate_plan(durations, history=plan.load_history()), "windows-latest", py)
+    assert got["splits"] == n0 + 1
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_busy_queue_does_not_halve_a_leg_the_walls_at_more_parts_say_is_too_slow(durations, py):
+    waiting = plan.sp.BUSY_ABOVE + 1
+    busy = plan.sp.pool_cap(plan.GATE_MAX_PARTS, waiting)
+    hist = plan.leg_walls(_runs("windows-latest", py, busy + 1, [21.0, 22.0, 22.0]))  # 33 min over `busy` parts
+    got = _leg(plan.gate_plan(durations, waiting, hist), "windows-latest", py)
+    assert got["splits"] > busy
+    assert got["splits"] <= plan.GATE_MAX_PARTS
+    fast = plan.leg_walls(_runs("windows-latest", py, busy + 1, [8.0, 9.0, 9.0]))
+    thin = plan.leg_walls(_runs("windows-latest", py, busy + 1, [22.0, 22.0]))  # under HISTORY_MIN_OBS
+    for hist in (fast, thin, {}):
+        assert _leg(plan.gate_plan(durations, waiting, hist), "windows-latest", py)["splits"] <= busy
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_rebalanced_leg_does_not_fall_back_when_its_old_runs_age_out(durations, py):
+    top = plan.GATE_MAX_PARTS
+    hist = plan.leg_walls(_runs("windows-latest", py, top, [18.0, 19.0, 18.5]))  # only runs on the larger plan are left
+    assert plan.split_wall("windows-latest", py, top - 1, hist) > plan.SPLIT_ABOVE_MIN
+    assert _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)["splits"] == top
+
+
+def test_split_wall_prefers_the_walls_at_that_part_count_and_never_reads_the_table():
+    hist = plan.leg_walls(
+        [*_runs("windows-latest", "3.12", 3, [12.0, 13.0, 14.0]), *_runs("windows-latest", "3.12", 4, [20, 20, 20])]
+    )
+    assert plan.split_wall("windows-latest", "3.12", 3, hist) == 14.0
+    assert plan.split_wall("windows-latest", "3.12", 2, hist) == pytest.approx(40.0)  # 20 x 4 / 2 beats 14 x 3 / 2
+    assert plan.split_wall("windows-latest", "3.12", 4, {}) == 0.0
+    assert plan.split_wall("windows-latest", "3.11", 2, hist) == 0.0  # another leg's walls say nothing
+
+
+def test_the_workflow_reads_as_many_runs_as_the_planner_defaults_to():
+    text = (WORKFLOWS / "full-suite-gate.yml").read_text(encoding="utf-8")
+    assert f"--gate --history-runs {plan.HISTORY_RUNS} " in text

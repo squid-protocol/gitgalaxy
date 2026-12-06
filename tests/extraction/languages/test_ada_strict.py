@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.detector import StructuralExtractor, _ada_unit_ends
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._lazy_re import is_pattern  # #3914: rules compile lazily
 
@@ -854,3 +854,128 @@ def test_ada_pre_shield_keeps_length_and_stays_linear_10128():
     rewrite = ADA_RULES["_calls_out_rewrite"]
     for unit in ("A.", "A (", "A (A'"):
         assert_scales_linearly(lambda n, u=unit: rewrite(u * n), 4_000, 32_000)
+
+
+# #10128: Ada's own literal forms. `""""` is a one-character string, not a triple quote; no backslash escape.
+@pytest.mark.parametrize(
+    "body",
+    [
+        'Q := """"; Run (1); R := """";',
+        'Q := """" & Name & """";\n   Run (1);\n   R := """";',
+        'S := "say ""x"" now"; Run (1); T := "";',
+        'S := "a\\"; Run (1); T := "b";',
+        "C := '\"'; Run (1); D := '\"';",
+        "C := '''; Run (1); D := ''';",
+        'N := T\'Image (X) & """" & S\'Last; Run (1);',
+        'N := "ab"\'Length; Run (1);',
+        'S := "/*"; Run (1); T := "*/";',
+        'S := "`"; Run (1); T := "`";',
+        "S := \"'''\"; Run (1); T := \"'''\";",
+        'S := "unterminated;\n   Run (1);\n   T := "x";',
+    ],
+)
+def test_ada_a_literal_hides_no_call_10128(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        'S := "Run (1)";',
+        'S := """Run (1)""";',
+        'S := """" & "Run (1)" & """";',
+        'S := """"; -- Run (1)',
+        'S := "-- x"; T := "Run (1)";',
+    ],
+)
+def test_ada_a_name_inside_a_literal_adds_no_edge_10128(body):
+    assert "Run" not in _unit_calls(body)["calls_out_to"]
+
+
+def _units(source: str) -> list[tuple[str, list[str]]]:
+    out = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code_stream=source, comment_stream="")
+    return sorted((f["name"], sorted(f["calls_out_to"])) for f in out["functions"])
+
+
+def _body(name: str, call: str, declarations: str = "", closing: str | None = None) -> str:
+    end = closing if closing is not None else f"end {name};"
+    return f"procedure {name} is\n{declarations}begin\n   {call};\n{end}\n"
+
+
+# #10128: a nested subprogram with its parent's name keeps its own `end`; the parent keeps the lines after it
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (_body("Go", "Outer_Call", _body("Go", "Inner_Call")), [["Inner_Call"], ["Outer_Call"]]),
+        (_body("Go", "Outer_Call", _body("GO", "Inner_Call")), [["Inner_Call"], ["Outer_Call"]]),
+        (_body("Go", "Outer_Call", _body("Go", "Inner_Call"), "end Pkg.Go;"), [["Inner_Call"], ["Outer_Call"]]),
+        (_body("Go", "Outer_Call", _body("Go", "Mid_Call", _body("Go", "Deep_Call"))),
+         [["Deep_Call"], ["Mid_Call"], ["Outer_Call"]]),
+        (_body("Go", "First_Call") + _body("Go", "Second_Call"), [["First_Call"], ["Second_Call"]]),
+        (_body("Go", "Outer_Call", "function Go return T is (Value (1));\n"), [["Outer_Call"], ["Value"]]),
+        (_body("Go", "Outer_Call", "procedure Go is separate;\n"), [[], ["Outer_Call"]]),
+    ],
+)  # fmt: skip
+def test_ada_a_nested_unit_with_its_parents_name_10128(source, expected):
+    units = _units(source)
+    found = [calls for _, calls in units]
+    for calls in expected:
+        if calls:
+            assert calls in found, units
+    assert sum("Outer_Call" in calls for calls in found) <= 1, units
+
+
+@pytest.mark.parametrize("formal", ["with procedure Go is <>;", "with procedure Go is Default_Go;"])
+def test_ada_a_formal_subprogram_takes_no_end_10128(formal):
+    source = "generic\n   " + formal + "\n" + _body("Go", "Real_Call")
+    assert ["Real_Call"] in [calls for _, calls in _units(source)]
+
+
+def test_ada_unit_ends_stay_linear_10128():
+    def nested(n: int) -> None:
+        text = "procedure Go is begin\n" * n + "end Go;\n" * n
+        _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+
+    # #10251: the small case is 50+ ms of CPU, so a loaded runner cannot skew the denominator
+    assert_scales_linearly(nested, 16_000, 64_000)
+
+
+def test_ada_unit_ends_of_a_same_name_sequence_stay_linear_10251():
+    def sequence(n: int) -> None:
+        text = "procedure Go is begin null; end Go;\n" * n
+        _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+
+    assert_scales_linearly(sequence, 16_000, 64_000)
+
+
+def _reference_unit_ends(text: str) -> list[int | None]:
+    """The claim rule written plainly: innermost header first, each takes the first unclaimed `end <same name>;` after it."""
+    headers = [(m.end(m.lastindex), m.group(m.lastindex).casefold()) for m in ADA_RULES["func_start"].finditer(text)]
+    ends = [(m.start(), m.end(), m.group(1).casefold()) for m in re.finditer(r"\bend[ \t]+([A-Za-z_]\w*)[ \t]*;", text)]
+    claimed: set[int] = set()
+    out: list[int | None] = [None] * len(headers)
+    for i in range(len(headers) - 1, -1, -1):
+        after, name = headers[i]
+        for k, (start, stop, end_name) in enumerate(ends):
+            if end_name == name and start >= after and k not in claimed:
+                claimed.add(k)
+                out[i] = stop
+                break
+    return out
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_ada_unit_ends_match_the_plain_claim_rule_10251(seed):
+    import random
+
+    rng = random.Random(seed)
+    names = ["Go", "Stop", "Wait"]
+
+    def block(depth: int) -> str:
+        name = rng.choice(names)
+        inner = "".join(block(depth + 1) for _ in range(rng.randint(0, 2))) if depth < 3 else ""
+        return f"procedure {name} is\n{inner}begin\n   null;\nend {name};\n"
+
+    text = "".join(block(0) for _ in range(rng.randint(1, 4)))
+    got = _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+    assert got == _reference_unit_ends(text)

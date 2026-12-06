@@ -433,3 +433,296 @@ def test_one_sided_buckets_say_why_the_other_side_has_no_edge():
     a.update(tool="pyan", version="2")
     b.update(tool="scip-python", version="0.6")
     assert "| only here: caller is not a def on the other side | 1 | 0 |" in sc.compare(a, b)
+
+
+# ------------------------------------------------------------------- Go (scip-go, #10127)
+
+GO = (
+    "func init() { setup() }\n"  # 0
+    "func setup() {}\n"  # 1
+    "func init() { gen[int](1) }\n"  # 2: every init shares one symbol
+    "func gen[T any](v T) {}\n"  # 3
+    "func (s *S) Ptr() { s.Val() }\n"  # 4
+    "func (s S) Val() {}\n"  # 5
+    "func asm()\n"  # 6: no body, no def
+    "func run(i I, hook func()) {\n"  # 7
+    "    go func() { setup() }()\n"  # 8: a closure's calls belong to the named func
+    "    i.Do()\n"  # 9: an interface method is not a def
+    "    hook()\n"  # 10: a func value has no static callee
+    '    _ = S(len("x"))\n'  # 11: a conversion is not a call; scip-go indexes no builtin
+    "    fmt.Println(setup, gen[int])\n"  # 12: references without a call
+    "    gen[map[string]int](nil)\n"  # 13: nested type arguments
+    "    asm()\n"  # 14
+    "}\n"
+)
+GOS = "scip-go gomod m v1 `m`/"
+
+
+def _go_contract(tmp_path):
+    (tmp_path / "m.go").write_text(GO)
+    lines = GO.splitlines()
+    names = {"init": "init().", "setup": "setup().", "gen": "gen().", "Ptr": "S#Ptr().", "Val": "S#Val()."}
+    names.update(asm="asm().", run="run().", Do="I#Do.", S="S#")
+    syms = {name: GOS + tail for name, tail in names.items()}
+    syms["Println"] = "scip-go gomod std go1.26 fmt/Println()."
+    syms["hook"] = "local 0"
+    kinds = {"init": 17, "setup": 17, "gen": 17, "Ptr": 26, "Val": 26, "asm": 17, "run": 17, "Do": 67}
+
+    def occ(line, text, extent=None, last=False):
+        start = lines[line].rindex(text) if last else lines[line].index(text)
+        return _occ([line, start, start + len(text)], syms[text], extent is not None, extent)
+
+    def whole(line, end=None):
+        end = line if end is None else end
+        return [line, 0, end, len(lines[end])]
+
+    occurrences = [
+        occ(0, "init", whole(0)),
+        occ(0, "setup"),
+        occ(1, "setup", whole(1)),
+        occ(2, "init", whole(2)),
+        occ(2, "gen"),
+        occ(3, "gen", whole(3)),
+        occ(4, "Ptr", whole(4)),
+        occ(4, "Val"),
+        occ(5, "Val", whole(5)),
+        occ(6, "asm", whole(6)),
+        occ(7, "run", whole(7, 15)),
+        occ(8, "setup"),
+        occ(9, "Do"),
+        occ(10, "hook"),
+        occ(11, "S"),
+        occ(12, "Println"),
+        occ(12, "setup"),
+        occ(12, "gen"),
+        occ(13, "gen"),
+        occ(14, "asm"),
+    ]
+    symbols = [_sym(syms[name], kind) for name, kind in kinds.items()]
+    return sc.contract_from_index(_index("m.go", occurrences, symbols), tmp_path, "go")
+
+
+def test_go_defs_are_funcs_with_bodies_and_every_init_is_one(tmp_path):
+    defs = {(d[1], d[2]) for d in _go_contract(tmp_path)["defs"]}
+    assert defs == {("init", 1), ("setup", 2), ("init", 3), ("gen", 4), ("Ptr", 5), ("Val", 6), ("run", 8)}
+
+
+def test_go_edges_follow_generic_method_and_closure_calls_only(tmp_path):
+    contract = _go_contract(tmp_path)
+    assert _edges(contract) == {
+        ("init", 1, "setup", 2),
+        ("init", 3, "gen", 4),
+        ("Ptr", 5, "Val", 6),
+        ("run", 8, "setup", 2),
+        ("run", 8, "gen", 4),
+    }
+    assert {e[1] for e in contract["external"]} == {"Println"}
+
+
+# ----------------------------------------------------------------------------- scip-clang (C and C++, #10127)
+
+
+def _clang_contract(tmp_path, lang, files, specs):
+    """`files`: path -> source; `specs`: (path, needle, symbol, is_definition[, nth]). A reference is placed
+    where the needle is, as scip-clang places it; a definition's range is its name, never its extent."""
+    docs = []
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+        occs = []
+        for p, needle, symbol, definition, *nth in specs:
+            if p != path:
+                continue
+            ctx, _bar, name = needle.partition("|")
+            if not name:
+                ctx, name = needle, needle
+            at = -1
+            for _ in range((nth or [0])[0] + 1):
+                at = text.index(ctx, at + 1)
+            at += ctx.index(name)
+            needle = name
+            line = text.count("\n", 0, at)
+            col = at - (text.rfind("\n", 0, at) + 1)
+            occs.append(_occ([line, col, col + len(needle)], symbol, definition))
+        doc = _field(1, path) + b"".join(_field(2, o) for o in occs)
+        docs.append(_field(2, doc))
+    index = _field(1, _field(2, _field(1, "scip-clang") + _field(2, "0.4.3"))) + b"".join(docs)
+    return sc.contract_from_index(index, tmp_path, lang)
+
+
+def _clang(name):
+    return f"cxx . . $ {name}"
+
+
+C_SOURCE = (
+    "int proto(int);\n"  # 0: a prototype is no def
+    "int add(int a) { return a; }\n"  # 1
+    "static int s(void) { char c = '}'; const char *t = \"}{\"; /* } */ return add(1); }\n"  # 2: braces that are not code
+    'void run(void) { int (*fp)(int) = add; fp(1); s(); proto(2); printf("x"); }\n'  # 3
+    "TEST_IMPL(kill) {\n"  # 4: defines run_test_kill
+    "  add(3);\n"
+    "  CHECK(start(h, on_close));\n"  # 6: on_close is passed, start is called
+    "  FINISH(h);\n"  # 7: the macro's own body calls finish
+    "}\n"
+    "void on_close(void) {}\n"
+    "void start(int h, void (*cb)(void)) {}\n"
+    "void finish(int h) {}\n"
+)
+
+
+def _c_specs():
+    return [
+        ("m.c", "proto|proto", _clang("proto(h1)."), True),
+        ("m.c", "int add|add", _clang("add(h2)."), True),
+        ("m.c", "int s(|s", _clang("s(h3)."), True),
+        ("m.c", "void run|run", _clang("run(h4)."), True),
+        ("m.c", "return add|add", _clang("add(h2)."), False),
+        ("m.c", "= add|add", _clang("add(h2)."), False),
+        ("m.c", "fp(1)|fp", "local 0", False),
+        ("m.c", " s();|s", _clang("s(h3)."), False),
+        ("m.c", "proto(2)|proto", _clang("proto(h1)."), False),
+        ("m.c", "printf", _clang("printf(h5)."), False),
+        ("m.c", "TEST_IMPL", _clang("run_test_kill(h6)."), True),
+        ("m.c", "  add(3)|add", _clang("add(h2)."), False),
+        ("m.c", "CHECK(start|CHECK", _clang("start(h7)."), False),
+        ("m.c", "CHECK(start|CHECK", _clang("on_close(h8)."), False),
+        ("m.c", "FINISH", _clang("finish(h9)."), False),
+        ("m.c", "void on_close|on_close", _clang("on_close(h8)."), True),
+        ("m.c", "void start|start", _clang("start(h7)."), True),
+        ("m.c", "void finish|finish", _clang("finish(h9)."), True),
+    ]
+
+
+def _c_contract(tmp_path):
+    return _clang_contract(tmp_path, "c", {"m.c": C_SOURCE}, _c_specs())
+
+
+def test_c_defs_have_bodies_and_a_def_macro_names_its_argument(tmp_path):
+    defs = {(d[1], d[2]) for d in _c_contract(tmp_path)["defs"]}
+    assert defs == {("add", 2), ("s", 3), ("run", 4), ("kill", 5), ("on_close", 10), ("start", 11), ("finish", 12)}
+
+
+def test_c_edges_skip_pointers_and_bare_references_and_braces_in_strings(tmp_path):
+    contract = _c_contract(tmp_path)
+    assert _edges(contract) == {
+        ("s", 3, "add", 2),  # a `}` in a char, a string and a comment did not end `s`
+        ("run", 4, "s", 3),  # `= add;` and `fp(1)` are no calls to `add`
+        ("kill", 5, "add", 2),
+        ("kill", 5, "start", 11),
+        ("kill", 5, "finish", 12),  # a name the macro's arguments do not hold is the macro body's
+    }  # `on_close` is only passed to `start` inside CHECK(...): no edge
+    assert {e[1] for e in contract["external"]} == {"printf"}  # a prototype is no def, so `proto(2)` is no edge
+
+
+def test_c_a_static_name_in_two_files_links_each_callers_own_body(tmp_path):
+    files = {"a.c": "static int h(void) { return 1; }\nint fa(void) { return h(); }\n"}
+    files["b.c"] = "static int h(void) { return 2; }\nint fb(void) { return h(); }\n"
+    sym = _clang("h(h1).")
+    specs = [(p, n, s, d, *r) for p in files for n, s, d, r in ((("h"), sym, True, []), ("h", sym, False, [1]))]
+    specs += [("a.c", "fa", _clang("fa(h2)."), True), ("b.c", "fb", _clang("fb(h3)."), True)]
+    contract = _clang_contract(tmp_path, "c", files, specs)
+    assert {(a[0], a[1], b[0], b[1]) for a, b, _ in contract["edges"]} == {
+        ("a.c", "fa", "a.c", "h"),
+        ("b.c", "fb", "b.c", "h"),
+    }
+
+
+def test_c_a_call_links_only_the_bodies_of_its_own_build(tmp_path):
+    body = "int f(void) { return 0; }\n"
+    files = {"src/unix/f.c": body, "src/win/f.c": body, "src/u.c": "void u(void) { f(); }\n"}
+    files["src/w.c"] = "#ifdef _WIN32\n#endif\nvoid w(void) { f(); }\n"  # names _WIN32: built both ways
+    files["src/win/g.c"] = "void g(void) { f(); }\n"
+    sym = _clang("f(h1).")
+    specs = [("src/unix/f.c", "f", sym, True), ("src/win/f.c", "f", sym, True)]
+    specs += [(p, "{ f|f", sym, False) for p in ("src/u.c", "src/w.c", "src/win/g.c")]
+    specs += [("src/u.c", "u", _clang("u(h2)."), True), ("src/w.c", "w", _clang("w(h3)."), True)]
+    specs += [("src/win/g.c", "g", _clang("g(h4)."), True)]
+    got = {(a[1], b[0]) for a, b, _ in _clang_contract(tmp_path, "c", files, specs)["edges"]}
+    assert got == {("u", "src/unix/f.c"), ("w", "src/unix/f.c"), ("w", "src/win/f.c"), ("g", "src/win/f.c")}
+
+
+CPP_SOURCE = (
+    "struct Foo {\n"  # 0
+    "  Foo(int a) : x{a} { init(); }\n"  # 1: a braced member initialiser is not the body
+    "  ~Foo() { cleanup(); }\n"  # 2
+    "  bool operator==(const Foo&) const { return true; }\n"  # 3
+    "  Foo() = default;\n"  # 4: no body
+    "  void out();\n"  # 5
+    "  int x;\n"  # 6
+    "};\n"
+    "void Foo::out() { init<int>(); }\n"  # 8: defined outside its class, a template call
+    "void user() { Foo f{1}; Foo g(2); f == g; }\n"  # 9: a constructor and an operator run without `(`
+    "void init() {}\n"
+    "void cleanup() {}\n"
+)
+
+
+def _cpp_contract(tmp_path):
+    foo = "Foo#"
+    specs = [
+        ("m.cc", "  Foo(int|Foo", _clang(foo + "Foo(h1)."), True),
+        ("m.cc", "{ init|init", _clang("init(h2)."), False),
+        ("m.cc", "  ~Foo|~Foo", _clang(foo + "`~Foo`(h3)."), True),
+        ("m.cc", "{ cleanup|cleanup", _clang("cleanup(h4)."), False),
+        ("m.cc", "operator==|operator==", _clang(foo + "`operator==`(h5)."), True),
+        ("m.cc", "  Foo() =|Foo", _clang(foo + "Foo(h6)."), True),
+        ("m.cc", "Foo::out|out", _clang(foo + "out(h7)."), True),
+        ("m.cc", "init<int>|init", _clang("init(h2)."), False),
+        ("m.cc", "void user|user", _clang("user(h8)."), True),
+        ("m.cc", "Foo f{|Foo", _clang(foo + "Foo(h1)."), False),
+        ("m.cc", "Foo g(|Foo", _clang(foo + "Foo(h1)."), False),
+        ("m.cc", "f == g|==", _clang(foo + "`operator==`(h5)."), False),
+        ("m.cc", "void init|init", _clang("init(h2)."), True),
+        ("m.cc", "void cleanup|cleanup", _clang("cleanup(h4)."), True),
+    ]
+    return _clang_contract(tmp_path, "cpp", {"m.cc": CPP_SOURCE}, specs)
+
+
+def test_cpp_names_follow_clang_callgraph(tmp_path):
+    defs = {(d[1], d[2]) for d in _cpp_contract(tmp_path)["defs"]}
+    assert ("Foo", 2) in defs and ("~Foo", 3) in defs and ("operator==", 4) in defs
+    assert ("Foo::out", 9) in defs and ("user", 10) in defs
+    assert not any(line == 5 for _name, line in defs)  # `Foo() = default;` has no body
+
+
+def test_cpp_calls_run_a_constructor_or_an_operator_without_parentheses(tmp_path):
+    edges = _edges(_cpp_contract(tmp_path))
+    assert ("Foo", 2, "init", 11) in edges  # `: x{a} {` : the body is after the initialiser
+    assert ("~Foo", 3, "cleanup", 12) in edges
+    assert ("Foo::out", 9, "init", 11) in edges  # `init<int>(`
+    assert ("user", 10, "Foo", 2) in edges and ("user", 10, "operator==", 4) in edges
+
+
+def test_clang_symbols_one_function_spelled_two_ways_is_one(tmp_path):
+    files = {
+        "t.cc": "template <class T> struct Box {\n  Box(T v) { go(); }\n};\nvoid go() {}\nvoid use() { Box<int> b(1); }\n"
+    }
+    specs = [
+        ("t.cc", "  Box(T|Box", _clang("Box#`Box<T>`(h1)."), True),
+        ("t.cc", "{ go|go", _clang("go(h2)."), False),
+        ("t.cc", "void go|go", _clang("go(h2)."), True),
+        ("t.cc", "void use|use", _clang("use(h3)."), True),
+        ("t.cc", "Box<int> b|Box", _clang("Box#Box(h1)."), False),
+    ]
+    got = _edges(_clang_contract(tmp_path, "cpp", files, specs))
+    assert ("use", 5, "Box", 2) in got and ("Box", 2, "go", 4) in got
+
+
+def test_compdb_lists_each_platform_build_of_a_c_file(tmp_path):
+    import shutil
+
+    if not shutil.which("gcc"):
+        pytest.skip("no host gcc")
+    import scip_lang
+
+    (tmp_path / "src" / "win").mkdir(parents=True)
+    (tmp_path / "src" / "a.c").write_text("#ifdef _WIN32\n#endif\nint a(void) { return 0; }\n")
+    (tmp_path / "src" / "b.c").write_text("int b(void) { return 0; }\n")
+    (tmp_path / "src" / "win" / "c.c").write_text("int c(void) { return 0; }\n")
+    builds = {}
+    for entry in scip_lang.compile_commands(tmp_path, "c"):
+        builds.setdefault(Path(entry["file"]).name, []).append(entry["arguments"])
+    assert len(builds["a.c"]) == 2 and "-D_WIN32" in builds["a.c"][1] and "-D_WIN32" not in builds["a.c"][0]
+    assert len(builds["b.c"]) == 1 and "-D_WIN32" not in builds["b.c"][0]
+    assert len(builds["c.c"]) == 1 and "-D_MSC_VER=1800" in builds["c.c"][0] and "-D_WIN32" in builds["c.c"][0]
+    assert all(a[0].startswith("/") and "-ferror-limit=0" in a for args in builds.values() for a in args)

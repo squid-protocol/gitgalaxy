@@ -5,13 +5,15 @@ the sibling forge tests, nothing here builds the `job_steps` facts by hand: the 
 repository, scanned, read back through `galaxy_ir.job_steps` and forged, and the forge's own `JclConditions` Java decides
 each step (the driver is `test_jcl_forged_job_fixture`'s).
 
-A procedure whose member name is in two libraries is not expanded (the JCLLIB ORDER search is not applied on this path):
-the forged job holds one step for the call, which names the procedure and cannot run. `REFUSED` pins those calls; the
-test fails if one starts to expand, so the list is the measurement.
+A procedure or group whose member name is in two libraries is taken from the first library of the job's JCLLIB ORDER
+that holds it, a library being a directory named for it. `REFUSED` pins the calls the forge does not expand: the forged
+job holds one step for each, which names the procedure and cannot run; the list is empty, and the test fails if a call
+here stops expanding.
 
 Every `resolve` answer (program, PARM, COND, DD datasets of each step) either agrees with the forged job or is
 refused by name. This path applies a call's symbolic parameters (EXEC value over PROC default over job SET) to PARM,
-DSN, PGM (never a runner's), COND, DISP and SYSOUT class, but splices no INCLUDE group, does not search JCLLIB ORDER, flattens nested
+DSN, PGM (never a runner's), COND, DISP and SYSOUT class, searches JCLLIB ORDER, splices a job-level INCLUDE group of SET,
+OUTPUT and DD statements (a DD joins the step above it; not a group with an EXEC, nor any group inside a procedure), flattens nested
 procedure calls (each level with its own values; not with a SET or IF inside them) and carries no DD
 override that names no dataset: `RESOLVE_REFUSED` pins which answers that costs, and why. A refusal is about the call (or, for INCLUDE, the job), not a claim that the answer would differ.
 """
@@ -40,7 +42,7 @@ from gitgalaxy.tools.cobol_to_java.cobol_to_java_worklist import classify  # noq
 
 DOC = json.loads((HERE.parent / "equivalence/jcl/proc/scenarios.json").read_text(encoding="utf-8"))
 # (job, calling step) -> the procedure the forged job refuses to run
-REFUSED = {("LIFJOB", "T1"): "PRC4", ("LIBJOB", "X1"): "PRC1", ("LIBJOB2", "Y1"): "PRC1"}
+REFUSED: dict[tuple[str, str], str] = {}
 
 
 # resolve id -> a piece of the refusal the forged job states for it
@@ -48,17 +50,11 @@ _INCLUDE, _NESTED_SET = "uses INCLUDE MEMBER=", "holds a SET statement"
 _NO_DSN = "with a statement that names none"
 # reason -> the resolve ids refused for it
 _REFUSED_FOR = [
-    # LIBJOB / LIBJOB2 include a group of DD statements, so the whole job is refused, whichever library a call searches
+    # a group holding an EXEC (or a nested group that does), or any group inside a procedure, is not spliced; a job-level
+    # group of SET, OUTPUT and DD statements is (`GROUPS` pins it)
     (
         _INCLUDE,
-        """jcllib-first-library-wins jcllib-found-in-later-library jcllib-order-reversed
-        instream-proc-before-library library-proc-when-no-instream""",
-    ),
-    # SYSOUT2 holds a SYSOUT DD besides its OUTPUT statements, so it is not an OUTPUT-only group
-    (
-        _INCLUDE,
-        """include-group-with-output-statements include-group-first-library include-group-reversed-order
-        include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
+        """include-in-proc-nested-groups-order-lib-a-first include-in-proc-nested-groups-order-lib-b-first
         include-group-with-set-and-exec-values-hold-after include-group-exec-runs-with-its-set
         include-group-nested-group-calls-a-procedure include-group-set-holds-after-the-group
         proc-include-group-with-set-exec-and-a-nested-group-is-spliced""",
@@ -102,7 +98,9 @@ def scanned(tmp_path_factory):
     for lib, members in DOC["libraries"].items():
         for member, lines in members.items():
             _write(repo / lib / f"{member}.prc", lines)
-    return load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    ir = load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    ir.source_root = repo  # JCLLIB ORDER and INCLUDE groups are read from the source
+    return ir
 
 
 @pytest.fixture(scope="module")
@@ -147,7 +145,7 @@ def test_the_generated_config_keeps_every_step_and_refuses_by_name(facts, job):
     names = [s["name"] for s in slice1._forged_steps(forge)]
     assert names == [s.jcl for s in planned.steps]
     (cfg,) = (t for src in forge.sources().values() for k, t in src.items() if k.endswith("JobConfig"))
-    assert ("calls procedure PRC4, which is not expanded" in cfg) == (job == "LIFJOB")
+    assert "which is not expanded" not in cfg
 
 
 def _compile(tmp_path: Path) -> Path:
@@ -192,7 +190,7 @@ def test_the_forged_jobs_decide_every_flow_answer_or_refuse_the_call(facts, tmp_
         answered.append(sc)
     decided = {row[0]: dict(c.split("=") for c in row[1:]) for row in slice1._drive(classes, lines)}
     assert {sc["id"]: decided[sc["id"]] for sc in answered} == {sc["id"]: sc["expect"] for sc in answered}
-    assert (len(answered), refused) == (5, ["ifp-lib-all-zero", "ifp-lib-m1-rc8"])
+    assert (len(answered), refused) == (7, [])
 
 
 @pytest.mark.parametrize("answer", ["proc-called-unchanged", "exec-parm-cond-override",
@@ -569,7 +567,9 @@ def defaulted(tmp_path_factory):
             [f"//{job:<8} JOB 1", "//IP       PROC HLQ=INDFLT", "//I        EXEC PGM=PGMI",
              f"//{job:<8} DD DSN=&HLQ..IN,DISP=SHR", "//         PEND", f"//S        EXEC IP{symbols}"],
         )  # fmt: skip
-    return load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    ir = load_galaxy_ir(scan_to_db(repo, tmp / "scan"))
+    ir.source_root = repo  # JCLLIB ORDER and INCLUDE groups are read from the source
+    return ir
 
 
 def test_a_defaulted_row_names_the_dataset_as_written(defaulted):
@@ -683,3 +683,99 @@ def test_conditions_with_no_symbol_still_run(unapplied):
 def test_the_gdg_model_refuses_a_symbolic_disposition(abended):
     with pytest.raises(jcl_gdg.JclGdgRefused, match="&N is an unsubstituted symbol"):
         jcl_gdg._step_end({"dd_name": "D", "disp": "NEW", "disp_normal": "&N"}, abended)
+
+
+# #4891: INCLUDE groups and JCLLIB ORDER. Two libraries hold a group DEFS that SETs the HLQ the procedure reads.
+_GROUP_PROC = ["//CAT      PROC", "//C        EXEC PGM=PGMC", "//IN       DD DSN=&HLQ..IN,DISP=SHR"]
+_GROUP_LIBS = {
+    "A.LIB/DEFS.jcl": ["// SET HLQ=FROMA"],
+    "B.LIB/DEFS.jcl": ["// SET HLQ=FROMB"],
+    "A.LIB/OUTER.jcl": ["// INCLUDE MEMBER=DEFS"],
+    "A.LIB/DDS.jcl": ["//X        DD DSN=GRP.DD,DISP=SHR"],
+    "A.LIB/SYMDD.jcl": ["//X        DD DSN=&HLQ..DD,DISP=SHR"],
+    "A.LIB/QDD.jcl": ["//S0.X      DD DSN=GRP.DD,DISP=SHR"],
+    "A.LIB/CAT.prc": _GROUP_PROC,
+}
+_CALL = "//S1       EXEC CAT"
+
+
+def _order(*libraries: str) -> str:
+    return f"//         JCLLIB ORDER=({','.join(libraries)})"
+
+
+# case -> (the job's lines after its card, the DSN the program gets, or the refusal)
+GROUPS = {
+    "first_library": ([_order("A.LIB", "B.LIB"), "// INCLUDE MEMBER=DEFS", _CALL], "FROMA.IN"),
+    "order_reversed": ([_order("B.LIB", "A.LIB"), "// INCLUDE MEMBER=DEFS", _CALL], "FROMB.IN"),
+    "nested_group": ([_order("A.LIB"), "// INCLUDE MEMBER=OUTER", _CALL], "FROMA.IN"),
+    "later_set_wins": ([_order("A.LIB"), "// SET HLQ=MINE", "// INCLUDE MEMBER=DEFS", _CALL], "FROMA.IN"),
+    "set_after_the_group": ([_order("A.LIB"), "// INCLUDE MEMBER=DEFS", "// SET HLQ=MINE", _CALL], "MINE.IN"),
+    # never guessed: a library the repository does not show may hold the member
+    "unseen_library_first": (
+        [_order("SYS1.PROCLIB", "A.LIB"), "// INCLUDE MEMBER=DEFS", _CALL],
+        "uses INCLUDE MEMBER=DEFS",
+    ),
+    "no_order": (["// INCLUDE MEMBER=DEFS", _CALL], "uses INCLUDE MEMBER=DEFS"),
+    # after a procedure call a DD overrides the call's own; before any step it belongs to none
+    "group_with_a_dd_after_a_call": ([_order("A.LIB"), _CALL, "// INCLUDE MEMBER=DDS"], "uses INCLUDE MEMBER=DDS"),
+    "group_with_a_dd_before_any_step": (
+        [_order("A.LIB"), "// INCLUDE MEMBER=DDS", "//S0 EXEC PGM=P"],
+        "uses INCLUDE MEMBER=DDS",
+    ),
+    "group_with_a_symbolic_dd": (
+        [_order("A.LIB"), "//S0 EXEC PGM=P", "// INCLUDE MEMBER=SYMDD"],
+        "uses INCLUDE MEMBER=SYMDD",
+    ),
+    "group_with_a_qualified_dd": (
+        [_order("A.LIB"), "//S0 EXEC PGM=P", "// INCLUDE MEMBER=QDD"],
+        "uses INCLUDE MEMBER=QDD",
+    ),
+    "job_statement_reads_it": (
+        [_order("A.LIB"), "// INCLUDE MEMBER=DEFS", "//S0       EXEC PGM=PGMC", "//IN DD DSN=&HLQ..X,DISP=SHR"],
+        "uses the symbol &HLQ",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", GROUPS)
+def test_an_include_group_of_sets_reaches_the_call_or_the_job_is_refused(tmp_path, case):
+    job, want = GROUPS[case]
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", *job])
+    for path, lines in _GROUP_LIBS.items():
+        _write(repo / path, lines)
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    _, planned = _plan(fact, ir.job_dds())
+    if want.startswith("uses "):
+        assert planned.steps and all(want in (st.job_refused or "") for st in planned.steps), case
+    else:
+        (st,) = planned.steps
+        assert not (st.job_refused or st.call_refused or st.symbol_refused or st.refused)
+        assert [d["dsn"] for d in st.dds] == [want]
+
+
+@pytest.mark.parametrize(
+    ("job", "want"),
+    [
+        # the group's DD joins the step above it, not the step after
+        (["//S0 EXEC PGM=PGMA", "// INCLUDE MEMBER=DDS", "//S1 EXEC PGM=PGMB"], {"S0": ["GRP.DD"], "S1": []}),
+        (["//S0 EXEC PGM=PGMA", "//OWN DD DSN=OWN.DD,DISP=SHR", "// INCLUDE MEMBER=DDS"], {"S0": ["OWN.DD", "GRP.DD"]}),
+        (["//S0 EXEC PGM=PGMA", "// INCLUDE MEMBER=NEST"], {"S0": ["GRP.DD"]}),  # a nested group of DDs
+    ],
+)
+def test_a_job_level_group_of_dd_statements_joins_the_step_above_it(tmp_path, job, want):
+    repo = tmp_path / "repo"
+    _write(repo / "jcl/J.jcl", ["//J        JOB 1", _order("A.LIB"), *job])
+    _write(repo / "A.LIB/DDS.jcl", ["//X        DD DSN=GRP.DD,DISP=SHR"])
+    _write(repo / "A.LIB/NEST.jcl", ["// INCLUDE MEMBER=DDS"])
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    ir.source_root = repo
+    (fact,) = (j for j in ir.job_steps() if j["file"] == "jcl/J.jcl")
+    assert "include_refused" not in fact
+    got: dict[str, list] = {}
+    for d in ir.job_dds():
+        if d["file"] == "jcl/J.jcl":
+            got.setdefault(d["step"], []).append(d["dsn"])
+    assert {k: got.get(k, []) for k in want} == want

@@ -4883,7 +4883,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 2,
-      "typescript/typescript_compiler/checker.ts": 4,
+      "typescript/typescript_compiler/checker.ts": 3,
       "typescript/typescript_compiler/emitter.ts": 2,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 2,
@@ -4893,7 +4893,7 @@
       "typescript/vscode/LICENSE.txt": 0,
       "typescript/vscode/async.ts": 9,
       "typescript/vscode/codeEditorWidget.ts": 62,
-      "typescript/vscode/eslint.config.js": 8,
+      "typescript/vscode/eslint.config.js": 7,
       "typescript/vscode/extHost.api.impl.ts": 118,
       "typescript/vscode/gulpfile.vscode.ts": 35,
       "typescript/vscode/instantiationService.ts": 9,

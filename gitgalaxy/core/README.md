@@ -79,7 +79,7 @@ the `rce_funnel` ×50 in `detector.py`'s `coding_analysis()` and the Active Hemo
 
 ### 5. `network_risk_sensor.py` (The Topology Mapper)
 **Role:** Dependency Graphing.
-Once files are structurally parsed, this module wires them together into a Directed Acyclic Graph (DAG) using their raw import statements. It executes PageRank mathematics to determine each file's absolute **Dependency Blast Radius**, identifies **Architectural Choke Points**, and classifies their **Ecosystem Role** (Producer vs. Consumer).
+Once files are structurally parsed, this module wires them together into a Directed Acyclic Graph (DAG) using their raw import statements. It executes PageRank mathematics to determine each file's absolute **Dependency Blast Radius**, reports betweenness (a structural graph position, not a validated fix-risk predictor), and classifies their **Ecosystem Role** (Producer vs. Consumer).
 
 ### 5a. `mainframe_boundary.py` + `invocation_resolver.py` (The Mainframe Boundary, #3200/#3201)
 **Role:** The named call graph and dataset lineage, beside the dependency graph.

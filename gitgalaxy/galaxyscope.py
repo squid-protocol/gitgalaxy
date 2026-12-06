@@ -55,7 +55,7 @@ from gitgalaxy.core.network_risk_sensor import (
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
-from gitgalaxy.core.scheme_imports import scheme_import_tokens
+from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
@@ -1638,6 +1638,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                # #10126: a Scheme library is named by its declaration, whatever the file is called.
+                if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):
+                    try:
+                        declared_names.update(scheme_declared_libraries(refraction.get("code_stream", content_buffer)))
+                    except Exception:
+                        logging.exception("Library declaration extraction failed for language '%s'.", lang_id)
 
                 # 2. Extract Named Tokens dynamically via Language Standards
                 named_token_regex = lang_defs.get(lang_id, {}).get("rules", {}).get("_named_token_capture")

@@ -72,32 +72,32 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.309,
-        "score": 1030.9
+        "pr": 10.311,
+        "score": 1031.1
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 8.095,
-        "score": 784.97
+        "pr": 8.097,
+        "score": 785.164
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 5.437,
-        "score": 543.7
+        "pr": 5.438,
+        "score": 543.8
       },
       {
         "doc": 100.0,
         "path": "rust/tokio/lib.rs",
-        "pr": 5.091,
-        "score": 509.1
+        "pr": 5.092,
+        "score": 509.2
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/param_functions.py",
-        "pr": 4.502,
-        "score": 450.2
+        "pr": 4.503,
+        "score": 450.3
       }
     ]
   }

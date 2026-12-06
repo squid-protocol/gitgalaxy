@@ -91532,6 +91532,7 @@
         "bindJson@341": [],
         "bindModel@468": [],
         "bindQuery@422": [],
+        "bindXml@356": [],
         "choose@141": [
           "map"
         ],
@@ -91545,6 +91546,8 @@
         "isValidRedirectUrl@257": [
           "TryCreate"
         ],
+        "json@532": [],
+        "jsonChunked@543": [],
         "markdown@586": [],
         "mustAccept@237": [
           "map",
@@ -91571,6 +91574,8 @@
         ],
         "setStatusCode@211": [],
         "text@516": [],
+        "tryBindForm@393": [],
+        "tryBindQuery@441": [],
         "warbler@53": [
           "f"
         ],
@@ -91636,6 +91641,7 @@
           "MapMethods",
           "ToString"
         ],
+        "ToString@169": [],
         "UseGiraffe@431": [
           "UseEndpoints",
           "MapGiraffeEndpoints"
@@ -91657,12 +91663,31 @@
           "map",
           "MultiEndpoint"
         ],
+        "applyHttpVerbToEndpoint@198": [
+          "SimpleEndpoint",
+          "TemplateEndpoint",
+          "NestedEndpoint",
+          "map"
+        ],
+        "applyHttpVerbToEndpoints@208": [
+          "map",
+          "SimpleEndpoint",
+          "TemplateEndpoint",
+          "NestedEndpoint"
+        ],
+        "applyHttpVerbsToEndpoints@222": [
+          "map",
+          "SimpleEndpoint",
+          "TemplateEndpoint",
+          "NestedEndpoint"
+        ],
         "bindRouteHandler@293": [
           "GetRouteData",
           "map",
           "KeyValuePair",
           "StringValues"
         ],
+        "boxedHandler@278": [],
         "configureEndpoint@335": [
           "SimpleEndpoint",
           "TemplateEndpoint",
@@ -91670,56 +91695,73 @@
           "MultiEndpoint",
           "map"
         ],
-        "convertToRouteTemplate@38": [
-          "convert",
+        "convert@39": [
           "tryFindIndex",
           "c",
           "Some",
           "Concat",
           "ofList",
-          "ToString",
-          "tryGetParser",
-          "decodeSlashes",
-          "Replace",
-          "parseGuid",
-          "convertToTuple",
+          "ToString"
+        ],
+        "convertToRouteTemplate@38": [],
+        "convertToTuple@97": [
           "map",
           "parseFn",
+          "ToString",
           "GetType",
-          "MakeTuple",
-          "RequestDelegate",
-          "handleResult",
-          "SetStatusCode",
-          "createRequestDelegate",
-          "createTokenizedRequestDelegate",
-          "GetRouteData",
-          "applyHttpVerbToEndpoint",
-          "SimpleEndpoint",
-          "TemplateEndpoint",
-          "NestedEndpoint",
-          "applyHttpVerbToEndpoints",
-          "applyHttpVerbsToEndpoints",
-          "forVerbs",
-          "routeWithExtensions",
-          "route",
-          "routefWithExtensions",
-          "boxedHandler"
+          "MakeTuple"
         ],
+        "createRequestDelegate@126": [],
+        "createTokenizedRequestDelegate@137": [
+          "GetRouteData"
+        ],
+        "decodeSlashes@78": [
+          "Replace"
+        ],
+        "forVerbs@249": [],
         "getConstraint@24": [
           "defaultValue"
         ],
+        "handleResult@121": [
+          "SetStatusCode"
+        ],
+        "parseGuid@81": [],
+        "route@268": [
+          "routeWithExtensions"
+        ],
         "routeBind@308": [],
+        "routeBindWithExtensions@287": [
+          "SimpleEndpoint"
+        ],
+        "routeWithExtensions@265": [
+          "SimpleEndpoint"
+        ],
         "routef@284": [
           "routefWithExtensions"
+        ],
+        "routefWithExtensions@271": [
+          "TemplateEndpoint"
         ],
         "subRoute@318": [
           "subRouteWithExtensions"
         ],
         "subRouteWithExtensions@311": [
           "NestedEndpoint"
+        ],
+        "tryGetParser@77": [
+          "Some"
+        ],
+        "wrapDelegate@119": [
+          "RequestDelegate"
         ]
       },
       "fsharp/giraffe_web/FormatExpressions.fs": {
+        "charTypeMatch@220": [],
+        "check@257": [
+          "i",
+          "hdlFmt",
+          "posPrint"
+        ],
         "convert@70": [
           "ToString"
         ],
@@ -91736,18 +91778,17 @@
           "GetType",
           "MakeTuple"
         ],
-        "tryMatchInputExact@150": [
-          "validateFormat",
+        "tryMatchInputExact@150": [],
+        "tuplePrint@193": [],
+        "typeCharMatch@230": [
+          "ls"
+        ],
+        "validateFormat@179": [
           "ToString",
-          "ls",
           "IsTuple",
           "GetTupleElements",
-          "check",
-          "i",
-          "hdlFmt",
-          "posPrint"
-        ],
-        "tuplePrint@193": []
+          "check"
+        ]
       },
       "fsharp/giraffe_web/Helpers.fs": {
         "is1xxStatusCode@43": [],
@@ -91763,8 +91804,88 @@
         "strOption@24": []
       },
       "fsharp/giraffe_web/HttpContextExtensions.fs": {
+        "BindFormAsync@281": [
+          "ReadFormAsync",
+          "map"
+        ],
+        "BindJsonAsync@254": [
+          "GetJsonSerializer"
+        ],
+        "BindModelAsync@347": [
+          "StringSegment",
+          "ref",
+          "MediaTypeHeaderValue",
+          "TryParse"
+        ],
+        "BindQueryString@319": [
+          "map"
+        ],
+        "BindXmlAsync@266": [
+          "GetXmlSerializer",
+          "ReadBodyFromRequestAsync"
+        ],
+        "GetCookieValue@178": [],
+        "GetFormValue@190": [
+          "Some",
+          "ToString"
+        ],
+        "GetHostingEnvironment@72": [],
+        "GetJsonSerializer@86": [],
+        "GetLogger@53": [],
+        "GetLogger@62": [],
+        "GetQueryStringValue@166": [
+          "Ok",
+          "ToString",
+          "Error"
+        ],
+        "GetRequestHeader@142": [
+          "Ok",
+          "ToString",
+          "Error"
+        ],
         "GetRequestUrl@32": [
           "GetEncodedUrl"
+        ],
+        "GetService@39": [
+          "raise"
+        ],
+        "GetWebHostEnvironment@79": [],
+        "GetXmlSerializer@93": [],
+        "ReadBodyBufferedFromRequestAsync@231": [
+          "EnableBuffering",
+          "StreamReader",
+          "ReadToEndAsync"
+        ],
+        "ReadBodyFromRequestAsync@204": [
+          "StreamReader",
+          "ReadToEndAsync"
+        ],
+        "ReadBodyFromRequestAsync@217": [
+          "StreamReader",
+          "ReadToEndAsync"
+        ],
+        "SetContentType@120": [
+          "SetHttpHeader"
+        ],
+        "SetHttpHeader@111": [
+          "StringValues",
+          "ToString"
+        ],
+        "SetStatusCode@101": [],
+        "TryBindFormAsync@300": [
+          "ReadFormAsync",
+          "map"
+        ],
+        "TryBindQueryString@333": [
+          "map"
+        ],
+        "TryGetQueryStringValue@154": [
+          "Some",
+          "ToString"
+        ],
+        "TryGetRequestHeader@130": [
+          "Some",
+          "ToString"
         ],
         "WriteBytesAsync@387": [
           "SetHttpHeader",
@@ -91776,6 +91897,12 @@
         ],
         "WriteHtmlStringAsync@509": [],
         "WriteHtmlViewAsync@537": [],
+        "WriteJsonAsync@437": [
+          "GetJsonSerializer"
+        ],
+        "WriteJsonChunkedAsync@451": [
+          "GetJsonSerializer"
+        ],
         "WriteMarkdownAsync@521": [
           "SetContentType"
         ],
@@ -91871,15 +91998,25 @@
         "unsupportedMediaType@71": []
       },
       "fsharp/giraffe_web/Json.fs": {
+        "Deserialize@46": [],
+        "Deserialize@49": [
+          "op_Implicit",
+          "AsSpan"
+        ],
+        "DeserializeAsync@52": [
+          "AsTask"
+        ],
+        "SerializeToBytes@40": [
+          "SerializeToBytes",
+          "SerializeToUtf8Bytes"
+        ],
         "SerializeToStreamAsync@43": [
           "SerializeToStreamAsync",
           "SerializeAsync"
         ],
         "SerializeToString@38": [
           "SerializeToString",
-          "Serialize",
-          "SerializeToBytes",
-          "SerializeToUtf8Bytes"
+          "Serialize"
         ],
         "appendJsonFSharpOptions@58": [
           "Add",
@@ -91932,6 +92069,57 @@
         "MakeSomeCase@39": [
           "MakeUnion"
         ],
+        "getValueForArrayOfGenericType@273": [
+          "ToLowerInvariant",
+          "Regex",
+          "GetElementType",
+          "filter",
+          "map",
+          "groupBy",
+          "sortBy",
+          "choose",
+          "fold",
+          "Add",
+          "CreateInstance",
+          "Some",
+          "iter",
+          "SetValue"
+        ],
+        "getValueForComplexType@223": [
+          "ToLowerInvariant",
+          "exists",
+          "StartsWith",
+          "Regex",
+          "filter",
+          "map",
+          "fold",
+          "Add",
+          "IsFSharpOption",
+          "CreateInstance",
+          "GetGenericType",
+          "MakeSomeCase"
+        ],
+        "getValueForMissingProperty@218": [
+          "IsFSharpOption",
+          "Some",
+          "MakeNoneCase"
+        ],
+        "normalizeKey@159": [
+          "ToLowerInvariant",
+          "TrimEnd"
+        ],
+        "parse@351": [],
+        "parseModel@152": [
+          "ToLowerInvariant",
+          "map",
+          "GetType",
+          "GetProperties",
+          "filter",
+          "fold",
+          "TryGetValue",
+          "Error",
+          "SetValue"
+        ],
         "parseValue@46": [
           "IsGeneric",
           "IsFSharpList",
@@ -91958,7 +92146,8 @@
           "MakeGenericType",
           "ConvertFromString",
           "rawValue"
-        ]
+        ],
+        "tryParse@339": []
       },
       "fsharp/giraffe_web/ModelValidation.fs": {
         "validateModel@26": [
@@ -92176,6 +92365,12 @@
         ]
       },
       "fsharp/giraffe_web/Xml.fs": {
+        "Deserialize@45": [
+          "XmlSerializer",
+          "StringReader",
+          "XmlReaderSettings",
+          "Create"
+        ],
         "Serialize@33": [
           "Serialize",
           "MemoryStream",
@@ -134147,11 +134342,95 @@
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/array.ml": {
         "blito@1054": [],
+        "cartesian_product@1011": [],
+        "check_length2_exn@659": [],
         "chunks_of@1071": [],
+        "concat_map@656": [],
+        "concat_mapi@657": [],
+        "copy@503": [],
+        "copy_matrix@841": [],
+        "count@389": [],
+        "counti@397": [],
+        "exists2_exn@695": [],
+        "exists@405": [],
+        "existsi@414": [],
+        "filter@714": [],
+        "filter_map@655": [],
+        "filter_mapi@641": [],
+        "filter_opt@875": [],
+        "filteri@715": [],
+        "find@467": [],
+        "find_consecutive_duplicate@914": [],
+        "find_exn@475": [],
+        "find_map@573": [],
+        "find_mapi@602": [],
+        "find_or_null@898": [],
+        "findi@484": [],
+        "findi@795": [],
+        "findi_exn@492": [],
+        "findi_exn@801": [],
+        "findi_or_null@906": [],
+        "fold2_exn@887": [],
+        "fold_map@321": [],
+        "fold_mapi@864": [],
+        "fold_result@560": [],
+        "fold_until@761": [],
+        "foldi@629": [],
+        "foldi_right@843": [],
+        "foldi_until@746": [],
+        "folding_map@312": [],
+        "folding_mapi@855": [],
+        "for_all2_exn@703": [],
+        "for_all@370": [],
+        "for_alli@379": [],
+        "get_opt@302": [],
+        "get_or_null@308": [],
         "invariant@1096": [],
+        "is_empty@368": [],
+        "is_sorted@356": [],
+        "is_sorted_strictly@361": [],
+        "iter2_exn@877": [],
+        "iter_until@556": [],
+        "iteri_until@543": [],
+        "last_exn@997": [],
+        "map2_exn@882": [],
+        "map@1045": [],
+        "map_inplace@892": [],
+        "max_elt@450": [],
+        "mem@423": [],
+        "merge@806": [],
+        "min_elt@445": [],
+        "of_array@367": [],
+        "of_list_map@667": [],
+        "of_list_mapi@681": [],
+        "of_list_rev@521": [],
+        "of_list_rev_map@717": [],
+        "of_list_rev_mapi@723": [],
+        "partition_map@744": [],
+        "partition_mapi@729": [],
+        "partition_tf@773": [],
+        "partitioni_tf@769": [],
+        "raise_length_mismatch@332": [],
+        "random_element@960": [],
+        "random_element_exn@954": [],
+        "reduce@935": [],
+        "reduce_exn@946": [],
+        "rev@515": [],
+        "rev_inplace@505": [],
+        "sexp_of_t@781": [],
+        "sorted_copy@991": [],
         "split_n@1058": [],
         "sub@1095": [],
-        "subo@1085": []
+        "subo@1085": [],
+        "sum@539": [],
+        "to_array@366": [],
+        "to_sequence@1009": [],
+        "to_sequence_mutable@1002": [],
+        "transpose@1028": [],
+        "transpose_exn@1039": [],
+        "unzip@975": [],
+        "zip@965": [],
+        "zip_exn@969": []
       },
       "ocaml/janestreet_base/array0.ml": {
         "blit@100": [],

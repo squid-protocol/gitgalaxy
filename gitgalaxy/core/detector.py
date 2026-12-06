@@ -14809,7 +14809,9 @@ class StructuralExtractor:
         # (the untested-manual-call fallback above) the filter's segment context
         # doesn't exist, and 0 is the honest answer rather than the superset.
         scoped_args_filter = (rules.get("_scope_filters") or {}).get("args")
-        if scoped_args_filter:
+        # #9830: `outside_literals` only drops a hit that sits inside a string; a block's own first match is its
+        # header, so the arity derivation below stays valid (the filtered hit count is one per list, not an arity).
+        if scoped_args_filter and scoped_args_filter != "outside_literals":
             args_count = hit_vector.get("args", 0)
         elif args_pattern and hasattr(args_pattern, "search"):
             try:

@@ -444,6 +444,7 @@ def test_go_scope_filter_is_declared_for_globals():
         "globals": "go_declaration_group",
         "branch": "outside_literals",
         "short_circuit": "outside_literals",
+        "args": "outside_literals",
         "encapsulation": "go_package_main",
     }
 

@@ -328,7 +328,9 @@ CALLS_OUT_C_STYLE_GENERIC = re.compile(
 
 # #3641 (CALL-JS-017): JavaScript is CALLS_OUT_C_STYLE plus the optional call `run?.()`. No `\s*` after `?.`: the
 # final one reads it, two in a row are quadratic.
-CALLS_OUT_JAVASCRIPT = re.compile(rf"\b([{ID_START}][{ID_CONTINUE}]*)(?:\s*\?\.)?\s*\(")
+# #10124: `$` is an identifier character in JS/TS (`$(`, `$$(`, `$emit(`, `a$b(`): it starts and continues a callee, and
+# the lookbehind (not `\b`, which does not fire before `$`) anchors it.
+CALLS_OUT_JAVASCRIPT = re.compile(rf"(?<![\w$])([{ID_START}$][{ID_CONTINUE}$]*)(?:\s*\?\.)?\s*\(")
 
 # #4124 (contract C3): the generic-aware pattern for the JVM languages (java, kotlin, groovy).
 # It adds the C1 `@Name(` annotation guard and accepts an empty list, the Java diamond
@@ -348,7 +350,7 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
 # the list. The outer `\s*` reads the blanks after `>`: a second run beside it would be quadratic.
 _TS_NEGATION_PREFIXES = "await|case|delete|do|else|in|instanceof|new|of|return|throw|typeof|void|yield"
 CALLS_OUT_TYPESCRIPT = re.compile(
-    rf"\b(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<![\w$])(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}$][{ID_CONTINUE}$]*)"  # #10124: `$` is a name character
     r"!?(?:\s*\?\.)?"  # no `\s*` after `?.`: the final one reads it, two in a row are quadratic
     + r"(?:<(?:"
     + _GENERIC_ARG_CHAR
